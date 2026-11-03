@@ -1,6 +1,11 @@
 # ADR-0003: Next research direction: large-content, multi-artifact handoffs
 
-- Status: accepted (runner session 9, Cycle 1, 2026-11-03, after EXP-0017)
+- Status: accepted (runner session 9, Cycle 1, 2026-11-03, after EXP-0017). Amended in session
+  10:
+  - addendum 2 (after EXP-0018): the go consequences are not started, and the owner should
+    review this;
+  - addendum 3 (after EXP-0019): H-0007 is not supported, and the next step is H-0004 where loss
+    exists.
 - Supersedes nothing. It follows ADR-0002 addendum 2, which stopped form comparisons on tasks
   of about 11 required values.
 
@@ -119,3 +124,92 @@ patterns against every other task's thread and reference artifact.
   3. The cheapest clean pilot is W03 + W04. It has 2 artifacts and 22 values, which is twice the
      content of EXP-0015/16 and still short of 50. Including W01/W02 reaches 49 values at the
      cost of new `inputs` patterns and collision exclusions.
+
+## Addendum 2: EXP-0018 outcome and the plan change (runner session 10, 2026-11-03)
+
+Record: `research/experiments/EXP-0018-large-content-pilot.md`. The pilot used all four tasks:
+49 required values (37 scored for fidelity), 4 artifacts and an 8,453-word thread. It had 32 blind
+senders and 98 receiver calls, cost $4.41, and was pre-registered at 13:51Z.
+
+- **Registered outcome: go.** On the no-budget arm, the packet's mean carried share is 0.875,
+  below 0.95. Notes are at 1.000.
+- **Cause: one invalid packet, not content loss.** haiku wrote a 99-concept packet with one
+  relation placed as its own field (`measured_by`). The validator rejects the packet, and the
+  rule counts it as 0 values.
+  - Every other handoff carried all 37 scored values: 8 of 8 notes and 7 of 7 valid packets.
+  - Receivers stated 888 of 888 and 776 of 777 carried values.
+  - Exploratory: the packet becomes valid and carries 37 of 37 once that one field is moved into
+    `relations`.
+- **At 150 words** both forms lose values (notes 0.902, packets 0.929). Neither the sender rule
+  (4 / 1 / 3) nor the receiver rule (5 / 3 / 0) shows a signal.
+
+### Decision
+
+1. **The go's planned consequences are not started.** That means no fresh 50-plus-value tasks
+   for a natural-length form comparison, and no H-0004 revision arm at natural length.
+   - Both assume senders lose content at natural length. None did, in either form, at 4.5 times
+     the earlier content, so both would start with no headroom.
+   - This change of plan was made **after seeing the results**, and the owner should review it.
+     The rule and its outcome stand as registered: go.
+2. **H-0001 is not closed by rule**, because the rule said go.
+   - On content it remains unsupported at every stage measured. The natural-length ceiling now
+     holds at 4 artifacts and 49 values.
+   - The one open lead is exploratory: at 150 words the direction favours packets in every
+     fidelity scope (4 / 1 / 3 primary; 5 / 0 / 3 in a non-blind literal reading).
+   - The rendering adds 21 to 50% to a packet's content words, so the lead may be length, not
+     structure. It is recorded as **H-0007** (proposed).
+3. **Next experiment (recommended): EXP-0019, a pre-registered test of H-0007.**
+   - Design:
+     - fresh isolated haiku senders on the frozen merged task (opus has no headroom at 150
+       words: 0.993);
+     - arms: note at 150 words, packet at 150 content words, and a **length-matched note** at
+       about the haiku packets' mean rendered length (207.75 words in EXP-0018);
+     - at least 12 senders per arm;
+     - measure: fidelity under the EXP-0018 measure. Receivers are optional, because fidelity
+       predicts them: carried values are stated 98% of the time and lost ones 7 to 10%.
+   - Unpaired rules fixed in advance:
+     - packet at 150 against note at 150 replicates the direction;
+     - packet against the length-matched note separates structure from length.
+   - Reading of the result:
+     - a packet advantage over the length-matched note goes to fresh tasks before any claim;
+     - none closes H-0001's last lead.
+4. **Second: H-0004 where loss exists** (150 words, haiku senders lose 4 to 7 of 37 values). The
+   product's model elicitor reads only the draft and the work order and lists gaps, and the
+   sender revises. The control is a self-revision pass with no questions.
+5. **Product item (not adopted yet): packet validity at scale.** A lossless repair (a field named
+   after a relation type, holding known targets, moves into `relations`) and an import path
+   that reports exact issues fit Cycle 2's protocol work. Evidence so far is 1 failure in 40
+   isolated-sender packets. The repair exists only as exploratory code in
+   `exp_0018_explore.repair_relations`.
+6. **Pre-registration lesson.** A rule on mean carried share that counts an invalid handoff as 0
+   values mixes format validity with content loss. Future rules register them separately.
+
+## Addendum 3: EXP-0019 outcome (runner session 10, same session)
+
+Record: `research/experiments/EXP-0019-tight-budget-length-matched.md`. Pre-registered at
+14:10Z; 36 fresh haiku senders, $0.26.
+
+- **H-0007 is not supported.** On the same 150-word content budget, packets carry more values than
+  notes: 32.50 against 29.25 (p = 0.0001). A note at 208 words, the packet's rendered length,
+  carries as many: 32.83 (p = 0.72 for packet > note).
+- The packets rendered to 196.7 words on a 149.5-content-word budget. Their lead is those words.
+- **H-0001 has no remaining lead** on this programme's tasks:
+  - receiver-side quizzes and work orders;
+  - sender condensation from 300 down to 40 words;
+  - large content at natural length;
+  - tight budgets with length matched.
+
+  It stays "not closed by rule" because EXP-0018's registered outcome was go. The owner may
+  close it.
+- **Lesson.** A content-word budget favours packets by construction. Any future form comparison
+  budgets what the receiver reads (rendered words or input tokens), or reports it.
+
+**Next, replacing item 3 of addendum 2: H-0004 where loss exists.**
+- Setup: 150 words on the merged task, with haiku senders. Notes lose 7 or 8 of 37 values there
+  (EXP-0019: 29.25).
+- Arms:
+  - the product's model elicitor (`tbs/model_elicitor.py`) reads only the draft and the work
+    order and lists gaps, and the sender revises within the same budget;
+  - control: the sender revises with no questions.
+- This tests the part of TBS that has support (elicitation, H-0005) on the handoff problem.
+  Products of elicitation are judged on values carried per word the receiver reads.

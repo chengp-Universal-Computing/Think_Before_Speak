@@ -623,6 +623,69 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
 - Tests: 241, all passing (23 new: 10 for the EXP-0017 driver, 3 for its exploratory module, 6
   for `multi_artifact`, 3 for compact rendering, 1 for the CLI). All 5 gates pass.
 
+## Runner session 10 (2026-11-03): large-content pilot (EXP-0018)
+
+- **The task.** One merged task, built deterministically from all four frozen dev work-order
+  tasks with `multi_artifact --build`: 49 required values, 4 artifacts, an 8,453-word thread and
+  sha256 `f5c642c9...`.
+  - W01 and W02 got `inputs` for their 7 derived checks and fresh work orders that keep only
+    the format rules. Every thread lost its own last message, and one 25-word final request was
+    added.
+  - Checks are unchanged and scored per artifact block. `validate_merged` applies every v2
+    content rule per source and scales only the size limits.
+  - Fidelity excludes the 12 required values whose value or input patterns match another
+    source's text (`fidelity_excluded`), so 37 are scored.
+- **Two pre-run fixes, both found by tests before any output.**
+  - The added inputs had to allow a sentence-final period ("with 48.").
+  - EXP-0016's hyphen normaliser breaks host names (`inv-pg12-a1`). Fidelity therefore matches
+    the text as written *or* its normalised form, which also drops sentence-final periods after
+    digits.
+- **Pre-registered at 13:51Z.** Arms: no budget and 150 words. Forms: note and packet. Senders:
+  opus and haiku, 4 repeats each, for 32 isolated blind senders. Receivers: haiku x 3 per
+  handoff, plus whole-thread controls. The go rule is ADR-0003's.
+- **Runs:** 32 sender calls and 98 receiver calls, 0 errors, $4.41.
+- **Result: go by the registered rule, for the wrong reason.**
+  - No budget: packet 0.875 against note 1.000. The cause is one invalid 99-concept haiku packet
+    (a relation written as an unknown field), which the rule counts as 0.
+  - Every other handoff carried 37 of 37. Notes ran 1,339 to 1,783 words.
+  - Receivers stated 888 of 888 and 776 of 777 carried values.
+  - Exploratory: the repaired packet carries 37 of 37 too. Large content does not make senders
+    lose values at natural length.
+- **At 150 words** both forms lose values (note 0.902, packet 0.929). There is no registered
+  signal: sender pairs 4 / 1 / 3, receiver pairs 5 / 3 / 0.
+  - The direction favours packets in every fidelity scope (two of four sensitivity scopes would
+    show a sender signal), but the rendering adds 21 to 50% to a packet's content words. This is
+    recorded as H-0007 (proposed).
+  - Haiku senders drop identifiers (queue, host, flag, DNS record, 429) in both forms.
+- **Cost at natural length:** packet senders +18%; packet receivers +69% input tokens and −13%
+  output tokens, so input plus output was +9% and dollars −11%. Any handoff, in either form,
+  cut whole-thread trap failures (13 of 117) to about 3%, at half the receiver cost.
+- **ADR-0003 addendum 2 (owner to review).** The go's consequences are not started, because
+  they assume natural-length content loss, which did not occur.
+  - Product item: packet validity at scale. A lossless repair is shown in
+    `exp_0018_explore.repair_relations`.
+  - Lesson: register validity failures and content loss as separate rules.
+- **EXP-0019 (pre-registered at 14:10Z, same session): the packet's lead is length.**
+  - Design: 36 fresh haiku senders on the frozen merged task. Arms: note at 150 words, packet
+    at 150 content words, and a note at 208 words (the packets' rendered length). $0.26.
+  - Packets beat notes on the same content budget: 32.50 against 29.25 values (p = 0.0001).
+  - They do not beat the length-matched note, which carried 32.83 (p = 0.72).
+  - So **H-0007 is not supported**, and H-0001 has no remaining lead (ADR-0003 addendum 3).
+  - Lesson: a content-word budget favours packets by construction. Future form comparisons must
+    budget or report what the receiver reads.
+  - Next: H-0004 (elicitation before sending) where loss exists, at 150 words.
+- **Code:** `multi_artifact.py` (`build_pilot`, `with_inputs`, `validate_merged`,
+  `fidelity_exclusions`), `exp_0018.py`, `exp_0018_explore.py` and `exp_0019.py`, plus the
+  `multi_artifact_pilot/` README.
+- **Handoff received** (nl mode, from session 9). It was accurate and directly actionable.
+  - It named the open decision (W03+W04 or all four), the 7 derived checks that needed
+    `inputs`, the collision count and the go rule, so the pilot was built and registered within
+    about 10 minutes of the session start.
+  - It could not have warned that EXP-0016's hyphen normaliser breaks host names; a unit test
+    found that.
+  - Observational only (see Risks).
+- **Tests:** 261, all passing (20 new). All 5 gates pass.
+
 ## Risks
 
 - Agent permissions: `acceptEdits` with an allow-list. Shell access through

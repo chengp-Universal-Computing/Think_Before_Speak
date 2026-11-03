@@ -61,6 +61,37 @@ class MultiArtifactTest(unittest.TestCase):
         cols = ma.collisions([A, B])
         self.assertIn({"check": "A01.k1", "kind": "required", "on": "B02", "where": ["thread", "reference"]}, cols)
 
+    def test_merge_spans(self):
+        m = ma.merge([A, B], "Eve: both configs please?", cut_last=frozenset({"A01"}))
+        (a0, a1), (b0, b1) = m["spans"]
+        self.assertEqual(m["prose"][a0:a1], ma.cut_last_message(A["prose"]))
+        self.assertEqual(m["prose"][b0:b1], B["prose"])
+        parts = ma.source_parts(m)
+        self.assertEqual([p["checks"][0]["id"] for p in parts], ["k1", "k1"])
+        self.assertEqual(parts[1]["reference_artifact"].strip(), B["reference_artifact"].strip())
+
+    def test_with_inputs(self):
+        d = {**A, "checks": [{**A["checks"][0], "tags": ["derived"]}, A["checks"][1]]}
+        t = ma.with_inputs(d, {"A01.k1": [["14"], ["workers"]], "B02.k1": [["x"], ["y"]]})
+        self.assertEqual(t["checks"][0]["inputs"], [["14"], ["workers"]])
+        self.assertNotIn("inputs", d["checks"][0])                      # the source is not modified
+        with self.assertRaises(ValueError):
+            ma.with_inputs(d, {"A01.k1": [["14"], ["zebra"]]})          # matches nothing in the thread
+        with self.assertRaises(ValueError):
+            ma.with_inputs(A, {"A01.k1": [["14"], ["workers"]]})        # not a derived check
+        with self.assertRaises(ValueError):
+            ma.with_inputs(t, {"A01.k1": [["14"], ["workers"]]})        # already has inputs
+
+    def test_fidelity_exclusions_and_merged_limits(self):
+        m = ma.merge([A, B], "Eve: both configs please?")
+        self.assertEqual(ma.fidelity_exclusions(m), {"A01.k1": ["value on B02 thread", "value on B02 reference"]})
+        self.assertEqual(ma.merged_limits(4)["words"], (8000, 10400))
+        self.assertEqual(ma.merged_limits(4)["work_order_max_words"], 280)
+        issues = ma.validate_merged(m)
+        self.assertTrue(any("thread has" in i for i in issues))          # far below 2 x 2,000 words
+        self.assertEqual(ma.validate_merged({"id": "x", "sources": ["a"], "spans": [[0, 1]]}),
+                         ["x: needs two or more sources with spans"])
+
     def test_real_sources(self):
         tasks = {ma.short(t["id"]): t for p in ma.SOURCES for t in wo.load_tasks(p)}
         self.assertEqual(sorted(tasks), ["W01", "W02", "W03", "W04"])
