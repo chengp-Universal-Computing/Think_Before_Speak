@@ -29,6 +29,12 @@ class HelpersTest(unittest.TestCase):
         self.assertEqual(sn.summary_section(text), "- a b ### Sub c")
         self.assertEqual(sn.summary_section("# R\n## Other\n"), "")
 
+    def test_summary_section_starts_with_the_status_paragraph(self):
+        # The Status paragraph runs to the first blank line; only one before the heading is added.
+        text = "# R\n\n**Status: a\nb.** c\n\nOther\n## Cycle 1 summary\n\n- d\n## 1. Next\ne\n"
+        self.assertEqual(sn.summary_section(text), "**Status: a b.** c - d")
+        self.assertEqual(sn.summary_section("## Cycle 1 summary\n- d\n\n**Status: x**\n## 1. N\n"), "- d **Status: x**")
+
     def test_session_lists_are_read_and_written_the_way_the_summary_writes_them(self):
         self.assertEqual(sn.session_list("1 and 9 to 14"), [1, 9, 10, 11, 12, 13, 14])
         self.assertEqual(sn.session_list("2, 4 and 5"), [2, 4, 5])
@@ -105,6 +111,17 @@ class CycleOneSummaryTest(unittest.TestCase):
         _, problems = self.check(stale)
         self.assertEqual(len(problems), 1, problems)
         self.assertTrue(problems[0].startswith("last_session: the sentences cover different last sessions"))
+
+    def test_a_stale_status_paragraph_is_caught(self):
+        # A later session that updates the figures but not the Status paragraph leaves it a session
+        # behind. Its own check passes (the ledger holds that session); the agreement check fails.
+        for claim in ("status", "status_by"):
+            m = self.match(claim)
+            stale = self.summary[:m.start("n")] + str(int(m["n"]) - 1) + self.summary[m.end("n"):]
+            _, problems = self.check(stale)
+            self.assertEqual(len(problems), 1, (claim, problems))
+            self.assertTrue(problems[0].startswith("last_session: the sentences cover different last sessions"))
+        self.assertEqual(self.match("status").start(), 0)  # the paragraph is read from the report itself
 
     def test_records_that_change_under_unchanged_text_are_caught(self):
         # If the summary's last session had used a subagent, three sentences would be wrong.

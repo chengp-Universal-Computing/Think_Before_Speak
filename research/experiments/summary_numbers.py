@@ -2,7 +2,8 @@
 
 Sessions 14 and 15 each found a hand-copied figure in the Cycle 1 summary that the records did
 not support (an experiment-call total and a cost ranking). Session 16 extended the check from 8
-sentences to 22. This module recomputes each figure:
+sentences to 22. Session 17 added the Status paragraph's two sentences and the summary's statement
+of how many sentences are checked, 25 in all. This module recomputes each figure:
 - ledger figures from `orchestrator/token_ledger/ledger.jsonl`;
 - complete session counts, and the per-session facts behind the ledger's gap (exact sessions,
   subagents, earlier results), from `orchestrator/token_ledger/cost_state_audit.json`
@@ -14,17 +15,20 @@ sentences to 22. This module recomputes each figure:
 
 Every claim names its sessions ("sessions 1 to 14") or experiments ("from EXP-0003 to
 EXP-0021"), so it stays checkable after later sessions add ledger rows or experiments. Only the
-summary section is read (from "## Cycle N summary" to the next "## " heading), with whitespace
-collapsed so that a sentence may wrap. A figure must equal the recomputed value written at the
-precision the text uses. A claim whose sentence is missing is reported as not found.
+report's Status paragraph (from "**Status:" to the first blank line, if it comes before the
+summary) and the summary section (from "## Cycle N summary" to the next "## " heading) are read,
+with whitespace collapsed so that a sentence may wrap. A figure must equal the recomputed value
+written at the precision the text uses. A claim whose sentence is missing is reported as not found.
 
 The sentences that say how far the summary goes must agree: each names the same last session N
-("sessions 1 to 14", "In all 14 sessions", "through session 14"), or N + 1 as the session that
-wrote it ("Session 15's row is added when it ends", "Session 15 rebuilt it with session 14's row",
-"(session 15)" after the test count). A partly updated summary fails that check. Two of those
-sentences, the gate record and the usage-limit bullet, rest on the git-ignored runner log, so only
-their session numbers are checked. The test count is not checked: no committed record holds it,
-and the live count changes with later cycles' tests.
+("sessions 1 to 14", "In all 14 sessions", "through session 14", the Status paragraph's "final
+through session 14"), or N + 1 as the session that wrote it ("Session 15's row is added when it
+ends", "Session 15 rebuilt it with session 14's row", "(session 15)" after the test count). A
+partly updated summary fails that check. Four of those sentences, the gate record, the
+usage-limit bullet and the Status paragraph's two, rest on the git-ignored runner log or only on
+the other sentences, so only their session numbers are checked. The test count is not
+checked: no committed record holds it, and the live count changes with later cycles' tests. The
+number of checked sentences that the summary states is checked against `CLAIMS`.
 
     python3 -m research.experiments.summary_numbers reports/CYCLE_01.md
 """
@@ -52,13 +56,15 @@ TAILS = r"\d+ of \d+(?:(?:, | and )\d+ of \d+)*"  # "9 of 39, 27 of 110 and 20 o
 
 
 def summary_section(text: str) -> str:
-    """The summary section with whitespace collapsed; empty if there is none."""
+    """The Status paragraph before the summary, if any, and the summary section, with whitespace
+    collapsed; empty if there is no summary section."""
     m = re.search(r"^## Cycle \d+ summary[ \t]*$", text, re.M)
     if not m:
         return ""
     rest = text[m.end():]
     end = re.search(r"^## ", rest, re.M)
-    return " ".join((rest[:end.start()] if end else rest).split())
+    status = re.search(r"^\*\*Status:[^\n]*(?:\n[^\n]+)*", text[:m.start()], re.M)
+    return " ".join(((status.group(0) if status else "") + "\n" + (rest[:end.start()] if end else rest)).split())
 
 
 def number(text: str) -> int:
@@ -453,6 +459,27 @@ def _records(m: re.Match, rec: Records, ctx: dict[str, Any]) -> list[str]:
     return problems
 
 
+def _status(m: re.Match, rec: Records, ctx: dict[str, Any]) -> list[str]:
+    """The Status paragraph's 'final through session N'. It rests on the other sentences, so only
+    the session number is checked."""
+    n = int(m["n"])
+    named(ctx, "status", n)
+    return _ledger_has(rec, n)
+
+
+def _status_by(m: re.Match, rec: Records, ctx: dict[str, Any]) -> list[str]:
+    """'Session N+1 did the same through session N and marked it final.'"""
+    n = int(m["n"])
+    named(ctx, "status_through", n)
+    named(ctx, "status_by", int(m["by"]) - 1)
+    return _ledger_has(rec, n)
+
+
+def _claim_count(m: re.Match, rec: Records, ctx: dict[str, Any]) -> list[str]:
+    """The summary's own statement of how many sentences this module checks."""
+    return [] if int(m["k"]) == len(CLAIMS) else [f"this module checks {len(CLAIMS)} sentences"]
+
+
 Check = Callable[[re.Match, Records, dict[str, Any]], list[str]]
 
 # (name, sentence pattern, check). Checks run in this order; later ones use earlier ones' context.
@@ -500,6 +527,11 @@ CLAIMS: tuple[tuple[str, str, Check], ...] = (
                     r"(?P<n>\d+), passed every gate", _gate_record),
     ("usage_limit", r"has not met a real limit message \(none occurred in sessions 1 to (?P<n>\d+)\)", _usage_limit),
     ("experiment_records", rf"(?P<count>\d+) experiment records \((?P<first>{EXP}) to (?P<last>{EXP})\)", _records),
+    # Added by session 17: the Status paragraph says how far the final summary goes.
+    ("status", r"\*\*Status: the summary is final through session (?P<n>\d+);", _status),
+    ("status_by", r"Session (?P<by>\d+) did the same through session (?P<n>\d+) and marked it final\.",
+     _status_by),
+    ("claim_count", r"`research/experiments/summary_numbers\.py` checks (?P<k>\d+) sentences", _claim_count),
 )
 
 
