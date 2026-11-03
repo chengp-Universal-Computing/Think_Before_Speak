@@ -149,6 +149,14 @@ class ComposerTests(unittest.TestCase):
         pkt = Composer(ws).compose("x", ["login-page"])
         self.assertTrue(any("auth-service" in n for n in pkt.notes))
 
+    def test_two_hop_dependency_is_reported_not_dropped(self):
+        ws = sample_ws()
+        ws.add(Concept.new("CDN", kind="entity", definition="Edge cache in front of the app."))
+        ws.get("latency-budget").relate("depends_on", "cdn")
+        pkt = Composer(ws).compose("x", ["login-page"])
+        self.assertNotIn("cdn", [c.id for c in pkt.concepts])
+        self.assertTrue(any("`cdn`" in n and "closure depth 1" in n for n in pkt.notes))
+
     def test_compose_from_text(self):
         pkt = compose_from_text("We need to make the export fast. Exports must not exceed 50 MB.", "Faster export")
         self.assertEqual(pkt.status, "needs_clarification")

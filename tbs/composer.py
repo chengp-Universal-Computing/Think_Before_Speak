@@ -169,6 +169,13 @@ class Composer:
                         selected.setdefault(r.target, self.ws.get(r.target))
                     else:
                         notes.append(f"`{cid}` {r.type} `{r.target}`, which is not defined in the workspace")
+            # Cycle 1 closure is one hop. Say what was left out rather than drop it silently.
+            for cid in list(selected):
+                if cid in primary:
+                    continue
+                for r in self.ws.get(cid).relations:
+                    if r.target not in selected:
+                        notes.append(f"context `{cid}` {r.type} `{r.target}`, not included (closure depth 1)")
         return ConceptPacket(intent=intent, concepts=list(selected.values()), primary=primary,
                              sender=sender, receiver=receiver, notes=notes)
 
