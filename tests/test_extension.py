@@ -96,6 +96,7 @@ class GeneratedData(unittest.TestCase):
     def test_equals_the_python_export(self):
         committed = (EXT / "generated" / "tbs_data.js").read_text(encoding="utf-8")
         self.assertEqual(committed, extension_export.render())
+        self.assertTrue(committed.isascii())     # U+2028 and the other spaces stay escaped
 
     def test_clarify_instruction_covers_every_guideline_kind(self):
         d = extension_export.data()
@@ -104,6 +105,34 @@ class GeneratedData(unittest.TestCase):
         self.assertEqual(len(bullets), len(KINDS))
         self.assertIn("untested", d["clarify"]["note"])
         self.assertIn("do not answer yet", d["clarify"]["instruction"])
+
+    def test_offline_checker_is_wired_to_the_exported_rules(self):
+        from tbs.candidates import elicitation_det_v2p as det_v2p
+        js = (EXT / "popup.js").read_text(encoding="utf-8")
+        html = (EXT / "popup.html").read_text(encoding="utf-8")
+        self.assertIn('import { makeChecker } from "./det_v2p.js";', js)
+        self.assertIn("makeChecker(TBS_DATA.elicit)", js)
+        self.assertIn("TBS_DATA.elicit_note", js)
+        self.assertNotRegex(html, r'id="elicit"[^>]*disabled')
+        d = extension_export.data()
+        self.assertEqual(d["elicit"], det_v2p.RULES)
+        self.assertIn("weak offline baseline", d["elicit_note"])
+
+    def test_answers_go_back_through_the_same_insert_function(self):
+        js = (EXT / "popup.js").read_text(encoding="utf-8")
+        html = (EXT / "popup.html").read_text(encoding="utf-8")
+        self.assertIn('<button id="insert-answers" type="button" hidden>', html)
+        self.assertIn('["Clarifications:", ...lines]', js)
+        # Both writes to the page use appendToFocusedBox, and the read matches the boxes it writes.
+        self.assertEqual(js.count("func: appendToFocusedBox"), 2)
+        self.assertEqual(js.count("func: readFocusedBox"), 1)
+        reader = js[js.index("function readFocusedBox"):js.index("function clearQuestions")]
+        self.assertIn("HTMLTextAreaElement", reader)
+        self.assertIn("isContentEditable", reader)
+        self.assertNotIn("HTMLInputElement", reader)
+        # Every element the popup looks up exists in the page.
+        for el_id in re.findall(r'getElementById\("([^"]+)"\)', js):
+            self.assertIn(f'id="{el_id}"', html, el_id)
 
     def test_popup_uses_the_data_and_says_what_is_untested(self):
         js = (EXT / "popup.js").read_text(encoding="utf-8")

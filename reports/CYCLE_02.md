@@ -31,12 +31,12 @@ the runner appends its measured record between `runner:begin` and `runner:end` m
 | Context Closure | **Built** (session 27), with 0.1 mode. Session 28 added choice 7 (the depth limit). | `tbs/closure.py`, spec §5 draft 4 (seven choices for the owner), EXP-0025. D3 and D4 run on their draft defaults. |
 | Recursive Inlining | **Built as a text function** (session 27), and **a packet rendering option**, off by default (session 28) | `tbs/inline.py`, `tests/test_inline.py`, spec §6 draft 3 (four choices). Cost on saved packets not measured: no Cycle 1 packet has an in-text reference. |
 | Portable Representation Packages | **Built** (session 27): `tbs.package/0.1`. The packet's self-contained and pinned modes were built in session 28. | `tbs/package.py`, `tests/test_package.py`, spec §8 draft 3 (five choices for the owner); `tbs/packet02.py` |
-| Chrome MV3 extension | **First increment built** (session 28): manifest (`activeTab` and `scripting` only), a popup with the "ask the assistant to clarify first" action, data exported from Python, structural tests, an owner checklist. The offline checker is not ported (`det_v2`'s regexes are outside the portable subset). No JavaScript has been run: there is no `node` and no browser in sessions. | `extension/`, `tbs/extension_export.py`, `tests/test_extension.py`, `extension/INSTALL.md`; ADR-0004 §4 |
+| Chrome MV3 extension | **Both actions built.** Session 28: the manifest (`activeTab` and `scripting` only), the "ask the assistant to clarify first" action, data exported from Python, structural tests and an owner checklist. Session 29: the offline checker `det_v2p`, det_v2 ported with no regexes. In Python it equals det_v2 on 10,220 texts (EXP-0026), and the JavaScript is a line-by-line transcription. No JavaScript has been run: there is no `node`, and `jsc` needs an approval. | `extension/`, `tbs/extension_export.py`, `tbs/candidates/elicitation_det_v2p.py`, `tests/test_extension.py`, `tests/test_det_v2p.py`, `extension/INSTALL.md`; ADR-0004 §4 |
 | Comparison with natural-language baselines | **Pre-registered** (session 27): EXP-0024, arms 1 to 4 and 3L, crossed with the guess instruction. **Driver complete and the dev pipeline run** (session 28; 21 calls, USD 0.15, dev only). Held-out runs not started. | `research/experiments/EXP-0024-cross-context-preregistration.md`, `research/experiments/exp_0024_runs.py`, `research/experiments/EXP-0024/runs/`. D5 is still provisional; linker v1 is spec §3.4 |
-| Installable extension prototype | **Loadable unpacked, not yet verified** (session 28). One of its two actions is built. The owner checklist in `extension/INSTALL.md` has not been run. | `extension/` |
+| Installable extension prototype | **Loadable unpacked, not yet verified.** Both actions are built (sessions 28 and 29). The owner checklist in `extension/INSTALL.md` (11 items, with expected outputs) has not been run, nor has the JavaScript parity runner `tests/js/det_v2p_parity.js`. | `extension/` |
 | Verified concept compilation | **Mostly built.** The parser, digest and resolver (session 26); the closure with 0.1 mode, packages and inlining (session 27); `tbs.packet/0.2` with its rendering, receiver parity, inlining as a rendering option, and the CLI's `compile`, `resolve`, `pack` and 0.2 `verify` (session 28). No shared conformance cases for packets yet, for the extension's port. | The Cycle 1 reference is pinned by `tests/test_cycle1_packets.py`; EXP-0023, EXP-0025; `tests/test_packet02.py`, `tests/test_cli02.py`; spec draft 4 |
 | Cross-context communication tests | **Tasks frozen and labelled** (session 28). The dev stage was done in session 27. In session 28 the 8 held-out tasks were authored blind, all accepted with no repair round, and frozen (`research/benchmarks/cross_context_v1/heldout.json`, sha256 `6cbd5e41…`). Section 9's validity checks pass on all 8. The second labeller matched all 55 author referents. The held-out runs come next, in testing_verification. | `research/benchmarks/cross_context.py`, `tbs/linker.py`, EXP-0024 |
-| This report | Sessions 25 to 28 | |
+| This report | Sessions 25 to 29 | |
 
 ## Runner session 25 (2026-11-03): the reference parser (spec §3) and spec draft 1
 
@@ -566,3 +566,91 @@ last part.
 - the held-out runs, the gold check and the model elicitors. They belong to testing_verification,
   from 01:27:46Z;
 - shared conformance cases for 0.2 packets, for a JavaScript port.
+
+## Runner session 29 (2026-11-03): the offline checker, det_v2 ported to steps both languages share
+
+Session 29 ran in the implementation phase from about 21:45Z. It made no model calls and used one
+read-only reviewer subagent. ADR-0004 is still **proposed** (line 3), and the session found no
+owner input: the tree started clean at `b6bfebe`, the runner's session 28 commit.
+
+**The task:** the handoff's step (2), the extension's disabled "Check my request offline"
+action. det_v2's regexes mean something else in JavaScript, so the rules had to be ported first.
+
+**det_v2p** (`tbs/candidates/elicitation_det_v2p.py`; EXP-0026). It is a new candidate, and
+det_v2 is its control, unchanged.
+- **No regular expressions.** Each det_v2 pattern is rewritten as character and token steps that
+  reproduce its backtracking order:
+  - ordered literal alternatives, with an optional suffix tried first;
+  - lazy filler words tried fewest first;
+  - `\b` as a function of the characters on either side;
+  - `finditer` as a scan from each match's end.
+- **Character tests follow Python.** Above U+007F, Python's `\w`, `isalpha`, `isupper` and `\d`
+  are looked up in code-point ranges frozen from this Python (3.14, Unicode 16.0.0). The tables
+  are `tbs/candidates/det_v2p_unicode.json`, 18 KB.
+  - The JavaScript reads the same tables, so it does not depend on Chrome's Unicode version.
+  - A first version used `\p{...}` classes. The review showed that Chrome 102, the manifest's
+    minimum, predates Unicode 15, so a letter added in Unicode 15 next to "TBD" would change the
+    result. Hence the tables.
+- **The first version used ASCII word characters.** The non-ASCII cases showed what that cost:
+  it missed "the café budget" and flagged "QUIPE" in "ÉQUIPE". Following Python's Unicode
+  classes fixed both.
+- **By design:**
+  - 23 other Python whitespace characters (U+00A0, U+2028 and others) become a plain space;
+  - case folding is ASCII;
+  - the tables stay at Unicode 16.0.0.
+- **Parity with det_v2**, comparing sentences and every ambiguity's kind, span, sentence index and
+  question:
+  - all 168 committed elicitation texts (texts only, no gold);
+  - 52 shared cases;
+  - 5,000 random texts and 5,000 structured random texts, reaching all 15 question forms;
+  - all 11 non-ASCII texts on ambiguities (2 differ in sentence text only, by design).
+- **Eight mutations** of the port each make between 4 and 446 of 3,220 texts differ. One mutation
+  first changed nothing. That was a bug in the mutation itself, and the fixed version changes 6.
+
+**The extension's second increment.**
+- `extension/det_v2p.js` is a line-by-line transcription, with no regular expressions either.
+  Each Python step has a JavaScript function of the same name (a test checks the names), and
+  strings are arrays of code points.
+- The rules and the Unicode tables are exported as data in `TBS_DATA.elicit`, from det_v2p's
+  `RULES`. Every rule literal is ASCII, and `tbs_data.js` is ASCII only.
+- **"Check my request offline" is enabled.** It reads the focused box with
+  `chrome.scripting.executeScript` and lists the questions in the popup, without changing the
+  page. "Or check text pasted here" does the same for pasted text.
+- The popup calls the checker a weak baseline (det_v2's F1 0.29 on v3, EXP-0007).
+- **The answer step** (ADR-0004 §4). Each question has an answer field, and "Add my answers to the
+  message" appends the answered ones to the box. They go through the same insert function as the
+  clarify action, as a plain-text `Clarifications:` block.
+  - ADR-0004 asked for a packet rendering here. Cycle 1 found the packet form costs more tokens
+    for no accuracy gain (EXP-0008, EXP-0022), so plain text is the default. A packet rendering is
+    an owner choice.
+- **The owner checklist** (`extension/INSTALL.md`) gains items 8 to 12, with expected questions
+  and answers taken from the Python port.
+- **A JavaScript parity runner** (`tests/js/det_v2p_parity.js`) checks 415 fixture cases. It runs
+  under `node` or `jsc`, or through `tests/test_det_v2p.py` when `TBS_JS_ENGINE` is set.
+
+**Review.** A read-only subagent compared the JavaScript with the Python line by line, without
+running anything (655 s, 157,414 tokens, which the ledger misses). **It found no transcription
+bug.** It raised two discrepancies:
+- `elicit(text, null)` threw in JavaScript. This is fixed. The popup never passes `null`.
+- The `\p{...}` Unicode drift. This is fixed by the frozen tables.
+
+It also noted two gaps:
+- A single-line `<input>` was read but could not be written. This was already removed, and a test
+  now checks that reading and writing accept the same boxes.
+- Boxes inside frames or shadow roots read as "no box". This is unchanged: it is the checklist's
+  frames item, and fixing it needs host permissions, an owner decision.
+
+**Still not run: any JavaScript.** There is no `node`. JavaScriptCore's `jsc` exists on this
+machine, but running it needed an approval the unattended session could not get. The session did
+not route around that. Allowing a local engine for the parity test is an owner decision.
+
+**Tests and gates.** `tests/test_det_v2p.py` has 15 tests, 1 skipped without an engine, and
+`tests/test_extension.py` has 9, 2 of them new. The full suite ran 519 tests, with 1 skipped (the JavaScript engine test), and all 5 gates passed on the final tree (`python3 -m gates check`, finished 22:23:01Z). The elicitation champion is
+unchanged at F1 0.9388.
+
+**Not done:**
+- any JavaScript execution. The owner checklist (12 items) and the parity runner wait for the
+  owner;
+- a packet rendering in the answer step, which is an owner choice;
+- shared conformance cases for 0.2 packets;
+- the held-out runs of EXP-0024, which belong to testing_verification, from 01:27:46Z.
