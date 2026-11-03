@@ -333,6 +333,57 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
   together with the other unpinned v2/v3 data. The v3 pilot tasks are dev data and need no
   pin.
 
+## Runner session 6 (2026-11-03): combine-heavy pilot (EXP-0010) and cue ablation (EXP-0011)
+
+- New tooling:
+  - `research/benchmarks/combine_check.py` measures from the task file alone whether combine
+    questions really need scattered facts. A question's window is the smallest stretch of the
+    thread holding one occurrence of every evidence string. The module also checks the
+    combine-heavy question mix. 9 tests.
+  - `research/benchmarks/cue_ablation.py` checks that an ablated file changes only the combine
+    question texts. 3 tests.
+  - `research/experiments/exp_0010.py` and `exp_0011.py` implement the pre-registered rules
+    (3 and 1 tests).
+  - Measured on the EXP-0009 pilot, combine questions already spanned 775 to 1,814 words, so
+    distance was never the missing ingredient.
+- **EXP-0010** was pre-registered at 10:12Z, before any task existed.
+  - Two blind authors wrote one task each: about 2,250-word threads with 12 of 20 questions
+    combine. 23 of the 24 combine questions need 4 to 8 facts spread over 655 to 1,764 words,
+    and all 24 carry superseded or distractor traps.
+  - Frozen at 10:46:31Z, sha256 `c6be8e2ed04b...`; the session read no content before the runs.
+  - 14 receiver calls, 0 errors, $0.30.
+  - **Result: no-go.** opus and sonnet confirmed all 40 gold answers, and **haiku made 0 errors in
+    120 answers**, 72 of them combine answers. The threshold was 10%.
+  - Exploratory: every question named its inputs ("Using the current per-worker throughput and
+    ..."), and two of EXP-0009's three haiku false UNKNOWNs did not. That gave the post-hoc
+    hypothesis H-0006: uncued combination is the hard part.
+- **EXP-0011** was pre-registered at 10:51Z, before any rewrite existed. It is a cue ablation on
+  the same two tasks with the gold unchanged.
+  - A blind rewriter removed the input cues: texts went from 35 to 17 words on average, for
+    example "How many workers does eu-west-1 need at peak?". A deterministic check confirmed that
+    nothing else changed.
+  - Frozen at 10:57:19Z, sha256 `daa72bbdf2ce...`.
+  - 20 receiver calls, 0 errors, $0.31.
+  - **Result: no-go.** Uncued, haiku made 1 error in 120 (one false UNKNOWN). The concurrent cued
+    control made 0 in 120. Sign test p = 1.0, and opus and sonnet made 0 in 80.
+  - **H-0006 is not supported.**
+- **Finding: quiz answers about a handoff are at the ceiling in every design tried, EXP-0003
+  through EXP-0011.** That covers short and long threads, traps, superseded chains, cued and
+  uncued multi-hop combination, and haiku as receiver. A quiz cannot show whether a packet helps
+  or hurts. Per the pre-registered rules, v3 moves to work-applying receivers: a work order whose
+  artifact a deterministic checker scores.
+- Exploratory signal, not evidence yet: haiku picked no "required" clarification in 12 runs on
+  these long threads (0 of 24). opus picked 2 of 8 cued and 6 of 8 uncued. The labels are
+  single-author and need a blind relabel by two labellers. If they hold, clarification
+  behaviour on long threads is off the ceiling.
+- Side artifact: `tbs/candidates/compact_render.py`, a compact packet rendering kept as a
+  candidate only, with 5 tests.
+  - Offline it is 0.82x tbs_md in characters and 0.83x in words, and it keeps every evidence
+    string on all 10 v2 tasks.
+  - Tokens are unmeasured, and it is not wired into any arm.
+  - `render_markdown` is unchanged.
+- Tests: 164, all passing (21 new). All 5 gates pass.
+
 ## Risks
 
 - Agent permissions: `acceptEdits` with an allow-list. Shell access through
