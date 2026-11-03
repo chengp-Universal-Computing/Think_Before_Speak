@@ -62,6 +62,8 @@ DEFAULT_CONFIG = {
     "agent_command": [
         "claude", "-p", "--output-format", "json",
         "--permission-mode", "acceptEdits",
+        "--model", "claude-opus-5-5",
+        "--effort", "max",
         "--allowedTools", "Read", "Edit", "Write", "Glob", "Grep",
         "Bash(python3:*)", "Bash(python:*)", "Bash(git status:*)", "Bash(git diff:*)",
         "Bash(git log:*)", "Bash(ls:*)", "Bash(cat:*)", "Bash(mkdir:*)",
