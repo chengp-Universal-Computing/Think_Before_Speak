@@ -1,8 +1,22 @@
 # TBS protocol 0.2: references, scope, closure and packages (draft)
 
-- Status: **draft 0** (runner session 13, 2026-11-03). It is for the owner to review together with
-  ADR-0004, which is itself only proposed. Nothing in this draft is implemented.
-- §11 lists the decisions still open.
+- Status: **draft 1** (runner session 25, 2026-11-03; draft 0 was session 13). It is for the owner
+  to review together with ADR-0004, which is itself only proposed.
+- Implemented so far: the reference parser of §3 (`tbs/references.py`, `tbs/portable_regex.py`,
+  `tests/test_references.py`). Nothing else in this draft is built.
+- §11 lists the decisions still open. None of D1 to D7 is settled; draft 1 adds a recommendation
+  for D5.
+- **Changes in draft 1.** Implementing §3 showed where draft 0 left the parser's behaviour open:
+  1. §3.2 now fixes the masking rules (fenced blocks, code spans, URLs), so that a JavaScript port
+     finds exactly the same references.
+  2. URL schemes match in either case, and a URL ends at ASCII whitespace.
+  3. The URL scheme is capped at 32 characters. Draft 0's `*` makes the scan quadratic on a long
+     run of letters.
+  4. Lints are reported only outside masked text, and relation targets outside the grammar are
+     lints too.
+  5. §3.3 orders attribute values by key, in code-point order.
+  6. Offsets are not portable, and fields are named by JSON Pointer.
+  7. §7.1 and §7.2 note that key order is by code point, which a JavaScript verifier has to copy.
 - MUST, SHOULD and MAY are used as in RFC 2119.
 - Background and yardstick: `research/decisions/ADR-0004-cycle2-plan.md`, sections 1 to 3.
 
@@ -75,15 +89,41 @@ The same grammar as one regular expression:
   - string attribute values, recursively inside lists and objects;
   - relation `note`s;
   - the packet `intent`.
-- **Not in:** `id`, `name`, `kind` and `source`. Not inside:
-  - a code span: a backtick run of length n opens it, and the next backtick run of exactly length
-    n closes it, as in CommonMark;
-  - a fenced block: from a line that starts with three or more backticks or tildes to the next line
-    that starts with the same fence;
-  - a URL: `[a-z][a-z0-9+.-]*://` followed by non-whitespace.
-- **Malformed text.** Text matching `\[\[[^\[\]\n]{1,200}\]\]` that is not a reference (for example
-  `[[Retention Rule]]` or a 16-hex pin) stays literal text. The parser reports it as a `malformed`
-  lint, not an error.
+- **Not in:** `id`, `name`, `kind`, `source`, `scope` and `aliases`.
+- **Not inside masked text.** There are three kinds of masked text, found in this order. Lines are
+  split at `\n` only.
+  1. **Fenced blocks.**
+     - A line that starts, after at most 3 spaces, with 3 or more backticks or tildes opens a
+       block. The exception is a backtick opener whose rest of line contains a backtick: that is
+       inline code.
+     - The block ends at the first later line that is, after at most 3 spaces, a run of the same
+       character at least as long, followed only by spaces, tabs or `\r`.
+     - An unclosed block runs to the end of the field.
+     - Indented code blocks are not masked.
+  2. **Code spans**, outside fenced blocks.
+     - Text is cut into paragraphs at blank lines (only spaces, tabs or `\r`) and at fence lines.
+     - Within a paragraph, a backtick run of length n opens a span, and the next run of exactly
+       length n closes it, as in CommonMark.
+     - A run with no closer is literal text, and the scan goes on after it.
+     - Backslash escapes are not recognised.
+  3. **URLs**, in the text left over: `[A-Za-z][A-Za-z0-9+.-]{0,31}://[^ \t\n\r\f\v]+`.
+     - The scheme matches in either case (RFC 3986).
+     - The scheme is capped at 32 characters, which keeps the scan linear. With `*`, every position
+       in a long run of letters would rescan the run, in Python and in JavaScript.
+- **Malformed text.** Outside masked text, text matching `\[\[[^\[\]\n]{1,200}\]\]` that is not a
+  reference stays literal text, for example `[[Retention Rule]]` or a 16-hex pin. The parser
+  reports it as a `malformed` lint, not an error. A relation target outside the grammar of §3.3
+  (for example `Bad Id`) is a `malformed` lint too, with the relation type as `via`. The resolver
+  decides what it means.
+- **Positions.** Reports name a field by JSON Pointer (RFC 6901) into the concept or packet
+  object, for example `/constraints/2` or `/attributes/answers/Which page?`. Character offsets are
+  diagnostics only and never enter a hash or a compared report, because Python counts code points
+  and JavaScript counts UTF-16 units.
+- **Implementation and shared cases.**
+  - The parser is `tbs/references.py`.
+  - `docs/protocol/conformance/references-0.2.json` holds 46 cases, written by hand from this
+    section. Every implementation must pass them, including the extension's.
+  - The shared patterns pass `tbs/portable_regex.py`, the common-subset check of §10.
 
 ### 3.3 Relation targets
 
@@ -91,7 +131,12 @@ A relation's `target` uses the reference grammar without the brackets: `id`, `a/
 each with an optional `@sha256:...`. A 0.1 target, a plain id, is the unqualified case.
 
 A concept's **references** are its relations, in the order written, followed by its in-text
-references in field order (as listed in §3.2) and then by position.
+references in field order and then by position. The field order is:
+1. `definition`;
+2. `constraints`, `examples`, `counterexamples` and `open_questions`, item by item;
+3. string attribute values, recursively, with object keys in code-point order and list items in
+   order;
+4. each relation's `note`.
 
 ## 4. Scope and resolution
 
@@ -212,6 +257,9 @@ that contains the primaries and is closed under followed references up to `depth
   - the packet formula with `ensure_ascii=False` does not.
 - **Strength.** 16 hex digits detect accidental change. They do not detect a deliberate collision,
   which needs about 2^32 attempts.
+- **Key order** (draft 1). `sort_keys` orders keys by code point. JavaScript's default sort
+  compares UTF-16 units, which puts characters above U+FFFF before U+E000 to U+FFFF. So a
+  JavaScript verifier must sort keys by code point. The same applies to every 0.2 hash.
 
 ### 7.2 The 0.2 rule
 
@@ -284,11 +332,13 @@ that contains the primaries and is closed under followed references up to `depth
 ## 10. Conformance tests (what "verified compilation" means)
 
 These follow ADR-0004 section 3.
-- **Parser:**
+- **Parser** (built in draft 1: `tests/test_references.py`):
   - the grammar examples;
   - code-span, fenced-block and URL masking;
   - the `malformed` lint;
-  - a test that rejects Python-only regex syntax in exported rule data.
+  - a test that rejects Python-only regex syntax in exported rule data. `tbs/portable_regex.py`
+    is that check. The shared patterns pass it, and the extension's exported rule data will have to
+    pass it too.
 - **Resolver:** one test per class and flag, and a seeded generator. The generator builds random
   workspaces with sections, shadowing, `depends_on` cycles and imports, and checks that sender-side
   and receiver-side resolution are equal.
@@ -307,6 +357,6 @@ These follow ADR-0004 section 3.
 | D2 | Section-qualified references `[[a/b/id]]`. They are not in ADR-0004's list, but strict lexical scope otherwise gives no way to refer into a section. | Added |
 | D3 | Does the closure follow in-text references? | Yes, by default |
 | D4 | The order in which budgets cut | Breadth-first order. The alternative is priority by relation type. |
-| D5 | How a message written in prose gets references: sender-side linking or a deterministic mention linker (ADR-0004 section 5) | Not specified yet. It has to be decided before the cross-context benchmark is registered. |
+| D5 | How a message written in prose gets references: sender-side linking or a deterministic mention linker (ADR-0004 section 5) | Not decided; it has to be decided before the cross-context benchmark is registered. Draft 1 recommends, pending the owner, a deterministic mention linker over concept names and D7 aliases. The CLI and the extension would offer its matches for the sender to accept as `[[id]]`, so sender-side linking becomes a UI on the linker's output. Reasons: the linker runs without a model, which is the property ADR-0004 section 5 names as TBS's distinct contribution (only the gold labels need labellers); and the measure is then the linker itself, not how diligent a sender is. Still to specify before registration: the matching rule (case, word boundaries, plurals) and what counts as an unmatched definite description. |
 | D6 | Do packets carry the resolution report? | Optional. Receivers always recompute it and compare. |
 | D7 | Concept `aliases` (names a mention linker may match) | Added as an optional list of strings. They are hashed, because they change what a message can refer to. |
