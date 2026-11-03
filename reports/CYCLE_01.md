@@ -550,6 +550,79 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
   Observational only (see Risks).
 - Tests: 218, all passing (16 new). All 5 gates pass.
 
+## Runner session 9 (2026-11-03): compact packet rendering (EXP-0017) and the next direction (ADR-0003)
+
+- **EXP-0017, pre-registered at 13:19Z, before any receiver call.** It asks whether
+  `render_compact`, the candidate that drops the markdown structure, cuts receiver tokens
+  without harm.
+  - Inputs: the 24 saved condensed packets from EXP-0015/16, rendered both ways.
+  - Receivers: haiku x 3, with the unchanged work-order prompt.
+  - Controls: the markdown arm ran in the same shuffled batch, as a concurrent control. The
+    saved rows are a historical control.
+  - Rules: non-inferiority on required checks (1-point margin, cluster bootstrap), at least a
+    3% input-token cut, and a blind trap guard.
+- **One pre-run fix to the candidate.** Printing a rendering showed `Not: a. b.`, where the
+  full stop ends the scope of `Not:`, so `b` reads as a positive statement. Every example and
+  counterexample now gets its own label. Only the inputs had been seen.
+- **Run:** 144 calls in 131 s, 0 errors, $0.15. The md prompts are built by the same code path
+  as the saved runs' prompts (tested), and their input tokens agree within 2 per handoff.
+- **Result: adopt, by the registered rules.**
+  - Required failed: compact 6 of 792, md 7 of 792. The upper bound is +0.63 points, so compact
+    is non-inferior.
+  - Input tokens: 1,194.6 against 1,287.7, a **7.2% cut**, lower in 24 of 24 handoffs.
+  - The blind trap review, done **before** `analyze` this time, found 64 matches, all
+    set-asides, with 0 real uses in either arm.
+- **Reported and exploratory: the saving does not reach total cost.**
+  - haiku wrote about 6% more output tokens on compact text, mostly hidden reasoning. Input
+    plus output per call was flat (+0.6%), and cost per call rose in 18 of 24 handoffs (sign p
+    0.023).
+  - Set-aside lines rose: 51 against 13 concurrent and 24 saved, mostly on the 150-word packets.
+  - Two runs of the *identical* md prompts differ by 4 required failures and 11 set-aside
+    matches. The identical-prompt replication would itself fail the 1-point test (upper bound
+    1.26), so the test resolves about 1 point and no finer.
+- **What changed in the product.**
+  - `ConceptPacket.render_compact()` in `tbs/composer.py` gives byte-identical output to the
+    evaluated candidate on all 24 packets (digest test). It adds a `(kind, context)` tag for
+    one-hop context concepts.
+  - CLI: `python -m tbs compose ... --compact`, and `python -m tbs render packet.json
+    [--compact]`, which verifies hashes and then renders.
+  - The help text and docstring state the costs.
+  - `render_markdown` stays the default, and the runner's handoff rendering is unchanged. The
+    exploratory costs argue against any wider adoption.
+- **Lesson for pre-registration.** The registered token rule, taken from the handoff, counted
+  only input tokens. A cost claim needs input plus output and dollar cost as the primary
+  measure.
+- **ADR-0003: next direction (a), large-content multi-artifact handoffs.** It starts with a
+  cheap pilot (EXP-0018): one task built deterministically from the frozen dev work-order
+  tasks, with every check reused, blind senders with no budget plus one budgeted arm, and a
+  pre-registered go rule on loss at natural length.
+  - On go: fresh large tasks become Cycle 2's cross-context benchmark, and H-0004
+    (elicitation before sending) is tested there as a sender revision arm.
+  - On no-go: H-0001 is closed on every regime measured.
+
+  Not next: set-aside lines (c) as a direction, and rendering candidates judged on input
+  tokens alone.
+- **Handoff received** (tbs mode, from session 8). It was accurate and directly actionable.
+  Its `next-step` concept named the inputs, functions, call count and control, and EXP-0017
+  followed it. It also carried a flaw: it framed success as "cuts tokens" on input tokens.
+  Observational only (see Risks).
+- The exploratory analyses are committed as `research/experiments/exp_0017_explore.py` (`fails`,
+  `output`, `context`), not left in the git-ignored session helpers.
+- **EXP-0018 prep: a deterministic feasibility check, with no model calls.**
+  - New module: `research/benchmarks/multi_artifact.py`. It merges frozen tasks with prefixed
+    check ids, splits replies on `=== ARTIFACT n ===` markers, scores each task's checks on its
+    own block, and has a `--report`.
+  - **W03 + W04 merge cleanly**: both pass v2 and there are no cross-task pattern matches. That
+    gives 22 values over 2 artifacts.
+  - **W01 and W02 need preparation.** They need `inputs` for 7 derived checks and fresh work
+    orders. Their content-listing last messages can be cut without losing any non-derived
+    value.
+  - **The four tasks collide in 13 places** (task A's patterns match task B's thread or
+    reference). Per-artifact scoring and a pre-computed fidelity exclusion list are therefore
+    required (ADR-0003 addendum).
+- Tests: 241, all passing (23 new: 10 for the EXP-0017 driver, 3 for its exploratory module, 6
+  for `multi_artifact`, 3 for compact rendering, 1 for the CLI). All 5 gates pass.
+
 ## Risks
 
 - Agent permissions: `acceptEdits` with an allow-list. Shell access through

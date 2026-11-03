@@ -192,6 +192,37 @@ class CliTests(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(main(["verify", str(p)]), 0)
 
+    def test_compact_output_and_render_command(self):
+        from tbs.cli import main
+        import contextlib, io
+        with tempfile.TemporaryDirectory() as d:
+            ws = str(Path(d) / "ws.json")
+            with contextlib.redirect_stdout(io.StringIO()):
+                main(["--ws", ws, "add", "Budget", "--kind", "constraint",
+                      "--definition", "Spend at most 400 USD per month.", "--not", "500 USD (old cap)"])
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                self.assertEqual(main(["--ws", ws, "compose", "Plan infra", "budget", "--compact"]), 0)
+            compact = buf.getvalue()
+            self.assertIn("Budget (constraint): Spend at most 400 USD per month. Not: 500 USD (old cap).", compact)
+            self.assertNotIn("sha256:", compact)
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                self.assertEqual(main(["--ws", ws, "compose", "Plan infra", "budget", "--json"]), 0)
+            p = Path(d) / "pkt.json"
+            p.write_text(buf.getvalue())
+            for flag, want in (([], "# TBS Packet: Plan infra"), (["--compact"], "Handoff: Plan infra")):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(main(["render", str(p), *flag]), 0)
+                self.assertTrue(out.getvalue().startswith(want), out.getvalue()[:40])
+            self.assertEqual(out.getvalue().strip(), compact.strip())
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                main(["--ws", ws, "compose", "Plan infra", "budget", "--json", "--compact"])
+            p.write_text(p.read_text().replace("400 USD", "450 USD"))   # tampered content fails verification
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(ValueError):
+                main(["render", str(p), "--compact"])
+
 
 if __name__ == "__main__":
     unittest.main()

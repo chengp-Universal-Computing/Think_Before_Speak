@@ -62,8 +62,38 @@ class CompactRenderTests(unittest.TestCase):
         self.assertIn("Depends on: Rate limit; missing-id (owner unknown).", text)
         self.assertIn("Clarified: Which flag? -> payouts_v2_enabled.", text)
         self.assertIn("Acceptance case: BILL-1.", text)
-        self.assertIn("Rate limit (constraint): 60 rps per merchant.", text)
+        self.assertIn("Rate limit (constraint, context): 60 rps per merchant.", text)   # one-hop context
         self.assertIn("Notes: `rollout` depends_on `missing-id`", text)   # composer notes kept verbatim
+
+    def test_product_method_reproduces_the_evaluated_renderings(self):
+        """The adopted ConceptPacket.render_compact gives byte-identical text on the 24 EXP-0017
+        packets to the candidate that was evaluated (digest recorded before the move)."""
+        import hashlib
+        from research.experiments import exp_0017 as x
+        h = hashlib.sha256()
+        for p in x.load_packets():
+            pkt = build_packet({"id": p["task"], "intent": p["packet"]["intent"], "concepts": p["packet"]["concepts"]})
+            self.assertEqual(render_compact(pkt), pkt.render_compact())
+            h.update(p["key"].encode() + b"\0" + pkt.render_compact().encode() + b"\0")
+        self.assertEqual(h.hexdigest(), "9438d93758a47be6f552b07b58b7c4f76b3d1dd710bcb06047f119d90547f328")
+
+    def test_context_concepts_are_tagged(self):
+        ws = Workspace(name="t")
+        ws.add(Concept.new("Rate limit", kind="constraint", definition="60 rps per merchant"))
+        ws.add(Concept.new("Rollout", kind="goal", definition="Ship v2",
+                           relations=[Relation("depends_on", "rate-limit")]))
+        text = Composer(ws).compose("Hand off the rollout", ["rollout"]).render_compact()
+        self.assertIn("Rollout (goal): Ship v2.", text)
+        self.assertIn("Rate limit (constraint, context): 60 rps per merchant.", text)
+
+    def test_each_counterexample_and_example_carries_its_own_label(self):
+        ws = Workspace(name="t")
+        ws.add(Concept.new("Escalation", kind="decision", definition="primary, secondary, ic",
+                           counterexamples=["payments-secondary", "payments-em", "fraud-primary: remove"],
+                           examples=["page primary first", "then secondary"]))
+        text = render_compact(Composer(ws).compose("Write the policy", ["escalation"]))
+        self.assertIn("Not: payments-secondary. Not: payments-em. Not: fraud-primary: remove.", text)
+        self.assertIn("Example: page primary first. Example: then secondary.", text)
 
 
 if __name__ == "__main__":

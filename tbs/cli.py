@@ -5,7 +5,8 @@
     python -m tbs add <name> --kind goal --definition "..."  [--ws path]
     python -m tbs answer <concept-id> <question-index> "answer"
     python -m tbs list
-    python -m tbs compose "intent" <id> [<id> ...] [--json]
+    python -m tbs compose "intent" <id> [<id> ...] [--json | --compact]
+    python -m tbs render packet.json [--compact]   # verify, then render a packet JSON file
     python -m tbs verify packet.json
 """
 
@@ -54,12 +55,21 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("list", help="list concepts and open questions")
 
+    compact_help = ("plain-text rendering without markdown structure (EXP-0017: 7%% fewer receiver input "
+                    "tokens and no measured accuracy loss, but haiku receivers wrote more output, so "
+                    "total tokens were flat, and listed counterexamples as 'excluded' values more often)")
     c = sub.add_parser("compose", help="compose a concept packet")
     c.add_argument("intent")
     c.add_argument("ids", nargs="+")
-    c.add_argument("--json", action="store_true")
+    fmt = c.add_mutually_exclusive_group()
+    fmt.add_argument("--json", action="store_true")
+    fmt.add_argument("--compact", action="store_true", help=compact_help)
     c.add_argument("--sender", default="")
     c.add_argument("--receiver", default="")
+
+    r = sub.add_parser("render", help="verify a packet JSON file and render it for a reader")
+    r.add_argument("path")
+    r.add_argument("--compact", action="store_true", help=compact_help)
 
     v = sub.add_parser("verify", help="verify a packet JSON file's hashes")
     v.add_argument("path")
@@ -119,11 +129,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "compose":
         pkt = Composer(ws).compose(args.intent, args.ids, sender=args.sender, receiver=args.receiver)
-        print(pkt.to_json() if args.json else pkt.render_markdown())
+        print(pkt.to_json() if args.json else pkt.render_compact() if args.compact else pkt.render_markdown())
         return 0 if pkt.status == "ready" else 2
-    if args.cmd == "verify":
+    if args.cmd in ("verify", "render"):
         with open(args.path, encoding="utf-8") as f:
             pkt = ConceptPacket.from_json(f.read(), verify=True)
+        if args.cmd == "render":
+            print(pkt.render_compact() if args.compact else pkt.render_markdown(), end="")
+            return 0 if pkt.status == "ready" else 2
         print(f"ok {pkt.packet_hash()} status={pkt.status}")
         return 0
     return 1
