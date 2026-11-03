@@ -6,8 +6,10 @@ segment that built the prototype and the runner. The runner started the
 runner session adds its own "Runner session N" section below. At the cycle
 boundary (18:51:46Z) the runner adds its measured record between
 `runner:begin` and `runner:end` markers. The **Cycle 1 summary** below was
-written by runner session 13, which started at 15:16Z. Later sessions update its
-numbers until the boundary.
+written by runner session 13, which started at 15:16Z. Session 14 checked it
+against the records and the ledger, corrected it, and brought its numbers up to
+date (see "Runner session 14"). Later sessions update its numbers until the
+boundary.
 
 ## Cycle 1 summary
 
@@ -16,9 +18,9 @@ numbers until the boundary.
 | Item | State | Evidence |
 |---|---|---|
 | Functional MVP prototype | Done | The TBS core and CLI (`python3 -m tbs elicit`, `add`, `answer`, `list`, `compose`, `verify`, `render`). The runner has used TBS packets for its own session handoffs since session 1. |
-| Tests passing | Done | 292 tests pass and all 5 gates pass (session 13). Every runner session, 1 to 12, passed every gate, was committed, and was pushed with the remote ref read back (`runner.log`). |
+| Tests passing | Done | 311 tests pass and all 5 gates pass (session 14). Every runner session, 1 to 13, passed every gate and was committed and pushed, with the remote ref read back. The runner logs this in the git-ignored `orchestrator/state/runner.log`, and the commits are on `origin/dev/tbs-autonomous-research`. |
 | This report | Done | It is updated until the boundary, and then the runner adds its measured block. |
-| Verify the repository and preserve history | Done | All work is on `dev/tbs-autonomous-research`; `main` was not modified. Session 2 created commits itself, against instructions; the runner kept and gated them. |
+| Verify the repository and preserve history | Done | All work is on `dev/tbs-autonomous-research`. `origin/main` is still the single initial commit `aca85e1`. Session 2 created commits itself, against instructions; the runner kept and gated them. |
 | Architecture; Concept Representation, Elicitation, Workspace; Composer | Done | ADR-0001; `tbs/concept.py`, `elicitation.py`, `workspace.py`, `composer.py` |
 | Initial tests and benchmarks | Done | 22 experiment records (EXP-0001 to EXP-0022) and the benchmark modules in `research/benchmarks/` |
 | TBS packets for session-to-session handoffs | Done | The runner alternates TBS and prose handoffs, compared in EXP-0022 |
@@ -33,8 +35,12 @@ numbers until the boundary.
   - markdown and JSON packets, plus `render_compact`, opt-in (EXP-0017);
   - a model-backed elicitor, opt-in (`elicit --model haiku`; it refuses to run with an API key
     set).
-- **Candidates kept out of the product:** `tbs/candidates/elicitation_det_v2.py`. The control is
-  `tbs/controls/elicitation_v0.py`.
+- **Candidates kept out of the product:**
+  - `tbs/candidates/elicitation_det_v2.py`;
+  - `tbs/candidates/compact_render.py`, the evaluated reference that `render_compact` reproduces
+    byte for byte.
+
+  The control is `tbs/controls/elicitation_v0.py`.
 - **Runner (`orchestrator/`):**
   - 4 x 12 h cycles on wall-clock time;
   - a ledger, git checkpoints with read-back, pause and resume;
@@ -46,18 +52,24 @@ numbers until the boundary.
   - blind-labelled elicitation sets v2 and v3;
   - work orders (spec v2), blind senders and multi-artifact tasks;
   - combine and cue checks, and the clarification relabel;
-  - one driver per experiment.
+  - experiment drivers in `research/experiments/` for EXP-0001, 0005 and 0007 to 0022. EXP-0003,
+    0004 and 0006 ran from the benchmark modules, and EXP-0002 through the runner's entry point.
 - **Pins:** `tests/test_cycle1_packets.py` freezes 0.1 packet behaviour for Cycle 2 (session 13).
+- **Accounting** (session 14):
+  - `research/experiments/call_costs.py` sums the experiment calls that the ledger does not hold;
+  - `research/experiments/session_usage.py` recovers each session's complete usage from the CLI's
+    cost state (`orchestrator/token_ledger/cost_state_audit.json`).
 
 ### Verified results, by line of work
 
 | Line | Experiments | Result |
 |---|---|---|
-| Elicitation | EXP-0001, 0005, 0007 | Model elicitors beat the deterministic one on two independent, blind-labelled sets: F1 0.709 and 0.789 on v2, 0.648 and 0.657 on v3, against `det_v1`'s 0.286 and 0.140. Hand-written rules overfit: `det_v1` scores 0.94 on its own v1 and 0.29 on v2, and `det_v2` scores 0.90 on v2 and 0.29 on v3. |
-| Handoff form, receiver side | EXP-0003, 0004, 0006, 0008 to 0013 | Quizzes, clarification menus on blind gold and work orders are all at the ceiling, with no difference between forms. |
-| Handoff form, sender side | EXP-0014 to 0016, 0018, 0019 | Senders lose values only under tight budgets. The packet's lead at 150 words is its rendered length: it does not beat a length-matched note (p = 0.72). |
-| Cost of the packet form | EXP-0008, 0015 to 0018, 0022 | The packet costs 1.75x a prose digest of the same facts. On condensed handoffs its receivers read 13% more input tokens (EXP-0015, 0016). At natural length they read 69% more input but wrote 13% less output, so input plus output rose 9% and dollars fell 11% (EXP-0018). Compact rendering cuts input by 7.2%, but input plus output stays flat. The runner's packets are 1.07x their prose notes. |
-| Elicitation before sending | EXP-0020, 0021 | It is no better than a plain revision pass. The revision pass alone adds +1.17 values at the same length (p = 0.0005, replicated). |
+| Runner | EXP-0002 | A smoke test through the real entry point, with a stand-in agent and no tokens. Passing work was committed and pushed with read-back, an agent edit to `gates/gates.py` was rejected and kept on a candidate branch, and 3 bugs were found and fixed. |
+| Elicitation | EXP-0001, 0005, 0007 | `det_v1` beat the frozen v0 control on v1 (dev F1 0.824 to 0.939, holdout 0.815 to 0.963), on data the same agent wrote. Model elicitors beat `det_v1` on two independent, blind-labelled sets: F1 0.709 and 0.789 on v2, 0.648 and 0.657 on v3 (haiku, opus), against 0.286 and 0.140. On v1 dev they lose (0.686 and 0.575 against 0.939). Hand-written rules overfit: `det_v1` scores 0.94 on its own v1 and 0.29 on v2, and `det_v2` scores 0.90 on v2 and 0.29 on v3. |
+| Handoff form, receiver side | EXP-0003, 0004, 0006, 0008 to 0013 | Where forms were compared (EXP-0003, 0004 and 0008, and EXP-0006's re-score), quiz accuracy is at the ceiling in every arm. On blind clarification gold every arm asks every required question, and over-asking does not differ significantly between forms. The prose-only pilots found no design that leaves the ceiling: long threads, combine-heavy and uncued questions, and work orders (EXP-0009 to 0011, 0013). EXP-0012's blind relabel confirmed 1 of 4 long-thread clarifications, too few for a benchmark (ADR-0002). |
+| Handoff form, sender side | EXP-0014 to 0016, 0018, 0019 | Senders lose values only under tight budgets. At natural length on an 8,453-word, four-artifact task, every valid handoff carried 37 of 37 scored values (EXP-0018). The packet's lead at 150 words is its rendered length: it does not beat a length-matched note (p = 0.72). |
+| Cost of the packet form | EXP-0008, 0015 to 0018, 0022 | Against a prose digest of the same facts, the packet's handoff text is 1.75x the tokens (exploratory). Per receiver call that is +356 input tokens, output +2% (opus) and +9% (haiku), and dollars +9% and +10% (EXP-0008). On condensed handoffs packet receivers read 13% more input than note receivers; output and dollars by form were not reported (EXP-0015, 0016). At natural length packet senders cost 18% more per call, and receivers read 69% more input but wrote 13% less output: input plus output +9%, dollars −11% (EXP-0018). Compact rendering cuts input by 7.2%, but input plus output is flat (+0.6%) and dollars rose ($0.080 against $0.073 for 72 calls, EXP-0017). The runner's packets are 1.07x their prose notes (EXP-0022). |
+| Elicitation before sending | EXP-0020, 0021 | No better than a plain revision pass, with either elicitor (one dev task, haiku). The revision pass alone adds 1.17 values at the same length (p = 0.0005, replicated). |
 | Runner handoffs (rule 5) | EXP-0022 | Observational. No metric is flagged, the handoff is 0.5 to 2% of a session's input, and nothing was adopted. |
 
 ### Hypotheses (`research/hypotheses/H-0001-tbs-handoffs.md`)
@@ -65,10 +77,10 @@ numbers until the boundary.
 | | Status |
 |---|---|
 | H-0001 (a packet handoff is more accurate than prose of similar length) | Not supported on any stage measured; not closed by rule (ADR-0003 addendum 2) |
-| H-0002 (TBS handoffs reduce clarification overhead) | Not supported on blind gold (EXP-0006, EXP-0012) |
+| H-0002 (TBS handoffs reduce clarification overhead) | Not supported. On blind gold every arm asks every required question, and tbs_md over-asks slightly but not significantly (EXP-0006). Against a prose digest of the same facts there is no difference (EXP-0008). EXP-0012 re-scored prose-only runs, so it does not compare forms. |
 | H-0003 (more tokens per handoff, fewer per verified unit of work) | First half supported: the packet costs more (EXP-0008). Second half: no support from the alternating log (EXP-0022); the controlled version has not been run. |
-| H-0004 (elicitation before composing reduces rework) | Not supported, tested as elicitation before sending a lossy handoff (EXP-0020, EXP-0021) |
-| H-0005 (a model-backed elicitor beats the deterministic one) | Supported, on two independent model-labelled sets |
+| H-0004 (elicitation before composing reduces rework) | Not supported with either elicitor, tested as elicitation before sending a lossy handoff (EXP-0020, EXP-0021; one dev task, haiku). The robust effect is a plain revision pass, which adds 1.17 values. Closed for Cycle 1 (ADR-0003 addendum 5). |
+| H-0005 (a model-backed elicitor beats the deterministic one) | Supported on two independent model-labelled sets: F1 0.65 to 0.79 against `det_v1`'s 0.14 to 0.29 (EXP-0005, EXP-0007). There are no human labels. |
 | H-0006 (receivers fail mainly on uncued combination) | Not supported (EXP-0011) |
 | H-0007 (under a tight budget, packets carry more values than their extra length explains) | Not supported: the lead is length (EXP-0019) |
 
@@ -80,27 +92,50 @@ numbers until the boundary.
 - **The labels are model labels.** Every labeller and elicitor is a Claude model, there are no
   human labels, and the v2 and v3 data are unpinned (owner item).
 - **The product claim behind TBS is unsupported.** No Cycle 1 design showed that a structured
-  handoff helps a receiver who has the content. Cycle 2 tests the untested case: a receiver who
-  lacks the context (ADR-0004).
+  handoff helps a receiver, whether it had the whole thread or only a condensed handoff. In
+  EXP-0015 and EXP-0016, receivers that lacked a lost value wrote TODO, as their prompt told them
+  to. The untested case is narrower: a message that names context the receiver has never seen.
+  Cycle 2 tests it (ADR-0004, as reviewed).
 - **Not yet built:** the protocol features and the MV3 extension. Only a spec draft exists
   (`docs/protocol/tbs-0.2.md`, draft 0).
-- **Untested runner safeguards:** usage-limit detection has not met a real limit message, and
-  agent permissions are not a hard sandbox (Risks).
+- **Untested runner safeguards:** usage-limit detection has not met a real limit message (none
+  occurred in sessions 1 to 13), and agent permissions are not a hard sandbox (Risks).
+- **The ledger under-counts tokens.** It leaves out subagents and, in sessions 2, 4 and 5, every
+  segment before the last result. That is 42,469,650 tokens, 18% of the sessions' true count.
+  Its dollars are complete. Experiment calls are in neither count (Token use). The fix is in
+  `orchestrator/agent.py`, a runner change (owner item 7).
 
 ### Token use
 
-- **Ledger** (`orchestrator/token_ledger/ledger.jsonl`, each session's own CLI-reported usage):
-  - sessions 1 to 12: 175,757,972 tokens and $158.39;
-  - 97.8% of those tokens were cache reads;
-  - sessions 1 to 11 alone: 162,947,526 tokens and $150.96.
-
-  That is 2.9% of the 6B soft ceiling. Session 13's row is added when it ends.
-- **Experiment calls are outside the ledger.** They run as separate `claude -p` processes, and the
-  ledger reads only the session process's result (`orchestrator/agent.py`).
-  - The committed per-call rows record **1,130 such calls costing $12.68**: EXP-0003, 0004, 0008
-    to 0011, 0013 and 0015 to 0021.
-  - The elicitor runs of EXP-0005 and EXP-0007 (336 calls; EXP-0007 cost $1.33) and a few smaller
-    sets are stored in other formats and are not in that sum.
+- **Ledger** (`orchestrator/token_ledger/ledger.jsonl`, each session's CLI result as
+  `orchestrator/agent.py` parses it): sessions 1 to 13 used 192,379,081 tokens and $166.83, and
+  97.8% of the tokens were cache reads. Session 14's row is added when it ends.
+- **The ledger's dollars are complete, but its token counts are not** (session 14).
+  - Each session's local transcript holds the CLI's cumulative cost state.
+    `python3 -m research.experiments.session_usage` reads it and writes derived numbers only, with
+    the transcripts' sha256, to `orchestrator/token_ledger/cost_state_audit.json`.
+  - In all 13 sessions the cost state's dollars equal the ledger's.
+  - Its tokens total **234,848,731**, so the ledger misses 42,469,650 (18%). In every session that
+    total equals the session's main transcript plus its subagent transcripts.
+  - **Subagents** are never in the ledger's `usage`: 12,310,633 tokens, in sessions 2 to 8. They
+    were the blind authors, labellers and rewriters, and EXP-0014's senders.
+  - **Sessions 2, 4 and 5 emitted more than one result** (`result_index` 3, 1 and 6), and
+    `parse_output` keeps the last. Their ledger rows equal exactly the last 9 of 39, 27 of 110 and
+    20 of 111 messages, so 30,159,017 tokens of their earlier segments are missing. Their
+    `num_turns` covers the same last segment.
+  - The complete count is 3.9% of the 6B soft ceiling, where the ledger alone says 3.2%. The
+    runner's measured block at the boundary reads the ledger, so it under-reports tokens the same
+    way.
+- **Experiment calls are outside both counts.** They run as separate `claude -p` processes, and
+  the ledger reads only the session process's result (`orchestrator/agent.py`).
+  - `python3 -m research.experiments.call_costs` sums them from the committed per-call rows. Its
+    audit checks that every costed record is counted once. The total is **1,506 calls with 0
+    errors, 7,538,317 input tokens (cache included) and 4,844,505 output tokens, $16.55**, from
+    EXP-0003 to EXP-0021.
+  - The largest are EXP-0018 ($4.41), EXP-0005 ($2.39) and EXP-0007 ($1.33). Smoke runs add 7
+    calls and $0.09.
+- **Total recorded use through session 13:** 247,231,553 tokens (4.1% of the ceiling) and $183.38.
+  That is the sessions' complete count plus the experiment calls, excluding smoke runs.
 
 ### Cycle 2 priorities (ADR-0004, proposed, as reviewed by session 13)
 
@@ -112,7 +147,9 @@ numbers until the boundary.
    - no network access, and its content script injected on demand;
    - rule data generated from Python;
    - structural checks in sessions, and an owner-run checklist for behaviour.
-4. **A pre-registered cross-context benchmark**, with three inputs fixed first:
+4. **A pre-registered cross-context benchmark.** It is designed and blind-authored from the first
+   phase, in parallel with the protocol code, and run in testing_verification. Three inputs are
+   fixed first:
    - the source of the workspace;
    - a receiver prompt that leaves headroom for fabrication;
    - how references are found in a message written in prose.
@@ -122,8 +159,30 @@ numbers until the boundary.
    - rerun `exp_0022 --cycle 2 --out <new record>`;
    - measure the standing-package candidate deterministically.
 
-Owner decisions are listed in ADR-0004 and in the session handoffs. They include pinning the Cycle 1
-benchmark data, the gate question and the spec's open decisions.
+**Owner decisions pending.** Sessions must not make these.
+1. Review ADR-0003 addenda 2 to 5.
+2. Review and pin the Cycle 1 data that is still unpinned:
+   - `research/benchmarks/elicitation_v2/` and `elicitation_v3/`;
+   - `research/benchmarks/paired_handoff_tasks_v2.json`;
+   - `research/benchmarks/paired_handoff_v2_clar_relabel/`;
+   - `research/benchmarks/paired_handoff_prose_digest_v2.json`.
+3. Decide what the elicitation gate protects.
+4. Keep the tbs/nl handoff alternation as an integrity monitor, or switch to a seeded coin flip
+   (EXP-0022).
+5. ADR-0004 as reviewed:
+   - approve or adjust the plan;
+   - the extension's site adapters and publication, and confirmation that it has no network or
+     model API access;
+   - the standing package, runner inlining, and whether the runner accepts `tbs.packet/0.2`.
+6. The open decisions D1 to D7 of `docs/protocol/tbs-0.2.md`.
+7. Whether and how to fix the ledger's token counts (found by session 14).
+   - `orchestrator/agent.py` keeps only the last result's `usage`, which leaves out earlier
+     segments and subagents.
+   - Options: record the result's cumulative per-model usage, if the result carries it, or read
+     the transcript's cost state after each session. The stored stdout keeps only its last 2,000
+     characters, so whether the result carries it was not checked.
+   - The runner's 6B ceiling check reads the same ledger.
+   - A runner change takes effect only at its next restart.
 
 ## 1. Timestamps (bootstrap segment)
 
@@ -1011,7 +1070,9 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
   - One finding on the way: **experiment model calls are not in the token ledger.** They run as
     separate `claude -p` processes, and `orchestrator/agent.py` reads only the session's own
     result.
-  - The committed per-call rows record 1,130 such calls costing $12.68.
+  - The committed per-call rows record 1,130 such calls costing $12.68. *(Corrected by session
+    14: those experiments record 1,170 calls and $12.83, and with EXP-0005 and EXP-0007 the total
+    is 1,506 calls and $16.55.)*
 - **Handoff received** (tbs mode, from session 12). It was accurate and directly actionable.
   - It named the ADR, the review criterion (cost and what features enable, not handoff accuracy)
     and the report sections still to write. The review started within about 2 minutes.
@@ -1019,6 +1080,98 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
     the review found.
   - Observational only (see Risks).
 - **Tests:** 292, all passing (7 new). All 5 gates pass.
+
+## Runner session 14 (2026-11-03): the Cycle 1 summary checked against the records
+
+- **Task.** The handoff asked for a fresh-eyes check of the Cycle 1 summary, which session 13
+  drafted, and for its numbers to be brought up to date. This session made no model calls.
+- **Confirmed as written:**
+  - the ledger figures for sessions 1 to 11 and 1 to 12, and the 97.9% and 97.8% cache-read
+    shares;
+  - the CLI commands, the 5 gates, the 22 experiment records and ADR-0001;
+  - the elicitation, sender-side and runner-handoff numbers, against the hypothesis file's status
+    cells and EXP-0005's tables;
+  - `origin/main` is still `aca85e1`, and at the start HEAD and the remote branch were both
+    `302d8e0`;
+  - the runner log shows every session, 1 to 13, gated, committed and pushed with read-back, and
+    no usage-limit event.
+- **Corrected in the summary:**
+  1. **Experiment calls.** The draft said the committed rows of EXP-0003, 0004, 0008 to 0011, 0013
+     and 0015 to 0021 record 1,130 calls costing $12.68.
+     - They record 1,170 calls and $12.83. Every experiment's count matches the session sections
+       above, and so does its cost wherever one is stated (EXP-0003, 0004 and 0005 state no total).
+       The draft did not record how it got its figure.
+     - EXP-0005 and EXP-0007's "other formats" also keep one row per call, so they now count:
+       336 calls, $3.72.
+     - The total is 1,506 calls and $16.55, about 10% on top of the ledger's $166.83.
+  2. **The product-claim bullet** said no design tested "a receiver who has the content", and that
+     Cycle 2 tests "a receiver who lacks the context". That contradicts session 13's own correction
+     to ADR-0004: condensed-handoff receivers did lack values (EXP-0015, EXP-0016). It now names the
+     narrower untested case.
+  3. **H-0002** cited EXP-0012 as blind-gold evidence. EXP-0012 re-scored prose-only runs, so it
+     compares models, not forms. The evidence is EXP-0006 and EXP-0008.
+  4. **The receiver-side row** said clarification menus on blind gold are "at the ceiling".
+     - Required asks are. Over-asking is not: EXP-0008's receivers made 138 unneeded asks.
+     - EXP-0009 to 0011 and 0013 were prose-only pilots, not form comparisons.
+
+     The row now says which is which.
+  5. **The cost row** gave input tokens only, and left out EXP-0017's dollars. It now gives input,
+     output and dollars wherever the records have them, and says where they do not.
+  6. **Missing items:**
+     - EXP-0002 had no row;
+     - `tbs/candidates/compact_render.py` was not listed;
+     - "one driver per experiment" was not true: EXP-0002 to 0004 and EXP-0006 have none;
+     - the owner decisions pointed to the session handoffs, which are git-ignored. They are now
+       listed in the report.
+- **New: `research/experiments/call_costs.py`** (10 tests in `tests/test_call_costs.py`). It makes
+  the experiment-call figure reproducible: `python3 -m research.experiments.call_costs` prints a
+  table, and `--json` prints the same numbers as JSON.
+  - Every committed JSON object with a cost field must be one of three things:
+    - a counted row;
+    - its file's `meta` summary, which must agree with the rows;
+    - part of a file excluded with a stated reason.
+
+    The audit is clean on the committed tree, and the Cycle 1 counts and costs are pinned per
+    experiment.
+  - Mutation check: dropping any one of its 9 rules changes the audit or the pinned totals.
+    Dropping the elicitor-reply rule gives exactly the draft's experiment set: 1,170 calls,
+    $12.83.
+  - Found on the way: `research/benchmarks/elicitation_v2_bench.py` rounds `meta` costs to 4
+    decimals, so the audit allows half a unit in the 4th decimal.
+- **Finding: the ledger under-counts session tokens by 18%; its dollars are complete.**
+  - How it was found: checking whether the ledger's `usage` includes subagents, the one token
+    question the draft left open.
+  - New: `research/experiments/session_usage.py` (9 tests in `tests/test_session_usage.py`). It
+    reads each session's local transcript and writes derived numbers only, with sha256 hashes and
+    no transcript text, to `orchestrator/token_ledger/cost_state_audit.json`. That is the method
+    EXP-0022 used.
+  - The CLI's cumulative cost state matches the ledger's dollars in 13 of 13 sessions. Its tokens
+    total 234,848,731 against the ledger's 192,379,081. In every session they equal the summed
+    usage of the main transcript's messages plus the subagent transcripts'.
+  - Two causes, both in `orchestrator/agent.py`:
+    - the CLI result's `usage` never covers subagents (12,310,633 tokens in sessions 2 to 8);
+    - sessions 2, 4 and 5 emitted 4, 2 and 7 results, and `parse_output` keeps the last. Their
+      rows equal exactly the last 9, 27 and 20 messages of their transcripts, so 30,159,017 tokens
+      are missing.
+  - Not changed: the runner and the ledger. The fix is a runner change, so it is owner item 7.
+    The audit record sits beside the ledger, and the runner reads only `ledger.jsonl`.
+- **Updated:**
+  - the ledger figures, to sessions 1 to 13 (192,379,081 tokens, $166.83, 97.8% cache reads), with
+    the complete count beside them;
+  - the test count;
+  - the deliverables table.
+- **Handoff received** (nl mode, from session 13). It was accurate and directly actionable, with one
+  exception.
+  - It named the report sections to check, the numbers to update, the full hypothesis status cells
+    to read and the ledger figures to recompute from. Those figures were exactly right.
+  - The new module was written, tested and gated by 15:55Z. The session started at 15:43:20Z
+    (runner log).
+  - The exception: it repeated two of the draft's errors, the 1,130-call figure and the EXP-0012
+    citation for H-0002. That is the sender's content, in both handoff forms.
+  - It could not have said that the ledger's token counts were incomplete; checking the summary's
+    open question found that.
+  - Observational only (see Risks).
+- **Tests:** 311, all passing (19 new). All 5 gates pass.
 
 ## Risks
 
