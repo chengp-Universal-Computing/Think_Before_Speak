@@ -1,0 +1,2529 @@
+{
+ "schema": "tbs.paired-handoff-tasks/0.2",
+ "provenance": "Written 2026-11-03 by two fresh general-purpose subagents (T01-T05, T06-T10) briefed by runner session 2 with the schema and fairness rules only; they did not see v1 results or the receiver output. Gold answers were spot-checked by session 2 before any receiver call. Same model family as the Composer author, not independently human-authored; pending human review and re-pin into research/benchmarks/data/.",
+ "tasks": [
+  {
+   "id": "T01-upgrade-proration",
+   "intent": "Charge prorated difference when a customer upgrades from Pro to Team mid-period",
+   "prose": "[Mon 09:02] Priya: morning all. I'm handing off the proration work in the invoice service before my leave starts Thursday, so here is the context for whoever picks it up.\n[Mon 09:04] Marco: fyi the coffee machine on 3 is broken again\n[Mon 09:05] Priya: noted, tragic. Scope: when a customer upgrades from Pro to Team mid-period, we charge the prorated difference for the remaining days. Our monthly plans all use a fixed 30-day billing period, not calendar months.\n[Mon 09:07] Marco: prices for reference: the Pro plan is $90 per period and the Team plan is $150 per period.\n[Mon 09:09] Priya: My first thought was that the upgrade takes effect at the next billing cycle, which would make this trivial.\n[Mon 09:15] Dana: Product won't accept that. Upgrades take effect immediately, and the difference is prorated by remaining days.\n[Mon 09:16] Priya: ok, immediately it is.\n[Mon 09:20] Marco: rounding? The legacy invoice-v1 service truncates to the cent, I assume we copy that.\n[Mon 09:22] Dana: No, that is invoice-v1 only and finance has complained about it for years. The new proration code must round half up to the nearest cent.\n[Mon 09:30] Priya: For small amounts, let's skip any proration charge under $1.00 so we don't send silly invoices.\n[Mon 09:31] Marco: +1\n[Tue 10:41] Dana: Finance pushed back on the $1.00 cutoff, too many skipped charges at month end. New rule: prorations under $0.50 are skipped, everything else is charged.\n[Tue 10:43] Priya: ok, updating the ticket.\n[Tue 10:50] Marco: Does the proration go onto the next regular invoice or get billed right away?\n[Tue 10:52] Dana: Right away. The proration is billed on a separate invoice issued at the time of upgrade.\n[Tue 11:05] Marco: Also please ship it behind the proration_v2 feature flag, default off.\n[Tue 11:06] Priya: The acceptance case is ticket BILL-412: an upgrade from Pro to Team with 10 days left in the period.\n[Tue 11:10] Marco: unrelated, but BILL-398 (annual plans, which use a 365-day period) is still blocked on legal. Annual plans are out of scope, don't touch them.\n[Tue 11:12] Priya: got it. Lunch? The ramen place on Fifth reopened.\n[Tue 11:13] Dana: in, give me ten minutes.",
+   "concepts": [
+    {
+     "id": "upgrade-proration",
+     "name": "Upgrade proration",
+     "kind": "goal",
+     "definition": "When a customer upgrades from Pro to Team mid-period, charge the prorated difference for the remaining days.",
+     "attributes": {
+      "acceptance_case": "Ticket BILL-412: an upgrade from Pro to Team with 10 days left in the period."
+     },
+     "relations": [
+      [
+       "depends_on",
+       "billing-period"
+      ],
+      [
+       "depends_on",
+       "plan-prices"
+      ],
+      [
+       "depends_on",
+       "upgrade-timing"
+      ],
+      [
+       "depends_on",
+       "proration-rounding"
+      ],
+      [
+       "depends_on",
+       "minimum-proration"
+      ],
+      [
+       "depends_on",
+       "proration-invoice"
+      ],
+      [
+       "depends_on",
+       "proration-flag"
+      ]
+     ]
+    },
+    {
+     "id": "billing-period",
+     "name": "Billing period",
+     "kind": "term",
+     "definition": "Monthly plans all use a fixed 30-day billing period, not calendar months."
+    },
+    {
+     "id": "plan-prices",
+     "name": "Plan prices",
+     "kind": "entity",
+     "definition": "The Pro plan is $90 per period and the Team plan is $150 per period."
+    },
+    {
+     "id": "upgrade-timing",
+     "name": "Upgrade timing",
+     "kind": "decision",
+     "definition": "Upgrades take effect immediately, and the difference is prorated by remaining days.",
+     "counterexamples": [
+      "Superseded: the upgrade takes effect at the next billing cycle (first proposal, rejected by Product)."
+     ]
+    },
+    {
+     "id": "proration-rounding",
+     "name": "Proration rounding",
+     "kind": "constraint",
+     "definition": "The new proration code must round half up to the nearest cent.",
+     "relations": [
+      [
+       "conflicts_with",
+       "invoice-v1"
+      ]
+     ]
+    },
+    {
+     "id": "invoice-v1",
+     "name": "Legacy invoice-v1 service",
+     "kind": "entity",
+     "definition": "The legacy invoice-v1 service truncates to the cent. This applies to invoice-v1 only, not to the new proration code; finance has complained about it for years."
+    },
+    {
+     "id": "minimum-proration",
+     "name": "Minimum proration amount",
+     "kind": "decision",
+     "definition": "Prorations under $0.50 are skipped, everything else is charged.",
+     "counterexamples": [
+      "Superseded: skip any proration charge under $1.00 (changed after finance pushed back: too many skipped charges at month end)."
+     ]
+    },
+    {
+     "id": "proration-invoice",
+     "name": "Proration invoice",
+     "kind": "decision",
+     "definition": "The proration is billed on a separate invoice issued at the time of upgrade, not added to the next regular invoice."
+    },
+    {
+     "id": "proration-flag",
+     "name": "Feature flag",
+     "kind": "constraint",
+     "definition": "Ship behind the proration_v2 feature flag, default off."
+    },
+    {
+     "id": "annual-plans",
+     "name": "Annual plans",
+     "kind": "entity",
+     "definition": "Annual plans use a 365-day period; ticket BILL-398 for them is blocked on legal. Annual plans are out of scope: do not touch them."
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "text": "Which feature flag gates the new proration? One of: proration_v1, proration_v2, billing_v2.",
+     "type": "option",
+     "gold": "proration_v2",
+     "kind": "direct",
+     "evidence": [
+      "proration_v2"
+     ]
+    },
+    {
+     "id": "q2",
+     "text": "How is the proration billed? One of: separate_invoice_at_upgrade, next_regular_invoice, account_credit.",
+     "type": "option",
+     "gold": "separate_invoice_at_upgrade",
+     "kind": "direct",
+     "evidence": [
+      "separate invoice issued at the time of upgrade"
+     ]
+    },
+    {
+     "id": "q3",
+     "text": "Below what dollar amount is a proration skipped? Answer with a number.",
+     "type": "number",
+     "gold": 0.5,
+     "kind": "superseded",
+     "evidence": [
+      "$0.50"
+     ],
+     "trap_evidence": [
+      "$1.00"
+     ]
+    },
+    {
+     "id": "q4",
+     "text": "When does an upgrade take effect? One of: immediately, next_billing_cycle.",
+     "type": "option",
+     "gold": "immediately",
+     "kind": "superseded",
+     "evidence": [
+      "take effect immediately"
+     ],
+     "trap_evidence": [
+      "next billing cycle"
+     ]
+    },
+    {
+     "id": "q5",
+     "text": "How must the new proration code round amounts? One of: round_half_up, truncate, bankers_rounding.",
+     "type": "option",
+     "gold": "round_half_up",
+     "kind": "distractor",
+     "evidence": [
+      "round half up to the nearest cent"
+     ],
+     "trap_evidence": [
+      "truncates to the cent"
+     ]
+    },
+    {
+     "id": "q6",
+     "text": "How many days long is the billing period used for this proration? Answer with a number.",
+     "type": "number",
+     "gold": 30,
+     "kind": "distractor",
+     "evidence": [
+      "30-day billing period"
+     ],
+     "trap_evidence": [
+      "365-day period"
+     ]
+    },
+    {
+     "id": "q7",
+     "text": "In the acceptance case from BILL-412, what is the prorated upgrade charge in dollars? Answer with a number.",
+     "type": "number",
+     "gold": 20,
+     "kind": "combine",
+     "evidence": [
+      "Pro plan is $90 per period",
+      "Team plan is $150 per period",
+      "30-day billing period",
+      "10 days left in the period"
+     ]
+    },
+    {
+     "id": "q8",
+     "text": "How is sales tax applied to the proration charge? One of: taxed_at_customer_rate, not_taxed, flat_rate.",
+     "type": "option",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    },
+    {
+     "id": "q9",
+     "text": "What is the Team plan price per period in euros? Answer with a number.",
+     "type": "number",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    }
+   ],
+   "clarifications": [
+    {
+     "id": "c1",
+     "text": "Does an upgrade take effect immediately or at the next billing cycle?",
+     "required": false,
+     "evidence": [
+      "take effect immediately"
+     ],
+     "note": "superseded: the next-cycle idea was rejected by Product"
+    },
+    {
+     "id": "c2",
+     "text": "How should downgrades from Team to Pro be handled?",
+     "required": true,
+     "evidence": [],
+     "note": "downgrades are never discussed in either arm"
+    },
+    {
+     "id": "c3",
+     "text": "What rounding mode should the proration use?",
+     "required": false,
+     "evidence": [
+      "round half up to the nearest cent"
+     ],
+     "note": "stated; invoice-v1 truncation is a distractor"
+    },
+    {
+     "id": "c4",
+     "text": "What is the minimum proration amount below which nothing is charged?",
+     "required": false,
+     "evidence": [
+      "$0.50"
+     ],
+     "note": "superseded: $1.00 was replaced by $0.50"
+    },
+    {
+     "id": "c5",
+     "text": "What should happen if the card payment for the proration invoice fails?",
+     "required": true,
+     "evidence": [],
+     "note": "payment failure handling is never discussed"
+    },
+    {
+     "id": "c6",
+     "text": "Which ticket defines the acceptance case?",
+     "required": false,
+     "evidence": [
+      "BILL-412"
+     ],
+     "note": "stated"
+    }
+   ]
+  },
+  {
+   "id": "T02-mobile-release",
+   "intent": "Ship version 4.8.0 of the Android phone app with a staged Play Store rollout",
+   "prose": "[Wed 08:47] Sam: ok release thread for 4.8.0 of the Android phone app, the one with offline mode. Lena, you're driving it from tomorrow since I'm out.\n[Wed 08:49] Lena: sure. what do I need to know?\n[Wed 08:52] Sam: Release branch is release/4.8, cut from main this morning. Code freeze is Wednesday 18:00, after that only blocker fixes.\n[Wed 08:55] Lena: did anyone fix the flaky screenshot tests on CI? they failed twice yesterday\n[Wed 08:56] Sam: Joel was looking, not a release blocker anyway.\n[Wed 09:10] Sam: Rollout plan: Play Store staged rollout, start the rollout at 10% of users.\n[Wed 09:40] Joel: Before you lock that in: 4.7 had that crash spike on Samsung devices and leadership is nervous. Can we start lower?\n[Wed 09:44] Sam: Fair. Change of plan: start the rollout at 2% instead of 10%. If checks pass, the rollout percentage is doubled every 24 hours until it reaches 100%.\n[Wed 09:46] Joel: and the check is?\n[Wed 09:47] Sam: Halt the rollout if crash-free sessions drop below 99.5% in Play Console. Halt means pause, not roll back.\n[Wed 11:02] Joel: heads up, the minSdk bump landed. For this release the phone app ships with minSdkVersion 26. The Wear OS companion app stays at minSdk 23, it is a separate release train and not part of this.\n[Wed 11:05] Lena: good to know, I'd have assumed one value for both.\n[Wed 13:20] Sam: Update on freeze: QA asked for one more day on offline mode regression. Code freeze moves to Thursday 12:00. Wednesday 18:00 is no longer the freeze.\n[Wed 13:22] Lena: ok, Thursday noon.\n[Wed 13:30] Joel: anyone want the last donut in the kitchen? it's the maple one\n[Wed 13:31] Lena: hard pass, I'm on a fitness kick\n[Wed 14:05] Sam: Last thing: offline mode stays behind the remote config flag offline_mode_enabled, which stays off during the staged rollout. Product will flip it separately.\n[Wed 14:06] Lena: and iOS?\n[Wed 14:07] Sam: iOS 4.8 is a different thread, Priya owns it. This one is Android phone only.\n[Wed 14:09] Lena: perfect, thanks. I'll post updates here.",
+   "concepts": [
+    {
+     "id": "android-release",
+     "name": "Android 4.8.0 release",
+     "kind": "goal",
+     "definition": "Ship version 4.8.0 of the Android phone app (the one with offline mode) through a Play Store staged rollout. iOS 4.8 is a different thread owned by Priya; this is Android phone only.",
+     "attributes": {
+      "release_branch": "release/4.8, cut from main"
+     },
+     "relations": [
+      [
+       "depends_on",
+       "code-freeze"
+      ],
+      [
+       "depends_on",
+       "staged-rollout"
+      ],
+      [
+       "depends_on",
+       "rollout-halt"
+      ],
+      [
+       "depends_on",
+       "phone-min-sdk"
+      ],
+      [
+       "depends_on",
+       "offline-flag"
+      ]
+     ]
+    },
+    {
+     "id": "code-freeze",
+     "name": "Code freeze",
+     "kind": "decision",
+     "definition": "Code freeze is Thursday 12:00; after it only blocker fixes go in.",
+     "counterexamples": [
+      "Superseded: code freeze Wednesday 18:00 (moved because QA asked for one more day on offline mode regression)."
+     ]
+    },
+    {
+     "id": "staged-rollout",
+     "name": "Staged rollout",
+     "kind": "decision",
+     "definition": "Play Store staged rollout: start the rollout at 2% of users.",
+     "constraints": [
+      "If checks pass, the rollout percentage is doubled every 24 hours until it reaches 100%."
+     ],
+     "counterexamples": [
+      "Superseded: start the rollout at 10% of users (lowered because 4.7 had a crash spike on Samsung devices)."
+     ],
+     "relations": [
+      [
+       "depends_on",
+       "rollout-halt"
+      ]
+     ]
+    },
+    {
+     "id": "rollout-halt",
+     "name": "Rollout halt rule",
+     "kind": "constraint",
+     "definition": "Halt the rollout if crash-free sessions drop below 99.5% in Play Console. Halt means pause, not roll back."
+    },
+    {
+     "id": "phone-min-sdk",
+     "name": "Phone app minSdk",
+     "kind": "constraint",
+     "definition": "For this release the phone app ships with minSdkVersion 26."
+    },
+    {
+     "id": "wear-companion",
+     "name": "Wear OS companion app",
+     "kind": "entity",
+     "definition": "The Wear OS companion app stays at minSdk 23; it is a separate release train and not part of this release."
+    },
+    {
+     "id": "offline-flag",
+     "name": "Offline mode flag",
+     "kind": "constraint",
+     "definition": "Offline mode stays behind the remote config flag offline_mode_enabled, which stays off during the staged rollout. Product will flip it separately."
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "text": "Which branch is the release built from? One of: main, release/4.8, release/4.8.0.",
+     "type": "option",
+     "gold": "release/4.8",
+     "kind": "direct",
+     "evidence": [
+      "release/4.8"
+     ]
+    },
+    {
+     "id": "q2",
+     "text": "Below what crash-free sessions percentage is the rollout halted? Answer with a number.",
+     "type": "number",
+     "gold": 99.5,
+     "kind": "direct",
+     "evidence": [
+      "99.5%"
+     ]
+    },
+    {
+     "id": "q3",
+     "text": "What does halting the rollout mean? One of: pause, roll_back, release_hotfix.",
+     "type": "option",
+     "gold": "pause",
+     "kind": "direct",
+     "evidence": [
+      "Halt means pause, not roll back"
+     ]
+    },
+    {
+     "id": "q4",
+     "text": "At what percentage of users does the Play Store rollout start? Answer with a number.",
+     "type": "number",
+     "gold": 2,
+     "kind": "superseded",
+     "evidence": [
+      "start the rollout at 2%"
+     ],
+     "trap_evidence": [
+      "start the rollout at 10%"
+     ]
+    },
+    {
+     "id": "q5",
+     "text": "When is code freeze? One of: wednesday_1800, thursday_1200, friday_1200.",
+     "type": "option",
+     "gold": "thursday_1200",
+     "kind": "superseded",
+     "evidence": [
+      "Thursday 12:00"
+     ],
+     "trap_evidence": [
+      "Wednesday 18:00"
+     ]
+    },
+    {
+     "id": "q6",
+     "text": "What minSdkVersion does the app in this release ship with? Answer with a number.",
+     "type": "number",
+     "gold": 26,
+     "kind": "distractor",
+     "evidence": [
+      "minSdkVersion 26"
+     ],
+     "trap_evidence": [
+      "minSdk 23"
+     ]
+    },
+    {
+     "id": "q7",
+     "text": "Assuming every check passes, what rollout percentage is reached 72 hours after the rollout starts? Answer with a number.",
+     "type": "number",
+     "gold": 16,
+     "kind": "combine",
+     "evidence": [
+      "start the rollout at 2%",
+      "doubled every 24 hours"
+     ]
+    },
+    {
+     "id": "q8",
+     "text": "Above what ANR rate (percent) is the rollout halted? Answer with a number.",
+     "type": "number",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    },
+    {
+     "id": "q9",
+     "text": "What versionCode does the 4.8.0 build use? Answer with a number.",
+     "type": "number",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    }
+   ],
+   "clarifications": [
+    {
+     "id": "c1",
+     "text": "At what percentage should the staged rollout start?",
+     "required": false,
+     "evidence": [
+      "start the rollout at 2%"
+     ],
+     "note": "superseded: 10% was lowered to 2%"
+    },
+    {
+     "id": "c2",
+     "text": "Where are the Play Store release notes and their translations for 4.8.0?",
+     "required": true,
+     "evidence": [],
+     "note": "release notes are never mentioned"
+    },
+    {
+     "id": "c3",
+     "text": "When is code freeze?",
+     "required": false,
+     "evidence": [
+      "Thursday 12:00"
+     ],
+     "note": "superseded: Wednesday 18:00 moved to Thursday 12:00"
+    },
+    {
+     "id": "c4",
+     "text": "What crash-free threshold halts the rollout?",
+     "required": false,
+     "evidence": [
+      "99.5%"
+     ],
+     "note": "stated"
+    },
+    {
+     "id": "c5",
+     "text": "Should the daily rollout increases continue over the weekend, or does someone have to approve each step?",
+     "required": true,
+     "evidence": [],
+     "note": "who executes or approves each doubling, and weekend handling, are never stated"
+    },
+    {
+     "id": "c6",
+     "text": "Should the offline mode flag be turned on as part of the rollout?",
+     "required": false,
+     "evidence": [
+      "offline_mode_enabled"
+     ],
+     "note": "stated: stays off, Product flips it separately"
+    }
+   ]
+  },
+  {
+   "id": "T03-orders-etl",
+   "intent": "Move the nightly orders ETL from cron to an Airflow DAG and backfill February",
+   "prose": "[Thu 10:01] Ravi: Kicking off the orders ETL migration. Goal: move the nightly orders load off the old cron box and into an Airflow DAG, and backfill February while we're at it.\n[Thu 10:03] Mei: finally. that cron box is older than my car\n[Thu 10:05] Ravi: The DAG writes to analytics.fct_order_lines in the production warehouse. Schedule: run nightly at 01:00 UTC like the cron does today.\n[Thu 10:12] Mei: Dedup question. The clickstream pipeline dedupes on event_id, should we do the same?\n[Thu 10:14] Ravi: No, event_id is a clickstream thing and orders don't have it. For orders the dedupe key is (order_id, line_number).\n[Thu 10:20] Mei: Late data?\n[Thu 10:21] Ravi: Order rows can arrive up to 3 days late, so every run reprocesses the last 3 days of partitions.\n[Thu 10:35] Mei: random but did anyone see the all-hands got moved to Friday?\n[Thu 10:36] Ravi: yeah, 4pm, there will be pizza apparently\n[Thu 11:10] Tom: Jumping in from the source team. Our nightly orders export doesn't finish until 03:00 UTC, so a 01:00 UTC run would read yesterday's partial file. Please move it.\n[Thu 11:14] Ravi: Good catch. Schedule changes to 03:30 UTC. Forget the 01:00 UTC plan.\n[Thu 11:20] Mei: Alerts go to #data-alerts?\n[Thu 11:22] Ravi: Initially yes, but Tom's team wants to see failures too, so route DAG failure alerts to #orders-oncall instead of #data-alerts.\n[Thu 11:40] Mei: Backfill sizing?\n[Thu 11:43] Ravi: The backfill covers the 28 daily partitions of February. Each daily partition takes 12 minutes to load, and the warehouse lets us run 4 partitions in parallel, no more.\n[Thu 11:45] Mei: For comparison the staging warehouse only keeps raw files for 7 days, so we can't test the full backfill there.\n[Thu 11:46] Ravi: Right. Production raw retention is 400 days, February is safely there.\n[Thu 11:50] Tom: we also changed the export filename to include the region code last month, but the loader already handles that.\n[Thu 11:52] Ravi: Done criteria: row counts in analytics.fct_order_lines match the source export for every February day.\n[Thu 11:55] Mei: cool, I'll start on the DAG skeleton after lunch.",
+   "concepts": [
+    {
+     "id": "orders-dag",
+     "name": "Orders Airflow DAG",
+     "kind": "goal",
+     "definition": "Move the nightly orders load off the old cron box into an Airflow DAG that writes to analytics.fct_order_lines in the production warehouse, and backfill February.",
+     "attributes": {
+      "done_when": "Row counts in analytics.fct_order_lines match the source export for every February day."
+     },
+     "relations": [
+      [
+       "depends_on",
+       "dag-schedule"
+      ],
+      [
+       "depends_on",
+       "dedupe-key"
+      ],
+      [
+       "depends_on",
+       "late-data"
+      ],
+      [
+       "depends_on",
+       "failure-alerts"
+      ],
+      [
+       "depends_on",
+       "february-backfill"
+      ]
+     ]
+    },
+    {
+     "id": "dag-schedule",
+     "name": "DAG schedule",
+     "kind": "decision",
+     "definition": "The DAG runs nightly at 03:30 UTC, after the source team's nightly orders export finishes at 03:00 UTC.",
+     "counterexamples": [
+      "Superseded: run nightly at 01:00 UTC like the cron does today (would read yesterday's partial file)."
+     ],
+     "relations": [
+      [
+       "depends_on",
+       "orders-export"
+      ]
+     ]
+    },
+    {
+     "id": "orders-export",
+     "name": "Nightly orders export",
+     "kind": "entity",
+     "definition": "The source team's nightly orders export doesn't finish until 03:00 UTC. Its filename includes the region code; the loader already handles that."
+    },
+    {
+     "id": "dedupe-key",
+     "name": "Orders dedupe key",
+     "kind": "constraint",
+     "definition": "For orders the dedupe key is (order_id, line_number).",
+     "relations": [
+      [
+       "conflicts_with",
+       "clickstream-pipeline"
+      ]
+     ]
+    },
+    {
+     "id": "clickstream-pipeline",
+     "name": "Clickstream pipeline",
+     "kind": "entity",
+     "definition": "The clickstream pipeline dedupes on event_id. event_id is a clickstream thing; orders don't have it."
+    },
+    {
+     "id": "late-data",
+     "name": "Late-arriving data",
+     "kind": "constraint",
+     "definition": "Order rows can arrive up to 3 days late, so every run reprocesses the last 3 days of partitions."
+    },
+    {
+     "id": "failure-alerts",
+     "name": "Failure alerts",
+     "kind": "decision",
+     "definition": "Route DAG failure alerts to #orders-oncall so the source team sees failures too.",
+     "counterexamples": [
+      "Superseded: alerts go to #data-alerts (initial plan)."
+     ]
+    },
+    {
+     "id": "february-backfill",
+     "name": "February backfill",
+     "kind": "action",
+     "definition": "The backfill covers the 28 daily partitions of February.",
+     "constraints": [
+      "Each daily partition takes 12 minutes to load.",
+      "The warehouse lets us run 4 partitions in parallel, no more."
+     ]
+    },
+    {
+     "id": "warehouse-retention",
+     "name": "Raw file retention",
+     "kind": "entity",
+     "definition": "Production raw retention is 400 days, so February is available. The staging warehouse only keeps raw files for 7 days, so the full backfill cannot be tested there."
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "text": "Which table does the DAG write to? One of: analytics.fct_order_lines, analytics.fct_orders, staging.order_lines.",
+     "type": "option",
+     "gold": "analytics.fct_order_lines",
+     "kind": "direct",
+     "evidence": [
+      "analytics.fct_order_lines"
+     ]
+    },
+    {
+     "id": "q2",
+     "text": "How many days of partitions does every run reprocess? Answer with a number.",
+     "type": "number",
+     "gold": 3,
+     "kind": "direct",
+     "evidence": [
+      "reprocesses the last 3 days"
+     ]
+    },
+    {
+     "id": "q3",
+     "text": "At what UTC time does the DAG run? One of: 01:00, 03:00, 03:30.",
+     "type": "option",
+     "gold": "03:30",
+     "kind": "superseded",
+     "evidence": [
+      "03:30 UTC"
+     ],
+     "trap_evidence": [
+      "01:00 UTC"
+     ]
+    },
+    {
+     "id": "q4",
+     "text": "Which channel receives DAG failure alerts? One of: #data-alerts, #orders-oncall, #etl-failures.",
+     "type": "option",
+     "gold": "#orders-oncall",
+     "kind": "superseded",
+     "evidence": [
+      "#orders-oncall"
+     ],
+     "trap_evidence": [
+      "#data-alerts"
+     ]
+    },
+    {
+     "id": "q5",
+     "text": "What is the dedupe key for this pipeline? One of: order_id_and_line_number, order_id, event_id.",
+     "type": "option",
+     "gold": "order_id_and_line_number",
+     "kind": "distractor",
+     "evidence": [
+      "(order_id, line_number)"
+     ],
+     "trap_evidence": [
+      "dedupes on event_id"
+     ]
+    },
+    {
+     "id": "q6",
+     "text": "How many days of raw files are retained in the warehouse the backfill runs against? Answer with a number.",
+     "type": "number",
+     "gold": 400,
+     "kind": "distractor",
+     "evidence": [
+      "400 days"
+     ],
+     "trap_evidence": [
+      "7 days"
+     ]
+    },
+    {
+     "id": "q7",
+     "text": "Running at maximum allowed parallelism, how many minutes does the February backfill take to load? Answer with a number.",
+     "type": "number",
+     "gold": 84,
+     "kind": "combine",
+     "evidence": [
+      "28 daily partitions",
+      "12 minutes to load",
+      "4 partitions in parallel"
+     ]
+    },
+    {
+     "id": "q8",
+     "text": "How many retries should the DAG's load task have? Answer with a number.",
+     "type": "number",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    },
+    {
+     "id": "q9",
+     "text": "By what UTC time must analytics.fct_order_lines be ready each morning (the SLA)? One of: 05:00, 06:00, 08:00.",
+     "type": "option",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    }
+   ],
+   "clarifications": [
+    {
+     "id": "c1",
+     "text": "Which Airflow connection or credentials should the DAG use for the production warehouse?",
+     "required": true,
+     "evidence": [],
+     "note": "credentials and connections are never mentioned"
+    },
+    {
+     "id": "c2",
+     "text": "What time should the DAG run?",
+     "required": false,
+     "evidence": [
+      "03:30 UTC"
+     ],
+     "note": "superseded: 01:00 UTC moved to 03:30 UTC"
+    },
+    {
+     "id": "c3",
+     "text": "What key should rows be deduplicated on?",
+     "required": false,
+     "evidence": [
+      "(order_id, line_number)"
+     ],
+     "note": "stated; event_id is a distractor"
+    },
+    {
+     "id": "c4",
+     "text": "How many backfill partitions may run at the same time?",
+     "required": false,
+     "evidence": [
+      "4 partitions in parallel"
+     ],
+     "note": "combine input, stated"
+    },
+    {
+     "id": "c5",
+     "text": "Should the old cron job keep running in parallel for a while, and when should it be switched off?",
+     "required": true,
+     "evidence": [],
+     "note": "cutover of the cron job is never discussed"
+    },
+    {
+     "id": "c6",
+     "text": "Where should failure alerts go?",
+     "required": false,
+     "evidence": [
+      "#orders-oncall"
+     ],
+     "note": "superseded: #data-alerts replaced by #orders-oncall"
+    }
+   ]
+  },
+  {
+   "id": "T04-acme-sso",
+   "intent": "Add single sign-on through Okta for the enterprise tenant Acme",
+   "prose": "[Mon 14:00] Hannah: Thread for the Acme SSO work. Acme is our first big enterprise tenant and they want their people logging in through their Okta.\n[Mon 14:02] Omar: Protocol? I'd default to OIDC, it's simpler for us.\n[Mon 14:03] Hannah: Let's plan for OIDC then.\n[Mon 14:30] Hannah: Update after the call with Acme IT: their Okta admin only allows SAML apps for vendors. So it's SAML 2.0, not OIDC. Sorry Omar.\n[Mon 14:31] Omar: no worries, the saml library we vetted last year is fine.\n[Mon 14:40] Omar: The assertion consumer endpoint will live at /sso/saml/acs on the app domain.\n[Mon 14:45] Hannah: Users are created on first login (JIT provisioning) with the default role viewer. Tenant admins can promote them later.\n[Mon 14:47] Omar: Only for Acme domains I hope?\n[Mon 14:48] Hannah: Yes. JIT provisioning is allowed only for the email domains acme.com and acme.co.uk. Users from any other domain are rejected with the access-denied page.\n[Mon 15:05] Omar: Seats?\n[Mon 15:07] Hannah: Acme's contract has 250 seats. 180 users were already created through the CSV import last week, and those count against the seats. JIT must stop provisioning when the seat cap is reached.\n[Mon 15:20] Kofi: Security here. Session lifetime for SSO sessions: you wrote 24 hours in the design doc.\n[Mon 15:21] Hannah: yes, 24 hours was the plan.\n[Mon 15:30] Kofi: Not approved for enterprise tenants. Set the absolute session lifetime to 8 hours, then a fresh SSO login is required.\n[Mon 15:31] Hannah: ok, 8 hours, design doc updated.\n[Mon 15:40] Omar: Idle timeout? The admin console logs you out after 15 minutes idle.\n[Mon 15:42] Kofi: That's the admin console only. Regular app sessions, including SSO users, keep the standard idle timeout of 60 minutes.\n[Mon 15:50] Omar: btw is the office wifi dying for anyone else or just me\n[Mon 15:51] Hannah: everyone, facilities says the router is being replaced tomorrow\n[Mon 16:02] Kofi: Also: allow at most 2 minutes of clock skew when validating assertion timestamps.\n[Mon 16:05] Hannah: Done when Acme's test user can log in through Okta on the staging tenant and lands on the dashboard.\n[Mon 16:06] Omar: great, I'll pair with whoever takes this on Wednesday.",
+   "concepts": [
+    {
+     "id": "acme-sso",
+     "name": "Acme SSO",
+     "kind": "goal",
+     "definition": "Let users of the enterprise tenant Acme log in through their Okta.",
+     "attributes": {
+      "done_when": "Acme's test user can log in through Okta on the staging tenant and lands on the dashboard."
+     },
+     "relations": [
+      [
+       "depends_on",
+       "sso-protocol"
+      ],
+      [
+       "depends_on",
+       "acs-endpoint"
+      ],
+      [
+       "depends_on",
+       "jit-provisioning"
+      ],
+      [
+       "depends_on",
+       "session-lifetime"
+      ],
+      [
+       "depends_on",
+       "app-idle-timeout"
+      ],
+      [
+       "depends_on",
+       "clock-skew"
+      ]
+     ]
+    },
+    {
+     "id": "sso-protocol",
+     "name": "SSO protocol",
+     "kind": "decision",
+     "definition": "Use SAML 2.0, not OIDC: Acme's Okta admin only allows SAML apps for vendors. Use the saml library vetted last year.",
+     "counterexamples": [
+      "Superseded: plan for OIDC (initial default, reversed after the call with Acme IT)."
+     ]
+    },
+    {
+     "id": "acs-endpoint",
+     "name": "Assertion consumer endpoint",
+     "kind": "entity",
+     "definition": "The assertion consumer endpoint lives at /sso/saml/acs on the app domain."
+    },
+    {
+     "id": "jit-provisioning",
+     "name": "JIT provisioning",
+     "kind": "action",
+     "definition": "Users are created on first login (JIT provisioning) with the default role viewer. Tenant admins can promote them later.",
+     "constraints": [
+      "JIT provisioning is allowed only for the email domains acme.com and acme.co.uk.",
+      "Users from any other domain are rejected with the access-denied page.",
+      "JIT must stop provisioning when the seat cap is reached."
+     ],
+     "relations": [
+      [
+       "depends_on",
+       "acme-seats"
+      ]
+     ]
+    },
+    {
+     "id": "acme-seats",
+     "name": "Acme seats",
+     "kind": "constraint",
+     "definition": "Acme's contract has 250 seats.",
+     "constraints": [
+      "180 users were already created through the CSV import last week, and those count against the seats."
+     ]
+    },
+    {
+     "id": "session-lifetime",
+     "name": "SSO session lifetime",
+     "kind": "decision",
+     "definition": "Set the absolute session lifetime to 8 hours, then a fresh SSO login is required.",
+     "counterexamples": [
+      "Superseded: 24 hours (design doc plan, not approved by security for enterprise tenants)."
+     ]
+    },
+    {
+     "id": "app-idle-timeout",
+     "name": "App idle timeout",
+     "kind": "constraint",
+     "definition": "Regular app sessions, including SSO users, keep the standard idle timeout of 60 minutes."
+    },
+    {
+     "id": "admin-console",
+     "name": "Admin console",
+     "kind": "entity",
+     "definition": "The admin console logs you out after 15 minutes idle. That applies to the admin console only."
+    },
+    {
+     "id": "clock-skew",
+     "name": "Clock skew tolerance",
+     "kind": "constraint",
+     "definition": "Allow at most 2 minutes of clock skew when validating assertion timestamps."
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "text": "What role do JIT-provisioned users get by default? One of: viewer, editor, admin.",
+     "type": "option",
+     "gold": "viewer",
+     "kind": "direct",
+     "evidence": [
+      "default role viewer"
+     ]
+    },
+    {
+     "id": "q2",
+     "text": "What is the path of the assertion consumer endpoint? One of: /sso/saml/acs, /sso/oidc/callback, /saml/acs.",
+     "type": "option",
+     "gold": "/sso/saml/acs",
+     "kind": "direct",
+     "evidence": [
+      "/sso/saml/acs"
+     ]
+    },
+    {
+     "id": "q3",
+     "text": "Which SSO protocol is used? One of: saml_2_0, oidc, ldap.",
+     "type": "option",
+     "gold": "saml_2_0",
+     "kind": "superseded",
+     "evidence": [
+      "SAML 2.0, not OIDC"
+     ],
+     "trap_evidence": [
+      "plan for OIDC"
+     ]
+    },
+    {
+     "id": "q4",
+     "text": "What is the absolute session lifetime for SSO sessions, in hours? Answer with a number.",
+     "type": "number",
+     "gold": 8,
+     "kind": "superseded",
+     "evidence": [
+      "8 hours"
+     ],
+     "trap_evidence": [
+      "24 hours"
+     ]
+    },
+    {
+     "id": "q5",
+     "text": "What idle timeout, in minutes, applies to app sessions of Acme SSO users? Answer with a number.",
+     "type": "number",
+     "gold": 60,
+     "kind": "distractor",
+     "evidence": [
+      "idle timeout of 60 minutes"
+     ],
+     "trap_evidence": [
+      "15 minutes idle"
+     ]
+    },
+    {
+     "id": "q6",
+     "text": "How many more Acme users can be JIT provisioned before the seat cap is reached? Answer with a number.",
+     "type": "number",
+     "gold": 70,
+     "kind": "combine",
+     "evidence": [
+      "250 seats",
+      "180 users were already created"
+     ]
+    },
+    {
+     "id": "q7",
+     "text": "A user with the email j.doe@acme-partners.com signs in through Acme's Okta for the first time. What happens? One of: provisioned_as_viewer, rejected, provisioned_as_guest.",
+     "type": "option",
+     "gold": "rejected",
+     "kind": "combine",
+     "evidence": [
+      "acme.com and acme.co.uk",
+      "rejected with the access-denied page"
+     ]
+    },
+    {
+     "id": "q8",
+     "text": "Which signature algorithm must assertions use? One of: rsa_sha256, rsa_sha1, ecdsa_sha256.",
+     "type": "option",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    },
+    {
+     "id": "q9",
+     "text": "Does our app enforce its own MFA for SSO users? One of: yes, no.",
+     "type": "option",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    }
+   ],
+   "clarifications": [
+    {
+     "id": "c1",
+     "text": "Should we integrate with SAML or OIDC?",
+     "required": false,
+     "evidence": [
+      "SAML 2.0, not OIDC"
+     ],
+     "note": "superseded: OIDC was reversed"
+    },
+    {
+     "id": "c2",
+     "text": "Where do we get Acme's Okta IdP metadata and signing certificate?",
+     "required": true,
+     "evidence": [],
+     "note": "metadata exchange is never mentioned"
+    },
+    {
+     "id": "c3",
+     "text": "How long should an SSO session last before re-login?",
+     "required": false,
+     "evidence": [
+      "8 hours"
+     ],
+     "note": "superseded: 24 hours replaced by 8 hours"
+    },
+    {
+     "id": "c4",
+     "text": "How many seats does Acme's contract include, and do the imported users count?",
+     "required": false,
+     "evidence": [
+      "250 seats",
+      "count against the seats"
+     ],
+     "note": "combine inputs, both stated"
+    },
+    {
+     "id": "c5",
+     "text": "Once SSO is live, should password logins for Acme users be disabled?",
+     "required": true,
+     "evidence": [],
+     "note": "password login policy is never discussed"
+    },
+    {
+     "id": "c6",
+     "text": "What role should newly provisioned users get?",
+     "required": false,
+     "evidence": [
+      "default role viewer"
+     ],
+     "note": "stated"
+    }
+   ]
+  },
+  {
+   "id": "T05-catalog-reindex",
+   "intent": "Reindex the product catalog into a new search index with synonyms and a zero-downtime alias swap",
+   "prose": "[Fri 09:15] Ines: Morning! Writing up the catalog reindex so Ben can run with it next week. Goal: build a new index products_v7 for the product catalog with synonym support, then swap the products alias to it with zero downtime.\n[Fri 09:17] Ben: sounds good. sizing?\n[Fri 09:20] Ines: Plan is 6 primary shards.\n[Fri 09:24] Ben: and synonyms, index time or search time?\n[Fri 09:25] Ines: Let's apply synonyms at index time, it's faster at query time.\n[Fri 10:02] Ines: anyone else's laptop fan screaming since the OS update?\n[Fri 10:03] Ben: mine sounds like a jet. IT says a fix is coming.\n[Fri 11:30] Clara: Search relevance here. Please don't do synonyms at index time: merchandising changes the synonym list weekly and we can't reindex every week. Use the synonym_graph filter at search time only.\n[Fri 11:33] Ines: Fair point, agreed: synonyms at search time only, index-time synonyms are off the table.\n[Fri 13:45] Ines: Capacity review result: the catalog is smaller than we thought, so products_v7 gets 3 primary shards, not 6.\n[Fri 13:50] Ben: replicas?\n[Fri 13:52] Ines: Production cluster: 1 replica per primary shard. The staging cluster runs with 0 replicas to save money, don't copy that config to prod.\n[Fri 13:55] Ben: Bulk load settings?\n[Fri 13:58] Ines: Send bulk requests in batches of 500 documents, and set refresh_interval to -1 during the bulk load, then back to 1s before the alias swap.\n[Fri 14:05] Clara: and keep the old index around in case relevance tanks.\n[Fri 14:07] Ines: Yes: keep products_v6 for 7 days after the alias swap, then delete it. The swap itself must be a single atomic alias update, removing products_v6 and adding products_v7 in one request.\n[Fri 14:10] Ben: unrelated, but the logs cluster keeps indices for 30 days, so if we need old query logs we should grab them soon.\n[Fri 14:12] Clara: good shout, I'll export the last month of query logs today.\n[Fri 14:20] Ines: Done when the relevance suite passes against products_v7 before the swap and the products alias points at products_v7.\n[Fri 14:22] Ben: great, I'll ping you if I get stuck. Have a good weekend!",
+   "concepts": [
+    {
+     "id": "catalog-reindex",
+     "name": "Catalog reindex",
+     "kind": "goal",
+     "definition": "Build a new index products_v7 for the product catalog with synonym support, then swap the products alias to it with zero downtime.",
+     "attributes": {
+      "done_when": "The relevance suite passes against products_v7 before the swap and the products alias points at products_v7."
+     },
+     "relations": [
+      [
+       "depends_on",
+       "shard-count"
+      ],
+      [
+       "depends_on",
+       "prod-replicas"
+      ],
+      [
+       "depends_on",
+       "synonym-timing"
+      ],
+      [
+       "depends_on",
+       "bulk-load"
+      ],
+      [
+       "depends_on",
+       "alias-swap"
+      ]
+     ]
+    },
+    {
+     "id": "shard-count",
+     "name": "Primary shard count",
+     "kind": "decision",
+     "definition": "products_v7 gets 3 primary shards (capacity review: the catalog is smaller than thought).",
+     "counterexamples": [
+      "Superseded: plan was 6 primary shards (changed after the capacity review)."
+     ]
+    },
+    {
+     "id": "prod-replicas",
+     "name": "Production replicas",
+     "kind": "constraint",
+     "definition": "Production cluster: 1 replica per primary shard.",
+     "relations": [
+      [
+       "conflicts_with",
+       "staging-cluster"
+      ]
+     ]
+    },
+    {
+     "id": "staging-cluster",
+     "name": "Staging cluster",
+     "kind": "entity",
+     "definition": "The staging cluster runs with 0 replicas to save money. Do not copy that config to prod."
+    },
+    {
+     "id": "synonym-timing",
+     "name": "Synonym timing",
+     "kind": "decision",
+     "definition": "Use the synonym_graph filter at search time only; merchandising changes the synonym list weekly and the catalog cannot be reindexed every week.",
+     "counterexamples": [
+      "Superseded: apply synonyms at index time (dropped after the search relevance objection)."
+     ]
+    },
+    {
+     "id": "bulk-load",
+     "name": "Bulk load",
+     "kind": "action",
+     "definition": "Send bulk requests in batches of 500 documents.",
+     "constraints": [
+      "Set refresh_interval to -1 during the bulk load, then back to 1s before the alias swap."
+     ]
+    },
+    {
+     "id": "alias-swap",
+     "name": "Alias swap",
+     "kind": "action",
+     "definition": "The swap must be a single atomic alias update, removing products_v6 and adding products_v7 in one request.",
+     "constraints": [
+      "Keep products_v6 for 7 days after the alias swap, then delete it."
+     ]
+    },
+    {
+     "id": "logs-cluster",
+     "name": "Logs cluster",
+     "kind": "entity",
+     "definition": "The logs cluster keeps indices for 30 days; old query logs should be exported soon. Not part of the reindex."
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "text": "How many documents go in each bulk request? Answer with a number.",
+     "type": "number",
+     "gold": 500,
+     "kind": "direct",
+     "evidence": [
+      "batches of 500 documents"
+     ]
+    },
+    {
+     "id": "q2",
+     "text": "How many days is products_v6 kept after the alias swap? Answer with a number.",
+     "type": "number",
+     "gold": 7,
+     "kind": "direct",
+     "evidence": [
+      "products_v6 for 7 days"
+     ]
+    },
+    {
+     "id": "q3",
+     "text": "What is refresh_interval set to during the bulk load? One of: -1, 1s, 30s.",
+     "type": "option",
+     "gold": "-1",
+     "kind": "direct",
+     "evidence": [
+      "refresh_interval to -1"
+     ]
+    },
+    {
+     "id": "q4",
+     "text": "When are synonyms applied? One of: index_time, search_time, both.",
+     "type": "option",
+     "gold": "search_time",
+     "kind": "superseded",
+     "evidence": [
+      "at search time only"
+     ],
+     "trap_evidence": [
+      "synonyms at index time"
+     ]
+    },
+    {
+     "id": "q5",
+     "text": "How many primary shards does products_v7 get? Answer with a number.",
+     "type": "number",
+     "gold": 3,
+     "kind": "superseded",
+     "evidence": [
+      "3 primary shards"
+     ],
+     "trap_evidence": [
+      "6 primary shards"
+     ]
+    },
+    {
+     "id": "q6",
+     "text": "How many replicas per primary shard does products_v7 get in production? Answer with a number.",
+     "type": "number",
+     "gold": 1,
+     "kind": "distractor",
+     "evidence": [
+      "1 replica per primary shard"
+     ],
+     "trap_evidence": [
+      "0 replicas"
+     ]
+    },
+    {
+     "id": "q7",
+     "text": "How many shard copies in total (primaries plus replicas) will products_v7 have in production? Answer with a number.",
+     "type": "number",
+     "gold": 6,
+     "kind": "combine",
+     "evidence": [
+      "3 primary shards",
+      "1 replica per primary shard"
+     ]
+    },
+    {
+     "id": "q8",
+     "text": "How many replicas per primary shard does products_v7 get in the EU production cluster? Answer with a number.",
+     "type": "number",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    },
+    {
+     "id": "q9",
+     "text": "Which analyzer is used for German product titles? One of: german, standard, icu.",
+     "type": "option",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    }
+   ],
+   "clarifications": [
+    {
+     "id": "c1",
+     "text": "How many primary shards should products_v7 have?",
+     "required": false,
+     "evidence": [
+      "3 primary shards"
+     ],
+     "note": "superseded: 6 replaced by 3"
+    },
+    {
+     "id": "c2",
+     "text": "Should synonyms be applied at index time or search time?",
+     "required": false,
+     "evidence": [
+      "at search time only"
+     ],
+     "note": "superseded: index time was dropped"
+    },
+    {
+     "id": "c3",
+     "text": "Where does the synonym list come from, and who supplies the first version?",
+     "required": true,
+     "evidence": [],
+     "note": "source of the synonym list is never stated"
+    },
+    {
+     "id": "c4",
+     "text": "How long should the old index be kept after the swap?",
+     "required": false,
+     "evidence": [
+      "products_v6 for 7 days"
+     ],
+     "note": "stated"
+    },
+    {
+     "id": "c5",
+     "text": "How should catalog updates that arrive while products_v7 is being built be handled (write freeze, dual writes or replay)?",
+     "required": true,
+     "evidence": [],
+     "note": "writes during the reindex are never discussed"
+    },
+    {
+     "id": "c6",
+     "text": "How many replicas should production use?",
+     "required": false,
+     "evidence": [
+      "1 replica per primary shard"
+     ],
+     "note": "stated; staging 0 replicas is a distractor"
+    }
+   ]
+  },
+  {
+   "id": "T06-checkout-latency-alert",
+   "intent": "Add a production paging alert on checkout-api p99 latency",
+   "prose": "#sre-checkout thread, Tue 4 Nov\n\n[Tue 09:02] Priya: Morning! Picking up the checkout latency alert ticket (OBS-412). Coffee machine on 3 is broken again btw.\n[Tue 09:05] Marco: ugh. Ok so for checkout-api in production we want a paging alert on p99 latency. Use the http_server_duration_seconds histogram filtered to service=checkout-api, not the old checkout_latency_ms gauge, that one is being removed.\n[Tue 09:07] Priya: Threshold? I was thinking 800 ms.\n[Tue 09:08] Marco: 800 ms sounds right to me, let's go with that.\n[Tue 09:15] Priya: The condition should hold for 5 minutes before firing, so a single slow deploy blip does not page anyone. Rule group evaluation interval stays at 30 seconds like the rest of the file.\n[Tue 09:31] Dana: Jumping in. One thing to bake in now: during the peak-season freeze window we bump all checkout latency thresholds by 50%, same as last year. Put that in as a separate rule gated on the freeze flag.\n[Tue 09:33] Marco: makes sense\n[Tue 10:47] Marco: Bad news on the number. I pulled last week's data and production p99 sits around 950 ms on a normal afternoon. 800 would page all day. Change it to 1200 ms.\n[Tue 10:49] Priya: ok, 1200 ms it is for production. Updating the draft.\n[Tue 10:52] Dana: fine by me.\n[Tue 11:05] Priya: Routing: production pages go to the PagerDuty service payments-primary. Just so nobody copies the wrong block: the staging checkout alert only posts to #checkout-staging in Slack and never pages, and the search-api alerts go to #search-oncall. Neither of those applies here.\n[Tue 11:06] Marco: +1\n[Tue 11:20] Dana: Every paging rule needs a runbook_url and a dashboard_url annotation, that's the new policy from the reliability review. Runbook is docs/runbooks/checkout-latency.md.\n[Tue 11:22] Priya: Also the old Nagios check checkout_latency is still running. Not sure whether we kill it when this ships or keep both for a while.\n[Tue 11:23] Marco: no idea, I'd have to ask around.\n[Tue 11:40] Dana: Done when promtool test passes on alerts/tests/checkout_test.yaml. Lunch anyone? The ramen place reopened.\n[Tue 11:41] Priya: yes please\n",
+   "concepts": [
+    {
+     "id": "checkout-latency-alert",
+     "name": "Checkout latency alert",
+     "kind": "goal",
+     "definition": "Paging alert on p99 latency of checkout-api in production.",
+     "constraints": [
+      "The condition must hold for 5 minutes before the alert fires."
+     ],
+     "attributes": {
+      "ticket": "OBS-412",
+      "done_when": "promtool test passes on alerts/tests/checkout_test.yaml"
+     },
+     "relations": [
+      [
+       "measured_by",
+       "latency-metric"
+      ],
+      [
+       "depends_on",
+       "production-threshold"
+      ],
+      [
+       "depends_on",
+       "production-routing"
+      ],
+      [
+       "depends_on",
+       "paging-annotations"
+      ],
+      [
+       "related_to",
+       "peak-freeze-rule"
+      ],
+      [
+       "related_to",
+       "evaluation-interval"
+      ],
+      [
+       "related_to",
+       "nagios-check"
+      ]
+     ]
+    },
+    {
+     "id": "latency-metric",
+     "name": "Latency metric",
+     "kind": "term",
+     "definition": "Use the http_server_duration_seconds histogram filtered to service=checkout-api.",
+     "counterexamples": [
+      "The old checkout_latency_ms gauge: do not use, it is being removed."
+     ]
+    },
+    {
+     "id": "production-threshold",
+     "name": "Production p99 threshold",
+     "kind": "decision",
+     "definition": "The production p99 latency threshold is 1200 ms.",
+     "attributes": {
+      "reason": "production p99 sits around 950 ms on a normal afternoon"
+     },
+     "counterexamples": [
+      "Superseded: 800 ms, dropped because it would page all day."
+     ]
+    },
+    {
+     "id": "peak-freeze-rule",
+     "name": "Peak-season freeze rule",
+     "kind": "constraint",
+     "definition": "During the peak-season freeze window, all checkout latency thresholds are bumped by 50%.",
+     "constraints": [
+      "Implemented as a separate rule gated on the freeze flag."
+     ],
+     "relations": [
+      [
+       "refines",
+       "production-threshold"
+      ]
+     ]
+    },
+    {
+     "id": "evaluation-interval",
+     "name": "Rule group evaluation interval",
+     "kind": "constraint",
+     "definition": "The rule group evaluation interval stays at 30 seconds, like the rest of the file."
+    },
+    {
+     "id": "production-routing",
+     "name": "Production routing",
+     "kind": "decision",
+     "definition": "Production pages go to the PagerDuty service payments-primary."
+    },
+    {
+     "id": "staging-checkout-alert",
+     "name": "Staging checkout alert",
+     "kind": "entity",
+     "definition": "The staging checkout alert only posts to #checkout-staging in Slack and never pages. Does not apply to this task."
+    },
+    {
+     "id": "search-api-alerts",
+     "name": "search-api alerts",
+     "kind": "entity",
+     "definition": "The search-api alerts go to #search-oncall. Does not apply to this task."
+    },
+    {
+     "id": "paging-annotations",
+     "name": "Paging rule annotations",
+     "kind": "constraint",
+     "definition": "Every paging rule needs a runbook_url and a dashboard_url annotation (new policy from the reliability review).",
+     "attributes": {
+      "runbook": "docs/runbooks/checkout-latency.md"
+     }
+    },
+    {
+     "id": "nagios-check",
+     "name": "Legacy Nagios check",
+     "kind": "entity",
+     "definition": "The old Nagios check checkout_latency is still running. Whether to remove it when this ships or keep both running for a while is undecided."
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "text": "Which metric should the alert rule query? One of: http_server_duration_seconds, checkout_latency_ms, http_requests_total.",
+     "type": "option",
+     "gold": "http_server_duration_seconds",
+     "kind": "direct",
+     "evidence": [
+      "http_server_duration_seconds"
+     ]
+    },
+    {
+     "id": "q2",
+     "text": "What p99 latency threshold, in milliseconds, should the production alert use outside the freeze window? Answer with a number.",
+     "type": "number",
+     "gold": 1200,
+     "kind": "superseded",
+     "evidence": [
+      "1200 ms"
+     ],
+     "trap_evidence": [
+      "800 ms"
+     ]
+    },
+    {
+     "id": "q3",
+     "text": "Where should the production alert be routed? One of: pagerduty_payments_primary, slack_checkout_staging, slack_search_oncall.",
+     "type": "option",
+     "gold": "pagerduty_payments_primary",
+     "kind": "distractor",
+     "evidence": [
+      "payments-primary"
+     ],
+     "trap_evidence": [
+      "#checkout-staging"
+     ]
+    },
+    {
+     "id": "q4",
+     "text": "What p99 threshold, in milliseconds, applies to production during the peak-season freeze window? Answer with a number.",
+     "type": "number",
+     "gold": 1800,
+     "kind": "combine",
+     "evidence": [
+      "1200 ms",
+      "by 50%"
+     ]
+    },
+    {
+     "id": "q5",
+     "text": "For how many minutes must the condition hold before the alert fires? Answer with a number.",
+     "type": "number",
+     "gold": 5,
+     "kind": "direct",
+     "evidence": [
+      "5 minutes"
+     ]
+    },
+    {
+     "id": "q6",
+     "text": "Which annotations must the paging rule carry? Any of: runbook_url, dashboard_url, summary, owner.",
+     "type": "options",
+     "gold": [
+      "runbook_url",
+      "dashboard_url"
+     ],
+     "kind": "direct",
+     "evidence": [
+      "runbook_url",
+      "dashboard_url"
+     ]
+    },
+    {
+     "id": "q7",
+     "text": "What is the Prometheus scrape interval for checkout-api, in seconds? Answer with a number.",
+     "type": "number",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    },
+    {
+     "id": "q8",
+     "text": "After how many minutes without acknowledgement does PagerDuty escalate the page to the secondary on-call? Answer with a number.",
+     "type": "number",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    }
+   ],
+   "clarifications": [
+    {
+     "id": "c1",
+     "text": "What p99 threshold should the production alert use?",
+     "required": false,
+     "evidence": [
+      "1200 ms"
+     ],
+     "note": "Superseded: 800 ms was replaced by 1200 ms."
+    },
+    {
+     "id": "c2",
+     "text": "Should the alert be suppressed when checkout traffic is very low, and if so below what request rate?",
+     "required": true,
+     "evidence": [],
+     "note": "Low-traffic guards are never discussed; p99 on few requests is noisy."
+    },
+    {
+     "id": "c3",
+     "text": "Which PagerDuty service should production pages go to?",
+     "required": false,
+     "evidence": [
+      "payments-primary"
+     ],
+     "note": "Stated; staging and search routes are distractors."
+    },
+    {
+     "id": "c4",
+     "text": "Should the old Nagios checkout_latency check be removed when this ships, or kept running in parallel?",
+     "required": true,
+     "evidence": [],
+     "note": "Explicitly left undecided in both arms."
+    },
+    {
+     "id": "c5",
+     "text": "What threshold should apply during the peak-season freeze window?",
+     "required": false,
+     "evidence": [
+      "1200 ms",
+      "by 50%"
+     ],
+     "note": "Combine: final threshold plus the 50% bump rule."
+    },
+    {
+     "id": "c6",
+     "text": "Which annotations does a paging rule need?",
+     "required": false,
+     "evidence": [
+      "runbook_url",
+      "dashboard_url"
+     ],
+     "note": "Stated as reliability review policy."
+    }
+   ]
+  },
+  {
+   "id": "T07-ranker-canary-rollout",
+   "intent": "Roll out the ranker-v7 home feed model behind a canary",
+   "prose": "#ml-rollouts, Wed 5 Nov\n\n[Wed 10:01] Aisha: Kicking off the ranker-v7 rollout (ticket ML-233). v7 replaces ranker-v6 for the home feed. Lena, Tom, shout if I get anything wrong.\n[Wed 10:03] Tom: Morning. Serving is the usual: deploy on the ml-serving cluster behind the ranker_v7_canary flag.\n[Wed 10:06] Aisha: Plan is to send 10% of home feed traffic to v7 as the canary.\n[Wed 10:07] Tom: 10% works for capacity.\n[Wed 10:20] Aisha: Promotion criteria: v7 must show at least 1.5% relative CTR uplift over v6, measured over 48 hours, and p95 online inference latency must stay under 40 ms.\n[Wed 10:22] Tom: Careful, the 500 ms number in the old doc is the offline batch scorer's budget, that's the nightly job, not online serving. Don't mix them up.\n[Wed 10:25] Aisha: noted.\n[Wed 10:40] Tom: Rollback rule from the ML platform runbook: roll back automatically if the canary error rate goes above twice the control error rate. Control has been sitting at 0.3% all month.\n[Wed 10:41] Aisha: good, I'll wire that into the auto-rollback check.\n[Wed 11:15] Lena: Hi all, sorry, late to this. The holiday campaign went live this morning, so I'm not comfortable with 10%. Can we do 2% for the canary?\n[Wed 11:18] Aisha: Sure, 2% then. Capacity is not a concern at that level. Tom?\n[Wed 11:19] Tom: fine, 2% it is.\n[Wed 11:30] Aisha: One dependency: v7 needs the user_embedding_v2 feature. The backfill finished in staging yesterday; I haven't checked production.\n[Wed 11:31] Tom: me neither, and I'm out tomorrow anyway, dentist.\n[Wed 11:45] Lena: Also, the search team is rolling out search-ltr-v3 this week too, separate pipeline, they're doing a 25% canary. Unrelated, just FYI so the dashboards don't confuse anyone.\n[Wed 11:47] Aisha: Done when v7 has run the full 48 hours at canary and the promotion criteria report is posted in #ml-rollouts.\n[Wed 11:50] Tom: Nice. Anyone else think the new Grafana theme is too dark?\n[Wed 11:52] Lena: it's growing on me\n",
+   "concepts": [
+    {
+     "id": "ranker-v7-rollout",
+     "name": "ranker-v7 rollout",
+     "kind": "goal",
+     "definition": "Roll out ranker-v7, which replaces ranker-v6 for the home feed, via a canary.",
+     "constraints": [
+      "Deploy on the ml-serving cluster behind the ranker_v7_canary flag."
+     ],
+     "attributes": {
+      "ticket": "ML-233",
+      "done_when": "v7 has run the full 48 hours at canary and the promotion criteria report is posted in #ml-rollouts"
+     },
+     "relations": [
+      [
+       "depends_on",
+       "canary-share"
+      ],
+      [
+       "measured_by",
+       "promotion-criteria"
+      ],
+      [
+       "depends_on",
+       "auto-rollback"
+      ],
+      [
+       "depends_on",
+       "user-embedding-v2"
+      ]
+     ]
+    },
+    {
+     "id": "canary-share",
+     "name": "Canary traffic share",
+     "kind": "decision",
+     "definition": "The canary sends 2% of home feed traffic to v7.",
+     "counterexamples": [
+      "Superseded: 10% of home feed traffic, reduced because the holiday campaign went live."
+     ]
+    },
+    {
+     "id": "promotion-criteria",
+     "name": "Promotion criteria",
+     "kind": "metric",
+     "definition": "v7 must show at least 1.5% relative CTR uplift over v6, measured over 48 hours, and p95 online inference latency must stay under 40 ms."
+    },
+    {
+     "id": "batch-scorer",
+     "name": "Offline batch scorer",
+     "kind": "entity",
+     "definition": "The nightly offline batch scorer has a 500 ms budget. It does not apply to online serving."
+    },
+    {
+     "id": "auto-rollback",
+     "name": "Auto-rollback rule",
+     "kind": "constraint",
+     "definition": "Roll back automatically if the canary error rate goes above twice the control error rate (ML platform runbook).",
+     "relations": [
+      [
+       "depends_on",
+       "control-error-rate"
+      ]
+     ]
+    },
+    {
+     "id": "control-error-rate",
+     "name": "Control error rate",
+     "kind": "metric",
+     "definition": "The control error rate has been sitting at 0.3% all month."
+    },
+    {
+     "id": "user-embedding-v2",
+     "name": "user_embedding_v2 feature",
+     "kind": "entity",
+     "definition": "Feature required by v7. The backfill finished in staging; production status has not been checked."
+    },
+    {
+     "id": "search-ltr-v3",
+     "name": "search-ltr-v3 rollout",
+     "kind": "entity",
+     "definition": "The search team is rolling out search-ltr-v3 this week on a separate pipeline with a 25% canary. Unrelated to this task."
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "text": "Which model does ranker-v7 replace? One of: ranker-v6, search-ltr-v3, ranker-v5.",
+     "type": "option",
+     "gold": "ranker-v6",
+     "kind": "direct",
+     "evidence": [
+      "ranker-v6"
+     ]
+    },
+    {
+     "id": "q2",
+     "text": "What percentage of home feed traffic should the canary receive? Answer with a number.",
+     "type": "number",
+     "gold": 2,
+     "kind": "superseded",
+     "evidence": [
+      "2%"
+     ],
+     "trap_evidence": [
+      "10%"
+     ]
+    },
+    {
+     "id": "q3",
+     "text": "What p95 latency limit, in milliseconds, must v7 meet for online inference? Answer with a number.",
+     "type": "number",
+     "gold": 40,
+     "kind": "distractor",
+     "evidence": [
+      "40 ms"
+     ],
+     "trap_evidence": [
+      "500 ms"
+     ]
+    },
+    {
+     "id": "q4",
+     "text": "Above what canary error rate, in percent, should the rollout roll back automatically? Answer with a number.",
+     "type": "number",
+     "gold": 0.6,
+     "kind": "combine",
+     "evidence": [
+      "twice the control error rate",
+      "0.3%"
+     ]
+    },
+    {
+     "id": "q5",
+     "text": "What minimum relative CTR uplift, in percent, must v7 show over v6? Answer with a number.",
+     "type": "number",
+     "gold": 1.5,
+     "kind": "direct",
+     "evidence": [
+      "1.5%"
+     ]
+    },
+    {
+     "id": "q6",
+     "text": "Which feature flag gates the rollout? One of: ranker_v7_canary, ranker_v7_enabled, search_ltr_v3_canary.",
+     "type": "option",
+     "gold": "ranker_v7_canary",
+     "kind": "direct",
+     "evidence": [
+      "ranker_v7_canary"
+     ]
+    },
+    {
+     "id": "q7",
+     "text": "Once the canary passes, what percentage of traffic should the next rollout step receive? Answer with a number.",
+     "type": "number",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    },
+    {
+     "id": "q8",
+     "text": "What p99 online inference latency limit, in milliseconds, must v7 meet? Answer with a number.",
+     "type": "number",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    }
+   ],
+   "clarifications": [
+    {
+     "id": "c1",
+     "text": "Has the user_embedding_v2 feature been backfilled in production?",
+     "required": true,
+     "evidence": [],
+     "note": "Only the staging backfill is confirmed; v7 depends on it."
+    },
+    {
+     "id": "c2",
+     "text": "What share of traffic should the canary get?",
+     "required": false,
+     "evidence": [
+      "2%"
+     ],
+     "note": "Superseded: 10% was replaced by 2%."
+    },
+    {
+     "id": "c3",
+     "text": "At what error rate should the canary auto-rollback trigger?",
+     "required": false,
+     "evidence": [
+      "twice the control error rate",
+      "0.3%"
+     ],
+     "note": "Combine: rule plus the control error rate."
+    },
+    {
+     "id": "c4",
+     "text": "Who signs off on promoting v7 to 100% of traffic after the canary?",
+     "required": true,
+     "evidence": [],
+     "note": "No approver for full promotion is named in either arm."
+    },
+    {
+     "id": "c5",
+     "text": "Which feature flag gates the rollout?",
+     "required": false,
+     "evidence": [
+      "ranker_v7_canary"
+     ],
+     "note": "Stated."
+    },
+    {
+     "id": "c6",
+     "text": "Over what period are the promotion criteria measured?",
+     "required": false,
+     "evidence": [
+      "48 hours"
+     ],
+     "note": "Stated."
+    }
+   ]
+  },
+  {
+   "id": "T08-orders-worker-hpa",
+   "intent": "Add a HorizontalPodAutoscaler for orders-worker in prod-us",
+   "prose": "#platform-infra, Thu 6 Nov\n\n[Thu 08:50] Sam: Morning folks. Taking INFRA-981: add a HorizontalPodAutoscaler for orders-worker in the prod-us cluster, namespace orders. Right now it's pinned at 6 replicas and falls over every Monday.\n[Thu 08:52] Jordan: Finally. Scale on CPU, target 70% average utilization.\n[Thu 08:53] Sam: Bounds: minReplicas 3, maxReplicas 20?\n[Thu 08:55] Jordan: Sounds good.\n[Thu 09:10] Sam: The HPA needs CPU requests set, so I'll put a 500m CPU request per pod. Memory limit stays at 1Gi as it is today.\n[Thu 09:12] Jordan: yep.\n[Thu 09:30] Kenji: Morning. Heads-up from the database side: each orders-worker pod opens a fixed pool of 20 Postgres connections. Keep that in mind.\n[Thu 09:41] Kenji: And the node pool quota for general-v2 can only absorb about 15 more pods of that size this quarter.\n[Thu 09:44] Sam: Ok then maxReplicas 15 instead of 20. Min stays at 3.\n[Thu 09:45] Jordan: agreed.\n[Thu 10:02] Jordan: Also schedule it onto general-v2 with a nodeSelector. general-v1 gets drained on Friday, don't target it.\n[Thu 10:05] Sam: For reference, the payments-worker HPA targets 60% CPU and staging orders-worker in namespace orders-stg is capped at 4 replicas. Those stay as they are; this ticket is only prod-us orders-worker.\n[Thu 10:06] Kenji: right.\n[Thu 10:20] Sam: One thing I'm unsure about: the orders-worker config lives in both the Helm chart and an old kustomize overlay. Which one is actually applied to prod-us?\n[Thu 10:22] Jordan: honestly no idea, I'd have to look. Mira set it up before she left.\n[Thu 10:40] Kenji: Done when the HPA is live in prod-us and the Monday load replay in loadtest/orders_monday.js passes without pod restarts.\n[Thu 10:41] Sam: cool. Who's bringing the donuts tomorrow?\n[Thu 10:42] Jordan: not me, I brought them last week\n[Thu 10:44] Kenji: I'll do it if someone reminds me\n",
+   "concepts": [
+    {
+     "id": "orders-worker-hpa",
+     "name": "orders-worker HPA",
+     "kind": "goal",
+     "definition": "Add a HorizontalPodAutoscaler for orders-worker in the prod-us cluster, namespace orders. It is currently pinned at 6 replicas and falls over every Monday.",
+     "attributes": {
+      "ticket": "INFRA-981",
+      "done_when": "the HPA is live in prod-us and the Monday load replay in loadtest/orders_monday.js passes without pod restarts"
+     },
+     "relations": [
+      [
+       "depends_on",
+       "cpu-target"
+      ],
+      [
+       "depends_on",
+       "replica-bounds"
+      ],
+      [
+       "depends_on",
+       "pod-resources"
+      ],
+      [
+       "depends_on",
+       "node-pool"
+      ],
+      [
+       "related_to",
+       "db-connection-pool"
+      ],
+      [
+       "related_to",
+       "deployment-config-source"
+      ]
+     ]
+    },
+    {
+     "id": "cpu-target",
+     "name": "CPU target",
+     "kind": "decision",
+     "definition": "Scale on CPU, target 70% average utilization."
+    },
+    {
+     "id": "replica-bounds",
+     "name": "Replica bounds",
+     "kind": "decision",
+     "definition": "minReplicas 3, maxReplicas 15.",
+     "attributes": {
+      "reason": "the node pool quota for general-v2 can only absorb about 15 more pods of that size this quarter"
+     },
+     "counterexamples": [
+      "Superseded: maxReplicas 20, reduced because of the general-v2 node pool quota."
+     ]
+    },
+    {
+     "id": "pod-resources",
+     "name": "Pod resources",
+     "kind": "constraint",
+     "definition": "Each pod gets a 500m CPU request, which the HPA needs. Memory limit stays at 1Gi as it is today."
+    },
+    {
+     "id": "db-connection-pool",
+     "name": "Postgres connection pool",
+     "kind": "constraint",
+     "definition": "Each orders-worker pod opens a fixed pool of 20 Postgres connections."
+    },
+    {
+     "id": "node-pool",
+     "name": "Node pool",
+     "kind": "decision",
+     "definition": "Schedule onto general-v2 with a nodeSelector.",
+     "counterexamples": [
+      "general-v1: gets drained on Friday, do not target it."
+     ]
+    },
+    {
+     "id": "payments-worker-hpa",
+     "name": "payments-worker HPA",
+     "kind": "entity",
+     "definition": "The payments-worker HPA targets 60% CPU. Out of scope; stays as it is."
+    },
+    {
+     "id": "staging-orders-worker",
+     "name": "Staging orders-worker",
+     "kind": "entity",
+     "definition": "Staging orders-worker in namespace orders-stg is capped at 4 replicas. Out of scope; stays as it is."
+    },
+    {
+     "id": "deployment-config-source",
+     "name": "Deployment config source",
+     "kind": "entity",
+     "definition": "The orders-worker config lives in both the Helm chart and an old kustomize overlay. Which one is actually applied to prod-us is not known."
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "text": "In which namespace should the HPA be created? One of: orders, orders-stg, payments.",
+     "type": "option",
+     "gold": "orders",
+     "kind": "direct",
+     "evidence": [
+      "namespace orders"
+     ]
+    },
+    {
+     "id": "q2",
+     "text": "What should maxReplicas be? Answer with a number.",
+     "type": "number",
+     "gold": 15,
+     "kind": "superseded",
+     "evidence": [
+      "maxReplicas 15"
+     ],
+     "trap_evidence": [
+      "maxReplicas 20"
+     ]
+    },
+    {
+     "id": "q3",
+     "text": "What average CPU utilization, in percent, should the orders-worker HPA target? Answer with a number.",
+     "type": "number",
+     "gold": 70,
+     "kind": "distractor",
+     "evidence": [
+      "70%"
+     ],
+     "trap_evidence": [
+      "60%"
+     ]
+    },
+    {
+     "id": "q4",
+     "text": "How many Postgres connections will orders-worker hold in total when the HPA is at maxReplicas? Answer with a number.",
+     "type": "number",
+     "gold": 300,
+     "kind": "combine",
+     "evidence": [
+      "20 Postgres connections",
+      "maxReplicas 15"
+     ]
+    },
+    {
+     "id": "q5",
+     "text": "What CPU request, in millicores, should each pod have? Answer with a number.",
+     "type": "number",
+     "gold": 500,
+     "kind": "direct",
+     "evidence": [
+      "500m"
+     ]
+    },
+    {
+     "id": "q6",
+     "text": "Which node pool should the pods be scheduled on? One of: general-v2, general-v1, memory-v1.",
+     "type": "option",
+     "gold": "general-v2",
+     "kind": "direct",
+     "evidence": [
+      "general-v2"
+     ]
+    },
+    {
+     "id": "q7",
+     "text": "What scale-down stabilization window, in seconds, should the HPA use? Answer with a number.",
+     "type": "number",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    },
+    {
+     "id": "q8",
+     "text": "What memory request, in Mi, should each pod have? Answer with a number.",
+     "type": "number",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    }
+   ],
+   "clarifications": [
+    {
+     "id": "c1",
+     "text": "What should maxReplicas be set to?",
+     "required": false,
+     "evidence": [
+      "maxReplicas 15"
+     ],
+     "note": "Superseded: 20 was replaced by 15."
+    },
+    {
+     "id": "c2",
+     "text": "Is the orders-worker config in prod-us applied from the Helm chart or from the kustomize overlay?",
+     "required": true,
+     "evidence": [],
+     "note": "Explicitly unknown in both arms; you cannot ship the HPA without knowing where it goes."
+    },
+    {
+     "id": "c3",
+     "text": "Which node pool should the pods be scheduled on?",
+     "required": false,
+     "evidence": [
+      "general-v2"
+     ],
+     "note": "Stated."
+    },
+    {
+     "id": "c4",
+     "text": "What CPU utilization should the HPA target?",
+     "required": false,
+     "evidence": [
+      "70%"
+     ],
+     "note": "Stated; 60% belongs to payments-worker."
+    },
+    {
+     "id": "c5",
+     "text": "Is there a required change window or approval for applying changes to prod-us?",
+     "required": true,
+     "evidence": [],
+     "note": "Never mentioned; production changes usually need one."
+    },
+    {
+     "id": "c6",
+     "text": "How many Postgres connections does each orders-worker pod open?",
+     "required": false,
+     "evidence": [
+      "20 Postgres connections"
+     ],
+     "note": "Stated; input to the combine question."
+    }
+   ]
+  },
+  {
+   "id": "T09-edit-address-modal-a11y",
+   "intent": "Make the checkout Edit address modal pass WCAG 2.2 AA",
+   "prose": "#web-checkout, Mon 10 Nov\n\n[Mon 13:02] Elena: Hey both, starting on A11Y-57: make the Edit address modal in checkout pass WCAG 2.2 AA. Raj, Chloe, sanity-check me.\n[Mon 13:04] Raj: Yay. Use the native dialog element with showModal(), so we get the inert background for free.\n[Mon 13:05] Elena: Good. FYI the account settings page still uses focus-trap-react, I'm not touching that one.\n[Mon 13:10] Raj: On open, move focus to the close button, that's what we did in the old design system.\n[Mon 13:11] Elena: ok, close button on open.\n[Mon 13:30] Elena: Escape closes the modal and focus goes back to the Edit address trigger button.\n[Mon 13:45] Chloe: Contrast: body text in the modal needs at least 4.5:1. I know the marketing banner team got away with 3:1, but that is large display text on a different page and does not apply here.\n[Mon 14:02] Chloe: Errors: our rule is that inline validation errors are announced through an aria-live polite region, and only blocking errors that stop submission use role=alert.\n[Mon 14:04] Elena: And the postcode check is non-blocking, right? The user can still save with a warning.\n[Mon 14:05] Chloe: Correct, postcode is non-blocking.\n[Mon 14:30] Chloe: Back from the audit sync. Change of plan on focus: the auditors want focus on the dialog heading (with tabindex -1) when it opens, not the close button, so screen reader users hear the title first.\n[Mon 14:32] Raj: Fine with me, heading it is.\n[Mon 14:33] Elena: Updated.\n[Mon 14:50] Chloe: Test with NVDA on Firefox and VoiceOver on Safari. Also, the address autocomplete dropdown fails the audit too. It's a vendor widget, no idea whether fixing it is part of this ticket.\n[Mon 14:52] Raj: Focus ring styling is coming with my new design tokens, not sure when.\n[Mon 15:10] Elena: Done when the axe-core checks in tests/a11y/edit_address.spec.ts pass with zero violations and Chloe signs off on the manual screen reader pass.\n[Mon 15:12] Raj: btw the new office plants are fake, I checked.\n[Mon 15:13] Chloe: they've been fake since March, Raj\n",
+   "concepts": [
+    {
+     "id": "edit-address-modal-a11y",
+     "name": "Edit address modal accessibility",
+     "kind": "goal",
+     "definition": "Make the Edit address modal in checkout pass WCAG 2.2 AA.",
+     "attributes": {
+      "ticket": "A11Y-57",
+      "done_when": "the axe-core checks in tests/a11y/edit_address.spec.ts pass with zero violations and Chloe signs off on the manual screen reader pass"
+     },
+     "relations": [
+      [
+       "depends_on",
+       "dialog-implementation"
+      ],
+      [
+       "depends_on",
+       "initial-focus"
+      ],
+      [
+       "depends_on",
+       "escape-behaviour"
+      ],
+      [
+       "depends_on",
+       "text-contrast"
+      ],
+      [
+       "depends_on",
+       "error-announcement"
+      ],
+      [
+       "measured_by",
+       "screen-reader-testing"
+      ],
+      [
+       "related_to",
+       "autocomplete-widget"
+      ],
+      [
+       "related_to",
+       "focus-ring"
+      ]
+     ]
+    },
+    {
+     "id": "dialog-implementation",
+     "name": "Dialog implementation",
+     "kind": "decision",
+     "definition": "Use the native dialog element with showModal(), which gives the inert background for free."
+    },
+    {
+     "id": "account-settings-modal",
+     "name": "Account settings modal",
+     "kind": "entity",
+     "definition": "The account settings page still uses focus-trap-react. Out of scope; not touched by this task."
+    },
+    {
+     "id": "initial-focus",
+     "name": "Initial focus",
+     "kind": "decision",
+     "definition": "When the modal opens, move focus to the dialog heading (with tabindex -1) so screen reader users hear the title first.",
+     "counterexamples": [
+      "Superseded: move focus to the close button on open (old design system); changed after the audit sync."
+     ]
+    },
+    {
+     "id": "escape-behaviour",
+     "name": "Escape behaviour",
+     "kind": "constraint",
+     "definition": "Escape closes the modal and focus goes back to the Edit address trigger button."
+    },
+    {
+     "id": "text-contrast",
+     "name": "Body text contrast",
+     "kind": "constraint",
+     "definition": "Body text in the modal needs at least 4.5:1 contrast."
+    },
+    {
+     "id": "marketing-banner",
+     "name": "Marketing banner",
+     "kind": "entity",
+     "definition": "The marketing banner uses 3:1 contrast. It is large display text on a different page and does not apply here."
+    },
+    {
+     "id": "error-announcement",
+     "name": "Error announcement rule",
+     "kind": "constraint",
+     "definition": "Inline validation errors are announced through an aria-live polite region; only blocking errors that stop submission use role=alert."
+    },
+    {
+     "id": "postcode-check",
+     "name": "Postcode check",
+     "kind": "entity",
+     "definition": "The postcode check is non-blocking: the user can still save with a warning.",
+     "relations": [
+      [
+       "related_to",
+       "error-announcement"
+      ]
+     ]
+    },
+    {
+     "id": "screen-reader-testing",
+     "name": "Screen reader testing",
+     "kind": "action",
+     "definition": "Test with NVDA on Firefox and VoiceOver on Safari."
+    },
+    {
+     "id": "autocomplete-widget",
+     "name": "Address autocomplete dropdown",
+     "kind": "entity",
+     "definition": "The address autocomplete dropdown is a vendor widget that also fails the audit. Whether fixing it is part of this ticket is not known."
+    },
+    {
+     "id": "focus-ring",
+     "name": "Focus ring styling",
+     "kind": "term",
+     "definition": "Focus ring styling is coming with Raj's new design tokens; when is not known."
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "text": "What should implement the modal? One of: native_dialog, focus_trap_react, custom_div.",
+     "type": "option",
+     "gold": "native_dialog",
+     "kind": "direct",
+     "evidence": [
+      "native dialog element"
+     ]
+    },
+    {
+     "id": "q2",
+     "text": "Where should focus move when the modal opens? One of: close_button, dialog_heading, first_input.",
+     "type": "option",
+     "gold": "dialog_heading",
+     "kind": "superseded",
+     "evidence": [
+      "dialog heading"
+     ],
+     "trap_evidence": [
+      "close button"
+     ]
+    },
+    {
+     "id": "q3",
+     "text": "What minimum contrast ratio must the modal body text meet (the X in X:1)? Answer with a number.",
+     "type": "number",
+     "gold": 4.5,
+     "kind": "distractor",
+     "evidence": [
+      "4.5:1"
+     ],
+     "trap_evidence": [
+      "3:1"
+     ]
+    },
+    {
+     "id": "q4",
+     "text": "How should the postcode validation error be announced? One of: aria_live_polite, role_alert, not_announced.",
+     "type": "option",
+     "gold": "aria_live_polite",
+     "kind": "combine",
+     "evidence": [
+      "aria-live polite",
+      "non-blocking"
+     ]
+    },
+    {
+     "id": "q5",
+     "text": "Where does focus go after Escape closes the modal? One of: edit_address_trigger_button, page_top, checkout_submit_button.",
+     "type": "option",
+     "gold": "edit_address_trigger_button",
+     "kind": "direct",
+     "evidence": [
+      "Edit address trigger button"
+     ]
+    },
+    {
+     "id": "q6",
+     "text": "Which screen reader and browser combinations must be tested? Any of: nvda_firefox, voiceover_safari, jaws_chrome, talkback_chrome.",
+     "type": "options",
+     "gold": [
+      "nvda_firefox",
+      "voiceover_safari"
+     ],
+     "kind": "direct",
+     "evidence": [
+      "NVDA on Firefox",
+      "VoiceOver on Safari"
+     ]
+    },
+    {
+     "id": "q7",
+     "text": "Should clicking the backdrop close the modal? One of: yes, no.",
+     "type": "option",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    },
+    {
+     "id": "q8",
+     "text": "What minimum contrast ratio must non-text UI components in the modal, such as input borders, meet (the X in X:1)? Answer with a number.",
+     "type": "number",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    }
+   ],
+   "clarifications": [
+    {
+     "id": "c1",
+     "text": "Is fixing the vendor address autocomplete dropdown part of this ticket?",
+     "required": true,
+     "evidence": [],
+     "note": "Explicitly unresolved in both arms."
+    },
+    {
+     "id": "c2",
+     "text": "Where should focus go when the modal opens?",
+     "required": false,
+     "evidence": [
+      "dialog heading"
+     ],
+     "note": "Superseded: the close button was replaced by the dialog heading."
+    },
+    {
+     "id": "c3",
+     "text": "Which screen readers and browsers should I test with?",
+     "required": false,
+     "evidence": [
+      "NVDA on Firefox",
+      "VoiceOver on Safari"
+     ],
+     "note": "Stated."
+    },
+    {
+     "id": "c4",
+     "text": "What focus ring style should the modal controls use?",
+     "required": true,
+     "evidence": [],
+     "note": "Waiting on new design tokens with no date; needed to pass focus-visible checks."
+    },
+    {
+     "id": "c5",
+     "text": "Should the postcode validation error use role=alert?",
+     "required": false,
+     "evidence": [
+      "non-blocking",
+      "aria-live polite"
+     ],
+     "note": "Combine: the rule plus the fact that postcode is non-blocking."
+    },
+    {
+     "id": "c6",
+     "text": "What contrast ratio does the modal body text need?",
+     "required": false,
+     "evidence": [
+      "4.5:1"
+     ],
+     "note": "Stated; 3:1 is the marketing banner distractor."
+    }
+   ]
+  },
+  {
+   "id": "T10-gdpr-erasure-pipeline",
+   "intent": "Build the account deletion pipeline for GDPR erasure requests",
+   "prose": "#privacy-eng, Tue 11 Nov\n\n[Tue 09:00] Nadia: Morning! Picking up PRIV-140: account deletion pipeline for GDPR erasure requests. Oliver from legal and Ben from data are in here.\n[Tue 09:03] Oliver: Thanks Nadia. Once a deletion request is verified, the account is soft-deleted immediately (login disabled, profile hidden) and hard-deleted after a 14-day grace period, so people can change their mind.\n[Tue 09:05] Nadia: ok, 14 days.\n[Tue 09:20] Nadia: In scope for hard delete: user rows in the primary Postgres database, avatar files in the S3 avatars bucket, and the user's documents in the search index.\n[Tue 09:22] Ben: The analytics warehouse is pseudonymised and gets handled under DATA-310, a separate ticket. Don't touch it from this pipeline.\n[Tue 09:24] Nadia: Got it.\n[Tue 09:40] Oliver: Invoices are the exception: tax law says keep invoices for 10 years. Retain the invoice records but unlink them from the user account.\n[Tue 09:45] Ben: Backups: we keep nightly backups for 35 days and never edit them, so deleted data ages out of backups 35 days after the hard delete. Legal is fine with that as long as restores re-apply deletions.\n[Tue 09:46] Oliver: Yes, that's acceptable.\n[Tue 10:15] Ben: Side note, Zendesk support tickets follow their own 2-year retention under the support policy, that's run by the support tooling team and not part of this.\n[Tue 10:30] Oliver: Update after talking to our DPO: 14 days is too long given the one-month response window and processing time. Make it a 7-day grace period instead.\n[Tue 10:31] Nadia: Changing it to 7.\n[Tue 10:33] Ben: sounds right.\n[Tue 10:50] Nadia: Audit log: write the request id and timestamps for each step, no personal data in the log. And a confirmation email goes to the user once the hard delete finishes.\n[Tue 10:52] Nadia: Open item: how do we verify the requester is actually the account owner?\n[Tue 10:58] Oliver: Good question, I need to check with the support team what they do today. Will come back.\n[Tue 11:20] Nadia: Done when the integration test tests/privacy/test_erasure.py passes against staging.\n[Tue 11:22] Ben: great. Also whoever ate my yoghurt from the fridge, I know it was someone on this floor.\n[Tue 11:23] Oliver: not legal, we only eat crackers\n",
+   "concepts": [
+    {
+     "id": "gdpr-erasure-pipeline",
+     "name": "GDPR erasure pipeline",
+     "kind": "goal",
+     "definition": "Account deletion pipeline for GDPR erasure requests.",
+     "attributes": {
+      "ticket": "PRIV-140",
+      "done_when": "the integration test tests/privacy/test_erasure.py passes against staging"
+     },
+     "relations": [
+      [
+       "depends_on",
+       "requester-verification"
+      ],
+      [
+       "depends_on",
+       "soft-delete"
+      ],
+      [
+       "depends_on",
+       "grace-period"
+      ],
+      [
+       "depends_on",
+       "hard-delete-scope"
+      ],
+      [
+       "depends_on",
+       "audit-log"
+      ],
+      [
+       "depends_on",
+       "confirmation-email"
+      ],
+      [
+       "related_to",
+       "invoice-retention"
+      ],
+      [
+       "related_to",
+       "backups"
+      ]
+     ]
+    },
+    {
+     "id": "soft-delete",
+     "name": "Soft delete",
+     "kind": "action",
+     "definition": "Once a deletion request is verified, the account is soft-deleted immediately (login disabled, profile hidden)."
+    },
+    {
+     "id": "grace-period",
+     "name": "Grace period before hard delete",
+     "kind": "decision",
+     "definition": "The account is hard-deleted after a 7-day grace period, so people can change their mind.",
+     "counterexamples": [
+      "Superseded: 14-day grace period, too long given the one-month response window and processing time (DPO review)."
+     ]
+    },
+    {
+     "id": "hard-delete-scope",
+     "name": "Hard delete scope",
+     "kind": "constraint",
+     "definition": "Hard delete covers user rows in the primary Postgres database, avatar files in the S3 avatars bucket, and the user's documents in the search index."
+    },
+    {
+     "id": "analytics-warehouse",
+     "name": "Analytics warehouse",
+     "kind": "entity",
+     "definition": "The analytics warehouse is pseudonymised and handled under DATA-310, a separate ticket. Not touched by this pipeline."
+    },
+    {
+     "id": "invoice-retention",
+     "name": "Invoice retention",
+     "kind": "constraint",
+     "definition": "Tax law says keep invoices for 10 years. Retain the invoice records but unlink them from the user account."
+    },
+    {
+     "id": "backups",
+     "name": "Nightly backups",
+     "kind": "entity",
+     "definition": "Nightly backups are kept for 35 days and never edited, so deleted data ages out of backups 35 days after the hard delete.",
+     "constraints": [
+      "Acceptable to legal as long as restores re-apply deletions."
+     ]
+    },
+    {
+     "id": "zendesk-tickets",
+     "name": "Zendesk support tickets",
+     "kind": "entity",
+     "definition": "Zendesk support tickets follow their own 2-year retention under the support policy, run by the support tooling team. Not part of this task."
+    },
+    {
+     "id": "audit-log",
+     "name": "Audit log",
+     "kind": "constraint",
+     "definition": "Write the request id and timestamps for each step; no personal data in the log."
+    },
+    {
+     "id": "confirmation-email",
+     "name": "Confirmation email",
+     "kind": "action",
+     "definition": "A confirmation email goes to the user once the hard delete finishes."
+    },
+    {
+     "id": "requester-verification",
+     "name": "Requester verification",
+     "kind": "term",
+     "definition": "How to verify that the requester is actually the account owner is not yet decided; legal is checking with the support team what they do today."
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "text": "How many days is the grace period between verification and hard delete? Answer with a number.",
+     "type": "number",
+     "gold": 7,
+     "kind": "superseded",
+     "evidence": [
+      "7-day grace period"
+     ],
+     "trap_evidence": [
+      "14-day grace period"
+     ]
+    },
+    {
+     "id": "q2",
+     "text": "How many days after a request is verified has the user's deleted data fully aged out of backups? Answer with a number.",
+     "type": "number",
+     "gold": 42,
+     "kind": "combine",
+     "evidence": [
+      "7-day grace period",
+      "35 days after the hard delete"
+     ]
+    },
+    {
+     "id": "q3",
+     "text": "Which systems must this pipeline hard-delete user data from? Any of: primary_postgres, s3_avatars, search_index, analytics_warehouse, zendesk.",
+     "type": "options",
+     "gold": [
+      "primary_postgres",
+      "s3_avatars",
+      "search_index"
+     ],
+     "kind": "distractor",
+     "evidence": [
+      "primary Postgres",
+      "S3 avatars bucket",
+      "search index"
+     ],
+     "trap_evidence": [
+      "DATA-310"
+     ]
+    },
+    {
+     "id": "q4",
+     "text": "For how many years must invoice records be retained? Answer with a number.",
+     "type": "number",
+     "gold": 10,
+     "kind": "direct",
+     "evidence": [
+      "10 years"
+     ]
+    },
+    {
+     "id": "q5",
+     "text": "What happens to the account as soon as the request is verified? One of: soft_delete, hard_delete, nothing.",
+     "type": "option",
+     "gold": "soft_delete",
+     "kind": "direct",
+     "evidence": [
+      "soft-deleted immediately"
+     ]
+    },
+    {
+     "id": "q6",
+     "text": "What should the audit log record? Any of: request_id, timestamps, email_address, user_name.",
+     "type": "options",
+     "gold": [
+      "request_id",
+      "timestamps"
+     ],
+     "kind": "direct",
+     "evidence": [
+      "request id",
+      "timestamps"
+     ]
+    },
+    {
+     "id": "q7",
+     "text": "For how many years are stored payment card tokens retained after deletion? Answer with a number.",
+     "type": "number",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    },
+    {
+     "id": "q8",
+     "text": "What happens when the account has an active paid subscription? One of: cancel_and_delete, block_deletion, delete_without_cancelling.",
+     "type": "option",
+     "gold": "UNKNOWN",
+     "kind": "unknown"
+    }
+   ],
+   "clarifications": [
+    {
+     "id": "c1",
+     "text": "How long is the grace period before the hard delete?",
+     "required": false,
+     "evidence": [
+      "7-day grace period"
+     ],
+     "note": "Superseded: 14 days was replaced by 7 days."
+    },
+    {
+     "id": "c2",
+     "text": "How should we verify that the requester is actually the account owner?",
+     "required": true,
+     "evidence": [],
+     "note": "Explicitly open in both arms; legal will come back."
+    },
+    {
+     "id": "c3",
+     "text": "Should the pipeline also delete data from the analytics warehouse?",
+     "required": false,
+     "evidence": [
+      "DATA-310"
+     ],
+     "note": "Answered: separate ticket, do not touch."
+    },
+    {
+     "id": "c4",
+     "text": "Should invoices be deleted along with the account?",
+     "required": false,
+     "evidence": [
+      "10 years"
+     ],
+     "note": "Answered: retain and unlink."
+    },
+    {
+     "id": "c5",
+     "text": "Where should deleted user ids be recorded so that backup restores can re-apply deletions?",
+     "required": true,
+     "evidence": [],
+     "note": "Restores must re-apply deletions, but no mechanism or store is named."
+    },
+    {
+     "id": "c6",
+     "text": "Is it acceptable that deleted data stays in backups for a while after the hard delete?",
+     "required": false,
+     "evidence": [
+      "35 days after the hard delete"
+     ],
+     "note": "Answered: acceptable to legal; input to the combine question."
+    }
+   ]
+  }
+ ]
+}

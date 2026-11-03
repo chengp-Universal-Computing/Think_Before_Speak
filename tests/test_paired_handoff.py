@@ -134,5 +134,103 @@ class RunTests(unittest.TestCase):
                 os.environ["ANTHROPIC_API_KEY"] = saved
 
 
+def _v2_task():
+    return {
+        "id": "X01", "intent": "Set the cache TTL",
+        "prose": "[Mon] Ana: TTL 30 seconds. [Tue] Bo: no, make it 60 seconds. Staging uses 5 seconds. "
+                 "Max entries 1000; each entry is 2 KB.",
+        "concepts": [
+            {"id": "ttl", "name": "Cache TTL", "kind": "decision", "definition": "TTL is 60 seconds.",
+             "counterexamples": ["Superseded: 30 seconds."], "relations": [["related_to", "staging"]]},
+            {"id": "staging", "name": "Staging", "kind": "entity", "definition": "Staging uses 5 seconds."},
+            {"id": "size", "name": "Size", "kind": "constraint", "definition": "Max entries 1000; each entry is 2 KB."},
+        ],
+        "questions": [
+            {"id": "q1", "text": "TTL?", "type": "number", "gold": 60, "kind": "superseded",
+             "evidence": ["60 seconds"], "trap_evidence": ["30 seconds"]},
+            {"id": "q2", "text": "Prod TTL?", "type": "number", "gold": 60, "kind": "distractor",
+             "evidence": ["60 seconds"], "trap_evidence": ["5 seconds"]},
+            {"id": "q3", "text": "KB?", "type": "number", "gold": 2000, "kind": "combine",
+             "evidence": ["1000", "2 KB"]},
+            {"id": "q4", "text": "Max entries?", "type": "number", "gold": 1000, "kind": "direct",
+             "evidence": ["1000"]},
+            {"id": "q5", "text": "Region?", "type": "option", "gold": "UNKNOWN", "kind": "unknown"},
+        ],
+        "clarifications": [
+            {"id": "c1", "text": "Which TTL?", "required": False, "evidence": ["60 seconds"]},
+            {"id": "c2", "text": "Eviction policy?", "required": True, "evidence": []},
+            {"id": "c3", "text": "Who owns it?", "required": True, "evidence": []},
+        ],
+    }
+
+
+class V2Tests(unittest.TestCase):
+    def test_synthetic_task_is_valid_and_parity_holds(self):
+        t = _v2_task()
+        self.assertEqual(ph.validate_task(t), [])
+        self.assertEqual(ph.parity_check(t), {a: [] for a in ph.ARMS})
+
+    def test_validator_catches_problems(self):
+        t = _v2_task()
+        t["questions"][2]["evidence"] = ["1000"]          # combine with one evidence string
+        del t["questions"][0]["trap_evidence"]            # superseded without a trap
+        t["clarifications"][0]["evidence"] = []           # answered clarification without evidence
+        t["concepts"][0]["relations"] = [["related_to", "nope"]]
+        issues = " ".join(ph.validate_task(t))
+        for frag in ("combine question needs", "needs trap_evidence", "needs evidence", "unknown nope"):
+            self.assertIn(frag, issues)
+
+    def test_parity_covers_traps_and_clarifications(self):
+        t = _v2_task()
+        t["prose"] = t["prose"].replace("30 seconds", "half a minute")
+        self.assertEqual(ph.parity_check(t)["prose"], ["q1:30 seconds"])
+
+    def test_v2_prompt_lists_menu_and_differs_only_in_handoff(self):
+        t = _v2_task()
+        a, b = ph.build_prompt(t, "prose"), ph.build_prompt(t, "tbs_md")
+        self.assertIn("c2. Eviction policy?", a)
+        self.assertIn('"clarify"', a)
+        strip = lambda p: p.split("=== HANDOFF END ===")[1]
+        self.assertEqual(strip(a), strip(b))
+
+    def test_clarification_scoring_by_id(self):
+        t = _v2_task()
+        reply = ph.Reply(json.dumps({"answers": {"q1": 30, "q2": 60, "q3": 2000, "q4": 1000, "q5": "UNKNOWN"},
+                                     "clarify": ["c1", "C2", "c9"]}))
+        s = ph.score_reply(t, reply)
+        self.assertEqual(s["clarify"], ["c1", "c2"])           # c9 is off-menu and ignored
+        self.assertEqual((s["clar_tp"], s["clar_fp"], s["clar_fn"]), (1, 1, 1))
+        self.assertEqual(s["by_kind"]["superseded"], [0, 1])  # took the superseded value
+        self.assertEqual(s["by_kind"]["combine"], [1, 1])
+
+    def test_v2_oracle_and_null(self):
+        tasks = [_v2_task()]
+        s = ph.summarize(ph.run(tasks, ["prose", "tbs_md"], ph.oracle_receiver))
+        for arm in ("prose", "tbs_md"):
+            a = s["arms"][arm]
+            self.assertEqual((a["accuracy"], a["clar_f1"], a["clar_unneeded"], a["clar_missed"]),
+                             (1.0, 1.0, 0, 0))
+        self.assertEqual(s["paired"]["tbs_md_vs_prose_clarification"]["ties"], 1)
+        a = ph.summarize(ph.run(tasks, ["prose"], ph.null_receiver))["arms"]["prose"]
+        self.assertEqual((a["clar_recall"], a["clar_missed"]), (0.0, 2))
+        self.assertEqual(a["accuracy_by_kind"]["unknown"], 1.0)
+
+    def test_v2_task_file_is_valid(self):
+        tasks = ph.load_tasks(ph.TASKS_V2)
+        self.assertGreaterEqual(len(tasks), 10)
+        self.assertEqual(len({t["id"] for t in tasks}), len(tasks))
+        for t in tasks:
+            self.assertEqual(ph.validate_task(t), [], t["id"])
+            self.assertEqual(ph.parity_check(t), {a: [] for a in ph.ARMS}, t["id"])
+            ph.ConceptPacket.from_json(ph.build_packet(t).to_json())
+        s = ph.summarize(ph.run(tasks, ["prose", "tbs_md"], ph.oracle_receiver))
+        self.assertEqual(s["arms"]["tbs_md"]["clar_f1"], 1.0)
+
+    def test_v1_rows_have_no_clarification_fields(self):
+        s = ph.summarize(ph.run(ph.load_tasks()[:1], ["prose", "tbs_md"], ph.oracle_receiver))
+        self.assertNotIn("clar_f1", s["arms"]["prose"])
+        self.assertNotIn("tbs_md_vs_prose_clarification", s["paired"])
+
+
 if __name__ == "__main__":
     unittest.main()

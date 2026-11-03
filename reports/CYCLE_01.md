@@ -131,6 +131,27 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
 - Next: harder v2 tasks with a gold-scored clarification metric and a weaker-receiver
   condition, written by a separate session and re-pinned by a human.
 
+## Runner session 2 (2026-11-03): paired handoff benchmark v2
+
+- Added task schema 0.2 to the benchmark:
+  - question kinds (superseded, distractor, combine, unknown, direct), with accuracy reported per kind;
+  - `trap_evidence`, which is parity-checked so the packet cannot drop traps;
+  - a fixed menu of clarifying questions scored by id against gold required asks (precision, recall, missed, unneeded) and a paired sign test on clarification errors;
+  - a structural validator.
+
+  The v1 path is unchanged. There are 8 new tests, 74 in total, all passing, and all 5 gates pass.
+- Two fresh subagents wrote `paired_handoff_tasks_v2.json` (10 tasks: chat threads of 300 to
+  500 words, 85 questions, 60 clarification candidates). The tasks were frozen before any
+  receiver call.
+- EXP-0004 made 120 real calls: opus and haiku, 3 arms, 2 repeats. **Answer accuracy is at a
+  ceiling again for both models**, with a single miss by haiku + tbs_json. Against clarification
+  gold, tbs_md missed fewer required asks than prose (opus 6 vs 7, haiku 13 vs 17) and no arm
+  asked an unneeded question. The sign tests are not significant (p=0.63 and p=0.45), and the
+  misses cluster on gold items the authors labelled by judgment. With conversation-style
+  prose, tbs_md input tokens were 2.5% lower than prose, but this is confounded by distillation.
+  H-0001 is inconclusive and H-0002 directional only. Details:
+  `research/experiments/EXP-0004-paired-handoff-v2.md`.
+
 ## Risks
 
 - Agent permissions: `acceptEdits` with an allow-list. Shell access through
