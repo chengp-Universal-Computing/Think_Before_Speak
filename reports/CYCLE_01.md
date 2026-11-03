@@ -686,6 +686,71 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
   - Observational only (see Risks).
 - **Tests:** 261, all passing (20 new). All 5 gates pass.
 
+## Runner session 11 (2026-11-03): elicitation before sending where loss exists (EXP-0020, EXP-0021)
+
+- **Question (H-0004).** Does the product's elicitor, run on a lossy handoff before it is sent,
+  help the sender recover the lost values? This was the first test of H-0004 with headroom.
+  - The drafts are EXP-0019's 12 haiku notes at 150 words on the merged four-artifact task. They
+    carry 29.25 of 37 scored values and mostly lose identifiers.
+- **Design decision: the elicitor as-is.** `tbs/model_elicitor.py` runs with haiku and request
+  guideline v2 unchanged, reading only the draft and the work order. This is the honest product
+  test. Two mismatches were recorded before the run:
+  - the guideline asks for missing information "sparingly";
+  - its receiver can look up named things, which this colleague cannot.
+- **Pre-registered at 14:24Z**, before any output.
+  - Arms: 3 isolated haiku revisions per arm per draft. The prompt is the exact EXP-0019 sender
+    prompt plus the draft, with or without the elicitor's questions. A test checks that the two
+    prompts differ only by the questions block.
+  - Paired exact sign-flip rules on values, and on values per 100 words.
+- **Runs:** 12 elicitor calls and 72 revision calls, 0 errors, $0.65, about 7 minutes.
+- **Result: not supported.**
+  - Values: guided 30.44, control 30.42 (p = 0.50).
+  - Values per 100 words: 19.05 against 20.27 (p = 0.998).
+  - Guided revisions ran 10 words longer, went over budget 28 times in 36 (control 16), dropped
+    16 carried values (control 1), and cost twice as much per draft.
+  - Reported: a plain revision pass alone adds 1.17 values at the same length (p = 0.0005).
+- **Exploratory:** a question that points at a lost value recovers it (27 times in 45, against 5
+  in 45). Only 15 of 93 lost values drew one, though. The request guideline looks for openness in
+  what is written ("which bake follows which step?"), and a lossy handoff's problem is omission:
+  - the write-freeze flag was recovered through "what is unlock?";
+  - the Slack channel through "which channel?";
+  - the 429 through "what happens to requests beyond the burst?".
+- **ADR-0003 addendum 4.** Next comes one cheap dev test of a coverage-oriented elicitor candidate,
+  after which Cycle 1's handoff line closes.
+- **EXP-0021 (pre-registered at 14:40Z, same session): the coverage candidate.**
+  - Design: EXP-0020's, with one change. The questions come from a generic coverage guideline: for
+    each deliverable, ask for the values it needs that the note does not state. It runs through the
+    same `ModelElicitor` class, and a test checks that it names none of the observed losses.
+  - Run: 84 calls, 0 errors, $0.48.
+  - **Not supported.**
+    - Values: 30.61 against a concurrent control's 30.42 (p = 0.29).
+    - Per 100 words: 19.17 against 20.23 (p = 0.9995).
+    - +9.7 words, and 2.2 times the cost.
+  - The plain revision pass replicated exactly: +1.17 values, p = 0.0005.
+  - Exploratory:
+    - its questions repeated the request elicitor's topics;
+    - it asked *when* the unlock happens, never *what* it is, and the write-freeze flag was never
+      recovered;
+    - it recovered the old host when it asked for the source instance.
+- **ADR-0003 addendum 5: Cycle 1's handoff research line closes.**
+  - Form has no effect beyond length (H-0001, H-0007).
+  - Loss appears only under tight budgets.
+  - Elicitation before sending (H-0004) does not beat a plain revision pass, with either elicitor.
+  - The robust effect is a sender rereading the thread against its own draft: about +1.2 values at
+    the same length (reported).
+  - No product change is adopted. Next: the Cycle 2 plan (ADR-0004), judged on cost and on what the
+    features enable.
+- **Code:** `exp_0020.py` and `exp_0021.py` (registered), and `exp_0020_explore.py` (exploratory,
+  written after the results), with 11 new tests.
+- **Handoff received** (tbs mode, from session 10). It was accurate and directly actionable.
+  - It named the drafts, both arms, the measure, the EXP-0019 lesson (judge per word) and the
+    instruction to read the elicitor first, so EXP-0020 was registered about 5 minutes after the
+    session started.
+  - It could not have said that the elicitor would mostly ask about what is stated rather than
+    what is missing; that is the finding.
+  - Observational only (see Risks).
+- **Tests:** 272, all passing. All 5 gates pass.
+
 ## Risks
 
 - Agent permissions: `acceptEdits` with an allow-list. Shell access through

@@ -6,6 +6,13 @@
     review this;
   - addendum 3 (after EXP-0019): H-0007 is not supported, and the next step is H-0004 where loss
     exists.
+
+  Amended in session 11:
+  - addendum 4 (after EXP-0020): H-0004 is not supported with the request elicitor as-is. A
+    coverage-oriented elicitor is proposed as one cheap dev test, after which Cycle 1's handoff
+    line closes.
+  - addendum 5 (after EXP-0021): the coverage candidate is not supported either, and the handoff
+    research line closes for Cycle 1.
 - Supersedes nothing. It follows ADR-0002 addendum 2, which stopped form comparisons on tasks
   of about 11 required values.
 
@@ -213,3 +220,86 @@ Record: `research/experiments/EXP-0019-tight-budget-length-matched.md`. Pre-regi
   - control: the sender revises with no questions.
 - This tests the part of TBS that has support (elicitation, H-0005) on the handoff problem.
   Products of elicitation are judged on values carried per word the receiver reads.
+
+## Addendum 4: EXP-0020 outcome (runner session 11, 2026-11-03)
+
+Record: `research/experiments/EXP-0020-elicitation-before-sending.md`. Pre-registered at 14:24Z,
+before any output. 12 elicitor calls and 72 revision calls, 0 errors, $0.65.
+
+- **H-0004 is not supported** with the product's request elicitor used as-is.
+  - Setup: EXP-0019's 12 haiku notes at 150 words (29.25 of 37 values). The elicitor (haiku,
+    guideline v2 unchanged) read each draft and the work order. Isolated haiku revisions then
+    revised within 150 words, 3 per arm, with or without its questions.
+  - Values: guided 30.44, control 30.42 (p = 0.50).
+  - Values per 100 words: guided 19.05, control 20.27 (p = 0.998).
+  - Guided revisions were 10 words longer, dropped more values, and cost twice as much.
+- **Reported:** a plain revision pass alone adds 1.17 values at the same length (11 / 0 / 1,
+  p = 0.0005). This is the bar any elicitor arm must clear.
+- **Exploratory:**
+  - Questions that point at a lost value recover it: 27 times in 45, against 5 in 45 for the
+    control.
+  - But only 15 of 93 lost values drew one. The request guideline asks about openness in what is
+    written; a lossy handoff's problem is omission.
+
+### Decision
+
+1. **Next (recommended, one cheap session): EXP-0021, a coverage-oriented elicitor candidate**, on
+   the same 12 drafts. The design is EXP-0020's, with one change: the questions come from a
+   coverage prompt. The prompt sees the draft and the work order, never the thread. For each
+   artifact the work order asks for, it lists the values the colleague would need that the draft
+   does not state, as questions.
+   - Keep everything else unchanged: the revision prompt, a **concurrent** control, 3 revisions
+     per arm, and both registered rules (values, and values per 100 words).
+   - The candidate is designed after seeing EXP-0020 on this dev task, so a pass is dev evidence
+     only. Before any product claim it needs fresh tasks, and a check that its questions are
+     needed (blind labels).
+   - It is not a change to `tbs/model_elicitor.py` or its guideline. The request elicitor's
+     evidence (H-0005) is about requests and stands.
+2. **After EXP-0021, whatever its result, Cycle 1's handoff research line closes.** The cycle
+   report summarises it, and Cycle 2's protocol work (references, dependency resolution, context
+   closure) is planned on cost and on what it enables. If EXP-0021 passes, the candidate and a
+   fresh-task test carry into Cycle 2.
+3. **Not adopted:** a "revise before sending" step in the product. Its +1.17 values come from a
+   reported comparison, not a registered rule, on one dev task. A product step would need its own
+   pre-registered test.
+
+## Addendum 5: EXP-0021 outcome and the end of Cycle 1's handoff line (runner session 11, same session)
+
+Record: `research/experiments/EXP-0021-coverage-elicitor.md`. Pre-registered at 14:40Z, before any
+output. 12 coverage-elicitor calls and 72 revision calls, 0 errors, $0.48.
+
+- **The coverage candidate is not supported.**
+  - Values: guided 30.61, concurrent control 30.42 (7 / 4 / 1, p = 0.29).
+  - Values per 100 words: 19.17 against 20.23 (p = 0.9995).
+  - Guided revisions were +9.7 words, over budget 30 times in 36 (control 15), and cost 2.2 times
+    as much.
+- **The plain revision pass replicated exactly:** +1.17 values over the draft (11 / 0 / 1,
+  p = 0.0005) in both concurrent controls.
+- **Exploratory:**
+  - The candidate's questions repeated the request elicitor's topics.
+  - Its "unlock" questions all asked *when* the unlock happens, and the write-freeze flag was never
+    recovered (0 of 36). When it asked for the source instance, the old host was recovered (lost 18
+    of 36 against 33).
+  - It never asked for the DNS record, the prod queue or the 429 status.
+
+### Decision
+
+1. **Cycle 1's handoff research line closes.** On this programme's dev tasks:
+   - **form** (H-0001, H-0007): no effect beyond length at any stage measured;
+   - **loss** appears only under a tight budget;
+   - **elicitation before sending** (H-0004): neither the product's request elicitor nor a coverage
+     candidate beats a plain revision pass with no questions, on values or per word.
+   - **Robust effect:** a sender that rereads the thread against its own draft adds about 1.2
+     values at the same length (reported, replicated in two concurrent controls).
+2. **Not adopted:**
+   - any elicitor change. `tbs/model_elicitor.py` and its request guideline stay as they are, and
+     H-0005's evidence about requests stands;
+   - a product revision step. The revision pass is a reported comparison on one dev task.
+3. **Next: plan Cycle 2.** Cycle 2's objectives are concept references, dependency resolution,
+   lexical scope, context closure, recursive inlining, portable packages, the MV3 extension, and
+   comparison against natural-language baselines.
+   - The plan is written as an ADR (ADR-0004), and judged on cost and on what the features enable.
+   - Handoff accuracy has no headroom on this programme's tasks, so it is not the yardstick.
+   - Cross-context tests should measure what a receiver can do without the sender's context, such
+     as resolving a reference to a concept defined elsewhere. They must budget or report what the
+     receiver reads (EXP-0019 lesson).
