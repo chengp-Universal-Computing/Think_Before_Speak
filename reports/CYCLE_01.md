@@ -1,11 +1,12 @@
 # Cycle 01 report: Foundation & Working Prototype
 
-**Status: in progress.** This report covers only the interactive bootstrap
-segment that built the prototype and the runner. The 12-hour Cycle 1 window
-has not been run: it starts when the owner launches the runner
-(`python3 -m orchestrator init && python3 -m orchestrator run`). The runner
-will add its own measured record below, between `runner:begin` and
-`runner:end` markers, at the cycle boundary.
+**Status: in progress.** Sections 1 to 10 cover the interactive bootstrap
+segment that built the prototype and the runner. The runner started the
+12-hour Cycle 1 window at 2026-11-03T06:51:46Z (run `run-976d7098`). Each
+runner session adds its own "Runner session N" section below. At the cycle
+boundary (18:51:46Z) the runner adds its measured record between
+`runner:begin` and `runner:end` markers. The end-of-cycle summary is written
+in the report_next_cycle phase.
 
 ## 1. Timestamps (bootstrap segment)
 
@@ -751,6 +752,77 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
   - Observational only (see Risks).
 - **Tests:** 272, all passing. All 5 gates pass.
 
+## Runner session 12 (2026-11-03): Cycle 1 self-improvement comparison (EXP-0022)
+
+- **Question (directive rule 5).** Did the handoff mode a runner session *received* (a TBS packet
+  rendered as markdown, or the prose note) make any difference in Cycle 1? Every sender writes both
+  forms of the same content, and the runner alternates which one the next session gets.
+- **Pre-registered at 14:56Z**, before any derived metric was computed. The record lists what had
+  already been seen: the raw ledger rows, `prompt_chars` and the "Handoff received" bullets.
+  - Metrics: session cost (ledger), outcome (gates, commits, tests added, new experiment records),
+    handoff size, and orientation cost from each session's local transcript (time, tool calls,
+    files and tokens before the first artifact edit, and time to the first experiment record).
+  - Two adjacent-pair schemes. A metric is flagged only if the tbs-received session is on the same
+    side in all 10 pairs and the medians differ by at least 20%.
+  - Nothing is adopted under any outcome.
+- **Run:** `python3 -m research.experiments.exp_0022` with no model calls. Only derived numbers and
+  sha256 hashes are committed (`EXP-0022/results.json`); no transcript text is.
+- **Validity checks all pass.**
+  - Modes agree across the ledger, the run state and the prompt in 11 of 11 sessions.
+  - Recorded prompt sizes equal the transcripts' in 11 of 11.
+  - There were no invalid, stale or truncated handoffs.
+  - The prose-note rebuild matched the delivered note in 4 of 4 checkable cases.
+  - The transcript times agree with the experiment files' "written HH:MMZ" lines to within about a
+    minute.
+- **Result: no metric is flagged; no process change.**
+  - Orientation is short and the same in both modes: the first artifact edit at a median 221 s,
+    after about 18 tool calls and 5% of the session's tokens.
+  - The time to the first experiment record has the widest gap (medians 6.0 against 10.8 minutes),
+    but it holds in only 7 of 10 pairs and comes from sessions 1 to 4, which built new tooling first.
+    For sessions 5 to 11 the medians are 5.2 and 6.3 minutes.
+  - Cost has no consistent direction: on each cost metric the tbs-received session is lower in 4 or
+    5 of 10 pairs.
+  - 11 of 11 sessions passed every gate and were committed.
+  - With the same sender and the same content, the rendered packet is a median 1.07 times the prose
+    note (4 pairs). That is not EXP-0008's 1.75x, because the runner's notes are structured markdown
+    too. The handoff is 0.5 to 2% of a session's input.
+  - All four recorded assessments (sessions 8 to 11, 2 per mode) found their handoff accurate. The
+    gaps they named were content gaps that the sender wrote into both forms.
+- **Power (exploratory).** Detecting a 2-minute difference in time to the first record would need
+  about 22 sessions per mode, which is roughly the whole 48-hour run.
+- **Recommendation (for the owner; nothing changed):**
+  - keep the alternation as a cheap integrity monitor, and rerun `exp_0022 --cycle K` each cycle;
+  - spend no more sessions on comparing the form of runner handoffs;
+  - if a causal reading is ever wanted, assign modes by a seeded coin flip.
+- **H-0003**, second half (fewer tokens per verified unit of work): no support from the alternating
+  log. The controlled version with fixed tasks has not been run.
+- **Found on the way:** sessions 1 and 2 ran before the owner's `--effort max` commit (`f672b33`, made
+  during session 2). They are marked in the data.
+- **ADR-0004 (proposed, owner to review): the Cycle 2 plan.**
+  `research/decisions/ADR-0004-cycle2-plan.md`. Nothing in it is built yet.
+  - Yardstick: what a feature enables a receiver to do without the sender's context, and what it
+    costs in what the receiver reads. Not handoff accuracy, which has no headroom.
+  - The protocol is specified first (`docs/protocol/tbs-0.2.md`): references, resolution, lexical
+    scope, budgeted closure, recursive inlining and portable packages, with `tbs.packet/0.1` still
+    loadable.
+  - Then a deterministic, verified `tbs compile`, and an MV3 extension with no network access and
+    its rule data generated from Python.
+  - Sessions have no `node`, so the extension's JavaScript cannot be executed here. It is checked
+    structurally, and an owner-run checklist covers its behaviour.
+  - A pre-registered cross-context benchmark. Messages refer to context the receiver lacks, against
+    four arms: the message alone, the full context, a length-matched prose digest, and the TBS
+    closure. It adds a sender-side test of whether the compile step finds the references a receiver
+    will need.
+- **Handoff received** (nl mode, from session 11). It was accurate and directly actionable.
+  - It named the metrics, the ledger fields (`mode` is the mode received, which the runner code
+    confirms), the git-ignored gate files and the "commit only derived numbers" rule. EXP-0022 was
+    registered about 5 minutes after the session started.
+  - It could not have said that the local transcripts exist and give exact orientation times, or
+    that this session's own handoff would overwrite the only matched pair already on disk, so the
+    analysis had to run first.
+  - Observational only (see Risks).
+- **Tests:** 285, all passing (13 new). All 5 gates pass.
+
 ## Risks
 
 - Agent permissions: `acceptEdits` with an allow-list. Shell access through
@@ -758,5 +830,7 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
   real control on evaluator changes; run inside a container if possible.
 - Usage-limit detection is pattern-based and untested against real CLI limit messages.
 - The alternating tbs/nl handoff log is observational. Tasks differ between sessions,
-  so it cannot show causation.
+  so it cannot show causation. EXP-0022 measured Cycle 1's log and found no difference it can
+  resolve. Even pooled over the whole run, and with random assignment, it could detect only
+  differences of about 2 minutes or more in time to the first record.
 - Benchmark data is small and written by the same agent as the code it tests.
