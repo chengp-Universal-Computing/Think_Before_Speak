@@ -261,6 +261,78 @@ class Imports(unittest.TestCase):
             build(self.unit, "go", ["a"])
 
 
+class IntentReferences(unittest.TestCase):
+    """Choice 9 (spec 9, packet choice 8, draft 5): the intent's own references."""
+
+    def setUp(self):
+        self.std = package.build("std", "1.0.0", [{"id": "rule", "name": "Rule", "definition": "the std rule"}],
+                                 exports=["rule"])
+        self.unit = ws({"id": "y", "definition": "needs [[x]]"}, {"id": "x"}, {"id": "z", "scope": ["s"]},
+                       imports={"std": package.as_unit(self.std)})
+
+    def test_an_undefined_reference_in_the_intent_blocks(self):
+        """Before draft 5 this packet was `ready`: the intent's references were not read."""
+        doc = build(self.unit, "Apply [[ghost]].", ["x"])
+        self.assertEqual(doc["resolution"][0], {"from": "", "field": "/intent", "via": "text", "target": "ghost",
+                                                "class": "unresolved", "flags": [], "reason": "not_defined"})
+        self.assertEqual(doc["status"], NEEDS_CLARIFICATION)
+        self.assertIn("## Clarify before acting\n- [message] `ghost` is not defined in this packet\n",
+                      render_markdown(doc))
+        self.assertEqual(load(to_json(doc)), doc)
+
+    def test_resolved_references_are_primaries_and_imports_are_carried(self):
+        doc = build(self.unit, "Use [[y]], [[std:rule]] and [[y]] again.", ["x"], packages={"std": self.std})
+        self.assertEqual(doc["primary"], ["x", "y"])                 # given first, then by position
+        self.assertEqual([c["id"] for c in doc["concepts"]], ["x", "y"])
+        self.assertEqual([(i["name"], [c["id"] for c in i["concepts"]]) for i in doc["imports"]],
+                         [("std", ["rule"])])
+        self.assertEqual(entries(doc, ""), [("y", "resolved", "y"), ("std:rule", "resolved", "std:rule"),
+                                            ("y", "resolved", "y")])
+        self.assertEqual(doc["status"], READY)
+        self.assertEqual(load(to_json(doc)), doc)
+        pinned = build(self.unit, "Use [[std:rule]].", [], packages={"std": self.std}, mode=PINNED)
+        self.assertEqual(pinned["imports"], [{"name": "std", "version": "1.0.0", "hash": self.std["hash"]}])
+        self.assertEqual(load(to_json(pinned), {"std": self.std}), pinned)
+
+    def test_compile_message_keeps_an_accepted_link(self):
+        """The linker reads nothing inside a reference; the accepted `[[y]]` is still carried."""
+        doc = compile_message("Apply [[y]] now.", self.unit)
+        self.assertEqual(doc["primary"], ["y"])
+        self.assertEqual([c["id"] for c in doc["concepts"]], ["y", "x"])
+        self.assertEqual(doc["status"], READY)
+
+    def test_not_visible_from_the_root_and_a_wrong_pin(self):
+        doc = build(self.unit, "See [[z]] and [[x@sha256:" + "0" * 64 + "]].", [])
+        self.assertEqual(doc["primary"], [])                           # neither resolves from the root
+        self.assertEqual([(e["target"], e["class"], e.get("reason", "")) for e in doc["resolution"]],
+                         [("z", "unresolved", "not_defined"), ("x@sha256:" + "0" * 64, "unresolved", "not_defined")])
+        self.assertEqual(doc["status"], NEEDS_CLARIFICATION)
+        section = build(self.unit, "See [[s/z]].", [])
+        self.assertEqual((section["primary"], entries(section, "")), (["s/z"], [("s/z", "resolved", "s/z")]))
+
+    def test_a_budget_cut_intent_primary_is_left_out(self):
+        doc = build(self.unit, "Use [[y]].", [], max_concepts=0)
+        self.assertEqual(doc["closure"]["left_out"], [{"from": "", "via": "primary", "target": "y", "reason": BUDGET}])
+        self.assertEqual(entries(doc, ""), [("y", LEFT_OUT, BUDGET)])
+        self.assertEqual(doc["status"], READY)
+        self.assertEqual(load(to_json(doc)), doc)
+
+    def test_masked_and_malformed_text_in_the_intent(self):
+        doc = build(self.unit, "Keep `[[ghost]]` and [[Ghost Rule]] as text.", [])
+        self.assertEqual((doc["resolution"], doc["status"]), ([], READY))
+
+    def test_a_receiver_recomputes_the_intent_entries(self):
+        doc = build(self.unit, "Apply [[ghost]].", ["x"])
+        bad = json.loads(to_json(doc))
+        bad["resolution"] = bad["resolution"][1:]
+        with self.assertRaises(PacketError):
+            load(json.dumps(bad))
+        bad = json.loads(to_json(doc))
+        bad["intent"] = "Apply [[x]]."                                 # now resolves: the status is stale
+        with self.assertRaises(PacketError):
+            load(json.dumps(bad))
+
+
 class Compatibility(unittest.TestCase):
     def test_load_any_reads_both_schemas(self):
         w = Workspace(name="t")
@@ -364,8 +436,8 @@ class GeneratedParity(unittest.TestCase):
             self.assertEqual(load(text, given), doc, seed)
             self.assertEqual(to_json(load(text, given)), text, seed)
             shuffled = dict(doc, concepts=rng.sample(doc["concepts"], len(doc["concepts"])))
-            self.assertEqual(packet_resolution(packet_unit(shuffled, given), doc["closure"]["left_out"]),
-                             doc["resolution"], seed)
+            self.assertEqual(packet_resolution(packet_unit(shuffled, given), doc["closure"]["left_out"],
+                                               doc["intent"]), doc["resolution"], seed)
             carried = {qualified((tuple(c["scope"]), c["id"])) for c in doc["concepts"]}
             # Both reports are in canonical order (spec 4.4, item 5), so they pair up in order.
             sender = [e for e in resolve(unit).entries if e.source in carried]

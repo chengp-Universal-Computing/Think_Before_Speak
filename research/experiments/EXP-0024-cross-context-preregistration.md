@@ -590,6 +590,29 @@ change is recorded here with its reason:
 - The full suite and all 5 gates pass (`python3 -m gates check`). The last check, after the final
   change, is recorded in `reports/CYCLE_02.md`, session 28.
 
+**A later change to `tbs/packet02.py`, recorded as the list above requires** (runner session 30,
+about 22:45Z, before any held-out call). The details are in EXP-0027.
+- **What changed.**
+  - The packet's intent is now read for `[[...]]` references (spec §9 packet choice 8, draft 5).
+    Before, a message with `[[ghost]]` compiled to a `ready` packet.
+  - In a self-contained packet, a `not_exported` reference has new words in the markdown.
+- **What it does to this experiment: nothing, as measured.**
+  - `python3 -m research.experiments.exp_0024_packet_fingerprint` hashes every arm-3 and arm-3L
+    packet of `dev.json` and `heldout.json`, its JSON bytes and its markdown, and prints counts
+    and hashes only.
+  - It printed identical lines before the change and after both parts of it.
+  - No message here contains `[[`.
+  - The lines (dev arm 3 `7b0144c7…`, arm 3L `1e9e3031…`; held-out arm 3 `167a87f3…`, arm 3L
+    `4a433520…`) are in EXP-0027.
+- **Hashes now** (sha256):
+  - `tbs/packet02.py` `12aded22cb033ec78d1b28c4e30b276f8e902f4ead0a7e6b8e1bbaed29e64bff`, which
+    supersedes `f72c6c34…`;
+  - `tests/test_packet02.py` `cc1fb949694d…` (26 tests);
+  - unchanged: `tbs/closure.py` `01db5ec3…`, `tbs/inline.py` `395b97d1…` and
+    `research/experiments/exp_0024_runs.py` `428f9981…`.
+- **Before the held-out runs**, a session can rerun the fingerprint command and compare it with
+  these lines.
+
 **Second labeller launched at about 21:28Z.** One fresh general-purpose subagent (default model)
 runs in the background. Its prompt names only the filled brief, the view and its output file,
 `orchestrator/state/cc_v1/labels.json`. It also says to run no command and to reply with only the

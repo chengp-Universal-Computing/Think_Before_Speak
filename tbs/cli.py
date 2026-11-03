@@ -13,7 +13,8 @@ TBS 0.2 (``docs/protocol/tbs-0.2.md``; the commands above keep their 0.1 behavio
 
     python -m tbs compile "message" [--primary ID ...] [--json] [--package FILE ...] [--pinned]
         # a tbs.packet/0.2 packet: the closure of the given primaries, or of what linker v1
-        # links in the message (its open mentions listed); exit 2 when it needs clarification
+        # links in the message (its open mentions listed), plus the message's own [[id]]
+        # references (spec 9, choice 8); exit 2 when it needs clarification
     python -m tbs resolve [--json]                 # the workspace's resolution report
     python -m tbs pack NAME VERSION --export ID [--export ID ...] [--out FILE]
 """
@@ -88,7 +89,8 @@ def main(argv: list[str] | None = None) -> int:
     k = sub.add_parser("compile", help="compile a message into a tbs.packet/0.2 packet")
     k.add_argument("message", nargs="?", help="message text, or omit to read stdin")
     k.add_argument("--primary", action="append", default=[],
-                   help="a concept target to include (default: what linker v1 links in the message)")
+                   help="a concept target to include (default: what linker v1 links in the message); "
+                        "the message's own [[id]] references are always included")
     k.add_argument("--json", action="store_true")
     k.add_argument("--package", action="append", default=[], help="a tbs.package/0.1 file the workspace imports")
     k.add_argument("--pinned", action="store_true", help="pin imports instead of carrying their concepts")

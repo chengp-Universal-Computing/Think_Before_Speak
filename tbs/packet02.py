@@ -49,9 +49,21 @@ is for the owner to confirm.
    references there too, "Imported concepts", "Imports" (pinned), "Left out" with the reason in
    words, and attribute values that are not strings written as JSON (0.1 wrote Python's repr,
    which a JavaScript port cannot reproduce). A multi-line intent is written below the title.
-   Inlining (spec 6) is a rendering option, off by default (``inline_depth``). It resolves
+   A blocking reference in the intent is labelled ``[message]``. When the package's import entry
+   carries concepts (self-contained), a ``not_exported`` reference reads "is not exported by its
+   package, or this packet does not carry it", because there the class covers both (spec 4.4,
+   item 2; draft 5). Inlining (spec 6) is a rendering option, off by default (``inline_depth``). It resolves
    against the packet and keeps a reference the closure left out as written, so a shadowing
    concept is never inlined in its place.
+9. **The intent's references** (spec 9, packet choice 8, draft 5; spec 3.2 lists the intent as a
+   text field). They are resolved from the root (scope ``[]``). In ``build``, each one that
+   resolves to a workspace concept is a primary, after the given primaries, in order of
+   position; each one that resolves to an imported concept is carried as an import. In the
+   resolution report they come first (``from`` is ``""``, ``field`` is ``/intent``, ``via`` is
+   ``text``), resolved against the packet like every other reference, so an undefined one
+   blocks. One whose target, without its pin, is a primary the budget cut is ``left_out`` with
+   that reason. Until draft 5 the intent's references were not read at all: a message with
+   ``[[ghost]]`` compiled to a ``ready`` packet.
 
 Deterministic; no model calls.
 """
@@ -64,7 +76,8 @@ from typing import Any, Callable, Iterable, Mapping, Sequence
 from tbs.canonical import concept_digest, digest
 from tbs.closure import BUDGET, DEFAULT_FOLLOW, DEPTH, NOT_FOLLOWED, Closure, _primary_key, close
 from tbs.package import CONCEPT_SCHEMA, as_unit, concept_document
-from tbs.resolver import BLOCKING, Key, Unit, qualified, resolve
+from tbs.references import parse_target, scan_text
+from tbs.resolver import BLOCKING, Entry, Key, Resolution, Unit, qualified, resolve, resolve_target
 
 SCHEMA = "tbs.packet/0.2"
 SCHEMA_01 = "tbs.packet/0.1"
@@ -78,6 +91,7 @@ MENTION_FIELDS = ("kind", "text", "candidates")
 MENTION_KINDS = ("ambiguous", "unresolved")
 SELF_CONTAINED, PINNED = "self_contained", "pinned"
 LEFT_OUT = "left_out"
+INTENT_FIELD = "/intent"
 READY, NEEDS_CLARIFICATION = "ready", "needs_clarification"
 
 REASON_WORDS = {NOT_FOLLOWED: "this kind of reference is not followed",
@@ -101,15 +115,20 @@ def build(unit: Unit, intent: str, primaries: Sequence[Key | str], *, sender: st
           with_resolution: bool = True) -> dict[str, Any]:
     """A ``tbs.packet/0.2`` document for ``intent`` and the closure of ``primaries`` in ``unit``.
 
-    ``packages`` maps each imported package's name to its verified document (``tbs.package``);
-    it is needed when the closure uses an import. ``max_chars`` counts the characters of the
-    concepts' markdown blocks. Raises ``PacketError`` or ``KeyError`` (an unknown primary)."""
+    The intent's own references that resolve to workspace concepts are primaries too, after
+    ``primaries`` (choice 9). ``packages`` maps each imported package's name to its verified
+    document (``tbs.package``); it is needed when the closure or the intent uses an import.
+    ``max_chars`` counts the characters of the concepts' markdown blocks. Raises
+    ``PacketError`` or ``KeyError`` (an unknown primary)."""
     if not isinstance(intent, str) or not intent.strip():
         raise PacketError("a packet needs an intent")
     if mode not in (SELF_CONTAINED, PINNED):
         raise PacketError(f"unknown import mode {mode!r}")
     follow = tuple(follow)
-    prim = list(dict.fromkeys(_primary_key(unit, p) for p in primaries))
+    named = intent_references(unit, intent)
+    prim = list(dict.fromkeys([*(_primary_key(unit, p) for p in primaries),
+                               *(res.found[1] for _t, res in named
+                                 if res.cls == "resolved" and res.found and not res.found[0])]))
     settings = {"follow": follow, "text_refs": text_refs, "depth": depth,
                 "max_concepts": max_concepts, "max_chars": max_chars}
     if prim:
@@ -122,6 +141,9 @@ def build(unit: Unit, intent: str, primaries: Sequence[Key | str], *, sender: st
         cl = close(unit, prim, measure=measure if max_chars is not None else None, **settings)
     else:
         cl = Closure(settings=settings)
+    for _t, res in named:                       # choice 9: the intent's imported concepts are carried
+        if res.cls == "resolved" and res.found and res.found[0] and res.found not in cl.imports:
+            cl.imports.append(res.found)
     report = cl.report()
     report["left_out"] = [x.to_dict() for x in cl.left_out if x.found is not None]   # choice 2
     doc: dict[str, Any] = {
@@ -134,7 +156,7 @@ def build(unit: Unit, intent: str, primaries: Sequence[Key | str], *, sender: st
         "open_questions": [],
         "notes": [str(n) for n in notes],
     }
-    resolution = packet_resolution(packet_unit(doc, packages), report["left_out"])
+    resolution = packet_resolution(packet_unit(doc, packages), report["left_out"], intent)
     if with_resolution:
         doc["resolution"] = resolution
     doc["open_questions"] = open_questions(doc["concepts"])
@@ -147,7 +169,9 @@ def build(unit: Unit, intent: str, primaries: Sequence[Key | str], *, sender: st
 def compile_message(message: str, unit: Unit, **options: Any) -> dict[str, Any]:
     """The deterministic pipeline for a message in prose (spec 3.4, rule 9): linker v1 reads the
     message against the workspace; the concepts it links, in order of first mention, are the
-    primaries, and its ``ambiguous`` and ``unresolved`` entries are the packet's ``mentions``."""
+    primaries, and its ``ambiguous`` and ``unresolved`` entries are the packet's ``mentions``.
+    The linker reads no token inside a reference, so a link the sender accepted as ``[[id]]``
+    reaches the packet through ``build``'s intent references (choice 9), after the linked ones."""
     from tbs.linker import link, primaries, questions
     entries = link(message, [unit.concepts[k] for k in unit.keys()])
     return build(unit, message, primaries(entries), mentions=questions(entries), **options)
@@ -218,11 +242,29 @@ def packet_unit(doc: Mapping[str, Any], packages: Mapping[str, Mapping[str, Any]
         raise PacketError(str(e)) from None
 
 
-def packet_resolution(unit: Unit, left_out: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """The packet's resolution report (spec 9): the resolver's entries over the packet's unit,
-    with the closure's left-out references as class ``left_out`` (choice 1)."""
+def intent_references(unit: Unit, intent: str) -> list[tuple[str, Resolution]]:
+    """The intent's in-text references (spec 3.2), in order of position, as ``(target as
+    written, resolution from the root of unit)`` (choice 9)."""
+    return [(str(o.target), resolve_target(unit, o.target, ()))
+            for o in scan_text(intent, INTENT_FIELD).references]
+
+
+def packet_resolution(unit: Unit, left_out: Iterable[Mapping[str, Any]], intent: str) -> list[dict[str, Any]]:
+    """The packet's resolution report (spec 9): the intent's references (choice 9), then the
+    resolver's entries over the packet's unit, with the closure's left-out references as class
+    ``left_out`` (choice 1). An intent reference whose target, without its pin, names a primary
+    the budget cut (``via`` ``primary``) is ``left_out`` with that reason."""
+    left_out = list(left_out)
     reasons = {(x["from"], x["via"], x["target"]): x["reason"] for x in left_out}
+    cut = {x["target"]: x["reason"] for x in left_out if x["via"] == "primary"}
     out = []
+    for target, res in intent_references(unit, intent):
+        reason = cut.get(parse_target(target).qualified)
+        if reason is None:
+            out.append(Entry("", INTENT_FIELD, "text", target, res).to_dict())
+        else:
+            out.append({"from": "", "field": INTENT_FIELD, "via": "text", "target": target,
+                        "class": LEFT_OUT, "flags": [], "reason": reason})
     for e in resolve(unit).entries:
         reason = reasons.get((e.source, e.via, e.target))
         if reason is None:
@@ -307,7 +349,7 @@ def _verified(doc: dict[str, Any], packages: Mapping[str, Mapping[str, Any]] | N
     held |= {x["target"] for x in doc["closure"]["left_out"] if x["via"] == "primary"}
     if len(set(doc["primary"])) != len(doc["primary"]) or not set(doc["primary"]) <= held:
         raise PacketError("primary must name distinct concepts the packet carries or left out")
-    resolution = packet_resolution(packet_unit(doc, packages), doc["closure"]["left_out"])
+    resolution = packet_resolution(packet_unit(doc, packages), doc["closure"]["left_out"], doc["intent"])
     if "resolution" in doc and doc["resolution"] != resolution:
         raise PacketError("the resolution report differs from the one recomputed from the packet")
     if doc["open_questions"] != open_questions(doc["concepts"]):
@@ -412,7 +454,7 @@ def render_markdown(doc: Mapping[str, Any], packages: Mapping[str, Mapping[str, 
     if "resolution" in doc:
         resolution = doc["resolution"]
     else:
-        resolution = packet_resolution(packet_unit(doc, packages), doc["closure"]["left_out"])
+        resolution = packet_resolution(packet_unit(doc, packages), doc["closure"]["left_out"], doc["intent"])
     if doc["status"] != READY:
         lines.append("## Clarify before acting")
         for m in doc["mentions"]:
@@ -422,9 +464,10 @@ def render_markdown(doc: Mapping[str, Any], packages: Mapping[str, Mapping[str, 
         for c in doc["concepts"]:
             if not c["definition"].strip():
                 lines.append(f"- [{qualified((tuple(c['scope']), c['id']))}] needs a definition")
+        carried = {i["name"] for i in doc["imports"] if "concepts" in i}
         for e in resolution:
             if e["class"] in BLOCKING:
-                lines.append(f"- [{e['from']}] {_blocking_words(e)}")
+                lines.append(f"- [{e['from'] or 'message'}] {_blocking_words(e, carried)}")
         lines.append("")
     if doc["concepts"]:
         chosen = set(doc["primary"])
@@ -502,8 +545,15 @@ def _mention_question(m: Mapping[str, Any]) -> str:
     return f"What is \"{m['text']}\"? No concept in this packet defines it."
 
 
-def _blocking_words(e: Mapping[str, Any]) -> str:
-    ref = f"`{e['target']}`" + (" in its text" if e["via"] == "text" else f" ({e['via']})")
+def _blocking_words(e: Mapping[str, Any], carried: set[str] = frozenset()) -> str:
+    """``carried``: the packages whose import entries carry concepts (self-contained mode). There
+    ``not_exported`` also covers an exported concept the packet does not carry (spec 4.4, item 2)."""
+    where = "" if not e["from"] else " in its text" if e["via"] == "text" else f" ({e['via']})"
+    ref = f"`{e['target']}`" + where
+    if e.get("reason") == "not_exported":
+        t = parse_target(e["target"])
+        if t is not None and t.package in carried:
+            return f"{ref} is not exported by its package, or this packet does not carry it"
     if e["class"] == "ambiguous":
         return f"{ref} could mean " + " or ".join(f"`{c}`" for c in e.get("candidates", []))
     if e["class"] == "hash_mismatch":

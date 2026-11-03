@@ -1,8 +1,19 @@
 # TBS protocol 0.2: references, scope, closure and packages (draft)
 
-- Status: **draft 4** (runner session 28, 2026-11-03; draft 3 was session 27, draft 2 session 26,
-  draft 1 session 25, draft 0 session 13). It is for the owner to review together with ADR-0004,
-  which is itself only proposed.
+- Status: **draft 5** (runner session 30, 2026-11-03; draft 4 was session 28, draft 3 session 27,
+  draft 2 session 26, draft 1 session 25, draft 0 session 13). It is for the owner to review
+  together with ADR-0004, which is itself only proposed.
+- **Changes in draft 5.** Writing shared packet cases by hand found that the packet's intent, which
+  §3.2 lists as a text field, was never read for references. A message containing `[[ghost]]`
+  compiled to a `ready` packet, against ADR-0004 §3's first condition for a verified compilation.
+  §9 packet choice 8 now fixes this: the intent's references are resolved from the root, they come
+  first in the report, and they can block. Those that resolve to workspace concepts become
+  primaries, and those that resolve to imported concepts are carried. In a self-contained packet,
+  a `not_exported` reference now reads "is not exported by its package, or this packet does not
+  carry it" (§9 choice 7). `docs/protocol/conformance/packets-0.2.json` adds 13 shared packet cases,
+  22 rejects and 2 accepts (EXP-0027). §7.3 adds three byte-portability notes for a JavaScript
+  writer. Neither change alters any EXP-0024 packet: all 20 arm-3 and arm-3L packets, dev and
+  held-out, are byte-identical in JSON and markdown.
 - **Changes in draft 4.** §9 is implemented as `tbs/packet02.py` (`tests/test_packet02.py`), with
   its markdown rendering, receiver parity over packets (§4.3) and the two import modes of §8. §9
   records seven packet choices for the owner. D8 gets a draft default: the `mentions` field.
@@ -33,6 +44,8 @@
   - inlining of §6 as a text function (`tbs/inline.py`, `tests/test_inline.py`, draft 3).
   - 0.2 packets of §9 with their markdown rendering, §4.3 receiver parity over packets, and the
     self-contained and pinned modes of §8 (`tbs/packet02.py`, `tests/test_packet02.py`, draft 4).
+  - the intent's references (§9 packet choice 8, draft 5), and shared packet cases
+    `docs/protocol/conformance/packets-0.2.json` (`tests/test_packet_conformance.py`, EXP-0027).
 
   Inlining is a packet rendering option, off by default (`render_markdown(..., inline_depth=k)`,
   draft 4). The CLI has `compile`, `resolve` and `pack`, and `verify` and `render` read 0.2
@@ -132,7 +145,7 @@ The same grammar as one regular expression:
   - `definition`, `constraints`, `examples`, `counterexamples` and `open_questions`;
   - string attribute values, recursively inside lists and objects;
   - relation `note`s;
-  - the packet `intent`.
+  - the packet `intent`, resolved from the root (§9 packet choice 8, draft 5).
 - **Not in:** `id`, `name`, `kind`, `source`, `scope` and `aliases`.
 - **Not inside masked text.** There are three kinds of masked text, found in this order. Lines are
   split at `\n` only.
@@ -546,6 +559,21 @@ an optional `skip` hook for this; without it, behaviour is unchanged.
   `to_json()` plus a newline.
 - Loading a file and writing it back MUST reproduce its bytes.
 - The same inputs MUST give the same bytes.
+- **Portability notes for a JavaScript writer** (draft 5, found while pinning the packet cases).
+  `JSON.stringify(doc, null, 2)` writes the same layout as Python's `indent=2`, with `": "` after
+  keys and raw non-ASCII. Three things differ:
+  1. **Floats.** Python writes `1.0` and `1e-07`, and JavaScript writes `1` and `1e-7`. A concept
+     document's `confidence` is a float. It is outside every digest, but it is in the file bytes.
+     So a port reproduces a file's bytes only when both languages write every `confidence` the
+     same way, as they do the default `0.5`.
+  2. **Integer-like keys.** A JavaScript object lists keys such as `"10"` before all other keys,
+     whatever their order in the file. An attribute object with such a key therefore changes
+     order in a JavaScript round trip. Digests are unaffected, because canonical JSON sorts keys.
+  3. **Attribute values in markdown** (§9 choice 7) are Python's `json.dumps(value,
+     ensure_ascii=False)`, with `", "` between items and `": "` after keys, for example
+     `["x", "y"]`. `JSON.stringify` writes `["x","y"]`, so a port has to add the spaces.
+
+  The shared packet cases avoid 1 and 2, and they include an instance of 3.
 
 ## 8. Packages: `tbs.package/0.1`
 
@@ -608,8 +636,8 @@ Each is for the owner to confirm.
 - a reference is `unresolved`, `ambiguous` or `hash_mismatch`;
 - `mentions` is not empty (draft 4).
 
-**Packet choices (draft 4, implemented in `tbs/packet02.py`, tested in `tests/test_packet02.py`).**
-Each is for the owner to confirm.
+**Packet choices (draft 4, implemented in `tbs/packet02.py`, tested in `tests/test_packet02.py`;
+choice 8 and the last paragraph of choice 7 are draft 5).** Each is for the owner to confirm.
 1. **Resolution is computed against the packet** (§4.3), its concepts and its imports. A
    reference listed in `closure.left_out` (matched on `from`, `via` and `target`) gets class
    `left_out` and the closure's `reason`, whatever the packet's own concepts would make of it.
@@ -640,6 +668,38 @@ Each is for the owner to confirm.
 
    Attribute values that are not strings are written as JSON. 0.1 wrote Python's `repr`, which a
    JavaScript port cannot reproduce. A multi-line intent goes below the title.
+
+   Draft 5 adds two rules. A blocking reference in the intent is labelled `[message]`. In a
+   self-contained packet, a `not_exported` reference reads "is not exported by its package, or
+   this packet does not carry it". The class covers both cases (§4.4, item 2), and the draft 4
+   words, "is not exported by its package", were wrong whenever the package does export the
+   concept.
+8. **The intent's references** (draft 5). §3.2 lists the intent as a text field, but drafts 1 to
+   4 never read it. A message containing `[[ghost]]` therefore compiled to a `ready` packet.
+   - **Resolution.** Each reference is resolved from the root (scope `[]`).
+   - **In `build`.**
+     - One that resolves to a workspace concept is a primary, after the given primaries, in
+       order of position.
+     - One that resolves to an imported concept is carried as an import, embedded or pinned
+       (§8).
+     - With `compile_message`, the linked concepts come first. The linker takes no token from
+       inside a reference, so a link the sender accepted as `[[id]]` reaches the packet only by
+       this rule.
+   - **In the report.**
+     - Intent references come first, as `from: ""`, `field: "/intent"`, `via: "text"`. The
+       empty source sorts first in the canonical order (§4.4, item 5).
+     - They are resolved against the packet like every other reference (choice 1), so one that
+       is undefined, ambiguous or pinned to the wrong digest blocks.
+     - One whose target, without its pin, is a primary that a budget cut (`via` `primary`) is
+       `left_out` with that reason.
+   - **A known asymmetry.** A reference that does not resolve in the workspace is not a primary,
+     so the packet reports it as the packet resolves it. For example, `[[z]]` with `z` defined
+     only at `s/z` reads `not_defined` in the packet, where the workspace says `not_visible`.
+     It blocks either way.
+   - **Checked.**
+     - The cases and rejects in `docs/protocol/conformance/packets-0.2.json`, and
+       `tests/test_packet02.py` (`IntentReferences`, 7 tests).
+     - No EXP-0024 packet changes: no message there contains `[[`.
 
 **Checked in `tests/test_packet02.py`:**
 - the field order, the closure report and the resolution classes;
@@ -689,6 +749,19 @@ These follow ADR-0004 section 3.
 - **Hashes and packages:** 0.1 and 0.2 rules, tamper detection, import resolution, and import
   cycles rejected.
 - **Bytes:** the round trip reproduces the file, and two runs give identical bytes.
+- **Packets** (draft 5): `docs/protocol/conformance/packets-0.2.json`, checked by
+  `tests/test_packet_conformance.py` and EXP-0027.
+  - **13 cases.** The inputs and the expected derived fields were written by hand from §3.2, §4,
+    §5, §8 and §9: primaries, carried concepts in order, imports, the closure field, the
+    resolution report, mentions, open questions and status.
+  - **One hand-written canonical form.** Case `one-concept-ready` also has the canonical JSON of
+    its packet digest and of its concept, so a port can tell whether its canonical form or its
+    hashing is wrong.
+  - **What is pinned from the Python reference**, and not written by hand: each packet document,
+    the sha256 of its file bytes, its digest and its markdown renderings, including inlining at
+    depths 1 and 2.
+  - **22 rejects and 2 accepts**, as JSON Patch edits of a pinned packet.
+  - **A receiver port** needs only the pinned packet and, for a pinned import, the package.
 
 ## 11. Open decisions
 

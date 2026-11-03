@@ -103,6 +103,17 @@ class Cli02(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual({e["class"] for e in json.loads(out)["entries"]}, {"resolved"})
 
+    def test_compile_reads_the_message_references(self):
+        """Spec 9, packet choice 8 (draft 5): an accepted link is carried, an undefined one blocks."""
+        code, text, _ = run("--ws", self.ws, "compile", "Apply [[retention-rule]] today.", "--json")
+        self.assertEqual(code, 0)
+        doc = packet02.load(text)
+        self.assertEqual(doc["primary"], ["retention-rule"])
+        self.assertEqual([c["id"] for c in doc["concepts"]], ["retention-rule", "legal-hold"])
+        code, out, _ = run("--ws", self.ws, "compile", "Apply [[ghost]] today.")
+        self.assertEqual(code, 2)
+        self.assertIn("## Clarify before acting\n- [message] `ghost` is not defined in this packet\n", out)
+
     def test_01_files_unchanged(self):
         code, text, _ = run("--ws", self.ws, "compose", "go", "retention-rule", "--json")
         path = self.write("old.json", text)

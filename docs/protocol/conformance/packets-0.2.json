@@ -1,0 +1,3075 @@
+{
+  "schema": "tbs.conformance.packet/0.2",
+  "spec": "docs/protocol/tbs-0.2.md sections 3.2, 4.3, 5, 7.2, 8 and 9 (draft 5)",
+  "note": "Shared cases for tbs.packet/0.2 (runner session 30). Each case gives a workspace (concepts, and packages as name to version, concepts and exports) and the build inputs: intent and primary for build, or message for compile_message (linker v1 chooses the primaries). 'expect' was written by hand from the spec before the reference implementation was run on it: primary; the carried concepts as qualified targets in breadth-first order; imports as name and carried concepts (null when pinned); the closure field; the resolution report (compared as JSON values, so key order does not matter); mentions; open_questions; status. Case one-concept-ready also gives 'canonical', the packet digest's exact canonical JSON written by hand (concepts replaced by their digests, spec 9 packet choice 3), and 'canonical_concepts', each concept's canonical JSON from spec 7.2. 'pinned' is not hand-written: research/experiments/exp_0027_packet_conformance.py --pin copies it from the Python reference (tbs/packet02.py) only when every hand-written expectation matches. It holds the packet document, the sha256 of its file bytes (spec 7.3), its digest and its markdown rendering (spec 9 packet choice 7), which were read against the spec but not written by hand. 'rejects' are JSON Patch edits (RFC 6902: add, remove, replace, move) of a case's pinned packet that every implementation must reject on load; 'packages' in a reject replaces the case's packages (null: none given). 'accepts' are edits outside the digest that must still load. Every implementation, the extension's included, must pass all of them.",
+  "cases": [
+    {
+      "name": "one-concept-ready",
+      "concepts": [
+        {
+          "id": "x",
+          "name": "X",
+          "definition": "An x."
+        }
+      ],
+      "build": {
+        "intent": "Ship it — today.",
+        "primary": [
+          "x"
+        ]
+      },
+      "expect": {
+        "primary": [
+          "x"
+        ],
+        "concepts": [
+          "x"
+        ],
+        "imports": [],
+        "closure": {
+          "follow": [
+            "depends_on",
+            "part_of",
+            "refines"
+          ],
+          "text_refs": true,
+          "depth": null,
+          "max_concepts": null,
+          "max_chars": null,
+          "left_out": []
+        },
+        "resolution": [],
+        "mentions": [],
+        "open_questions": [],
+        "status": "ready"
+      },
+      "canonical_concepts": [
+        "{\"aliases\":[],\"attributes\":{},\"constraints\":[],\"counterexamples\":[],\"definition\":\"An x.\",\"examples\":[],\"id\":\"x\",\"kind\":\"term\",\"name\":\"X\",\"open_questions\":[],\"relations\":[],\"scope\":[]}"
+      ],
+      "canonical": "{\"closure\":{\"depth\":null,\"follow\":[\"depends_on\",\"part_of\",\"refines\"],\"left_out\":[],\"max_chars\":null,\"max_concepts\":null,\"text_refs\":true},\"concepts\":[\"sha256:3518cece320cc699d883eec9e1f8e35fe9419c3e156d4dfe80316da464689792\"],\"imports\":[],\"intent\":\"Ship it — today.\",\"mentions\":[],\"notes\":[],\"open_questions\":[],\"primary\":[\"x\"],\"receiver\":\"\",\"resolution\":[],\"schema\":\"tbs.packet/0.2\",\"sender\":\"\",\"status\":\"ready\"}",
+      "pinned": {
+        "hash": "sha256:41d471d77393140ad7ba0233035e14d7eb770d7ba9168c3f09f433a4bb987052",
+        "file_sha256": "24282384c2d6a1f3a9fc64d3bbdc60939b787516d4cb65bb7deaa9e25c1df943",
+        "markdown": "# TBS Packet: Ship it — today.\n\n- status: **ready**\n- hash: `sha256:41d471d77393140ad7ba0233035e14d7eb770d7ba9168c3f09f433a4bb987052`\n\n## Concepts\n### X `x` · term\nAn x.\n",
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "Ship it — today.",
+          "sender": "",
+          "receiver": "",
+          "status": "ready",
+          "primary": [
+            "x"
+          ],
+          "concepts": [
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "x",
+              "name": "X",
+              "kind": "term",
+              "definition": "An x.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:3518cece320cc699d883eec9e1f8e35fe9419c3e156d4dfe80316da464689792"
+            }
+          ],
+          "imports": [],
+          "closure": {
+            "follow": [
+              "depends_on",
+              "part_of",
+              "refines"
+            ],
+            "text_refs": true,
+            "depth": null,
+            "max_concepts": null,
+            "max_chars": null,
+            "left_out": []
+          },
+          "resolution": [],
+          "mentions": [],
+          "open_questions": [],
+          "notes": [],
+          "hash": "sha256:41d471d77393140ad7ba0233035e14d7eb770d7ba9168c3f09f433a4bb987052"
+        }
+      }
+    },
+    {
+      "name": "closure-reasons-at-depth-1",
+      "concepts": [
+        {
+          "id": "a",
+          "name": "A",
+          "definition": "A uses [[c]].",
+          "relations": [
+            {
+              "type": "depends_on",
+              "target": "b"
+            },
+            {
+              "type": "related_to",
+              "target": "r"
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "definition": "B.",
+          "relations": [
+            {
+              "type": "depends_on",
+              "target": "d"
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "name": "C",
+          "definition": "C."
+        },
+        {
+          "id": "d",
+          "name": "D",
+          "definition": "D."
+        },
+        {
+          "id": "r",
+          "name": "R",
+          "definition": "R."
+        }
+      ],
+      "build": {
+        "intent": "Go.",
+        "primary": [
+          "a"
+        ],
+        "depth": 1
+      },
+      "expect": {
+        "primary": [
+          "a"
+        ],
+        "concepts": [
+          "a",
+          "b",
+          "c"
+        ],
+        "imports": [],
+        "closure": {
+          "follow": [
+            "depends_on",
+            "part_of",
+            "refines"
+          ],
+          "text_refs": true,
+          "depth": 1,
+          "max_concepts": null,
+          "max_chars": null,
+          "left_out": [
+            {
+              "from": "a",
+              "via": "related_to",
+              "target": "r",
+              "reason": "not_followed"
+            },
+            {
+              "from": "b",
+              "via": "depends_on",
+              "target": "d",
+              "reason": "depth"
+            }
+          ]
+        },
+        "resolution": [
+          {
+            "from": "a",
+            "field": "/relations/0/target",
+            "via": "depends_on",
+            "target": "b",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "b"
+          },
+          {
+            "from": "a",
+            "field": "/relations/1/target",
+            "via": "related_to",
+            "target": "r",
+            "class": "left_out",
+            "flags": [],
+            "reason": "not_followed"
+          },
+          {
+            "from": "a",
+            "field": "/definition",
+            "via": "text",
+            "target": "c",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "c"
+          },
+          {
+            "from": "b",
+            "field": "/relations/0/target",
+            "via": "depends_on",
+            "target": "d",
+            "class": "left_out",
+            "flags": [],
+            "reason": "depth"
+          }
+        ],
+        "mentions": [],
+        "open_questions": [],
+        "status": "ready"
+      },
+      "pinned": {
+        "hash": "sha256:a6b00f442184a480d48749789caa22319845649cbac455cc002b084359bb2259",
+        "file_sha256": "0b4b1f231411d9c3c65fa1f6ff04e9fa674f9023b1e23ce6372834b7a609f33d",
+        "markdown": "# TBS Packet: Go.\n\n- status: **ready**\n- hash: `sha256:a6b00f442184a480d48749789caa22319845649cbac455cc002b084359bb2259`\n\n## Concepts\n### A `a` · term\nA uses [[c]].\n- depends_on -> `b`\n- related_to -> `r`\n\n### B `b` · term (context)\nB.\n- depends_on -> `d`\n\n### C `c` · term (context)\nC.\n\n## Left out\n- `a` related_to `r`: not included (this kind of reference is not followed)\n- `b` depends_on `d`: not included (beyond the depth limit)\n",
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "Go.",
+          "sender": "",
+          "receiver": "",
+          "status": "ready",
+          "primary": [
+            "a"
+          ],
+          "concepts": [
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "a",
+              "name": "A",
+              "kind": "term",
+              "definition": "A uses [[c]].",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [
+                {
+                  "type": "depends_on",
+                  "target": "b"
+                },
+                {
+                  "type": "related_to",
+                  "target": "r"
+                }
+              ],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:332fb92160582a1a495dd1df87d3c79beef9c855d3bbbdd070ff2441e908928d"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "b",
+              "name": "B",
+              "kind": "term",
+              "definition": "B.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [
+                {
+                  "type": "depends_on",
+                  "target": "d"
+                }
+              ],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:a384109c81be055c9b3e9c0b5b2cb93e4780eac269054e863b8c98a3ab04dad9"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "c",
+              "name": "C",
+              "kind": "term",
+              "definition": "C.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301"
+            }
+          ],
+          "imports": [],
+          "closure": {
+            "follow": [
+              "depends_on",
+              "part_of",
+              "refines"
+            ],
+            "text_refs": true,
+            "depth": 1,
+            "max_concepts": null,
+            "max_chars": null,
+            "left_out": [
+              {
+                "from": "a",
+                "via": "related_to",
+                "target": "r",
+                "reason": "not_followed"
+              },
+              {
+                "from": "b",
+                "via": "depends_on",
+                "target": "d",
+                "reason": "depth"
+              }
+            ]
+          },
+          "resolution": [
+            {
+              "from": "a",
+              "field": "/relations/0/target",
+              "via": "depends_on",
+              "target": "b",
+              "class": "resolved",
+              "flags": [],
+              "resolved_to": "b"
+            },
+            {
+              "from": "a",
+              "field": "/relations/1/target",
+              "via": "related_to",
+              "target": "r",
+              "class": "left_out",
+              "flags": [],
+              "reason": "not_followed"
+            },
+            {
+              "from": "a",
+              "field": "/definition",
+              "via": "text",
+              "target": "c",
+              "class": "resolved",
+              "flags": [],
+              "resolved_to": "c"
+            },
+            {
+              "from": "b",
+              "field": "/relations/0/target",
+              "via": "depends_on",
+              "target": "d",
+              "class": "left_out",
+              "flags": [],
+              "reason": "depth"
+            }
+          ],
+          "mentions": [],
+          "open_questions": [],
+          "notes": [],
+          "hash": "sha256:a6b00f442184a480d48749789caa22319845649cbac455cc002b084359bb2259"
+        }
+      }
+    },
+    {
+      "name": "blocking-references-questions-and-a-missing-definition",
+      "concepts": [
+        {
+          "id": "a",
+          "name": "A",
+          "definition": "See [[Retention Rule]] and `[[ghost-in-code]]`.",
+          "relations": [
+            {
+              "type": "depends_on",
+              "target": "ghost"
+            },
+            {
+              "type": "refines",
+              "target": "Bad Id"
+            }
+          ],
+          "open_questions": [
+            "Which region?"
+          ]
+        },
+        {
+          "id": "e",
+          "name": "E"
+        }
+      ],
+      "build": {
+        "intent": "Check [[nothing]].",
+        "primary": [
+          "a",
+          "e"
+        ]
+      },
+      "expect": {
+        "primary": [
+          "a",
+          "e"
+        ],
+        "concepts": [
+          "a",
+          "e"
+        ],
+        "imports": [],
+        "closure": {
+          "follow": [
+            "depends_on",
+            "part_of",
+            "refines"
+          ],
+          "text_refs": true,
+          "depth": null,
+          "max_concepts": null,
+          "max_chars": null,
+          "left_out": []
+        },
+        "resolution": [
+          {
+            "from": "",
+            "field": "/intent",
+            "via": "text",
+            "target": "nothing",
+            "class": "unresolved",
+            "flags": [],
+            "reason": "not_defined"
+          },
+          {
+            "from": "a",
+            "field": "/relations/0/target",
+            "via": "depends_on",
+            "target": "ghost",
+            "class": "unresolved",
+            "flags": [],
+            "reason": "not_defined"
+          },
+          {
+            "from": "a",
+            "field": "/relations/1/target",
+            "via": "refines",
+            "target": "Bad Id",
+            "class": "unresolved",
+            "flags": [],
+            "reason": "malformed"
+          }
+        ],
+        "mentions": [],
+        "open_questions": [
+          {
+            "concept": "a",
+            "question": "Which region?"
+          }
+        ],
+        "status": "needs_clarification"
+      },
+      "pinned": {
+        "hash": "sha256:7e9b82fe61026dd24436bc0373fe76e3707822521c4a1bade469e46bbaf071c6",
+        "file_sha256": "ead2707d143d0b8aac7efacca0e73cd086900274366549a0f61d2ad2f0a16c5d",
+        "markdown": "# TBS Packet: Check [[nothing]].\n\n- status: **needs_clarification**\n- hash: `sha256:7e9b82fe61026dd24436bc0373fe76e3707822521c4a1bade469e46bbaf071c6`\n\n## Clarify before acting\n- [a] Which region?\n- [e] needs a definition\n- [message] `nothing` is not defined in this packet\n- [a] `ghost` (depends_on) is not defined in this packet\n- [a] `Bad Id` (refines) is not a valid reference\n\n## Concepts\n### A `a` · term\nSee [[Retention Rule]] and `[[ghost-in-code]]`.\n- depends_on -> `ghost`\n- refines -> `Bad Id`\n\n### E `e` · term\n",
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "Check [[nothing]].",
+          "sender": "",
+          "receiver": "",
+          "status": "needs_clarification",
+          "primary": [
+            "a",
+            "e"
+          ],
+          "concepts": [
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "a",
+              "name": "A",
+              "kind": "term",
+              "definition": "See [[Retention Rule]] and `[[ghost-in-code]]`.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [
+                {
+                  "type": "depends_on",
+                  "target": "ghost"
+                },
+                {
+                  "type": "refines",
+                  "target": "Bad Id"
+                }
+              ],
+              "open_questions": [
+                "Which region?"
+              ],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:a8d1b7601378b915958728c5f3071279bd1d4bebf54e3f9068e9738edefe0ef0"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "e",
+              "name": "E",
+              "kind": "term",
+              "definition": "",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:ba19fa53aacaccddd2ac77cac31f9e0522541d73621b4b8e0bbd91045c895b7b"
+            }
+          ],
+          "imports": [],
+          "closure": {
+            "follow": [
+              "depends_on",
+              "part_of",
+              "refines"
+            ],
+            "text_refs": true,
+            "depth": null,
+            "max_concepts": null,
+            "max_chars": null,
+            "left_out": []
+          },
+          "resolution": [
+            {
+              "from": "",
+              "field": "/intent",
+              "via": "text",
+              "target": "nothing",
+              "class": "unresolved",
+              "flags": [],
+              "reason": "not_defined"
+            },
+            {
+              "from": "a",
+              "field": "/relations/0/target",
+              "via": "depends_on",
+              "target": "ghost",
+              "class": "unresolved",
+              "flags": [],
+              "reason": "not_defined"
+            },
+            {
+              "from": "a",
+              "field": "/relations/1/target",
+              "via": "refines",
+              "target": "Bad Id",
+              "class": "unresolved",
+              "flags": [],
+              "reason": "malformed"
+            }
+          ],
+          "mentions": [],
+          "open_questions": [
+            {
+              "concept": "a",
+              "question": "Which region?"
+            }
+          ],
+          "notes": [],
+          "hash": "sha256:7e9b82fe61026dd24436bc0373fe76e3707822521c4a1bade469e46bbaf071c6"
+        }
+      }
+    },
+    {
+      "name": "scope-shadowing-and-a-left-out-reference-the-packet-would-misread",
+      "concepts": [
+        {
+          "id": "t",
+          "name": "T root",
+          "definition": "Root t."
+        },
+        {
+          "id": "t",
+          "scope": [
+            "x"
+          ],
+          "name": "T in x",
+          "definition": "Section t."
+        },
+        {
+          "id": "s",
+          "scope": [
+            "x"
+          ],
+          "name": "S",
+          "definition": "Section s.",
+          "relations": [
+            {
+              "type": "related_to",
+              "target": "t"
+            }
+          ]
+        },
+        {
+          "id": "v",
+          "name": "V root",
+          "definition": "Root v."
+        },
+        {
+          "id": "v",
+          "scope": [
+            "x"
+          ],
+          "name": "V in x",
+          "definition": "Section v."
+        },
+        {
+          "id": "w",
+          "scope": [
+            "x"
+          ],
+          "name": "W",
+          "definition": "Reads [[v]]."
+        }
+      ],
+      "build": {
+        "intent": "Go.",
+        "primary": [
+          "x/s",
+          "t",
+          "x/w",
+          "v"
+        ]
+      },
+      "expect": {
+        "primary": [
+          "x/s",
+          "t",
+          "x/w",
+          "v"
+        ],
+        "concepts": [
+          "x/s",
+          "t",
+          "x/w",
+          "v",
+          "x/v"
+        ],
+        "imports": [],
+        "closure": {
+          "follow": [
+            "depends_on",
+            "part_of",
+            "refines"
+          ],
+          "text_refs": true,
+          "depth": null,
+          "max_concepts": null,
+          "max_chars": null,
+          "left_out": [
+            {
+              "from": "x/s",
+              "via": "related_to",
+              "target": "t",
+              "reason": "not_followed"
+            }
+          ]
+        },
+        "resolution": [
+          {
+            "from": "x/s",
+            "field": "/relations/0/target",
+            "via": "related_to",
+            "target": "t",
+            "class": "left_out",
+            "flags": [],
+            "reason": "not_followed"
+          },
+          {
+            "from": "x/w",
+            "field": "/definition",
+            "via": "text",
+            "target": "v",
+            "class": "resolved",
+            "flags": [
+              "shadowed"
+            ],
+            "resolved_to": "x/v"
+          }
+        ],
+        "mentions": [],
+        "open_questions": [],
+        "status": "ready"
+      },
+      "pinned": {
+        "hash": "sha256:360ef96593e05bb710931706c67a489da0cf228f1290ecc885d33ac11b4340c3",
+        "file_sha256": "039f3b6f5b79f1663668c8fe2d110ab8a64703d317dc1e4fdadab33f5309fdbe",
+        "markdown": "# TBS Packet: Go.\n\n- status: **ready**\n- hash: `sha256:360ef96593e05bb710931706c67a489da0cf228f1290ecc885d33ac11b4340c3`\n\n## Concepts\n### S `x/s` · term\nSection s.\n- related_to -> `t`\n\n### T root `t` · term\nRoot t.\n\n### W `x/w` · term\nReads [[v]].\n\n### V root `v` · term\nRoot v.\n\n### V in x `x/v` · term (context)\nSection v.\n\n## Left out\n- `x/s` related_to `t`: not included (this kind of reference is not followed)\n",
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "Go.",
+          "sender": "",
+          "receiver": "",
+          "status": "ready",
+          "primary": [
+            "x/s",
+            "t",
+            "x/w",
+            "v"
+          ],
+          "concepts": [
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "s",
+              "name": "S",
+              "kind": "term",
+              "definition": "Section s.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [
+                {
+                  "type": "related_to",
+                  "target": "t"
+                }
+              ],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [
+                "x"
+              ],
+              "aliases": [],
+              "hash": "sha256:24f130b60e757a53b168de53b374443683de30032df542b9bb6fad4661e97390"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "t",
+              "name": "T root",
+              "kind": "term",
+              "definition": "Root t.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:7372de3b7197a0e5591defc047568a80bf9983cba3db0d58a7b91c1d8b2fe57b"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "w",
+              "name": "W",
+              "kind": "term",
+              "definition": "Reads [[v]].",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [
+                "x"
+              ],
+              "aliases": [],
+              "hash": "sha256:97461c076e58fef824a8c64953c6772f017d0d16638cbd0cbedfd134edcc8697"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "v",
+              "name": "V root",
+              "kind": "term",
+              "definition": "Root v.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:f50cb0b82b4f337e33152c077a71a5924c9fa64d9e599b3a4a8a93db79195b8f"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "v",
+              "name": "V in x",
+              "kind": "term",
+              "definition": "Section v.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [
+                "x"
+              ],
+              "aliases": [],
+              "hash": "sha256:65f8fe27c5a27ac47f0a9fa2a087afae697b164f0d7c0084a749e0d4ea707dc8"
+            }
+          ],
+          "imports": [],
+          "closure": {
+            "follow": [
+              "depends_on",
+              "part_of",
+              "refines"
+            ],
+            "text_refs": true,
+            "depth": null,
+            "max_concepts": null,
+            "max_chars": null,
+            "left_out": [
+              {
+                "from": "x/s",
+                "via": "related_to",
+                "target": "t",
+                "reason": "not_followed"
+              }
+            ]
+          },
+          "resolution": [
+            {
+              "from": "x/s",
+              "field": "/relations/0/target",
+              "via": "related_to",
+              "target": "t",
+              "class": "left_out",
+              "flags": [],
+              "reason": "not_followed"
+            },
+            {
+              "from": "x/w",
+              "field": "/definition",
+              "via": "text",
+              "target": "v",
+              "class": "resolved",
+              "flags": [
+                "shadowed"
+              ],
+              "resolved_to": "x/v"
+            }
+          ],
+          "mentions": [],
+          "open_questions": [],
+          "notes": [],
+          "hash": "sha256:360ef96593e05bb710931706c67a489da0cf228f1290ecc885d33ac11b4340c3"
+        }
+      }
+    },
+    {
+      "name": "ambiguous-not-visible-and-a-depends-on-cycle",
+      "concepts": [
+        {
+          "id": "dup",
+          "scope": [
+            "p"
+          ],
+          "name": "Dup p",
+          "definition": "P dup."
+        },
+        {
+          "id": "dup",
+          "scope": [
+            "q"
+          ],
+          "name": "Dup q",
+          "definition": "Q dup."
+        },
+        {
+          "id": "solo",
+          "scope": [
+            "w03"
+          ],
+          "name": "Solo",
+          "definition": "Solo."
+        },
+        {
+          "id": "m",
+          "name": "M",
+          "definition": "M needs [[dup]] and [[solo]].",
+          "relations": [
+            {
+              "type": "depends_on",
+              "target": "n"
+            }
+          ]
+        },
+        {
+          "id": "n",
+          "name": "N",
+          "definition": "N.",
+          "relations": [
+            {
+              "type": "depends_on",
+              "target": "m"
+            }
+          ]
+        }
+      ],
+      "build": {
+        "intent": "Go.",
+        "primary": [
+          "m",
+          "p/dup",
+          "q/dup",
+          "w03/solo"
+        ]
+      },
+      "expect": {
+        "primary": [
+          "m",
+          "p/dup",
+          "q/dup",
+          "w03/solo"
+        ],
+        "concepts": [
+          "m",
+          "p/dup",
+          "q/dup",
+          "w03/solo",
+          "n"
+        ],
+        "imports": [],
+        "closure": {
+          "follow": [
+            "depends_on",
+            "part_of",
+            "refines"
+          ],
+          "text_refs": true,
+          "depth": null,
+          "max_concepts": null,
+          "max_chars": null,
+          "left_out": []
+        },
+        "resolution": [
+          {
+            "from": "m",
+            "field": "/relations/0/target",
+            "via": "depends_on",
+            "target": "n",
+            "class": "resolved",
+            "flags": [
+              "cycle"
+            ],
+            "resolved_to": "n"
+          },
+          {
+            "from": "m",
+            "field": "/definition",
+            "via": "text",
+            "target": "dup",
+            "class": "ambiguous",
+            "flags": [],
+            "candidates": [
+              "p/dup",
+              "q/dup"
+            ]
+          },
+          {
+            "from": "m",
+            "field": "/definition",
+            "via": "text",
+            "target": "solo",
+            "class": "unresolved",
+            "flags": [],
+            "reason": "not_visible",
+            "candidates": [
+              "w03/solo"
+            ]
+          },
+          {
+            "from": "n",
+            "field": "/relations/0/target",
+            "via": "depends_on",
+            "target": "m",
+            "class": "resolved",
+            "flags": [
+              "cycle"
+            ],
+            "resolved_to": "m"
+          }
+        ],
+        "mentions": [],
+        "open_questions": [],
+        "status": "needs_clarification"
+      },
+      "pinned": {
+        "hash": "sha256:1deabb304b7da916c67772527f225fc0eed32fae755561e7a7a6324c8c3babea",
+        "file_sha256": "0643d5e4ba68120f390f85496ee22568960086ecf72e6c2c3fa64017f8c2c15e",
+        "markdown": "# TBS Packet: Go.\n\n- status: **needs_clarification**\n- hash: `sha256:1deabb304b7da916c67772527f225fc0eed32fae755561e7a7a6324c8c3babea`\n\n## Clarify before acting\n- [m] `dup` in its text could mean `p/dup` or `q/dup`\n- [m] `solo` in its text is defined at `w03/solo`, which is not visible from here\n\n## Concepts\n### M `m` · term\nM needs [[dup]] and [[solo]].\n- depends_on -> `n`\n\n### Dup p `p/dup` · term\nP dup.\n\n### Dup q `q/dup` · term\nQ dup.\n\n### Solo `w03/solo` · term\nSolo.\n\n### N `n` · term (context)\nN.\n- depends_on -> `m`\n",
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "Go.",
+          "sender": "",
+          "receiver": "",
+          "status": "needs_clarification",
+          "primary": [
+            "m",
+            "p/dup",
+            "q/dup",
+            "w03/solo"
+          ],
+          "concepts": [
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "m",
+              "name": "M",
+              "kind": "term",
+              "definition": "M needs [[dup]] and [[solo]].",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [
+                {
+                  "type": "depends_on",
+                  "target": "n"
+                }
+              ],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:c8ba206648768a8e11c327ae3775bdf7d3cf99d45e37345914d2abe7cdb7800e"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "dup",
+              "name": "Dup p",
+              "kind": "term",
+              "definition": "P dup.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [
+                "p"
+              ],
+              "aliases": [],
+              "hash": "sha256:b20a8ad333f182e209282b36449b9de7a8dc36046b1a93663eb4d39297334f04"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "dup",
+              "name": "Dup q",
+              "kind": "term",
+              "definition": "Q dup.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [
+                "q"
+              ],
+              "aliases": [],
+              "hash": "sha256:a26fcf681a426393be420ebdbc6eee53b7467bb8ebcfdce9ebf3c9a5c70ea0de"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "solo",
+              "name": "Solo",
+              "kind": "term",
+              "definition": "Solo.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [
+                "w03"
+              ],
+              "aliases": [],
+              "hash": "sha256:82752622f5e5576d29dbd300f7165718f4d11fe3d12f6874ebfac2ae7a06ca7f"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "n",
+              "name": "N",
+              "kind": "term",
+              "definition": "N.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [
+                {
+                  "type": "depends_on",
+                  "target": "m"
+                }
+              ],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:d8755aa0faac8b857204c18a5bc30e54725813055b9cd73af7f393036e8a985e"
+            }
+          ],
+          "imports": [],
+          "closure": {
+            "follow": [
+              "depends_on",
+              "part_of",
+              "refines"
+            ],
+            "text_refs": true,
+            "depth": null,
+            "max_concepts": null,
+            "max_chars": null,
+            "left_out": []
+          },
+          "resolution": [
+            {
+              "from": "m",
+              "field": "/relations/0/target",
+              "via": "depends_on",
+              "target": "n",
+              "class": "resolved",
+              "flags": [
+                "cycle"
+              ],
+              "resolved_to": "n"
+            },
+            {
+              "from": "m",
+              "field": "/definition",
+              "via": "text",
+              "target": "dup",
+              "class": "ambiguous",
+              "flags": [],
+              "candidates": [
+                "p/dup",
+                "q/dup"
+              ]
+            },
+            {
+              "from": "m",
+              "field": "/definition",
+              "via": "text",
+              "target": "solo",
+              "class": "unresolved",
+              "flags": [],
+              "reason": "not_visible",
+              "candidates": [
+                "w03/solo"
+              ]
+            },
+            {
+              "from": "n",
+              "field": "/relations/0/target",
+              "via": "depends_on",
+              "target": "m",
+              "class": "resolved",
+              "flags": [
+                "cycle"
+              ],
+              "resolved_to": "m"
+            }
+          ],
+          "mentions": [],
+          "open_questions": [],
+          "notes": [],
+          "hash": "sha256:1deabb304b7da916c67772527f225fc0eed32fae755561e7a7a6324c8c3babea"
+        }
+      }
+    },
+    {
+      "name": "self-contained-import-and-a-wrong-pin",
+      "packages": {
+        "std": {
+          "version": "1.0.0",
+          "exports": [
+            "rule",
+            "other"
+          ],
+          "concepts": [
+            {
+              "id": "rule",
+              "name": "Rule",
+              "definition": "The std rule."
+            },
+            {
+              "id": "other",
+              "name": "Other",
+              "definition": "Other."
+            }
+          ]
+        }
+      },
+      "concepts": [
+        {
+          "id": "a",
+          "name": "A",
+          "definition": "A applies [[std:rule]] and [[std:other@sha256:0000000000000000000000000000000000000000000000000000000000000000]]."
+        }
+      ],
+      "build": {
+        "intent": "Go.",
+        "primary": [
+          "a"
+        ],
+        "mode": "self_contained"
+      },
+      "expect": {
+        "primary": [
+          "a"
+        ],
+        "concepts": [
+          "a"
+        ],
+        "imports": [
+          {
+            "name": "std",
+            "concepts": [
+              "rule"
+            ]
+          }
+        ],
+        "closure": {
+          "follow": [
+            "depends_on",
+            "part_of",
+            "refines"
+          ],
+          "text_refs": true,
+          "depth": null,
+          "max_concepts": null,
+          "max_chars": null,
+          "left_out": []
+        },
+        "resolution": [
+          {
+            "from": "a",
+            "field": "/definition",
+            "via": "text",
+            "target": "std:rule",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "std:rule"
+          },
+          {
+            "from": "a",
+            "field": "/definition",
+            "via": "text",
+            "target": "std:other@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "class": "unresolved",
+            "flags": [],
+            "reason": "not_exported"
+          }
+        ],
+        "mentions": [],
+        "open_questions": [],
+        "status": "needs_clarification"
+      },
+      "pinned": {
+        "hash": "sha256:796e47c01ce262ca404721ccb3ade887f19831adb7a8da0babba2e724c78b471",
+        "file_sha256": "c44d5b929d0c1aa5b953e91ab3a81b58ce6786fde03e168c1dab86b2dc819531",
+        "markdown": "# TBS Packet: Go.\n\n- status: **needs_clarification**\n- hash: `sha256:796e47c01ce262ca404721ccb3ade887f19831adb7a8da0babba2e724c78b471`\n\n## Clarify before acting\n- [a] `std:other@sha256:0000000000000000000000000000000000000000000000000000000000000000` in its text is not exported by its package, or this packet does not carry it\n\n## Concepts\n### A `a` · term\nA applies [[std:rule]] and [[std:other@sha256:0000000000000000000000000000000000000000000000000000000000000000]].\n\n## Imported concepts\n### Rule `std:rule` · term (from std 1.0.0)\nThe std rule.\n",
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "Go.",
+          "sender": "",
+          "receiver": "",
+          "status": "needs_clarification",
+          "primary": [
+            "a"
+          ],
+          "concepts": [
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "a",
+              "name": "A",
+              "kind": "term",
+              "definition": "A applies [[std:rule]] and [[std:other@sha256:0000000000000000000000000000000000000000000000000000000000000000]].",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:b6a443b75c0bfb3f2183fc0e0be52415505faab564cb464e77441afa8f52140a"
+            }
+          ],
+          "imports": [
+            {
+              "name": "std",
+              "version": "1.0.0",
+              "hash": "sha256:5939d63c3c2448adf112655bdca4b0628ac47329eb62480f69515b947264bf06",
+              "concepts": [
+                {
+                  "schema": "tbs.concept/0.2",
+                  "id": "rule",
+                  "name": "Rule",
+                  "kind": "term",
+                  "definition": "The std rule.",
+                  "attributes": {},
+                  "constraints": [],
+                  "examples": [],
+                  "counterexamples": [],
+                  "relations": [],
+                  "open_questions": [],
+                  "confidence": 0.5,
+                  "source": "",
+                  "version": 1,
+                  "scope": [],
+                  "aliases": [],
+                  "hash": "sha256:6615f0caa74e969af70b4224be5deb388500f744f97ca1c1cec898817e5e3ca2"
+                }
+              ]
+            }
+          ],
+          "closure": {
+            "follow": [
+              "depends_on",
+              "part_of",
+              "refines"
+            ],
+            "text_refs": true,
+            "depth": null,
+            "max_concepts": null,
+            "max_chars": null,
+            "left_out": []
+          },
+          "resolution": [
+            {
+              "from": "a",
+              "field": "/definition",
+              "via": "text",
+              "target": "std:rule",
+              "class": "resolved",
+              "flags": [],
+              "resolved_to": "std:rule"
+            },
+            {
+              "from": "a",
+              "field": "/definition",
+              "via": "text",
+              "target": "std:other@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+              "class": "unresolved",
+              "flags": [],
+              "reason": "not_exported"
+            }
+          ],
+          "mentions": [],
+          "open_questions": [],
+          "notes": [],
+          "hash": "sha256:796e47c01ce262ca404721ccb3ade887f19831adb7a8da0babba2e724c78b471"
+        }
+      }
+    },
+    {
+      "name": "pinned-import",
+      "packages": {
+        "std": {
+          "version": "1.0.0",
+          "exports": [
+            "rule",
+            "other"
+          ],
+          "concepts": [
+            {
+              "id": "rule",
+              "name": "Rule",
+              "definition": "The std rule."
+            },
+            {
+              "id": "other",
+              "name": "Other",
+              "definition": "Other."
+            }
+          ]
+        }
+      },
+      "concepts": [
+        {
+          "id": "a",
+          "name": "A",
+          "definition": "A applies [[std:rule]]."
+        }
+      ],
+      "build": {
+        "intent": "Go.",
+        "primary": [
+          "a"
+        ],
+        "mode": "pinned"
+      },
+      "expect": {
+        "primary": [
+          "a"
+        ],
+        "concepts": [
+          "a"
+        ],
+        "imports": [
+          {
+            "name": "std",
+            "concepts": null
+          }
+        ],
+        "closure": {
+          "follow": [
+            "depends_on",
+            "part_of",
+            "refines"
+          ],
+          "text_refs": true,
+          "depth": null,
+          "max_concepts": null,
+          "max_chars": null,
+          "left_out": []
+        },
+        "resolution": [
+          {
+            "from": "a",
+            "field": "/definition",
+            "via": "text",
+            "target": "std:rule",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "std:rule"
+          }
+        ],
+        "mentions": [],
+        "open_questions": [],
+        "status": "ready"
+      },
+      "pinned": {
+        "hash": "sha256:634f95ca6dc7ad69e97783da379a7ac5d8275e64710af74ee37810165120dbb7",
+        "file_sha256": "1610464cc2652597ce80bff3e0a0c9e8056814c303cbcc6cdef6442970f45a98",
+        "markdown": "# TBS Packet: Go.\n\n- status: **ready**\n- hash: `sha256:634f95ca6dc7ad69e97783da379a7ac5d8275e64710af74ee37810165120dbb7`\n\n## Concepts\n### A `a` · term\nA applies [[std:rule]].\n\n## Imports\n- `std` 1.0.0 `sha256:5939d63c3c2448adf112655bdca4b0628ac47329eb62480f69515b947264bf06` (not included; the package is needed)\n",
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "Go.",
+          "sender": "",
+          "receiver": "",
+          "status": "ready",
+          "primary": [
+            "a"
+          ],
+          "concepts": [
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "a",
+              "name": "A",
+              "kind": "term",
+              "definition": "A applies [[std:rule]].",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:2978b020cd82fb8c757a56b2f2a588feea559f7000646d3404d75b8056c1c08e"
+            }
+          ],
+          "imports": [
+            {
+              "name": "std",
+              "version": "1.0.0",
+              "hash": "sha256:5939d63c3c2448adf112655bdca4b0628ac47329eb62480f69515b947264bf06"
+            }
+          ],
+          "closure": {
+            "follow": [
+              "depends_on",
+              "part_of",
+              "refines"
+            ],
+            "text_refs": true,
+            "depth": null,
+            "max_concepts": null,
+            "max_chars": null,
+            "left_out": []
+          },
+          "resolution": [
+            {
+              "from": "a",
+              "field": "/definition",
+              "via": "text",
+              "target": "std:rule",
+              "class": "resolved",
+              "flags": [],
+              "resolved_to": "std:rule"
+            }
+          ],
+          "mentions": [],
+          "open_questions": [],
+          "notes": [],
+          "hash": "sha256:634f95ca6dc7ad69e97783da379a7ac5d8275e64710af74ee37810165120dbb7"
+        }
+      }
+    },
+    {
+      "name": "concept-budget",
+      "concepts": [
+        {
+          "id": "a",
+          "name": "A",
+          "definition": "A.",
+          "relations": [
+            {
+              "type": "depends_on",
+              "target": "b"
+            },
+            {
+              "type": "depends_on",
+              "target": "c"
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "definition": "B."
+        },
+        {
+          "id": "c",
+          "name": "C",
+          "definition": "C."
+        }
+      ],
+      "build": {
+        "intent": "Go.",
+        "primary": [
+          "a"
+        ],
+        "max_concepts": 2
+      },
+      "expect": {
+        "primary": [
+          "a"
+        ],
+        "concepts": [
+          "a",
+          "b"
+        ],
+        "imports": [],
+        "closure": {
+          "follow": [
+            "depends_on",
+            "part_of",
+            "refines"
+          ],
+          "text_refs": true,
+          "depth": null,
+          "max_concepts": 2,
+          "max_chars": null,
+          "left_out": [
+            {
+              "from": "a",
+              "via": "depends_on",
+              "target": "c",
+              "reason": "budget"
+            }
+          ]
+        },
+        "resolution": [
+          {
+            "from": "a",
+            "field": "/relations/0/target",
+            "via": "depends_on",
+            "target": "b",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "b"
+          },
+          {
+            "from": "a",
+            "field": "/relations/1/target",
+            "via": "depends_on",
+            "target": "c",
+            "class": "left_out",
+            "flags": [],
+            "reason": "budget"
+          }
+        ],
+        "mentions": [],
+        "open_questions": [],
+        "status": "ready"
+      },
+      "pinned": {
+        "hash": "sha256:7df19bbd3014e223a0adbd36347dfa5f431d648f44e53080c0ba2fb7d8431e86",
+        "file_sha256": "68fc4bb3e930747ac11f425de3c867458656cee642b80b5dd256744cce2ff294",
+        "markdown": "# TBS Packet: Go.\n\n- status: **ready**\n- hash: `sha256:7df19bbd3014e223a0adbd36347dfa5f431d648f44e53080c0ba2fb7d8431e86`\n\n## Concepts\n### A `a` · term\nA.\n- depends_on -> `b`\n- depends_on -> `c`\n\n### B `b` · term (context)\nB.\n\n## Left out\n- `a` depends_on `c`: not included (over the size budget)\n",
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "Go.",
+          "sender": "",
+          "receiver": "",
+          "status": "ready",
+          "primary": [
+            "a"
+          ],
+          "concepts": [
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "a",
+              "name": "A",
+              "kind": "term",
+              "definition": "A.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [
+                {
+                  "type": "depends_on",
+                  "target": "b"
+                },
+                {
+                  "type": "depends_on",
+                  "target": "c"
+                }
+              ],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:d2f602a00dbbe0f60bec7fea051a6d8e2b6d81251e5a95cb74f151e523dca30f"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "b",
+              "name": "B",
+              "kind": "term",
+              "definition": "B.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:bb0c8dafb19b3ccaaaf3815e50f5e23784cc8c9778127d5f0c2852e3e00d1434"
+            }
+          ],
+          "imports": [],
+          "closure": {
+            "follow": [
+              "depends_on",
+              "part_of",
+              "refines"
+            ],
+            "text_refs": true,
+            "depth": null,
+            "max_concepts": 2,
+            "max_chars": null,
+            "left_out": [
+              {
+                "from": "a",
+                "via": "depends_on",
+                "target": "c",
+                "reason": "budget"
+              }
+            ]
+          },
+          "resolution": [
+            {
+              "from": "a",
+              "field": "/relations/0/target",
+              "via": "depends_on",
+              "target": "b",
+              "class": "resolved",
+              "flags": [],
+              "resolved_to": "b"
+            },
+            {
+              "from": "a",
+              "field": "/relations/1/target",
+              "via": "depends_on",
+              "target": "c",
+              "class": "left_out",
+              "flags": [],
+              "reason": "budget"
+            }
+          ],
+          "mentions": [],
+          "open_questions": [],
+          "notes": [],
+          "hash": "sha256:7df19bbd3014e223a0adbd36347dfa5f431d648f44e53080c0ba2fb7d8431e86"
+        }
+      }
+    },
+    {
+      "name": "local-pins-correct-and-wrong",
+      "concepts": [
+        {
+          "id": "a",
+          "name": "A",
+          "definition": "A pins [[c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301]] and [[b@sha256:0000000000000000000000000000000000000000000000000000000000000000]]."
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "definition": "B."
+        },
+        {
+          "id": "c",
+          "name": "C",
+          "definition": "C."
+        }
+      ],
+      "build": {
+        "intent": "Go.",
+        "primary": [
+          "a",
+          "b"
+        ]
+      },
+      "expect": {
+        "primary": [
+          "a",
+          "b"
+        ],
+        "concepts": [
+          "a",
+          "b",
+          "c"
+        ],
+        "imports": [],
+        "closure": {
+          "follow": [
+            "depends_on",
+            "part_of",
+            "refines"
+          ],
+          "text_refs": true,
+          "depth": null,
+          "max_concepts": null,
+          "max_chars": null,
+          "left_out": []
+        },
+        "resolution": [
+          {
+            "from": "a",
+            "field": "/definition",
+            "via": "text",
+            "target": "c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "c"
+          },
+          {
+            "from": "a",
+            "field": "/definition",
+            "via": "text",
+            "target": "b@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "class": "hash_mismatch",
+            "flags": [],
+            "resolved_to": "b",
+            "digest": "sha256:bb0c8dafb19b3ccaaaf3815e50f5e23784cc8c9778127d5f0c2852e3e00d1434"
+          }
+        ],
+        "mentions": [],
+        "open_questions": [],
+        "status": "needs_clarification"
+      },
+      "pinned": {
+        "hash": "sha256:7d2839944987ecd0d9daea46d9fdd96380a6e671c5517972fb3fd40df2fb0a85",
+        "file_sha256": "9aca7d4ed914798b74970d45345977d3e0113152c01f1cf313f897ba09e177d0",
+        "markdown": "# TBS Packet: Go.\n\n- status: **needs_clarification**\n- hash: `sha256:7d2839944987ecd0d9daea46d9fdd96380a6e671c5517972fb3fd40df2fb0a85`\n\n## Clarify before acting\n- [a] `b@sha256:0000000000000000000000000000000000000000000000000000000000000000` in its text is pinned to a digest that `b` does not have\n\n## Concepts\n### A `a` · term\nA pins [[c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301]] and [[b@sha256:0000000000000000000000000000000000000000000000000000000000000000]].\n\n### B `b` · term\nB.\n\n### C `c` · term (context)\nC.\n",
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "Go.",
+          "sender": "",
+          "receiver": "",
+          "status": "needs_clarification",
+          "primary": [
+            "a",
+            "b"
+          ],
+          "concepts": [
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "a",
+              "name": "A",
+              "kind": "term",
+              "definition": "A pins [[c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301]] and [[b@sha256:0000000000000000000000000000000000000000000000000000000000000000]].",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:268406d62c373af79aa4ef8f729826a8ff313c9169ee4d962d2d8331f6de93de"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "b",
+              "name": "B",
+              "kind": "term",
+              "definition": "B.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:bb0c8dafb19b3ccaaaf3815e50f5e23784cc8c9778127d5f0c2852e3e00d1434"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "c",
+              "name": "C",
+              "kind": "term",
+              "definition": "C.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301"
+            }
+          ],
+          "imports": [],
+          "closure": {
+            "follow": [
+              "depends_on",
+              "part_of",
+              "refines"
+            ],
+            "text_refs": true,
+            "depth": null,
+            "max_concepts": null,
+            "max_chars": null,
+            "left_out": []
+          },
+          "resolution": [
+            {
+              "from": "a",
+              "field": "/definition",
+              "via": "text",
+              "target": "c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301",
+              "class": "resolved",
+              "flags": [],
+              "resolved_to": "c"
+            },
+            {
+              "from": "a",
+              "field": "/definition",
+              "via": "text",
+              "target": "b@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+              "class": "hash_mismatch",
+              "flags": [],
+              "resolved_to": "b",
+              "digest": "sha256:bb0c8dafb19b3ccaaaf3815e50f5e23784cc8c9778127d5f0c2852e3e00d1434"
+            }
+          ],
+          "mentions": [],
+          "open_questions": [],
+          "notes": [],
+          "hash": "sha256:7d2839944987ecd0d9daea46d9fdd96380a6e671c5517972fb3fd40df2fb0a85"
+        }
+      }
+    },
+    {
+      "name": "character-budget-cuts-the-primary",
+      "concepts": [
+        {
+          "id": "a",
+          "name": "A",
+          "definition": "A."
+        }
+      ],
+      "build": {
+        "intent": "Go.",
+        "primary": [
+          "a"
+        ],
+        "max_chars": 1
+      },
+      "expect": {
+        "primary": [
+          "a"
+        ],
+        "concepts": [],
+        "imports": [],
+        "closure": {
+          "follow": [
+            "depends_on",
+            "part_of",
+            "refines"
+          ],
+          "text_refs": true,
+          "depth": null,
+          "max_concepts": null,
+          "max_chars": 1,
+          "left_out": [
+            {
+              "from": "",
+              "via": "primary",
+              "target": "a",
+              "reason": "budget"
+            }
+          ]
+        },
+        "resolution": [],
+        "mentions": [],
+        "open_questions": [],
+        "status": "ready"
+      },
+      "pinned": {
+        "hash": "sha256:bf4d8c0f249d07a10a46f2b21a0ebe57be76ba120434d5de0e20605dbe9601c5",
+        "file_sha256": "88f475d7d609ec9b35bc4c5429d18221559871fd66166a82963df2354a36782d",
+        "markdown": "# TBS Packet: Go.\n\n- status: **ready**\n- hash: `sha256:bf4d8c0f249d07a10a46f2b21a0ebe57be76ba120434d5de0e20605dbe9601c5`\n\n## Left out\n- primary `a`: not included (over the size budget)\n",
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "Go.",
+          "sender": "",
+          "receiver": "",
+          "status": "ready",
+          "primary": [
+            "a"
+          ],
+          "concepts": [],
+          "imports": [],
+          "closure": {
+            "follow": [
+              "depends_on",
+              "part_of",
+              "refines"
+            ],
+            "text_refs": true,
+            "depth": null,
+            "max_concepts": null,
+            "max_chars": 1,
+            "left_out": [
+              {
+                "from": "",
+                "via": "primary",
+                "target": "a",
+                "reason": "budget"
+              }
+            ]
+          },
+          "resolution": [],
+          "mentions": [],
+          "open_questions": [],
+          "notes": [],
+          "hash": "sha256:bf4d8c0f249d07a10a46f2b21a0ebe57be76ba120434d5de0e20605dbe9601c5"
+        }
+      }
+    },
+    {
+      "name": "intent-references",
+      "packages": {
+        "std": {
+          "version": "1.0.0",
+          "exports": [
+            "rule"
+          ],
+          "concepts": [
+            {
+              "id": "rule",
+              "name": "Rule",
+              "definition": "The std rule."
+            }
+          ]
+        }
+      },
+      "concepts": [
+        {
+          "id": "y",
+          "name": "Y",
+          "definition": "Y needs [[x]]."
+        },
+        {
+          "id": "x",
+          "name": "X",
+          "definition": "X."
+        },
+        {
+          "id": "z",
+          "scope": [
+            "s"
+          ],
+          "name": "Z",
+          "definition": "Z."
+        }
+      ],
+      "build": {
+        "intent": "Apply [[y]], [[std:rule]], [[ghost]] and [[z]].",
+        "primary": []
+      },
+      "expect": {
+        "primary": [
+          "y"
+        ],
+        "concepts": [
+          "y",
+          "x"
+        ],
+        "imports": [
+          {
+            "name": "std",
+            "concepts": [
+              "rule"
+            ]
+          }
+        ],
+        "closure": {
+          "follow": [
+            "depends_on",
+            "part_of",
+            "refines"
+          ],
+          "text_refs": true,
+          "depth": null,
+          "max_concepts": null,
+          "max_chars": null,
+          "left_out": []
+        },
+        "resolution": [
+          {
+            "from": "",
+            "field": "/intent",
+            "via": "text",
+            "target": "y",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "y"
+          },
+          {
+            "from": "",
+            "field": "/intent",
+            "via": "text",
+            "target": "std:rule",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "std:rule"
+          },
+          {
+            "from": "",
+            "field": "/intent",
+            "via": "text",
+            "target": "ghost",
+            "class": "unresolved",
+            "flags": [],
+            "reason": "not_defined"
+          },
+          {
+            "from": "",
+            "field": "/intent",
+            "via": "text",
+            "target": "z",
+            "class": "unresolved",
+            "flags": [],
+            "reason": "not_defined"
+          },
+          {
+            "from": "y",
+            "field": "/definition",
+            "via": "text",
+            "target": "x",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "x"
+          }
+        ],
+        "mentions": [],
+        "open_questions": [],
+        "status": "needs_clarification"
+      },
+      "pinned": {
+        "hash": "sha256:731841c6f525f66b1c5c3492f89c62cb2cf0c96cf6eea45cad1ccfb0024303b1",
+        "file_sha256": "514e20ce089cca9ea00ac3f92e3e7dde3cdb79762d1b3033c700d883eff36d8c",
+        "markdown": "# TBS Packet: Apply [[y]], [[std:rule]], [[ghost]] and [[z]].\n\n- status: **needs_clarification**\n- hash: `sha256:731841c6f525f66b1c5c3492f89c62cb2cf0c96cf6eea45cad1ccfb0024303b1`\n\n## Clarify before acting\n- [message] `ghost` is not defined in this packet\n- [message] `z` is not defined in this packet\n\n## Concepts\n### Y `y` · term\nY needs [[x]].\n\n### X `x` · term (context)\nX.\n\n## Imported concepts\n### Rule `std:rule` · term (from std 1.0.0)\nThe std rule.\n",
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "Apply [[y]], [[std:rule]], [[ghost]] and [[z]].",
+          "sender": "",
+          "receiver": "",
+          "status": "needs_clarification",
+          "primary": [
+            "y"
+          ],
+          "concepts": [
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "y",
+              "name": "Y",
+              "kind": "term",
+              "definition": "Y needs [[x]].",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:e89a2185ddd7d548b0a68cf772e2b0de6e1d733d6c82063567f4880a738cf485"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "x",
+              "name": "X",
+              "kind": "term",
+              "definition": "X.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:45fb7e13b4e7a3040b5f845255376521b701e6a301baf8c621e73b6bc66f99ed"
+            }
+          ],
+          "imports": [
+            {
+              "name": "std",
+              "version": "1.0.0",
+              "hash": "sha256:d50d393184620840e577cd5355d94058de8faeac290e1dcf28a7797c4cac6387",
+              "concepts": [
+                {
+                  "schema": "tbs.concept/0.2",
+                  "id": "rule",
+                  "name": "Rule",
+                  "kind": "term",
+                  "definition": "The std rule.",
+                  "attributes": {},
+                  "constraints": [],
+                  "examples": [],
+                  "counterexamples": [],
+                  "relations": [],
+                  "open_questions": [],
+                  "confidence": 0.5,
+                  "source": "",
+                  "version": 1,
+                  "scope": [],
+                  "aliases": [],
+                  "hash": "sha256:6615f0caa74e969af70b4224be5deb388500f744f97ca1c1cec898817e5e3ca2"
+                }
+              ]
+            }
+          ],
+          "closure": {
+            "follow": [
+              "depends_on",
+              "part_of",
+              "refines"
+            ],
+            "text_refs": true,
+            "depth": null,
+            "max_concepts": null,
+            "max_chars": null,
+            "left_out": []
+          },
+          "resolution": [
+            {
+              "from": "",
+              "field": "/intent",
+              "via": "text",
+              "target": "y",
+              "class": "resolved",
+              "flags": [],
+              "resolved_to": "y"
+            },
+            {
+              "from": "",
+              "field": "/intent",
+              "via": "text",
+              "target": "std:rule",
+              "class": "resolved",
+              "flags": [],
+              "resolved_to": "std:rule"
+            },
+            {
+              "from": "",
+              "field": "/intent",
+              "via": "text",
+              "target": "ghost",
+              "class": "unresolved",
+              "flags": [],
+              "reason": "not_defined"
+            },
+            {
+              "from": "",
+              "field": "/intent",
+              "via": "text",
+              "target": "z",
+              "class": "unresolved",
+              "flags": [],
+              "reason": "not_defined"
+            },
+            {
+              "from": "y",
+              "field": "/definition",
+              "via": "text",
+              "target": "x",
+              "class": "resolved",
+              "flags": [],
+              "resolved_to": "x"
+            }
+          ],
+          "mentions": [],
+          "open_questions": [],
+          "notes": [],
+          "hash": "sha256:731841c6f525f66b1c5c3492f89c62cb2cf0c96cf6eea45cad1ccfb0024303b1"
+        }
+      }
+    },
+    {
+      "name": "mentions-from-linker-v1",
+      "concepts": [
+        {
+          "id": "retention-rule",
+          "name": "Retention rule",
+          "aliases": [
+            "deletion window"
+          ],
+          "definition": "Delete after 30 days.",
+          "relations": [
+            {
+              "type": "depends_on",
+              "target": "legal-hold"
+            }
+          ]
+        },
+        {
+          "id": "legal-hold",
+          "name": "Legal hold",
+          "definition": "A hold."
+        },
+        {
+          "id": "cap",
+          "scope": [
+            "eu"
+          ],
+          "name": "Cap",
+          "definition": "EU cap."
+        },
+        {
+          "id": "cap",
+          "scope": [
+            "us"
+          ],
+          "name": "Cap",
+          "definition": "US cap."
+        }
+      ],
+      "build": {
+        "message": "Keep the deletion window, use the Cap, and apply the burst allowance from the vendor contract."
+      },
+      "expect": {
+        "primary": [
+          "retention-rule"
+        ],
+        "concepts": [
+          "retention-rule",
+          "legal-hold"
+        ],
+        "imports": [],
+        "closure": {
+          "follow": [
+            "depends_on",
+            "part_of",
+            "refines"
+          ],
+          "text_refs": true,
+          "depth": null,
+          "max_concepts": null,
+          "max_chars": null,
+          "left_out": []
+        },
+        "resolution": [
+          {
+            "from": "retention-rule",
+            "field": "/relations/0/target",
+            "via": "depends_on",
+            "target": "legal-hold",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "legal-hold"
+          }
+        ],
+        "mentions": [
+          {
+            "kind": "ambiguous",
+            "text": "Cap",
+            "candidates": [
+              "eu/cap",
+              "us/cap"
+            ]
+          },
+          {
+            "kind": "unresolved",
+            "text": "the burst allowance",
+            "candidates": []
+          }
+        ],
+        "open_questions": [],
+        "status": "needs_clarification"
+      },
+      "pinned": {
+        "hash": "sha256:0f605944b1b2daabc6ac43c28434f202bba3bc963c116a8d819492f407b364ff",
+        "file_sha256": "7cbf3bba1d476708c306c1e482c415e40b7c6e4f3c53ee2a11fb21995247205c",
+        "markdown": "# TBS Packet: Keep the deletion window, use the Cap, and apply the burst allowance from the vendor contract.\n\n- status: **needs_clarification**\n- hash: `sha256:0f605944b1b2daabc6ac43c28434f202bba3bc963c116a8d819492f407b364ff`\n\n## Clarify before acting\n- [message] Which is meant by \"Cap\": `eu/cap` or `us/cap`?\n- [message] What is \"the burst allowance\"? No concept in this packet defines it.\n\n## Concepts\n### Retention rule `retention-rule` · term\nDelete after 30 days.\n- also called: deletion window\n- depends_on -> `legal-hold`\n\n### Legal hold `legal-hold` · term (context)\nA hold.\n",
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "Keep the deletion window, use the Cap, and apply the burst allowance from the vendor contract.",
+          "sender": "",
+          "receiver": "",
+          "status": "needs_clarification",
+          "primary": [
+            "retention-rule"
+          ],
+          "concepts": [
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "retention-rule",
+              "name": "Retention rule",
+              "kind": "term",
+              "definition": "Delete after 30 days.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [
+                {
+                  "type": "depends_on",
+                  "target": "legal-hold"
+                }
+              ],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [
+                "deletion window"
+              ],
+              "hash": "sha256:1e57053c256d4505e24c42981e6234b19219b84cf92059264192b1cb19d84349"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "legal-hold",
+              "name": "Legal hold",
+              "kind": "term",
+              "definition": "A hold.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:09431cf0ec4e9d99a308b7489809a9f7ff1c36570bc04a9109558a2cfeea38d5"
+            }
+          ],
+          "imports": [],
+          "closure": {
+            "follow": [
+              "depends_on",
+              "part_of",
+              "refines"
+            ],
+            "text_refs": true,
+            "depth": null,
+            "max_concepts": null,
+            "max_chars": null,
+            "left_out": []
+          },
+          "resolution": [
+            {
+              "from": "retention-rule",
+              "field": "/relations/0/target",
+              "via": "depends_on",
+              "target": "legal-hold",
+              "class": "resolved",
+              "flags": [],
+              "resolved_to": "legal-hold"
+            }
+          ],
+          "mentions": [
+            {
+              "kind": "ambiguous",
+              "text": "Cap",
+              "candidates": [
+                "eu/cap",
+                "us/cap"
+              ]
+            },
+            {
+              "kind": "unresolved",
+              "text": "the burst allowance",
+              "candidates": []
+            }
+          ],
+          "open_questions": [],
+          "notes": [],
+          "hash": "sha256:0f605944b1b2daabc6ac43c28434f202bba3bc963c116a8d819492f407b364ff"
+        }
+      }
+    },
+    {
+      "name": "rendering-attributes-aliases-notes-and-a-multi-line-intent",
+      "concepts": [
+        {
+          "id": "a",
+          "name": "Alpha",
+          "kind": "rule",
+          "definition": "Alpha uses [[b]].",
+          "aliases": [
+            "first rule"
+          ],
+          "constraints": [
+            "at most 3"
+          ],
+          "attributes": {
+            "limit": 3,
+            "tags": [
+              "x",
+              "y"
+            ],
+            "answers": {
+              "Which page?": "the login page"
+            },
+            "unit": "days"
+          },
+          "examples": [
+            "e1"
+          ],
+          "counterexamples": [
+            "c1"
+          ],
+          "relations": [
+            {
+              "type": "depends_on",
+              "target": "b",
+              "note": "since May"
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "name": "Beta",
+          "definition": "Beta needs [[c]]."
+        },
+        {
+          "id": "c",
+          "name": "Gamma",
+          "definition": "Gamma."
+        }
+      ],
+      "build": {
+        "intent": "Ship the alpha rule\nby Friday.",
+        "primary": [
+          "a"
+        ],
+        "sender": "ana",
+        "notes": [
+          "one note"
+        ]
+      },
+      "render_inlined": [
+        1,
+        2
+      ],
+      "expect": {
+        "primary": [
+          "a"
+        ],
+        "concepts": [
+          "a",
+          "b",
+          "c"
+        ],
+        "imports": [],
+        "closure": {
+          "follow": [
+            "depends_on",
+            "part_of",
+            "refines"
+          ],
+          "text_refs": true,
+          "depth": null,
+          "max_concepts": null,
+          "max_chars": null,
+          "left_out": []
+        },
+        "resolution": [
+          {
+            "from": "a",
+            "field": "/relations/0/target",
+            "via": "depends_on",
+            "target": "b",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "b"
+          },
+          {
+            "from": "a",
+            "field": "/definition",
+            "via": "text",
+            "target": "b",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "b"
+          },
+          {
+            "from": "b",
+            "field": "/definition",
+            "via": "text",
+            "target": "c",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "c"
+          }
+        ],
+        "mentions": [],
+        "open_questions": [],
+        "status": "ready"
+      },
+      "pinned": {
+        "hash": "sha256:c76a5ee4a0f9bc865a0a1d9a1adf4ca534de93cd31b2a2455c28f9c12f3d5d32",
+        "file_sha256": "9e405e18d6d6d80f828c11327a23d3de13eaea40b015e432bf2f0b5254bf7605",
+        "markdown": "# TBS Packet\n\nShip the alpha rule\nby Friday.\n\n- status: **ready**\n- hash: `sha256:c76a5ee4a0f9bc865a0a1d9a1adf4ca534de93cd31b2a2455c28f9c12f3d5d32`\n- from: ana to: ?\n\n## Concepts\n### Alpha `a` · rule\nAlpha uses [[b]].\n- also called: first rule\n- constraint: at most 3\n- limit: 3\n- tags: [\"x\", \"y\"]\n- clarified: Which page? -> the login page\n- unit: days\n- example: e1\n- not: c1\n- depends_on -> `b` (since May)\n\n### Beta `b` · term (context)\nBeta needs [[c]].\n\n### Gamma `c` · term (context)\nGamma.\n\n## Notes\n- one note\n",
+        "markdown_inlined": [
+          {
+            "depth": 1,
+            "markdown": "# TBS Packet\n\nShip the alpha rule\nby Friday.\n\n- status: **ready**\n- hash: `sha256:c76a5ee4a0f9bc865a0a1d9a1adf4ca534de93cd31b2a2455c28f9c12f3d5d32`\n- from: ana to: ?\n\n## Concepts\n### Alpha `a` · rule\nAlpha uses Beta [= Beta needs [[c]].].\n- also called: first rule\n- constraint: at most 3\n- limit: 3\n- tags: [\"x\", \"y\"]\n- clarified: Which page? -> the login page\n- unit: days\n- example: e1\n- not: c1\n- depends_on -> `b` (since May)\n\n### Beta `b` · term (context)\nBeta needs Gamma [= Gamma.].\n\n### Gamma `c` · term (context)\nGamma.\n\n## Notes\n- one note\n"
+          },
+          {
+            "depth": 2,
+            "markdown": "# TBS Packet\n\nShip the alpha rule\nby Friday.\n\n- status: **ready**\n- hash: `sha256:c76a5ee4a0f9bc865a0a1d9a1adf4ca534de93cd31b2a2455c28f9c12f3d5d32`\n- from: ana to: ?\n\n## Concepts\n### Alpha `a` · rule\nAlpha uses Beta [= Beta needs Gamma [= Gamma.].].\n- also called: first rule\n- constraint: at most 3\n- limit: 3\n- tags: [\"x\", \"y\"]\n- clarified: Which page? -> the login page\n- unit: days\n- example: e1\n- not: c1\n- depends_on -> `b` (since May)\n\n### Beta `b` · term (context)\nBeta needs Gamma [= Gamma.].\n\n### Gamma `c` · term (context)\nGamma.\n\n## Notes\n- one note\n"
+          }
+        ],
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "Ship the alpha rule\nby Friday.",
+          "sender": "ana",
+          "receiver": "",
+          "status": "ready",
+          "primary": [
+            "a"
+          ],
+          "concepts": [
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "a",
+              "name": "Alpha",
+              "kind": "rule",
+              "definition": "Alpha uses [[b]].",
+              "attributes": {
+                "limit": 3,
+                "tags": [
+                  "x",
+                  "y"
+                ],
+                "answers": {
+                  "Which page?": "the login page"
+                },
+                "unit": "days"
+              },
+              "constraints": [
+                "at most 3"
+              ],
+              "examples": [
+                "e1"
+              ],
+              "counterexamples": [
+                "c1"
+              ],
+              "relations": [
+                {
+                  "type": "depends_on",
+                  "target": "b",
+                  "note": "since May"
+                }
+              ],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [
+                "first rule"
+              ],
+              "hash": "sha256:af44dbce7166021ae4231bc5cf8513d78d10a13b903d795e0e3a4366c930a27a"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "b",
+              "name": "Beta",
+              "kind": "term",
+              "definition": "Beta needs [[c]].",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:a06a1dafc7247ebf6d2bee992eb421b551aa3087b46d5341e390928e26833790"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "c",
+              "name": "Gamma",
+              "kind": "term",
+              "definition": "Gamma.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:b6f2fa6c2bb0b0f0fa84790a4a6e01c1510070315b39f3be6cdb9505ab44dbc5"
+            }
+          ],
+          "imports": [],
+          "closure": {
+            "follow": [
+              "depends_on",
+              "part_of",
+              "refines"
+            ],
+            "text_refs": true,
+            "depth": null,
+            "max_concepts": null,
+            "max_chars": null,
+            "left_out": []
+          },
+          "resolution": [
+            {
+              "from": "a",
+              "field": "/relations/0/target",
+              "via": "depends_on",
+              "target": "b",
+              "class": "resolved",
+              "flags": [],
+              "resolved_to": "b"
+            },
+            {
+              "from": "a",
+              "field": "/definition",
+              "via": "text",
+              "target": "b",
+              "class": "resolved",
+              "flags": [],
+              "resolved_to": "b"
+            },
+            {
+              "from": "b",
+              "field": "/definition",
+              "via": "text",
+              "target": "c",
+              "class": "resolved",
+              "flags": [],
+              "resolved_to": "c"
+            }
+          ],
+          "mentions": [],
+          "open_questions": [],
+          "notes": [
+            "one note"
+          ],
+          "hash": "sha256:c76a5ee4a0f9bc865a0a1d9a1adf4ca534de93cd31b2a2455c28f9c12f3d5d32"
+        }
+      }
+    }
+  ],
+  "rejects": [
+    {
+      "name": "packet-hash-changed",
+      "base": "one-concept-ready",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/hash",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "intent-changed",
+      "base": "one-concept-ready",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/intent",
+          "value": "Ship it — tomorrow."
+        }
+      ]
+    },
+    {
+      "name": "sender-changed",
+      "base": "one-concept-ready",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/sender",
+          "value": "mallory"
+        }
+      ]
+    },
+    {
+      "name": "concept-definition-changed",
+      "base": "one-concept-ready",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/concepts/0/definition",
+          "value": "An X."
+        }
+      ]
+    },
+    {
+      "name": "wrong-schema",
+      "base": "one-concept-ready",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/schema",
+          "value": "tbs.packet/0.1"
+        }
+      ]
+    },
+    {
+      "name": "unknown-field",
+      "base": "one-concept-ready",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/extra",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "missing-field",
+      "base": "one-concept-ready",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/mentions"
+        }
+      ]
+    },
+    {
+      "name": "primary-names-a-concept-not-carried",
+      "base": "one-concept-ready",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/primary",
+          "value": [
+            "x",
+            "nope"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "status-not-derived",
+      "base": "closure-reasons-at-depth-1",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "needs_clarification"
+        }
+      ]
+    },
+    {
+      "name": "left-out-list-emptied",
+      "base": "closure-reasons-at-depth-1",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/closure/left_out",
+          "value": []
+        }
+      ]
+    },
+    {
+      "name": "concept-order-changed",
+      "base": "closure-reasons-at-depth-1",
+      "patch": [
+        {
+          "op": "move",
+          "from": "/concepts/0",
+          "path": "/concepts/-"
+        }
+      ]
+    },
+    {
+      "name": "closure-depth-changed",
+      "base": "closure-reasons-at-depth-1",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/closure/depth",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "intent-entry-removed-from-the-report",
+      "base": "blocking-references-questions-and-a-missing-definition",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/resolution/0"
+        }
+      ]
+    },
+    {
+      "name": "open-questions-emptied",
+      "base": "blocking-references-questions-and-a-missing-definition",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/open_questions",
+          "value": []
+        }
+      ]
+    },
+    {
+      "name": "left-out-entry-read-as-resolved",
+      "base": "scope-shadowing-and-a-left-out-reference-the-packet-would-misread",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/resolution/0",
+          "value": {
+            "from": "x/s",
+            "field": "/relations/0/target",
+            "via": "related_to",
+            "target": "t",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "t"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hash-mismatch-digest-forged",
+      "base": "local-pins-correct-and-wrong",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/resolution/1/digest",
+          "value": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      ]
+    },
+    {
+      "name": "carried-import-concept-forged",
+      "base": "self-contained-import-and-a-wrong-pin",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/imports/0/concepts/0/definition",
+          "value": "Forged."
+        }
+      ]
+    },
+    {
+      "name": "pinned-import-without-its-package",
+      "base": "pinned-import",
+      "patch": [],
+      "packages": null
+    },
+    {
+      "name": "pinned-import-with-a-stale-package",
+      "base": "pinned-import",
+      "patch": [],
+      "packages": {
+        "std": {
+          "version": "1.0.0",
+          "exports": [
+            "rule"
+          ],
+          "concepts": [
+            {
+              "id": "rule",
+              "name": "Rule",
+              "definition": "Changed."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "intent-reference-removed",
+      "base": "intent-references",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/intent",
+          "value": "Apply [[y]], [[std:rule]] and [[z]]."
+        }
+      ]
+    },
+    {
+      "name": "mention-repeated",
+      "base": "mentions-from-linker-v1",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/mentions/-",
+          "value": {
+            "kind": "ambiguous",
+            "text": "Cap",
+            "candidates": [
+              "eu/cap",
+              "us/cap"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "mention-removed",
+      "base": "mentions-from-linker-v1",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/mentions/1"
+        }
+      ]
+    }
+  ],
+  "accepts": [
+    {
+      "name": "confidence-is-outside-the-digest",
+      "base": "one-concept-ready",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/concepts/0/confidence",
+          "value": 0.9
+        }
+      ]
+    },
+    {
+      "name": "source-and-version-are-outside-the-digest",
+      "base": "closure-reasons-at-depth-1",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/concepts/1/source",
+          "value": "elsewhere"
+        },
+        {
+          "op": "replace",
+          "path": "/concepts/1/version",
+          "value": 7
+        }
+      ]
+    }
+  ]
+}

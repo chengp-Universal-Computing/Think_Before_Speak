@@ -34,9 +34,9 @@ the runner appends its measured record between `runner:begin` and `runner:end` m
 | Chrome MV3 extension | **Both actions built.** Session 28: the manifest (`activeTab` and `scripting` only), the "ask the assistant to clarify first" action, data exported from Python, structural tests and an owner checklist. Session 29: the offline checker `det_v2p`, det_v2 ported with no regexes. In Python it equals det_v2 on 10,220 texts (EXP-0026), and the JavaScript is a line-by-line transcription. No JavaScript has been run: there is no `node`, and `jsc` needs an approval. | `extension/`, `tbs/extension_export.py`, `tbs/candidates/elicitation_det_v2p.py`, `tests/test_extension.py`, `tests/test_det_v2p.py`, `extension/INSTALL.md`; ADR-0004 §4 |
 | Comparison with natural-language baselines | **Pre-registered** (session 27): EXP-0024, arms 1 to 4 and 3L, crossed with the guess instruction. **Driver complete and the dev pipeline run** (session 28; 21 calls, USD 0.15, dev only). Held-out runs not started. | `research/experiments/EXP-0024-cross-context-preregistration.md`, `research/experiments/exp_0024_runs.py`, `research/experiments/EXP-0024/runs/`. D5 is still provisional; linker v1 is spec §3.4 |
 | Installable extension prototype | **Loadable unpacked, not yet verified.** Both actions are built (sessions 28 and 29). The owner checklist in `extension/INSTALL.md` (11 items, with expected outputs) has not been run, nor has the JavaScript parity runner `tests/js/det_v2p_parity.js`. | `extension/` |
-| Verified concept compilation | **Mostly built.** The parser, digest and resolver (session 26); the closure with 0.1 mode, packages and inlining (session 27); `tbs.packet/0.2` with its rendering, receiver parity, inlining as a rendering option, and the CLI's `compile`, `resolve`, `pack` and 0.2 `verify` (session 28). No shared conformance cases for packets yet, for the extension's port. | The Cycle 1 reference is pinned by `tests/test_cycle1_packets.py`; EXP-0023, EXP-0025; `tests/test_packet02.py`, `tests/test_cli02.py`; spec draft 4 |
+| Verified concept compilation | **Mostly built.** The parser, digest and resolver (session 26); the closure with 0.1 mode, packages and inlining (session 27); `tbs.packet/0.2` with its rendering, receiver parity, inlining as a rendering option, and the CLI's `compile`, `resolve`, `pack` and 0.2 `verify` (session 28). **Session 30:** shared packet cases (13 cases, 22 rejects, 2 accepts; EXP-0027). Writing them found that the intent's references were never read, so `[[ghost]]` compiled `ready`. That is fixed in spec draft 5, §9 choice 8. No JavaScript port of the packet yet. | The Cycle 1 reference is pinned by `tests/test_cycle1_packets.py`; EXP-0023, EXP-0025, EXP-0027; `tests/test_packet02.py`, `tests/test_cli02.py`, `tests/test_packet_conformance.py`; `docs/protocol/conformance/packets-0.2.json`; spec draft 5 |
 | Cross-context communication tests | **Tasks frozen and labelled** (session 28). The dev stage was done in session 27. In session 28 the 8 held-out tasks were authored blind, all accepted with no repair round, and frozen (`research/benchmarks/cross_context_v1/heldout.json`, sha256 `6cbd5e41…`). Section 9's validity checks pass on all 8. The second labeller matched all 55 author referents. The held-out runs come next, in testing_verification. | `research/benchmarks/cross_context.py`, `tbs/linker.py`, EXP-0024 |
-| This report | Sessions 25 to 29 | |
+| This report | Sessions 25 to 30 | |
 
 ## Runner session 25 (2026-11-03): the reference parser (spec §3) and spec draft 1
 
@@ -653,4 +653,80 @@ unchanged at F1 0.9388.
   owner;
 - a packet rendering in the answer step, which is an owner choice;
 - shared conformance cases for 0.2 packets;
+- the held-out runs of EXP-0024, which belong to testing_verification, from 01:27:46Z.
+
+## Runner session 30 (2026-11-03): shared packet cases, and the intent gap they found
+
+Session 30 ran in the implementation phase from 22:25Z. It made no model calls and used no
+subagents. ADR-0004 is still **proposed** (line 3), and the session found no owner input: the
+tree started clean at `917db8b`, the runner's session 29 commit.
+
+**The task:** the gap the deliverables table named under verified concept compilation, shared
+conformance cases for `tbs.packet/0.2` (EXP-0027).
+
+**The cases** (`docs/protocol/conformance/packets-0.2.json`): 13 cases, 22 rejects and 2 accepts.
+- **Written by hand from the spec:** each case's expected
+  - primaries and carried concepts, in order;
+  - imports and the closure field;
+  - resolution report, mentions, open questions and status.
+
+  Case `one-concept-ready` also has the exact canonical JSON of its packet digest. The concept
+  digest inside it was computed with `hashlib` from a hand-written string.
+- **Pinned from the Python reference**, and only after every expectation matched: the packet
+  document, the sha256 of its file bytes, its digest and its markdown, with inlining at depths 1
+  and 2 for one case.
+- **Rejects and accepts** are JSON Patch edits of a pinned packet, so a receiver port needs
+  nothing but the file.
+- **Coverage:** every class, every `unresolved` reason except `not_imported`, both flags, every
+  left-out reason, both import modes, linker mentions and a choice-1 override.
+- **All hand-written expectations matched on the first run:** 12 of 12, then the 13th.
+- **Every reject is rejected for the reason it was written for.**
+- **Each of seven planted faults breaks at least one case.** Three were in the data, and four in
+  the code, including the code as it was before this session.
+
+**The gap: the packet's intent was never read for references.**
+- **The defect.** Spec §3.2 lists the intent as a text field, but `tbs/packet02.py` ignored it. A
+  probe on the unchanged code, `build(u, 'Apply [[ghost]] and [[x]].', ['x'])`, gave a `ready`
+  packet with an empty report.
+- **Why it matters.**
+  - That breaks ADR-0004 §3's first condition for a verified compilation.
+  - `compile` also dropped every link a sender had accepted as `[[id]]`, because linker v1
+    reads no token inside a reference.
+- **The fix** (spec draft 5, §9 packet choice 8):
+  - intent references resolve from the root and come first in the report;
+  - one that is undefined blocks;
+  - workspace targets become primaries, and imported ones are carried.
+- **Its tests:** `tests/test_packet02.py` gained 7 tests.
+- **A second fix, from reading the pinned markdown.** In a self-contained packet, `not_exported`
+  read "is not exported by its package" even when the package exports the concept and the packet
+  just does not carry it. The words now say both.
+- **Not independent.** The two cases that test the intent rule were written after the fix, by the
+  session that wrote it.
+
+**EXP-0024 is unaffected.**
+- `python3 -m research.experiments.exp_0024_packet_fingerprint` prints identical hashes for all
+  20 arm-3 and arm-3L packets, dev and held-out, JSON and markdown. It did so before the change
+  and after both parts of it.
+- No message contains `[[`.
+- The change and the new `tbs/packet02.py` hash (`12aded22…`) are recorded in the
+  pre-registration, as its terms require.
+- No held-out content was read.
+
+**Spec draft 5** (`docs/protocol/tbs-0.2.md`):
+- §9 packet choice 8 and the new wording;
+- §3.2 and §10;
+- §7.3 gains three byte-portability notes for a JavaScript writer, found while pinning:
+  - float `confidence` values such as `1.0`;
+  - integer-like attribute keys, which JavaScript objects reorder;
+  - Python's `", "` separators in markdown attribute values.
+
+**Tests and gates.**
+- The full suite ran 532 tests, with 1 skipped (the opt-in JavaScript engine test), before the
+  documents were written. The final run is recorded in the handoff.
+- `tests/test_packet_conformance.py` has 6 tests, and `tests/test_packet02.py` has 26.
+- The elicitation champion is unchanged at F1 0.9388.
+
+**Not done:**
+- any JavaScript execution;
+- a JavaScript packet verifier, for which the cases are now ready;
 - the held-out runs of EXP-0024, which belong to testing_verification, from 01:27:46Z.
