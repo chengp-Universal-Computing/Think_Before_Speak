@@ -206,6 +206,64 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
     second blind labeller, keeping agreed items only.
 - Tests: 102 (4 more for the relabel module), all passing; all 5 gates pass.
 
+## Runner session 4 (2026-11-03): fresh held-out elicitation set v3 and a deterministic v2 candidate (EXP-0007)
+
+- Built `det_v2` (`tbs/candidates/elicitation_det_v2.py`, 20 tests), a deterministic elicitor
+  candidate that targets det_v1's known failure modes on v2:
+  - acronym false positives on SQL keywords, HTTP methods and common abbreviations;
+  - vague words outside its lists, and vague words skipped because of an unrelated number;
+  - `{{placeholders}}`;
+  - references to other people's decisions ("the cap Denise gave us").
+
+  It is not the default and the gates do not run it. v2 is its development set, so its v2 score
+  is in-sample.
+- Built a fresh held-out set, v3 (`research/benchmarks/elicitation_v3/`, driver
+  `research/experiments/exp_0007.py`, 3 tests), with the EXP-0005 pipeline:
+  - new authors (opus and sonnet) who saw no guideline, elicitor or data;
+  - new blind labellers (opus and sonnet);
+  - the same guideline, matcher and harness (harness sha256 unchanged).
+
+  `det_v2` was frozen (sha256 `8c542b06854c...`, 08:34:39Z) before any v3 text was read. Texts
+  were frozen at 08:35:42Z, and all five systems predicted before the gold existed.
+  Pre-registered in `research/experiments/EXP-0007-fresh-heldout-elicitation-v3.md`.
+- Labeller agreement on v3: readiness kappa 0.83, issue F1 0.70. 24 issues are agreed and 21
+  disputed. That is lower than on v2 (0.90 and 0.81).
+- EXP-0007 made 120 real model calls with 0 errors (haiku $0.04, opus $1.29). Results on the
+  agreed v3 gold:
+
+  | System | F1 | 95% CI of the difference vs det_v1 | Readiness accuracy |
+  |---|---|---|---|
+  | det_v1 (champion) | 0.140 | | 0.58 |
+  | det_v2 (candidate) | 0.294 | +0.15 [-0.08, +0.35] | 0.65 |
+  | model:haiku | 0.648 | +0.51 [+0.34, +0.65] | 0.91 |
+  | model:opus | 0.657 | +0.52 [+0.36, +0.66] | 0.93 |
+
+  - **H-0005 replicates** on a second independent set: new texts, authors and labellers.
+  - **`det_v2` does not win** by the pre-registered rule, because its CI includes 0.
+    `tbs/elicitation.py` is unchanged.
+- **Negative result: hand-written elicitation rules overfit.** `det_v2` scored F1 0.90 on v2,
+  its development set, and 0.29 on v3. `det_v1` showed the same drop earlier: 0.94 on v1, 0.29
+  on v2.
+  - On v3 most open meaning is semantic: unnamed referents ("the schedule change", "the
+    party"), criteria written as plain noun phrases ("engaged users", "the important
+    columns"), and deliverables with no destination ("deploy", "archive"). Word lists do not
+    catch these.
+  - `det_v2` did raise precision from 0.12 to 0.50, so it is usable as a cheap pre-filter.
+  - It cannot judge readiness: it called 17 of 23 not-ready requests ready.
+- `det_v2` also scores below `det_v1` on v1: dev F1 0.70 vs 0.94, holdout 0.53 vs 0.96. The v1
+  gate would reject it regardless of v3.
+- Tests: 127, all passing (25 new: 20 for `det_v2`, 5 for the EXP-0007 driver). All 5 gates
+  pass.
+- **Open items for the owner** (sessions must not do these):
+  1. Review and pin `research/benchmarks/elicitation_v2/`, `research/benchmarks/elicitation_v3/`,
+     `paired_handoff_tasks_v2.json` and `research/benchmarks/paired_handoff_v2_clar_relabel/`.
+  2. Decide what the elicitation gate should protect. Today it is `det_v1` F1 on v1. That number
+     does not transfer, and on two independent sets the model elicitor is far better.
+     Options:
+     - track the deterministic elicitor on pinned v2/v3 as well as v1;
+     - make the model elicitor (haiku, about $0.0007 per request) the recommended interactive
+       check, with the deterministic elicitor kept as the offline baseline.
+
 ## Risks
 
 - Agent permissions: `acceptEdits` with an allow-list. Shell access through
