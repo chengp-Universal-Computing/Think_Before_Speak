@@ -1,0 +1,159 @@
+{
+  "schema": "tbs.workspace/0.1",
+  "name": "default",
+  "concepts": [
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "cycle-1-remaining",
+      "name": "Cycle 1 remaining",
+      "kind": "goal",
+      "definition": "Finish Cycle 1 inside its 12h window: paired handoff benchmark (first version), a model-backed elicitor compared against the deterministic baseline, and the narrative section of reports/CYCLE_01.md.",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [
+        {
+          "type": "depends_on",
+          "target": "paired-handoff-benchmark"
+        },
+        {
+          "type": "depends_on",
+          "target": "independent-elicitation-labels"
+        }
+      ],
+      "open_questions": [],
+      "confidence": 0.5,
+      "source": "",
+      "version": 1,
+      "hash": "sha256:88d9e14d3fee0d9d"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "cycle-2-protocol",
+      "name": "Cycle 2 protocol",
+      "kind": "goal",
+      "definition": "Concept References, Dependency Resolution, Lexical Scope, Context Closure, Recursive Inlining, Portable Representation Packages, then the Chrome MV3 extension that runs the Composer on chat input.",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [
+        {
+          "type": "depends_on",
+          "target": "paired-handoff-benchmark"
+        }
+      ],
+      "open_questions": [],
+      "confidence": 0.5,
+      "source": "",
+      "version": 1,
+      "hash": "sha256:a161634712471276"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "independent-elicitation-labels",
+      "name": "Independent elicitation labels",
+      "kind": "constraint",
+      "definition": "The elicitation_v1 and holdout sets were labelled by the same agent that wrote the elicitor. Before claiming elicitation quality, label a new set without looking at elicitor output, ideally by a separate reviewer session, and add it as protected data via a human re-pin.",
+      "attributes": {},
+      "constraints": [],
+      "examples": [
+        "A reviewer session labels 40 sentences from real issue trackers before running the elicitor."
+      ],
+      "counterexamples": [
+        "Adding sentences that the current elicitor is already known to handle."
+      ],
+      "relations": [],
+      "open_questions": [],
+      "confidence": 0.5,
+      "source": "",
+      "version": 1,
+      "hash": "sha256:60580bec4b820736"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "paired-handoff-benchmark",
+      "name": "Paired handoff benchmark",
+      "kind": "goal",
+      "definition": "Build research/benchmarks/paired_handoff.py: the same development task is handed to a fresh claude -p receiver once as plain prose and once as a TBS packet; a deterministic scorer checks the receiver's structured answers against gold facts. Report accuracy, tokens, seconds and clarification count per arm.",
+      "attributes": {},
+      "constraints": [
+        "Scoring must be deterministic; no LLM judge decides the winner.",
+        "At least 10 tasks per arm before any claim."
+      ],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [
+        {
+          "type": "depends_on",
+          "target": "runner-handoff-log"
+        }
+      ],
+      "open_questions": [],
+      "confidence": 0.5,
+      "source": "",
+      "version": 1,
+      "hash": "sha256:583009461efa0c88"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "runner-handoff-log",
+      "name": "Runner handoff log",
+      "kind": "entity",
+      "definition": "The runner alternates session handoff mode (tbs, nl) and records mode, tokens, seconds and gate outcome per session in orchestrator/token_ledger/ledger.jsonl and run_state sessions. This is observational data; tasks differ between sessions, so it cannot by itself show TBS is better.",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [],
+      "confidence": 0.5,
+      "source": "",
+      "version": 1,
+      "hash": "sha256:30bb8df48a49604f"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-11-03T04:25:45Z",
+      "op": "add",
+      "concept_id": "paired-handoff-benchmark",
+      "version": 1,
+      "hash": "sha256:583009461efa0c88",
+      "note": "cli"
+    },
+    {
+      "at": "2026-11-03T04:25:45Z",
+      "op": "add",
+      "concept_id": "runner-handoff-log",
+      "version": 1,
+      "hash": "sha256:30bb8df48a49604f",
+      "note": "cli"
+    },
+    {
+      "at": "2026-11-03T04:25:45Z",
+      "op": "add",
+      "concept_id": "independent-elicitation-labels",
+      "version": 1,
+      "hash": "sha256:60580bec4b820736",
+      "note": "cli"
+    },
+    {
+      "at": "2026-11-03T04:25:45Z",
+      "op": "add",
+      "concept_id": "cycle-2-protocol",
+      "version": 1,
+      "hash": "sha256:a161634712471276",
+      "note": "cli"
+    },
+    {
+      "at": "2026-11-03T04:25:45Z",
+      "op": "add",
+      "concept_id": "cycle-1-remaining",
+      "version": 1,
+      "hash": "sha256:88d9e14d3fee0d9d",
+      "note": "cli"
+    }
+  ]
+}
