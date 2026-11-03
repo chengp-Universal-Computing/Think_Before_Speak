@@ -64,6 +64,17 @@ is for the owner to confirm.
    blocks. One whose target, without its pin, is a primary the budget cut is ``left_out`` with
    that reason. Until draft 5 the intent's references were not read at all: a message with
    ``[[ghost]]`` compiled to a ``ready`` packet.
+10. **Receivers check the closure** (spec 9, packet choice 9, draft 6; ``verify_closure``).
+    ``load`` replays spec section 5 over the carried concepts and rejects a packet whose concepts
+    are not exactly the breadth-first closure of its primaries, whose ``left_out`` entries or
+    their reasons do not match its references and settings, which exceeds its budgets, or which
+    carries an import no reference uses. ``build`` refuses settings ``load`` would reject. Until
+    draft 6, a packet with its digest recomputed could carry an unreachable concept and load.
+11. **``build`` refuses a packet its receiver would misread** (spec 9, packet choice 10, draft
+    6, interim; ``_parity_problem``): every reference of a carried concept must read in the
+    packet as in the workspace (the same local concept or ``left_out``, an import, or still
+    blocking). The known case that fails is spec 4.3's known gap, a pin whose nearest target has
+    another digest and is not carried.
 
 Deterministic; no model calls.
 """
@@ -71,13 +82,16 @@ Deterministic; no model calls.
 from __future__ import annotations
 
 import json
+from collections import Counter
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from tbs.canonical import concept_digest, digest
-from tbs.closure import BUDGET, DEFAULT_FOLLOW, DEPTH, NOT_FOLLOWED, Closure, _primary_key, close
+from tbs.closure import BUDGET, DEFAULT_FOLLOW, DEPTH, NOT_FOLLOWED, TEXT, Closure, _primary_key, close
+from tbs.concept import RELATION_TYPES
 from tbs.package import CONCEPT_SCHEMA, as_unit, concept_document
 from tbs.references import parse_target, scan_text
-from tbs.resolver import BLOCKING, Entry, Key, Resolution, Unit, qualified, resolve, resolve_target
+from tbs.resolver import (BLOCKING, Entry, Key, Resolution, Unit, ordered_references, qualified, resolve,
+                          resolve_target)
 
 SCHEMA = "tbs.packet/0.2"
 SCHEMA_01 = "tbs.packet/0.1"
@@ -131,6 +145,8 @@ def build(unit: Unit, intent: str, primaries: Sequence[Key | str], *, sender: st
                                  if res.cls == "resolved" and res.found and not res.found[0])]))
     settings = {"follow": follow, "text_refs": text_refs, "depth": depth,
                 "max_concepts": max_concepts, "max_chars": max_chars}
+    if _settings_problem(settings):                 # choice 10: never build what load rejects
+        raise PacketError(_settings_problem(settings))
     if prim:
         chosen = set(prim)
 
@@ -157,6 +173,9 @@ def build(unit: Unit, intent: str, primaries: Sequence[Key | str], *, sender: st
         "notes": [str(n) for n in notes],
     }
     resolution = packet_resolution(packet_unit(doc, packages), report["left_out"], intent)
+    problem = _parity_problem(unit, doc, resolution)
+    if problem:                                     # choice 11: never send what the receiver misreads
+        raise PacketError(problem)
     if with_resolution:
         doc["resolution"] = resolution
     doc["open_questions"] = open_questions(doc["concepts"])
@@ -200,6 +219,38 @@ def _import_entries(unit: Unit, cl: Closure, packages: Mapping[str, Mapping[str,
             entry["concepts"] = docs
         out.append(entry)
     return out
+
+
+def _parity_problem(unit: Unit, doc: Mapping[str, Any], resolution: Sequence[Mapping[str, Any]]) -> str:
+    """Choice 11 (spec 4.3, draft 6, interim): why the receiver would read a reference of a
+    carried concept differently from the sender's workspace, or ``""``. A workspace reference
+    that resolves locally must resolve to the same concept in the packet, or be ``left_out``
+    when that concept is not carried; one that resolves to an import must resolve; one that
+    blocks must still block. The known case that fails is a pin whose nearest target has another
+    digest and is not carried (spec 4.3, "A known gap"): ``build`` refuses it rather than send a
+    packet that reads it as resolved."""
+    carried = {qualified((tuple(c["scope"]), c["id"])) for c in doc["concepts"]}
+    packet = [e for e in resolution if e["from"]]
+    workspace = [w for w in resolve(unit).entries if w.source in carried]
+    if [(e["from"], e["field"], e["via"], e["target"]) for e in packet] != \
+            [(w.source, w.field, w.via, w.target) for w in workspace]:
+        return "the packet's references differ from the workspace's (spec 4.3)"
+    for e, w in zip(packet, workspace):
+        res = w.resolution
+        if w.cls == "resolved" and not res.found[0]:
+            ok = (e["class"] == "resolved" and e.get("resolved_to") == res.resolved_to
+                  if res.resolved_to in carried else e["class"] == LEFT_OUT)
+        elif w.cls == "resolved":
+            ok = e["class"] == "resolved"
+        else:
+            ok = e["class"] in BLOCKING
+        if not ok:
+            got = e["class"] + (f" `{e['resolved_to']}`" if e.get("resolved_to") else "")
+            want = w.cls + (f" `{res.resolved_to}`" if res.found else "")
+            return (f"the receiver would read `{w.source}` {w.via} `{w.target}` as {got}, where the "
+                    f"workspace reads {want}; spec 4.3 has no faithful form for this yet (a known gap), "
+                    f"so the packet is not built")
+    return ""
 
 
 def _mentions(mentions: Iterable[Any]) -> list[dict[str, Any]]:
@@ -256,7 +307,7 @@ def packet_resolution(unit: Unit, left_out: Iterable[Mapping[str, Any]], intent:
     the budget cut (``via`` ``primary``) is ``left_out`` with that reason."""
     left_out = list(left_out)
     reasons = {(x["from"], x["via"], x["target"]): x["reason"] for x in left_out}
-    cut = {x["target"]: x["reason"] for x in left_out if x["via"] == "primary"}
+    cut = {x["target"]: x["reason"] for x in left_out if not x["from"] and x["via"] == "primary"}
     out = []
     for target, res in intent_references(unit, intent):
         reason = cut.get(parse_target(target).qualified)
@@ -346,10 +397,12 @@ def _verified(doc: dict[str, Any], packages: Mapping[str, Mapping[str, Any]] | N
     if not all(isinstance(n, str) for n in doc["notes"]):
         raise PacketError("notes must be strings")
     held = {qualified((tuple(c["scope"]), c["id"])) for c in doc["concepts"]}
-    held |= {x["target"] for x in doc["closure"]["left_out"] if x["via"] == "primary"}
+    held |= {x["target"] for x in doc["closure"]["left_out"] if not x["from"] and x["via"] == "primary"}
     if len(set(doc["primary"])) != len(doc["primary"]) or not set(doc["primary"]) <= held:
         raise PacketError("primary must name distinct concepts the packet carries or left out")
-    resolution = packet_resolution(packet_unit(doc, packages), doc["closure"]["left_out"], doc["intent"])
+    unit = packet_unit(doc, packages)
+    verify_closure(doc, unit)
+    resolution = packet_resolution(unit, doc["closure"]["left_out"], doc["intent"])
     if "resolution" in doc and doc["resolution"] != resolution:
         raise PacketError("the resolution report differs from the one recomputed from the packet")
     if doc["open_questions"] != open_questions(doc["concepts"]):
@@ -419,6 +472,146 @@ def _check_closure(cl: Any) -> None:
     for x in cl["left_out"]:
         if not isinstance(x, dict) or set(x) != set(LEFT_OUT_FIELDS) or x["reason"] not in REASON_WORDS:
             raise PacketError(f"a left_out entry is {{from, via, target, reason}}: {x!r}")
+
+
+def _settings_problem(s: Mapping[str, Any]) -> str:
+    """Why closure settings are not valid (choice 10), or ``""``."""
+    follow = s["follow"]
+    if not isinstance(follow, (list, tuple)) or not all(isinstance(t, str) and t in RELATION_TYPES
+                                                        for t in follow):
+        return f"closure.follow must list relation types from {RELATION_TYPES}"
+    if not isinstance(s["text_refs"], bool):
+        return "closure.text_refs must be true or false"
+    for k in ("depth", "max_concepts", "max_chars"):
+        v = s[k]
+        if v is not None and (isinstance(v, bool) or not isinstance(v, int) or v < 0):
+            return f"closure.{k} must be null or a non-negative integer"
+    return ""
+
+
+def verify_closure(doc: Mapping[str, Any], unit: Unit) -> None:
+    """Choice 10 (spec 9, packet choice 9, draft 6): check from the packet alone that its
+    closure is the one spec section 5 gives for its primaries and settings, so ADR-0004 section
+    3's "the closure is minimal and within budget" holds for what a receiver reads. ``unit`` is
+    ``packet_unit(doc)``.
+
+    The search is replayed over the carried concepts. A reference that matches a ``left_out``
+    entry (on ``from``, ``via`` and ``target``) is not followed, and the entry's reason must be
+    the one the settings give it: ``not_followed`` for a reference outside ``follow``, ``depth``
+    for a followed one at the depth limit, otherwise ``budget``. Concepts cut by a budget take no
+    part in the order of the others, so the replay must give the carried concepts in their
+    order. Then: every ``left_out`` entry belongs to a reference a carried concept makes (or is a
+    primary cut by a budget); a budget entry needs a budget; the carried concepts fit the
+    budgets; a concept-count cut leaves exactly ``max_concepts``; every import entry, and every
+    concept it carries, is used by a reference; and each intent reference to a carried concept
+    names a primary (choice 9). Raises ``PacketError``."""
+    cl = doc["closure"]
+    problem = _settings_problem(cl)
+    if problem:
+        raise PacketError(problem)
+    follow, text_refs, depth = set(cl["follow"]), cl["text_refs"], cl["depth"]
+    budget = cl["max_concepts"] is not None or cl["max_chars"] is not None
+    entries = {(x["from"], x["via"], x["target"]): x["reason"] for x in cl["left_out"]}
+    if len(entries) != len({(x["from"], x["via"], x["target"], x["reason"]) for x in cl["left_out"]}):
+        raise PacketError("a left_out reference has two reasons")
+    carried = [(tuple(c["scope"]), c["id"]) for c in doc["concepts"]]
+    keys = {qualified(k): k for k in carried}
+    used: set[tuple[str, str, str]] = set()
+    cut_primary = False
+    for x in cl["left_out"]:
+        if not x["from"]:                       # a primary the budget cut; a reference always has a source
+            if x["via"] != "primary" or x["reason"] != BUDGET or not budget \
+                    or x["target"] not in doc["primary"] or x["target"] in keys:
+                raise PacketError(f"a left-out primary is a primary the budget cut: {x!r}")
+            used.add((x["from"], x["via"], x["target"]))
+            cut_primary = True
+    count_only = cl["max_concepts"] is not None and cl["max_chars"] is None
+    if count_only and cut_primary:              # the first max_concepts queued are admitted
+        flags = [p in keys for p in doc["primary"]]
+        if flags != sorted(flags, reverse=True) or len(carried) != sum(flags):
+            raise PacketError("a concept-count budget admits the first concepts queued: here a primary "
+                              "was cut before one that is carried, or a concept after it")
+    queue = [keys[p] for p in doc["primary"] if p in keys]
+    seen, level, imported = set(queue), {k: 0 for k in queue}, set()
+    matched: list[tuple[tuple[str, str, str], str]] = []    # (triple, reason) in processing order
+    last_append, first_budget, event = -1, None, 0
+    head = 0
+    while head < len(queue):
+        key = queue[head]
+        head += 1
+        src, lv = qualified(key), level[key]
+        refs, _lints = ordered_references(unit, key)
+        for _ptr, via, target, res in refs:
+            event += 1
+            if res.cls == "resolved" and res.found and res.found[0]:
+                imported.add(res.found)
+                continue
+            followed = (via == TEXT and text_refs) or (via != TEXT and via in follow)
+            at_limit = depth is not None and lv >= depth
+            triple = (src, via, target)
+            if triple in entries:
+                want = NOT_FOLLOWED if not followed else DEPTH if at_limit else BUDGET
+                if entries[triple] != want or (want == BUDGET and not budget):
+                    raise PacketError(f"left_out `{src}` {via} `{target}` gives reason "
+                                      f"{entries[triple]!r}; the closure settings give {want!r}"
+                                      + ("" if budget else " and there is no budget"))
+                t = parse_target(target)
+                if res.found and not res.found[0] and t is not None and (t.section or res.found[1][0] == key[0]):
+                    raise PacketError(f"left_out `{src}` {via} `{target}`: the packet carries the concept "
+                                      "this names at its nearest scope, so the sender found it there too and "
+                                      "left nothing out")
+                used.add(triple)
+                matched.append((triple, want))
+                if want == BUDGET and first_budget is None:
+                    first_budget = event
+                continue
+            if res.cls != "resolved" or not res.found or not followed or at_limit:
+                continue
+            if res.found[1] not in seen:
+                seen.add(res.found[1])
+                level[res.found[1]] = lv + 1
+                queue.append(res.found[1])
+                last_append = event
+    if queue != carried:
+        raise PacketError("concepts must be the breadth-first closure of the primaries (spec 5): "
+                          f"replayed {[qualified(k) for k in queue]}, carried {[qualified(k) for k in carried]}")
+    spare = [x for x in cl["left_out"] if (x["from"], x["via"], x["target"]) not in used]
+    if spare:
+        raise PacketError(f"closure.left_out lists a reference no carried concept makes: {spare[0]!r}")
+    listed = [((x["from"], x["via"], x["target"]), x["reason"]) for x in cl["left_out"] if x["from"]]
+    if Counter(t for t, _r in listed) != Counter(t for t, _r in matched):
+        raise PacketError("closure.left_out must list each left-out reference once per occurrence")
+    if [t for t, r in listed if r != BUDGET] != [t for t, r in matched if r != BUDGET]:
+        raise PacketError("closure.left_out entries other than budget cuts must be in discovery order (spec 5)")
+    if count_only and first_budget is not None and first_budget < last_append:
+        raise PacketError("a concept-count budget admits the first concepts queued: a concept was cut "
+                          "before one that is carried was found")
+    if cl["max_concepts"] is not None and len(carried) > cl["max_concepts"]:
+        raise PacketError(f"the packet carries {len(carried)} concepts; max_concepts is {cl['max_concepts']}")
+    if cl["max_concepts"] is not None and cl["max_chars"] is None \
+            and any(x["reason"] == BUDGET for x in cl["left_out"]) and len(carried) != cl["max_concepts"]:
+        raise PacketError("a concept-count cut leaves exactly max_concepts concepts")
+    if cl["max_chars"] is not None:
+        chosen = set(doc["primary"])
+        size = sum(len("\n".join(_concept_lines(c, qualified((tuple(c["scope"]), c["id"])) in chosen,
+                                                qualified((tuple(c["scope"]), c["id"]))))) + 1
+                   for c in doc["concepts"])
+        if size > cl["max_chars"]:
+            raise PacketError(f"the carried concepts measure {size} characters; max_chars is {cl['max_chars']}")
+    for target, res in intent_references(unit, doc["intent"]):
+        if res.cls == "resolved" and res.found:
+            if res.found[0]:
+                imported.add(res.found)
+            elif qualified(res.found[1]) not in doc["primary"]:
+                raise PacketError(f"the intent refers to [[{target}]], a carried concept that is not a primary")
+    for entry in doc["imports"]:
+        name = entry["name"]
+        if not any(pkg == name for pkg, _k in imported):
+            raise PacketError(f"import {name!r}: no reference in the packet uses it")
+        spare_c = [c for c in entry.get("concepts", [])
+                   if (name, (tuple(c["scope"]), c["id"])) not in imported]
+        if spare_c:
+            raise PacketError(f"import {name!r} carries {spare_c[0]['id']!r}, which no reference uses")
 
 
 # ---------------------------------------------------------------------------- markdown

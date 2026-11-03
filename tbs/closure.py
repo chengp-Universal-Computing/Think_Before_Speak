@@ -14,7 +14,12 @@ resolved by the resolver (spec section 4):
   or an in-text reference with ``text_refs`` off), ``depth`` or ``budget``.
 
 A ``left_out`` entry is kept only if its target is not in the final closure, so that "left out"
-means left out. Entries are in discovery order. A concept at the depth limit lists its followed
+means left out. Entries are in discovery order. Every followed reference to a concept the budget
+cut is listed, not only the one that discovered it (spec section 5, choice 8, draft 6): the
+discoverer's entry, then the others found before the cut, at the cut; one found after the cut
+when it is found. Without this, a packet read a second reference to a cut concept as undefined
+or, when it carried a concept of that id at an outer scope, as that concept (spec section 4.3).
+A concept at the depth limit lists its followed
 references as ``depth`` and, like any other concept, its resolved references that are not followed
 as ``not_followed`` (spec section 5, choice 7, draft 4), so that a packet can report every
 reference whose target it does not carry (spec section 4.3).
@@ -117,6 +122,8 @@ def close(unit: Unit, primaries: Sequence[Key | str], follow: Iterable[str] = DE
     queue: list[tuple[Key, int, LeftOut | None]] = [(k, 0, None) for k in keys]
     seen = set(keys)
     pending: list[LeftOut] = []
+    later: dict[Key, list[LeftOut]] = {}    # choice 8: further followed references to a queued concept
+    cut: set[Key] = set()
     head = 0
     while head < len(queue):
         key, level, via = queue[head]
@@ -125,9 +132,12 @@ def close(unit: Unit, primaries: Sequence[Key | str], follow: Iterable[str] = DE
         if fits and max_chars is not None:
             fits = measure([*out.concepts, key]) <= max_chars
         if not fits:
-            cut = via or LeftOut("", "primary", qualified(key), BUDGET, key)
-            pending.append(LeftOut(cut.source, cut.via, cut.target, BUDGET, key))
+            first = via or LeftOut("", "primary", qualified(key), BUDGET, key)
+            pending.append(LeftOut(first.source, first.via, first.target, BUDGET, key))
+            pending.extend(later.pop(key, ()))
+            cut.add(key)
             continue
+        later.pop(key, None)
         out.concepts.append(key)
         out.depth_of[key] = level
         src = qualified(key)
@@ -155,6 +165,10 @@ def close(unit: Unit, primaries: Sequence[Key | str], follow: Iterable[str] = DE
             elif local not in seen:
                 seen.add(local)
                 queue.append((local, level + 1, LeftOut(src, rvia, target, BUDGET, local)))
+            elif local in cut:                    # choice 8: every reference to a cut concept
+                pending.append(LeftOut(src, rvia, target, BUDGET, local))
+            elif local not in out.depth_of:       # queued, not yet admitted or cut
+                later.setdefault(local, []).append(LeftOut(src, rvia, target, BUDGET, local))
     admitted = set(out.concepts)
     out.left_out = [x for x in pending if x.found is None or x.found not in admitted]
     return out

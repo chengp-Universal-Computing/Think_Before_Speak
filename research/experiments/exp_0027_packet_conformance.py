@@ -136,6 +136,17 @@ def edit_packages(edit: dict[str, Any], case: dict[str, Any], pkgs: dict[str, di
     return None if spec is None else packages_of(spec)
 
 
+def edited(doc: dict[str, Any], edit: dict[str, Any]) -> dict[str, Any]:
+    """A reject's or accept's packet: its patch applied to ``doc``. A rehashed edit (``rehash``,
+    session 31) then gets the digest of the edited packet as its ``hash`` (spec 9, packet choice
+    3), so that only the fields a receiver recomputes can reject it. Its ``hash_after`` is that
+    digest, pinned, so a port can apply the edit without computing it."""
+    out = apply_patch(doc, edit["patch"])
+    if edit.get("rehash"):
+        out["hash"] = packet02.packet_digest(out)
+    return out
+
+
 def loads(doc: dict[str, Any], given: dict[str, dict[str, Any]] | None) -> tuple[bool, str]:
     try:
         packet02.load(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", given)
@@ -150,7 +161,7 @@ def check(data: dict[str, Any]) -> dict[str, Any]:
     bad: list[str] = []
     built: dict[str, tuple[dict[str, Any], dict[str, dict[str, Any]]]] = {}
     counts = {"cases": 0, "expect_equal": 0, "pinned_equal": 0, "pinned_missing": 0, "canonical_checked": 0,
-              "round_trips": 0, "rejects": 0, "rejected": 0, "accepts": 0, "accepted": 0}
+              "round_trips": 0, "rejects": 0, "rejected": 0, "accepts": 0, "accepted": 0, "rehashed": 0}
     for case in data["cases"]:
         name = case["name"]
         counts["cases"] += 1
@@ -188,11 +199,21 @@ def check(data: dict[str, Any]) -> dict[str, Any]:
             counts[kind] += 1
             case = by_name[edit["base"]]
             doc, pkgs = built[case["name"]]
-            ok, why = loads(apply_patch(doc, edit["patch"]), edit_packages(edit, case, pkgs))
+            try:
+                out = edited(doc, edit)
+            except (IndexError, KeyError, TypeError, ValueError) as e:
+                bad.append(f"{kind[:-1]} {edit['name']}: the patch does not apply: {type(e).__name__}: {e}")
+                continue
+            if edit.get("rehash") and edit.get("hash_after") != out["hash"]:
+                bad.append(f"{kind[:-1]} {edit['name']}: differs from its pinned block (hash_after)")
+            ok, why = loads(out, edit_packages(edit, case, pkgs))
             if ok != want:
                 bad.append(f"{kind[:-1]} {edit['name']}: loaded={ok} {why}".rstrip())
+            elif edit.get("rehash") and "is not its digest" in why:
+                bad.append(f"{kind[:-1]} {edit['name']}: rejected by the packet digest, not a recomputed field")
             else:
                 counts["rejected" if kind == "rejects" else "accepted"] += 1
+                counts["rehashed"] += bool(edit.get("rehash"))
     return {"counts": counts, "mismatches": bad}
 
 
@@ -211,9 +232,15 @@ def pin_block(case: dict[str, Any], doc: dict[str, Any], pkgs: dict[str, dict[st
 
 def pin(data: dict[str, Any]) -> dict[str, Any]:
     out = copy.deepcopy(data)
+    built = {}
     for case in out["cases"]:
         doc, pkgs = build_case(case)
+        built[case["name"]] = doc
         case["pinned"] = pin_block(case, doc, pkgs)
+    for kind in ("rejects", "accepts"):
+        for edit in out.get(kind, []):
+            if edit.get("rehash"):
+                edit["hash_after"] = edited(built[edit["base"]], edit)["hash"]
     return out
 
 

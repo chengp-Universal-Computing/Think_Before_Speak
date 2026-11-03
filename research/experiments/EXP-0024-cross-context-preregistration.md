@@ -613,6 +613,40 @@ about 22:45Z, before any held-out call). The details are in EXP-0027.
 - **Before the held-out runs**, a session can rerun the fingerprint command and compare it with
   these lines.
 
+**A later change to `tbs/closure.py` and `tbs/packet02.py`, recorded as the list above requires**
+(runner session 31, about 22:50Z to 23:30Z, before any held-out call). The details are in
+EXP-0028.
+- **What changed.**
+  - **Closure choice 8** (spec §5, draft 6): every followed reference to a concept the budget cut
+    is listed as `left_out`. Before, a second reference to a cut concept was read against the
+    packet, as undefined or as a shadowing concept.
+  - **Packet choice 9** (spec §9, draft 6): `load` replays the closure from the packet and rejects
+    one that is not minimal, not in breadth-first order or over budget. `build` refuses invalid
+    closure settings.
+  - **Packet choice 10** (spec §9, draft 6, after an independent review). `build` refuses a
+    packet whose receiver would read a reference of a carried concept differently from the
+    sender's workspace. This one is inside `build`, which this experiment's arms 3 and 3L call. So
+    it matters that it refused none of their 20 packets (below).
+- **Why now.** Choice 8 fixes a misreading in the receiver's report. Choice 9 makes ADR-0004 §3's
+  closure condition a receiver check. Both are protocol work for the implementation phase, not a
+  change to this experiment.
+- **What it does to this experiment: nothing, as measured.**
+  - No arm-3 or arm-3L packet, dev or held-out, has a budget. Choice 8 acts only at a budget cut.
+  - `python3 -m research.experiments.exp_0024_packet_fingerprint` was run after each change,
+    including the last. It printed the four lines recorded in EXP-0027: dev arm 3 `7b0144c7…`,
+    arm 3L `1e9e3031…`; held-out arm 3 `167a87f3…`, arm 3L `4a433520…`. So `build` built every
+    packet, and refused none.
+  - `exp_0024_runs.py` never calls `load`. Still, all 20 of these packets load under the new
+    check (`python3 -m research.experiments.exp_0028_mutations`, which prints counts only).
+  - No held-out content was read.
+- **Hashes now** (sha256), superseding `01db5ec3…` and `12aded22…`:
+  - `tbs/closure.py` `de5512e2cecfa5b28b0a23fc9b205ea2f600579fdbc9b73d6ce6e5b9f5185455`;
+  - `tbs/packet02.py` `66a13d38612aed3cafd42cde43b04170ca92528a179133f765a07b9681fef727`;
+  - `tests/test_packet02.py` `457946fc6c5c…` (43 tests, one an expected failure);
+  - `tests/test_closure.py` `c7e08d3a251a…`.
+
+  Unchanged: `tbs/inline.py` `395b97d1…` and `research/experiments/exp_0024_runs.py` `428f9981…`.
+
 **Second labeller launched at about 21:28Z.** One fresh general-purpose subagent (default model)
 runs in the background. Its prompt names only the filled brief, the view and its output file,
 `orchestrator/state/cc_v1/labels.json`. It also says to run no command and to reply with only the

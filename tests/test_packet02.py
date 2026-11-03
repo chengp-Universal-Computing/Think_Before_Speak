@@ -1,10 +1,11 @@
 """TBS 0.2 packets (``tbs/packet02.py``) against ``docs/protocol/tbs-0.2.md`` sections 4.3, 8 and 9.
 
-The seeded property test builds packets from the resolver's random workspaces (sections,
-shadowing, cycles, imports and pins) and checks receiver parity (a receiver that loads the bytes
+The seeded property tests build packets from the resolver's random workspaces (sections,
+shadowing, cycles, imports and pins) and check receiver parity (a receiver that loads the bytes
 recomputes the identical report, in any concept order) and agreement with the sender's workspace
 (every reference the packet carries resolves as in the workspace, is reported ``left_out``, or
-still blocks).
+still blocks). Session 31 added variants with budgets and with references in the intent; one
+known gap (``KnownGaps``, EXP-0028) is counted, not hidden.
 """
 
 from __future__ import annotations
@@ -20,8 +21,9 @@ from tbs.closure import BUDGET, DEFAULT_FOLLOW, DEPTH, NOT_FOLLOWED
 from tbs.composer import Composer, ConceptPacket
 from tbs.concept import RELATION_TYPES, Concept
 from tbs.packet02 import (FIELDS, LEFT_OUT, NEEDS_CLARIFICATION, PINNED, READY, SCHEMA,
-                          SELF_CONTAINED, PacketError, build, compile_message, load, load_any,
-                          packet_resolution, packet_unit, render_markdown, to_json)
+                          SELF_CONTAINED, PacketError, build, compile_message, intent_references, load,
+                          load_any, packet_digest, packet_resolution, packet_unit, render_markdown,
+                          status, to_json)
 from tbs.packet02 import inlining_added as packet02_added
 from tbs.package import concept_document
 from tbs.resolver import BLOCKING, Unit, qualified, resolve
@@ -29,6 +31,7 @@ from tbs.workspace import Workspace
 from tests.test_resolver import generate
 
 HEX64 = re.compile(r"sha256:[0-9a-f]{64}")
+KNOWN_GAP = "known gap: a mismatched pin resolves in the packet"
 
 
 def ws(*concepts: dict, **kw) -> Unit:
@@ -416,14 +419,44 @@ means b
 class GeneratedParity(unittest.TestCase):
     """Receiver parity (spec 4.3) and agreement with the workspace, on 300 seeded workspaces."""
 
+    @staticmethod
+    def workspace(seed: int):
+        data = generate(seed)
+        pkgs = {n: package.build(n, "1.0.0", data["packages"][n]["concepts"], data["packages"][n]["exports"])
+                for n in data["imports"]}
+        return Unit(data["concepts"], imports={n: package.as_unit(p) for n, p in pkgs.items()}), pkgs
+
+    def agrees(self, unit: Unit, doc: dict, seed: int, seen: Counter) -> None:
+        """Every reference the packet carries resolves as in the workspace, is ``left_out`` (when
+        its workspace target is not carried), or still blocks."""
+        carried = {qualified((tuple(c["scope"]), c["id"])) for c in doc["concepts"]}
+        # Both reports are in canonical order (spec 4.4, item 5), so they pair up in order. The
+        # intent's entries (from "") come first and have no workspace counterpart.
+        report = [e for e in doc["resolution"] if e["from"]]
+        sender = [e for e in resolve(unit).entries if e.source in carried]
+        self.assertEqual([(e["from"], e["field"], e["via"], e["target"]) for e in report],
+                         [(w.source, w.field, w.via, w.target) for w in sender], seed)
+        cut_refs = Counter()
+        for e, w in zip(report, sender):
+            if w.cls == "resolved" and not w.resolution.found[0] and w.resolution.resolved_to not in carried:
+                self.assertEqual(e["class"], LEFT_OUT, (seed, e))
+                seen[f"left_out {e['reason']}"] += 1
+                if e["reason"] == BUDGET:
+                    cut_refs[w.resolution.resolved_to] += 1
+            elif w.cls == "resolved":
+                self.assertEqual((e["class"], e["resolved_to"]), ("resolved", w.resolution.resolved_to),
+                                 (seed, e))
+                seen["import" if w.resolution.found[0] else "local"] += 1
+            else:
+                self.assertIn(e["class"], BLOCKING, (seed, e))
+                seen[f"blocking {w.cls}"] += 1
+        seen["a cut concept referred to twice"] += sum(1 for n in cut_refs.values() if n > 1)
+
     def test_generated(self):
         rng = random.Random(4302)
         built, seen = 0, Counter()
         for seed in range(300):
-            data = generate(seed)
-            pkgs = {n: package.build(n, "1.0.0", data["packages"][n]["concepts"], data["packages"][n]["exports"])
-                    for n in data["imports"]}
-            unit = Unit(data["concepts"], imports={n: package.as_unit(p) for n, p in pkgs.items()})
+            unit, pkgs = self.workspace(seed)
             keys = unit.keys()
             prim = rng.sample(keys, rng.randint(0, min(3, len(keys))))
             mode = rng.choice((SELF_CONTAINED, PINNED))
@@ -438,27 +471,289 @@ class GeneratedParity(unittest.TestCase):
             shuffled = dict(doc, concepts=rng.sample(doc["concepts"], len(doc["concepts"])))
             self.assertEqual(packet_resolution(packet_unit(shuffled, given), doc["closure"]["left_out"],
                                                doc["intent"]), doc["resolution"], seed)
-            carried = {qualified((tuple(c["scope"]), c["id"])) for c in doc["concepts"]}
-            # Both reports are in canonical order (spec 4.4, item 5), so they pair up in order.
-            sender = [e for e in resolve(unit).entries if e.source in carried]
-            self.assertEqual([(e["from"], e["field"], e["via"], e["target"]) for e in doc["resolution"]],
-                             [(w.source, w.field, w.via, w.target) for w in sender], seed)
-            for e, w in zip(doc["resolution"], sender):
-                if w.cls == "resolved" and not w.resolution.found[0] and w.resolution.resolved_to not in carried:
-                    self.assertEqual(e["class"], LEFT_OUT, (seed, e))
-                    seen[f"left_out {e['reason']}"] += 1
-                elif w.cls == "resolved":
-                    self.assertEqual((e["class"], e["resolved_to"]), ("resolved", w.resolution.resolved_to),
-                                     (seed, e))
-                    seen["import" if w.resolution.found[0] else "local"] += 1
-                else:
-                    self.assertIn(e["class"], BLOCKING, (seed, e))
-                    seen[f"blocking {w.cls}"] += 1
+            self.agrees(unit, doc, seed, seen)
             seen[mode] += 1
         self.assertEqual(built, 300)
         for kind in ("left_out not_followed", "left_out depth", "import", "local", "blocking unresolved",
                      "blocking ambiguous", "blocking hash_mismatch", SELF_CONTAINED, PINNED):
             self.assertGreater(seen[kind], 0, (kind, seen))
+
+    def test_generated_with_budgets(self):
+        """The same with concept and character budgets (spec 5, closure choice 8; spec 9, packet
+        choice 9, both draft 6). Without choice 8, a second reference to a concept the budget cut
+        was read against the packet: as undefined, or as a shadowing concept the packet carried."""
+        rng = random.Random(4310)
+        seen = Counter()
+        for seed in range(300):
+            unit, pkgs = self.workspace(seed)
+            keys = unit.keys()
+            prim = rng.sample(keys, rng.randint(1, min(3, len(keys))))
+            mode = rng.choice((SELF_CONTAINED, PINNED))
+            budget = rng.choice(("concepts", "chars", "both"))
+            opts = {"follow": tuple(rng.sample(RELATION_TYPES, rng.randint(1, 4))),
+                    "text_refs": rng.random() < 0.7, "depth": rng.choice((None, None, 1, 2)),
+                    "max_concepts": rng.randint(0, 5) if budget != "chars" else None,
+                    "max_chars": rng.randint(0, 600) if budget != "concepts" else None}
+            doc = build(unit, f"intent {seed}", prim, packages=pkgs, mode=mode, **opts)
+            given = pkgs if mode == PINNED else None
+            text = to_json(doc)
+            self.assertEqual(load(text, given), doc, seed)
+            self.agrees(unit, doc, seed, seen)
+            seen[budget] += 1
+        for kind in ("left_out budget", "a cut concept referred to twice", "concepts", "chars", "both"):
+            self.assertGreater(seen[kind], 0, (kind, seen))
+
+    def test_generated_with_intent_references(self):
+        """Intents that refer to workspace concepts (by section path or bare id), package exports
+        and undefined targets (spec 9, packet choice 8), sometimes under budgets: every packet
+        loads, each intent reference that resolves from the root to a workspace concept is a
+        primary, and the concepts' references agree with the workspace."""
+        rng = random.Random(4318)
+        seen = Counter()
+        for seed in range(300):
+            unit, pkgs = self.workspace(seed)
+            keys = unit.keys()
+            pool = [qualified(k) for k in keys] + [k[1] for k in keys] + ["ghost"]
+            pool += [f"{n}:{qualified(k)}" for n, p in unit.imports.items() for k in p.keys()]
+            named = rng.sample(pool, rng.randint(1, min(4, len(pool))))
+            prim = rng.sample(keys, rng.randint(0, min(2, len(keys))))
+            mode = rng.choice((SELF_CONTAINED, PINNED))
+            opts = {"follow": tuple(rng.sample(RELATION_TYPES, rng.randint(1, 4))),
+                    "text_refs": rng.random() < 0.7, "depth": rng.choice((None, 1, 2)),
+                    "max_concepts": rng.choice((None, None, rng.randint(0, 4))),
+                    "max_chars": rng.choice((None, None, rng.randint(0, 500)))}
+            intent = f"intent {seed}: " + ", ".join(f"[[{t}]]" for t in named)
+            try:
+                doc = build(unit, intent, prim, packages=pkgs, mode=mode, **opts)
+            except PacketError as e:            # packet choice 11: the known gap is refused
+                self.assertIn("known gap", str(e), seed)
+                seen[KNOWN_GAP] += 1
+                continue
+            given = pkgs if mode == PINNED else None
+            self.assertEqual(load(to_json(doc), given), doc, seed)
+            for target, res in intent_references(unit, intent):
+                if res.cls == "resolved" and not res.found[0]:
+                    self.assertIn(qualified(res.found[1]), doc["primary"], (seed, target))
+                    seen["intent primary"] += 1
+                elif res.cls == "resolved":
+                    self.assertIn(res.found[0], [i["name"] for i in doc["imports"]], (seed, target))
+                    seen["intent import"] += 1
+                else:
+                    seen[f"intent {res.cls}"] += 1
+            self.agrees(unit, doc, seed, seen)
+        for kind in ("intent primary", "intent import", "intent unresolved", "left_out budget"):
+            self.assertGreater(seen[kind], 0, (kind, seen))
+        self.assertEqual(seen[KNOWN_GAP], 1)          # seed 98, the case KnownGaps reduces
+
+
+class KnownGaps(unittest.TestCase):
+    """Receiver parity (spec 4.3) has one known gap, found in session 31 (EXP-0028): a pinned
+    reference whose nearest target's digest is not the pin is ``hash_mismatch`` in the workspace.
+    When that nearest concept is not carried, the receiver's search goes on outward and can find
+    a carried concept with the same id whose digest is the pin, and read ``resolved``. Until a
+    protocol choice fixes it (a ``left_out`` form that keeps the block, or carrying the
+    mismatched concept), ``build`` refuses such a packet (packet choice 11)."""
+
+    def unit(self, *extra: dict) -> Unit:
+        base = ({"id": "c3", "definition": "The root c3."}, {"id": "c3", "scope": ["s"], "definition": "s's c3."})
+        pin = ws(*base).digest_of(((), "c3"))
+        return ws(*base, {"id": "a", "scope": ["s"],
+                          "relations": [{"type": "depends_on", "target": f"c3@{pin}"}]}, *extra)
+
+    def test_build_refuses_a_packet_the_receiver_would_misread(self):
+        u = self.unit()
+        self.assertEqual([e.cls for e in resolve(u).entries if e.source == "s/a"], ["hash_mismatch"])
+        with self.assertRaises(PacketError) as e:
+            build(u, "go", ["s/a", "c3"])                  # drafts 4 and 5: ready, s/a's pin resolved
+        self.assertIn("known gap", str(e.exception))
+        doc = build(u, "go", ["s/a"])                      # without the root c3 it blocks, as it should
+        self.assertEqual([e["class"] for e in doc["resolution"] if e["from"] == "s/a"], ["unresolved"])
+        self.assertEqual(doc["status"], NEEDS_CLARIFICATION)
+
+    def test_the_replay_no_longer_meets_it(self):
+        """The reviewer's case: before choice 11, ``load`` rejected this honest packet, because the
+        replay followed the pin to the root c3 and queued it early."""
+        u = self.unit({"id": "x", "relations": [{"type": "depends_on", "target": "c3"}]})
+        with self.assertRaises(PacketError) as e:
+            build(u, "go", ["s/a", "x"])
+        self.assertIn("known gap", str(e.exception))
+
+    @unittest.expectedFailure
+    def test_a_mismatched_pin_still_blocks_when_its_target_is_not_carried(self):
+        """What a fix should give: the packet is built and blocks."""
+        doc = build(self.unit(), "go", ["s/a", "c3"])
+        self.assertEqual([e["class"] for e in doc["resolution"] if e["from"] == "s/a"], ["hash_mismatch"])
+        self.assertEqual(doc["status"], NEEDS_CLARIFICATION)
+
+
+def rehashed(doc: dict) -> str:
+    """The bytes of an edited packet with its digest recomputed (packet choice 3), so that only
+    the fields a receiver recomputes can catch the edit."""
+    d = json.loads(json.dumps(doc))
+    d["hash"] = packet_digest(d)
+    return to_json(d)
+
+
+class BudgetCuts(unittest.TestCase):
+    """Spec 5, closure choice 8 (draft 6): every followed reference to a cut concept is listed."""
+
+    def test_a_second_reference_to_a_cut_concept_is_not_misread(self):
+        """`c` from `s/a` and `s/b` is `s/c`, which the budget cuts; the packet carries the root `c`."""
+        u = ws({"id": "x", "relations": [{"type": "depends_on", "target": "c"}]},
+               {"id": "a", "scope": ["s"], "relations": [{"type": "depends_on", "target": "c"}]},
+               {"id": "b", "scope": ["s"], "relations": [{"type": "depends_on", "target": "c"}]},
+               {"id": "c"}, {"id": "c", "scope": ["s"]})
+        doc = build(u, "go", ["x", "s/a", "s/b"], max_concepts=4)
+        self.assertEqual([qualified((tuple(c["scope"]), c["id"])) for c in doc["concepts"]],
+                         ["x", "s/a", "s/b", "c"])
+        self.assertEqual(entries(doc, "s/a"), [("c", LEFT_OUT, BUDGET)])
+        self.assertEqual(entries(doc, "s/b"), [("c", LEFT_OUT, BUDGET)])   # draft 5: resolved to the root c
+        self.assertEqual(entries(doc, "x"), [("c", "resolved", "c")])
+        self.assertEqual(load(to_json(doc)), doc)
+
+    def test_a_second_reference_to_a_cut_concept_is_not_undefined(self):
+        u = ws({"id": "a", "relations": [{"type": "depends_on", "target": "c"}]},
+               {"id": "b", "relations": [{"type": "depends_on", "target": "c"}]}, {"id": "c"})
+        doc = build(u, "go", ["a", "b"], max_concepts=2)
+        self.assertEqual(entries(doc, "b"), [("c", LEFT_OUT, BUDGET)])     # draft 5: not_defined
+        self.assertEqual(doc["status"], READY)
+
+
+class ClosureVerification(unittest.TestCase):
+    """Spec 9, packet choice 9 (draft 6): ``load`` replays the closure (spec 5) from the packet
+    alone. Each edit below is rehashed, so the packet digest cannot be what rejects it."""
+
+    def setUp(self):
+        self.unit = ws({"id": "a", "definition": "uses [[c]]",
+                        "relations": [{"type": "depends_on", "target": "b"},
+                                      {"type": "related_to", "target": "r"}]},
+                       {"id": "b", "relations": [{"type": "depends_on", "target": "d"}]},
+                       {"id": "c"}, {"id": "d"}, {"id": "r"}, {"id": "spare"})
+        self.doc = build(self.unit, "go", ["a"], depth=1)
+
+    def rejected(self, doc: dict, given=None) -> str:
+        with self.assertRaises(PacketError) as e:
+            load(rehashed(doc), given)
+        self.assertNotIn("is not its digest", str(e.exception))
+        return str(e.exception)
+
+    def test_honest_packets_load(self):
+        self.assertEqual([c["id"] for c in self.doc["concepts"]], ["a", "b", "c"])
+        self.assertEqual(load(rehashed(self.doc)), self.doc)
+
+    def test_edits_that_only_the_replay_catches(self):
+        spare = concept_document(self.unit.concepts[((), "spare")])
+        d_doc = concept_document(self.unit.concepts[((), "d")])
+        edits = {
+            "an unreachable concept": lambda d: d["concepts"].append(spare),
+            "a concept beyond the depth limit": lambda d: d["concepts"].append(d_doc),
+            "breadth-first order": lambda d: d["concepts"].insert(0, d["concepts"].pop()),
+            "depth changed": lambda d: d["closure"].update(depth=2),
+            "a left_out entry no reference makes": lambda d: d["closure"]["left_out"].append(
+                {"from": "c", "via": "depends_on", "target": "zz", "reason": NOT_FOLLOWED}),
+            "follow names an unknown type": lambda d: d["closure"].update(follow=["depends_on", "uses"]),
+            "text_refs is not a boolean": lambda d: d["closure"].update(text_refs=1),
+            "a negative depth": lambda d: d["closure"].update(depth=-1),
+            "an import no reference uses": lambda d: d["imports"].append(
+                {"name": "zz", "version": "1", "hash": "sha256:" + "0" * 64, "concepts": []}),
+        }
+        for name, edit in edits.items():
+            d = json.loads(to_json(self.doc))
+            edit(d)
+            with self.subTest(name):
+                self.rejected(d)
+
+    def test_a_left_out_reason_is_the_one_the_settings_give(self):
+        doc = build(self.unit, "go", ["a"], depth=1, with_resolution=False)
+        self.assertEqual(load(rehashed(doc)), doc)
+        d = json.loads(to_json(doc))
+        d["closure"]["left_out"][0]["reason"] = DEPTH          # a related_to r: not followed, at depth 0
+        self.assertIn("the closure settings give 'not_followed'", self.rejected(d))
+
+    def test_budgets(self):
+        u = ws({"id": "a", "relations": [{"type": "depends_on", "target": "b"},
+                                         {"type": "depends_on", "target": "c"}]}, {"id": "b"}, {"id": "c"})
+        doc = build(u, "go", ["a"], max_concepts=2)
+        self.assertEqual(load(rehashed(doc)), doc)
+        for name, change in {"over max_concepts": {"max_concepts": 1},
+                             "a cut with no budget": {"max_concepts": None},
+                             "a count cut that leaves room": {"max_concepts": 3},
+                             "over max_chars": {"max_chars": 10}}.items():
+            d = json.loads(to_json(doc))
+            d["closure"].update(change)
+            with self.subTest(name):
+                self.rejected(d)
+        for n in range(0, 200, 7):                              # honest character budgets load
+            doc = build(u, "go", ["a"], max_chars=n)
+            self.assertEqual(load(to_json(doc)), doc, n)
+
+    def test_an_intent_reference_to_a_carried_concept_is_a_primary(self):
+        u = ws({"id": "a", "relations": [{"type": "depends_on", "target": "b"}]}, {"id": "b"})
+        doc = build(u, "see [[b]]", ["a"])
+        self.assertEqual(doc["primary"], ["a", "b"])
+        d = json.loads(to_json(doc))
+        d["primary"] = ["a"]
+        self.assertIn("not a primary", self.rejected(d))
+
+    def forged(self, doc: dict, edit) -> str:
+        """A consistent forgery: the edit, then the report, the status and the digest recomputed."""
+        d = json.loads(to_json(doc))
+        edit(d)
+        d["resolution"] = packet_resolution(packet_unit(d), d["closure"]["left_out"], d["intent"])
+        d["status"] = status(d, d["resolution"])
+        return rehashed(d)
+
+    def test_a_relation_type_named_primary_is_not_a_cut_primary(self):
+        """Reviewer's case 2: cut primaries are told apart by their empty ``from``."""
+        doc = build(ws({"id": "a", "relations": [{"type": "primary", "target": "b"}]}, {"id": "b"}), "go", ["a"])
+        self.assertEqual(doc["closure"]["left_out"],
+                         [{"from": "a", "via": "primary", "target": "b", "reason": NOT_FOLLOWED}])
+        self.assertEqual(load(to_json(doc)), doc)
+
+    def test_a_count_budget_cuts_the_last_concepts_queued(self):
+        """Reviewer's case 3: with only max_concepts, the first concepts queued are admitted."""
+        u = ws({"id": "a", "relations": [{"type": "depends_on", "target": "b"},
+                                         {"type": "depends_on", "target": "c"}]}, {"id": "b"}, {"id": "c"})
+        doc = build(u, "go", ["a"], max_concepts=2)
+        c = concept_document(u.concepts[((), "c")])
+        swap = self.forged(doc, lambda d: (d["concepts"].__setitem__(1, c), d["closure"].update(
+            left_out=[{"from": "a", "via": "depends_on", "target": "b", "reason": BUDGET}])))
+        with self.assertRaises(PacketError):
+            load(swap)
+        two = build(u, "go", ["a", "b"], max_concepts=1)            # carries a, cuts b
+        b = concept_document(u.concepts[((), "b")])
+        with self.assertRaises(PacketError):                          # carries b, says a was cut
+            load(self.forged(two, lambda d: (d["concepts"].__setitem__(0, b), d["closure"].update(
+                left_out=[{"from": "", "via": "primary", "target": "a", "reason": BUDGET}]))))
+
+    def test_a_left_out_entry_on_a_carried_concept_at_its_own_scope(self):
+        """Reviewer's case 4: the entry would hide a wrong pin; the packet carries what it names at
+        the nearest scope, so the sender found it there and left nothing out."""
+        bad = "b@sha256:" + "0" * 64
+        u = ws({"id": "a", "relations": [{"type": "depends_on", "target": bad}]}, {"id": "b"})
+        doc = build(u, "go", ["a", "b"], max_concepts=2)
+        self.assertEqual(doc["status"], NEEDS_CLARIFICATION)
+        with self.assertRaises(PacketError) as e:
+            load(self.forged(doc, lambda d: d["closure"]["left_out"].append(
+                {"from": "a", "via": "depends_on", "target": bad, "reason": BUDGET})))
+        self.assertIn("nearest scope", str(e.exception))
+
+    def test_left_out_entries_once_each_and_in_discovery_order(self):
+        """Reviewer's case 5."""
+        u = ws({"id": "a", "relations": [{"type": "depends_on", "target": "b"}, {"type": "related_to", "target": "r"}]},
+               {"id": "b", "relations": [{"type": "depends_on", "target": "d"}]}, {"id": "d"}, {"id": "r"})
+        doc = build(u, "go", ["a"], depth=1)
+        self.assertEqual(len(doc["closure"]["left_out"]), 2)
+        for name, edit in {"reversed": lambda d: d["closure"]["left_out"].reverse(),
+                           "repeated": lambda d: d["closure"]["left_out"].append(dict(d["closure"]["left_out"][0]))
+                           }.items():
+            with self.subTest(name), self.assertRaises(PacketError):
+                load(self.forged(doc, edit))
+
+    def test_build_refuses_settings_that_load_rejects(self):
+        for bad in ({"follow": ["uses"]}, {"depth": -1}, {"max_concepts": True}, {"text_refs": "yes"}):
+            with self.subTest(bad), self.assertRaises(PacketError):
+                build(self.unit, "go", ["a"], **bad)
 
 
 if __name__ == "__main__":

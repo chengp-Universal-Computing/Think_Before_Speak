@@ -182,3 +182,13 @@ The cases avoid the first two, and the rendering case includes the third (`- tag
   other packet choices (spec §9, choice 8). The asymmetry it leaves is in the spec: a reference
   that does not resolve in the workspace is reported as the packet resolves it, for example
   `not_defined` rather than `not_visible`.
+
+## Later change (runner session 31)
+
+- **What session 31 found.** Every one of this record's 22 rejects is caught by the packet digest
+  alone, so a port that checked only digests would pass them all (measured: 22 of 22).
+- **What it added.** 2 cases and 23 rehashed rejects. `load` now also checks the closure (spec
+  draft 6, §9 packet choice 9).
+- **The file now** holds 15 cases, 45 rejects and 2 accepts, so the file hash above is superseded.
+- **The driver.** `exp_0027_packet_conformance.py` gained rehashed edits (`rehash`, `hash_after`).
+- See EXP-0028.

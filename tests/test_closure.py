@@ -127,6 +127,25 @@ class Reasons(unittest.TestCase):
         self.assertEqual([(x.source, x.target, x.reason) for x in cl.left_out],
                          [("a", "c", BUDGET), ("b", "d", BUDGET)])
 
+    def test_every_reference_to_a_cut_concept_is_listed(self):
+        """Choice 8 (draft 6): not only the reference that discovered a cut concept. One found
+        before the cut is listed at the cut, after the discoverer; one found after it, when found."""
+        u = unit({"id": "a", "relations": [{"type": "depends_on", "target": "c"}]},
+                 {"id": "b", "relations": [{"type": "depends_on", "target": "c"}]}, {"id": "c"})
+        cl = close(u, ["a", "b"], max_concepts=2)
+        self.assertEqual([(x.source, x.via, x.target, x.reason) for x in cl.left_out],
+                         [("a", "depends_on", "c", BUDGET), ("b", "depends_on", "c", BUDGET)])
+        size = {"a": 1, "big": 10, "d": 1}
+        u = unit({"id": "a", "relations": [{"type": "depends_on", "target": "big"}]}, {"id": "big"},
+                 {"id": "d", "relations": [{"type": "depends_on", "target": "big"}]})
+        cl = close(u, ["a", "big", "d"], max_chars=3, measure=lambda keys: sum(size[k[1]] for k in keys))
+        self.assertEqual([k[1] for k in cl.concepts], ["a", "d"])
+        self.assertEqual([(x.source, x.via, x.target, x.reason) for x in cl.left_out],
+                         [("", "primary", "big", BUDGET), ("a", "depends_on", "big", BUDGET),
+                          ("d", "depends_on", "big", BUDGET)])
+        cl = close(u, ["a", "big", "d"])                     # no budget: nothing is listed
+        self.assertEqual(cl.left_out, [])
+
     def test_char_budget_needs_a_measure(self):
         u = unit({"id": "a", "relations": [{"type": "depends_on", "target": "b"}]}, {"id": "b"})
         with self.assertRaises(ValueError):

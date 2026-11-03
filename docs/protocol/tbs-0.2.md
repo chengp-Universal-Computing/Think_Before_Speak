@@ -1,8 +1,40 @@
 # TBS protocol 0.2: references, scope, closure and packages (draft)
 
-- Status: **draft 5** (runner session 30, 2026-11-03; draft 4 was session 28, draft 3 session 27,
-  draft 2 session 26, draft 1 session 25, draft 0 session 13). It is for the owner to review
-  together with ADR-0004, which is itself only proposed.
+- Status: **draft 6** (runner session 31, 2026-11-03; draft 5 was session 30, draft 4 session 28,
+  draft 3 session 27, draft 2 session 26, draft 1 session 25, draft 0 session 13). It is for the
+  owner to review together with ADR-0004, which is itself only proposed.
+- **Changes in draft 6** (EXP-0028).
+  - **A budget defect, now fixed (§5, closure choice 8).** When a budget cut a concept that two
+    carried concepts referred to, only the first reference was listed as `left_out`. The packet
+    read the second against its own concepts. That made it undefined (a false blocking
+    reference), or, when the packet carried a concept with that id at an outer scope, that
+    concept. That is the misreading §9 packet choice 1 exists to prevent, in a packet marked
+    `ready`. Now every followed reference to a cut concept is listed.
+  - **Receivers now check the closure (§9, packet choice 9).** `load` used to recompute the
+    report, the questions and the status, but not the closure. With its digest recomputed, a
+    packet could carry an unreachable concept, list its concepts out of breadth-first order,
+    exceed its budgets or name an unknown relation type, and still load. `load` now replays §5
+    from the packet alone. That makes ADR-0004 §3's "the closure is minimal and within budget" a
+    receiver check.
+  - **The shared cases test more than the digest.** Every one of session 30's 22 rejects was
+    caught by the packet digest alone, so a port that checked only digests passed them all. The
+    23 new rejects are rehashed: the patch, then the digest of the edited packet (`hash_after`,
+    pinned). Only a recomputed field can reject them.
+  - **No EXP-0024 packet changes:** none uses a budget, and all 20 arm-3 and arm-3L packets are
+    byte-identical in JSON and markdown.
+  - **A known gap, found and refused (§4.3).** A pinned reference whose nearest target has another
+    digest can read `resolved` in a packet that does not carry that target. A fix needs a
+    protocol choice. Until then §9 packet choice 10 has `build` refuse any packet its receiver
+    would read differently from the sender's workspace. No EXP-0024 task has a pinned reference.
+  - **An independent review** (one subagent, given the code and the spec only) found five more
+    problems:
+    - a false reject from this gap;
+    - a relation type named `primary` being read as a cut primary;
+    - a count budget that cut the wrong concepts;
+    - a forged entry that could hide a wrong pin;
+    - unchecked entry counts and order.
+
+    All five are fixed in §9 packet choices 9 and 10, each with a shared reject or a unit test.
 - **Changes in draft 5.** Writing shared packet cases by hand found that the packet's intent, which
   §3.2 lists as a text field, was never read for references. A message containing `[[ghost]]`
   compiled to a `ready` packet, against ADR-0004 §3's first condition for a verified compilation.
@@ -357,6 +389,29 @@ An `unresolved` result carries one `reason` (draft 2):
   concepts the closure uses. The closure must embed every import-resolved reference of every
   closure concept, or list it as `left_out`. Otherwise the sender reads `resolved` where the
   receiver reads `not_exported`.
+- **A known gap, refused but not fixed (draft 6, EXP-0028).**
+  - **The case.** A pinned reference `[[c@sha256:…]]` is `hash_mismatch` when the nearest `c`
+    visible from it has another digest. Neither the closure nor `left_out` keeps that nearest
+    concept, so a packet may not carry it. The receiver's search then goes on outward. If the
+    packet carries an outer `c` whose digest is the pin, the receiver reads `resolved`. Before
+    draft 6's §9 packet choice 10 the packet could then be `ready`. Now `build` refuses it.
+  - **Example.** `s/a depends_on c@<digest of the root c>`, with `s/c` and the root `c`
+    defined, and primaries `s/a` and `c`. The workspace says `hash_mismatch` against `s/c`; the
+    packet says `resolved` to the root `c`.
+  - **The other blocking classes cannot flip.** A packet's concepts are a subset of the
+    workspace's. So a reference that is unresolved or ambiguous there finds no more in the packet,
+    and still blocks.
+  - **Possible fixes, for the owner:**
+    1. carry the mismatched concept, as a closure concept at the depth limit;
+    2. a `left_out` form that keeps the block, which needs `resolved_to` and `digest` in the
+       entry;
+    3. a receiver rule that a pinned reference resolving past an unfilled scope blocks. The
+       receiver cannot see that, so this one would need sender data too.
+  - **Tests.** `tests/test_packet02.py` (`KnownGaps`) checks the refusal, and holds the
+    behaviour a fix should give as an expected failure. The intent property test meets the case
+    once in 300 packets (seed 98) and asserts that `build` refuses it. In the other two property
+    tests a refusal would fail the test, and none happens. No EXP-0024 workspace has a pinned
+    reference.
 
 ### 4.4 Resolver choices (draft 2)
 
@@ -436,8 +491,8 @@ that contains the primaries and is closed under followed references up to `depth
   - `` `<from>` <type> `<target>`, which is not defined in the workspace ``
   - `` context `<from>` <type> `<target>`, not included (closure depth 1) ``
 
-**Closure choices (draft 3, implemented in `tbs/closure.py`).** This section left these open.
-Each is for the owner to confirm.
+**Closure choices (draft 3, implemented in `tbs/closure.py`; choice 7 is draft 4, choice 8 draft
+6).** This section left these open. Each is for the owner to confirm.
 1. **A `left_out` entry is kept only if its target is not in the final closure.** A `related_to`
    reference to a concept that another path brought in is not listed, because nothing was left
    out. The check runs after the search, so budget cuts count.
@@ -465,6 +520,24 @@ Each is for the owner to confirm.
    Found while writing §4.3 for packets, not from benchmark data; `tests/test_closure.py` has a
    case for it, and the packet's property test exercises it. The 0.1 notes use only `depth`
    entries, so 0.1 mode is unchanged (both checks above still pass).
+8. **Every followed reference to a concept the budget cut is listed** (draft 6), not only the
+   reference that discovered it (choice 3).
+   - **Order.** At the cut, the discoverer's entry comes first, then the other references found
+     before the cut, in discovery order. A reference found after the cut is listed when it is
+     found.
+   - **Why.** Step 2 queues a concept once. So a second reference to a cut concept had no
+     `left_out` entry, and the packet resolved it against its own concepts: as undefined, which
+     blocks falsely, or, when the packet carried a concept with that id at an outer scope, as
+     that concept, in a `ready` packet. This is the misreading packet choice 1 prevents.
+   - **Found** in session 31, by reasoning through the receiver's replay (§9, packet choice 9),
+     not from benchmark data. `tests/test_packet02.py`'s property test had no budgets. Its new
+     budgeted variant would have caught it: on 300 seeded workspaces, a reference to a workspace
+     concept the packet does not carry must be `left_out`.
+   - **Unaffected:** without a budget nothing changes, so 0.1 mode and every EXP-0024 packet are
+     byte-identical.
+   - **Checked:** `tests/test_closure.py`, `tests/test_packet02.py` (`BudgetCuts`,
+     `test_generated_with_budgets`) and the shared case
+     `budget-cuts-a-concept-two-carried-concepts-refer-to`.
 
 ## 6. Recursive inlining (a rendering option, off by default)
 
@@ -637,7 +710,8 @@ Each is for the owner to confirm.
 - `mentions` is not empty (draft 4).
 
 **Packet choices (draft 4, implemented in `tbs/packet02.py`, tested in `tests/test_packet02.py`;
-choice 8 and the last paragraph of choice 7 are draft 5).** Each is for the owner to confirm.
+choice 8 and the last paragraph of choice 7 are draft 5, choices 9 and 10 are draft 6).** Each is
+for the owner to confirm.
 1. **Resolution is computed against the packet** (§4.3), its concepts and its imports. A
    reference listed in `closure.left_out` (matched on `from`, `via` and `target`) gets class
    `left_out` and the closure's `reason`, whatever the packet's own concepts would make of it.
@@ -700,6 +774,76 @@ choice 8 and the last paragraph of choice 7 are draft 5).** Each is for the owne
      - The cases and rejects in `docs/protocol/conformance/packets-0.2.json`, and
        `tests/test_packet02.py` (`IntentReferences`, 7 tests).
      - No EXP-0024 packet changes: no message there contains `[[`.
+9. **Receivers check the closure** (draft 6; `tbs/packet02.py` lists it as its choice 10, because
+   that list counts the import modes as a choice of their own). `load` replays §5 from the packet
+   alone, after the field checks and before the report. The packet is rejected unless all of
+   these hold.
+    - **Settings.** `follow` lists relation types; `text_refs` is a boolean; `depth`,
+      `max_concepts` and `max_chars` are null or non-negative integers. `build` refuses settings
+      that `load` would reject.
+    - **The replay.**
+      - The search starts from the carried primaries, in order, and goes over the carried
+        concepts' references (§3.3).
+      - A reference that matches a `left_out` entry (on `from`, `via` and `target`) is not
+        followed. Its reason must be the one the settings give it: `not_followed` for a reference
+        outside `follow`, or an in-text one with `text_refs` off; `depth` for a followed one at
+        the depth limit; otherwise `budget`, which needs a budget.
+      - Concepts the budget cut took no part in the order of the others, because a cut concept is
+        never expanded and admission depends only on what was admitted before it. So the replay
+        MUST give exactly the carried concepts, in their order. That is minimality, reachability
+        and breadth-first order in one check.
+    - **Entries.**
+      - Every `left_out` entry is a reference that a carried concept makes, or a primary the
+        budget cut. A cut primary is told apart by its empty `from`, because a reference always
+        has a source. So a relation whose type is the string `primary` is an ordinary reference.
+      - No reference has two reasons.
+      - Entries are listed once per occurrence of the reference.
+      - Entries other than budget cuts are in discovery order.
+      - **An impossible entry is rejected.** If the packet resolves a reference to a carried
+        concept at the source's own scope, or through a section path, the sender found that same
+        concept, so nothing was left out. Such an entry could hide a wrong pin (independent
+        review, session 31).
+    - **Budgets.**
+      - The carried concepts are within `max_concepts`.
+      - Their markdown blocks, as `build` measures them, are within `max_chars`.
+      - With `max_concepts` alone, the first concepts queued are admitted, so a cut leaves
+        exactly `max_concepts` concepts. No budget cut is found before the last carried concept
+        is queued. A cut primary leaves no later primary, and no other concept, carried.
+    - **Imports.** Every import entry, and every concept it carries, is used by a reference of a
+      carried concept or of the intent.
+    - **The intent** (choice 8). An intent reference that resolves to a carried concept names a
+      primary.
+
+    What a receiver still cannot check:
+    - that the sender's workspace held nothing else;
+    - that a reference the packet reads as undefined was undefined there;
+    - the size of a concept the budget cut.
+
+    A sender that drops a `left_out` entry and recomputes everything produces a consistent packet
+    that says something else. Closure choice 8 is a sender rule for that reason, and the
+    receiver cannot enforce it.
+
+    **Checked:**
+    - `tests/test_packet02.py`: `ClosureVerification` (10 tests) and three property tests (900
+      packets, with budgets and with references in the intent), in which every honest packet
+      loads;
+    - 28 rehashed shared rejects (EXP-0028). Disabling any one check lets at least one shared
+      reject load. The exception is the unused-entry check, which the per-occurrence count
+      subsumes; it is kept for its message.
+10. **`build` refuses a packet its receiver would misread** (draft 6, interim;
+    `tbs/packet02.py` choice 11). After building, the sender compares each reference of each
+    carried concept as the packet reads it with how the workspace reads it:
+    - one that resolves locally must resolve to the same concept, or be `left_out` when that
+      concept is not carried;
+    - one that resolves to an import must resolve;
+    - one that blocks must still block.
+
+    On any difference, `build` raises `PacketError` naming the reference. The one known case is
+    §4.3's known gap. This choice keeps both symptoms away from a receiver: the silent misreading,
+    and an honest packet that `load` would reject because the misread reference changes the
+    replay's order (the independent review's first case). With closure choice 8 reverted, it
+    also refuses the old budget misreading. It is a guard, not a fix. The owner can replace it by
+    giving the gap a faithful form.
 
 **Checked in `tests/test_packet02.py`:**
 - the field order, the closure report and the resolution classes;
@@ -744,7 +888,9 @@ These follow ADR-0004 section 3.
   - Tarjan's algorithm is checked against brute-force reachability.
   - Eight planted faults are each caught by the generator (EXP-0023).
 - **Closure:** minimality, every `left_out` reason, budgets, and 0.1 mode byte-identical on the
-  pinned Cycle 1 corpus (`tests/test_cycle1_packets.py`).
+  pinned Cycle 1 corpus (`tests/test_cycle1_packets.py`). Since draft 6, a receiver also replays
+  the closure from the packet (§9 packet choice 9), and the packet property test runs with budgets
+  as well (closure choice 8).
 - **Inlining:** it terminates on cycles, respects depth k, and reports added characters.
 - **Hashes and packages:** 0.1 and 0.2 rules, tamper detection, import resolution, and import
   cycles rejected.
@@ -762,6 +908,14 @@ These follow ADR-0004 section 3.
     depths 1 and 2.
   - **22 rejects and 2 accepts**, as JSON Patch edits of a pinned packet.
   - **A receiver port** needs only the pinned packet and, for a pinned import, the package.
+  - **Draft 6 (EXP-0028)** adds 2 cases and 23 **rehashed** rejects: 15 cases, 45 rejects and 2
+    accepts in all.
+    - A rehashed reject applies its patch, then sets `hash` to its pinned `hash_after`, the digest
+      of the edited packet. The digest therefore verifies, and only a recomputed field can reject
+      it.
+    - A receiver that checks only digests rejects all 22 of draft 5's rejects and none of the 23
+      rehashed ones, so the file now tells such a port from a verifier.
+    - The new cases' expectations were written by hand and matched on the first run.
 
 ## 11. Open decisions
 

@@ -2778,6 +2778,489 @@
           "hash": "sha256:c76a5ee4a0f9bc865a0a1d9a1adf4ca534de93cd31b2a2455c28f9c12f3d5d32"
         }
       }
+    },
+    {
+      "name": "budget-cuts-a-concept-two-carried-concepts-refer-to",
+      "about": "Closure choice 8 (draft 6). From s/a and s/b, c is s/c, which the concept budget cuts; the packet carries the root c, which x refers to. Both references to s/c are left out. Until draft 6 only the first was, so the packet read s/b's c as the root c.",
+      "concepts": [
+        {
+          "id": "x",
+          "name": "X",
+          "definition": "X.",
+          "relations": [
+            {
+              "type": "depends_on",
+              "target": "c"
+            }
+          ]
+        },
+        {
+          "id": "a",
+          "name": "A",
+          "definition": "A.",
+          "scope": [
+            "s"
+          ],
+          "relations": [
+            {
+              "type": "depends_on",
+              "target": "c"
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "definition": "B.",
+          "scope": [
+            "s"
+          ],
+          "relations": [
+            {
+              "type": "depends_on",
+              "target": "c"
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "name": "C",
+          "definition": "The root c."
+        },
+        {
+          "id": "c",
+          "name": "C in s",
+          "definition": "The c of section s.",
+          "scope": [
+            "s"
+          ]
+        }
+      ],
+      "build": {
+        "intent": "Go.",
+        "primary": [
+          "x",
+          "s/a",
+          "s/b"
+        ],
+        "max_concepts": 4
+      },
+      "expect": {
+        "primary": [
+          "x",
+          "s/a",
+          "s/b"
+        ],
+        "concepts": [
+          "x",
+          "s/a",
+          "s/b",
+          "c"
+        ],
+        "imports": [],
+        "closure": {
+          "follow": [
+            "depends_on",
+            "part_of",
+            "refines"
+          ],
+          "text_refs": true,
+          "depth": null,
+          "max_concepts": 4,
+          "max_chars": null,
+          "left_out": [
+            {
+              "from": "s/a",
+              "via": "depends_on",
+              "target": "c",
+              "reason": "budget"
+            },
+            {
+              "from": "s/b",
+              "via": "depends_on",
+              "target": "c",
+              "reason": "budget"
+            }
+          ]
+        },
+        "resolution": [
+          {
+            "from": "s/a",
+            "field": "/relations/0/target",
+            "via": "depends_on",
+            "target": "c",
+            "class": "left_out",
+            "flags": [],
+            "reason": "budget"
+          },
+          {
+            "from": "s/b",
+            "field": "/relations/0/target",
+            "via": "depends_on",
+            "target": "c",
+            "class": "left_out",
+            "flags": [],
+            "reason": "budget"
+          },
+          {
+            "from": "x",
+            "field": "/relations/0/target",
+            "via": "depends_on",
+            "target": "c",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "c"
+          }
+        ],
+        "mentions": [],
+        "open_questions": [],
+        "status": "ready"
+      },
+      "pinned": {
+        "hash": "sha256:a51d18e52fae055dd3d7f95a7c6636d3990146b06f7b9a6ef55e325176c77022",
+        "file_sha256": "186c32225f3651ab21774438c6f77712d802c5fc0112add8a41892566e6ac106",
+        "markdown": "# TBS Packet: Go.\n\n- status: **ready**\n- hash: `sha256:a51d18e52fae055dd3d7f95a7c6636d3990146b06f7b9a6ef55e325176c77022`\n\n## Concepts\n### X `x` · term\nX.\n- depends_on -> `c`\n\n### A `s/a` · term\nA.\n- depends_on -> `c`\n\n### B `s/b` · term\nB.\n- depends_on -> `c`\n\n### C `c` · term (context)\nThe root c.\n\n## Left out\n- `s/a` depends_on `c`: not included (over the size budget)\n- `s/b` depends_on `c`: not included (over the size budget)\n",
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "Go.",
+          "sender": "",
+          "receiver": "",
+          "status": "ready",
+          "primary": [
+            "x",
+            "s/a",
+            "s/b"
+          ],
+          "concepts": [
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "x",
+              "name": "X",
+              "kind": "term",
+              "definition": "X.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [
+                {
+                  "type": "depends_on",
+                  "target": "c"
+                }
+              ],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:0bebac21b71f34496581cb2590fd90ecb13a1d5fd514028e07f26cd596498688"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "a",
+              "name": "A",
+              "kind": "term",
+              "definition": "A.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [
+                {
+                  "type": "depends_on",
+                  "target": "c"
+                }
+              ],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [
+                "s"
+              ],
+              "aliases": [],
+              "hash": "sha256:4c3d2d1a461788453bc4abc84eac1ea018503254ba016063f5c6f210bed8bf4d"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "b",
+              "name": "B",
+              "kind": "term",
+              "definition": "B.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [
+                {
+                  "type": "depends_on",
+                  "target": "c"
+                }
+              ],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [
+                "s"
+              ],
+              "aliases": [],
+              "hash": "sha256:8e7170cda956b417e81ae473cad2c4e73701d525fc67c78951fcb05fdc149cf3"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "c",
+              "name": "C",
+              "kind": "term",
+              "definition": "The root c.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:b664d97dd95b73eeaa717429e3ded6a49bfd3a40f7f030ac03f82f53d733233c"
+            }
+          ],
+          "imports": [],
+          "closure": {
+            "follow": [
+              "depends_on",
+              "part_of",
+              "refines"
+            ],
+            "text_refs": true,
+            "depth": null,
+            "max_concepts": 4,
+            "max_chars": null,
+            "left_out": [
+              {
+                "from": "s/a",
+                "via": "depends_on",
+                "target": "c",
+                "reason": "budget"
+              },
+              {
+                "from": "s/b",
+                "via": "depends_on",
+                "target": "c",
+                "reason": "budget"
+              }
+            ]
+          },
+          "resolution": [
+            {
+              "from": "s/a",
+              "field": "/relations/0/target",
+              "via": "depends_on",
+              "target": "c",
+              "class": "left_out",
+              "flags": [],
+              "reason": "budget"
+            },
+            {
+              "from": "s/b",
+              "field": "/relations/0/target",
+              "via": "depends_on",
+              "target": "c",
+              "class": "left_out",
+              "flags": [],
+              "reason": "budget"
+            },
+            {
+              "from": "x",
+              "field": "/relations/0/target",
+              "via": "depends_on",
+              "target": "c",
+              "class": "resolved",
+              "flags": [],
+              "resolved_to": "c"
+            }
+          ],
+          "mentions": [],
+          "open_questions": [],
+          "notes": [],
+          "hash": "sha256:a51d18e52fae055dd3d7f95a7c6636d3990146b06f7b9a6ef55e325176c77022"
+        }
+      }
+    },
+    {
+      "name": "intent-reference-to-a-context-concept",
+      "about": "Packet choice 9: [[b]] in the intent makes b a primary, after a, although a's closure would carry b anyway. Base of the reject that only packet choice 9's intent check catches.",
+      "concepts": [
+        {
+          "id": "a",
+          "name": "A",
+          "definition": "A.",
+          "relations": [
+            {
+              "type": "depends_on",
+              "target": "b"
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "definition": "B."
+        }
+      ],
+      "build": {
+        "intent": "See [[b]].",
+        "primary": [
+          "a"
+        ]
+      },
+      "expect": {
+        "primary": [
+          "a",
+          "b"
+        ],
+        "concepts": [
+          "a",
+          "b"
+        ],
+        "imports": [],
+        "closure": {
+          "follow": [
+            "depends_on",
+            "part_of",
+            "refines"
+          ],
+          "text_refs": true,
+          "depth": null,
+          "max_concepts": null,
+          "max_chars": null,
+          "left_out": []
+        },
+        "resolution": [
+          {
+            "from": "",
+            "field": "/intent",
+            "via": "text",
+            "target": "b",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "b"
+          },
+          {
+            "from": "a",
+            "field": "/relations/0/target",
+            "via": "depends_on",
+            "target": "b",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "b"
+          }
+        ],
+        "mentions": [],
+        "open_questions": [],
+        "status": "ready"
+      },
+      "pinned": {
+        "hash": "sha256:756f89387f90afc5de255cccad5224030334dd1ad2308ca66dcec3601dc2ff44",
+        "file_sha256": "383c9f776e85dbd30dc7389ac65980192426a367ff1406bd3bd962c99230ad4b",
+        "markdown": "# TBS Packet: See [[b]].\n\n- status: **ready**\n- hash: `sha256:756f89387f90afc5de255cccad5224030334dd1ad2308ca66dcec3601dc2ff44`\n\n## Concepts\n### A `a` · term\nA.\n- depends_on -> `b`\n\n### B `b` · term\nB.\n",
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "See [[b]].",
+          "sender": "",
+          "receiver": "",
+          "status": "ready",
+          "primary": [
+            "a",
+            "b"
+          ],
+          "concepts": [
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "a",
+              "name": "A",
+              "kind": "term",
+              "definition": "A.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [
+                {
+                  "type": "depends_on",
+                  "target": "b"
+                }
+              ],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:1ac7524b7a2aca0f4a3cb696c9b34d9934c5589b14edd9f3591cdf1b26ae9625"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "b",
+              "name": "B",
+              "kind": "term",
+              "definition": "B.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:bb0c8dafb19b3ccaaaf3815e50f5e23784cc8c9778127d5f0c2852e3e00d1434"
+            }
+          ],
+          "imports": [],
+          "closure": {
+            "follow": [
+              "depends_on",
+              "part_of",
+              "refines"
+            ],
+            "text_refs": true,
+            "depth": null,
+            "max_concepts": null,
+            "max_chars": null,
+            "left_out": []
+          },
+          "resolution": [
+            {
+              "from": "",
+              "field": "/intent",
+              "via": "text",
+              "target": "b",
+              "class": "resolved",
+              "flags": [],
+              "resolved_to": "b"
+            },
+            {
+              "from": "a",
+              "field": "/relations/0/target",
+              "via": "depends_on",
+              "target": "b",
+              "class": "resolved",
+              "flags": [],
+              "resolved_to": "b"
+            }
+          ],
+          "mentions": [],
+          "open_questions": [],
+          "notes": [],
+          "hash": "sha256:756f89387f90afc5de255cccad5224030334dd1ad2308ca66dcec3601dc2ff44"
+        }
+      }
     }
   ],
   "rejects": [
@@ -3041,6 +3524,539 @@
           "path": "/mentions/1"
         }
       ]
+    },
+    {
+      "name": "status-flipped-rehashed",
+      "base": "one-concept-ready",
+      "rehash": true,
+      "why": "status is derived",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "needs_clarification"
+        }
+      ],
+      "hash_after": "sha256:f21774bf9c5ae9eefc68b311b28d4ba349af7652543920a31f9d2b060045bcff"
+    },
+    {
+      "name": "primary-not-carried-rehashed",
+      "base": "one-concept-ready",
+      "rehash": true,
+      "why": "a primary is carried or left out",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/primary",
+          "value": [
+            "x",
+            "nope"
+          ]
+        }
+      ],
+      "hash_after": "sha256:0fce8912ca9f1a6d31d169a916b326776feef3d939ff67134147717e7aa33da9"
+    },
+    {
+      "name": "open-questions-emptied-rehashed",
+      "base": "blocking-references-questions-and-a-missing-definition",
+      "rehash": true,
+      "why": "open_questions are derived",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/open_questions",
+          "value": []
+        }
+      ],
+      "hash_after": "sha256:3a6e07035545cfdea022d3052497ac459813d2625ac8d835b530ccaf50e03afb"
+    },
+    {
+      "name": "intent-entry-removed-from-the-report-rehashed",
+      "base": "blocking-references-questions-and-a-missing-definition",
+      "rehash": true,
+      "why": "the report is recomputed (choice 9)",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/resolution/0"
+        }
+      ],
+      "hash_after": "sha256:ad3b1a334937f63c09502364bbb346fc36ecafe014bb06f73d1ad1aa91baf3d8"
+    },
+    {
+      "name": "left-out-entry-read-as-resolved-rehashed",
+      "base": "scope-shadowing-and-a-left-out-reference-the-packet-would-misread",
+      "rehash": true,
+      "why": "the report is recomputed (choice 1)",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/resolution/0",
+          "value": {
+            "from": "x/s",
+            "field": "/relations/0/target",
+            "via": "related_to",
+            "target": "t",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "t"
+          }
+        }
+      ],
+      "hash_after": "sha256:d70985140071370906036702b41d006660508e1a3dc350b7cb0ab28fe5b52402"
+    },
+    {
+      "name": "hash-mismatch-digest-forged-rehashed",
+      "base": "local-pins-correct-and-wrong",
+      "rehash": true,
+      "why": "the report is recomputed",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/resolution/1/digest",
+          "value": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      ],
+      "hash_after": "sha256:4fc18f2229f0adc4f00e9058e1b50e374d0300c8c03f1d61f9dae8be48f3c4cd"
+    },
+    {
+      "name": "left-out-list-emptied-rehashed",
+      "base": "closure-reasons-at-depth-1",
+      "rehash": true,
+      "why": "the report is recomputed: a and b's references now read as undefined",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/closure/left_out",
+          "value": []
+        }
+      ],
+      "hash_after": "sha256:3af677ea066bcba4948d35ab48f4ec043f6c7ac7ffcb59a0f6af4a2726625cc4"
+    },
+    {
+      "name": "mention-repeated-rehashed",
+      "base": "mentions-from-linker-v1",
+      "rehash": true,
+      "why": "mentions are distinct",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/mentions/-",
+          "value": {
+            "kind": "ambiguous",
+            "text": "Cap",
+            "candidates": [
+              "eu/cap",
+              "us/cap"
+            ]
+          }
+        }
+      ],
+      "hash_after": "sha256:5c9d70657f48e0e4ee9606548d12ec454a261f938ce1350b1b2ef688f048bf4f"
+    },
+    {
+      "name": "second-cut-reference-dropped-rehashed",
+      "base": "budget-cuts-a-concept-two-carried-concepts-refer-to",
+      "rehash": true,
+      "why": "the report is recomputed: s/b's c would read as the root c",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/closure/left_out/1"
+        }
+      ],
+      "hash_after": "sha256:ca8da995e9b4932ccb6402e5f85f4028bd63dd54ffb67345cc81b9aed33ef9f9"
+    },
+    {
+      "name": "unreachable-concept-carried-rehashed",
+      "base": "closure-reasons-at-depth-1",
+      "rehash": true,
+      "why": "the closure is minimal",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/concepts/-",
+          "value": {
+            "schema": "tbs.concept/0.2",
+            "id": "x",
+            "name": "X",
+            "kind": "term",
+            "definition": "An x.",
+            "attributes": {},
+            "constraints": [],
+            "examples": [],
+            "counterexamples": [],
+            "relations": [],
+            "open_questions": [],
+            "confidence": 0.5,
+            "source": "",
+            "version": 1,
+            "scope": [],
+            "aliases": [],
+            "hash": "sha256:3518cece320cc699d883eec9e1f8e35fe9419c3e156d4dfe80316da464689792"
+          }
+        }
+      ],
+      "hash_after": "sha256:b155a653aab0e31c3a9c7dead12f5c41ebb021bd6997f9ead5d5982dbe7c4843"
+    },
+    {
+      "name": "concepts-out-of-breadth-first-order-rehashed",
+      "base": "closure-reasons-at-depth-1",
+      "rehash": true,
+      "why": "concepts are in breadth-first order",
+      "patch": [
+        {
+          "op": "move",
+          "from": "/concepts/0",
+          "path": "/concepts/-"
+        }
+      ],
+      "hash_after": "sha256:87a3306669c1447b989222b8cba61aa9064b5de6d3b10e4fcc9825be5a7efa06"
+    },
+    {
+      "name": "closure-depth-changed-rehashed",
+      "base": "closure-reasons-at-depth-1",
+      "rehash": true,
+      "why": "b is below depth 2, so its left-out reference cannot have reason depth",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/closure/depth",
+          "value": 2
+        }
+      ],
+      "hash_after": "sha256:d76b8c8b016dcf570d7ecbb8f93c157ea4714baf2719b12b795db81d71f2fce4"
+    },
+    {
+      "name": "left-out-entry-no-reference-makes-rehashed",
+      "base": "closure-reasons-at-depth-1",
+      "rehash": true,
+      "why": "every left_out entry is a reference a carried concept makes",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/closure/left_out/-",
+          "value": {
+            "from": "c",
+            "via": "depends_on",
+            "target": "zz",
+            "reason": "not_followed"
+          }
+        }
+      ],
+      "hash_after": "sha256:01822ef7390c287ae923613ea670fa5fc90192da1b140361e913e38dc2831cf5"
+    },
+    {
+      "name": "over-max-concepts-rehashed",
+      "base": "concept-budget",
+      "rehash": true,
+      "why": "the carried concepts fit the budget",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/closure/max_concepts",
+          "value": 1
+        }
+      ],
+      "hash_after": "sha256:719ca1fbfacaec3b86560b4a4f48185e404d6b8038fc8cdf9ac97a7845bcc06c"
+    },
+    {
+      "name": "budget-cut-without-a-budget-rehashed",
+      "base": "concept-budget",
+      "rehash": true,
+      "why": "a budget entry needs a budget",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/closure/max_concepts",
+          "value": null
+        }
+      ],
+      "hash_after": "sha256:6ba6eb59210540b6a3e6bca67ff7feac2b83520742a6f4d20010567154d5fb6e"
+    },
+    {
+      "name": "count-cut-leaves-room-rehashed",
+      "base": "concept-budget",
+      "rehash": true,
+      "why": "a concept-count cut leaves exactly max_concepts concepts",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/closure/max_concepts",
+          "value": 3
+        }
+      ],
+      "hash_after": "sha256:068afd3dc619c6d0663a1f25c82f43ca184a37caf97e13181e118dad12dca267"
+    },
+    {
+      "name": "follow-names-an-unknown-relation-type-rehashed",
+      "base": "one-concept-ready",
+      "rehash": true,
+      "why": "follow lists relation types",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/closure/follow",
+          "value": [
+            "depends_on",
+            "uses"
+          ]
+        }
+      ],
+      "hash_after": "sha256:b377fe6bd33b0a91421c049d926bf31d3fed0832b612e022157e1021970fc720"
+    },
+    {
+      "name": "text-refs-not-a-boolean-rehashed",
+      "base": "one-concept-ready",
+      "rehash": true,
+      "why": "text_refs is true or false",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/closure/text_refs",
+          "value": 1
+        }
+      ],
+      "hash_after": "sha256:2c3276afe734f4bf4361ea2f16854ccf2342ee0ca6d1ba235d0f2237429d1571"
+    },
+    {
+      "name": "negative-depth-rehashed",
+      "base": "one-concept-ready",
+      "rehash": true,
+      "why": "depth is null or a non-negative integer",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/closure/depth",
+          "value": -1
+        }
+      ],
+      "hash_after": "sha256:0ee78bfbce37e749108e6efece75ffd21468c9026d7531eee1886f5600ce5f3a"
+    },
+    {
+      "name": "import-no-reference-uses-rehashed",
+      "base": "one-concept-ready",
+      "rehash": true,
+      "why": "every import is used by a reference",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/imports/-",
+          "value": {
+            "name": "zz",
+            "version": "1.0.0",
+            "hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "concepts": []
+          }
+        }
+      ],
+      "hash_after": "sha256:c634e1ea0e7eac6f29507ba9945ab01b44abaa23e2127afb359f58c2e7af65ef"
+    },
+    {
+      "name": "over-max-concepts-with-nothing-cut-rehashed",
+      "base": "closure-reasons-at-depth-1",
+      "rehash": true,
+      "why": "three concepts carried under max_concepts 2, with no budget entry",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/closure/max_concepts",
+          "value": 2
+        }
+      ],
+      "hash_after": "sha256:8a7a11a407893e6673921ec461fe9efd676f406114e04163c845005d3d5ee069"
+    },
+    {
+      "name": "over-max-chars-rehashed",
+      "base": "one-concept-ready",
+      "rehash": true,
+      "why": "x's block, '### X `x` · term' and 'An x.', is 22 characters and a newline, over 10",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/closure/max_chars",
+          "value": 10
+        }
+      ],
+      "hash_after": "sha256:dd9d30af02a032d61b0f38298889b0fbdff0b8375a8a288bbd7ace77c5f63dca"
+    },
+    {
+      "name": "intent-reference-not-a-primary-rehashed",
+      "base": "intent-reference-to-a-context-concept",
+      "rehash": true,
+      "why": "the intent refers to b, which is carried, so b is a primary (choice 9)",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/primary",
+          "value": [
+            "a"
+          ]
+        }
+      ],
+      "hash_after": "sha256:9544780131d7368724a7279c9bffc1ce0e62d0a3460aac6184d455a22a7ace8a"
+    },
+    {
+      "name": "left-out-entries-out-of-discovery-order-rehashed",
+      "base": "closure-reasons-at-depth-1",
+      "rehash": true,
+      "why": "a's related_to r is found before b's depends_on d",
+      "patch": [
+        {
+          "op": "move",
+          "from": "/closure/left_out/1",
+          "path": "/closure/left_out/0"
+        }
+      ],
+      "hash_after": "sha256:8e9bc36f585c265e15e2b4b9c1dcb2578b96672d96d0dbded9f7870e0dbee2be"
+    },
+    {
+      "name": "left-out-entry-repeated-rehashed",
+      "base": "closure-reasons-at-depth-1",
+      "rehash": true,
+      "why": "a makes one related_to r reference, so it has one entry",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/closure/left_out/-",
+          "value": {
+            "from": "a",
+            "via": "related_to",
+            "target": "r",
+            "reason": "not_followed"
+          }
+        }
+      ],
+      "hash_after": "sha256:fe5a90208a2a6d79847c2d88ba6ac3ec3c419961a4ae0130158fdc24a2948795"
+    },
+    {
+      "name": "left-out-budget-entry-repeated-rehashed",
+      "base": "concept-budget",
+      "rehash": true,
+      "why": "a makes one depends_on c reference, so it has one budget entry",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/closure/left_out/-",
+          "value": {
+            "from": "a",
+            "via": "depends_on",
+            "target": "c",
+            "reason": "budget"
+          }
+        }
+      ],
+      "hash_after": "sha256:463ac85735831201335f7baca1c8faae1a7367b12abf932859631df18dab7750"
+    },
+    {
+      "name": "count-budget-cut-the-wrong-concept-rehashed",
+      "base": "concept-budget",
+      "rehash": true,
+      "why": "with only max_concepts the first concepts queued are admitted: b is queued before c, so c cannot be carried while b is cut (C_DOC is case closure-reasons-at-depth-1's pinned c, the same concept)",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/concepts/1",
+          "value": {
+            "schema": "tbs.concept/0.2",
+            "id": "c",
+            "name": "C",
+            "kind": "term",
+            "definition": "C.",
+            "attributes": {},
+            "constraints": [],
+            "examples": [],
+            "counterexamples": [],
+            "relations": [],
+            "open_questions": [],
+            "confidence": 0.5,
+            "source": "",
+            "version": 1,
+            "scope": [],
+            "aliases": [],
+            "hash": "sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/closure/left_out/0",
+          "value": {
+            "from": "a",
+            "via": "depends_on",
+            "target": "b",
+            "reason": "budget"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/resolution/0",
+          "value": {
+            "from": "a",
+            "field": "/relations/0/target",
+            "via": "depends_on",
+            "target": "b",
+            "class": "left_out",
+            "flags": [],
+            "reason": "budget"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/resolution/1",
+          "value": {
+            "from": "a",
+            "field": "/relations/1/target",
+            "via": "depends_on",
+            "target": "c",
+            "class": "resolved",
+            "flags": [],
+            "resolved_to": "c"
+          }
+        }
+      ],
+      "hash_after": "sha256:f399079ec4521e11a2614cbbcba61041f8cbbf464752acad8608cbaf5857dc57"
+    },
+    {
+      "name": "left-out-entry-hides-a-wrong-pin-rehashed",
+      "base": "local-pins-correct-and-wrong",
+      "rehash": true,
+      "why": "the packet carries b at a's own scope, so the sender found b there (a wrong pin) and left nothing out",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/closure/max_concepts",
+          "value": 3
+        },
+        {
+          "op": "add",
+          "path": "/closure/left_out/-",
+          "value": {
+            "from": "a",
+            "via": "text",
+            "target": "b@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "reason": "budget"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/resolution/1",
+          "value": {
+            "from": "a",
+            "field": "/definition",
+            "via": "text",
+            "target": "b@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "class": "left_out",
+            "flags": [],
+            "reason": "budget"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "ready"
+        }
+      ],
+      "hash_after": "sha256:72068442158a69a8e06abf1486359ab731a59359876f4ab59e46d79e1571708a"
     }
   ],
   "accepts": [

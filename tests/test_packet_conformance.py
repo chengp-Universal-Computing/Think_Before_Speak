@@ -16,7 +16,7 @@ import unittest
 
 from research.experiments.exp_0027_packet_conformance import (CASES, _MISSING, apply_patch, build_case,
                                                               packages_of)
-from tbs.packet02 import PINNED, PacketError, load, render_markdown, to_json
+from tbs.packet02 import PINNED, PacketError, load, packet_digest, render_markdown, to_json
 from tbs.resolver import qualified
 
 
@@ -46,7 +46,8 @@ class SharedPacketCases(unittest.TestCase):
         self.assertEqual(d["schema"], "tbs.conformance.packet/0.2")
         names = [c["name"] for c in d["cases"] + d["rejects"] + d["accepts"]]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual((len(d["cases"]), len(d["rejects"]), len(d["accepts"])), (13, 22, 2))
+        self.assertEqual((len(d["cases"]), len(d["rejects"]), len(d["accepts"])), (15, 50, 2))
+        self.assertEqual(sum(bool(r.get("rehash")) for r in d["rejects"]), 28)       # session 31
         statuses = {c["expect"]["status"] for c in d["cases"]}
         classes = {e["class"] for c in d["cases"] for e in c["expect"]["resolution"]}
         reasons = {e.get("reason") for c in d["cases"] for e in c["expect"]["resolution"]}
@@ -100,15 +101,23 @@ class SharedPacketCases(unittest.TestCase):
                         load(text)                                               # needs its package
 
     def test_rejects_and_accepts(self):
+        """A rehashed edit (session 31) carries the digest of the edited packet as ``hash_after``,
+        so the packet digest verifies and only a recomputed field can reject it."""
         for kind in ("rejects", "accepts"):
             for edit in self.data[kind]:
                 case = self.cases[edit["base"]]
-                text = json.dumps(apply_patch(case["pinned"]["packet"], edit["patch"]), indent=2,
-                                  ensure_ascii=False) + "\n"
+                packet = apply_patch(case["pinned"]["packet"], edit["patch"])
+                if edit.get("rehash"):
+                    packet["hash"] = edit["hash_after"]
+                text = json.dumps(packet, indent=2, ensure_ascii=False) + "\n"
                 with self.subTest(edit["name"]):
+                    if edit.get("rehash"):
+                        self.assertEqual(packet_digest(packet), edit["hash_after"])
                     if kind == "rejects":
-                        with self.assertRaises(PacketError):
+                        with self.assertRaises(PacketError) as e:
                             load(text, self.given(case, edit))
+                        if edit.get("rehash"):
+                            self.assertNotIn("is not its digest", str(e.exception))
                     else:
                         load(text, self.given(case, edit))
 
