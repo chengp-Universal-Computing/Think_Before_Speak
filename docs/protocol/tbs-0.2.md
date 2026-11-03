@@ -1,11 +1,27 @@
 # TBS protocol 0.2: references, scope, closure and packages (draft)
 
-- Status: **draft 1** (runner session 25, 2026-11-03; draft 0 was session 13). It is for the owner
-  to review together with ADR-0004, which is itself only proposed.
-- Implemented so far: the reference parser of §3 (`tbs/references.py`, `tbs/portable_regex.py`,
-  `tests/test_references.py`). Nothing else in this draft is built.
+- Status: **draft 2** (runner session 26, 2026-11-03; draft 1 was session 25, draft 0 session 13).
+  It is for the owner to review together with ADR-0004, which is itself only proposed.
+- Implemented so far:
+  - the reference parser of §3 (`tbs/references.py`, `tbs/portable_regex.py`,
+    `tests/test_references.py`);
+  - the resolver of §4.1 and §4.2 (`tbs/resolver.py`) and the 0.2 concept digest of §7.2
+    (`tbs/canonical.py`), tested in `tests/test_resolver.py`;
+  - shared cases for a JavaScript port, written by hand: `docs/protocol/conformance/digests-0.2.json`
+    (10 digests, 6 rejects) and `docs/protocol/conformance/resolver-0.2.json` (10 units, 50
+    entries).
+
+  Closure, inlining, packets, packages and §4.3 receiver parity over packets are not built.
 - §11 lists the decisions still open. None of D1 to D7 is settled; draft 1 adds a recommendation
-  for D5.
+  for D5. The resolver implements the draft defaults for D1 and D2.
+- **Changes in draft 2.** Implementing §4 showed where draft 1 left the resolver's behaviour open.
+  §4.4 records each choice:
+  1. a reason code for every `unresolved` result;
+  2. `not_exported` also covers "not defined in the package", because receiver parity needs it;
+  3. a relation target outside the grammar is `unresolved`, while malformed text stays a lint;
+  4. what the `cycle` flag covers, and which edges count;
+  5. a canonical report order;
+  6. §9's resolution entry gains `via`, `reason` and `digest`.
 - **Changes in draft 1.** Implementing §3 showed where draft 0 left the parser's behaviour open:
   1. §3.2 now fixes the masking rules (fenced blocks, code spans, URLs), so that a JavaScript port
      finds exactly the same references.
@@ -173,6 +189,16 @@ The classes are `resolved` (optionally flagged `shadowed` and/or `cycle`), `unre
 `ambiguous` and `hash_mismatch`, plus the `malformed` lint (§3.2). A packet's report adds one
 more, `left_out` (§4.3).
 
+An `unresolved` result carries one `reason` (draft 2):
+
+| Reason | When |
+|---|---|
+| `not_imported` | step 1: the package is not imported |
+| `not_exported` | step 1: the package does not export the target, whether or not it defines it |
+| `not_defined` | step 2: nothing at that exact path; step 4: no definition anywhere |
+| `not_visible` | step 4: exactly one definition, at a path the scope rule cannot see; it is the single entry of `candidates`, and the hint is rendered from it |
+| `malformed` | a relation target outside the grammar (§4.4, item 1) |
+
 ### 4.3 Receiver parity
 
 - **What a packet carries.** Every concept's `scope`, and its `imports` with their hashes.
@@ -184,6 +210,48 @@ more, `left_out` (§4.3).
   report.
   - A self-contained packet needs nothing else.
   - A pinned-import packet needs the named packages.
+- **A hazard for the closure (draft 2).** A self-contained import entry carries only the imported
+  concepts the closure uses. The closure must embed every import-resolved reference of every
+  closure concept, or list it as `left_out`. Otherwise the sender reads `resolved` where the
+  receiver reads `not_exported`.
+
+### 4.4 Resolver choices (draft 2)
+
+`tbs/resolver.py` makes these choices where draft 1 was open or silent. They are listed so the
+owner can overrule them.
+
+1. **A relation target outside the grammar** (for example `Bad Id`) is an entry: `unresolved`,
+   reason `malformed`. A relation has to point at a concept. Malformed text inside a text field
+   stays a lint, as §3.2 says, and does not block a packet.
+2. **`not_exported` is the only reason after the import check.** "Defined but not exported" and
+   "not defined" give the same reason. A self-contained packet carries only the imported concepts
+   it uses, so a receiver cannot tell the two cases apart, and a finer reason would break §4.3.
+3. **Flags go on every reference that found a concept, `hash_mismatch` included.** `shadowed`
+   describes the lookup, and the class says whether the result is acceptable.
+4. **Cycles.**
+   - Edges: only `depends_on` relations make edges, and only those that found a concept in the
+     same unit (`resolved` or `hash_mismatch`). Imports cannot close a cycle, because packages
+     cannot import back.
+   - Flag: the `cycle` flag goes on a reference of any `via` (any relation type or `text`) whose
+     two ends are in one component, as step 6 reads.
+   - Self-loops: a component of one member, so not a cycle. `Concept.validate` already reports a
+     concept that relates to itself.
+5. **Canonical order.** The report lists concepts by qualified form (`a/b/id`) in code-point
+   order. Within a concept it follows §3.3 order: relations as written, then text fields. A sender
+   and a receiver then get the same list however they store concepts.
+   - Positions inside one string are in the same order in Python and JavaScript, even though the
+     offsets themselves differ (§3.2).
+
+Measured on the 56 committed Cycle 1 packets (EXP-0023). Each packet's own concepts were resolved
+at scope `[]`.
+- **Relation targets.** 287 of the 288 resolve.
+- **The `unresolved` one** is the corpus's only 0.1 note. It is in the bootstrap handoff:
+  ``context `paired-handoff-benchmark` depends_on `runner-handoff-log`, not included (closure
+  depth 1)``. Against the packet's own concepts it reads `not_defined`. A 0.2 packet's report
+  would list it as `left_out`, reason `depth` (§4.3, §5).
+- **Cycles.** There are two `depends_on` cycles, which 0.1 never reported:
+  - `go-no-go` and `rollback-triggers`;
+  - `paging-ack-timeout` and `paging-routing`.
 
 ## 5. Closure
 
@@ -268,6 +336,20 @@ that contains the primaries and is closed under followed references up to `depth
   separators=(",", ":"), ensure_ascii=False)`, encoded as UTF-8.
 - **Concept:** 0.1's field rule applied to the 0.2 fields, so `scope` and `aliases` are covered,
   with the full digest.
+  - The implementation is `tbs/canonical.py`, `concept_digest`.
+  - As in 0.1, only relations are sorted. They become `[type, target, note]` triples, compared
+    item by item in code-point order. `aliases`, like `constraints`, are hashed in the order
+    written.
+  - Missing fields take 0.1's defaults, so a sparse concept and its filled-in form hash alike.
+  - Shared cases: `docs/protocol/conformance/digests-0.2.json` gives, for each input, the exact
+    canonical string, written by hand, and its digest. A port that differs can tell whether its
+    canonical form or its hashing is wrong. The cases cover code-point order against UTF-16
+    order, string escapes, U+2028 and DEL, which stay raw, and the rejects.
+  - Checked on all 596 committed Cycle 1 concepts (`tests/test_resolver.py`): dropping `scope` and
+    `aliases` and cutting the digest to 16 hex digits gives back each concept's 0.1 hash.
+- **No portable form, so rejected** (draft 2): NaN and infinities, which Python writes as `NaN`,
+  which is not JSON; and lone surrogates, which UTF-8 cannot encode. JavaScript's `TextEncoder`
+  silently writes U+FFFD for a lone surrogate, so a JavaScript verifier must reject it explicitly.
 - **Packet:** the canonical JSON of the whole packet object except `hash`. Notes, the closure
   report, imports and scope paths are all covered.
 - **Package:** the canonical JSON of `{name, version, exports (sorted), concepts (sorted concept
@@ -320,7 +402,7 @@ that contains the primaries and is closed under followed references up to `depth
 | `concepts` | the closure, in breadth-first order |
 | `imports` | `[{name, version, hash, concepts?}]` (optional; `concepts` only when self-contained, §8) |
 | `closure` | `{follow, text_refs, depth, max_concepts, max_chars, left_out}` |
-| `resolution` | `[{from, field, target, class, flags, resolved_to?, candidates?}]` (optional; receivers recompute it and compare) |
+| `resolution` | `[{from, field, via, target, class, flags, reason?, resolved_to?, digest?, candidates?}]` (optional; receivers recompute it and compare). Draft 2 adds `via` (relation type or `text`), `reason` (§4.2, on `unresolved`) and `digest` (the found concept's digest, on `hash_mismatch`). |
 | `open_questions` | derived from the concepts |
 | `notes` | strings, hashed in 0.2 |
 | `hash` | the packet digest (§7.2) |
@@ -342,6 +424,16 @@ These follow ADR-0004 section 3.
 - **Resolver:** one test per class and flag, and a seeded generator. The generator builds random
   workspaces with sections, shadowing, `depends_on` cycles and imports, and checks that sender-side
   and receiver-side resolution are equal.
+  - Built in draft 2: `tests/test_resolver.py`.
+  - There is one test per class, reason and flag. The same rules are in the shared cases of
+    `docs/protocol/conformance/resolver-0.2.json`, with the expected reports written by hand.
+  - The generator covers 400 seeded workspaces with sections, shadowing, cycles, imports with
+    exports, and pins (correct, wrong in the last hex digit, all zero). Each is checked against an
+    independent brute-force reading of §4.2.
+  - Until packets exist, "receiver-side" means rebuilding the unit from JSON bytes, in shuffled
+    concept order. That gives the identical report.
+  - Tarjan's algorithm is checked against brute-force reachability.
+  - Eight planted faults are each caught by the generator (EXP-0023).
 - **Closure:** minimality, every `left_out` reason, budgets, and 0.1 mode byte-identical on the
   pinned Cycle 1 corpus (`tests/test_cycle1_packets.py`).
 - **Inlining:** it terminates on cycles, respects depth k, and reports added characters.

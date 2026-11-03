@@ -26,17 +26,17 @@ the runner appends its measured record between `runner:begin` and `runner:end` m
 | Item | State | Evidence |
 |---|---|---|
 | Concept References | **Parser built** (session 25) | `tbs/references.py`, spec §3 draft 1, 46 shared conformance cases |
-| Dependency Resolution | Not started | Spec §4.2 (classes, pins, cycles) |
-| Lexical Scope | Not started | Spec §4.1 to §4.3; D1 and D2 open |
+| Dependency Resolution | **Resolver built** (session 26) | `tbs/resolver.py`, `tbs/canonical.py`, spec §4.2 and §4.4 draft 2, EXP-0023 |
+| Lexical Scope | **§4.1 and §4.2 built** (session 26). §4.3 (receiver parity over packets) needs the closure. | Draft defaults for D1 and D2 implemented, not settled |
 | Context Closure | Not started | Spec §5; D3 and D4 open |
 | Recursive Inlining | Not started | Spec §6 |
 | Portable Representation Packages | Not started | Spec §8 |
-| Chrome MV3 extension | Not started | ADR-0004 §4. The regex portability check it needs exists (`tbs/portable_regex.py`). |
+| Chrome MV3 extension | Not started | ADR-0004 §4. Its port has a regex portability check (`tbs/portable_regex.py`) and shared cases to pass: references, digests and resolver (`docs/protocol/conformance/`). |
 | Comparison with natural-language baselines | Not registered | ADR-0004 §5. D5 has a recommendation and no decision. |
 | Installable extension prototype | Not started | |
-| Verified concept compilation | Not started | The Cycle 1 reference is pinned by `tests/test_cycle1_packets.py` |
+| Verified concept compilation | Partly: the parser, digest and resolver are verified (session 26). Closure, packets and 0.1 mode are not built. | The Cycle 1 reference is pinned by `tests/test_cycle1_packets.py`; EXP-0023 |
 | Cross-context communication tests | Not started | |
-| This report | Started (session 25) | |
+| This report | Sessions 25 and 26 | |
 
 ## Runner session 25 (2026-11-03): the reference parser (spec §3) and spec draft 1
 
@@ -124,3 +124,102 @@ Both need D5. Its recommendation is provisional until the owner decides.
 
 **Token use.** The runner writes this session's ledger row when the session ends, so it is not
 in this section.
+
+## Runner session 26 (2026-11-03): the resolver (spec §4) and the 0.2 digest (spec §7.2)
+
+The session started at about 19:14Z, in research_planning. It made no model calls or experiment
+calls and used no subagents.
+
+**Owner input: none found.**
+- ADR-0004 is still "proposed" (line 3).
+- The working tree started clean at `75fe9c9`.
+- No file records an owner decision.
+
+**What was built.** Session 25 recommended this task, and spec §4 is the next layer on the parser.
+Closure, packets, packages and the extension's checks all read resolution results. All three
+modules are new, and the 0.1 path (`tbs/composer.py`, the 0.1 hash in `tbs/concept.py`) is
+untouched.
+- **`tbs/canonical.py`.**
+  - Canonical JSON (spec §7.2).
+  - The full 64-digit concept digest, which covers `scope` and `aliases`.
+  - Concept normalisation: 0.1 documents upgrade, missing fields take 0.1's defaults, and unknown
+    fields are rejected.
+  - Values with no portable form are rejected: NaN and lone surrogates.
+- **`tbs/resolver.py`.**
+  - It resolves package-qualified, section-qualified and unqualified references, the last by the
+    outward scope walk, with the `shadowed` flag.
+  - Results are `ambiguous`, or `unresolved` with one of five reasons, the hint rendered from
+    `candidates`.
+  - Pins are checked against the full digest.
+  - It finds `depends_on` cycles with an iterative Tarjan's algorithm and sets the `cycle` flag.
+  - Reports come in a canonical order.
+  - It implements the draft defaults for D1 (no fallback to imports) and D2 (section-qualified
+    references). Neither is settled.
+- **Shared cases for the JavaScript port**, written by hand from the spec:
+  - `docs/protocol/conformance/digests-0.2.json`: 10 exact canonical strings with their digests,
+    and 6 rejects. They cover code-point order against UTF-16 order, and the escapes.
+  - `docs/protocol/conformance/resolver-0.2.json`: 10 units, 50 expected entries.
+- **`tests/test_resolver.py`** (32 tests):
+  - the shared cases;
+  - one test per class, reason and flag;
+  - Tarjan's algorithm against brute force;
+  - a seeded generator of 400 workspaces, checked against an independent brute-force oracle and
+    against a receiver that rebuilds the unit from JSON bytes in shuffled order;
+  - Cycle 1 compatibility.
+- **`tests/test_exp_0023.py`** (2 tests) keeps the planted faults caught.
+
+**Spec draft 2** (`docs/protocol/tbs-0.2.md`). Implementing §4 showed where draft 1 was open. The
+new §4.4 records each choice for the owner to confirm or overrule:
+- Every `unresolved` result has a reason code.
+- `not_exported` also covers "not defined in the package". A finer reason would break receiver
+  parity, because a self-contained packet carries only the imported concepts it uses.
+- A relation target outside the grammar is `unresolved`, reason `malformed`. Malformed text stays a
+  lint.
+- **Cycles.**
+  - Only `depends_on` edges make cycles, including `hash_mismatch` edges.
+  - The `cycle` flag goes on a reference of any `via` whose two ends are in one cycle.
+  - A self-loop is not a cycle.
+- The report order is canonical.
+- §9's resolution entry adds `via`, `reason` and `digest`.
+- §4.3 now notes a hazard for the closure. A self-contained packet must embed every
+  import-resolved reference of its concepts, or list it as `left_out`.
+
+**Measured** (EXP-0023; real commands and outputs are in
+`research/experiments/EXP-0023-resolver-verification.md`):
+- **Generator.**
+  - All 400 workspaces (2,331 concepts, 7,094 entries) match the oracle.
+  - All 400 match the receiver rebuilt from bytes.
+  - Every class, reason and flag occurs.
+- **Planted faults.** Each of eight faults is caught by 8 to 274 of the 400 seeds.
+  - On the first run one fault escaped: comparing pins on only 16 hex digits, as the 0.1 hash does,
+    was caught by 0 seeds, because every wrong pin was all zero.
+  - The generator now also writes near-miss pins. The fix made the tests stricter; the resolver
+    did not change.
+- **Digest.** On all 596 committed Cycle 1 concepts, dropping `scope` and `aliases` and cutting the
+  digest to 16 hex digits gives back the 0.1 hash.
+  - The 10 hand-written canonical strings matched on the first run.
+  - The 10 hand-written resolver cases matched on the first run.
+- **Cycle 1 corpus.** These are the 56 packets, each packet's own concepts resolved at scope `[]`.
+  - 287 of 288 relation targets resolve.
+  - The one that does not is the corpus's only 0.1 note, a closure-depth note in the bootstrap
+    handoff. The non-resolved set equals the 0.1 notes exactly in every packet.
+  - **New: two `depends_on` cycles that 0.1 never reported.** Blind senders wrote
+    `go-no-go` ↔ `rollback-triggers` (a Postgres cutover packet) and `paging-ack-timeout` ↔
+    `paging-routing` (a paging packet).
+- **Tests and gates.** 389 tests pass (355 before) and all 5 gates pass. The elicitation champion
+  is unchanged at F1 0.9388.
+
+**Limits.**
+- Receiver parity is checked on units, not packets. §4.3 needs the closure (§5).
+- **The generator.**
+  - It makes few cycles: 13 in 400 workspaces.
+  - Its package concepts have no relations.
+  - Its text references are only in definitions.
+
+  The class tests and the shared cases cover the rest.
+- No JavaScript ran.
+
+**Not done** (still research_planning work): the pre-registration of the cross-context benchmark
+(ADR-0004 §5) and blind authoring. Both need D5, which the owner has not decided.
+
+**Token use.** The runner writes this session's ledger row when the session ends.

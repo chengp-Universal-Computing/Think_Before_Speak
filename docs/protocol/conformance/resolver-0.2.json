@@ -1,0 +1,189 @@
+{
+  "about": "TBS 0.2 resolver cases (docs/protocol/tbs-0.2.md sections 4.1, 4.2 and 4.4). Each case is a unit: its concepts, and packages, the packages it imports (name to concepts and exports). The expected report (entries, lints, cycles) was written by hand from the spec (runner session 26). Pins use digests from digests-0.2.json. Every implementation, the extension's included, must produce exactly these reports.",
+  "cases": [
+    {
+      "name": "scope-walks-outward-and-flags-shadowing",
+      "concepts": [
+        {"id": "x", "name": "X"},
+        {"id": "x", "name": "X", "scope": ["a"]},
+        {"id": "y", "name": "Y", "scope": ["a", "b"], "definition": "[[x]] [[y]]"},
+        {"id": "z", "name": "Z", "scope": ["c"], "definition": "[[x]]"}
+      ],
+      "entries": [
+        {"from": "a/b/y", "field": "/definition", "via": "text", "target": "x", "class": "resolved", "flags": ["shadowed"], "resolved_to": "a/x"},
+        {"from": "a/b/y", "field": "/definition", "via": "text", "target": "y", "class": "resolved", "flags": [], "resolved_to": "a/b/y"},
+        {"from": "c/z", "field": "/definition", "via": "text", "target": "x", "class": "resolved", "flags": [], "resolved_to": "x"}
+      ],
+      "lints": [],
+      "cycles": []
+    },
+    {
+      "name": "hidden-definitions-section-paths-and-missing-names",
+      "concepts": [
+        {"id": "solo", "name": "S", "scope": ["w03"]},
+        {"id": "dup", "name": "D", "scope": ["p"]},
+        {"id": "dup", "name": "D", "scope": ["q"]},
+        {"id": "user", "name": "U", "definition": "[[solo]] [[dup]] [[nothing]] [[w03/solo]] [[w03/dup]] [[p/q/dup]]"}
+      ],
+      "entries": [
+        {"from": "user", "field": "/definition", "via": "text", "target": "solo", "class": "unresolved", "flags": [], "reason": "not_visible", "candidates": ["w03/solo"]},
+        {"from": "user", "field": "/definition", "via": "text", "target": "dup", "class": "ambiguous", "flags": [], "candidates": ["p/dup", "q/dup"]},
+        {"from": "user", "field": "/definition", "via": "text", "target": "nothing", "class": "unresolved", "flags": [], "reason": "not_defined"},
+        {"from": "user", "field": "/definition", "via": "text", "target": "w03/solo", "class": "resolved", "flags": [], "resolved_to": "w03/solo"},
+        {"from": "user", "field": "/definition", "via": "text", "target": "w03/dup", "class": "unresolved", "flags": [], "reason": "not_defined"},
+        {"from": "user", "field": "/definition", "via": "text", "target": "p/q/dup", "class": "unresolved", "flags": [], "reason": "not_defined"}
+      ],
+      "lints": [],
+      "cycles": []
+    },
+    {
+      "name": "packages-imports-and-exports",
+      "packages": {
+        "policy": {
+          "concepts": [{"id": "rule", "name": "R"}, {"id": "hidden", "name": "H"}, {"id": "deep", "name": "D", "scope": ["s"]}],
+          "exports": ["rule", "s/deep"]
+        }
+      },
+      "concepts": [
+        {"id": "user", "name": "U", "definition": "[[policy:rule]] [[policy:s/deep]] [[policy:hidden]] [[policy:missing]] [[policy:deep]] [[unused:rule]] [[rule]]"}
+      ],
+      "entries": [
+        {"from": "user", "field": "/definition", "via": "text", "target": "policy:rule", "class": "resolved", "flags": [], "resolved_to": "policy:rule"},
+        {"from": "user", "field": "/definition", "via": "text", "target": "policy:s/deep", "class": "resolved", "flags": [], "resolved_to": "policy:s/deep"},
+        {"from": "user", "field": "/definition", "via": "text", "target": "policy:hidden", "class": "unresolved", "flags": [], "reason": "not_exported"},
+        {"from": "user", "field": "/definition", "via": "text", "target": "policy:missing", "class": "unresolved", "flags": [], "reason": "not_exported"},
+        {"from": "user", "field": "/definition", "via": "text", "target": "policy:deep", "class": "unresolved", "flags": [], "reason": "not_exported"},
+        {"from": "user", "field": "/definition", "via": "text", "target": "unused:rule", "class": "unresolved", "flags": [], "reason": "not_imported"},
+        {"from": "user", "field": "/definition", "via": "text", "target": "rule", "class": "unresolved", "flags": [], "reason": "not_defined"}
+      ],
+      "lints": [],
+      "cycles": []
+    },
+    {
+      "name": "pins-compare-all-64-digits",
+      "concepts": [
+        {"id": "x", "name": "X"},
+        {"id": "user", "name": "U", "definition": "[[x@sha256:0123456789abcdef]]", "relations": [
+          {"type": "depends_on", "target": "x@sha256:1f3eac5ee0e400fa1a7be062d9fd720863027304b70e7ba637a993a4057ac1c1"},
+          {"type": "refines", "target": "x@sha256:1f3eac5ee0e400fa1a7be062d9fd720863027304b70e7ba637a993a4057ac1c0"},
+          {"type": "related_to", "target": "nothing@sha256:1f3eac5ee0e400fa1a7be062d9fd720863027304b70e7ba637a993a4057ac1c1"}
+        ]}
+      ],
+      "entries": [
+        {"from": "user", "field": "/relations/0/target", "via": "depends_on", "target": "x@sha256:1f3eac5ee0e400fa1a7be062d9fd720863027304b70e7ba637a993a4057ac1c1", "class": "resolved", "flags": [], "resolved_to": "x"},
+        {"from": "user", "field": "/relations/1/target", "via": "refines", "target": "x@sha256:1f3eac5ee0e400fa1a7be062d9fd720863027304b70e7ba637a993a4057ac1c0", "class": "hash_mismatch", "flags": [], "resolved_to": "x", "digest": "sha256:1f3eac5ee0e400fa1a7be062d9fd720863027304b70e7ba637a993a4057ac1c1"},
+        {"from": "user", "field": "/relations/2/target", "via": "related_to", "target": "nothing@sha256:1f3eac5ee0e400fa1a7be062d9fd720863027304b70e7ba637a993a4057ac1c1", "class": "unresolved", "flags": [], "reason": "not_defined"}
+      ],
+      "lints": [
+        {"from": "user", "field": "/definition", "raw": "[[x@sha256:0123456789abcdef]]"}
+      ],
+      "cycles": []
+    },
+    {
+      "name": "a-pin-on-a-shadowing-lookup",
+      "concepts": [
+        {"id": "x", "name": "X"},
+        {"id": "x", "name": "X", "scope": ["a"]},
+        {"id": "user", "name": "U", "scope": ["a"], "definition": "[[x@sha256:1f3eac5ee0e400fa1a7be062d9fd720863027304b70e7ba637a993a4057ac1c1]] then [[x@sha256:13f104d20f98ef76bae0de0416685292e8b77b07091ed6d370667d773e2f4356]]"}
+      ],
+      "entries": [
+        {"from": "a/user", "field": "/definition", "via": "text", "target": "x@sha256:1f3eac5ee0e400fa1a7be062d9fd720863027304b70e7ba637a993a4057ac1c1", "class": "hash_mismatch", "flags": ["shadowed"], "resolved_to": "a/x", "digest": "sha256:13f104d20f98ef76bae0de0416685292e8b77b07091ed6d370667d773e2f4356"},
+        {"from": "a/user", "field": "/definition", "via": "text", "target": "x@sha256:13f104d20f98ef76bae0de0416685292e8b77b07091ed6d370667d773e2f4356", "class": "resolved", "flags": ["shadowed"], "resolved_to": "a/x"}
+      ],
+      "lints": [],
+      "cycles": []
+    },
+    {
+      "name": "malformed-targets-and-masked-text",
+      "concepts": [
+        {"id": "x", "name": "X", "definition": "see [[Retention Rule]], `[[y]]` and https://e.x/[[y]] and [[y]]", "relations": [{"type": "refines", "target": "Bad Id"}]},
+        {"id": "y", "name": "Y"}
+      ],
+      "entries": [
+        {"from": "x", "field": "/relations/0/target", "via": "refines", "target": "Bad Id", "class": "unresolved", "flags": [], "reason": "malformed"},
+        {"from": "x", "field": "/definition", "via": "text", "target": "y", "class": "resolved", "flags": [], "resolved_to": "y"}
+      ],
+      "lints": [
+        {"from": "x", "field": "/definition", "raw": "[[Retention Rule]]"}
+      ],
+      "cycles": []
+    },
+    {
+      "name": "depends-on-cycles-and-the-cycle-flag",
+      "concepts": [
+        {"id": "a", "name": "A", "definition": "[[b]] [[d]]", "relations": [{"type": "depends_on", "target": "b"}]},
+        {"id": "b", "name": "B", "relations": [{"type": "depends_on", "target": "c"}]},
+        {"id": "c", "name": "C", "relations": [{"type": "depends_on", "target": "a"}, {"type": "related_to", "target": "d"}]},
+        {"id": "d", "name": "D", "relations": [{"type": "depends_on", "target": "a"}, {"type": "depends_on", "target": "d"}]},
+        {"id": "e", "name": "E", "relations": [{"type": "related_to", "target": "f"}]},
+        {"id": "f", "name": "F", "relations": [{"type": "related_to", "target": "e"}]},
+        {"id": "g", "name": "G", "scope": ["s"], "relations": [{"type": "depends_on", "target": "h"}]},
+        {"id": "h", "name": "H", "relations": [{"type": "depends_on", "target": "s/g"}]}
+      ],
+      "entries": [
+        {"from": "a", "field": "/relations/0/target", "via": "depends_on", "target": "b", "class": "resolved", "flags": ["cycle"], "resolved_to": "b"},
+        {"from": "a", "field": "/definition", "via": "text", "target": "b", "class": "resolved", "flags": ["cycle"], "resolved_to": "b"},
+        {"from": "a", "field": "/definition", "via": "text", "target": "d", "class": "resolved", "flags": [], "resolved_to": "d"},
+        {"from": "b", "field": "/relations/0/target", "via": "depends_on", "target": "c", "class": "resolved", "flags": ["cycle"], "resolved_to": "c"},
+        {"from": "c", "field": "/relations/0/target", "via": "depends_on", "target": "a", "class": "resolved", "flags": ["cycle"], "resolved_to": "a"},
+        {"from": "c", "field": "/relations/1/target", "via": "related_to", "target": "d", "class": "resolved", "flags": [], "resolved_to": "d"},
+        {"from": "d", "field": "/relations/0/target", "via": "depends_on", "target": "a", "class": "resolved", "flags": [], "resolved_to": "a"},
+        {"from": "d", "field": "/relations/1/target", "via": "depends_on", "target": "d", "class": "resolved", "flags": [], "resolved_to": "d"},
+        {"from": "e", "field": "/relations/0/target", "via": "related_to", "target": "f", "class": "resolved", "flags": [], "resolved_to": "f"},
+        {"from": "f", "field": "/relations/0/target", "via": "related_to", "target": "e", "class": "resolved", "flags": [], "resolved_to": "e"},
+        {"from": "h", "field": "/relations/0/target", "via": "depends_on", "target": "s/g", "class": "resolved", "flags": ["cycle"], "resolved_to": "s/g"},
+        {"from": "s/g", "field": "/relations/0/target", "via": "depends_on", "target": "h", "class": "resolved", "flags": ["cycle"], "resolved_to": "h"}
+      ],
+      "lints": [],
+      "cycles": [["a", "b", "c"], ["h", "s/g"]]
+    },
+    {
+      "name": "a-hash-mismatch-edge-still-closes-a-cycle",
+      "concepts": [
+        {"id": "a", "name": "A", "relations": [{"type": "depends_on", "target": "b@sha256:0000000000000000000000000000000000000000000000000000000000000000"}]},
+        {"id": "b", "name": "B", "relations": [{"type": "depends_on", "target": "a"}]}
+      ],
+      "entries": [
+        {"from": "a", "field": "/relations/0/target", "via": "depends_on", "target": "b@sha256:0000000000000000000000000000000000000000000000000000000000000000", "class": "hash_mismatch", "flags": ["cycle"], "resolved_to": "b", "digest": "sha256:cc23fdcdb75eae9c88b931a67f3b9a47d9df085671139e7d42f5bb5eb2e6b1d5"},
+        {"from": "b", "field": "/relations/0/target", "via": "depends_on", "target": "a", "class": "resolved", "flags": ["cycle"], "resolved_to": "a"}
+      ],
+      "lints": [],
+      "cycles": [["a", "b"]]
+    },
+    {
+      "name": "report-order-is-canonical-not-input-order",
+      "concepts": [
+        {"id": "z", "name": "Z", "definition": "[[a]]", "relations": [{"type": "refines", "target": "a"}]},
+        {"id": "a", "name": "A", "scope": ["m"], "definition": "[[z]] [[q]]"},
+        {"id": "a", "name": "A"}
+      ],
+      "entries": [
+        {"from": "m/a", "field": "/definition", "via": "text", "target": "z", "class": "resolved", "flags": [], "resolved_to": "z"},
+        {"from": "m/a", "field": "/definition", "via": "text", "target": "q", "class": "unresolved", "flags": [], "reason": "not_defined"},
+        {"from": "z", "field": "/relations/0/target", "via": "refines", "target": "a", "class": "resolved", "flags": [], "resolved_to": "a"},
+        {"from": "z", "field": "/definition", "via": "text", "target": "a", "class": "resolved", "flags": [], "resolved_to": "a"}
+      ],
+      "lints": [],
+      "cycles": []
+    },
+    {
+      "name": "field-order-across-text-fields",
+      "concepts": [
+        {"id": "x", "name": "X", "definition": "[[d]]", "constraints": ["[[c0]]", "[[c1]]"], "examples": ["[[e]]"], "open_questions": ["[[o]]"], "attributes": {"zeta": "[[az]]", "alpha": ["[[aa]]"]}, "relations": [{"type": "related_to", "target": "r", "note": "[[n]]"}]}
+      ],
+      "entries": [
+        {"from": "x", "field": "/relations/0/target", "via": "related_to", "target": "r", "class": "unresolved", "flags": [], "reason": "not_defined"},
+        {"from": "x", "field": "/definition", "via": "text", "target": "d", "class": "unresolved", "flags": [], "reason": "not_defined"},
+        {"from": "x", "field": "/constraints/0", "via": "text", "target": "c0", "class": "unresolved", "flags": [], "reason": "not_defined"},
+        {"from": "x", "field": "/constraints/1", "via": "text", "target": "c1", "class": "unresolved", "flags": [], "reason": "not_defined"},
+        {"from": "x", "field": "/examples/0", "via": "text", "target": "e", "class": "unresolved", "flags": [], "reason": "not_defined"},
+        {"from": "x", "field": "/open_questions/0", "via": "text", "target": "o", "class": "unresolved", "flags": [], "reason": "not_defined"},
+        {"from": "x", "field": "/attributes/alpha/0", "via": "text", "target": "aa", "class": "unresolved", "flags": [], "reason": "not_defined"},
+        {"from": "x", "field": "/attributes/zeta", "via": "text", "target": "az", "class": "unresolved", "flags": [], "reason": "not_defined"},
+        {"from": "x", "field": "/relations/0/note", "via": "text", "target": "n", "class": "unresolved", "flags": [], "reason": "not_defined"}
+      ],
+      "lints": [],
+      "cycles": []
+    }
+  ]
+}
