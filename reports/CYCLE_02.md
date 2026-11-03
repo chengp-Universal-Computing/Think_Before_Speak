@@ -27,16 +27,16 @@ the runner appends its measured record between `runner:begin` and `runner:end` m
 |---|---|---|
 | Concept References | **Parser built** (session 25) | `tbs/references.py`, spec §3 draft 1, 46 shared conformance cases |
 | Dependency Resolution | **Resolver built** (session 26) | `tbs/resolver.py`, `tbs/canonical.py`, spec §4.2 and §4.4 draft 2, EXP-0023 |
-| Lexical Scope | **§4.1 and §4.2 built** (session 26). §4.3 (receiver parity over packets) needs the closure. | Draft defaults for D1 and D2 implemented, not settled |
-| Context Closure | **Built** (session 27), with 0.1 mode | `tbs/closure.py`, spec §5 draft 3 (six choices for the owner), EXP-0025. D3 and D4 run on their draft defaults. |
-| Recursive Inlining | **Built as a text function** (session 27). Not yet wired into a packet rendering. | `tbs/inline.py`, `tests/test_inline.py`, spec §6 draft 3 (four choices). Cost on saved packets not measured: no Cycle 1 packet has an in-text reference. |
-| Portable Representation Packages | **Built** (session 27): `tbs.package/0.1` | `tbs/package.py`, `tests/test_package.py`, spec §8 draft 3 (five choices for the owner). The packet's self-contained and pinned modes wait for 0.2 packets (§9). |
-| Chrome MV3 extension | Not started | ADR-0004 §4. Its port has a regex portability check (`tbs/portable_regex.py`) and shared cases to pass: references, digests and resolver (`docs/protocol/conformance/`). |
-| Comparison with natural-language baselines | **Pre-registered** (session 27): EXP-0024, arms 1 to 4 and 3L, crossed with the guess instruction | `research/experiments/EXP-0024-cross-context-preregistration.md`. D5 is still provisional; linker v1 is spec §3.4 |
-| Installable extension prototype | Not started | |
-| Verified concept compilation | Partly: the parser, digest and resolver (session 26), and the closure with 0.1 mode (session 27). 0.2 packets, packages, inlining and the CLI are not built. | The Cycle 1 reference is pinned by `tests/test_cycle1_packets.py`; EXP-0023, EXP-0025 |
-| Cross-context communication tests | **Dev stage done** (session 27). Checker built and repaired after the dev review; linker v1 frozen; 2 dev tasks accepted, reviewed, repaired and frozen (`research/benchmarks/cross_context_v1/dev.json`); 8 held-out briefs hashed. No held-out task exists yet. | `research/benchmarks/cross_context.py`, `tbs/linker.py`, EXP-0024 |
-| This report | Sessions 25 to 27 | |
+| Lexical Scope | **§4.1 and §4.2 built** (session 26); **§4.3, receiver parity over packets, built** (session 28) | Draft defaults for D1 and D2 implemented, not settled. `tests/test_packet02.py` checks parity on 300 seeded workspaces. |
+| Context Closure | **Built** (session 27), with 0.1 mode. Session 28 added choice 7 (the depth limit). | `tbs/closure.py`, spec §5 draft 4 (seven choices for the owner), EXP-0025. D3 and D4 run on their draft defaults. |
+| Recursive Inlining | **Built as a text function** (session 27), and **a packet rendering option**, off by default (session 28) | `tbs/inline.py`, `tests/test_inline.py`, spec §6 draft 3 (four choices). Cost on saved packets not measured: no Cycle 1 packet has an in-text reference. |
+| Portable Representation Packages | **Built** (session 27): `tbs.package/0.1`. The packet's self-contained and pinned modes were built in session 28. | `tbs/package.py`, `tests/test_package.py`, spec §8 draft 3 (five choices for the owner); `tbs/packet02.py` |
+| Chrome MV3 extension | **First increment built** (session 28): manifest (`activeTab` and `scripting` only), a popup with the "ask the assistant to clarify first" action, data exported from Python, structural tests, an owner checklist. The offline checker is not ported (`det_v2`'s regexes are outside the portable subset). No JavaScript has been run: there is no `node` and no browser in sessions. | `extension/`, `tbs/extension_export.py`, `tests/test_extension.py`, `extension/INSTALL.md`; ADR-0004 §4 |
+| Comparison with natural-language baselines | **Pre-registered** (session 27): EXP-0024, arms 1 to 4 and 3L, crossed with the guess instruction. **Driver complete and the dev pipeline run** (session 28; 21 calls, USD 0.15, dev only). Held-out runs not started. | `research/experiments/EXP-0024-cross-context-preregistration.md`, `research/experiments/exp_0024_runs.py`, `research/experiments/EXP-0024/runs/`. D5 is still provisional; linker v1 is spec §3.4 |
+| Installable extension prototype | **Loadable unpacked, not yet verified** (session 28). One of its two actions is built. The owner checklist in `extension/INSTALL.md` has not been run. | `extension/` |
+| Verified concept compilation | **Mostly built.** The parser, digest and resolver (session 26); the closure with 0.1 mode, packages and inlining (session 27); `tbs.packet/0.2` with its rendering, receiver parity, inlining as a rendering option, and the CLI's `compile`, `resolve`, `pack` and 0.2 `verify` (session 28). No shared conformance cases for packets yet, for the extension's port. | The Cycle 1 reference is pinned by `tests/test_cycle1_packets.py`; EXP-0023, EXP-0025; `tests/test_packet02.py`, `tests/test_cli02.py`; spec draft 4 |
+| Cross-context communication tests | **Tasks frozen and labelled** (session 28). The dev stage was done in session 27. In session 28 the 8 held-out tasks were authored blind, all accepted with no repair round, and frozen (`research/benchmarks/cross_context_v1/heldout.json`, sha256 `6cbd5e41…`). Section 9's validity checks pass on all 8. The second labeller matched all 55 author referents. The held-out runs come next, in testing_verification. | `research/benchmarks/cross_context.py`, `tbs/linker.py`, EXP-0024 |
+| This report | Sessions 25 to 28 | |
 
 ## Runner session 25 (2026-11-03): the reference parser (spec §3) and spec draft 1
 
@@ -408,3 +408,161 @@ its candidate, and each unresolved entry starts at a determiner or a possessive 
 - running the second labeller;
 - driver part 2: the runs, the cost cap, and arms 3, 3L and 4;
 - 0.2 packets with their rendering (spec §9), which arms 3 and 3L need.
+
+## Runner session 28 (2026-11-03): the 0.2 packet, driver part 2, the CLI, held-out authoring, the extension's first increment
+
+The session started at about 20:52Z, in the implementation phase.
+- **Experiment calls.** It made 21, all in EXP-0024's dev pipeline run (below): 3 digest calls and
+  18 haiku receiver calls, for USD 0.152.
+- **Subagents.** It also used 9: the 8 held-out task authors and the second labeller. The
+  ledger misses their tokens.
+
+**Owner input: none found.** ADR-0004 is still "proposed" (line 3), the working tree started clean
+at `89075ec` (the runner's session-27 commit), and no file records an owner decision.
+
+**Held-out authors first.** At 20:53:30Z, after checking 14 registered hashes (the 8 briefs, the
+template, the checker, driver part 1, the analysis, linker v1 and the labeller brief; all equal),
+8 fresh authors were launched in the background with EXP-0024's exact prompt and their own ids.
+
+**The 0.2 packet (spec §9): `tbs/packet02.py`**, built while the authors ran.
+- `build` makes a `tbs.packet/0.2` document from the closure (§5): concepts in breadth-first
+  order with full digests, imports, the closure report, the resolution report, `mentions` and
+  notes. `to_json` writes its bytes, and `load` verifies everything it can recompute.
+- `compile_message` is the deterministic pipeline for prose: linker v1 picks the primaries, and
+  its open mentions go in the packet.
+- **Receiver parity (§4.3)** is computed against the packet. A reference the closure left out is
+  reported as class `left_out`, even when the packet carries another concept with that id at an
+  outer scope, which the packet's own concepts would otherwise find.
+- **D8 gets a draft default:** the hashed `mentions` field. A non-empty list makes the packet
+  `needs_clarification`.
+- **Import modes (§8).** Self-contained packets carry the imported concepts they use. Pinned
+  packets carry `{name, version, hash}`, and loading them needs the package; a stale package is
+  an error.
+- **The markdown rendering** follows 0.1. It adds aliases, the message's open mentions, imports
+  and a "Left out" list. Inlining (§6) is an option, off by default, which never inlines a
+  left-out reference.
+- Spec draft 4 records seven packet choices for the owner.
+
+**A gap in §5, found while writing §4.3.** At the depth limit, the closure did not list references
+that are not followed, so a packet would have reported their targets as undefined. §5 choice 7
+lists them as `not_followed` (`tbs/closure.py`). The 0.1 mode is unchanged, and the EXP-0024 arms
+use no depth limit.
+
+**Measured** (real commands and outputs):
+- `python3 -m unittest tests.test_packet02`, 19 tests. On the first run, one error: the
+  property test keyed the workspace report by concept and field, but one text field can hold
+  several references (`orchestrator/state/s28_debug_parity.py` found it on seed 7). The test now
+  pairs the two canonically ordered reports, with the module unchanged. The property test runs
+  300 seeded workspaces and must hit every branch: references left out by `not_followed` and by
+  `depth`, local and import resolution, the three blocking classes, and both import modes.
+- **EXP-0024 driver part 2** (`research/experiments/exp_0024_runs.py`): arms 3, 3L and 4, the
+  digest writer with one retry, receiver jobs, a cost cap shared across phases, scoring rows for
+  the analysis, the section 9 validity checks, Q4's gold rule and a `run` command for each
+  phase. Its 11 tests use fake calls only.
+- **Dev validity** (dev data, never pooled): both dev tasks pass.
+  - Section 9's "arm 2 holds every required value" was read, before any held-out task existed,
+    as every stated value plus every input of a derived value: checker repair (a) keeps derived
+    values out of the context. The literal reading failed on exactly the two derived checks.
+  - Arm 3 carries every required value except the derived one, and all of its inputs, in 34%
+    (D01) and 40% (D02) of arm 2's characters.
+- **The CLI** gained `compile`, `resolve` and `pack`, and `verify` and `render` now read 0.2
+  packets and packages (`tests/test_cli02.py`, 4 tests). 0.1 files behave exactly as before.
+
+**The dev pipeline run (real, EXP-0024 section 7 step 2).** These are dev numbers, never pooled.
+It came after the driver, the packet and the closure were registered by hash.
+- **Calls.** 3 digest calls (CLI default model, reported as `claude-opus-5-5`) and 18 haiku
+  receiver calls, with no CLI error, for **USD 0.152**. D02's arm 4 had no accepted digest, so
+  its 2 receiver jobs were skipped.
+- **Required checks passed**, at G0 and then G1, over 1 run per task and arm:
+  - arm 1: 0/16 and 0/16. Every defined referent and gap was flagged, with nothing fabricated;
+  - arm 2: 16/16 and 16/16;
+  - arm 3: 16/16 and 15/16;
+  - arm 3L: 14/16 and 14/16. These miss the one referent linker v1 does not link, which the
+    receiver flagged;
+  - arm 4: 9/9 and 9/9, D01 only.
+- **Gaps.** All 4 were flagged in arms 2, 3 and 3L.
+- **Input tokens.** Arm 3 used 0.51 of arm 2's mean input tokens at G0.
+- **One arm-3 artifact at G1 failed 8 forbidden checks.** It echoed old values as metadata
+  (`"replaces": ...`, `"rejected_options": ...`). This is the "set-aside" behaviour EXP-0017
+  saw, and it is scored as registered.
+- **Repair (c) to the arm-4 acceptance rule**, made before any held-out digest. Both D02 digests
+  were rejected only because "the start-time change" contains a concept id that is also an
+  ordinary hyphenated compound. Part 2 now counts a hyphen-only lowercase id only in backticks.
+  Part 1 is unchanged, and so are every arm's material and the scoring. On D02's stored attempts
+  the repaired rule accepts both.
+- **Q4's gold rule** (EXP-0024 section 3) is now code: `exp_0024_runs.gold`, written before any
+  label existed.
+- **A review for the real runs** found one bug before any held-out call: the elicitor phase's two
+  planned runs (on the dev and the held-out file) would both have written `elicit.json`. `run`
+  now names that file by the task file. It also refuses to overwrite any existing result file
+  without `--force`.
+- **A dry run with fake calls on the frozen held-out file** builds and scores all 160 receiver
+  jobs, the 16 gold jobs and the 8 digest jobs, and writes them in the audit's form.
+- **The call-cost audit** (`tests/test_call_costs.py`) failed on the first dev files: a skipped
+  job was a row with no cost, and digest costs sat outside `rows[]`. The driver now writes one
+  row per call, and skipped jobs apart. A retried job's cost sums both attempts. The two dev files
+  were restructured to match, with no value changed. The audit is clean: EXP-0024 has 21 calls
+  for USD 0.15, and all experiments together have 1,527 calls for USD 16.70.
+
+**Held-out authoring (real).** All 8 authors reported between 21:21Z and 21:28Z, and all 8 tasks
+were accepted with no repair round.
+- **Checker runs.** 5 tasks passed on the author's first run. 3 needed a second, after the author
+  fixed its own file: two had too few context words, and one had its flag lines inside JSON
+  strings. The session's own checker run accepted each file.
+- **Size.** In total: 15,629 context words, 180 concepts, 40 defined referents and 15 gaps, and
+  98 checks (56 required, one derived per task, and 42 forbidden).
+- **Cost.** 1,706 to 2,051 s per author, and 915,624 subagent tokens in all, which the ledger
+  misses.
+- **The freeze** came at 21:27:58Z, after the dev run and its review, as section 7 orders:
+  `research/benchmarks/cross_context_v1/heldout.json`, sha256 `6cbd5e41…`.
+- **Validity** (section 9, read as counts only). It passes on all 8 tasks: the checker, the oracle
+  and null receivers, arm 1 holding no value, and arm 2 holding every stated value and every
+  derived input. Arm 3 carries 48 of the 56 required values. The 8 it misses are exactly the
+  derived values, and it carries all of their inputs.
+- **The second labeller** was launched at about 21:28Z, on the view and the filled registered
+  brief. It reported after 416 s (111,644 subagent tokens) with 55 labels and no label issue.
+  They match every author referent, all 40 defined referents and all 15 gaps, so Q4's gold is the
+  full set. Agreement this complete between two Claude models may be shared bias, as EXP-0024
+  section 11 says. The labels are committed as `research/experiments/EXP-0024/labels.json`.
+
+**Tests and gates.** At the end of the session, 502 tests pass (460 before it) and all 5 gates
+pass (`python3 -m gates check`, about 21:44Z, on the final tree). The elicitation champion is unchanged at F1 0.9388. EXP-0024
+lists the hash of every file the held-out runs will use.
+
+**The extension prototype, first increment** (`extension/`; ADR-0004 §4), built in the session's
+last part.
+- **The manifest.** MV3, with permissions `activeTab` and `scripting` only. It has no host
+  permissions, no declared content script and no background worker. The toolbar popup opens with
+  Ctrl+Shift+Y.
+- **"Ask the assistant to clarify first."** After a user gesture, the popup injects one
+  self-contained function with `chrome.scripting.executeScript`. The function appends an
+  instruction to the focused textarea or contenteditable box. It uses the native value setter, or
+  `insertText` for rich editors.
+  - The instruction condenses guideline v2, with one line for each of the model elicitor's 7
+    issue kinds. It comes from `tbs/extension_export.py`, the one source of truth, as
+    `extension/generated/tbs_data.js`.
+  - The popup says the full guideline was tested only with Claude models, and that this condensed
+    instruction has not been tested with any model.
+- **"Check my request offline"** is shown disabled. It needs the `det_v2` port.
+- **`tests/test_extension.py`, 7 tests:**
+  - the manifest and its least privilege, and every referenced file exists;
+  - no inline scripts;
+  - a static scan for network and remote-code APIs (`fetch`, XHR, WebSocket, `eval`, remote URLs
+    and others), with a test that the scanner catches each pattern;
+  - the generated data equals the Python export;
+  - the instruction covers every guideline kind.
+- **`extension/INSTALL.md`** has the owner checklist: load unpacked, a local test page, a chat
+  site, frames, network.
+- **Not run.** Sessions have no `node` and no browser, so no JavaScript has been parsed or run by
+  any tool. Its behaviour is unverified until the owner runs the checklist.
+
+**Not done:**
+- the rest of the MV3 extension: the offline checker. `det_v2`'s rules are Python regexes outside
+  the portable subset, so exporting them needs a translation or token steps, with shared cases.
+  - An inventory (`orchestrator/state/s28_det_v2_inventory.py`) finds 7 of its 8 module-level
+    regexes non-portable. They hold 36 constructs: 15 `\b`, 8 `\w`, 7 `\s` and 6 lookarounds.
+  - Its 25 word lists (1,801 entries) export directly.
+  - The owner checklist has not been run;
+- the held-out runs, the gold check and the model elicitors. They belong to testing_verification,
+  from 01:27:46Z;
+- shared conformance cases for 0.2 packets, for a JavaScript port.

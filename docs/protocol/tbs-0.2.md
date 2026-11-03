@@ -1,8 +1,14 @@
 # TBS protocol 0.2: references, scope, closure and packages (draft)
 
-- Status: **draft 3** (runner session 27, 2026-11-03; draft 2 was session 26, draft 1 session 25,
-  draft 0 session 13). It is for the owner to review together with ADR-0004, which is itself only
-  proposed.
+- Status: **draft 4** (runner session 28, 2026-11-03; draft 3 was session 27, draft 2 session 26,
+  draft 1 session 25, draft 0 session 13). It is for the owner to review together with ADR-0004,
+  which is itself only proposed.
+- **Changes in draft 4.** §9 is implemented as `tbs/packet02.py` (`tests/test_packet02.py`), with
+  its markdown rendering, receiver parity over packets (§4.3) and the two import modes of §8. §9
+  records seven packet choices for the owner. D8 gets a draft default: the `mentions` field.
+  Implementing §4.3 found a gap in §5: a concept at the depth limit did not list its references
+  that are not followed, so a packet would report their targets as undefined. §5 choice 7 fixes
+  it in `tbs/closure.py`; the 0.1 mode is unaffected.
 - **Changes in draft 3.** §3.4, the mention linker (linker v1), adds D5's draft recommendation as
   exact rules: tokens, case, plurals, joined tokens, labels, longest match, and which definite
   descriptions count as unresolved. It is provisional until the owner decides D5. It was frozen
@@ -25,8 +31,12 @@
 
   - packages of §8 (`tbs/package.py`, `tests/test_package.py`, draft 3);
   - inlining of §6 as a text function (`tbs/inline.py`, `tests/test_inline.py`, draft 3).
+  - 0.2 packets of §9 with their markdown rendering, §4.3 receiver parity over packets, and the
+    self-contained and pinned modes of §8 (`tbs/packet02.py`, `tests/test_packet02.py`, draft 4).
 
-  0.2 packets with their rendering, and §4.3 receiver parity over packets, are not built.
+  Inlining is a packet rendering option, off by default (`render_markdown(..., inline_depth=k)`,
+  draft 4). The CLI has `compile`, `resolve` and `pack`, and `verify` and `render` read 0.2
+  packets and packages (`tests/test_cli02.py`). The runner still reads only 0.1 packets.
 - §11 lists the decisions still open. None of D1 to D8 is settled.
   - Draft 1 added a recommendation for D5, and draft 3 specifies it as §3.4.
   - Draft 3 adds D8: where a packet carries the linker's questions about its message.
@@ -435,6 +445,13 @@ Each is for the owner to confirm.
    - on 300 generated workspaces, the 0.1-mode packet equals `Composer.compose` in JSON and
      markdown;
    - all 55 saved Cycle 1 sender packets are rebuilt identically.
+7. **At the depth limit, a reference that is not followed is still listed** (draft 4), as
+   `not_followed`, when it resolves to a workspace concept outside the closure. Step 4 above
+   listed only followed references there. A packet then reported the target as undefined, or, if
+   the packet carried another concept with that id at an outer scope, as that concept (§4.3).
+   Found while writing §4.3 for packets, not from benchmark data; `tests/test_closure.py` has a
+   case for it, and the packet's property test exercises it. The 0.1 notes use only `depth`
+   entries, so 0.1 mode is unchanged (both checks above still pass).
 
 ## 6. Recursive inlining (a rendering option, off by default)
 
@@ -458,6 +475,13 @@ Each is for the owner to confirm.
 4. **Text masked by §3.2** holds no references, so it is never inlined.
 
 Cost on saved packets has not been measured yet: no Cycle 1 packet has an in-text reference.
+
+**In a packet (draft 4).** `tbs/packet02.py` renders inlined packets with
+`render_markdown(doc, inline_depth=k)`; `inlining_added` gives the characters added. References
+resolve against the packet (§4.3). A reference listed in `closure.left_out` stays as written, even
+when the packet carries another concept with that id at an outer scope: inlining that concept's
+definition would hand the reader the wrong meaning (§9, packet choice 1). `tbs/inline.py` gained
+an optional `skip` hook for this; without it, behaviour is unchanged.
 
 ## 7. Hashes and bytes
 
@@ -571,16 +595,70 @@ Each is for the owner to confirm.
 | `status` | `ready` or `needs_clarification` (derived) |
 | `primary` | the targets the sender selected, in order |
 | `concepts` | the closure, in breadth-first order |
-| `imports` | `[{name, version, hash, concepts?}]` (optional; `concepts` only when self-contained, §8) |
+| `imports` | `[{name, version, hash, concepts?}]` (`concepts` only when self-contained, §8; draft 4 always writes the field, possibly empty) |
 | `closure` | `{follow, text_refs, depth, max_concepts, max_chars, left_out}` |
-| `resolution` | `[{from, field, via, target, class, flags, reason?, resolved_to?, digest?, candidates?}]` (optional; receivers recompute it and compare). Draft 2 adds `via` (relation type or `text`), `reason` (§4.2, on `unresolved`) and `digest` (the found concept's digest, on `hash_mismatch`). |
+| `resolution` | `[{from, field, via, target, class, flags, reason?, resolved_to?, digest?, candidates?}]` (optional; receivers recompute it and compare). Draft 2 adds `via` (relation type or `text`), `reason` (§4.2, on `unresolved`) and `digest` (the found concept's digest, on `hash_mismatch`). Draft 4 adds class `left_out`, with the closure's `reason` (packet choice 1). |
+| `mentions` | (draft 4, D8 draft default) the mention linker's `ambiguous` and `unresolved` entries over the intent: `[{kind, text, candidates}]`, candidates as qualified targets |
 | `open_questions` | derived from the concepts |
 | `notes` | strings, hashed in 0.2 |
 | `hash` | the packet digest (§7.2) |
 
 `status` is `needs_clarification` if any of these hold:
 - a concept has an open question or no definition;
-- a reference is `unresolved`, `ambiguous` or `hash_mismatch`.
+- a reference is `unresolved`, `ambiguous` or `hash_mismatch`;
+- `mentions` is not empty (draft 4).
+
+**Packet choices (draft 4, implemented in `tbs/packet02.py`, tested in `tests/test_packet02.py`).**
+Each is for the owner to confirm.
+1. **Resolution is computed against the packet** (§4.3), its concepts and its imports. A
+   reference listed in `closure.left_out` (matched on `from`, `via` and `target`) gets class
+   `left_out` and the closure's `reason`, whatever the packet's own concepts would make of it.
+   `left_out` does not block. This is how §4.3's "reported as `left_out`" is written in the report.
+2. **`closure.left_out` lists only references to workspace concepts.** A reference at the depth
+   limit whose target does not resolve was not left out: it is undefined. The packet reports it
+   in `resolution` as the packet resolves it, which blocks. A receiver can then recompute the
+   whole report from the packet alone. `tbs/closure.py` still lists it, because the 0.1 notes
+   need it.
+3. **The packet digest** (§7.2) is computed with every concept document, in `concepts` and in
+   `imports[].concepts`, replaced by its digest. So `confidence`, `source` and `version` stay
+   outside it, as in packages, and no float enters it. Field order inside the hashed object does
+   not matter (keys are sorted), but list order does: concepts are in breadth-first order.
+4. **Mentions** (D8, draft default) hold each distinct linker entry once, in text order. They are
+   a sender claim: hashed, not recomputed, because the receiver does not hold the workspace.
+5. **A packet may have no primaries**, for a message whose mentions link nothing. Its closure is
+   then empty. It still needs an intent. A primary cut by a budget stays in `primary`, the
+   sender's choice, and its `left_out` entry (`via` `primary`) explains its absence.
+6. **Fields** are written in the order of the table above. `resolution` is optional (D6); every
+   other field is always present, and `imports` and `mentions` may be empty lists.
+7. **Markdown** follows the 0.1 rendering. It adds:
+   - qualified ids;
+   - `also called` for aliases;
+   - in "Clarify before acting": the message's open mentions first, then concept questions,
+     missing definitions and blocking references;
+   - "Imported concepts" (self-contained mode) and "Imports" (pinned mode);
+   - "Left out", with each reason in words.
+
+   Attribute values that are not strings are written as JSON. 0.1 wrote Python's `repr`, which a
+   JavaScript port cannot reproduce. A multi-line intent goes below the title.
+
+**Checked in `tests/test_packet02.py`:**
+- the field order, the closure report and the resolution classes;
+- the bytes round trip, and identical bytes from two builds;
+- 18 kinds of tampering or malformed input, each rejected with `PacketError`. Changing
+  `confidence` is not tampering;
+- choice 1 against a shadowing concept, the depth limit, budgets and blocking references;
+- mentions from linker v1, and a packet with no primaries;
+- self-contained and pinned imports, and a missing or stale pinned package;
+- a golden rendering;
+- 0.1 packets loaded through `load_any`.
+
+A property test runs on the resolver's 300 seeded workspaces, which have sections, shadowing,
+cycles, imports and pins. It uses random primaries, `follow`, `text_refs`, depth and import mode,
+and checks receiver parity: loading the bytes recomputes the identical report, in any concept
+order. It also checks agreement with the sender's workspace:
+- a reference that resolves to a carried concept or an import resolves to the same target;
+- a reference to a workspace concept that is not carried is `left_out`;
+- a reference that blocks in the workspace still blocks.
 
 ## 10. Conformance tests (what "verified compilation" means)
 
@@ -623,4 +701,4 @@ These follow ADR-0004 section 3.
 | D5 | How a message written in prose gets references: sender-side linking or a deterministic mention linker (ADR-0004 section 5) | Not decided; it has to be decided before the cross-context benchmark is registered. Draft 1 recommends, pending the owner, a deterministic mention linker over concept names and D7 aliases. The CLI and the extension would offer its matches for the sender to accept as `[[id]]`, so sender-side linking becomes a UI on the linker's output. Reasons: the linker runs without a model, which is the property ADR-0004 section 5 names as TBS's distinct contribution (only the gold labels need labellers); and the measure is then the linker itself, not how diligent a sender is. Draft 3 specifies the rule as §3.4 (linker v1): case, word boundaries, plurals and which definite descriptions count as unresolved. EXP-0024 registered it as provisional. |
 | D6 | Do packets carry the resolution report? | Optional. Receivers always recompute it and compare. |
 | D7 | Concept `aliases` (names a mention linker may match) | Added as an optional list of strings. They are hashed, because they change what a message can refer to. |
-| D8 | Where a packet carries the linker's questions about its message (§3.4 rule 9). §9's `open_questions` are derived from concepts, and an unresolved mention in the intent belongs to no concept. Found in draft 3, while EXP-0024's arm 3L was designed. | Not decided. Proposal: a hashed packet field `mentions`, which holds the linker's `ambiguous` and `unresolved` entries over the intent as `{kind, text, candidates}`. A non-empty `mentions` makes the packet `needs_clarification`. Receivers recompute it only if they hold the same workspace, so it is a sender claim, like `notes`. |
+| D8 | Where a packet carries the linker's questions about its message (§3.4 rule 9). §9's `open_questions` are derived from concepts, and an unresolved mention in the intent belongs to no concept. Found in draft 3, while EXP-0024's arm 3L was designed. | Not decided. Proposal: a hashed packet field `mentions`, which holds the linker's `ambiguous` and `unresolved` entries over the intent as `{kind, text, candidates}`. A non-empty `mentions` makes the packet `needs_clarification`. Receivers recompute it only if they hold the same workspace, so it is a sender claim, like `notes`. **Draft 4 implements this proposal as the draft default** (§9, packet choice 4), because EXP-0024's arm 3L needs a place for these questions. The owner may still choose otherwise. |

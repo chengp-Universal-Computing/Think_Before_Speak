@@ -102,6 +102,21 @@ class Reasons(unittest.TestCase):
         self.assertEqual([k[1] for k in cl.concepts], ["a", "b"])
         self.assertEqual([(x.source, x.target, x.reason) for x in cl.left_out], [("b", "c", DEPTH)])
 
+    def test_unfollowed_reference_at_the_depth_limit_is_listed(self):
+        """Choice 7 (draft 4): a concept at the depth limit lists its resolved references that are
+        not followed, so a packet can report every target it does not carry (spec 4.3)."""
+        u = unit({"id": "a", "relations": [{"type": "depends_on", "target": "b"}]},
+                 {"id": "b", "definition": "see [[t]]", "relations": [
+                     {"type": "related_to", "target": "r"}, {"type": "depends_on", "target": "c"},
+                     {"type": "related_to", "target": "ghost"}, {"type": "related_to", "target": "a"}]},
+                 {"id": "c"}, {"id": "r"}, {"id": "t"})
+        cl = close(u, ["a"], depth=1, text_refs=False)
+        self.assertEqual([k[1] for k in cl.concepts], ["a", "b"])
+        self.assertEqual([(x.source, x.via, x.target, x.reason) for x in cl.left_out],
+                         [("b", "related_to", "r", NOT_FOLLOWED), ("b", "depends_on", "c", DEPTH),
+                          ("b", "text", "t", NOT_FOLLOWED)])
+        self.assertEqual([(x.source, x.target) for x in cl.unresolved], [("b", "ghost")])
+
     def test_concept_budget_cuts_in_breadth_first_order(self):
         u = unit({"id": "a", "relations": [{"type": "depends_on", "target": "b"},
                                            {"type": "depends_on", "target": "c"}]},

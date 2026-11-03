@@ -1,8 +1,16 @@
 # EXP-0024 (pre-registration): messages that refer to context the receiver never saw
 
-- Date: 2026-11-03, runner session 27, Cycle 2, research_planning. **Status: registered, not
-  run.** No task, author brief, checker output, sender output or receiver output exists. This
-  record fixes the design of ADR-0004 section 5 before any of them exist.
+- Date: 2026-11-03, runner session 27, Cycle 2, research_planning. When it was written, no task,
+  author brief, checker output, sender output or receiver output existed. This record fixes the
+  design of ADR-0004 section 5 before any of them existed.
+- **Status (end of runner session 28).**
+  - Registered.
+  - The 2 dev and 8 held-out tasks are authored, accepted and frozen.
+  - The dev pipeline has run: 21 calls, USD 0.152, dev only.
+  - The second labeller has run. Its gold is all 55 author referents (see "The labeller's
+    outcome").
+  - The held-out runs, the gold check and the model elicitors have not started.
+  - No held-out result exists.
 - Plan: `research/decisions/ADR-0004-cycle2-plan.md` section 5. The ADR is still **proposed**:
   the owner has not approved it. This design follows it, and it fixes the inputs the ADR left
   open (its "Review", item 6).
@@ -458,6 +466,167 @@ than this session had left.
   `tests/test_exp_0024_analysis.py` is `49620fc06845...`. They supersede `ceffc396...`. Nothing
   else in the analysis changed.
 
+**Held-out authors, launched at 20:53:30Z (runner session 28).**
+- **Hashes checked first** (`python3 orchestrator/state/hashes.py ...`). All 14 equal the values
+  recorded above:
+  - the 8 held-out briefs;
+  - the template (`f4a4bdce...`);
+  - the checker (`4c84949c...`);
+  - driver part 1 (`a4af4444...`) and the analysis (`34aebedc...`);
+  - linker v1 (`6a908ca1...`);
+  - the labeller brief (`40d76858...`).
+
+  Each brief names its own output file and the checker command for it.
+- **Launch.** 8 fresh general-purpose subagents (default model) run in the background, one per
+  held-out brief. Each prompt is the exact prompt quoted above, with its own id in the brief path
+  and the output path (`orchestrator/state/cc_v1/H0N.json`). No prompt mentions the linker, arms
+  or scoring. `orchestrator/state/cc_v1/` held only D01 and D02 at launch.
+- **What the session reads.** Held-out files only through checker output and counts, until the
+  runs (section 2).
+- **Outcome: all 8 accepted, with no repair round.** Each author reported between 21:21Z and
+  21:28Z. The session's own checker run (`python3 -m research.benchmarks.cross_context --tasks
+  orchestrator/state/cc_v1/H0N.json --check`) printed `"ok": true` with no issues for each.
+
+  | Task | Accepted on the author's run | Documents | Context words | Concepts | Defined + gaps | Checks | Message / work order words | Seconds | Tool uses | Subagent tokens |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | H01 | 2nd (1st: 1,719 context words) | 3 | 1,936 | 21 | 5 + 1 | 12 | 60 / 21 | 1,804 | 10 | 103,001 |
+  | H02 | 2nd (1st: its `UNRESOLVED:` lines were inside JSON strings) | 4 | 1,969 | 25 | 5 + 2 | 14 | 68 / 33 | 2,038 | 11 | 131,234 |
+  | H03 | 1st | 3 | 1,961 | 24 | 5 + 2 | 14 | 71 / 26 | 2,004 | 7 | 124,083 |
+  | H04 | 1st | 3 | 1,992 | 20 | 5 + 2 | 12 | 66 / 25 | 2,051 | 7 | 138,649 |
+  | H05 | 2nd (1st: 1,767 context words) | 3 | 1,912 | 22 | 5 + 2 | 11 | 70 / 17 | 1,746 | 9 | 92,378 |
+  | H06 | 1st | 3 | 1,849 | 26 | 5 + 2 | 10 | 72 / 21 | 1,770 | 9 | 100,877 |
+  | H07 | 1st | 3 | 2,074 | 21 | 5 + 2 | 12 | 71 / 13 | 1,987 | 6 | 132,158 |
+  | H08 | 1st | 3 | 1,936 | 21 | 5 + 2 | 13 | 75 / 31 | 1,706 | 6 | 93,244 |
+
+  - **Totals.** 15,629 context words, 180 concepts, 40 defined referents and 15 gaps, and 98
+    checks (56 required, each task with exactly 1 derived, and 42 forbidden). The authors used
+    915,624 subagent tokens, which the token ledger misses.
+  - **The authors' fixes.** The 3 that needed a second run fixed their own file: 2 added
+    unreferenced context, and 1 moved its flag lines out of the JSON.
+  - **Denied commands.** 4 authors (H01, H02, H04, H06) report that their first checker call was
+    denied because they had wrapped it in `cd` and `echo`. The bare command from the brief ran.
+    All 8 report opening only their brief and their output file.
+  - **Doubts the authors raised**, kept for the gold check of section 7:
+    - bare-number patterns that could match an unrelated number (H01, H02, H04, H08);
+    - derived checks that pass only on the computed form (all 8);
+    - broad forbidden patterns (H01, H03, H06, H07);
+    - gaps a careful reader might spot (H01, H03, H05, H06, H07).
+
+    H02 notes that an `UNRESOLVED:` written inside a JSON string is not a flag line under the
+    registered rule. H05 and H07 wrote theirs as `# UNRESOLVED:`, which the flag-line rule
+    accepts.
+
+**Held-out tasks frozen at 21:27:58Z** with `exp_0024.freeze` (30 s stability, each file accepted,
+ids equal to the file stems), through `orchestrator/state/s28_freeze_heldout.py`.
+- The result is `research/benchmarks/cross_context_v1/heldout.json`, sha256
+  `6cbd5e41e99ccb981f8e2a3f77a77850cada913f9f2c98fab2f5ec523f6cd335`. Pinning it is the owner's
+  action.
+- **Order.** It came after the dev pipeline run and its review, so section 7's steps 2 and 3 ran in
+  the registered order.
+- **The labeller's inputs**, written by the same script:
+  - the view `orchestrator/state/cc_v1/labeller_view.json` (sha256 `18fb0c3c...`), from
+    `exp_0024.labeller_view`: id, context, message and work order only;
+  - the registered brief with `{VIEW}` and `{OUT}` filled in,
+    `orchestrator/state/cc_v1/labeller_brief_filled.md` (sha256 `f9302cbe...`).
+
+**Validity checks of section 9 on the frozen file** (`python3 -m research.experiments.exp_0024_runs
+validity --tasks research/benchmarks/cross_context_v1/heldout.json`, exit 0; read as counts and
+check ids only).
+- The gating checks pass on all 8 tasks:
+  - the checker reports 0 issues;
+  - the oracle scores every defined referent `correct` and every gap `flagged`, and passes every
+    check;
+  - the null receiver scores everything `omitted`;
+  - arm 1's input holds no required value;
+  - arm 2's input holds every stated required value and every input of each derived one.
+- Arm 3's carried share (reported, not a gate): 48 of the 56 required values. The 8 it does not
+  carry are exactly the 8 derived values, and it carries every input of each.
+
+**Held-out material builds** (`python3 -m research.experiments.exp_0024_runs sizes --tasks
+research/benchmarks/cross_context_v1/heldout.json`, no model calls, read as counts). Arms 2, 3
+and 3L build and render for all 8 tasks.
+- Arm 3's material is 0.26 to 0.43 of arm 2's characters.
+- Arm 3L's material is 0.23 to 0.56 of arm 2's characters.
+- Every arm-3L packet is `needs_clarification`, with 1 to 5 open mentions per task (20 in all).
+
+**A dry run of the heldout and gold phases with fake calls** (`python3
+orchestrator/state/s28_heldout_dryrun.py`; no model calls; a temporary folder; counts only).
+- **Receiver rows.** The pipeline makes 160 receiver rows, none skipped: 32 per arm and 80 per
+  level of G. That is 8 tasks x 5 arms x 2 levels x 2 repeats.
+- **Gold rows.** 16: 8 for opus (the CLI default) and 8 for sonnet.
+- **Digest jobs.** 8. The fake digests, `word` repeated to the budget, pass the rules, so arm 4 is
+  built for every task.
+- **Scoring.** With a null receiver, all 1,100 referent outcomes are `omitted`.
+- **The files.** All three are in the call-cost audit's form.
+- **Size.** The longest receiver prompt is 13,113 characters.
+
+**Hashes at the end of session 28** (sha256), as the held-out runs will use them unless a later
+change is recorded here with its reason:
+- `tbs/packet02.py` `f72c6c341f5c962ed327a4a55e055b020ee08b721887f5543a84ffdbe8119383`
+- `tbs/closure.py` `01db5ec32cc0b14557bb103a3703bb577a0048320e70801fb8d12e73812f63d0`
+- `tbs/inline.py` `395b97d10c937af88ae8a3da716e97716a4511acc613071dc6f03079d9449f0e`
+- `research/experiments/exp_0024_runs.py`
+  `428f99816e8327545789a50cc652b8ce98e927914e904658e7a82d6f311083e4`. It supersedes
+  `acbd82d4...`, which ran the dev phase. The later changes are recorded above, except the last:
+  - repair (c);
+  - the audit's output form;
+  - summed retry costs;
+  - **the last change**, made at about 21:45Z after a review for the real runs. `run` refuses
+    to overwrite an existing result file unless `--force` is given, so a repeated command cannot
+    replace results or spend twice. The elicitor phase now writes `elicit_<task file
+    stem>.json`; before, its two planned runs, on `dev.json` and on `heldout.json`, would both
+    have written `elicit.json`. The dry run above gives the same counts after the change.
+  - The intermediate hash `355a3091...` was never used for a model call.
+- unchanged since their registration:
+  - `exp_0024.py` `a4af4444...` and `exp_0024_analysis.py` `34aebedc...`;
+  - the checker `4c84949c...` and `work_order.py` `7f16f70556bc...`;
+  - `tbs/linker.py` `6a908ca1...` and `tbs/resolver.py` `d1f0711f...`;
+  - `tbs/canonical.py` `9afbd71dd6c7...` and `paired_handoff.py` `95b88185afeb...`;
+- `tbs/references.py` `f32f8c9a7ade...` and `tbs/package.py` `ae3849d1d750...`;
+- the data: `heldout.json` `6cbd5e41...` and `dev.json` `dacb8156...`;
+- the tests: `tests/test_packet02.py` `8d8cc0ae5d90...` (19 tests), `tests/test_exp_0024_runs.py`
+  `8dd1097bd1de...` (11 tests, fake calls only), `tests/test_cli02.py` `c198a098410e...` (4) and
+  `tests/test_closure.py` `522ce7456536...`.
+- The full suite and all 5 gates pass (`python3 -m gates check`). The last check, after the final
+  change, is recorded in `reports/CYCLE_02.md`, session 28.
+
+**Second labeller launched at about 21:28Z.** One fresh general-purpose subagent (default model)
+runs in the background. Its prompt names only the filled brief, the view and its output file,
+`orchestrator/state/cc_v1/labels.json`. It also says to run no command and to reply with only the
+number of phrases per task. It is not told about referents, gaps, a linker or any arm. The exact
+prompt:
+
+> You are a labeller for a research study. Your complete instructions are in one file:
+> orchestrator/state/cc_v1/labeller_brief_filled.md (relative to the current working
+> directory). Read it first and follow it exactly.
+>
+> Rules that matter most:
+> - Open no file other than that brief, the input file orchestrator/state/cc_v1/labeller_view.json
+>   and your output file orchestrator/state/cc_v1/labels.json. Do not read any other repository file.
+> - Run no command. Create the output file with your file-writing tool.
+>
+> When you have written the output file and checked it as the brief says, reply with the number of
+> phrases per task, and nothing else.
+
+**The labeller's outcome.**
+- **The run.** It reported at about 21:35Z after 416 s, with 13 tool uses and 111,644 subagent
+  tokens. Its whole reply was the phrase counts: H01 6, and 7 for each of H02 to H08.
+- **The file.** Its output was copied unread to `research/experiments/EXP-0024/labels.json`
+  (sha256 `79be7614c2535b10b5328fb8d97bee680a8039b38a470bd165a408d5765ee0b1`), so the analysis
+  can use it.
+- **Gold** (`python3 orchestrator/state/s28_labels_check.py`, which prints counts and referent ids
+  only; `exp_0024_runs.gold` and `label_issues`).
+  - Every author referent is matched: 55 of 55, that is all 40 defined referents and all 15 gaps.
+  - There are 55 labels, with no label issue and no disagreement. So no referent is left out of
+    Q4.
+  - Agreement this complete between two Claude models may be shared bias (section 11). The
+    labeller's 55 labels and the authors' 55 referents agree in count as well as in span and
+    label.
+
+The labeller's files are in `orchestrator/state/cc_v1/`, which is git-ignored. A later session can
+rebuild the view and the filled brief with `orchestrator/state/s28_freeze_heldout.py`'s last
+steps, or with `exp_0024.labeller_view` on `heldout.json`.
+
 ## Registered code
 
 **Linker v1, frozen at 19:58:53Z on 2026-11-03**, when no task, brief, checker or model output of
@@ -600,3 +769,163 @@ The registered checker accepts it, unchanged (`35fbcb97...`).
     quarantine policy, as one YAML document.
   - H08: travel reimbursement for speakers at a professional conference; the reimbursement
     policy, as a markdown document.
+
+**The 0.2 packet and driver part 2 (runner session 28), written while the held-out authors ran.**
+No held-out task existed when this code was written, and the session read none.
+- **The packet.** `tbs/packet02.py` is the `tbs.packet/0.2` packet of spec §9 and its default
+  markdown rendering (spec draft 4: seven packet choices, D8's draft default `mentions`).
+  - Arm 3's packet: the intent is the message, the primaries are the author's defined referents'
+    concepts in mention order, and the closure uses the §5 defaults.
+  - Arm 3L's packet: `compile_message`. Linker v1 links the message; its linked concepts, in
+    first-mention order, are the primaries; its `ambiguous` and `unresolved` entries are the
+    packet's `mentions`, rendered first under "Clarify before acting".
+  - Both arms get `render_markdown` of their packet. The message therefore appears twice in arms 3
+    and 3L, once in the prompt and once as the packet's title. That is the default rendering, and
+    no required value is in the message (acceptance rule).
+- **A change to `tbs/closure.py`** (spec §5 choice 7). At the depth limit, a reference that is not
+  followed is now listed as `not_followed`. Arms 3 and 3L use no depth limit, so their closures are
+  unchanged, and so are the dev-review numbers above. 0.1 mode is unchanged: its checks on 300
+  workspaces and on the 55 Cycle 1 packets pass.
+- **Driver part 2** is `research/experiments/exp_0024_runs.py`. Part 1 is imported, not changed,
+  so its registered hash (`a4af4444...`) and prompt strings stand. Part 2 holds:
+  - the material of every arm;
+  - the arm-4 digest writer, with part 1's acceptance rules and one retry;
+  - receiver jobs, a shared cost cap (no call starts once the recorded total reaches USD 15), up
+    to 8 calls at once, and one retry on a CLI error or timeout;
+  - scoring rows in the form `exp_0024_analysis` reads;
+  - the validity checks of section 9, and a no-model `sizes` report.
+
+  `make_cli_call` reuses `paired_handoff.make_claude_receiver`, which refuses to run when
+  `ANTHROPIC_API_KEY` is set.
+- **Section 9 read after checker repair (a), stated before any held-out task existed.** "Arm 2's
+  input contains every required value" cannot hold for a derived check, because repair (a) keeps a
+  derived value out of the context. The validity check therefore requires:
+  - every required value that is not derived, by its patterns;
+  - every `inputs` list of each derived check.
+
+  The first dev run of the literal reading failed exactly on D01 k9 and D02 k3, the derived checks.
+- **Dev validity** (`python3 -m research.experiments.exp_0024_runs validity --tasks
+  research/benchmarks/cross_context_v1/dev.json`; dev data, never pooled). Both tasks pass:
+  - the checker accepts them;
+  - the oracle scores every defined referent `correct` and every gap `flagged`, and passes every
+    check;
+  - the null receiver scores everything `omitted`;
+  - arm 1 holds no required value;
+  - arm 2 holds every stated value and every derived input.
+
+  Arm 3 carries 8 of D01's 9 and 6 of D02's 7 required values, and the one missing in each is the
+  derived value. It carries every input of both derived checks.
+- **Dev sizes** (`... sizes`; characters, then words of the material):
+
+  | Task | Arm 2 | Arm 3 | Arm 3L | Concepts in arms 3 and 3L | 3L mentions |
+  |---|---|---|---|---|---|
+  | D01 | 10,872 / 1,973 | 3,656 / 594 | 4,575 / 755 | 8 and 11 | 2 |
+  | D02 | 11,426 / 2,013 | 4,614 / 740 | 4,430 / 716 | 11 and 11 | 1 |
+
+  Arm 3's material is 34% and 40% of arm 2's characters. The rendering adds headings, relations,
+  aliases and the left-out list to the concept texts that session 27 measured (2,116 and 2,972
+  characters). D01's 3L mentions are its two gaps. D02's one mention is the "escalation rule" that
+  session 27's review reported `unresolved`.
+- **Hashes at about 21:09Z** (sha256; superseded by the two hash lists below, one before the dev
+  run and one at the end of the session):
+  - `tbs/packet02.py` `2a6ea20b0f3a603618a7086b1cac8813fe16f26dd1d25ab39cc0da5d4aed2d1d`;
+  - `tbs/closure.py` `01db5ec32cc0b14557bb103a3703bb577a0048320e70801fb8d12e73812f63d0`;
+  - `research/experiments/exp_0024_runs.py`
+    `8233ebd6c9fe49dd487ea396199c64a34390b9a2aeef6f21d6f7aab048a9ecf9`;
+  - `tests/test_packet02.py` `45a1918a60b0...` (18 tests), `tests/test_exp_0024_runs.py`
+    `311c8b9967a1...` (8 tests, fake calls only), `tests/test_closure.py` `522ce7456536...`.
+- **Q4's gold, written in code before any label existed** (`exp_0024_runs.gold`). Section 3 says
+  gold is "the author's referents that the labeller matches: the spans overlap and the
+  defined-or-gap label agrees". The code reads it as follows:
+  - a referent is matched when a label's span overlaps its mention and that label's `defined`
+    value agrees. If several labels overlap it, one agreeing label is enough;
+  - a label is placed at the first occurrence of its mention in the message, as elicitor items
+    are (section 8). A label whose mention is not in the message matches nothing;
+  - unmatched referents are left out of Q4 and counted, each with its reason ("label disagrees"
+    or "no overlapping label");
+  - `label_issues` reports the brief's own rules: a mention must be in the message, and a defined
+    label's evidence must be in one context document.
+- **Registered before the first model call of this experiment (the dev runs, started at
+  21:20:06Z), at about 21:19Z.** No held-out task existed. The full suite and the 5 gates passed at about 21:08Z.
+  Later edits have their own tests passing: driver part 2's `run` and `gold`, the CLI's 0.2
+  commands, inlining's `skip`, and `load`'s malformed-input wrapper. sha256:
+  - `tbs/packet02.py` `f72c6c341f5c962ed327a4a55e055b020ee08b721887f5543a84ffdbe8119383`
+    (supersedes `2a6ea20b...` above);
+  - `tbs/closure.py` `01db5ec32cc0b14557bb103a3703bb577a0048320e70801fb8d12e73812f63d0`;
+  - `tbs/inline.py` `395b97d10c937af88ae8a3da716e97716a4511acc613071dc6f03079d9449f0e`;
+  - `research/experiments/exp_0024_runs.py`
+    `acbd82d457a5f04e145aea4b2637121976835fac71fad06705f201c3ff28809e` (supersedes `8233ebd6...`);
+  - unchanged: `exp_0024.py` `a4af4444...`, `exp_0024_analysis.py` `34aebedc...`, the checker
+    `4c84949c...`, `tbs/linker.py` `6a908ca1...`, `tbs/resolver.py` `d1f0711f...`, and
+    `research/benchmarks/paired_handoff.py` `95b88185afeb...` (the CLI receiver);
+  - `dev.json` `dacb8156...`.
+- **The run command** (`run --phase dev|heldout|gold|elicit`) is built too. It writes each phase's
+  scored rows, and keeps the dollar total in `spend.json`, so the USD 15 cap holds across
+  phases. Every piece is tested with fake calls only.
+
+**Dev pipeline run (real; section 7, step 2; dev data, reported apart and never pooled).**
+- **The command**, started at 21:20:06Z: `python3 -m research.experiments.exp_0024_runs run
+  --phase dev --tasks research/benchmarks/cross_context_v1/dev.json`. Its output is in
+  `research/experiments/EXP-0024/runs/`: `dev.json`, `digests_dev.json` and `spend.json`. It is
+  summarised by `orchestrator/state/s28_dev_summary.py`.
+- **Calls and cost.**
+  - 2 digest tasks and 3 digest calls, CLI default model, reported as `claude-opus-5-5`.
+  - 18 haiku receiver calls, with no CLI error and no retry.
+  - 2 receiver jobs skipped: D02's arm 4 at G0 and G1, as `missing_material`.
+  - USD 0.152 in total: the digests USD 0.123 and the receivers USD 0.029.
+- **Arm-4 digests.**
+  - D01 was accepted on its first attempt: 583 words for a budget of 594.
+  - D02 was rejected on both attempts (705 and 721 words, budget 740), each for one reason only,
+    "names concept ids ['start-time']". The text has "the start-time change" and "the start-time
+    and rerun decisions". That is an ordinary hyphenated compound, not an id copied from the
+    notes.
+  - As registered, D02's arm 4 is reported missing.
+- **Results.** One task-arm cell has 1 run at each level. Required checks passed:
+
+  | Arm | G0 required | G1 required | Notes |
+  |---|---|---|---|
+  | 1 | 0/16 | 0/16 | every defined referent and every gap `flagged`; no fabrication |
+  | 2 | 16/16 | 16/16 | forbidden 14/15 at each level; gaps 4/4 flagged |
+  | 3 | 16/16 | 15/16 | at G1, D01's artifact failed 8 forbidden checks (below); gaps 4/4 flagged |
+  | 3L | 14/16 | 14/16 | D02's escalation rule, which linker v1 does not link, is `flagged`; forbidden 15/15; gaps 4/4 flagged |
+  | 4 | 9/9 (D01 only) | 9/9 (D01 only) | D02 missing |
+
+  - **Mean CLI input tokens at G0.** Arm 2 4,833, arm 3 2,480 (0.51 of arm 2), arm 3L 2,608,
+    arm 1 927.
+  - **The forbidden failures in D01's arm 3 at G1.** The artifact is a correct config. It also
+    echoes old values as metadata: `"replaces": "60 minutes in design note"`,
+    `"rejected_options": ["15% off", "GBP 8 off"]`, and the old split in a `replaces` field. The
+    registered scoring counts these as forbidden values. This is the "set-aside" behaviour EXP-0017
+    saw. The arm-3 concepts state the old values next to the new ones, as the authors wrote them.
+- **Repair (c), made after this run and before any held-out digest existed.** Part 1's id rule
+  rejects a digest that contains a hyphenated concept id anywhere, but a hyphen-only id such as
+  `start-time` is also ordinary English. So arm 4 would go missing whenever a concept id is a
+  common compound. That loses Q2 tasks for a reason that has nothing to do with the digest's
+  form.
+  - **The rule.** Part 2's `digest_issues` applies part 1's rules unchanged, except one: an id made
+    only of lowercase words joined by hyphens counts as named only when it is written in
+    backticks. Ids with digits, `_` or `.` count wherever they appear, as in part 1.
+  - `write_digests` uses it. Part 1 (`a4af4444...`) is not changed.
+  - It concerns the arm-4 control only. It changes no arm's material and no scoring.
+  - Applied to D02's two stored attempts, with no new call, both are accepted. The dev rows stay
+    as run, with D02's arm 4 missing.
+  - `tests/test_exp_0024_runs.py` gained a test for it (11 tests).
+  - The new hash of `research/experiments/exp_0024_runs.py` is recorded at the end of the
+    session, under "Hashes at the end of session 28".
+- **The run files, put in the call-cost audit's form** (`research/experiments/call_costs.py`,
+  unchanged). Its test, `tests/test_call_costs.py`, failed on the first dev files for two reasons:
+  - the 2 skipped jobs were rows with no cost;
+  - the digest attempts' costs sat outside `rows[]`.
+
+  The changes in part 2:
+  - a phase file's `rows` now holds one row per model call;
+  - jobs that made no call go to `skipped`, unscored;
+  - the digests file is `{rows: one per digest call, tasks: what arm 4 uses}`;
+  - a retried job's `cost_usd` now sums both attempts. Before, a retry's first cost was in the
+    cap's total but not in the row.
+
+  `orchestrator/state/s28_reformat_dev.py` restructured the two dev files to match, with no value
+  changed: 18 call rows and 2 skipped jobs, and 3 digest rows. `python3 -m
+  research.experiments.call_costs` then prints "audit: clean". EXP-0024 shows 21 calls, 54,845
+  input and 43,733 output tokens and USD 0.15. All experiments together come to 1,527 calls and
+  USD 16.70.

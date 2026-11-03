@@ -14,7 +14,10 @@ resolved by the resolver (spec section 4):
   or an in-text reference with ``text_refs`` off), ``depth`` or ``budget``.
 
 A ``left_out`` entry is kept only if its target is not in the final closure, so that "left out"
-means left out. Entries are in discovery order.
+means left out. Entries are in discovery order. A concept at the depth limit lists its followed
+references as ``depth`` and, like any other concept, its resolved references that are not followed
+as ``not_followed`` (spec section 5, choice 7, draft 4), so that a packet can report every
+reference whose target it does not carry (spec section 4.3).
 
 **0.1 mode** (``MODE_01``: all seven relation types, depth 1, no in-text references, no budgets)
 reproduces the Cycle 1 composer (``tbs.composer.Composer.compose``) exactly, notes included:
@@ -139,6 +142,8 @@ def close(unit: Unit, primaries: Sequence[Key | str], follow: Iterable[str] = DE
             if depth is not None and level >= depth:
                 if followed:
                     pending.append(LeftOut(src, rvia, target, DEPTH, local))
+                elif local is not None:          # choice 7: a packet must list it (spec 4.3)
+                    pending.append(LeftOut(src, rvia, target, NOT_FOLLOWED, local))
                 if res.cls != "resolved":
                     out.unresolved.append(Unresolved(src, ptr, rvia, target, res, level))
                 continue
