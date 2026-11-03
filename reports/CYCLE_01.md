@@ -1,12 +1,12 @@
 # Cycle 01 report: Foundation & Working Prototype
 
-**Status: the summary is final through session 17; the runner's record follows at the boundary.**
+**Status: the summary is final through session 18; the runner's record follows at the boundary.**
 Sections 1 to 10 cover the interactive bootstrap segment that built the prototype and the runner.
 The runner started the 12-hour Cycle 1 window at 2026-11-03T06:51:46Z (run `run-976d7098`), and
 each runner session added its own "Runner session N" section below. Runner session 13, which
-started at 15:16Z, wrote the **Cycle 1 summary**. Sessions 14 to 17 each checked the previous session's
+started at 15:16Z, wrote the **Cycle 1 summary**. Sessions 14 to 18 each checked the previous session's
 additions against the records, corrected what the records did not support, and brought the
-figures up to that session's ledger row. Session 18 did the same through session 17 and marked it
+figures up to that session's ledger row. Session 19 did the same through session 18 and marked it
 final. Sessions 15 to 17 also built a checker for its figures (see their sections). A session's
 ledger row is written only when the session ends, so the session that last updates the summary is
 never in it. At the cycle boundary (18:51:46Z) the runner appends its measured record between
@@ -20,7 +20,7 @@ sessions the summary leaves out, and like the ledger it under-counts tokens (see
 | Item | State | Evidence |
 |---|---|---|
 | Functional MVP prototype | Done | The TBS core and CLI (`python3 -m tbs elicit`, `add`, `answer`, `list`, `compose`, `verify`, `render`). The runner has used TBS packets for its own session handoffs since session 1. |
-| Tests passing | Done | 332 tests pass and all 5 gates pass (session 18). Every runner session, 1 to 17, passed every gate and was committed and pushed, with the remote ref read back. The runner logs this in the git-ignored `orchestrator/state/runner.log`, and the commits are on `origin/dev/tbs-autonomous-research`. |
+| Tests passing | Done | 333 tests pass and all 5 gates pass (session 19). Every runner session, 1 to 18, passed every gate and was committed and pushed, with the remote ref read back. The runner logs this in the git-ignored `orchestrator/state/runner.log`, and the commits are on `origin/dev/tbs-autonomous-research`. |
 | This report | Done | It is updated until the boundary, and then the runner adds its measured block. |
 | Verify the repository and preserve history | Done | All work is on `dev/tbs-autonomous-research`. `origin/main` is still the single initial commit `aca85e1`. Session 2 created commits itself, against instructions; the runner kept and gated them. |
 | Architecture; Concept Representation, Elicitation, Workspace; Composer | Done | ADR-0001; `tbs/concept.py`, `elicitation.py`, `workspace.py`, `composer.py` |
@@ -105,27 +105,27 @@ sessions the summary leaves out, and like the ledger it under-counts tokens (see
 - **Not yet built:** the protocol features and the MV3 extension. Only a spec draft exists
   (`docs/protocol/tbs-0.2.md`, draft 0).
 - **Untested runner safeguards:** usage-limit detection has not met a real limit message (none
-  occurred in sessions 1 to 17), and agent permissions are not a hard sandbox (Risks).
+  occurred in sessions 1 to 18), and agent permissions are not a hard sandbox (Risks).
 - **The ledger under-counts tokens.** It leaves out subagents and, in sessions 2, 4 and 5, every
-  segment before the last result. That is 42,469,650 tokens, 15.1% of the sessions' true count
-  through session 17 (18% through session 13; sessions 9 to 17 are exact). Its dollars are
+  segment before the last result. That is 42,469,650 tokens, 14.6% of the sessions' true count
+  through session 18 (18% through session 13; sessions 9 to 18 are exact). Its dollars are
   complete. Experiment calls are in neither count (Token use). The fix is in
   `orchestrator/agent.py`, a runner change (owner item 7).
 
 ### Token use
 
 - **Ledger** (`orchestrator/token_ledger/ledger.jsonl`, each session's CLI result as
-  `orchestrator/agent.py` parses it): sessions 1 to 17 used 238,619,005 tokens and $192.39, and
-  97.6% of the tokens were cache reads. Session 18's row is added when it ends.
+  `orchestrator/agent.py` parses it): sessions 1 to 18 used 247,926,816 tokens and $197.11, and
+  97.6% of the tokens were cache reads. Session 19's row is added when it ends.
 - **The ledger's dollars are complete, but its token counts are not** (session 14).
   - Each session's local transcript holds the CLI's cumulative cost state.
     `python3 -m research.experiments.session_usage` reads it and writes derived numbers only, with
-    the transcripts' sha256, to `orchestrator/token_ledger/cost_state_audit.json`. Session 18
-    rebuilt it with session 17's row.
-  - In all 17 sessions the cost state's dollars equal the ledger's.
-  - Its tokens total **281,088,655**, so the ledger misses 42,469,650 (15.1%; through session 13
+    the transcripts' sha256, to `orchestrator/token_ledger/cost_state_audit.json`. Session 19
+    rebuilt it with session 18's row.
+  - In all 18 sessions the cost state's dollars equal the ledger's.
+  - Its tokens total **290,396,466**, so the ledger misses 42,469,650 (14.6%; through session 13
     it was 18% of 234,848,731). In every session that total equals the session's main transcript
-    plus its subagent transcripts. Sessions 1 and 9 to 17 are exact: one result each and no
+    plus its subagent transcripts. Sessions 1 and 9 to 18 are exact: one result each and no
     subagents.
   - **Subagents** are never in the ledger's `usage`: 12,310,633 tokens, in sessions 2 to 8. They
     were the blind authors, labellers and rewriters, and EXP-0014's senders.
@@ -133,7 +133,7 @@ sessions the summary leaves out, and like the ledger it under-counts tokens (see
     `parse_output` keeps the last. Their ledger rows equal exactly the last 9 of 39, 27 of 110 and
     20 of 111 messages, so 30,159,017 tokens of their earlier segments are missing. Their
     `num_turns` covers the same last segment.
-  - The complete count is 4.7% of the 6B soft ceiling, where the ledger alone says 4.0%. The
+  - The complete count is 4.8% of the 6B soft ceiling, where the ledger alone says 4.1%. The
     runner's ceiling check and its measured block at the boundary both read the ledger
     (`orchestrator/runner.py`, `tokens_used` and `checkpoint_cycle`), so both under-count tokens
     the same way.
@@ -144,8 +144,8 @@ sessions the summary leaves out, and like the ledger it under-counts tokens (see
     errors, 7,538,317 input tokens (cache included) and 4,844,505 output tokens, $16.55**, from
     EXP-0003 to EXP-0021.
   - The largest are EXP-0018 ($4.41), EXP-0005 ($2.39) and EXP-0008 ($1.36). Smoke runs add 7
-    calls and $0.09. Sessions 14 to 18 made no experiment calls.
-- **Total recorded use through session 17:** 293,471,477 tokens (4.9% of the ceiling) and $208.93.
+    calls and $0.09. Sessions 14 to 19 made no experiment calls.
+- **Total recorded use through session 18:** 302,779,288 tokens (5.0% of the ceiling) and $213.66.
   That is the sessions' complete count plus the experiment calls, excluding smoke runs.
 
 ### Cycle 2 priorities (ADR-0004, proposed, as reviewed by session 13)
@@ -157,7 +157,9 @@ sessions the summary leaves out, and like the ledger it under-counts tokens (see
 3. **The MV3 extension:**
    - no network access, and its content script injected on demand;
    - rule data generated from Python;
-   - structural checks in sessions, and an owner-run checklist for behaviour.
+   - structural checks in sessions, and an owner-run checklist for behaviour. Sessions cannot
+     run JavaScript: `node`, `nodejs`, `deno`, `bun` and `qjs` are not on PATH, and running
+     `osascript` needed an approval (session 19).
 4. **A pre-registered cross-context benchmark against natural-language baselines** (ADR-0004
    section 5): the message alone, the message with the full prior context, and a length-matched
    prose digest. It is designed and blind-authored from the first phase, in parallel with the
@@ -199,9 +201,9 @@ sessions the summary leaves out, and like the ledger it under-counts tokens (see
 
      Those calls had one result each and no tools, so no subagents. Whether `modelUsage` covers
      earlier results and subagents, the two gaps, is untested. The result's `total_cost_usd` does
-     cover them: it equals the cost state in all 17 sessions, including sessions 2 to 8.
+     cover them: it equals the cost state in all 18 sessions, including sessions 2 to 8.
    - Option B: read the transcript's cost state after each session, as
-     `research/experiments/session_usage.py` does. In 17 of 17 sessions its dollars equal the
+     `research/experiments/session_usage.py` does. In 18 of 18 sessions its dollars equal the
      ledger's and its tokens equal the transcripts' message sums.
    - Either way, keeping the whole result object except its `result` text would let the next
      session with several results or subagents settle option A. Today only the last 2,000
@@ -1605,6 +1607,119 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
     17:14:44Z (runner log).
   - Observational only (see Risks).
 - **Tests:** 332, all passing (1 new). All 5 gates pass.
+
+## Runner session 19 (2026-11-03): the summary final through session 18
+
+- **Task.** The handoff (tbs mode, from session 18) asked for four things:
+  - rebuild the audit record with session 18's ledger row;
+  - bring the summary and its Status paragraph through session 18 with the checker;
+  - check session 18's additions with fresh eyes: the priority 4 wording against ADR-0004
+    section 5, the pin of sessions 1 to 17, and the figures and claims in its section;
+  - add this section, and optionally pin session 18.
+
+  This session made no model calls or experiment calls and used no subagents.
+- **Rebuilt `orchestrator/token_ledger/cost_state_audit.json`.**
+  - `python3 -m research.experiments.session_usage --out orchestrator/token_ledger/cost_state_audit.json`
+    printed "18 sessions, ledger 247,926,816 tokens $197.11; cost state 290,396,466 tokens
+    $197.11; missing from ledger 42,469,650" and "consistent". `--check` on the file printed
+    "consistent".
+  - Session 18's row is exact: 9,307,811 tokens and $4.722151 in both, one result, no subagents.
+    Its ledger row equals all 76 of its transcript's messages. Its `num_turns` per message (106
+    over 76, 1.39) is inside the single-result sessions' 1.24 to 1.92 (sessions 11 and 12). The
+    rebuild only appended, and sessions 1 to 17 are unchanged.
+  - `python3 -m research.experiments.call_costs` is unchanged: 1,506 calls, $16.55, "audit: clean".
+- **Updated in the summary, through session 18:**
+  - the ledger (247,926,816 tokens, $197.11; the cache-read share is still 97.6%);
+  - the complete count, 290,396,466. The gap is still 42,469,650 tokens, now 14.6%;
+  - the ceiling shares, 4.8% complete and 4.1% by the ledger;
+  - total recorded use, 302,779,288 tokens (5.0%) and $213.66;
+  - the exact sessions (1 and 9 to 18);
+  - sessions 1 to 18 in the deliverables row, the usage-limit bullet and owner item 7. The runner
+    log shows session 18 gated, committed and pushed with read-back, and no usage-limit event;
+  - the session numbers in three of the Status paragraph's sentences, "Sessions 14 to 19 made no
+    experiment calls", and the test count.
+
+  This session copied the ledger and complete-count figures from the rebuild's output and left the
+  shares and the total at their old values for the checker to recompute. Its first run printed
+  them: the missing share 14.625% (in two sentences), the ceiling shares 4.840% and 4.132%, and the
+  total's 302,779,288 tokens, 5.046% and $213.656914. With those written, the second run printed
+  "25 of 25 claims found" and "consistent".
+- **Session 18's additions, checked.** No correction was needed.
+  - Its figures reproduce from the committed audit record and ledger:
+    - sessions 1 to 17 have ledger 238,619,005 tokens and $192.39, and cost state 281,088,655;
+    - session 17 is exact, with 50 of 50 messages and 1.80 turns per message, and the
+      single-result sessions (1, 3 and 6 to 17) range from 1.24 to 1.92;
+    - session 17's report said 97.7% cache reads (97.690% through session 16), and through
+      session 17 the share is 97.644%. Total recorded use through session 17 is $208.934763.
+  - The checker finds 25 of 25, consistent, on session 18's report (`92e2ef9`) and on session
+    17's (`a6f847b`).
+  - Its checker results and mutation claims reproduce. Session 18's git-ignored helper, rerun on
+    this session's tree, printed:
+    - session 16's checker (`7a69401`): 22 of 22 on `e639d2c`'s report, and 15 of 22 on
+      `7bc7c7e`'s, with the ranking its only figure error;
+    - session 15's (`e639d2c`): 7 of 8 on `7bc7c7e`'s report, again reporting only the ranking;
+    - session 17's (`a6f847b`): 25 of 25 on its own report, and 22 of 25 on `7a69401`'s and
+      `e639d2c`'s;
+    - no surviving no-op of the 25 checks; three failing tests when the same-last-session rule is
+      disabled, the three session 18 names; 11 of 17 failing with the old `summary_section`.
+  - Its code citations hold: `orchestrator/runner.py:65`, still the only full model ID in the
+    non-test Python of `tbs/`, `orchestrator/`, `research/` and `gates/`;
+    `orchestrator/agent.py:128`; `research/benchmarks/paired_handoff.py:324` and
+    `tbs/model_elicitor.py:200`; `Ledger.totals`, `for_cycle` and `init`; and
+    `orchestrator/runner.py:313` with `min_session_minutes` 10 (line 53).
+  - The Status paragraph is still lines 3 to 14, and of the 25 patterns only `status` and
+    `status_by` match inside it. The summary has one "checks N sentences".
+  - **Priority 4 holds against ADR-0004 section 5.** The section is titled "Cross-context tests
+    against natural-language baselines", and its arms 1, 2 and 4 are the message only, the message
+    plus the full prior context, and a prose digest length-matched to arm 3's rendered length.
+    Its "Inputs the design has to fix before pre-registration" (the workspace's source, the
+    receiver prompt) and "The mechanism has to be named first" are the three inputs fixed first.
+    Its sender-side measure has the model elicitor as the bar. Section 7 puts pre-registration
+    and blind authoring in research_planning and the run in testing_verification.
+    `orchestrator/cycles.json` lists "Compare transformations against ordinary natural-language
+    baselines" as Cycle 2's last objective and `reports/CYCLE_02.md` as its fourth deliverable.
+  - The pin of sessions 1 to 17 holds on the rebuilt record.
+  - Its other claims hold:
+    - the Status paragraph's three changed sentences, against `a6f847b`'s;
+    - sessions 14 to 18 committed no experiment rows:
+      `git diff --stat 302d8e0 HEAD -- research/experiments/ research/benchmarks/`, with HEAD at
+      `92e2ef9`, still lists only the three accounting modules;
+    - owner item 7's account of the kept stdout holds for session 18 too. Its 2,000 characters
+      end with the `result` text, followed by timing fields, `type`, `uuid`,
+      `queued_turn_count` and `result_index`.
+- **Other summary sentences checked against the records:**
+  - `origin/main` is still `aca85e1`, and `origin/dev/tbs-autonomous-research` was `92e2ef9` at
+    the start (`git branch -r -v`).
+  - The figures in the results table, against the experiment records themselves: EXP-0001's 0.824
+    to 0.939 and 0.815 to 0.963; F1 0.709 and 0.789 (EXP-0005), 0.648 and 0.657 (EXP-0007), and
+    `det_v1`'s 0.286 and 0.140; the v1 dev 0.686 and 0.575; `det_v2`'s 0.897 on v2 and 0.294 on
+    v3; EXP-0012's 1 of 4; EXP-0018's 8,453 words and 37 of 37 for every handoff but the one the
+    validator rejects; EXP-0019's p = 0.72; EXP-0020 and EXP-0021's +1.17 values (p = 0.0005); and
+    EXP-0022's 0.5% to 2.0%. All match.
+  - The hypotheses table, against the status cells of
+    `research/hypotheses/H-0001-tbs-handoffs.md`: all seven statuses match.
+  - "What was built": the seven CLI commands in `tbs/cli.py`, the model elicitor's refusal when
+    `ANTHROPIC_API_KEY` is set, the two candidates, the control, `tests/test_cycle1_packets.py`, and
+    drivers for EXP-0001, 0005 and 0007 to 0022 but not EXP-0002 to 0004 or 0006.
+- **The boundary block leaves the summary checkable.** A git-ignored helper copied the report to a
+  temporary directory and ran the runner's own `write_cycle_report` on the copy with a stand-in
+  checkpoint. The block was appended after "Risks", the summary section was unchanged, and the
+  checker still found 25 of 25, consistent. A second write replaced the block in place. The report
+  mentions `runner:begin` once in prose, without the `<!-- ` prefix the runner looks for, so the
+  first write appends.
+- **Added to Cycle 2 priority 3: sessions cannot run JavaScript.** `which` found no `node`,
+  `nodejs`, `deno`, `bun` or `qjs`. `/usr/bin/osascript` exists, but running it needed an approval.
+  ADR-0004 assumed no `node`, and session 13's review could not recheck it.
+- **Pinned:** sessions 1 to 18, with session 18's transcript hash, in `tests/test_session_usage.py`.
+- **Handoff received** (tbs mode, from session 18). It was accurate and directly actionable.
+  - Every figure checked matched the records: session 17's row and the totals through session
+    17, the experiment calls' 12,382,822 tokens and $16.55, and the boundary times.
+  - Its recipe worked as written.
+  - By 17:37:29Z (`date -u`) the record was rebuilt, the summary was updated through session 18,
+    session 18 was pinned, and 333 tests and all 5 gates had passed. The session started at
+    17:29:20Z (runner log).
+  - Observational only (see Risks).
+- **Tests:** 333, all passing (1 new). All 5 gates pass.
 
 ## Risks
 
