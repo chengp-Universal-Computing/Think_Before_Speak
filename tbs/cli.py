@@ -1,6 +1,7 @@
 """Command line for the TBS prototype.
 
     python -m tbs elicit "request text"            # show ambiguities and questions
+    python -m tbs elicit --model haiku "text"      # model-backed elicitor (candidate, opt-in)
     python -m tbs add <name> --kind goal --definition "..."  [--ws path]
     python -m tbs answer <concept-id> <question-index> "answer"
     python -m tbs list
@@ -31,6 +32,9 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("text", nargs="?", help="text, or omit to read stdin")
     e.add_argument("--json", action="store_true")
     e.add_argument("--save", action="store_true", help="add proposed concepts to the workspace")
+    e.add_argument("--model", default=None,
+                   help="use the model-backed elicitor candidate (one `claude -p` call), e.g. haiku; "
+                        "default is the deterministic elicitor")
 
     a = sub.add_parser("add", help="add or update a concept")
     a.add_argument("name")
@@ -65,7 +69,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "elicit":
         text = args.text if args.text is not None else sys.stdin.read()
         ws = Workspace.load_or_new(args.ws)
-        res = elicit(text, defined_terms=set(ws.concepts))
+        if args.model:
+            from .model_elicitor import ModelElicitor
+            res = ModelElicitor(model=args.model).elicit(
+                text, defined_terms={c.name for c in ws.concepts.values()})
+        else:
+            res = elicit(text, defined_terms=set(ws.concepts))
         if args.save:
             ws.extend(res.concepts, note="elicited via cli")
             ws.save(args.ws)

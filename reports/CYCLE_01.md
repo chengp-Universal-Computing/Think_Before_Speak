@@ -152,6 +152,60 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
   H-0001 is inconclusive and H-0002 directional only. Details:
   `research/experiments/EXP-0004-paired-handoff-v2.md`.
 
+## Runner session 3 (2026-11-03): model-backed elicitor and independent labels (EXP-0005)
+
+- Built `tbs/model_elicitor.py`, a candidate elicitor that calls a fresh `claude -p` with no
+  tools, sends it a written guideline, and returns the same result type as the deterministic
+  elicitor. It refuses to run if `ANTHROPIC_API_KEY` is set. It is opt-in from the CLI:
+  `python -m tbs elicit --model haiku "..."`. The deterministic elicitor stays the default
+  and the gate baseline.
+- Built elicitation benchmark v2 (`research/benchmarks/elicitation_v2_bench.py` and
+  `elicitation_v2/`):
+  - The guideline was written before any data existed.
+  - 60 requests were written by two fresh subagents that saw neither the guideline nor the
+    elicitor.
+  - Two blind labellers (opus and sonnet) labelled every request independently.
+  - Gold is their agreement; disputed issues are ignored. Spans match leniently and
+    one-to-one.
+  - Labeller agreement: readiness kappa 0.90, issue F1 0.81.
+  - 24 new tests for the elicitor and benchmark.
+- EXP-0005 was pre-registered before any label or prediction existed: 216 model calls (96 on
+  v1 re-scoring, 120 on v2), 0 errors. Outside the experiment there were 3 smoke calls, 1 CLI
+  check and 3 haiku passes over this session's own handoff; each pass found real ambiguities,
+  including a contradiction (EXP-0005, dogfooding note). Results on the agreed v2 gold
+  (28 issues):
+
+  | System | F1 | Readiness accuracy |
+  |---|---|---|
+  | deterministic champion | 0.286 | 0.54 |
+  | haiku | 0.709 | 0.93 |
+  | opus | 0.789 | 57/57 |
+
+  Both CIs exclude 0 (+0.42 and +0.50), so H-0005 is supported on these labels. Caveats:
+  every labeller and elicitor is a Claude model reading the same guideline, a same-model
+  effect is visible, there are no human labels, and the data is unpinned.
+- **Negative result for the champion.** The deterministic elicitor scores F1 0.94 on v1 but
+  0.29 on independently written requests. Its acronym rule fires on SQL keywords, HTTP
+  methods and widely known abbreviations (33 of its 56 false positives). It also misses vague
+  words outside its lists and references to other people's decisions. The v1 gate protects a
+  number that does not transfer.
+- Needs a human: review and pin `research/benchmarks/elicitation_v2/`. Consider tracking the
+  champion on v2 as well as v1. Any deterministic fix must be scored on a fresh set, not on v2.
+- **EXP-0006 (same session): blind relabel of the paired-handoff v2 clarification gold.**
+  - Two labellers (opus and sonnet) saw only the threads and the candidate questions; they
+    agree with Cohen's kappa 0.82.
+  - They confirm only 5 of the authors' 20 "required" clarifications, mark 13 not needed and
+    split on 2. Every originally answered item is confirmed answered.
+  - EXP-0004's saved receiver outputs were re-scored on the new gold (`gold_v2b.json`; the
+    original task file is untouched):
+    - every arm in both models asks all 5 required questions;
+    - tbs_md asks slightly more unneeded questions than prose (opus 20 vs 19, haiku 15 vs 11;
+      p=0.63 and p=0.45).
+  - **The directional support for H-0002 in EXP-0004 was an artifact of the gold.** H-0002 is
+    not supported. Lesson adopted for future benchmarks: any judgment-based gold needs a
+    second blind labeller, keeping agreed items only.
+- Tests: 102 (4 more for the relabel module), all passing; all 5 gates pass.
+
 ## Risks
 
 - Agent permissions: `acceptEdits` with an allow-list. Shell access through

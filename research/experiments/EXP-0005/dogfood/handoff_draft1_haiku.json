@@ -1,0 +1,499 @@
+{
+  "sentences": [
+    "# Handoff: continue Cycle 1 after the model-backed elicitor and independent labels (EXP-0005)",
+    "Session 3 did priority 1 from the last handoff.",
+    "New code (24 new tests, 98 in total, all passing; all 5 gates pass):",
+    "`tbs/model_elicitor.py`: a candidate elicitor.",
+    "It sends the guideline",
+    "`tbs/prompts/elicitation_v2.md` and the request to a fresh `claude -p` with no tools, and",
+    "returns the same `ElicitationResult` as `tbs.elicitation.elicit`.",
+    "It refuses to run if",
+    "`ANTHROPIC_API_KEY` is set.",
+    "It is opt-in from the CLI (`python -m tbs elicit --model haiku",
+    "\"...\"`); the deterministic elicitor stays the default and the gate baseline.",
+    "`research/benchmarks/elicitation_v2_bench.py` plus data in `research/benchmarks/elicitation_v2/`:",
+    "60 requests, written by two fresh subagents that saw neither the guideline nor the elicitor;",
+    "two blind labellers, labeller A on opus and labeller B on sonnet;",
+    "gold is what both labellers agree on (`build-gold` derives it, and a test re-derives it);",
+    "disputed issues are ignored in scoring;",
+    "lenient, one-to-one span matching.",
+    "Experiment drivers: `research/experiments/exp_0005_{prepare,v2predict,v1rescore,analyze}.py`.",
+    "EXP-0005 (pre-registered; record in `research/experiments/EXP-0005-model-elicitor-independent-labels.md`):",
+    "Labeller agreement: readiness kappa 0.90 (57 of 60 requests), issue F1 0.81, 28 agreed",
+    "issues and 13 disputed.",
+    "All 5 contradictions that A flagged are disputed because B flagged",
+    "none, so the gold contains no contradictions.",
+    "On the agreed v2 gold, by F1: deterministic champion 0.286, haiku 0.709, opus 0.789.",
+    "Readiness accuracy: 0.54, 0.93 and 57/57.",
+    "Paired bootstrap CIs exclude 0 for both models",
+    "(+0.42 [0.28, 0.56] and +0.50 [0.35, 0.65]), so H-0005 is supported on these labels.",
+    "Neither model was adopted as the default, as registered.",
+    "Caveats: all labellers and elicitors are Claude models reading the same guideline.",
+    "A",
+    "same-model effect is visible: the opus elicitor scores F1 0.82 against the opus labeller",
+    "and 0.70 against the sonnet one.",
+    "There are no human labels.",
+    "On v1 (labels by the elicitor's author) the models lose (F1 0.69/0.58 vs 0.94), only on",
+    "precision.",
+    "The champion does not transfer:** F1 0.94 on v1, 0.29 on v2.",
+    "Its acronym rule produces",
+    "33 of its 56 false positives (SQL keywords, GET/POST, SHA, TTL).",
+    "It also misses vague words",
+    "outside its lists, `{{placeholders}}`, and references to other people's decisions (\"the",
+    "cap Denise gave us\").",
+    "Needs the owner (a human, not a session):",
+    "1.",
+    "Review and pin `research/benchmarks/elicitation_v2/` (and `paired_handoff_tasks_v2.json`).",
+    "2.",
+    "Decide whether the champion should also be tracked on v2.",
+    "A deterministic fix that stops",
+    "flagging common acronyms will probably lower v1 F1, because v1 gold labels CDN, QA, SSO and",
+    "RC as undefined.",
+    "The v1 non-regression gate would then reject a real improvement.",
+    "Sessions",
+    "must not change the gate themselves.",
+    "Next, in priority order:",
+    "1.",
+    "Carried over: add a `prose_digest` control arm to the paired handoff benchmark, and get the",
+    "v2 clarification gold blindly relabelled.",
+    "Reuse the EXP-0005 method: two labellers on",
+    "different models, private directories, keep only items both agree on.",
+    "2.",
+    "Build a fresh elicitation held-out set with the same pipeline (`exp_0005_prepare` pattern,",
+    "new authors and labellers).",
+    "Use it to re-test the model elicitor and to score a",
+    "deterministic v2 candidate that fixes the known failure modes.",
+    "Never tune on v2 and score on",
+    "v2.",
+    "3.",
+    "Optional: try elicitation on session handoffs (H-0004), as a designed comparison rather than",
+    "anecdote.",
+    "Never change v2 gold, the guideline, the matcher or the scoring after seeing results; rerun as",
+    "a new experiment instead."
+  ],
+  "concepts": [
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "tbs-model-elicitor-py",
+      "name": "tbs/model_elicitor.py",
+      "kind": "term",
+      "definition": "",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [
+        "Define \"tbs/model_elicitor.py\"."
+      ],
+      "confidence": 0.2,
+      "source": "sentence:3",
+      "version": 1,
+      "hash": "sha256:c0b9c93d89482275"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "tbs-prompts-elicitation-v2-md",
+      "name": "tbs/prompts/elicitation_v2.md",
+      "kind": "term",
+      "definition": "",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [
+        "Define \"tbs/prompts/elicitation_v2.md\"."
+      ],
+      "confidence": 0.2,
+      "source": "sentence:5",
+      "version": 1,
+      "hash": "sha256:2f7df5e6218836a7"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "claude-p",
+      "name": "claude -p",
+      "kind": "term",
+      "definition": "",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [
+        "Define \"claude -p\"."
+      ],
+      "confidence": 0.2,
+      "source": "sentence:5",
+      "version": 1,
+      "hash": "sha256:bd17585b59681b00"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "elicitationresult",
+      "name": "ElicitationResult",
+      "kind": "term",
+      "definition": "",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [
+        "Define \"ElicitationResult\"."
+      ],
+      "confidence": 0.2,
+      "source": "sentence:6",
+      "version": 1,
+      "hash": "sha256:4c92c0da8cbce2d2"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "tbs-elicitation-elicit",
+      "name": "tbs.elicitation.elicit",
+      "kind": "term",
+      "definition": "",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [
+        "Define \"tbs.elicitation.elicit\"."
+      ],
+      "confidence": 0.2,
+      "source": "sentence:6",
+      "version": 1,
+      "hash": "sha256:8321e27c8412d420"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "anthropic-api-key",
+      "name": "ANTHROPIC_API_KEY",
+      "kind": "term",
+      "definition": "",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [
+        "Define \"ANTHROPIC_API_KEY\"."
+      ],
+      "confidence": 0.2,
+      "source": "sentence:8",
+      "version": 1,
+      "hash": "sha256:0362d6d3824eba5b"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "concept",
+      "name": "...",
+      "kind": "term",
+      "definition": "",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [
+        "Define \"...\"."
+      ],
+      "confidence": 0.2,
+      "source": "sentence:10",
+      "version": 1,
+      "hash": "sha256:03548c9637692c1e"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "research-benchmarks-elicitation-v2-bench-py",
+      "name": "research/benchmarks/elicitation_v2_bench.py",
+      "kind": "term",
+      "definition": "",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [
+        "Define \"research/benchmarks/elicitation_v2_bench.py\"."
+      ],
+      "confidence": 0.2,
+      "source": "sentence:11",
+      "version": 1,
+      "hash": "sha256:c594e04fe2d30183"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "research-benchmarks-elicitation-v2",
+      "name": "research/benchmarks/elicitation_v2/",
+      "kind": "term",
+      "definition": "",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [
+        "Define \"research/benchmarks/elicitation_v2/\"."
+      ],
+      "confidence": 0.2,
+      "source": "sentence:11",
+      "version": 1,
+      "hash": "sha256:8d72cd0661399064"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "build-gold",
+      "name": "build-gold",
+      "kind": "term",
+      "definition": "",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [
+        "Define \"build-gold\"."
+      ],
+      "confidence": 0.2,
+      "source": "sentence:14",
+      "version": 1,
+      "hash": "sha256:8c68af32156bc23b"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "on-v-labels-by-the-elicitor-s",
+      "name": "On v labels by the elicitor's",
+      "kind": "constraint",
+      "definition": "On v1 (labels by the elicitor's author) the models lose (F1 0.69/0.58 vs 0.94), only on",
+      "attributes": {},
+      "constraints": [
+        "On v1 (labels by the elicitor's author) the models lose (F1 0.69/0.58 vs 0.94), only on"
+      ],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [],
+      "confidence": 0.4,
+      "source": "sentence:33",
+      "version": 1,
+      "hash": "sha256:658f21ab7a19d974"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "placeholders",
+      "name": "{{placeholders}}",
+      "kind": "term",
+      "definition": "",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [
+        "Define \"{{placeholders}}\"."
+      ],
+      "confidence": 0.2,
+      "source": "sentence:39",
+      "version": 1,
+      "hash": "sha256:0dfb57a299177618"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "s-decisions",
+      "name": "s decisions (",
+      "kind": "term",
+      "definition": "",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [
+        "Define \"s decisions (\"."
+      ],
+      "confidence": 0.2,
+      "source": "sentence:39",
+      "version": 1,
+      "hash": "sha256:69b077ff553f332a"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "paired-handoff-tasks-v2-json",
+      "name": "paired_handoff_tasks_v2.json",
+      "kind": "term",
+      "definition": "",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [
+        "Define \"paired_handoff_tasks_v2.json\"."
+      ],
+      "confidence": 0.2,
+      "source": "sentence:43",
+      "version": 1,
+      "hash": "sha256:c0b308a8d58d9bce"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "decide-whether-the-champion-should-also",
+      "name": "Decide whether the champion should also",
+      "kind": "goal",
+      "definition": "Decide whether the champion should also be tracked on v2.",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [],
+      "confidence": 0.4,
+      "source": "sentence:45",
+      "version": 1,
+      "hash": "sha256:da1940ff39ccd498"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "must-not-change-the-gate-themselves",
+      "name": "must not change the gate themselves",
+      "kind": "constraint",
+      "definition": "must not change the gate themselves.",
+      "attributes": {},
+      "constraints": [
+        "must not change the gate themselves."
+      ],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [],
+      "confidence": 0.4,
+      "source": "sentence:51",
+      "version": 1,
+      "hash": "sha256:4d2684046f8003ad"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "prose-digest",
+      "name": "prose_digest",
+      "kind": "term",
+      "definition": "",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [
+        "Define \"prose_digest\"."
+      ],
+      "confidence": 0.2,
+      "source": "sentence:54",
+      "version": 1,
+      "hash": "sha256:2ef07696182267c1"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "different-models-private-directories-keep-only",
+      "name": "different models private directories keep only",
+      "kind": "constraint",
+      "definition": "different models, private directories, keep only items both agree on.",
+      "attributes": {},
+      "constraints": [
+        "different models, private directories, keep only items both agree on."
+      ],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [],
+      "confidence": 0.4,
+      "source": "sentence:57",
+      "version": 1,
+      "hash": "sha256:a29d098ab80f56f1"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "exp-0005-prepare",
+      "name": "exp_0005_prepare",
+      "kind": "term",
+      "definition": "",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [
+        "Define \"exp_0005_prepare\"."
+      ],
+      "confidence": 0.2,
+      "source": "sentence:59",
+      "version": 1,
+      "hash": "sha256:e719854fc4586e6d"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "never-tune-on-v-and-score",
+      "name": "Never tune on v and score",
+      "kind": "constraint",
+      "definition": "Never tune on v2 and score on",
+      "attributes": {},
+      "constraints": [
+        "Never tune on v2 and score on"
+      ],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [],
+      "confidence": 0.4,
+      "source": "sentence:63",
+      "version": 1,
+      "hash": "sha256:1aaae098a7f21227"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "never-change-v-gold-the-guideline",
+      "name": "Never change v gold the guideline",
+      "kind": "constraint",
+      "definition": "Never change v2 gold, the guideline, the matcher or the scoring after seeing results; rerun as",
+      "attributes": {},
+      "constraints": [
+        "Never change v2 gold, the guideline, the matcher or the scoring after seeing results; rerun as"
+      ],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [],
+      "open_questions": [],
+      "confidence": 0.4,
+      "source": "sentence:68",
+      "version": 1,
+      "hash": "sha256:06333320a7180ed7"
+    }
+  ],
+  "ambiguities": [
+    {
+      "kind": "dangling_reference",
+      "span": "the last handoff",
+      "sentence_index": 1,
+      "question": "Which handoff document is this, and where is it? Priority 1 from it is referred to as already done."
+    },
+    {
+      "kind": "dangling_reference",
+      "span": "the owner",
+      "sentence_index": 41,
+      "question": "Who is the owner, and how do I reach them to review and pin the v2 data and to decide on the champion?"
+    },
+    {
+      "kind": "contradiction",
+      "span": "blindly relabelled",
+      "sentence_index": 55,
+      "question": "The text says never to change v2 gold after seeing results, but this item asks for the v2 clarification gold to be relabelled. Is the relabelled set a new experiment with new gold, leaving the current v2 gold unchanged?"
+    }
+  ],
+  "questions": [
+    "Which handoff document is this, and where is it? Priority 1 from it is referred to as already done.",
+    "Who is the owner, and how do I reach them to review and pin the v2 data and to decide on the champion?",
+    "The text says never to change v2 gold after seeing results, but this item asks for the v2 clarification gold to be relabelled. Is the relabelled set a new experiment with new gold, leaving the current v2 gold unchanged?"
+  ],
+  "ready": false
+}
