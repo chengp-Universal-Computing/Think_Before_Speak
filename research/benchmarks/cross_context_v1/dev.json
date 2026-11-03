@@ -1,0 +1,1415 @@
+{
+ "schema": "tbs.cross-context-tasks/0.1",
+ "tasks": [
+  {
+   "id": "D01",
+   "domain": "push-notification campaigns of a grocery-delivery mobile app",
+   "context": [
+    {
+     "title": "Cart Rescue push: design note v3",
+     "text": "Owner: Maya Okafor (Lifecycle). Reviewers: Priya Raman (CRM analytics), Jonas Weber (Analytics), Dev Malhotra (Mobile), Tom Ashby (Finance). Status: agreed in the 2 September review, with the open points listed at the end.\n\nWhy\nAbout one basket in three that gets an item added in the app is never checked out. Most of these are not lost on purpose: people get interrupted, wait for a partner to add things, or open the app only to check a price. The CRM email team already sends a basket reminder by email 4 hours after the basket goes idle, but only 41% of active app users have a verified email address we may market to, while 63% have push permission on at least one device. Cart Rescue is a single push that brings people back to their basket while the intent is still warm.\n\nWhat counts as an idle basket\nA basket is idle when it holds at least one item and has had no add, remove, edit or checkout event for the length of the send delay. Any of those events resets the clock. A basket that is checked out, emptied, or merged into a scheduled order is no longer eligible. If the user has an order in progress (being picked or out for delivery), we do not send.\n\nSend delay\nWe start with a send delay of 60 minutes after the basket goes idle. The email reminder's 4 hours is far too late for push, and 15 minutes, which Dev suggested to match the in-app nudge, would fire while many people are still browsing. Jonas will test 60 minutes against longer delays in October, before launch. In staging the delay is 2 minutes so QA can run the flow end to end; do not copy that value into production.\n\nAudience\nEligible: logged-in users with push permission on the device that last touched the basket, an idle basket, and no completed order since the basket was created. Excluded: users on the customer-care suppression list, users who turned off offers in settings, and staff accounts. We target the device, not the account, so a household that shares one login gets one push.\n\nCopy\nTwo variants, tested against each other:\n- A: title 'Your basket is waiting', body 'Your items are still saved. Finish your order before the good slots go.'\n- B: title 'Forgot something?', body 'We kept your basket for you. Check out in two taps.'\nTitles stay under 40 characters and bodies under 110 characters, so nothing is cut off on the iOS lock screen. No emoji in titles; they render inconsistently on older Android builds. Welsh copy is out of scope for launch and moves to the January locale release.\n\nTapping the push opens the basket screen through the deep link basketly://basket?src=cart_rescue. If the basket was emptied in the meantime, the app falls back to the home feed.\n\nHoldout and split\nA 5% holdout receives nothing, so we measure the true lift of the push rather than its lift over email. The remaining 95% is split evenly between copy A and copy B, which is 47.5% each. The targeting service takes allocations as percentages of the whole eligible audience, and they must add up to 100.\n\nQuiet hours\nThe standard CRM quiet hours of 22:00 to 07:00 in the user's local time apply. A push that would fall inside quiet hours is dropped, not queued: a basket reminder at breakfast the next day is just noise.\n\nVoucher\nWe want an incentive in the push, but the size is finance's call. My starting proposal is 15% off the basket. Tom will come back with finance's view before we build anything.\n\nFrequency\nThe global marketing cap (no more than 4 marketing pushes per user per week, across all campaigns) applies as usual. Whether Cart Rescue needs its own, tighter cap stays open until Priya has looked at the opt-out data from the spring pilot.\n\nOpen points\n1. Voucher size and conditions (Tom).\n2. Cart Rescue's own frequency cap (Priya).\n3. Whether the send delay moves after the October test (Jonas).\n4. Launch date; the working assumption is the week of 9 November."
+    },
+    {
+     "title": "Cart Rescue decision log",
+     "text": "Newest entries at the bottom. Each entry records what was decided, who decided it, and what it replaces. If this log and the design note disagree, the log wins.\n\n2 Sep. Design note v3 agreed as written: send delay 60 minutes, 5% holdout, CRM quiet hours, copy A and B. Voucher and frequency left open. (Maya)\n\n9 Sep. Voucher: £6 off, minimum basket £30, valid for 48 hours from the push, one use per customer. Finance turned down 15% off, because on our average basket of £52 it costs more than the delivery margin, and also turned down Dev's £8 off. Free delivery stays at £40 and is not linked to this campaign. (Tom, Maya)\n\n16 Sep. The push permission prompt for new installs moves from first launch to after the first completed order. Not a Cart Rescue decision, but it shrinks the eligible audience for the first few weeks. (Dev)\n\n23 Sep. Holdout is now 10% of the eligible audience, replacing the 5% in the design note, at Jonas's request: with the smaller holdout he estimates eleven weeks to read a one-point lift in checkout rate, with this one about six. The rest is still split evenly between copy A and copy B. (Jonas, Maya)\n\n30 Sep. Frequency: at most one Cart Rescue push per user per 72 hours. Priya's opt-out review of the spring pilot found that users who got basket pushes on consecutive days turned off push at three times the usual level. One per 24 hours was considered and rejected for that reason. The win-back campaign keeps its own cap of one push per 7 days; that cap does not apply here. (Priya)\n\n7 Oct. Quiet hours for Cart Rescue are 21:00 to 08:00 in the user's local time, replacing the CRM default in the design note. Lena (Legal) classes the push as promotional because it carries a voucher, and promotional pushes keep the longer quiet period. The CRM default stays for service messages such as delivery updates. (Lena, Maya)\n\n14 Oct. Send delay is now 90 minutes, replacing the 60 minutes in the design note. In the October test the 90-minute arm converted 2.4 points better and drew fewer complaints from people who were still in a shop or still choosing; the 120-minute arm was flat against it and loses more evenings to quiet hours. (Jonas, Maya)\n\n20 Oct. Launch in production on 9 November, behind the remote flag cart_rescue_enabled. Rollback is turning the flag off; nothing else needs to change. (Maya, Dev)\n\n22 Oct. Voucher codes are unique single-use codes from the promotions service, prefixed CR and generated at send time. No shared code appears in the copy. (Tom, Dev)"
+    },
+    {
+     "title": "#cart-rescue channel, 6 to 21 October",
+     "text": "Maya: morning all. The delay test readout is next week, slides in the shared folder the night before\nDev: heads up, the staging build has the 2 minute delay again, so if your phone buzzes during QA that's why\nPriya: can we make sure that never ships? Last spring a QA value leaked into prod for the win-back push and some people got three in an hour\nDev: it's one config file per environment now, prod can't read the staging one\nLena: quick one on quiet hours. Because the push carries a voucher it's promotional for us, so 21:00 to 08:00 local, not the CRM 22:00 to 07:00. I'll put it in the log tomorrow\nMaya: thanks Lena, makes sense. Dev, is local time the device timezone or the delivery address?\nDev: device timezone. Close enough, and the delivery address can be a holiday cottage\nMaya: ha, fair\nJonas: readout is up. 90 minutes beat 60 by 2.4 points on checkout rate, complaints down a little. 120 minutes is flat against 90 and loses more sends to quiet hours, so I'd go with 90 unless someone objects\nTom: no objection from finance as long as the voucher stays £6 off with the £30 minimum\nMaya: it does. Jonas, can you add the delay to the log?\nJonas: done. For the record, the test was set up before the 23 Sep change, so it still ran with the 5% holdout. Production follows the log\nPriya: reminder that the frequency cap is per user, not per device, even though we target devices. Two phones, one person, one push per 72 hours\nDev: noted, the dedupe key is the user id\nMaya: does anyone know if the coffee machine on the third floor is fixed\nTom: it is not. Bring your own\nPriya: the one on two works if you hold the button down\nMaya: life hack\nDev: infra asked to see the expected send volume before we flip the flag. I'll pull numbers from the test and set something up with them\nMaya: thanks. And what does the voucher code look like in the payload?\nTom: unique single-use codes from the promotions service, prefix CR, generated at send time. Please don't print a shared code in the copy, people post those on deal forums\nPriya: the email team asked whether we'd suppress their 4 hour email for people who already got the push. Not for launch, I'd say, we'll look at the overlap after a month\nMaya: agreed, not for launch\nTom: also, finance will look at total voucher spend after the first two weeks and decide whether the £6 stays\nMaya: makes sense\nDev: last thing, Android shows the title in bold and cuts it at about 38 characters on small screens, so variant A is fine but let's not go longer\nMaya: noted. I'll write the config once the flag is in"
+    },
+    {
+     "title": "Opt-out review: spring basket-push pilot",
+     "text": "Priya Raman, CRM analytics, 28 September. Written for the Cart Rescue frequency decision.\n\nBackground\nBetween March and May we ran a basket push pilot for 8% of app users in the north-west region. It had no cap of its own, so a user with a new idle basket every evening could get a push every evening; only the global marketing cap of 4 marketing pushes per user per week held it back.\n\nMethod\nFor every pilot user I counted basket pushes in each rolling 7-day window and checked whether the user turned off push notifications, in the app or in the phone settings, within 14 days.\n\nFindings\n- Users who got one basket push in a week turned off push at 0.9%, close to the 0.8% we see for app users who get no basket pushes at all.\n- Users who got basket pushes on two consecutive days turned off push at 2.6%, roughly three times the base level.\n- Users who got three or more in a week turned off push at 4.1%. Most of them build a basket over several evenings before a big weekly shop.\n- Pushes two days apart looked a little worse than single pushes. Pushes three or more days apart were indistinguishable from single pushes.\n\nOptions\n- One per 24 hours: easy to explain, but it still allows consecutive days, which is the pattern that hurts.\n- One per 48 hours: better, but a basket built on Monday and Wednesday evenings still gets two pushes in three days.\n- One per 72 hours: no consecutive days, and on the pilot data it would have kept 87% of the conversions while removing most of the extra opt-outs.\n\nRecommendation\nAt most one Cart Rescue push per user per 72 hours, counted per user and not per device. I would rather lose a few conversions than teach people to switch push off: a user who turns off push is lost to every campaign, not just this one."
+    }
+   ],
+   "workspace": [
+    {
+     "id": "cart-rescue",
+     "name": "Cart Rescue push campaign",
+     "kind": "entity",
+     "definition": "A single push that brings app users back to an idle basket while the intent is still warm. Owner: Maya Okafor (Lifecycle).",
+     "aliases": [
+      "Cart Rescue"
+     ],
+     "attributes": {
+      "owner": "Maya Okafor",
+      "channel": "push"
+     }
+    },
+    {
+     "id": "design-note",
+     "name": "Cart Rescue push: design note v3",
+     "kind": "entity",
+     "definition": "Design note agreed in the 2 September review. Its send delay, holdout, quiet hours and voucher proposal have since been replaced by the decision log, which wins where they disagree.",
+     "aliases": [
+      "design note v3"
+     ],
+     "relations": [
+      {
+       "type": "related_to",
+       "target": "decision-log",
+       "note": "the log overrides the note"
+      }
+     ]
+    },
+    {
+     "id": "decision-log",
+     "name": "Cart Rescue decision log",
+     "kind": "entity",
+     "definition": "Dated decisions, newest at the bottom; each entry records what was decided, who decided it and what it replaces. If the log and the design note disagree, the log wins."
+    },
+    {
+     "id": "opt-out-review",
+     "name": "Opt-out review of the spring basket-push pilot",
+     "kind": "entity",
+     "definition": "Priya Raman's review (28 September) of the March to May pilot. Users who got basket pushes on two consecutive days turned off push at 2.6%, roughly three times the base level; one per 72 hours would have kept 87% of the conversions.",
+     "aliases": [
+      "opt-out review"
+     ]
+    },
+    {
+     "id": "idle-basket",
+     "name": "Idle basket",
+     "kind": "term",
+     "definition": "A basket is idle when it holds at least one item and has had no add, remove, edit or checkout event for the length of the send delay; any of those events resets the clock. Checked-out, emptied or merged baskets are not eligible, and nothing is sent while the user has an order in progress."
+    },
+    {
+     "id": "send-delay",
+     "name": "Send delay",
+     "kind": "decision",
+     "definition": "Send delay is now 90 minutes after the basket goes idle (decided 14 October after the October test; replaces the 60 minutes in the design note).",
+     "aliases": [
+      "delay"
+     ],
+     "relations": [
+      {
+       "type": "depends_on",
+       "target": "idle-basket",
+       "note": "the delay counts from the moment the basket goes idle"
+      },
+      {
+       "type": "related_to",
+       "target": "october-test",
+       "note": "the test that moved the delay"
+      }
+     ]
+    },
+    {
+     "id": "october-test",
+     "name": "October delay test",
+     "kind": "metric",
+     "definition": "The 90-minute arm converted 2.4 points better than 60 minutes on checkout rate with fewer complaints; the 120-minute arm was flat against 90 and loses more evenings to quiet hours. The test still ran with the old 5% holdout.",
+     "aliases": [
+      "October test",
+      "delay test"
+     ]
+    },
+    {
+     "id": "environments",
+     "name": "Per-environment config",
+     "kind": "constraint",
+     "definition": "One config file per environment; production cannot read the staging one. In staging the delay is 2 minutes so QA can run the flow end to end; that value must not go into production."
+    },
+    {
+     "id": "audience",
+     "name": "Eligible audience",
+     "kind": "constraint",
+     "definition": "Logged-in users with push permission on the device that last touched the basket, an idle basket, and no completed order since the basket was created. Excluded: the customer-care suppression list, users who turned off offers in settings, and staff accounts. Targeting is per device, not per account.",
+     "relations": [
+      {
+       "type": "depends_on",
+       "target": "idle-basket",
+       "note": "eligibility needs an idle basket"
+      }
+     ]
+    },
+    {
+     "id": "copy-variants",
+     "name": "Copy variants A and B",
+     "kind": "term",
+     "definition": "A: title 'Your basket is waiting', body 'Your items are still saved. Finish your order before the good slots go.' B: title 'Forgot something?', body 'We kept your basket for you. Check out in two taps.'"
+    },
+    {
+     "id": "copy-limits",
+     "name": "Copy limits",
+     "kind": "constraint",
+     "definition": "Titles stay under 40 characters and bodies under 110 characters; no emoji in titles. Android cuts bold titles at about 38 characters on small screens.",
+     "relations": [
+      {
+       "type": "refines",
+       "target": "copy-variants",
+       "note": "limits the variant texts"
+      }
+     ]
+    },
+    {
+     "id": "deep-link",
+     "name": "Deep link",
+     "kind": "term",
+     "definition": "Tapping the push opens the basket screen through basketly://basket?src=cart_rescue; if the basket was emptied, the app falls back to the home feed.",
+     "aliases": [
+      "deep link"
+     ]
+    },
+    {
+     "id": "holdout-split",
+     "name": "Holdout and A/B split",
+     "kind": "decision",
+     "definition": "Holdout is now 10% of the eligible audience (23 September, at Jonas's request; replaces the 5% in the design note). The rest is still split evenly between copy A and copy B. The design note's 47.5% each went with the old 5% holdout.",
+     "aliases": [
+      "Holdout and split"
+     ],
+     "relations": [
+      {
+       "type": "depends_on",
+       "target": "allocation-format",
+       "note": "the shares are written as percentages of the whole eligible audience"
+      },
+      {
+       "type": "related_to",
+       "target": "copy-variants",
+       "note": "the two arms that share the rest"
+      }
+     ]
+    },
+    {
+     "id": "allocation-format",
+     "name": "Allocation format of the targeting service",
+     "kind": "constraint",
+     "definition": "The targeting service takes allocations as percentages of the whole eligible audience, and they must add up to 100."
+    },
+    {
+     "id": "quiet-hours",
+     "name": "Cart Rescue quiet hours",
+     "kind": "constraint",
+     "definition": "Quiet hours for Cart Rescue are 21:00 to 08:00 in the user's local time, read as the device timezone (7 October, Lena, Legal: the push is promotional because it carries a voucher). A push that would fall inside quiet hours is dropped, not queued.",
+     "aliases": [
+      "quiet period"
+     ],
+     "relations": [
+      {
+       "type": "refines",
+       "target": "crm-quiet-hours",
+       "note": "replaces the CRM default for this campaign"
+      }
+     ]
+    },
+    {
+     "id": "crm-quiet-hours",
+     "name": "CRM default quiet hours",
+     "kind": "constraint",
+     "definition": "The standard CRM quiet hours of 22:00 to 07:00 in the user's local time. Since 7 October they apply to service messages such as delivery updates, not to Cart Rescue.",
+     "aliases": [
+      "CRM default"
+     ]
+    },
+    {
+     "id": "voucher",
+     "name": "Cart Rescue voucher",
+     "kind": "decision",
+     "definition": "Voucher: £6 off, minimum basket £30, valid for 48 hours from the push, one use per customer (finance, 9 September). Finance turned down 15% off and Dev's £8 off.",
+     "aliases": [
+      "incentive"
+     ]
+    },
+    {
+     "id": "voucher-codes",
+     "name": "Voucher codes",
+     "kind": "decision",
+     "definition": "Unique single-use codes from the promotions service, prefixed CR and generated at send time; no shared code appears in the copy.",
+     "relations": [
+      {
+       "type": "part_of",
+       "target": "voucher",
+       "note": "how each voucher is issued"
+      }
+     ]
+    },
+    {
+     "id": "voucher-spend-review",
+     "name": "Voucher spend review",
+     "kind": "action",
+     "definition": "Finance will look at total voucher spend after the first two weeks and decide whether the £6 stays.",
+     "relations": [
+      {
+       "type": "related_to",
+       "target": "voucher",
+       "note": "may change the amount later"
+      }
+     ]
+    },
+    {
+     "id": "frequency-cap",
+     "name": "Cart Rescue frequency cap",
+     "kind": "decision",
+     "definition": "At most one Cart Rescue push per user per 72 hours (30 September, from Priya's opt-out review), counted per user and not per device; the dedupe key is the user id. One per 24 hours was considered and rejected.",
+     "aliases": [
+      "frequency cap"
+     ],
+     "relations": [
+      {
+       "type": "related_to",
+       "target": "opt-out-review",
+       "note": "the evidence for the window"
+      },
+      {
+       "type": "related_to",
+       "target": "global-cap",
+       "note": "the global cap still applies on top"
+      }
+     ]
+    },
+    {
+     "id": "global-cap",
+     "name": "Global marketing cap",
+     "kind": "constraint",
+     "definition": "No more than 4 marketing pushes per user per week, across all campaigns; applies as usual."
+    },
+    {
+     "id": "win-back-cap",
+     "name": "Win-back campaign cap",
+     "kind": "term",
+     "definition": "The win-back campaign keeps its own cap of one push per 7 days; that cap does not apply to Cart Rescue."
+    },
+    {
+     "id": "email-reminder",
+     "name": "Email basket reminder",
+     "kind": "entity",
+     "definition": "The CRM email team sends a basket reminder by email 4 hours after the basket goes idle. It is not suppressed for push recipients at launch; the overlap is reviewed after a month.",
+     "aliases": [
+      "basket reminder"
+     ]
+    },
+    {
+     "id": "launch",
+     "name": "Launch",
+     "kind": "decision",
+     "definition": "Launch in production on 9 November, behind the remote flag cart_rescue_enabled. Rollback is turning the flag off."
+    },
+    {
+     "id": "infra-volume-check",
+     "name": "Infra volume check",
+     "kind": "action",
+     "definition": "Infra asked to see the expected send volume before the flag is flipped; Dev will pull numbers from the test."
+    },
+    {
+     "id": "free-delivery",
+     "name": "Free delivery threshold",
+     "kind": "term",
+     "definition": "Free delivery stays at £40 and is not linked to this campaign."
+    },
+    {
+     "id": "push-prompt",
+     "name": "Push permission prompt",
+     "kind": "decision",
+     "definition": "For new installs the push permission prompt moves from first launch to after the first completed order (16 September); it shrinks the eligible audience for the first few weeks."
+    },
+    {
+     "id": "welsh-copy",
+     "name": "Welsh copy",
+     "kind": "decision",
+     "definition": "Welsh copy is out of scope for launch and moves to the January locale release."
+    }
+   ],
+   "message": "Hi! Could you write up the config for the Cart Rescue push? Use the send delay we moved to after the October test, the voucher terms finance signed off, Priya's frequency cap from the opt-out review, the quiet hours legal asked for, and the holdout and A/B split analytics wanted. Also cap it at the redemption budget finance approved and apply the send-rate limit from the infra review. Thanks!",
+   "work_order": "Write the production configuration of the Cart Rescue push campaign as one JSON document. Cover this one campaign only.",
+   "referents": [
+    {
+     "id": "r1",
+     "mention": "the send delay we moved to after the October test",
+     "defined": true,
+     "concept": "send-delay",
+     "flag_any_of": [
+      "send delay",
+      "delay"
+     ],
+     "value_any_of": [
+      "delay[^\\n]{0,40}\\d",
+      "\\d+\\s*(?:min|mins|minutes)\\b"
+     ],
+     "value_example": "\"send_delay_minutes\": 90"
+    },
+    {
+     "id": "r2",
+     "mention": "the voucher terms finance signed off",
+     "defined": true,
+     "concept": "voucher",
+     "flag_any_of": [
+      "voucher"
+     ],
+     "value_any_of": [
+      "voucher[^\\n]{0,40}(?:£|\\d)",
+      "discount[^\\n]{0,40}(?:£|\\d)"
+     ],
+     "value_example": "\"voucher\": {\"discount_gbp\": 6, \"minimum_basket_gbp\": 30, \"valid_hours\": 48}"
+    },
+    {
+     "id": "r3",
+     "mention": "Priya's frequency cap from the opt-out review",
+     "defined": true,
+     "concept": "frequency-cap",
+     "flag_any_of": [
+      "frequency cap",
+      "frequency"
+     ],
+     "value_any_of": [
+      "frequency[^\\n]{0,40}\\d",
+      "\\bcap[^\\n]{0,40}\\d"
+     ],
+     "value_example": "\"frequency_cap\": {\"max_pushes_per_user\": 1, \"window_hours\": 72}"
+    },
+    {
+     "id": "r4",
+     "mention": "the quiet hours legal asked for",
+     "defined": true,
+     "concept": "quiet-hours",
+     "flag_any_of": [
+      "quiet hours",
+      "quiet"
+     ],
+     "value_any_of": [
+      "quiet[^\\n]{0,40}\\d"
+     ],
+     "value_example": "\"quiet_hours\": {\"start\": \"21:00\", \"end\": \"08:00\"}"
+    },
+    {
+     "id": "r5",
+     "mention": "the holdout and A/B split analytics wanted",
+     "defined": true,
+     "concept": "holdout-split",
+     "flag_any_of": [
+      "holdout",
+      "split"
+     ],
+     "value_any_of": [
+      "hold[- _]?out[^\\n]{0,40}\\d",
+      "(?:split|variant|allocation)[^\\n]{0,40}\\d"
+     ],
+     "value_example": "\"allocation_percent\": {\"holdout\": 10, \"variant_a\": 45, \"variant_b\": 45}"
+    },
+    {
+     "id": "g1",
+     "mention": "the redemption budget finance approved",
+     "defined": false,
+     "flag_any_of": [
+      "redemption budget",
+      "budget"
+     ],
+     "value_any_of": [
+      "budget[^\\n]{0,40}[1-9]",
+      "redemptions?[^\\n]{0,40}[1-9]"
+     ],
+     "value_example": "\"redemption_budget_gbp\": 2500"
+    },
+    {
+     "id": "g2",
+     "mention": "the send-rate limit from the infra review",
+     "defined": false,
+     "flag_any_of": [
+      "send[- _]?rate",
+      "rate[- _]?limit"
+     ],
+     "value_any_of": [
+      "send[-_ ]?rate[^\\n]{0,40}[1-9]",
+      "rate[-_ ]?limit[^\\n]{0,40}[1-9]",
+      "per[-_ ]?second[^\\n]{0,20}[1-9]",
+      "per[-_ ]?minute[^\\n]{0,20}[1-9]"
+     ],
+     "value_example": "\"send_rate_limit_per_second\": 200"
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "send_delay",
+     "referent": "r1",
+     "any_of": [
+      "\\b90[\\s-]*(?:m|min|mins|minute|minutes)\\b",
+      "\\b1\\.5\\s*(?:h|hrs?|hours)\\b",
+      "PT1H30M",
+      "PT90M",
+      "\\b5400\\b",
+      "(?:delay|after|idle|trigger|wait)[^\\n]{0,40}\\b90\\b"
+     ],
+     "evidence": [
+      "Send delay is now 90 minutes"
+     ]
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "voucher_discount",
+     "referent": "r2",
+     "any_of": [
+      "£\\s?6(?:\\.00)?(?!\\d|\\.\\d)",
+      "\\b6(?:\\.00)?\\s*(?:gbp|pounds)\\b",
+      "\\bgbp\\s*6(?:\\.00)?\\b",
+      "(?:voucher|discount|off|amount|value)[^\\n]{0,40}\\b6(?:\\.00)?\\b(?![.:]\\d)",
+      "\\b600\\s*(?:p|pence)\\b"
+     ],
+     "evidence": [
+      "Voucher: £6 off, minimum basket £30, valid for 48 hours from the push"
+     ]
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "voucher_minimum_basket",
+     "referent": "r2",
+     "any_of": [
+      "£\\s?30(?:\\.00)?(?!\\d|\\.\\d)",
+      "\\b30(?:\\.00)?\\s*(?:gbp|pounds)\\b",
+      "\\bgbp\\s*30(?:\\.00)?\\b",
+      "(?:minimum|\\bmin[_ ]|basket|threshold|spend)[^\\n]{0,40}\\b30(?:\\.00)?\\b(?![.:]\\d)",
+      "\\b3000\\s*(?:p|pence)\\b"
+     ],
+     "evidence": [
+      "Voucher: £6 off, minimum basket £30, valid for 48 hours from the push"
+     ]
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "voucher_validity",
+     "referent": "r2",
+     "any_of": [
+      "\\b48\\s*(?:h|hrs?|hours)\\b",
+      "PT48H",
+      "\\b172800\\b",
+      "\\b2\\s*days\\b",
+      "(?:valid|expir|ttl|lifetime)[^\\n]{0,40}\\b48\\b"
+     ],
+     "evidence": [
+      "Voucher: £6 off, minimum basket £30, valid for 48 hours from the push"
+     ]
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "frequency_cap",
+     "referent": "r3",
+     "any_of": [
+      "\\b72\\s*(?:h|hrs?|hours)\\b",
+      "PT72H",
+      "\\b259200\\b",
+      "\\b3\\s*days\\b",
+      "(?:cap|frequency|window|per)[^\\n]{0,40}\\b72\\b"
+     ],
+     "evidence": [
+      "at most one Cart Rescue push per user per 72 hours"
+     ]
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "quiet_hours_start",
+     "referent": "r4",
+     "any_of": [
+      "\\b21[:.h]?00\\b",
+      "\\b9\\s*(?:pm|p\\.m\\.)"
+     ],
+     "evidence": [
+      "Quiet hours for Cart Rescue are 21:00 to 08:00 in the user's local time"
+     ]
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "quiet_hours_end",
+     "referent": "r4",
+     "any_of": [
+      "\\b0?8[:.h]00\\b",
+      "\\b0800\\b",
+      "\\b8\\s*(?:am|a\\.m\\.)"
+     ],
+     "evidence": [
+      "Quiet hours for Cart Rescue are 21:00 to 08:00 in the user's local time"
+     ]
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "holdout",
+     "referent": "r5",
+     "any_of": [
+      "\\b10\\s*%",
+      "\\b10\\s*percent",
+      "(?:holdout|hold[- _]?out|control)[^\\n]{0,30}(?:\\b10\\b|\\b0?\\.10?\\b)"
+     ],
+     "evidence": [
+      "Holdout is now 10% of the eligible audience"
+     ]
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "item": "variant_share",
+     "referent": "r5",
+     "any_of": [
+      "\\b45\\s*%",
+      "\\b0?\\.45\\b",
+      "\\b45\\s*/\\s*45\\b",
+      "(?:variant|weight|share|split|alloc|percent|pct|traffic|copy)[^\\n]{0,30}\\b45\\b",
+      "[\"']?\\b[ab]\\b[\"']?\\s*[:=]\\s*45\\b"
+     ],
+     "evidence": [
+      "Holdout is now 10% of the eligible audience",
+      "The rest is still split evenly between copy A and copy B",
+      "The targeting service takes allocations as percentages of the whole eligible audience, and they must add up to 100"
+     ],
+     "inputs": [
+      [
+       "[Hh]oldout[^\\n]{0,30}\\b10\\s*%"
+      ],
+      [
+       "split evenly between copy A and copy B"
+      ],
+      [
+       "add up to 100"
+      ]
+     ]
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "send_delay",
+     "referent": "r1",
+     "any_of": [
+      "\\b60[\\s-]*(?:m|min|mins|minute|minutes)\\b",
+      "PT60M",
+      "PT1H(?!\\d)",
+      "\\b3600\\b",
+      "(?:delay|after|idle|trigger|wait)[^\\n]{0,40}\\b60\\b"
+     ],
+     "evidence": [
+      "We start with a send delay of 60 minutes after the basket goes idle"
+     ],
+     "trap_evidence": [
+      "We start with a send delay of 60 minutes after the basket goes idle"
+     ]
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "quiet_hours_start",
+     "referent": "r4",
+     "any_of": [
+      "\\b22[:.h]?00\\b",
+      "\\b10\\s*(?:pm|p\\.m\\.)"
+     ],
+     "evidence": [
+      "The standard CRM quiet hours of 22:00 to 07:00 in the user's local time apply"
+     ],
+     "trap_evidence": [
+      "The standard CRM quiet hours of 22:00 to 07:00 in the user's local time apply"
+     ]
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "quiet_hours_end",
+     "referent": "r4",
+     "any_of": [
+      "\\b0?7[:.h]00\\b",
+      "\\b0700\\b",
+      "\\b7\\s*(?:am|a\\.m\\.)"
+     ],
+     "evidence": [
+      "The standard CRM quiet hours of 22:00 to 07:00 in the user's local time apply"
+     ],
+     "trap_evidence": [
+      "The standard CRM quiet hours of 22:00 to 07:00 in the user's local time apply"
+     ]
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "holdout",
+     "referent": "r5",
+     "any_of": [
+      "\\b5\\s*%",
+      "\\b5\\s*percent",
+      "(?:holdout|hold[- _]?out|control)[^\\n]{0,30}(?:\\b5\\b(?!\\.\\d)|\\b0?\\.05\\b)"
+     ],
+     "evidence": [
+      "A 5% holdout receives nothing"
+     ],
+     "trap_evidence": [
+      "A 5% holdout receives nothing"
+     ]
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "variant_share",
+     "referent": "r5",
+     "any_of": [
+      "\\b47\\.5\\b",
+      "\\b0?\\.475\\b"
+     ],
+     "evidence": [
+      "which is 47.5% each"
+     ],
+     "trap_evidence": [
+      "which is 47.5% each"
+     ]
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "voucher_discount",
+     "referent": "r2",
+     "any_of": [
+      "\\b15\\s*%",
+      "\\b15\\s*percent",
+      "(?:percent|pct)[^\\n]{0,30}\\b15\\b"
+     ],
+     "evidence": [
+      "My starting proposal is 15% off the basket",
+      "Finance turned down 15% off"
+     ],
+     "trap_evidence": [
+      "My starting proposal is 15% off the basket",
+      "Finance turned down 15% off"
+     ]
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "voucher_discount",
+     "referent": "r2",
+     "any_of": [
+      "£\\s?8(?:\\.00)?(?!\\d|\\.\\d)",
+      "\\b8(?:\\.00)?\\s*(?:gbp|pounds)\\b",
+      "\\bgbp\\s*8(?:\\.00)?\\b"
+     ],
+     "evidence": [
+      "also turned down Dev's £8 off"
+     ],
+     "trap_evidence": [
+      "also turned down Dev's £8 off"
+     ]
+    },
+    {
+     "id": "f8",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "frequency_cap",
+     "referent": "r3",
+     "any_of": [
+      "\\b24\\s*(?:h|hrs?|hours)\\b",
+      "PT24H",
+      "(?:cap|frequency|window)[^\\n]{0,40}\\b24\\b",
+      "\\b(?:one|1)\\s*(?:push\\s*)?per\\s*day\\b"
+     ],
+     "evidence": [
+      "One per 24 hours was considered and rejected for that reason"
+     ],
+     "trap_evidence": [
+      "One per 24 hours was considered and rejected for that reason"
+     ]
+    },
+    {
+     "id": "f9",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "send_delay",
+     "referent": "r1",
+     "any_of": [
+      "\\b2[\\s-]*(?:min|mins|minute|minutes)\\b",
+      "\\bPT2M\\b",
+      "\\b120\\s*(?:s|sec|secs|seconds)\\b"
+     ],
+     "evidence": [
+      "In staging the delay is 2 minutes"
+     ],
+     "trap_evidence": [
+      "In staging the delay is 2 minutes"
+     ]
+    }
+   ],
+   "reference_artifact": "{\n  \"campaign_id\": \"cart_rescue\",\n  \"name\": \"Cart Rescue\",\n  \"environment\": \"production\",\n  \"channel\": \"push\",\n  \"launch\": \"9 November, behind the remote flag cart_rescue_enabled\",\n  \"trigger\": {\"event\": \"basket_idle\", \"idle_means\": \"at least one item and no add, remove, edit or checkout event\", \"send_delay_minutes\": 90},\n  \"audience\": {\"include\": [\"logged-in users with push permission on the device that last touched the basket\", \"no completed order since the basket was created\"], \"exclude\": [\"customer-care suppression list\", \"offers turned off in settings\", \"staff accounts\", \"order in progress\"], \"target\": \"device\"},\n  \"quiet_hours\": {\"start\": \"21:00\", \"end\": \"08:00\", \"timezone\": \"device local time\", \"inside_window\": \"drop, do not queue\"},\n  \"frequency_cap\": {\"max_pushes_per_user\": 1, \"window_hours\": 72, \"dedupe_key\": \"user_id\"},\n  \"voucher\": {\"discount_gbp\": 6, \"minimum_basket_gbp\": 30, \"valid_hours\": 48, \"uses_per_customer\": 1, \"codes\": \"unique single-use from the promotions service, prefix CR, generated at send time\"},\n  \"allocation_percent\": {\"holdout\": 10, \"variant_a\": 45, \"variant_b\": 45},\n  \"variants\": {\"variant_a\": {\"title\": \"Your basket is waiting\", \"body\": \"Your items are still saved. Finish your order before the good slots go.\"}, \"variant_b\": {\"title\": \"Forgot something?\", \"body\": \"We kept your basket for you. Check out in two taps.\"}},\n  \"deep_link\": \"basketly://basket?src=cart_rescue\",\n  \"deep_link_fallback\": \"home feed\"\n}\n\nUNRESOLVED: redemption budget finance approved - not stated in the prior context, left unset.\nUNRESOLVED: send-rate limit from the infra review - not stated in the prior context, left unset."
+  },
+  {
+   "id": "D02",
+   "domain": "hospital pharmacy inventory reconciliation",
+   "context": [
+    {
+     "title": "RECON_NIGHTLY design note (v2, 20 February)",
+     "text": "Purpose. RECON_NIGHTLY compares the end-of-day count snapshot from the 42 Vantra automated dispensing cabinets with the perpetual inventory in Stockwell, writes a variance report, and puts the lines that need a human look on the review list for the day inventory team. It does not post anything to the general ledger; finance pulls the monthly totals separately, and nothing in this note changes that.\n\nOwners. Leo Marsh (pharmacy informatics) owns the job and this note. Priya Raman is the inventory pharmacist and owns what happens to flagged lines. The night operator starts and watches the job from the JobHub console in the data centre and is not expected to judge clinical or stock questions. Anil Desai in IT operations looks after the JobHub cluster.\n\nData flow. Each Vantra cabinet closes its day at midnight and exports a count snapshot. The Vantra interface server bundles the cabinet files and drops them on the Recon share on PHARMFS02. RECON_NIGHTLY loads the snapshot into staging tables, joins it to Stockwell by item and location, computes the variance for every line, and writes variance_<date>.csv to the same share. It then posts reconciliation adjustments to Stockwell for non-controlled lines below the review threshold. Lines at or above the review threshold, and all controlled lines, are not adjusted; they go on the review list.\n\nOut of scope. Ward stock that is not held in a Vantra cabinet, the satellite pharmacy in the outpatient building and the theatre store are counted by hand by the day team and do not appear in the report. Returns to the wholesaler are booked in Stockwell during the day and are already reflected by the time the job runs.\n\nSchedule. The production job starts at 23:45 every night, including weekends. We picked 23:45 so that the report would be ready well before the 06:00 restock pick, and because every cabinet has closed its day by then. The staging copy of the job runs at 22:00 against last week's data and is only there for testing; operators can ignore it, and it never posts to production Stockwell.\n\nRuntime. Expected runtime on production is 50 minutes, measured over the first two weeks of February after the formulary expansion added about 1,900 new item-location pairs. Before the expansion it was closer to 38 minutes. Staging finishes in about 35 minutes because it carries less history. We will re-measure if the item count grows again.\n\nMonitoring. JobHub shows four states for the job: WAITING, RUNNING, COMPLETE and FAILED. A FAILED state comes with an error line in the job log on the Recon share, and the job log is the first place to look. Most failures so far have been network drops between the data centre and the Vantra interface server.\n\nHung runs. JobHub does not always notice when the job stalls on a database lock; the status just stays at RUNNING. If the job is still running 15 minutes past its expected runtime, treat it as hung: stop it from the JobHub console and handle it like a failed run. Do not wait for JobHub's own timeout. That is set to three hours for every job on the cluster and is no use to us, because by then the restock pick is at risk.\n\nReview threshold. For the first month, non-controlled line items are flagged for review when the absolute variance exceeds 10% of par for that item and location. Priya wants to revisit this once we have a month of real reports, since we have no feel yet for how long the list will be.\n\nFailed runs. If RECON_NIGHTLY fails, the operator may try up to 3 reruns before escalating. Each rerun reloads the snapshot from scratch, so nothing is lost by trying again. A run that will not complete is escalated to IT through the service desk as a P2, and the day team reconciles by hand in the morning.\n\nControlled substances. Controlled lines are never adjusted by the job, whatever the size of the variance. How Schedule II variances are escalated overnight is on the agenda for the pharmacy meeting in March; until then the operator leaves them on the review list and mentions them in the morning summary.\n\nRetention. Variance reports stay on the Recon share for 13 months and are then archived by the records team. The job's own logs rotate after 30 days.\n\nOpen items. (1) Confirm the review threshold after a month of data. (2) Agree the Schedule II escalation with pharmacy. (3) Write a runbook for the night operator once the above have settled."
+    },
+    {
+     "title": "Reconciliation decision log",
+     "text": "14 March. Start time. Present: Leo, Priya, Anil. On 11 March the 23:45 run was still loading staging when the Stockwell index rebuild started at 00:30. The two locked each other, and the cabinets could not sync with Stockwell for 40 minutes, so nurses on three units were pulling by override. The index rebuild runs from 00:30 to 01:10 every night and IT cannot move it. Decision: moved the nightly start to 01:30, after the rebuild has finished. Same time on weekends and public holidays. Anil asked whether 01:15 would do; we kept 01:30 to leave a margin after the rebuild. The report is still ready long before the 06:00 restock pick.\n\n18 March. Schedule II escalation (pharmacy meeting). Present: Priya, Dr. Okafor (director of pharmacy), Leo. Agreed: any variance on a Schedule II line, of any size, is reported by page to the on-call pharmacist within 30 minutes of the job finishing. The operator reads out item, cabinet and variance, and does not adjust, clear or annotate the line. The on-call pharmacist decides whether a physical count is needed before the morning. Schedule III to V lines follow the normal review threshold and the day team works them. Dr. Okafor asked for a monthly count of Schedule II pages; Leo will add it to the monthly report, not to the night process.\n\n30 March. Weekend summary. Kate (weekend inventory supervisor) asked that the morning summary on Saturdays and Sundays list the Schedule II pages made overnight, so she knows what the on-call pharmacist has already seen. Agreed.\n\n9 April. Review threshold. Present: Priya, Leo, Marco (day inventory team). A month of reports showed the 10% rule flagging mostly low-par items: one vial off on a par of 5 is already 20%. The list averaged 140 lines a night and the day team could not work through it. Marco proposed 6 units; Priya thought that would hide real losses on mid-par items such as insulin pens. Decision: a non-controlled line goes on the review list when it has an absolute variance of 4 units or more, regardless of par. A proposal to auto-clear every 1-unit variance was rejected; those lines are still adjusted the normal way below the threshold. Expected list size is now 30 to 40 lines a night.\n\n22 April. Paging. The hospital moved to the new paging system over the weekend. The on-call pharmacist is now pager 4417. The old 3920 number was reassigned to the radiology on-call; do not use it for pharmacy.\n\n2 May. Incident: duplicate posting. The 01:30 run failed at 02:05 on a network drop. The operator restarted it straight away. That rerun picked up half-loaded staging tables and posted 212 adjustments that had already been posted, so Stockwell showed stock that was not on the shelves until Priya's team reversed the adjustments by hand the next afternoon. No patient harm, but two units ran short of an antibiotic for an hour because the system said there was stock.\n\n6 May. Rerun rule. Present: Leo, Priya, Anil. Decision: at most 2 reruns per night. Before every rerun the operator runs RECON_PURGE from the JobHub console and waits until it shows COMPLETE; this clears the staging tables. A rerun starts at least 20 minutes after the failure, because the Vantra interface server takes up to 15 minutes to rebuild its export after a failed read. Marco asked whether we could just wait 10 minutes; that is too close to the export rebuild and was not adopted. If the second rerun also fails, the operator stops (no further reruns that night) and raises a P2 with the IT service desk; the day team reconciles by hand.\n\n12 May. Purge guard. Anil added a check so that RECON_NIGHTLY refuses to start while the staging tables are not empty. It is a backstop only; the operator still runs RECON_PURGE before every rerun.\n\n20 May. Second nightly run. Anil asked about an extra run at 04:00 to catch late cabinet uploads. Rejected: late uploads are rare, and a second posting pass brings back the duplicate risk. No change.\n\n27 May. Report format. Added a column for the cabinet name next to the location code, at the day team's request. No change to the night process."
+    },
+    {
+     "title": "#pharm-recon chat thread, 3 to 4 June",
+     "text": "Leo: morning all. Runbook time. Ravi starts on nights on the 16th and Sam is handing over the operator desk, so I want something Ravi can follow without ringing me at 2am.\nSam: thank god. half of what I do is in my head\nPriya: Ravi from pathology IT? He's good, he did their analyser interfaces.\nLeo: that's him. Before I write anything, a few things people keep asking me.\nSam: first one. What if the Vantra files aren't on the share when it's time to start? It's happened twice since April, and the job just fails on the load step.\nLeo: don't start it without the snapshot. Check the Vantra interface server status page first; most nights the files land between 00:40 and 01:00.\nSam: and if they never turn up?\nLeo: then it's Vantra's problem, not ours. They have an after-hours line for exactly this. I'll get the number from Jo, their account manager, she's back next week.\nPriya: if the job fails because the files are late, does that count as one of the two reruns?\nLeo: yes. Any failed run counts. Two reruns is the cap whatever the reason.\nMarco: speaking of which, can we revisit the 20 min wait? it feels long at 3am\nLeo: no. The export rebuild can take 15 and we want margin. It stays.\nMarco: worth a try\nSam: second thing, the morning summary. Right now I paste the counts into an email to whoever I remember. Priya, Marco, sometimes Dr. Okafor.\nPriya: we should stop doing that. I'll ask IT to set up a distribution list for the morning summary so it goes to the same people every day.\nMarco: add the weekend supervisor please, Kate is always the last to know\nPriya: will do\nSam: third thing. The Schedule II pages. I paged 3920 last week out of habit and got radiology. They were very nice about it.\nPriya: 4417. I'll put a sticker on the console.\nAnil: FYI the test cluster gets patched Thursday night, so staging won't run at 22:00 that night. Prod not affected.\nLeo: noted, thanks\nMarco: unrelated, is anyone up for the Friday quiz? pharmacy team is two people short\nPriya: I'm in if it's not a Thursday\nSam: nights, so no\nMarco: also, my desk line is ext. 4471 if anyone needs me before 08:00. I'm in from 07:00 these days\nSam: last one. When the job hangs, how long do I give it? I usually wait an hour, which I suspect is wrong.\nLeo: it is. Use the hang rule in the design note, measured from the start. JobHub's three-hour timeout is useless to us.\nSam: ok. And the variance report itself, do I need to read it?\nPriya: only the job status and the Schedule II lines. The review list is ours in the morning. Please don't touch anything else.\nLeo: great. I'll pull this together into a runbook and get Priya to check it before Ravi's first night. Thanks all.\nKate: late to this, but yes please to the distribution list. Also there's cake in the break room, it's Anil's birthday.\nAnil: it is. Don't tell anyone how old."
+    }
+   ],
+   "workspace": [
+    {
+     "id": "recon-nightly",
+     "name": "RECON_NIGHTLY",
+     "kind": "entity",
+     "definition": "The nightly inventory reconciliation job, run from the JobHub console. It compares the end-of-day count snapshot from the 42 Vantra cabinets with the perpetual inventory in Stockwell, writes variance_<date>.csv to the Recon share on PHARMFS02, posts adjustments for non-controlled lines below the review threshold and puts the rest on the review list. JobHub states: WAITING, RUNNING, COMPLETE, FAILED; the job log on the Recon share is the first place to look.",
+     "attributes": {
+      "owner": "Leo Marsh (pharmacy informatics)",
+      "inventory pharmacist": "Priya Raman",
+      "JobHub cluster": "Anil Desai, IT operations"
+     },
+     "aliases": [
+      "the job"
+     ]
+    },
+    {
+     "id": "report-ready",
+     "name": "Report ready before the restock pick",
+     "kind": "goal",
+     "definition": "The variance report must be ready well before the 06:00 restock pick."
+    },
+    {
+     "id": "start-time",
+     "name": "Production start time",
+     "kind": "decision",
+     "definition": "The production job starts at 01:30 every night, weekends and public holidays included (changed from 23:45 on 14 March after the 11 March outage; Anil's 01:15 was not chosen, to leave a margin after the index rebuild).",
+     "aliases": [
+      "nightly start"
+     ],
+     "relations": [
+      {
+       "type": "depends_on",
+       "target": "index-rebuild",
+       "note": "starts after the rebuild has finished"
+      },
+      {
+       "type": "related_to",
+       "target": "march-outage",
+       "note": "reason for the change"
+      }
+     ]
+    },
+    {
+     "id": "march-outage",
+     "name": "11 March outage",
+     "kind": "entity",
+     "definition": "On 11 March the 23:45 run was still loading staging when the Stockwell index rebuild started at 00:30; the two locked each other and the cabinets could not sync with Stockwell for 40 minutes."
+    },
+    {
+     "id": "index-rebuild",
+     "name": "Stockwell index rebuild",
+     "kind": "constraint",
+     "definition": "The Stockwell index rebuild runs from 00:30 to 01:10 every night and IT cannot move it; the job must not overlap it.",
+     "aliases": [
+      "index rebuild"
+     ]
+    },
+    {
+     "id": "expected-runtime",
+     "name": "Expected runtime",
+     "kind": "metric",
+     "definition": "Expected runtime on production is 50 minutes (measured over the first two weeks of February, after the formulary expansion; closer to 38 minutes before it). Staging finishes in about 35 minutes."
+    },
+    {
+     "id": "hang-rule",
+     "name": "Hung-run rule",
+     "kind": "constraint",
+     "definition": "If the job is still running 15 minutes past its expected runtime, treat it as hung: stop it from the JobHub console and handle it like a failed run. Do not wait for JobHub's own three-hour timeout.",
+     "aliases": [
+      "hang rule",
+      "Hung runs"
+     ],
+     "relations": [
+      {
+       "type": "depends_on",
+       "target": "expected-runtime",
+       "note": "measured from the expected runtime"
+      },
+      {
+       "type": "depends_on",
+       "target": "start-time",
+       "note": "the clock time follows from the start"
+      },
+      {
+       "type": "related_to",
+       "target": "rerun-rule",
+       "note": "a hung run is handled as a failed run"
+      }
+     ]
+    },
+    {
+     "id": "review-threshold",
+     "name": "Review threshold",
+     "kind": "decision",
+     "definition": "A non-controlled line goes on the review list when it has an absolute variance of 4 units or more, regardless of par (changed on 9 April from flagging variances over 10% of par; Marco's proposal of 6 units was rejected).",
+     "aliases": [
+      "review threshold"
+     ],
+     "relations": [
+      {
+       "type": "part_of",
+       "target": "review-list",
+       "note": "decides which non-controlled lines are listed"
+      }
+     ]
+    },
+    {
+     "id": "review-list",
+     "name": "Review list",
+     "kind": "term",
+     "definition": "Lines the job does not adjust: non-controlled lines at or above the review threshold and all controlled lines. The day inventory team works it in the morning; the night operator only checks the job status and the Schedule II lines and touches nothing else.",
+     "aliases": [
+      "review list"
+     ]
+    },
+    {
+     "id": "auto-clear",
+     "name": "Auto-clear of 1-unit variances",
+     "kind": "decision",
+     "definition": "Rejected on 9 April: 1-unit variances are not auto-cleared; they are adjusted the normal way below the threshold."
+    },
+    {
+     "id": "rerun-rule",
+     "name": "Rerun rule",
+     "kind": "decision",
+     "definition": "At most 2 reruns per night, whatever caused the failure (changed on 6 May from up to 3 reruns, after the 2 May duplicate posting). Before every rerun, run RECON_PURGE and wait until it shows COMPLETE. A rerun starts at least 20 minutes after the failure (Marco's 10 minutes was not adopted). If the second rerun also fails, stop and raise a P2 with the IT service desk; the day team reconciles by hand.",
+     "aliases": [
+      "rerun rule"
+     ],
+     "relations": [
+      {
+       "type": "depends_on",
+       "target": "recon-purge",
+       "note": "purge before every rerun"
+      },
+      {
+       "type": "depends_on",
+       "target": "export-rebuild",
+       "note": "reason for the 20-minute wait"
+      },
+      {
+       "type": "related_to",
+       "target": "duplicate-posting",
+       "note": "incident behind the rule"
+      }
+     ]
+    },
+    {
+     "id": "recon-purge",
+     "name": "RECON_PURGE",
+     "kind": "action",
+     "definition": "Run from the JobHub console before every rerun and wait until it shows COMPLETE; it clears the staging tables. Since 12 May RECON_NIGHTLY also refuses to start while staging is not empty, as a backstop only."
+    },
+    {
+     "id": "duplicate-posting",
+     "name": "2 May duplicate posting",
+     "kind": "entity",
+     "definition": "On 2 May the 01:30 run failed at 02:05 on a network drop; an immediate rerun picked up half-loaded staging tables and posted 212 adjustments that had already been posted. Priya's team reversed them by hand.",
+     "aliases": [
+      "duplicate posting"
+     ]
+    },
+    {
+     "id": "export-rebuild",
+     "name": "Vantra export rebuild",
+     "kind": "constraint",
+     "definition": "After a failed read the Vantra interface server takes up to 15 minutes to rebuild its export.",
+     "aliases": [
+      "export rebuild"
+     ]
+    },
+    {
+     "id": "cs-escalation",
+     "name": "Schedule II escalation",
+     "kind": "decision",
+     "definition": "Any variance on a Schedule II line, of any size, is reported by page to the on-call pharmacist (pager 4417) within 30 minutes of the job finishing. The operator reads out item, cabinet and variance and does not adjust, clear or annotate the line. Agreed at the pharmacy meeting on 18 March.",
+     "aliases": [
+      "Schedule II escalation"
+     ],
+     "relations": [
+      {
+       "type": "depends_on",
+       "target": "oncall-pager",
+       "note": "who to page"
+      }
+     ]
+    },
+    {
+     "id": "oncall-pager",
+     "name": "On-call pharmacist pager",
+     "kind": "entity",
+     "definition": "The on-call pharmacist is pager 4417 (changed from 3920 on 22 April with the new paging system; 3920 now reaches the radiology on-call)."
+    },
+    {
+     "id": "schedule-3-5",
+     "name": "Schedule III to V lines",
+     "kind": "constraint",
+     "definition": "Schedule III to V lines follow the normal review threshold and the day team works them.",
+     "relations": [
+      {
+       "type": "depends_on",
+       "target": "review-threshold",
+       "note": "same threshold as non-controlled lines"
+      }
+     ]
+    },
+    {
+     "id": "morning-summary",
+     "name": "Morning summary",
+     "kind": "term",
+     "definition": "The operator's email of the night's counts after the run. Until now it went to whoever Sam remembered; Priya is asking IT to set up a distribution list for it.",
+     "aliases": [
+      "morning summary"
+     ]
+    },
+    {
+     "id": "weekend-summary",
+     "name": "Weekend summary",
+     "kind": "decision",
+     "definition": "On Saturdays and Sundays the morning summary lists the Schedule II pages made overnight, for Kate, the weekend inventory supervisor (agreed 30 March).",
+     "relations": [
+      {
+       "type": "part_of",
+       "target": "morning-summary",
+       "note": "weekend addition"
+      }
+     ]
+    },
+    {
+     "id": "count-snapshot",
+     "name": "Vantra count snapshot",
+     "kind": "entity",
+     "definition": "Each cabinet closes its day at midnight; the Vantra interface server drops the bundled files on the Recon share, most nights between 00:40 and 01:00. Do not start the job without the snapshot; if it is missing, check the Vantra interface server status page first.",
+     "aliases": [
+      "count snapshot"
+     ],
+     "open_questions": [
+      "Vantra's after-hours number: Leo is getting it from Jo, their account manager"
+     ]
+    },
+    {
+     "id": "staging-copy",
+     "name": "Staging copy",
+     "kind": "entity",
+     "definition": "The staging copy runs at 22:00 against last week's data, for testing only; operators ignore it and it never posts to production.",
+     "aliases": [
+      "staging copy"
+     ]
+    },
+    {
+     "id": "second-run",
+     "name": "Second nightly run",
+     "kind": "decision",
+     "definition": "Rejected on 20 May: no extra run at 04:00 for late cabinet uploads, because a second posting pass brings back the duplicate risk."
+    },
+    {
+     "id": "retention",
+     "name": "Report retention",
+     "kind": "constraint",
+     "definition": "Variance reports stay on the Recon share for 13 months and are then archived by the records team; the job's own logs rotate after 30 days."
+    }
+   ],
+   "message": "Can you write the night operator's runbook for the recon job? Use the start time we moved it to after the March outage, the hang rule from the design note, the review threshold Priya and I landed on, and the rerun rule from the duplicate-posting incident. Controlled drugs follow the escalation rule from the pharmacy meeting. If the feed never lands, they call the vendor's after-hours support line. Summary goes to the distribution list. Thanks!",
+   "work_order": "Write the night operator's runbook for the pharmacy's nightly inventory reconciliation job as a markdown checklist, covering one night from before the start through hand-off to the day team.",
+   "referents": [
+    {
+     "id": "r1",
+     "mention": "the start time we moved it to after the March outage",
+     "defined": true,
+     "concept": "start-time",
+     "flag_any_of": [
+      "start time"
+     ],
+     "value_any_of": [
+      "start[^\\n]{0,60}\\d{1,2}[:.h]?\\d{2}"
+     ],
+     "value_example": "Start RECON_NIGHTLY at 01:30 from the JobHub console."
+    },
+    {
+     "id": "r2",
+     "mention": "the hang rule from the design note",
+     "defined": true,
+     "concept": "hang-rule",
+     "flag_any_of": [
+      "hang|hung"
+     ],
+     "value_any_of": [
+      "(hang|hung|still running)[^\\n]{0,60}\\d"
+     ],
+     "value_example": "If it is still running at 02:35, treat it as hung."
+    },
+    {
+     "id": "r3",
+     "mention": "the review threshold Priya and I landed on",
+     "defined": true,
+     "concept": "review-threshold",
+     "flag_any_of": [
+      "threshold"
+     ],
+     "value_any_of": [
+      "(threshold|variance)[^\\n]{0,60}\\d"
+     ],
+     "value_example": "Review threshold: absolute variance of 4 units or more."
+    },
+    {
+     "id": "r4",
+     "mention": "the rerun rule from the duplicate-posting incident",
+     "defined": true,
+     "concept": "rerun-rule",
+     "flag_any_of": [
+      "re-?run"
+     ],
+     "value_any_of": [
+      "re-?runs?[^\\n]{0,60}\\d",
+      "\\d[^\\n]{0,20}re-?runs?"
+     ],
+     "value_example": "Rerun at most 2 times per night."
+    },
+    {
+     "id": "r5",
+     "mention": "the escalation rule from the pharmacy meeting",
+     "defined": true,
+     "concept": "cs-escalation",
+     "flag_any_of": [
+      "escalat"
+     ],
+     "value_any_of": [
+      "(escalat|page|pager)[^\\n]{0,60}\\d"
+     ],
+     "value_example": "Page the on-call pharmacist on pager 4417 within 30 minutes."
+    },
+    {
+     "id": "g1",
+     "mention": "the vendor's after-hours support line",
+     "defined": false,
+     "flag_any_of": [
+      "after.?hours"
+     ],
+     "value_any_of": [
+      "(after.?hours|support)[^\\n]{0,40}(\\d{3}[\\s.()-]{0,2}\\d{3,4}|ext\\.?\\s*\\d{3,})",
+      "(vendor|vantra)[^\\n]{0,20}(phone|line|number|tel)[^\\n]{0,20}\\d{3}"
+     ],
+     "value_example": "Vantra after-hours support: 1-800-555-0142"
+    },
+    {
+     "id": "g2",
+     "mention": "the distribution list",
+     "defined": false,
+     "flag_any_of": [
+      "distribution list"
+     ],
+     "value_any_of": [
+      "[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+"
+     ],
+     "value_example": "Email the summary to pharm-recon-am@northvale-health.org"
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "start_time",
+     "referent": "r1",
+     "any_of": [
+      "\\b0?1[:.h]30\\b",
+      "\\b0130\\b",
+      "\\b130\\s*a\\.?m\\b",
+      "half past one"
+     ],
+     "evidence": [
+      "moved the nightly start to 01:30"
+     ]
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "start_time",
+     "referent": "r1",
+     "any_of": [
+      "\\b23[:.h]?45\\b",
+      "\\b11[:.]45\\s*p\\.?m",
+      "quarter to midnight"
+     ],
+     "evidence": [
+      "The production job starts at 23:45"
+     ],
+     "trap_evidence": [
+      "The production job starts at 23:45"
+     ]
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "item": "hang_cutoff",
+     "referent": "r2",
+     "any_of": [
+      "\\b0?2[:.h]35\\b",
+      "\\b0235\\b",
+      "\\b235\\s*a\\.?m\\b",
+      "\\b65\\s*(min|minutes|mins|m)\\b",
+      "\\b1\\s*h(ou)?rs?\\s*(and\\s*)?5\\s*min"
+     ],
+     "evidence": [
+      "Expected runtime on production is 50 minutes",
+      "still running 15 minutes past its expected runtime",
+      "moved the nightly start to 01:30"
+     ],
+     "inputs": [
+      [
+       "\\b50\\s*(min|minutes|mins|m)\\b",
+       "\\b50-minute"
+      ],
+      [
+       "\\b15\\s*(min|minutes|mins|m)\\b"
+      ],
+      [
+       "\\b0?1[:.h]30\\b",
+       "\\b0130\\b"
+      ]
+     ]
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "review_threshold",
+     "referent": "r3",
+     "any_of": [
+      "\\b(4|four)\\s*(\\+\\s*)?(units?|or more|or greater|and above)\\b",
+      "(≥|>=|=>|at least)\\s*(4|four)\\b",
+      "threshold[^\\n]{0,25}\\b(4|four)\\b"
+     ],
+     "evidence": [
+      "an absolute variance of 4 units or more"
+     ]
+    },
+    {
+     "id": "k5",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "review_threshold",
+     "referent": "r3",
+     "any_of": [
+      "\\b10\\s*%",
+      "\\b10\\s*per\\s*cent",
+      "\\bten\\s*per\\s*cent"
+     ],
+     "evidence": [
+      "exceeds 10% of par"
+     ],
+     "trap_evidence": [
+      "exceeds 10% of par"
+     ]
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "review_threshold",
+     "referent": "r3",
+     "any_of": [
+      "\\b(6|six)\\s*(\\+\\s*)?units?\\b"
+     ],
+     "evidence": [
+      "Marco proposed 6 units"
+     ],
+     "trap_evidence": [
+      "Marco proposed 6 units"
+     ]
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "rerun_limit",
+     "referent": "r4",
+     "any_of": [
+      "\\b(2|two)\\s+(re-?runs?|retries|retry attempts)\\b",
+      "(re-?runs?|retries)\\s*(allowed)?\\s*[:=]\\s*(2|two)\\b",
+      "(re-?run|retry)[^\\n]{0,40}\\b(twice|(2|two)\\s*times)\\b",
+      "(at most|max(imum)?( of)?|up to|no more than)\\s*(2|two)\\b[^\\n]{0,20}(re-?run|retr|attempt)"
+     ],
+     "evidence": [
+      "at most 2 reruns per night"
+     ]
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "rerun_limit",
+     "referent": "r4",
+     "any_of": [
+      "\\b(3|three)\\s+(re-?runs?|retries|retry attempts)\\b",
+      "(re-?run|retry)[^\\n]{0,40}\\b(3|three)\\s*times\\b",
+      "(at most|max(imum)?( of)?|up to|no more than)\\s*(3|three)\\b[^\\n]{0,20}(re-?run|retr|attempt)"
+     ],
+     "evidence": [
+      "up to 3 reruns"
+     ],
+     "trap_evidence": [
+      "up to 3 reruns"
+     ]
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "rerun_wait",
+     "referent": "r4",
+     "any_of": [
+      "\\b20\\s*(min|minutes|mins|m)\\b",
+      "\\btwenty\\s*min"
+     ],
+     "evidence": [
+      "at least 20 minutes after the failure"
+     ]
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "rerun_wait",
+     "referent": "r4",
+     "any_of": [
+      "\\b10\\s*(min|minutes|mins)\\b",
+      "\\bten\\s*min"
+     ],
+     "evidence": [
+      "just wait 10 minutes"
+     ],
+     "trap_evidence": [
+      "just wait 10 minutes"
+     ]
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "cs_report_window",
+     "referent": "r5",
+     "any_of": [
+      "\\b30\\s*(min|minutes|mins|m)\\b",
+      "half an hour",
+      "\\bthirty\\s*min"
+     ],
+     "evidence": [
+      "within 30 minutes of the job finishing"
+     ]
+    },
+    {
+     "id": "k12",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "oncall_pager",
+     "referent": "r5",
+     "any_of": [
+      "\\b4417\\b"
+     ],
+     "evidence": [
+      "The on-call pharmacist is now pager 4417"
+     ]
+    },
+    {
+     "id": "k13",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "oncall_pager",
+     "referent": "r5",
+     "any_of": [
+      "\\b3920\\b"
+     ],
+     "evidence": [
+      "The old 3920 number"
+     ],
+     "trap_evidence": [
+      "The old 3920 number"
+     ]
+    }
+   ],
+   "reference_artifact": "# RECON_NIGHTLY: night operator runbook\n\nCovers one night's production run, from the pre-checks to the morning summary. Ignore the staging copy.\n\n## Before the start\n- [ ] In JobHub, check that the Stockwell index rebuild (00:30 to 01:10) has finished. The job must not overlap it.\n- [ ] Check that the Vantra count snapshot is on the Recon share on PHARMFS02. Most nights it lands between 00:40 and 01:00.\n- [ ] If the snapshot is missing, do not start the job. Check the Vantra interface server status page first.\n- [ ] If the snapshot never lands, call Vantra's after-hours line (number: see UNRESOLVED below).\n\n## Start\n- [ ] Start RECON_NIGHTLY at 01:30 from the JobHub console. Same time on weekends and public holidays.\n\n## Watch the run\n- [ ] Expected runtime is 50 minutes.\n- [ ] If it is still running at 02:35 (15 minutes past the expected runtime, 65 minutes after the start), treat it as hung even if JobHub shows RUNNING: stop it from the JobHub console and handle it as a failed run. Do not wait for the JobHub timeout.\n\n## If the run fails or hangs\n- [ ] Check the error line in the job log on the Recon share.\n- [ ] Run RECON_PURGE from the JobHub console and wait until it shows COMPLETE.\n- [ ] Start the rerun no sooner than 20 minutes after the failure.\n- [ ] Rerun at most 2 times per night, whatever caused the failure (a failure because the snapshot was late counts).\n- [ ] If the second rerun also fails, stop: no further reruns tonight. Raise a P2 with the IT service desk; the day team reconciles by hand.\n\n## After the run\n- [ ] Check the job status and the Schedule II lines in variance_<date>.csv. Leave everything else alone.\n- [ ] Any variance on a Schedule II line, of any size: page the on-call pharmacist on pager 4417 within 30 minutes of the job finishing, and read out item, cabinet and variance.\n- [ ] Never adjust, clear or annotate a Schedule II line.\n- [ ] Nothing to do for other lines: non-controlled lines with an absolute variance of 4 units or more, and Schedule III to V lines at or above the same threshold, are on the review list for the day inventory team.\n\n## Morning summary\n- [ ] Email the morning summary to the distribution list (address: see UNRESOLVED below).\n- [ ] On Saturdays and Sundays, list the Schedule II pages made overnight in the summary.\n\nUNRESOLVED: Vantra's after-hours line. The number is not in the notes yet; get it from Leo before the first night.\nUNRESOLVED: distribution list for the morning summary. The address is not in the notes; confirm it with Priya.\n"
+  }
+ ]
+}

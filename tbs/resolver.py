@@ -41,7 +41,7 @@ from dataclasses import dataclass, field
 from typing import Any, Iterable, Mapping
 
 from tbs.canonical import concept_digest, normalize_concept
-from tbs.references import Occurrence, Target, concept_references, parse_target
+from tbs.references import Lint, Occurrence, Target, concept_references, parse_target
 
 CLASSES = ("resolved", "unresolved", "ambiguous", "hash_mismatch")
 FLAGS = ("shadowed", "cycle")
@@ -244,34 +244,41 @@ def _pin(res: Resolution, owner: Unit, key: Key, target: Target) -> Resolution:
 
 
 # ---------------------------------------------------------------------------- a whole unit
+def ordered_references(unit: Unit, key: Key) -> tuple[list[tuple[str, str, str, Resolution]], list[Lint]]:
+    """The references of the concept at ``key``, resolved, in the order of spec §3.3.
+
+    Returns ``(entries, text_lints)``. Each entry is ``(field, via, target, resolution)``:
+    relation targets first, in the order written (a target outside the grammar is ``unresolved``,
+    reason ``malformed``: an entry, not a lint), then in-text references in field order and
+    position. ``text_lints`` are the ``malformed`` lints of text fields."""
+    d = unit.concepts[key]
+    scan = concept_references(d)
+    rel_refs = {r.field: r for r in scan.references if _is_target_field(r.field)}
+    rel_bad = {x.field: x for x in scan.lints if _is_target_field(x.field)}
+    out: list[tuple[str, str, str, Resolution]] = []
+    for i in range(len(d["relations"])):
+        ptr = f"/relations/{i}/target"
+        if ptr in rel_refs:
+            occ: Occurrence = rel_refs[ptr]
+            out.append((ptr, occ.via, str(occ.target), resolve_target(unit, occ.target, key[0])))
+        else:
+            bad = rel_bad[ptr]
+            out.append((ptr, bad.via, bad.raw, Resolution("unresolved", "malformed")))
+    for occ in scan.references:
+        if not _is_target_field(occ.field):
+            out.append((occ.field, occ.via, str(occ.target), resolve_target(unit, occ.target, key[0])))
+    return out, [x for x in scan.lints if not _is_target_field(x.field)]
+
+
 def resolve(unit: Unit) -> Report:
     """Classify every reference of every concept in ``unit`` and find ``depends_on`` cycles."""
     report = Report()
     pending: list[tuple[str, str, str, str, Resolution]] = []
     for key in unit.keys():
-        d = unit.concepts[key]
         src = qualified(key)
-        scan = concept_references(d)
-        # Relation targets first, in the order written (a bad target is an entry, not a lint),
-        # then in-text references in field order (spec §3.3).
-        rel_refs = {r.field: r for r in scan.references if _is_target_field(r.field)}
-        rel_bad = {x.field: x for x in scan.lints if _is_target_field(x.field)}
-        for i in range(len(d["relations"])):
-            ptr = f"/relations/{i}/target"
-            if ptr in rel_refs:
-                occ: Occurrence = rel_refs[ptr]
-                pending.append((src, ptr, occ.via, str(occ.target),
-                                resolve_target(unit, occ.target, key[0])))
-            else:
-                bad = rel_bad[ptr]
-                pending.append((src, ptr, bad.via, bad.raw, Resolution("unresolved", "malformed")))
-        for occ in scan.references:
-            if not _is_target_field(occ.field):
-                pending.append((src, occ.field, occ.via, str(occ.target),
-                                resolve_target(unit, occ.target, key[0])))
-        for x in scan.lints:
-            if not _is_target_field(x.field):
-                report.lints.append({"from": src, "field": x.field, "raw": x.raw})
+        refs, text_lints = ordered_references(unit, key)
+        pending += [(src, ptr, via, target, res) for ptr, via, target, res in refs]
+        report.lints += [{"from": src, "field": x.field, "raw": x.raw} for x in text_lints]
     edges: dict[str, list[str]] = {}
     for src, _ptr, via, _target, res in pending:
         if via == "depends_on" and res.found is not None and not res.found[0]:

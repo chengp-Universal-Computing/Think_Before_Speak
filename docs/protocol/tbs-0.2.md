@@ -1,7 +1,15 @@
 # TBS protocol 0.2: references, scope, closure and packages (draft)
 
-- Status: **draft 2** (runner session 26, 2026-11-03; draft 1 was session 25, draft 0 session 13).
-  It is for the owner to review together with ADR-0004, which is itself only proposed.
+- Status: **draft 3** (runner session 27, 2026-11-03; draft 2 was session 26, draft 1 session 25,
+  draft 0 session 13). It is for the owner to review together with ADR-0004, which is itself only
+  proposed.
+- **Changes in draft 3.** §3.4, the mention linker (linker v1), adds D5's draft recommendation as
+  exact rules: tokens, case, plurals, joined tokens, labels, longest match, and which definite
+  descriptions count as unresolved. It is provisional until the owner decides D5. It was frozen
+  for EXP-0024 before any task of that benchmark existed. It is implemented in `tbs/linker.py`,
+  with shared cases in `docs/protocol/conformance/linker-0.2.json`. §5 adds the closure's six
+  choices, as implemented in `tbs/closure.py`. §6 adds four inlining choices (`tbs/inline.py`),
+  and §8 adds the package's five choices (`tbs/package.py`). §11 adds D8.
 - Implemented so far:
   - the reference parser of §3 (`tbs/references.py`, `tbs/portable_regex.py`,
     `tests/test_references.py`);
@@ -11,9 +19,19 @@
     (10 digests, 6 rejects) and `docs/protocol/conformance/resolver-0.2.json` (10 units, 50
     entries).
 
-  Closure, inlining, packets, packages and §4.3 receiver parity over packets are not built.
-- §11 lists the decisions still open. None of D1 to D7 is settled; draft 1 adds a recommendation
-  for D5. The resolver implements the draft defaults for D1 and D2.
+  - the closure of §5 (`tbs/closure.py`, `tests/test_closure.py`, draft 3), with 0.1 mode;
+  - the mention linker of §3.4 (`tbs/linker.py`, `tests/test_linker.py`, draft 3), with 27 shared
+    cases in `docs/protocol/conformance/linker-0.2.json`.
+
+  - packages of §8 (`tbs/package.py`, `tests/test_package.py`, draft 3);
+  - inlining of §6 as a text function (`tbs/inline.py`, `tests/test_inline.py`, draft 3).
+
+  0.2 packets with their rendering, and §4.3 receiver parity over packets, are not built.
+- §11 lists the decisions still open. None of D1 to D8 is settled.
+  - Draft 1 added a recommendation for D5, and draft 3 specifies it as §3.4.
+  - Draft 3 adds D8: where a packet carries the linker's questions about its message.
+  - The resolver implements the draft defaults for D1 and D2. The closure implements those for D3
+    and D4.
 - **Changes in draft 2.** Implementing §4 showed where draft 1 left the resolver's behaviour open.
   §4.4 records each choice:
   1. a reason code for every `unresolved` result;
@@ -154,6 +172,108 @@ references in field order and then by position. The field order is:
    order;
 4. each relation's `note`.
 
+### 3.4 Mention linking (linker v1, provisional)
+
+- **Status.** This is draft 1's recommendation for D5, and it stays provisional until the owner
+  decides D5. It was frozen on 2026-11-03 (session 27) for EXP-0024, before any task of that
+  benchmark existed. A change makes a new version, and v1 stays as the control.
+- **What it does.** The linker reads a message written in prose and reports two things:
+  - the workspace concepts it mentions by name or alias;
+  - the definite descriptions in it that match no concept.
+
+  It never changes the message. The CLI and the extension offer its `linked` entries for the
+  sender to accept as `[[id]]`, and its `ambiguous` and `unresolved` entries as questions.
+- **Inputs.** The text, and the candidate concepts. Each candidate has a scope path, an id, a
+  name and `aliases`. In v1 the candidates are all of the workspace's concepts, in every scope: a
+  mention is a phrase, not a reference, so §4's scope walk does not apply.
+- **Portability.** The rules are steps over characters and tokens, not regular expressions, so a
+  port follows the same steps. The shared cases are `docs/protocol/conformance/linker-0.2.json`.
+  Lengths count code points.
+
+**Rules.**
+1. **Masked text.** No token is taken from text masked by §3.2 (fenced blocks, code spans, URLs),
+   from a reference, or from a `malformed` lint.
+2. **Tokens.** A token is a maximal run of word characters.
+   - Word characters are ASCII letters and digits, plus every code point from U+00C0 up, except
+     U+00D7, U+00F7, U+2000 to U+2BFF and U+3000 to U+303F.
+   - **Possessive ending.** Take a token followed by an apostrophe (U+0027 or U+2019), then `s`
+     or `S`, then a non-word character or the end of the text. Those two characters are its
+     possessive ending: they form no token, and the token is marked possessive.
+3. **Equal tokens.** Two tokens are equal when their forms with ASCII letters lowercased are
+   equal (no other case mapping), or when the shorter form has at least 3 code points and the
+   longer one is:
+   - the shorter form followed by `s` or `es`; or
+   - the shorter form, if it ends in `y`, with the `y` replaced by `ies`.
+
+   So `rule` equals `Rules`, `policy` equals `policies` and `cache` equals `caches`. Irregular
+   plurals (`analyses`, `indices`) are not equal to their singulars.
+4. **Joined tokens.** Two consecutive tokens are joined when the text between them, not counting
+   a possessive ending, is either one or more spaces or tabs, or exactly one of `-`, `_`, `.`,
+   `/` and U+2013. Masked text between them is never joining. A line break or `. ` ends a
+   phrase.
+5. **Labels.** A concept's labels are its `name`, each of its `aliases` and its `id`, each cut
+   into tokens by rule 2, so an id splits at `-`, `_` and `.`. These labels are dropped:
+   - a label with no token;
+   - a one-token label of fewer than 3 code points;
+   - a one-token label that is a stop word (rule 7).
+6. **Matching.** Tokens are scanned from the first.
+   - A label matches at token i when its n tokens are equal (rule 3) to tokens i to i+n-1, and
+     each of those tokens is joined to the next.
+   - Among the labels that match at i, take those of greatest n. Their concepts, distinct by
+     scope path and id, give one entry over tokens i to i+n-1: `linked` for one concept,
+     `ambiguous` for more. The scan goes on at token i+n.
+   - With no match, the scan goes on at token i+1.
+7. **Definite descriptions.**
+   - **Start.** A description starts at a token whose lowercase form is a determiner: `the`,
+     `this`, `that`, `these`, `those`, `our`, `your`, `their` or `my`. It also starts at a
+     possessive name: a possessive token whose first character is A to Z and whose lowercase
+     form is neither a stop word nor `let` ("Denise's", but not "Let's" or "What's"). That token
+     is part of the description. A determiner with a possessive ending ("that's") starts none,
+     because it is a contraction.
+   - **Content tokens.** It continues with content tokens, each joined to the one before. A
+     content token is one whose lowercase form is not a stop word. The description ends at the
+     first token that is not joined, is a stop word, or would be its fifth content token. It
+     needs at least one content token, and its starting token does not count as one.
+   - **Order.** Descriptions are found from left to right and do not overlap. After a
+     description, the search goes on at the token after its last token. After a start that has
+     no content token, it goes on at the next token.
+   - **Stop words:** a, an, the, this, that, these, those, our, your, their, my, its, and, or, but,
+     nor, so, to, for, with, from, in, on, at, by, of, as, into, onto, over, under, per, via,
+     about, after, before, between, during, through, within, without, than, then, if, when,
+     while, where, which, who, whom, whose, what, why, how, is, are, was, were, be, been, being,
+     am, do, does, did, has, have, had, will, would, shall, should, can, could, may, might, must,
+     not, no, it, we, you, they, i, he, she, him, her, them, us, me, there, here, also, just,
+     only, very.
+   - **Referential.** A description is referential if any of these hold:
+     1. it starts with `our`, `your`, `their` or `my`, or with a possessive name;
+     2. one of its content tokens is an anchor word: last, previous, earlier, prior, original,
+        agreed, approved, same, usual, old, existing, current, latest, revised, updated, final,
+        new, other, standard;
+     3. one of its content tokens is in title case: an ASCII capital followed by an ASCII
+        lowercase letter ("the March review"). A name after the noun is a content token too, so
+        "the cap Denise gave us" gives the description "the cap Denise gave";
+     4. the token right after it is joined to it and is one of these:
+        - `from`;
+        - `we`, `you`, `they`, `i`, `he` or `she`;
+        - `that` or `which`, joined to one of those pronouns.
+   - **Unresolved.** A referential description none of whose tokens is in a `linked` or
+     `ambiguous` entry gives an `unresolved` entry over its tokens.
+8. **Output.** The entries are listed in text order. Each entry has:
+   - `kind`: `linked`, `ambiguous` or `unresolved`;
+   - `text`: the message from its first token to the end of its last token, including a
+     possessive ending;
+   - `candidates`: for `linked` and `ambiguous`, the concepts as `[scope path, id]`, sorted.
+     For `unresolved` it is empty.
+
+   Offsets are diagnostics only (§3.2).
+9. **In a packet.** The primaries are the `linked` concepts in order of first mention, each once.
+   `ambiguous` and `unresolved` entries become open questions, so the packet is
+   `needs_clarification`.
+
+**Not linked:** a pronoun on its own ("it", "that one"), because a description needs a content
+token; an indefinite phrase ("a retention rule"); a description that is not referential ("the
+config"); and an irregular plural of a label.
+
 ## 4. Scope and resolution
 
 ### 4.1 Scopes
@@ -293,6 +413,29 @@ that contains the primaries and is closed under followed references up to `depth
   - `` `<from>` <type> `<target>`, which is not defined in the workspace ``
   - `` context `<from>` <type> `<target>`, not included (closure depth 1) ``
 
+**Closure choices (draft 3, implemented in `tbs/closure.py`).** This section left these open.
+Each is for the owner to confirm.
+1. **A `left_out` entry is kept only if its target is not in the final closure.** A `related_to`
+   reference to a concept that another path brought in is not listed, because nothing was left
+   out. The check runs after the search, so budget cuts count.
+2. **Imports are recorded whether or not the reference is followed**, so a self-contained packet
+   can embed every import-resolved reference (§4.3).
+3. **A budget entry names the reference that first discovered the concept.** A primary cut by a
+   budget has `from` empty and `via` `primary`.
+4. **In-text references with `text_refs` off are not followed**, and are listed as
+   `not_followed` when they resolve inside the workspace.
+5. **At the depth limit**, an unresolved reference is listed both as `left_out` with reason
+   `depth` (when followed) and in the resolution report.
+6. **The 0.1 notes come from the closure:**
+   - an unresolved relation target of a primary gives the "not defined" note;
+   - a followed reference of a depth-1 concept that is not in the closure gives the "closure
+     depth 1" note, even when its target is undefined, as in 0.1.
+
+   Checked in `tests/test_closure.py`:
+   - on 300 generated workspaces, the 0.1-mode packet equals `Composer.compose` in JSON and
+     markdown;
+   - all 55 saved Cycle 1 sender packets are rebuilt identically.
+
 ## 6. Recursive inlining (a rendering option, off by default)
 
 - At each reference's point of use in a rendered text field, the renderer appends the target's
@@ -302,6 +445,19 @@ that contains the primaries and is closed under followed references up to `depth
   reference, so cycles terminate.
 - The renderer reports the characters inlining added. Before any receiver sees inlined packets,
   that cost is measured on saved packets (ADR-0004).
+
+**Inlining choices (draft 3, implemented in `tbs/inline.py`, tested in `tests/test_inline.py`).**
+Each is for the owner to confirm.
+1. **A "plain reference" is the reference text as written** (`[[...]]`). It is used for a target
+   on the path, at the depth limit, and for a reference that does not resolve (`unresolved`,
+   `ambiguous` or `hash_mismatch`).
+2. **The concept whose field is rendered starts the path**, so it never inlines a reference to
+   itself.
+3. **What is inlined** is the target's `definition` only. Nested references resolve from the
+   target's own scope, and an imported target resolves inside its package.
+4. **Text masked by §3.2** holds no references, so it is never inlined.
+
+Cost on saved packets has not been measured yet: no Cycle 1 packet has an in-text reference.
 
 ## 7. Hashes and bytes
 
@@ -390,6 +546,21 @@ that contains the primaries and is closed under followed references up to `depth
 - **Tamper detection, as tested:** changing any byte of a concept's meaning fields, an export or an
   import changes the package digest, and verification fails.
 
+**Package choices (draft 3, implemented in `tbs/package.py`, tested in `tests/test_package.py`).**
+Each is for the owner to confirm.
+1. **Order.** Concepts are listed in canonical order, by qualified key. Exports are sorted and
+   unique. Imports are sorted by name and unique, and a package may not import itself. `load`
+   rejects unsorted or repeated exports and imports, so every package has one byte form.
+2. **A `tbs.concept/0.2` document** is `schema`, the fields in schema order, then `hash`, which
+   is the full digest. An empty relation `note` is left out, as in 0.1 documents.
+3. **What the digest leaves out.** A concept's `confidence`, `source` and `version` are outside
+   the concept digest, as in 0.1, so they are outside the package digest too. Changing them is not
+   tampering.
+4. **Import resolution** needs an exact match of name, version and hash. A stale pin is an error,
+   not a fallback to another version.
+5. **Import cycles** are found across a set of packages (`import_cycles`), because one package
+   cannot see a cycle on its own.
+
 ## 9. Packet fields: `tbs.packet/0.2`
 
 | Field | Content |
@@ -449,6 +620,7 @@ These follow ADR-0004 section 3.
 | D2 | Section-qualified references `[[a/b/id]]`. They are not in ADR-0004's list, but strict lexical scope otherwise gives no way to refer into a section. | Added |
 | D3 | Does the closure follow in-text references? | Yes, by default |
 | D4 | The order in which budgets cut | Breadth-first order. The alternative is priority by relation type. |
-| D5 | How a message written in prose gets references: sender-side linking or a deterministic mention linker (ADR-0004 section 5) | Not decided; it has to be decided before the cross-context benchmark is registered. Draft 1 recommends, pending the owner, a deterministic mention linker over concept names and D7 aliases. The CLI and the extension would offer its matches for the sender to accept as `[[id]]`, so sender-side linking becomes a UI on the linker's output. Reasons: the linker runs without a model, which is the property ADR-0004 section 5 names as TBS's distinct contribution (only the gold labels need labellers); and the measure is then the linker itself, not how diligent a sender is. Still to specify before registration: the matching rule (case, word boundaries, plurals) and what counts as an unmatched definite description. |
+| D5 | How a message written in prose gets references: sender-side linking or a deterministic mention linker (ADR-0004 section 5) | Not decided; it has to be decided before the cross-context benchmark is registered. Draft 1 recommends, pending the owner, a deterministic mention linker over concept names and D7 aliases. The CLI and the extension would offer its matches for the sender to accept as `[[id]]`, so sender-side linking becomes a UI on the linker's output. Reasons: the linker runs without a model, which is the property ADR-0004 section 5 names as TBS's distinct contribution (only the gold labels need labellers); and the measure is then the linker itself, not how diligent a sender is. Draft 3 specifies the rule as §3.4 (linker v1): case, word boundaries, plurals and which definite descriptions count as unresolved. EXP-0024 registered it as provisional. |
 | D6 | Do packets carry the resolution report? | Optional. Receivers always recompute it and compare. |
 | D7 | Concept `aliases` (names a mention linker may match) | Added as an optional list of strings. They are hashed, because they change what a message can refer to. |
+| D8 | Where a packet carries the linker's questions about its message (§3.4 rule 9). §9's `open_questions` are derived from concepts, and an unresolved mention in the intent belongs to no concept. Found in draft 3, while EXP-0024's arm 3L was designed. | Not decided. Proposal: a hashed packet field `mentions`, which holds the linker's `ambiguous` and `unresolved` entries over the intent as `{kind, text, candidates}`. A non-empty `mentions` makes the packet `needs_clarification`. Receivers recompute it only if they hold the same workspace, so it is a sender claim, like `notes`. |

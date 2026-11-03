@@ -1,0 +1,202 @@
+{
+  "schema": "tbs.conformance.linker/0.2",
+  "spec": "docs/protocol/tbs-0.2.md section 3.4 (linker v1, provisional)",
+  "note": "Written by hand from the rules of section 3.4 in runner session 27, before tbs/linker.py existed and before any EXP-0024 task existed. Each case gives candidate concepts and a text; 'expect' lists every entry in text order with its kind, its text and its candidates as [scope path, id], sorted. Offsets are not compared.",
+  "cases": [
+    {
+      "name": "name match: case and an s plural",
+      "concepts": [{"scope": [], "id": "retention-rule", "name": "Retention rule", "aliases": []}],
+      "text": "Apply the retention rules to the bucket.",
+      "expect": [{"kind": "linked", "text": "retention rules", "candidates": [[[], "retention-rule"]]}]
+    },
+    {
+      "name": "unmatched descriptions: followed by 'from', and title case",
+      "concepts": [{"scope": [], "id": "storage-tier", "name": "Storage tier", "aliases": []}],
+      "text": "Use the retention rule from the March review.",
+      "expect": [
+        {"kind": "unresolved", "text": "the retention rule", "candidates": []},
+        {"kind": "unresolved", "text": "the March review", "candidates": []}
+      ]
+    },
+    {
+      "name": "alias match inside a possessive-name description",
+      "concepts": [{"scope": [], "id": "rate-cap", "name": "Rate cap", "aliases": ["request ceiling"]}],
+      "text": "Keep Denise's request ceilings in place.",
+      "expect": [{"kind": "linked", "text": "request ceilings", "candidates": [[[], "rate-cap"]]}]
+    },
+    {
+      "name": "possessive name with no match; a plain description is not referential",
+      "concepts": [{"scope": [], "id": "rate-cap", "name": "Rate cap", "aliases": []}],
+      "text": "Use Priya's numbers for the launch.",
+      "expect": [{"kind": "unresolved", "text": "Priya's numbers", "candidates": []}]
+    },
+    {
+      "name": "the longest label wins",
+      "concepts": [
+        {"scope": [], "id": "retention", "name": "Retention", "aliases": []},
+        {"scope": [], "id": "retention-window", "name": "Retention window", "aliases": []}
+      ],
+      "text": "Set the retention window first.",
+      "expect": [{"kind": "linked", "text": "retention window", "candidates": [[[], "retention-window"]]}]
+    },
+    {
+      "name": "same name in two scopes is ambiguous",
+      "concepts": [
+        {"scope": ["billing"], "id": "grace-period", "name": "Grace period", "aliases": []},
+        {"scope": ["auth"], "id": "grace-period", "name": "Grace period", "aliases": []}
+      ],
+      "text": "Extend the grace period.",
+      "expect": [{"kind": "ambiguous", "text": "grace period", "candidates": [[["auth"], "grace-period"], [["billing"], "grace-period"]]}]
+    },
+    {
+      "name": "code spans, URLs and references are masked",
+      "concepts": [{"scope": [], "id": "retention-rule", "name": "Retention rule", "aliases": []}],
+      "text": "See `retention rule` and https://x.example/retention-rule and [[retention-rule]] but our retention rule stays.",
+      "expect": [{"kind": "linked", "text": "retention rule", "candidates": [[[], "retention-rule"]]}]
+    },
+    {
+      "name": "a hyphen joins tokens; '. ' and ', ' do not",
+      "concepts": [{"scope": [], "id": "error-budget", "name": "Error budget", "aliases": []}],
+      "text": "Track error-budget burn. Error. Budget is fine, error, budget too.",
+      "expect": [{"kind": "linked", "text": "error-budget", "candidates": [[[], "error-budget"]]}]
+    },
+    {
+      "name": "one-token labels under 3 code points or a stop word are dropped",
+      "concepts": [
+        {"scope": [], "id": "qa", "name": "QA", "aliases": []},
+        {"scope": [], "id": "the", "name": "The", "aliases": []},
+        {"scope": [], "id": "sla", "name": "SLA", "aliases": []}
+      ],
+      "text": "Ask QA about the SLA.",
+      "expect": [{"kind": "linked", "text": "SLA", "candidates": [[[], "sla"]]}]
+    },
+    {
+      "name": "anchor words and a pronoun after the description",
+      "concepts": [],
+      "text": "Ship the same format they liked, using the config that we wrote and the latest numbers.",
+      "expect": [
+        {"kind": "unresolved", "text": "the same format", "candidates": []},
+        {"kind": "unresolved", "text": "the config", "candidates": []},
+        {"kind": "unresolved", "text": "the latest numbers", "candidates": []}
+      ]
+    },
+    {
+      "name": "a name after the noun is a content token",
+      "concepts": [],
+      "text": "Use the cap Denise gave us.",
+      "expect": [{"kind": "unresolved", "text": "the cap Denise gave", "candidates": []}]
+    },
+    {
+      "name": "descriptions that are not referential",
+      "concepts": [],
+      "text": "Write the config for the service.",
+      "expect": []
+    },
+    {
+      "name": "U+2019 possessive ending and a y-to-ies plural",
+      "concepts": [{"scope": [], "id": "retry-policy", "name": "Retry policy", "aliases": []}],
+      "text": "Use the vendor’s retry policies.",
+      "expect": [{"kind": "linked", "text": "retry policies", "candidates": [[[], "retry-policy"]]}]
+    },
+    {
+      "name": "a description stops after 4 content tokens",
+      "concepts": [],
+      "text": "Keep that old staging cluster config file around.",
+      "expect": [{"kind": "unresolved", "text": "that old staging cluster config", "candidates": []}]
+    },
+    {
+      "name": "only ASCII letters change case",
+      "concepts": [{"scope": [], "id": "cafe-menu", "name": "Café menu", "aliases": []}],
+      "text": "Print the café menu and the CAFÉ MENU.",
+      "expect": [{"kind": "linked", "text": "café menu", "candidates": [[[], "cafe-menu"]]}]
+    },
+    {
+      "name": "U+2013 joins tokens; U+2014 does not",
+      "concepts": [{"scope": [], "id": "retention-rule", "name": "retention rule", "aliases": []}],
+      "text": "retention—rule and retention–rule",
+      "expect": [{"kind": "linked", "text": "retention–rule", "candidates": [[[], "retention-rule"]]}]
+    },
+    {
+      "name": "es plurals, and the 3-code-point minimum for plurals",
+      "concepts": [
+        {"scope": [], "id": "bus", "name": "Bus", "aliases": []},
+        {"scope": [], "id": "status", "name": "Status", "aliases": []}
+      ],
+      "text": "Check the buses and statuses; also bu and bus.",
+      "expect": [
+        {"kind": "linked", "text": "buses", "candidates": [[[], "bus"]]},
+        {"kind": "linked", "text": "statuses", "candidates": [[[], "status"]]},
+        {"kind": "linked", "text": "bus", "candidates": [[[], "bus"]]}
+      ]
+    },
+    {
+      "name": "alias and id of one concept give one entry; an anchored description stays unresolved",
+      "concepts": [{"scope": [], "id": "p95-latency", "name": "Tail latency", "aliases": ["p95 latency"]}],
+      "text": "Hold p95 latency under the agreed budget.",
+      "expect": [
+        {"kind": "linked", "text": "p95 latency", "candidates": [[[], "p95-latency"]]},
+        {"kind": "unresolved", "text": "the agreed budget", "candidates": []}
+      ]
+    },
+    {
+      "name": "a fenced block is masked",
+      "concepts": [],
+      "text": "```\nthe retention rule from the March review\n```\nShip it.",
+      "expect": []
+    },
+    {
+      "name": "a line break ends a phrase",
+      "concepts": [{"scope": [], "id": "retention-rule", "name": "retention rule", "aliases": []}],
+      "text": "the retention\nrule",
+      "expect": []
+    },
+    {
+      "name": "possessive determiner, and 'which' followed by a pronoun",
+      "concepts": [],
+      "text": "Merge their schema with the diff which you posted.",
+      "expect": [
+        {"kind": "unresolved", "text": "their schema", "candidates": []},
+        {"kind": "unresolved", "text": "the diff", "candidates": []}
+      ]
+    },
+    {
+      "name": "two concepts sharing an alias in one scope are ambiguous",
+      "concepts": [
+        {"scope": [], "id": "us-cluster", "name": "US cluster", "aliases": ["primary cluster"]},
+        {"scope": [], "id": "eu-cluster", "name": "EU cluster", "aliases": ["primary cluster"]}
+      ],
+      "text": "Fail over the primary cluster.",
+      "expect": [{"kind": "ambiguous", "text": "primary cluster", "candidates": [[[], "eu-cluster"], [[], "us-cluster"]]}]
+    },
+    {
+      "name": "a capital followed by a digit is not title case",
+      "concepts": [],
+      "text": "Use the Q3 plan.",
+      "expect": []
+    },
+    {
+      "name": "a lowercase possessive does not start a description; no determiner, no description",
+      "concepts": [],
+      "text": "Use denise's cap. Fix it like last time.",
+      "expect": []
+    },
+    {
+      "name": "a malformed lint is masked and does not join tokens",
+      "concepts": [],
+      "text": "Use our [[Bad Ref]] plan.",
+      "expect": []
+    },
+    {
+      "name": "contractions start no description",
+      "concepts": [],
+      "text": "Let's use the new config. That's fine, but that's old news. What's left?",
+      "expect": [{"kind": "unresolved", "text": "the new config", "candidates": []}]
+    },
+    {
+      "name": "a multi-token label may contain a stop word",
+      "concepts": [{"scope": [], "id": "the-vault", "name": "The Vault", "aliases": []}],
+      "text": "Rotate keys in the vault.",
+      "expect": [{"kind": "linked", "text": "the vault", "candidates": [[[], "the-vault"]]}]
+    }
+  ]
+}

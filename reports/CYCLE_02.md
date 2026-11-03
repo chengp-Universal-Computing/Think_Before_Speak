@@ -28,15 +28,15 @@ the runner appends its measured record between `runner:begin` and `runner:end` m
 | Concept References | **Parser built** (session 25) | `tbs/references.py`, spec §3 draft 1, 46 shared conformance cases |
 | Dependency Resolution | **Resolver built** (session 26) | `tbs/resolver.py`, `tbs/canonical.py`, spec §4.2 and §4.4 draft 2, EXP-0023 |
 | Lexical Scope | **§4.1 and §4.2 built** (session 26). §4.3 (receiver parity over packets) needs the closure. | Draft defaults for D1 and D2 implemented, not settled |
-| Context Closure | Not started | Spec §5; D3 and D4 open |
-| Recursive Inlining | Not started | Spec §6 |
-| Portable Representation Packages | Not started | Spec §8 |
+| Context Closure | **Built** (session 27), with 0.1 mode | `tbs/closure.py`, spec §5 draft 3 (six choices for the owner), EXP-0025. D3 and D4 run on their draft defaults. |
+| Recursive Inlining | **Built as a text function** (session 27). Not yet wired into a packet rendering. | `tbs/inline.py`, `tests/test_inline.py`, spec §6 draft 3 (four choices). Cost on saved packets not measured: no Cycle 1 packet has an in-text reference. |
+| Portable Representation Packages | **Built** (session 27): `tbs.package/0.1` | `tbs/package.py`, `tests/test_package.py`, spec §8 draft 3 (five choices for the owner). The packet's self-contained and pinned modes wait for 0.2 packets (§9). |
 | Chrome MV3 extension | Not started | ADR-0004 §4. Its port has a regex portability check (`tbs/portable_regex.py`) and shared cases to pass: references, digests and resolver (`docs/protocol/conformance/`). |
-| Comparison with natural-language baselines | Not registered | ADR-0004 §5. D5 has a recommendation and no decision. |
+| Comparison with natural-language baselines | **Pre-registered** (session 27): EXP-0024, arms 1 to 4 and 3L, crossed with the guess instruction | `research/experiments/EXP-0024-cross-context-preregistration.md`. D5 is still provisional; linker v1 is spec §3.4 |
 | Installable extension prototype | Not started | |
-| Verified concept compilation | Partly: the parser, digest and resolver are verified (session 26). Closure, packets and 0.1 mode are not built. | The Cycle 1 reference is pinned by `tests/test_cycle1_packets.py`; EXP-0023 |
-| Cross-context communication tests | Not started | |
-| This report | Sessions 25 and 26 | |
+| Verified concept compilation | Partly: the parser, digest and resolver (session 26), and the closure with 0.1 mode (session 27). 0.2 packets, packages, inlining and the CLI are not built. | The Cycle 1 reference is pinned by `tests/test_cycle1_packets.py`; EXP-0023, EXP-0025 |
+| Cross-context communication tests | **Dev stage done** (session 27). Checker built and repaired after the dev review; linker v1 frozen; 2 dev tasks accepted, reviewed, repaired and frozen (`research/benchmarks/cross_context_v1/dev.json`); 8 held-out briefs hashed. No held-out task exists yet. | `research/benchmarks/cross_context.py`, `tbs/linker.py`, EXP-0024 |
+| This report | Sessions 25 to 27 | |
 
 ## Runner session 25 (2026-11-03): the reference parser (spec §3) and spec draft 1
 
@@ -223,3 +223,188 @@ new §4.4 records each choice for the owner to confirm or overrule:
 (ADR-0004 §5) and blind authoring. Both need D5, which the owner has not decided.
 
 **Token use.** The runner writes this session's ledger row when the session ends.
+
+## Runner session 27 (2026-11-03): the cross-context benchmark pre-registered, linker v1 frozen
+
+The session started at about 19:40Z, in research_planning. The implementation phase began at
+20:03:46Z, during the session.
+- It made no experiment calls: no `claude -p` calls from any driver, and no receiver or sender.
+- Its only model use beyond itself was 2 subagents, the dev task authors (below). The ledger
+  misses their tokens.
+
+**Owner input: none found.**
+- ADR-0004 is still "proposed" (line 3).
+- The working tree started clean at `54f5d5b`.
+- No file records an owner decision.
+
+**Why this task.** ADR-0004 §7 puts the pre-registration in research_planning. Its tasks must be
+authored, frozen and hashed before the run in testing_verification (01:27:46Z to 03:30:10Z), and
+authoring needs a registered checker and brief first.
+
+**What was registered: EXP-0024** (`research/experiments/EXP-0024-cross-context-preregistration.md`).
+It fixes the three inputs ADR-0004 §5 left open:
+1. **Arm 3's workspace** is written by the task author with the context. The protocol is tested on
+   author-made concepts, because Cycle 1 already measured blind senders.
+2. **The receiver prompt.**
+   - G0, the primary level, drops Cycle 1's "Never guess" and "write TODO instead of guessing".
+     It only offers a deterministic `UNRESOLVED:` line.
+   - G1 adds those instructions back. G is crossed with every arm.
+3. **The sender-side mechanism** is D5's draft recommendation, a deterministic mention linker. It
+   is named as **provisional**.
+
+The rest of the design:
+- **Tasks and split.** 2 dev and 8 held-out tasks, each by its own blind author. A task has 4 to 6
+  defined referents and 1 or 2 gaps, which are things the message names that the context never
+  defines.
+- **Arms.**
+  1. the message only;
+  2. the full context;
+  3. the compiled closure;
+  3L. the linker-compiled packet, which lists what is unresolved;
+  4. a prose digest at arm 3's length.
+- **Scoring** is deterministic: the `work_order` checks, and one outcome per referent (`correct`,
+  `flagged`, `wrong`, `omitted`; for gaps `flagged`, `fabricated`, `omitted`).
+- **Cost.** About 226 calls, with a **$15 cap**.
+- **Decision rules** for Q1 (does arm 3 match arm 2 at half the input tokens or less), Q2 (form at
+  matched length, expected null), Q3 (fabrication) and Q4 (the linker against `det_v1`, `det_v2`
+  and the model elicitor, on two-labeller gold).
+
+**Linker v1** (spec §3.4, draft 3; `tbs/linker.py`).
+- **Rules.** Name, alias and id matching over tokens, with ASCII-only case folding and regular
+  plurals (`s`, `es`, `y` to `ies`). Tokens join across spaces or one hyphen, underscore, dot,
+  slash or en dash. The longest match wins, and two concepts on one phrase is `ambiguous`.
+- **Unresolved descriptions.** A definite description ("the …", "our …", "Priya's …") that is
+  referential and matches nothing is `unresolved`. It is referential when it has a possessive
+  start, an anchor word ("agreed", "latest" …), a title-case word ("the March review"), or a
+  following "from", a pronoun, or "that"/"which" plus a pronoun.
+- **Order of work.** The spec text came first, then **27 shared cases written by hand from it**
+  (`docs/protocol/conformance/linker-0.2.json`), then the code.
+- **Two flaws fixed while writing, before the freeze:**
+  - one clause could never fire;
+  - contractions such as "Let's" would have started descriptions.
+- **Frozen** at 19:58:53Z (sha256 `6a908ca1…`). `tests/test_linker.py` pins the hash, so a changed
+  linker has to be a new module, with v1 as the control.
+
+**The checker** (`research/benchmarks/cross_context.py`).
+- It holds the task schema and the acceptance rules of EXP-0024 §1.2. These include parity (the
+  message gives no value away, and the workspace states every value) and the gap rules (no value in
+  the context or the workspace; the reference artifact flags each gap).
+- It also holds the flag-line rule and the referent outcomes, plus oracle and null checks.
+- It reuses `work_order.validate_task` unchanged. The checker, the brief template and the two dev
+  briefs were hashed at 20:05:44Z, while the authors' folder was empty.
+
+**Measured** (real commands and outputs):
+- `python3 -m unittest tests.test_linker`: all 27 shared cases passed on the first run, and 3 of
+  13 tests failed, each a fault in the test, not in the linker (EXP-0024 "Registered code"). They
+  passed after the test fixes, with `tbs/linker.py` unchanged.
+- `python3 -m unittest tests.test_cross_context`: 12 tests passed on the first run.
+- **Tests and gates.** At the end of the session, 460 tests pass (389 before it) and all 5 gates
+  pass. The elicitation champion is unchanged at F1 0.9388.
+
+**The closure (spec §5)** was built in the implementation phase, while the dev authors ran (EXP-0025).
+- `tbs/closure.py` is the breadth-first closure of §5:
+  - follow types, in-text references, depth, and concept and character budgets;
+  - `left_out` with `not_followed`, `depth` or `budget`;
+  - imports and unresolved references.
+- `compose_01` builds Cycle 1's packet with it in 0.1 mode.
+- `tbs/composer.py` is unchanged.
+- `tbs/resolver.py` gained `ordered_references()`, moved out of `resolve()` with behaviour
+  unchanged, so that both read references in one order.
+- **Measured** (`python3 -m research.experiments.exp_0025`):
+  - on 300 generated workspaces the 0.1-mode packet equals `Composer.compose` in JSON and
+    markdown: 300 of 300, with 456 "not defined" and 112 "closure depth 1" notes;
+  - all 55 saved Cycle 1 sender packets are rebuilt identically. They are all-primary, so they
+    carry no notes;
+  - the closure equals brute-force reachability on 300 random cases.
+- Spec §5 now records six closure choices for the owner to confirm.
+
+**Packages (spec §8)**, built while the dev authors ran: `tbs/package.py`, `tests/test_package.py`.
+- `build` makes a deterministic `tbs.package/0.1` document, and `to_json` writes its bytes.
+- `load` verifies the schema and the exact fields, every concept's full digest, the package
+  digest, and sorted, unique exports and imports.
+- `as_unit` gives the resolver's `Unit`, so `[[pkg:id]]` resolves. `resolve_imports` needs an
+  exact name, version and hash. `import_cycles` finds cycles across packages.
+- **Six tests, which passed on the first run:**
+  - the bytes round-trip;
+  - concept order does not change the bytes;
+  - the digest changes for each of 11 meaning fields, an export, the version and an import, and
+    does not change for `confidence`, `source` or `version`;
+  - tampering fails verification;
+  - pins: a correct one resolves and a wrong one is `hash_mismatch`;
+  - a stale import pin is an error;
+  - an import cycle is found.
+
+**Inlining (spec §6)** as a text function: `tbs/inline.py`, `tests/test_inline.py`.
+- Each in-text reference becomes `name [= definition]`, recursively to depth k.
+- A target on the path, at the depth limit, or not resolving stays as written. The concept itself
+  starts the path.
+- It reports the characters added.
+- Five tests passed on the first run: depth 0 to 3, cycles, unresolved and masked references,
+  scopes and package imports, and 200 random graphs that terminate.
+
+**Spec draft 3 also adds open decision D8.** §9 has no field for the linker's questions about a
+packet's message, which arm 3L needs. The proposal is a hashed `mentions` field, for the owner to
+decide.
+
+**Linker v1 property test (after the freeze, linker unchanged).** 400 seeded random texts and
+workspaces showed no violation of rules 6 to 8: entries never overlap, each link equals a label of
+its candidate, and each unresolved entry starts at a determiner or a possessive name.
+
+**More of EXP-0024, registered by hash before any task existed:**
+- the second labeller's brief;
+- driver part 1 (`research/experiments/exp_0024.py`): the exact G0 and G1 prompts, the arm-4
+  digest writer's prompt and acceptance rules, the inputs of arms 1 and 2, `freeze` and the
+  labeller's view;
+- the analysis (`research/experiments/exp_0024_analysis.py`): the section 8 decision rules as
+  code, tested on synthetic rows. It has 1e-9 tolerance at the margins, because in floating
+  point 19/20 - 1 falls just below -0.05.
+
+**Dev authoring (real).** Both dev authors were launched at about 20:06Z.
+- **D02 was accepted.** The author took 1,800 s, 10 tool uses and 110,246 subagent tokens. The
+  checker accepted it on its first run, and on the session's own run.
+  - It has 3 documents, 1,994 context words, 23 concepts, 5 defined referents and 2 gaps, and
+    13 checks, 1 of them derived.
+- **The pipeline review of D02** (dev only, never pooled):
+  - linker v1 linked 4 of the 5 defined referents correctly, and reported the fifth as
+    unresolved;
+  - it gave no entry for either gap;
+  - the closure carried all 7 required values in 27% of the context's characters;
+  - the derived value is in the workspace but not in the context, the bias predicted before
+    authoring.
+- **D01 was accepted** on the author's second checker run. The author took 2,122 s and 151,349
+  subagent tokens.
+  - It has 4 documents, 1,948 context words, 28 concepts, 5 defined referents and 2 gaps, and
+    18 checks.
+  - Its first run failed because the derived value was missing from the workspace. **The author
+    then added the computed value there.**
+- **The pipeline review of D01:**
+  - linker v1 linked all 5 defined referents and flagged both gaps;
+  - the closure carried all 9 required values in 20% of the context's characters;
+  - again, the derived value is in the workspace but not in the context.
+- **Across both dev tasks**, the linker linked 9 of 10 defined referents correctly and flagged 2
+  of 4 gaps. These are dev numbers, which are never pooled.
+- **Checker repairs, made at 20:43Z** after both authors had finished and before any held-out
+  brief existed:
+  - (a) A derived check carries `inputs`, and its value may be in the workspace only if the
+    context states it too. Otherwise arm 3 would be handed values that arm 2 must compute.
+  - (b) A flag pattern names one referent only.
+  - The template gained one sentence on each. Under the repaired checker, D01 and D02 at first
+    failed only on their derived check.
+  - Checker `4c84949c…`, 16 tests.
+- **The dev repair round.** Each dev author was resumed once with the two rules. Each added
+  `inputs` and took its computed value out of the workspace, in about 28 s. Both files then
+  passed the repaired checker.
+  - They were frozen as `research/benchmarks/cross_context_v1/dev.json` (sha256 `dacb8156…`).
+  - Their closures now carry every stated required value. The derived value must be computed in
+    arm 3, as in arm 2.
+- **The 8 held-out briefs** were written from the repaired template and hashed. No held-out author
+  has been launched: a dev author took 30 to 35 minutes, more than the session had left.
+- **The analysis's "wrong link"** was clarified to its stated purpose, a link that hands over the
+  wrong definition. A second concept named in a mention counts apart. It was re-hashed, and the
+  change is recorded in EXP-0024.
+
+**Not done:**
+- the 8 held-out authors (their briefs are ready);
+- running the second labeller;
+- driver part 2: the runs, the cost cap, and arms 3, 3L and 4;
+- 0.2 packets with their rendering (spec §9), which arms 3 and 3L need.
