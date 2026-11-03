@@ -1,9 +1,10 @@
 """Model calls made by experiment drivers, summed from their committed per-call records.
 
 The token ledger (`orchestrator/token_ledger/ledger.jsonl`) holds each runner session's own
-CLI-reported usage: `orchestrator/agent.py` reads only the session process's result. Experiment
-drivers call `claude -p` as separate processes, so their calls are not in the ledger. This
-module sums those calls from the rows committed under `research/experiments/EXP-*/`.
+CLI result: `orchestrator/agent.py` reads only the session process's last result. Its token
+counts miss the session's subagents and earlier results; `session_usage.py` recovers the
+complete count. Experiment drivers call `claude -p` as separate processes, so their calls are in
+neither. This module sums those calls from the rows committed under `research/experiments/EXP-*/`.
 
 A "costed dict" is any JSON object with a numeric `cost_usd` or `total_cost_usd`. Every
 committed file that holds one must match a rule in `RULES`:
