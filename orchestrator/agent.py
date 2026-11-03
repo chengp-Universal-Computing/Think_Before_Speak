@@ -49,10 +49,12 @@ class SessionResult:
     transient: bool = False
     stdout_tail: str = ""
     stderr_tail: str = ""
+    no_result: bool = False  # exited 0 but printed no parseable result
 
     @property
     def ok(self) -> bool:
-        return self.exit_code == 0 and not self.is_error and not self.timed_out and not self.usage_limited
+        return (self.exit_code == 0 and not self.is_error and not self.timed_out
+                and not self.usage_limited and not self.no_result)
 
     def to_dict(self) -> dict[str, Any]:
         return {k: v for k, v in self.__dict__.items()}
@@ -124,6 +126,7 @@ def run_session(command: list[str], prompt: str, cwd: str, timeout_s: float,
         is_error=bool(data.get("is_error")), result_text=result_text[-4000:],
         usage_limited=limited, reset_at=reset, transient=transient,
         stdout_tail=(out or "")[-2000:], stderr_tail=(err or "")[-2000:],
+        no_result=(proc.returncode == 0 and not data),
     )
 
 

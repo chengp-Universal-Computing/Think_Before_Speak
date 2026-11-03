@@ -157,6 +157,8 @@ class RunnerTests(unittest.TestCase):
         self.assertIn("work/s001.txt", git(self.repo, "show", "--name-only", "candidate/c01-s0001"))
         self.assertFalse((self.repo / "work/s001.txt").exists())
         self.assertEqual(git(self.repo, "rev-parse", "--abbrev-ref", "HEAD"), "dev/tbs-autonomous-research")
+        self.assertNotIn("ledger.jsonl", git(self.repo, "show", "--name-only", "candidate/c01-s0001"))
+        self.assertEqual(len(r.ledger.entries()), 1, "ledger entry must stay on the dev branch")
 
     def test_token_budget_stops_run(self):
         r, _ = self.make(agent=FakeAgent(self.clock, tokens=1000), token_budget=2500)

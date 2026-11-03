@@ -64,6 +64,14 @@ class AgentTests(unittest.TestCase):
         self.assertFalse(r.ok)
         self.assertLess(r.ended_at - r.started_at, 15)
 
+    def test_silent_exit_zero_is_not_success(self):
+        cmd = script("""
+            pass
+        """)
+        r = run_session(cmd, "", tempfile.mkdtemp(), 30)
+        self.assertTrue(r.no_result)
+        self.assertFalse(r.ok)
+
     def test_parse_helpers(self):
         self.assertEqual(parse_output('noise\n{"a": 1}\n'), {"a": 1})
         self.assertEqual(parse_output(json.dumps([{"type": "x"}, {"type": "result", "b": 2}]))["b"], 2)

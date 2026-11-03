@@ -292,6 +292,10 @@ class Runner:
                 self.state["status"] = "budget_exhausted"
                 self._event("budget", "soft token ceiling reached; stopping")
                 return "budget_exhausted"
+            if max_iterations is not None and it >= max_iterations:
+                self.state["status"] = "paused"
+                self._event("iteration_cap", f"stopped after {it} sessions (test/limited mode)")
+                return "paused"
             paused_until = self.state.get("paused_until")
             if paused_until and now < paused_until:
                 wait = min(paused_until - now, self.cfg["poll_seconds"],
@@ -303,10 +307,6 @@ class Runner:
                 self._event("unpause", "pause window over")
             if self.state.get("pending_push"):
                 self._push("retry")
-            if max_iterations is not None and it >= max_iterations:
-                self.state["status"] = "paused"
-                self._event("iteration_cap", f"stopped after {it} sessions (test/limited mode)")
-                return "paused"
             remaining_cycle = self.cycle_window(k)[1] - now
             if remaining_cycle < self.cfg["min_session_minutes"] * 60:
                 self.clock.sleep(max(1.0, remaining_cycle))  # too little time for a session
@@ -333,10 +333,15 @@ class Runner:
         goals = (read_json(CYCLE_GOALS_FILE, {}) or {}).get(str(k), {})
         template = PROMPT_FILE.read_text(encoding="utf-8") if PROMPT_FILE.exists() else "{goals}"
         handoff = ""
-        if mode == "tbs" and self.paths.handoff_in.exists():
-            handoff = self._load_tbs_handoff()
-        elif mode == "nl" and self.paths.handoff_md.exists():
-            handoff = self.paths.handoff_md.read_text(encoding="utf-8")[:12000]
+        tbs_path, nl_path = self.paths.handoff_in, self.paths.handoff_md
+        if not tbs_path.exists() and not nl_path.exists():
+            # first session of a run: start from the committed bootstrap handoff
+            tbs_path = self.paths.checkpoints / "bootstrap_handoff.json"
+            nl_path = self.paths.checkpoints / "bootstrap_handoff.md"
+        if mode == "tbs" and tbs_path.exists():
+            handoff = self._load_tbs_handoff(tbs_path)
+        elif mode == "nl" and nl_path.exists():
+            handoff = nl_path.read_text(encoding="utf-8")[:12000]
         now = self.clock.now()
         fields = {
             "cycle": k, "cycles": self.cfg["cycles"], "phase": self.phase(now),
@@ -352,10 +357,10 @@ class Runner:
         }
         return template.format(**fields)
 
-    def _load_tbs_handoff(self) -> str:
+    def _load_tbs_handoff(self, path: Path) -> str:
         from tbs.composer import ConceptPacket
         try:
-            pkt = ConceptPacket.from_json(self.paths.handoff_in.read_text(encoding="utf-8"))
+            pkt = ConceptPacket.from_json(path.read_text(encoding="utf-8"))
         except (ValueError, KeyError, json.JSONDecodeError) as e:
             self._event("handoff_invalid", f"TBS handoff rejected: {e}")
             return f"(previous TBS handoff was invalid: {e})"
@@ -444,7 +449,10 @@ class Runner:
             self._push(f"session {n}")
             return "committed"
         cand = self.git.unique_branch(f"candidate/c{k:02d}-s{n:04d}" + ("-checkpoint" if mode == "checkpoint" else ""))
-        sha = self.git.commit_to_candidate(cand, f"Candidate (failed gates: {', '.join(report.failed())}){msg_tail}", excl)
+        # the token ledger is the run's record, not candidate work: it stays on the dev branch
+        ledger_rel = str(self.paths.ledger.relative_to(self.paths.repo))
+        sha = self.git.commit_to_candidate(cand, f"Candidate (failed gates: {', '.join(report.failed())}){msg_tail}",
+                                           excl + [ledger_rel])
         res = self.git.push(cand, retries=1)
         self._event("candidate", f"session {n} failed gates {report.failed()}; preserved on {cand} "
                     f"({'pushed' if res.ok else 'local only'})", sha=sha)
