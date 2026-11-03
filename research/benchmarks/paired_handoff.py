@@ -40,11 +40,25 @@ precision, recall, unneeded asks and missed asks. For a weaker receiver, add
 ``--model haiku``.
 
     python -m research.benchmarks.paired_handoff --tasks research/benchmarks/paired_handoff_tasks_v2.json --check
+
+Optional arm (EXP-0008)
+  prose_digest  a plain-prose digest of the packet: the packet's facts (traps
+                included) as paragraphs, with no headings, bullets, key: value
+                lines or concept ids, and none of the thread's chit-chat. It
+                separates the packet's *structure* from its *distillation* of
+                the thread. Digests live in a JSON object mapping task id to
+                text (``--digests``, default ``paired_handoff_prose_digest_v2.json``)
+                and are validated by ``research.benchmarks.prose_digest``.
+                The other arms render exactly as before.
+
+    python -m research.benchmarks.paired_handoff --tasks research/benchmarks/paired_handoff_tasks_v2.json \\
+        --arms prose,tbs_md,prose_digest --check
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -62,8 +76,10 @@ from tbs.workspace import Workspace
 
 TASKS = Path(__file__).parent / "paired_handoff_tasks_v1.json"
 TASKS_V2 = Path(__file__).parent / "paired_handoff_tasks_v2.json"
+DIGESTS_V2 = Path(__file__).parent / "paired_handoff_prose_digest_v2.json"
 SCHEMAS = ("tbs.paired-handoff-tasks/0.1", "tbs.paired-handoff-tasks/0.2")
-ARMS = ("prose", "tbs_md", "tbs_json")
+ARMS = ("prose", "tbs_md", "tbs_json")      # rendered from the task file alone
+OPTIONAL_ARMS = ("prose_digest",)            # need per-task text attached (attach_digests)
 UNKNOWN = "UNKNOWN"
 QUESTION_KINDS = ("direct", "superseded", "combine", "distractor", "unknown")
 
@@ -191,9 +207,29 @@ def build_packet(task: dict[str, Any]) -> ConceptPacket:
                                 sender="previous session", receiver="next session")
 
 
+def load_digests(path: Path = DIGESTS_V2) -> dict[str, str]:
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not all(isinstance(k, str) and isinstance(v, str)
+                                             for k, v in data.items()):
+        raise ValueError(f"{path}: expected a JSON object mapping task id to digest text")
+    return data
+
+
+def attach_digests(tasks: list[dict[str, Any]], digests: dict[str, str]) -> list[dict[str, Any]]:
+    """Copies of ``tasks`` carrying their ``prose_digest`` text. Every task needs one."""
+    missing = [t["id"] for t in tasks if t["id"] not in digests]
+    if missing:
+        raise ValueError(f"no prose digest for {missing}")
+    return [{**t, "prose_digest": digests[t["id"]]} for t in tasks]
+
+
 def render_arm(task: dict[str, Any], arm: str) -> str:
     if arm == "prose":
         return task["prose"].strip() + "\n"
+    if arm == "prose_digest":
+        if "prose_digest" not in task:
+            raise ValueError(f"{task.get('id')}: no prose digest attached (see attach_digests)")
+        return task["prose_digest"].strip() + "\n"
     pkt = build_packet(task)
     if arm == "tbs_md":
         return pkt.render_markdown()
@@ -498,6 +534,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--only", default="", help="comma-separated task ids")
     ap.add_argument("--check", action="store_true", help="parity check only; no receiver calls")
     ap.add_argument("--out", type=Path, default=None, help="write rows + summary JSON here")
+    ap.add_argument("--digests", type=Path, default=DIGESTS_V2,
+                    help="task id -> digest text, used by the prose_digest arm")
     a = ap.parse_args(argv)
 
     tasks = load_tasks(a.tasks)
@@ -506,8 +544,12 @@ def main(argv: list[str] | None = None) -> int:
         tasks = [t for t in tasks if t["id"] in keep]
     arms = [x for x in a.arms.split(",") if x]
     for arm in arms:
-        if arm not in ARMS:
+        if arm not in ARMS + OPTIONAL_ARMS:
             ap.error(f"unknown arm {arm}")
+    digests_sha = None
+    if "prose_digest" in arms:
+        tasks = attach_digests(tasks, load_digests(a.digests))
+        digests_sha = hashlib.sha256(Path(a.digests).read_bytes()).hexdigest()
 
     gaps = {t["id"]: {k: v for k, v in parity_check(t, arms).items() if v} for t in tasks}
     gaps = {k: v for k, v in gaps.items() if v}
@@ -529,6 +571,7 @@ def main(argv: list[str] | None = None) -> int:
     summary = summarize(rows)
     meta = {"receiver": a.receiver, "model": a.model, "arms": arms, "repeats": a.repeats,
             "tasks_file": str(a.tasks), "started_at": t0, "wall_seconds": round(time.time() - t0, 1),
+            "digests_file": str(a.digests) if digests_sha else None, "digests_sha256": digests_sha,
             "command": claude_command(a.model) if a.receiver == "claude" else None}
     print(json.dumps(summary, indent=2))
     if a.out:

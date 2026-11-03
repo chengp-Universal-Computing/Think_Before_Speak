@@ -264,6 +264,75 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
      - make the model elicitor (haiku, about $0.0007 per request) the recommended interactive
        check, with the deterministic elicitor kept as the offline baseline.
 
+## Runner session 5 (2026-11-03): prose-digest control for the paired handoff (EXP-0008)
+
+- Added an optional `prose_digest` arm to `research/benchmarks/paired_handoff.py`.
+  - It carries the packet's facts as plain paragraphs: no headings, bullets, `key: value`
+    lines or concept ids.
+  - The other arms render byte-identically. Hashes of all v1 and v2 renderings are pinned in
+    `tests/test_prose_digest.py`.
+- Added `research/benchmarks/prose_digest.py`, which writes blind writer materials and
+  validates digests deterministically. A digest is accepted only if all of these hold:
+  - format rules;
+  - parity on all 157 evidence, trap and clarification-evidence strings;
+  - an exact match of numbers and identifiers with the packet;
+  - length bounds.
+- The planned "±20% of tbs_md words" band was replaced, and the change was recorded in the
+  pre-registration. Measured first: the packet's facts are only 0.60 to 0.67 of tbs_md's words,
+  so that band would have forced padding.
+- One fresh subagent wrote the 10 digests from the packets only. It never saw the thread,
+  questions or gold. All 10 passed every check with no repair round. A session read found no
+  added, dropped or swapped facts.
+- The digests were frozen at 09:15:11Z (sha256 `06a933b95864...`, pinned in tests) before any
+  receiver call.
+- **EXP-0008** was pre-registered in `research/experiments/EXP-0008-prose-digest-control.md`.
+  - It ran 180 receiver calls with 0 errors: opus and haiku, 3 arms, 3 repeats.
+  - Cost: opus $1.12, haiku $0.06. An exploratory empty-handoff calibration added 20 more
+    calls (opus $0.17, haiku $0.006).
+
+  Results by the pre-registered rules:
+
+  | | opus | haiku |
+  |---|---|---|
+  | Input tokens, tbs_md - prose_digest (tasks where tbs_md is higher) | +356 (10/10, p=0.002) | +357 (10/10, p=0.002) |
+  | Input tokens, prose_digest - thread prose | -414 (0/10 higher, p=0.002) | -414 (0/10 higher, p=0.002) |
+  | Handoff-only tokens: thread / tbs_md / digest (exploratory) | 890 / 833 / 477 | 890 / 833 / 476 |
+  | Accuracy, all arms | 1.000 | ≥ 0.996 (1 wrong in 765) |
+  | Clarification errors, tbs_md vs digest (W/L/T) | 3/2/25, p=1.0 | 1/5/24, p=0.22 |
+
+- **Finding (H-0003, first half): EXP-0004's "the packet is cheaper than prose" was
+  distillation, not structure.**
+  - Against a prose handoff with the same facts, the TBS markdown packet costs 1.75x the tokens.
+  - About 43% of the packet's tokens are structure.
+  - That structure brings no measurable accuracy or clarification benefit here. But v2 is at
+    a ceiling, so it cannot detect such a benefit.
+  - `tbs/composer.py` is unchanged. A compact rendering is a candidate for the next cycle,
+    to be tested only on a benchmark that can detect harm.
+- H-0002: no evidence either way. EXP-0006's haiku gap (tbs_md +4 unneeded asks) did not
+  replicate: 20 vs 20.
+- **H-0004 was not run in its planned form, with evidence.**
+  - Every unneeded clarification ask, 97 in EXP-0004 and 138 here, is an item both blind
+    labellers marked `not_needed`: absent from both the handoff and the thread.
+  - Required-ask recall is already 1.0.
+  - So a reviser limited to the thread's facts cannot move any measured outcome on v2.
+  - Proposed instead: lossy handoffs, scored on recovery of the omitted facts.
+- **EXP-0009 (pilot, pre-registered): are long threads a lever off the ceiling?**
+  - One blind subagent wrote 2 dev tasks: Slack threads of about 2,350 words with decision
+    chains, a revert, near-miss distractors and scattered facts, and 20 questions each. They
+    are stored in `research/benchmarks/paired_handoff_v3_pilot/`.
+  - opus and sonnet confirmed all 40 gold answers (80 of 80 correct each).
+  - haiku made 4 errors in 120 answers (3.3%), under the 5% threshold. Result: **no-go for
+    length alone.**
+  - Post-hoc: all 4 errors are `combine` questions (16.7% of combine answers; 0 errors on
+    superseded, distractor, direct and unknown questions). Three were false UNKNOWNs.
+  - The only haiku misses in EXP-0004 and EXP-0008 are the same pattern.
+  - So the v3 lever to try is multi-hop combination of scattered facts, or receivers that
+    apply the facts in work. Pilot cost: $0.29 (14 calls).
+- Tests: 143, all passing (16 new). All 5 gates pass.
+- Owner item added: review and pin `research/benchmarks/paired_handoff_prose_digest_v2.json`
+  together with the other unpinned v2/v3 data. The v3 pilot tasks are dev data and need no
+  pin.
+
 ## Risks
 
 - Agent permissions: `acceptEdits` with an allow-list. Shell access through
