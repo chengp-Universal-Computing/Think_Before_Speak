@@ -154,6 +154,22 @@ class CommittedRecordTest(unittest.TestCase):
         self.assertEqual((s14["result_index"], s14["transcripts"]["subagent_files"]), (0, 0))
         self.assertEqual(s14["transcripts"]["ledger_equals_last_messages"], s14["transcripts"]["main_messages"])
 
+    def test_cycle1_sessions_1_to_15_are_pinned(self):
+        # Session 16 rebuilt the record with session 15's ledger row; sessions 1 to 15 must not change.
+        first = [e for e in self.record["sessions"] if e["session"] <= 15]
+        t = su.totals(first)
+        self.assertEqual((t["sessions"], t["with_cost_state"], t["sessions_cost_matches_ledger"]), (15, 15, 15))
+        self.assertEqual((t["ledger_tokens"], t["cost_state_tokens"]), (218_376_549, 260_846_199))
+        self.assertEqual(t["missing_from_ledger_tokens"], 42_469_650)  # session 15 adds nothing
+        self.assertAlmostEqual(t["ledger_cost_usd"], 180.954778, places=6)
+        self.assertEqual(t["sessions_transcripts_match_cost_state"], 15)
+        s15 = next(e for e in first if e["session"] == 15)
+        self.assertEqual((s15["result_index"], s15["transcripts"]["subagent_files"]), (0, 0))
+        self.assertEqual((s15["transcripts"]["ledger_equals_last_messages"], s15["transcripts"]["main_messages"]),
+                         (62, 62))
+        self.assertEqual(s15["cost_state"]["transcript_sha256"],
+                         "455b7785a50134a925b3ab2d2d1c76791fe580176e3f3931d6cc273b82b92db3")
+
 
 if __name__ == "__main__":
     unittest.main()

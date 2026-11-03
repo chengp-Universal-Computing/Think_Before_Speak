@@ -1,3 +1,4 @@
+import copy
 import re
 import unittest
 from pathlib import Path
@@ -27,6 +28,28 @@ class HelpersTest(unittest.TestCase):
         text = "# R\n\n## Cycle 1 summary\n\n- a\n  b\n\n### Sub\nc\n## 1. Next\nd\n"
         self.assertEqual(sn.summary_section(text), "- a b ### Sub c")
         self.assertEqual(sn.summary_section("# R\n## Other\n"), "")
+
+    def test_session_lists_are_read_and_written_the_way_the_summary_writes_them(self):
+        self.assertEqual(sn.session_list("1 and 9 to 14"), [1, 9, 10, 11, 12, 13, 14])
+        self.assertEqual(sn.session_list("2, 4 and 5"), [2, 4, 5])
+        self.assertEqual(sn.session_list("2 to 8"), list(range(2, 9)))
+        self.assertEqual(sn.say([1, 9, 10, 11, 12, 13, 14]), "1 and 9 to 14")
+        self.assertEqual(sn.say([2, 4, 5]), "2, 4 and 5")
+        self.assertEqual(sn.say([7]), "7")
+        self.assertEqual(sn.say([]), "none")
+        for sessions in ([1, 2, 3], [1, 3, 4, 5, 9], [2, 4, 5], list(range(1, 16))):
+            self.assertEqual(sn.session_list(sn.say(sessions)), sessions)
+        self.assertEqual(sn.ints("3, 1 and 6"), [3, 1, 6])
+        self.assertEqual(sn.tails("9 of 39, 27 of 110 and 20 of 111"), [(9, 39), (27, 110), (20, 111)])
+
+    def test_problem_messages_give_shares_to_three_decimals(self):
+        self.assertEqual(sn.percent(42_469_650, 260_846_199), "16.281%")
+        self.assertEqual(sn.percent(1, 0), "undefined (no tokens)")
+
+    def test_experiment_records_are_the_markdown_records(self):
+        ids = sn.experiment_records()
+        self.assertEqual(ids[:22], [f"EXP-{i:04d}" for i in range(1, 23)])  # Cycle 1
+        self.assertEqual(ids, sorted(set(ids)))
 
     def test_per_experiment_agrees_with_call_costs(self):
         tally = call_costs.tally()
@@ -70,6 +93,70 @@ class CycleOneSummaryTest(unittest.TestCase):
         _, problems = self.check(wrong)
         self.assertEqual(len(problems), 1)
         self.assertTrue(problems[0].startswith("largest_experiments: the three largest are"))
+
+    def match(self, claim: str) -> re.Match:
+        return re.search(dict((name, p) for name, p, _ in sn.CLAIMS)[claim], self.summary)
+
+    def test_a_partly_updated_summary_is_caught(self):
+        # Leave one sentence a session behind. Its own check still passes (the ledger holds that
+        # session), so only the agreement check can see it.
+        m = self.match("usage_limit")
+        stale = self.summary[:m.start("n")] + str(int(m["n"]) - 1) + self.summary[m.end("n"):]
+        _, problems = self.check(stale)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertTrue(problems[0].startswith("last_session: the sentences cover different last sessions"))
+
+    def test_records_that_change_under_unchanged_text_are_caught(self):
+        # If the summary's last session had used a subagent, three sentences would be wrong.
+        records = sn.Records()
+        n = int(self.match("complete_count")["n"])
+        entry = next(e for e in records.audit["sessions"] if e["session"] == n)
+        entry["transcripts"]["subagent_files"] = 1
+        _, problems = sn.check_text("## Cycle 1 summary\n" + self.summary, records)
+        self.assertEqual({p.split(":", 1)[0] for p in problems}, {"exact_sessions", "subagents", "gap_since"})
+
+    def test_a_session_whose_transcripts_miss_the_cost_state_is_caught(self):
+        # Two sentences say every session's transcripts sum to its cost state; neither has a
+        # figure for the digit mutation above to change.
+        records = sn.Records()
+        n = int(self.match("complete_count")["n"])
+        next(e for e in records.audit["sessions"] if e["session"] == n)["transcripts_match_cost_state"] = False
+        _, problems = sn.check_text("## Cycle 1 summary\n" + self.summary, records)
+        self.assertEqual({p.split(":", 1)[0] for p in problems}, {"transcripts_sum", "option_b"})
+
+    def test_a_cycle_experiment_with_calls_outside_the_call_range_is_caught(self):
+        # The summary's call range is EXP-0003 to EXP-0021, and its records run to EXP-0022.
+        # Calls committed under EXP-0022 would be missing from the total recorded use.
+        records = sn.Records()
+        last = self.match("experiment_records")["last"]
+        self.assertFalse(records.experiments[last]["calls"]["calls"])
+        records.experiments[last]["calls"]["calls"] = 1
+        _, problems = sn.check_text("## Cycle 1 summary\n" + self.summary, records)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertTrue(problems[0].startswith("experiment_records: experiments with calls outside"), problems)
+        self.assertIn(f"['{last}']", problems[0])
+
+    def test_later_sessions_leave_this_summary_valid(self):
+        # Later rows, even ones with subagents and several results (copies of session 2's), must not
+        # change the verdict on a summary whose sentences name their sessions.
+        records = sn.Records()
+        last = max(e["session"] for e in records.audit["sessions"])
+        worst = next(e for e in records.audit["sessions"] if e["session"] == 2)
+        self.assertTrue(worst["result_index"] and worst["transcripts"]["subagent_files"])
+        for k in (1, 2):
+            entry = copy.deepcopy(worst)
+            entry["session"] = last + k
+            records.audit["sessions"].append(entry)
+            records.rows.append({**records.rows[-1], "session": last + k})
+        self.assertEqual(sn.check_text("## Cycle 1 summary\n" + self.summary, records)[1], [])
+
+    def test_a_later_cycles_experiments_leave_this_summary_valid(self):
+        records = sn.Records()
+        later = {"calls": call_costs.blank(), "smoke": call_costs.blank()}
+        later["calls"]["calls"] = 5
+        records.experiments["EXP-9999"] = later
+        records.records.append("EXP-9999")
+        self.assertEqual(sn.check_text("## Cycle 1 summary\n" + self.summary, records)[1], [])
 
 
 if __name__ == "__main__":
