@@ -5,8 +5,125 @@ segment that built the prototype and the runner. The runner started the
 12-hour Cycle 1 window at 2026-11-03T06:51:46Z (run `run-976d7098`). Each
 runner session adds its own "Runner session N" section below. At the cycle
 boundary (18:51:46Z) the runner adds its measured record between
-`runner:begin` and `runner:end` markers. The end-of-cycle summary is written
-in the report_next_cycle phase.
+`runner:begin` and `runner:end` markers. The **Cycle 1 summary** below was
+written by runner session 13, which started at 15:16Z. Later sessions update its
+numbers until the boundary.
+
+## Cycle 1 summary
+
+### Deliverables and objectives (`orchestrator/cycles.json`)
+
+| Item | State | Evidence |
+|---|---|---|
+| Functional MVP prototype | Done | The TBS core and CLI (`python3 -m tbs elicit`, `add`, `answer`, `list`, `compose`, `verify`, `render`). The runner has used TBS packets for its own session handoffs since session 1. |
+| Tests passing | Done | 292 tests pass and all 5 gates pass (session 13). Every runner session, 1 to 12, passed every gate, was committed, and was pushed with the remote ref read back (`runner.log`). |
+| This report | Done | It is updated until the boundary, and then the runner adds its measured block. |
+| Verify the repository and preserve history | Done | All work is on `dev/tbs-autonomous-research`; `main` was not modified. Session 2 created commits itself, against instructions; the runner kept and gated them. |
+| Architecture; Concept Representation, Elicitation, Workspace; Composer | Done | ADR-0001; `tbs/concept.py`, `elicitation.py`, `workspace.py`, `composer.py` |
+| Initial tests and benchmarks | Done | 22 experiment records (EXP-0001 to EXP-0022) and the benchmark modules in `research/benchmarks/` |
+| TBS packets for session-to-session handoffs | Done | The runner alternates TBS and prose handoffs, compared in EXP-0022 |
+
+### What was built
+
+- **Product (`tbs/`):**
+  - concepts with relations and 64-bit content hashes;
+  - a deterministic elicitor (`det_v1`, the gate's champion);
+  - versioned workspaces;
+  - a Composer with a one-hop closure that reports what it leaves out;
+  - markdown and JSON packets, plus `render_compact`, opt-in (EXP-0017);
+  - a model-backed elicitor, opt-in (`elicit --model haiku`; it refuses to run with an API key
+    set).
+- **Candidates kept out of the product:** `tbs/candidates/elicitation_det_v2.py`. The control is
+  `tbs/controls/elicitation_v0.py`.
+- **Runner (`orchestrator/`):**
+  - 4 x 12 h cycles on wall-clock time;
+  - a ledger, git checkpoints with read-back, pause and resume;
+  - alternating tbs and nl handoffs.
+- **Gates (`gates/`):** evaluator integrity, secrets, file size, unit tests and benchmark
+  non-regression.
+- **Instruments (`research/benchmarks/`):**
+  - paired handoff v1 and v2, with a prose-digest arm;
+  - blind-labelled elicitation sets v2 and v3;
+  - work orders (spec v2), blind senders and multi-artifact tasks;
+  - combine and cue checks, and the clarification relabel;
+  - one driver per experiment.
+- **Pins:** `tests/test_cycle1_packets.py` freezes 0.1 packet behaviour for Cycle 2 (session 13).
+
+### Verified results, by line of work
+
+| Line | Experiments | Result |
+|---|---|---|
+| Elicitation | EXP-0001, 0005, 0007 | Model elicitors beat the deterministic one on two independent, blind-labelled sets: F1 0.709 and 0.789 on v2, 0.648 and 0.657 on v3, against `det_v1`'s 0.286 and 0.140. Hand-written rules overfit: `det_v1` scores 0.94 on its own v1 and 0.29 on v2, and `det_v2` scores 0.90 on v2 and 0.29 on v3. |
+| Handoff form, receiver side | EXP-0003, 0004, 0006, 0008 to 0013 | Quizzes, clarification menus on blind gold and work orders are all at the ceiling, with no difference between forms. |
+| Handoff form, sender side | EXP-0014 to 0016, 0018, 0019 | Senders lose values only under tight budgets. The packet's lead at 150 words is its rendered length: it does not beat a length-matched note (p = 0.72). |
+| Cost of the packet form | EXP-0008, 0015 to 0018, 0022 | The packet costs 1.75x a prose digest of the same facts. On condensed handoffs its receivers read 13% more input tokens (EXP-0015, 0016). At natural length they read 69% more input but wrote 13% less output, so input plus output rose 9% and dollars fell 11% (EXP-0018). Compact rendering cuts input by 7.2%, but input plus output stays flat. The runner's packets are 1.07x their prose notes. |
+| Elicitation before sending | EXP-0020, 0021 | It is no better than a plain revision pass. The revision pass alone adds +1.17 values at the same length (p = 0.0005, replicated). |
+| Runner handoffs (rule 5) | EXP-0022 | Observational. No metric is flagged, the handoff is 0.5 to 2% of a session's input, and nothing was adopted. |
+
+### Hypotheses (`research/hypotheses/H-0001-tbs-handoffs.md`)
+
+| | Status |
+|---|---|
+| H-0001 (a packet handoff is more accurate than prose of similar length) | Not supported on any stage measured; not closed by rule (ADR-0003 addendum 2) |
+| H-0002 (TBS handoffs reduce clarification overhead) | Not supported on blind gold (EXP-0006, EXP-0012) |
+| H-0003 (more tokens per handoff, fewer per verified unit of work) | First half supported: the packet costs more (EXP-0008). Second half: no support from the alternating log (EXP-0022); the controlled version has not been run. |
+| H-0004 (elicitation before composing reduces rework) | Not supported, tested as elicitation before sending a lossy handoff (EXP-0020, EXP-0021) |
+| H-0005 (a model-backed elicitor beats the deterministic one) | Supported, on two independent model-labelled sets |
+| H-0006 (receivers fail mainly on uncued combination) | Not supported (EXP-0011) |
+| H-0007 (under a tight budget, packets carry more values than their extra length explains) | Not supported: the lead is length (EXP-0019) |
+
+### Failed, unverified or still open
+
+- **The gate protects a number that does not transfer.** The champion is `det_v1` F1 0.9388 on v1,
+  and the same rules score 0.29 and 0.14 on independent sets. What the gate should protect is an
+  owner decision.
+- **The labels are model labels.** Every labeller and elicitor is a Claude model, there are no
+  human labels, and the v2 and v3 data are unpinned (owner item).
+- **The product claim behind TBS is unsupported.** No Cycle 1 design showed that a structured
+  handoff helps a receiver who has the content. Cycle 2 tests the untested case: a receiver who
+  lacks the context (ADR-0004).
+- **Not yet built:** the protocol features and the MV3 extension. Only a spec draft exists
+  (`docs/protocol/tbs-0.2.md`, draft 0).
+- **Untested runner safeguards:** usage-limit detection has not met a real limit message, and
+  agent permissions are not a hard sandbox (Risks).
+
+### Token use
+
+- **Ledger** (`orchestrator/token_ledger/ledger.jsonl`, each session's own CLI-reported usage):
+  - sessions 1 to 12: 175,757,972 tokens and $158.39;
+  - 97.8% of those tokens were cache reads;
+  - sessions 1 to 11 alone: 162,947,526 tokens and $150.96.
+
+  That is 2.9% of the 6B soft ceiling. Session 13's row is added when it ends.
+- **Experiment calls are outside the ledger.** They run as separate `claude -p` processes, and the
+  ledger reads only the session process's result (`orchestrator/agent.py`).
+  - The committed per-call rows record **1,130 such calls costing $12.68**: EXP-0003, 0004, 0008
+    to 0011, 0013 and 0015 to 0021.
+  - The elicitor runs of EXP-0005 and EXP-0007 (336 calls; EXP-0007 cost $1.33) and a few smaller
+    sets are stored in other formats and are not in that sum.
+
+### Cycle 2 priorities (ADR-0004, proposed, as reviewed by session 13)
+
+1. **The spec.** Settle the open decisions of `docs/protocol/tbs-0.2.md` after the owner's review.
+2. **Protocol code**, all deterministic:
+   - references, resolver, scope, budgeted closure, inlining, packages and `tbs compile`;
+   - **verified compilation**, including 0.1 mode byte-identical on the pinned Cycle 1 corpus.
+3. **The MV3 extension:**
+   - no network access, and its content script injected on demand;
+   - rule data generated from Python;
+   - structural checks in sessions, and an owner-run checklist for behaviour.
+4. **A pre-registered cross-context benchmark**, with three inputs fixed first:
+   - the source of the workspace;
+   - a receiver prompt that leaves headroom for fabrication;
+   - how references are found in a message written in prose.
+
+   It includes a sender-side test of reference finding, with the model elicitor as the bar.
+5. **Self-improvement:**
+   - rerun `exp_0022 --cycle 2 --out <new record>`;
+   - measure the standing-package candidate deterministically.
+
+Owner decisions are listed in ADR-0004 and in the session handoffs. They include pinning the Cycle 1
+benchmark data, the gate question and the spec's open decisions.
 
 ## 1. Timestamps (bootstrap segment)
 
@@ -822,6 +939,86 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
     analysis had to run first.
   - Observational only (see Risks).
 - **Tests:** 285, all passing (13 new). All 5 gates pass.
+
+## Runner session 13 (2026-11-03): ADR-0004 reviewed; Cycle 1 packet behaviour pinned
+
+- **Task.** The handoff asked for a fresh-eyes review of ADR-0004, the Cycle 2 plan that session 12
+  drafted, checked against the code and records. The plan's scope and order of work are
+  unchanged. This session made no model calls.
+- **Confirmed as written:**
+  - every ledger figure (sessions 1 to 11: 162,947,526 tokens, $150.96, 97.9% cache reads);
+  - every experiment number it cites;
+  - the phase table, against `orchestrator/runner.py`.
+- **Corrected in the ADR.** Details are in its new "Review" section.
+  1. **Context.** The claim that every Cycle 1 receiver got its content was too strong.
+     Condensed-handoff receivers lacked lost values and wrote TODO, as their prompt told them to
+     (EXP-0016). What is untested is a message that names context the receiver has never seen.
+  2. **Closure.** Today's composer follows *every* relation type one hop, so Cycle 1 is not "the
+     depth-1 case" of the proposed default (`depends_on`, `part_of`, `refines`).
+  3. **Lexical scope.** The listed nesting made the packet the innermost scope, which contradicts
+     per-section resolution. It is restated as resolution outward from the referencing concept.
+  4. **Hashes.** 0.1 hashes are SHA-256 cut to 16 hex digits.
+     - That detects accidental change. It does not detect tampering, because a deliberate
+       collision needs about 2^32 attempts.
+     - The packet hash does not cover `notes`, where the closure report lives.
+     - 0.2 pins and package hashes need the full digest.
+  5. **The runner depends on the product code.** It loads every TBS handoff with
+     `ConceptPacket.from_json`, which accepts only `tbs.packet/0.1`, and renders it with
+     `render_markdown`. So Cycle 2 must keep that path byte-identical.
+  6. **The cross-context benchmark left three inputs open.**
+     - Where arm 3's workspace comes from.
+     - The receiver prompt. Cycle 1's "write TODO instead of guessing" and "Never guess" leave the
+       fabrication measure no headroom.
+     - How the compile step finds references in a message written in prose. The resolver sees only
+       `[[id]]`. The plan now names the choice: sender-side linking or a deterministic mention
+       linker, with the model elicitor as the bar (7 of 7 agreed dangling references on v3,
+       against 1 and 2 for the deterministic elicitors).
+  7. **Extension.**
+     - Under `activeTab` the content script has to be injected on demand, because match patterns
+       count as host permissions.
+     - The exported rule set has to be chosen (`det_v1` precision 0.12, `det_v2` 0.50).
+     - The clarify-first guideline is untested outside Claude models.
+  8. **Self-improvement.** The `exp_0022 --cycle 2` rerun needs `--out`.
+- **New test: `tests/test_cycle1_packets.py` (7 tests).** It pins the 0.1 behaviour that the runner
+  and ADR-0004's "rebuild Cycle 1 packets byte-identically" requirement rely on. The digests come
+  from Cycle 1 code and committed inputs only:
+  - the bootstrap handoff: it loads with every hash verified, its JSON round-trips
+    byte-identically, and its markdown and compact renderings are pinned;
+  - the 55 valid saved sender packets of EXP-0014 to EXP-0019, as markdown, compact and JSON;
+  - EXP-0018's one invalid packet, which stays invalid;
+  - the 16-hex 0.1 hash form.
+
+  Mutation checks show the test is not vacuous. A one-character change to `render_markdown` fails
+  6 tests, and one extra character in the concept hash fails 14, counting subtests.
+- **Spec draft: `docs/protocol/tbs-0.2.md`, draft 0.** It was the handoff's one allowed exception
+  to "do not build before the owner reviews". Nothing in it is implemented. It covers:
+  - the reference grammar, as an ABNF and as one regular expression in the common
+    Python/JavaScript subset, checked on examples in Python;
+  - the scope and resolution rules;
+  - the closure algorithm and 0.1 mode;
+  - inlining;
+  - hashes and the canonical bytes;
+  - packages and packet fields;
+  - 7 open decisions.
+
+  Two things found while writing it:
+  - **The 0.1 packet hash escapes non-ASCII text and the concept hash does not.** This was checked
+    against the code. A JavaScript verifier has to reproduce the difference.
+  - **Strict lexical scope needs section-qualified references `[[a/b/id]]`** (decision D2), which
+    are not in ADR-0004's list.
+- **The Cycle 1 summary** (top of this report) was drafted from the session sections, the records
+  and the ledger.
+  - One finding on the way: **experiment model calls are not in the token ledger.** They run as
+    separate `claude -p` processes, and `orchestrator/agent.py` reads only the session's own
+    result.
+  - The committed per-call rows record 1,130 such calls costing $12.68.
+- **Handoff received** (tbs mode, from session 12). It was accurate and directly actionable.
+  - It named the ADR, the review criterion (cost and what features enable, not handoff accuracy)
+    and the report sections still to write. The review started within about 2 minutes.
+  - It could not have said that the ADR's closure claim and scope order were wrong; that is what
+    the review found.
+  - Observational only (see Risks).
+- **Tests:** 292, all passing (7 new). All 5 gates pass.
 
 ## Risks
 
