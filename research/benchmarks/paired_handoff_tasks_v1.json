@@ -1,0 +1,276 @@
+{
+  "schema": "tbs.paired-handoff-tasks/0.1",
+  "provenance": "Written by runner session 1 (2026-11-03), the same agent that wrote tbs/composer.py. Not independently authored; pending human review and re-pin into research/benchmarks/data/.",
+  "tasks": [
+    {
+      "id": "T01-rate-limit",
+      "intent": "Add rate limiting to the public REST API",
+      "prose": "Please add rate limiting to the public REST API. The limit is 100 requests per minute per API key. We tried keying it per IP address first, but that broke customers behind corporate NAT, so key it by API key, not IP. When a client goes over the limit, return HTTP 429 with a Retry-After header. Internal service-to-service calls (anything that carries the X-Internal header from the mesh) are exempt and must not be limited. Use the existing Redis cluster for the counters; do not add a new datastore. It is done when the load test in tests/load/rate_limit.py passes.",
+      "concepts": [
+        {"id": "public-api-rate-limit", "name": "Public API rate limit", "kind": "goal",
+         "definition": "Limit each API key to 100 requests per minute on the public REST API.",
+         "constraints": ["Exceeding the limit returns HTTP 429 with a Retry-After header."],
+         "attributes": {"done_when": "tests/load/rate_limit.py passes"},
+         "relations": [["depends_on", "limit-key"], ["depends_on", "counter-store"], ["related_to", "internal-exemption"]]},
+        {"id": "limit-key", "name": "Limit key", "kind": "decision",
+         "definition": "Counters are keyed by API key.",
+         "counterexamples": ["Keying per IP address: tried first, broke customers behind corporate NAT."]},
+        {"id": "internal-exemption", "name": "Internal exemption", "kind": "constraint",
+         "definition": "Internal service-to-service calls carrying the X-Internal header from the mesh are exempt and must not be limited."},
+        {"id": "counter-store", "name": "Counter store", "kind": "constraint",
+         "definition": "Store counters in the existing Redis cluster.",
+         "counterexamples": ["Adding a new datastore."]}
+      ],
+      "questions": [
+        {"id": "q1", "text": "How many requests per minute are allowed per key? Answer with a number.", "type": "number", "gold": 100, "evidence": ["100 requests per minute"]},
+        {"id": "q2", "text": "What is the limit keyed by? One of: api_key, ip_address, user_account, endpoint.", "type": "option", "gold": "api_key", "evidence": ["API key"]},
+        {"id": "q3", "text": "Which HTTP status code is returned when the limit is exceeded? Answer with a number.", "type": "number", "gold": 429, "evidence": ["429"]},
+        {"id": "q4", "text": "Where are the counters stored? One of: redis, postgres, in_memory, new_datastore.", "type": "option", "gold": "redis", "evidence": ["Redis"]},
+        {"id": "q5", "text": "Are internal service-to-service calls rate limited? One of: yes, no.", "type": "option", "gold": "no", "evidence": ["exempt"]},
+        {"id": "q6", "text": "What burst allowance (extra requests above the per-minute limit) is permitted? Answer with a number.", "type": "number", "gold": "UNKNOWN"}
+      ]
+    },
+    {
+      "id": "T02-column-rename",
+      "intent": "Rename users.fullname to display_name with zero downtime",
+      "prose": "We need to rename the users.fullname column to display_name in Postgres without downtime. Use the expand/contract approach: add the new column, dual-write both columns, backfill existing rows in batches of 5,000, then switch reads to display_name. Do not drop the old fullname column in this release; that happens in a later release once we are sure nothing reads it. No single migration step may hold a table lock for more than 2 seconds. This has to land before the v4.2 release.",
+      "concepts": [
+        {"id": "column-rename", "name": "Rename fullname to display_name", "kind": "goal",
+         "definition": "Rename Postgres column users.fullname to display_name with zero downtime, landing before the v4.2 release.",
+         "relations": [["depends_on", "expand-contract"], ["depends_on", "lock-budget"]]},
+        {"id": "expand-contract", "name": "Expand/contract migration", "kind": "decision",
+         "definition": "Add display_name, dual-write both columns, backfill existing rows in batches of 5,000, then switch reads to display_name.",
+         "counterexamples": ["Dropping the old fullname column in this release; that happens in a later release."]},
+        {"id": "lock-budget", "name": "Lock budget", "kind": "constraint",
+         "definition": "No single migration step may hold a table lock for more than 2 seconds."}
+      ],
+      "questions": [
+        {"id": "q1", "text": "What batch size is used for the backfill? Answer with a number of rows.", "type": "number", "gold": 5000, "evidence": ["5,000"]},
+        {"id": "q2", "text": "Is the old fullname column dropped in this release? One of: yes, no.", "type": "option", "gold": "no", "evidence": ["later release"]},
+        {"id": "q3", "text": "What is the maximum table lock time per step, in seconds? Answer with a number.", "type": "number", "gold": 2, "evidence": ["2 seconds"]},
+        {"id": "q4", "text": "Which migration strategy is used? One of: expand_contract, single_alter, blue_green_db, offline_window.", "type": "option", "gold": "expand_contract", "evidence": ["expand/contract"]},
+        {"id": "q5", "text": "Which release must this land before? One of: v4.1, v4.2, v5.0.", "type": "option", "gold": "v4.2", "evidence": ["v4.2"]},
+        {"id": "q6", "text": "How many rows does the users table currently have? Answer with a number.", "type": "number", "gold": "UNKNOWN"}
+      ]
+    },
+    {
+      "id": "T03-flaky-test",
+      "intent": "Fix the flaky test_checkout_timeout test",
+      "prose": "test_checkout_timeout is flaky in CI; it fails about 1 in 20 runs. We think the cause is that the test uses the real wall clock. Fix it by injecting a fake clock. Adding a retry, raising the timeout or skipping the test are not acceptable fixes. You may only modify files under tests/ and payments/clock.py. To verify, run the test 200 times in a row with zero failures.",
+      "concepts": [
+        {"id": "flaky-checkout-test", "name": "Flaky test_checkout_timeout", "kind": "goal",
+         "definition": "Make test_checkout_timeout deterministic; it currently fails about 1 in 20 runs in CI.",
+         "attributes": {"suspected_cause": "the test uses the real wall clock", "done_when": "200 runs in a row with zero failures"},
+         "relations": [["depends_on", "fake-clock-fix"], ["depends_on", "edit-scope"]]},
+        {"id": "fake-clock-fix", "name": "Fake clock fix", "kind": "decision",
+         "definition": "Fix the test by injecting a fake clock.",
+         "counterexamples": ["Adding a retry.", "Raising the timeout.", "Skipping the test."]},
+        {"id": "edit-scope", "name": "Edit scope", "kind": "constraint",
+         "definition": "Only files under tests/ and payments/clock.py may be modified."}
+      ],
+      "questions": [
+        {"id": "q1", "text": "How many consecutive passing runs are required to verify the fix? Answer with a number.", "type": "number", "gold": 200, "evidence": ["200"]},
+        {"id": "q2", "text": "Which fix is acceptable? One of: inject_fake_clock, add_retry, increase_timeout, skip_test.", "type": "option", "gold": "inject_fake_clock", "evidence": ["fake clock"]},
+        {"id": "q3", "text": "Which paths may be modified? Any of: tests/, payments/clock.py, payments/checkout.py, ci/config.yml.", "type": "options", "gold": ["tests/", "payments/clock.py"], "evidence": ["tests/", "payments/clock.py"]},
+        {"id": "q4", "text": "The test fails about 1 in N runs. What is N? Answer with a number.", "type": "number", "gold": 20, "evidence": ["1 in 20"]},
+        {"id": "q5", "text": "Which CI provider runs the tests? One of: github_actions, jenkins, circleci, gitlab_ci.", "type": "option", "gold": "UNKNOWN"}
+      ]
+    },
+    {
+      "id": "T04-pii-logs",
+      "intent": "Remove email addresses from auth service logs",
+      "prose": "Remove email addresses from the auth service logs. Replace each email with a salted SHA-256 hash truncated to 12 hex characters, so support can still correlate log lines for the same user. This applies at every log level, debug included. Phone numbers are out of scope here; they are tracked separately in SEC-88. Do not change the format of any other log field, because the Splunk parsers depend on it.",
+      "concepts": [
+        {"id": "email-scrubbing", "name": "Email scrubbing in auth logs", "kind": "goal",
+         "definition": "Remove email addresses from auth service logs at every log level, debug included.",
+         "relations": [["depends_on", "email-replacement"], ["depends_on", "log-format-freeze"], ["related_to", "phone-numbers-out-of-scope"]]},
+        {"id": "email-replacement", "name": "Email replacement", "kind": "decision",
+         "definition": "Replace each email with a salted SHA-256 hash truncated to 12 hex characters, so support can still correlate log lines for the same user."},
+        {"id": "log-format-freeze", "name": "Log format freeze", "kind": "constraint",
+         "definition": "Do not change the format of any other log field; the Splunk parsers depend on it."},
+        {"id": "phone-numbers-out-of-scope", "name": "Phone numbers out of scope", "kind": "constraint",
+         "definition": "Phone numbers are out of scope for this change; they are tracked separately in SEC-88."}
+      ],
+      "questions": [
+        {"id": "q1", "text": "What replaces each email address? One of: salted_hash, full_redaction, mask_partial, encrypt.", "type": "option", "gold": "salted_hash", "evidence": ["salted SHA-256"]},
+        {"id": "q2", "text": "How many hex characters is the replacement truncated to? Answer with a number.", "type": "number", "gold": 12, "evidence": ["12 hex"]},
+        {"id": "q3", "text": "Are phone numbers in scope for this change? One of: yes, no.", "type": "option", "gold": "no", "evidence": ["out of scope"]},
+        {"id": "q4", "text": "Which log levels does this apply to? One of: all_levels, info_and_above, error_only.", "type": "option", "gold": "all_levels", "evidence": ["debug included"]},
+        {"id": "q5", "text": "Which ticket tracks phone numbers? One of: SEC-88, SEC-87, AUTH-12.", "type": "option", "gold": "SEC-88", "evidence": ["SEC-88"]},
+        {"id": "q6", "text": "Where is the hash salt stored? One of: env_var, vault, config_file, database.", "type": "option", "gold": "UNKNOWN"}
+      ]
+    },
+    {
+      "id": "T05-catalog-cache",
+      "intent": "Cache product catalog reads",
+      "prose": "Add a cache in front of product catalog reads. Entries live for 300 seconds and are invalidated early when a product update event arrives on the catalog.updated topic. Only cache GET /products/{id}; do not cache search results, because search ranking changes too often. Cap the cache at 512 MB per node with LRU eviction.",
+      "concepts": [
+        {"id": "catalog-cache", "name": "Product catalog cache", "kind": "goal",
+         "definition": "Cache GET /products/{id} responses with a 300 second TTL.",
+         "counterexamples": ["Caching search results: search ranking changes too often."],
+         "relations": [["depends_on", "cache-invalidation"], ["depends_on", "cache-capacity"]]},
+        {"id": "cache-invalidation", "name": "Cache invalidation", "kind": "constraint",
+         "definition": "Invalidate an entry early when a product update event arrives on the catalog.updated topic."},
+        {"id": "cache-capacity", "name": "Cache capacity", "kind": "constraint",
+         "definition": "Cap the cache at 512 MB per node with LRU eviction."}
+      ],
+      "questions": [
+        {"id": "q1", "text": "What is the cache TTL in seconds? Answer with a number.", "type": "number", "gold": 300, "evidence": ["300 second"]},
+        {"id": "q2", "text": "Which endpoint is cached? One of: product_by_id, search, both, none.", "type": "option", "gold": "product_by_id", "evidence": ["GET /products/{id}"]},
+        {"id": "q3", "text": "What is the memory cap per node in MB? Answer with a number.", "type": "number", "gold": 512, "evidence": ["512 MB"]},
+        {"id": "q4", "text": "Which eviction policy is used? One of: lru, lfu, fifo, random.", "type": "option", "gold": "lru", "evidence": ["LRU"]},
+        {"id": "q5", "text": "Which topic triggers invalidation? One of: catalog.updated, products.changed, catalog.invalidate.", "type": "option", "gold": "catalog.updated", "evidence": ["catalog.updated"]},
+        {"id": "q6", "text": "What cache hit rate is the target, in percent? Answer with a number.", "type": "number", "gold": "UNKNOWN"}
+      ]
+    },
+    {
+      "id": "T06-react-upgrade",
+      "intent": "Upgrade the web frontend from React 17 to React 18",
+      "prose": "Upgrade the web frontend from React 17 to React 18. We originally planned to migrate to the new router in the same PR, but decided against it: the router migration will be its own PR. Keep the legacy ReactDOM.render path behind a flag called legacyRoot for one release so we can roll back. The supported browser list does not change. It is done when all Cypress e2e specs pass and the bundle grows by no more than 5%.",
+      "concepts": [
+        {"id": "react-18-upgrade", "name": "React 18 upgrade", "kind": "goal",
+         "definition": "Upgrade the web frontend from React 17 to React 18; the supported browser list does not change.",
+         "attributes": {"done_when": "all Cypress e2e specs pass and the bundle grows by no more than 5%"},
+         "relations": [["depends_on", "legacy-root-flag"], ["related_to", "router-migration-separate"]]},
+        {"id": "legacy-root-flag", "name": "legacyRoot flag", "kind": "constraint",
+         "definition": "Keep the legacy ReactDOM.render path behind a flag called legacyRoot for one release, for rollback."},
+        {"id": "router-migration-separate", "name": "Router migration is separate", "kind": "decision",
+         "definition": "The router migration is not part of this PR; it will be its own PR.",
+         "counterexamples": ["Migrating to the new router in the same PR (the original plan, now dropped)."]}
+      ],
+      "questions": [
+        {"id": "q1", "text": "Is the router migration part of this PR? One of: yes, no.", "type": "option", "gold": "no", "evidence": ["own PR"]},
+        {"id": "q2", "text": "What is the rollback flag called? One of: legacyRoot, useLegacy, reactLegacyMode.", "type": "option", "gold": "legacyRoot", "evidence": ["legacyRoot"]},
+        {"id": "q3", "text": "What is the maximum allowed bundle growth in percent? Answer with a number.", "type": "number", "gold": 5, "evidence": ["5%"]},
+        {"id": "q4", "text": "Which React version is the target? One of: 17, 18, 19.", "type": "option", "gold": "18", "evidence": ["React 18"]},
+        {"id": "q5", "text": "How many Cypress e2e specs are there? Answer with a number.", "type": "number", "gold": "UNKNOWN"}
+      ]
+    },
+    {
+      "id": "T07-queue-alert",
+      "intent": "Alert on orders queue depth (postmortem action item)",
+      "prose": "Postmortem action item: add an alert that fires when the depth of the orders queue stays above 10,000 messages for more than 5 minutes. It should page the on-call engineer at severity P2. Also add a dashboard panel showing the queue depth. Do not alert on the orders-dlq dead-letter queue as part of this ticket.",
+      "concepts": [
+        {"id": "orders-queue-alert", "name": "Orders queue depth alert", "kind": "goal",
+         "definition": "Alert when the orders queue depth stays above 10,000 messages for more than 5 minutes; page the on-call engineer at severity P2.",
+         "attributes": {"origin": "postmortem action item", "also": "a dashboard panel showing the queue depth"},
+         "counterexamples": ["Alerting on the orders-dlq dead-letter queue (not part of this ticket)."]}
+      ],
+      "questions": [
+        {"id": "q1", "text": "What queue depth threshold triggers the alert, in messages? Answer with a number.", "type": "number", "gold": 10000, "evidence": ["10,000"]},
+        {"id": "q2", "text": "For how many minutes must the depth stay above the threshold? Answer with a number.", "type": "number", "gold": 5, "evidence": ["5 minutes"]},
+        {"id": "q3", "text": "What severity is the page? One of: P1, P2, P3.", "type": "option", "gold": "P2", "evidence": ["P2"]},
+        {"id": "q4", "text": "Is the orders-dlq dead-letter queue alerted on in this ticket? One of: yes, no.", "type": "option", "gold": "no", "evidence": ["orders-dlq"]},
+        {"id": "q5", "text": "Which alerting tool is used? One of: prometheus_alertmanager, datadog, pagerduty_events, cloudwatch.", "type": "option", "gold": "UNKNOWN"}
+      ]
+    },
+    {
+      "id": "T08-cursor-pagination",
+      "intent": "Switch /v2/orders to cursor pagination",
+      "prose": "Switch the /v2/orders listing from offset to cursor pagination. Default page size is 50 and the maximum is 200. The cursor is an opaque base64 encoding of (created_at, id). Keep the offset parameters working on /v1 only: /v2 must reject an offset parameter with a 400. Results are sorted newest first.",
+      "concepts": [
+        {"id": "v2-cursor-pagination", "name": "Cursor pagination for /v2/orders", "kind": "goal",
+         "definition": "Switch /v2/orders from offset to cursor pagination, sorted newest first.",
+         "attributes": {"default_page_size": 50, "max_page_size": 200},
+         "relations": [["depends_on", "cursor-format"], ["depends_on", "offset-policy"]]},
+        {"id": "cursor-format", "name": "Cursor format", "kind": "term",
+         "definition": "An opaque base64 encoding of (created_at, id)."},
+        {"id": "offset-policy", "name": "Offset policy", "kind": "constraint",
+         "definition": "Offset parameters keep working on /v1 only; /v2 rejects an offset parameter with a 400."}
+      ],
+      "questions": [
+        {"id": "q1", "text": "What is the default page size? Answer with a number.", "type": "number", "gold": 50, "evidence": ["50"]},
+        {"id": "q2", "text": "What is the maximum page size? Answer with a number.", "type": "number", "gold": 200, "evidence": ["200"]},
+        {"id": "q3", "text": "What does /v2 do when an offset parameter is passed? One of: 400, ignore, 200_with_warning.", "type": "option", "gold": "400", "evidence": ["400"]},
+        {"id": "q4", "text": "What is the sort order? One of: newest_first, oldest_first.", "type": "option", "gold": "newest_first", "evidence": ["newest first"]},
+        {"id": "q5", "text": "Which fields are encoded in the cursor? Any of: created_at, id, updated_at, user_id.", "type": "options", "gold": ["created_at", "id"], "evidence": ["(created_at, id)"]},
+        {"id": "q6", "text": "After how many hours does a cursor expire? Answer with a number.", "type": "number", "gold": "UNKNOWN"}
+      ]
+    },
+    {
+      "id": "T09-flag-cleanup",
+      "intent": "Remove the new_checkout feature flag",
+      "prose": "Remove the new_checkout feature flag. It has been at 100% for 3 months. Delete the old checkout code path along with it. Keep the analytics event names unchanged. Note that new_checkout_v2 is a different flag and must not be touched.",
+      "concepts": [
+        {"id": "remove-new-checkout-flag", "name": "Remove new_checkout flag", "kind": "goal",
+         "definition": "Remove the new_checkout feature flag (at 100% for 3 months) and delete the old checkout code path.",
+         "constraints": ["Keep the analytics event names unchanged."],
+         "counterexamples": ["Touching new_checkout_v2: it is a different flag."]}
+      ],
+      "questions": [
+        {"id": "q1", "text": "Which flag is removed? One of: new_checkout, new_checkout_v2, both.", "type": "option", "gold": "new_checkout", "evidence": ["new_checkout_v2"]},
+        {"id": "q2", "text": "What happens to the old checkout code path? One of: delete, keep_behind_flag, deprecate.", "type": "option", "gold": "delete", "evidence": ["old checkout code path"]},
+        {"id": "q3", "text": "What happens to the analytics event names? One of: unchanged, renamed.", "type": "option", "gold": "unchanged", "evidence": ["unchanged"]},
+        {"id": "q4", "text": "For how many months has the flag been at 100%? Answer with a number.", "type": "number", "gold": 3, "evidence": ["3 months"]},
+        {"id": "q5", "text": "Who must approve the removal PR? One of: product_owner, tech_lead, release_manager.", "type": "option", "gold": "UNKNOWN"}
+      ]
+    },
+    {
+      "id": "T10-search-latency",
+      "intent": "Make the /search endpoint faster",
+      "prose": "Make the /search endpoint faster. Concretely: p95 latency under 300 ms at 50 requests per second on the staging dataset; today p95 is 1.2 s. Ranking must not change: the golden-query test must still return identical top-10 lists. You may use query rewriting, new indexes and caching. Switching to a different search engine is not allowed.",
+      "concepts": [
+        {"id": "search-latency", "name": "Search latency target", "kind": "metric",
+         "definition": "p95 latency of /search under 300 ms at 50 requests per second on the staging dataset; today p95 is 1.2 s.",
+         "relations": [["depends_on", "ranking-unchanged"], ["depends_on", "allowed-techniques"]]},
+        {"id": "ranking-unchanged", "name": "Ranking unchanged", "kind": "constraint",
+         "definition": "The golden-query test must still return identical top-10 lists."},
+        {"id": "allowed-techniques", "name": "Allowed techniques", "kind": "constraint",
+         "definition": "Query rewriting, new indexes and caching are allowed.",
+         "counterexamples": ["Switching to a different search engine."]}
+      ],
+      "questions": [
+        {"id": "q1", "text": "What is the p95 latency target in milliseconds? Answer with a number.", "type": "number", "gold": 300, "evidence": ["300 ms"]},
+        {"id": "q2", "text": "At what request rate (requests per second) is the target measured? Answer with a number.", "type": "number", "gold": 50, "evidence": ["50 requests per second"]},
+        {"id": "q3", "text": "Which techniques are allowed? Any of: query_rewrite, indexes, caching, switch_engine.", "type": "options", "gold": ["query_rewrite", "indexes", "caching"], "evidence": ["query rewriting", "indexes", "caching"]},
+        {"id": "q4", "text": "How many top results must stay identical in the golden-query test? Answer with a number.", "type": "number", "gold": 10, "evidence": ["top-10"]},
+        {"id": "q5", "text": "What is today's p95 latency in milliseconds? Answer with a number.", "type": "number", "gold": 1200, "evidence": ["1.2 s"]},
+        {"id": "q6", "text": "How many CPU cores does a staging search node have? Answer with a number.", "type": "number", "gold": "UNKNOWN"}
+      ]
+    },
+    {
+      "id": "T11-deploy-dry-run",
+      "intent": "Add --dry-run to the deploy CLI",
+      "prose": "Add a --dry-run option to the deploy CLI, with -n as the short alias. A dry run prints the plan, in the same table format as `deploy plan`, and exits with code 0 without contacting the cluster. If the plan has errors it exits with code 2. A dry run must not write the lockfile.",
+      "concepts": [
+        {"id": "deploy-dry-run", "name": "deploy --dry-run", "kind": "goal",
+         "definition": "Add a --dry-run option (short alias -n) to the deploy CLI that prints the plan in the same table format as `deploy plan`.",
+         "relations": [["depends_on", "dry-run-exit-codes"], ["depends_on", "dry-run-side-effects"]]},
+        {"id": "dry-run-exit-codes", "name": "Dry-run exit codes", "kind": "constraint",
+         "definition": "Exit code 0 when the plan is clean; exit code 2 if the plan has errors."},
+        {"id": "dry-run-side-effects", "name": "Dry-run side effects", "kind": "constraint",
+         "definition": "A dry run does not contact the cluster and does not write the lockfile."}
+      ],
+      "questions": [
+        {"id": "q1", "text": "What exit code does a dry run return when the plan has errors? Answer with a number.", "type": "number", "gold": 2, "evidence": ["code 2"]},
+        {"id": "q2", "text": "What is the short alias? One of: -n, -d, -r.", "type": "option", "gold": "-n", "evidence": ["-n"]},
+        {"id": "q3", "text": "Does a dry run write the lockfile? One of: yes, no.", "type": "option", "gold": "no", "evidence": ["lockfile"]},
+        {"id": "q4", "text": "Does a dry run contact the cluster? One of: yes, no.", "type": "option", "gold": "no", "evidence": ["the cluster"]},
+        {"id": "q5", "text": "Does dry-run support JSON output? One of: yes, no.", "type": "option", "gold": "UNKNOWN"}
+      ]
+    },
+    {
+      "id": "T12-upload-retention",
+      "intent": "Enforce a retention policy on the uploads bucket",
+      "prose": "Delete user-uploaded files older than 90 days from the uploads bucket, except files tagged legal_hold. The job runs nightly at 02:00 UTC. Deletion is a soft delete: files move to uploads-trash and are purged after 30 more days. The first run must be report-only (log what would be deleted, delete nothing), and real deletion needs sign-off from the data protection officer before it is enabled.",
+      "concepts": [
+        {"id": "upload-retention", "name": "Upload retention", "kind": "goal",
+         "definition": "Delete user-uploaded files older than 90 days from the uploads bucket, nightly at 02:00 UTC.",
+         "counterexamples": ["Files tagged legal_hold are never deleted."],
+         "relations": [["depends_on", "soft-delete"], ["depends_on", "report-only-first-run"]]},
+        {"id": "soft-delete", "name": "Soft delete", "kind": "decision",
+         "definition": "Deleted files move to uploads-trash and are purged after 30 more days."},
+        {"id": "report-only-first-run", "name": "Report-only first run", "kind": "constraint",
+         "definition": "The first run is report-only: log what would be deleted, delete nothing. Real deletion needs sign-off from the data protection officer before it is enabled."}
+      ],
+      "questions": [
+        {"id": "q1", "text": "After how many days are uploads deleted? Answer with a number.", "type": "number", "gold": 90, "evidence": ["90 days"]},
+        {"id": "q2", "text": "Which tag exempts a file? One of: legal_hold, keep, archive.", "type": "option", "gold": "legal_hold", "evidence": ["legal_hold"]},
+        {"id": "q3", "text": "What mode is the first run in? One of: report_only, delete, soft_delete.", "type": "option", "gold": "report_only", "evidence": ["report-only"]},
+        {"id": "q4", "text": "How many days do files stay in uploads-trash before purge? Answer with a number.", "type": "number", "gold": 30, "evidence": ["30 more days"]},
+        {"id": "q5", "text": "At what hour (UTC, 0-23) does the job run? Answer with a number.", "type": "number", "gold": 2, "evidence": ["02:00 UTC"]},
+        {"id": "q6", "text": "What is the data protection officer's name? Answer with a name.", "type": "option", "gold": "UNKNOWN"}
+      ]
+    }
+  ]
+}

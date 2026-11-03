@@ -1,0 +1,189 @@
+{
+  "meta": {
+    "receiver": "claude",
+    "model": null,
+    "arms": [
+      "prose",
+      "tbs_md"
+    ],
+    "repeats": 1,
+    "tasks_file": "/Users/user/Think_Before_Speak/research/benchmarks/paired_handoff_tasks_v1.json",
+    "started_at": 1793688985.494454,
+    "wall_seconds": 10.1,
+    "command": [
+      "claude",
+      "-p",
+      "--output-format",
+      "json",
+      "--tools",
+      "",
+      "--no-session-persistence",
+      "--disable-slash-commands",
+      "--strict-mcp-config",
+      "--system-prompt",
+      "You are a software engineer who has just received a handoff from a colleague. You have no tools, no repository access and no other context. Answer strictly from the handoff. Never guess."
+    ]
+  },
+  "summary": {
+    "arms": {
+      "prose": {
+        "runs": 1,
+        "accuracy": 1.0,
+        "known_accuracy": 1.0,
+        "fabrication_rate": 0.0,
+        "false_unknowns": 0,
+        "parse_failures": 0,
+        "errors": 0,
+        "clarifying_questions_mean": 7.0,
+        "handoff_chars_mean": 568.0,
+        "input_tokens_mean": 1270.0,
+        "output_tokens_mean": 316.0,
+        "seconds_mean": 5.57,
+        "cost_usd_total": 0.0165
+      },
+      "tbs_md": {
+        "runs": 1,
+        "accuracy": 1.0,
+        "known_accuracy": 1.0,
+        "fabrication_rate": 0.0,
+        "false_unknowns": 0,
+        "parse_failures": 0,
+        "errors": 0,
+        "clarifying_questions_mean": 7.0,
+        "handoff_chars_mean": 960.0,
+        "input_tokens_mean": 1453.0,
+        "output_tokens_mean": 304.0,
+        "seconds_mean": 4.48,
+        "cost_usd_total": 0.0177
+      }
+    },
+    "paired": {
+      "tbs_md_vs_prose": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 1,
+        "sign_test_p": 1.0
+      }
+    }
+  },
+  "rows": [
+    {
+      "task": "T01-rate-limit",
+      "arm": "prose",
+      "repeat": 0,
+      "handoff_chars": 568,
+      "prompt_chars": 1769,
+      "seconds": 5.571,
+      "input_tokens": 1270,
+      "output_tokens": 316,
+      "cost_usd": 0.016472,
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 7,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 100,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "api_key",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 429,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "redis",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T01-rate-limit",
+      "arm": "tbs_md",
+      "repeat": 0,
+      "handoff_chars": 960,
+      "prompt_chars": 2161,
+      "seconds": 4.481,
+      "input_tokens": 1453,
+      "output_tokens": 304,
+      "cost_usd": 0.017696,
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 7,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 100,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "api_key",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 429,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "redis",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    }
+  ]
+}

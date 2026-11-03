@@ -117,6 +117,20 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
 5. Cycle 2: concept references, dependency resolution, lexical scope, context closure,
    recursive inlining, portable packages, then the Chrome MV3 extension.
 
+## Runner session 1 (2026-11-03): paired handoff benchmark v1
+
+- Built `research/benchmarks/paired_handoff.py` and a 12-task set (67 questions, 12 with
+  gold UNKNOWN). Arms: prose, TBS markdown, TBS JSON. The receiver is a fresh `claude -p` with
+  no tools in an empty directory. Scoring is deterministic, and a parity check makes sure
+  every gold fact appears in every arm. 14 new tests, 66 in total, all passing. All 5 gates pass.
+- EXP-0003 (108 real receiver calls, `claude-opus-5-5`, 525 s): **100% accuracy and 0
+  fabrications in every arm**, so v1 sits at a ceiling and cannot test H-0001. The TBS markdown
+  packet used 13% more input tokens than prose, and the JSON packet 61% more. TBS markdown
+  receivers asked fewer clarifying questions (fewer on 8 of 12 tasks, more on 1). Nothing says
+  which questions were needed, so this is not evidence for H-0002.
+- Next: harder v2 tasks with a gold-scored clarification metric and a weaker-receiver
+  condition, written by a separate session and re-pinned by a human.
+
 ## Risks
 
 - Agent permissions: `acceptEdits` with an allow-list. Shell access through

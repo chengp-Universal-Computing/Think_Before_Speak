@@ -1,0 +1,6393 @@
+{
+  "meta": {
+    "receiver": "claude",
+    "model": null,
+    "arms": [
+      "prose",
+      "tbs_md",
+      "tbs_json"
+    ],
+    "repeats": 3,
+    "tasks_file": "/Users/user/Think_Before_Speak/research/benchmarks/paired_handoff_tasks_v1.json",
+    "started_at": 1793689017.07506,
+    "wall_seconds": 525.3,
+    "command": [
+      "claude",
+      "-p",
+      "--output-format",
+      "json",
+      "--tools",
+      "",
+      "--no-session-persistence",
+      "--disable-slash-commands",
+      "--strict-mcp-config",
+      "--system-prompt",
+      "You are a software engineer who has just received a handoff from a colleague. You have no tools, no repository access and no other context. Answer strictly from the handoff. Never guess."
+    ]
+  },
+  "summary": {
+    "arms": {
+      "prose": {
+        "runs": 36,
+        "accuracy": 1.0,
+        "known_accuracy": 1.0,
+        "fabrication_rate": 0.0,
+        "false_unknowns": 0,
+        "parse_failures": 0,
+        "errors": 0,
+        "clarifying_questions_mean": 5.028,
+        "handoff_chars_mean": 368.8,
+        "input_tokens_mean": 1184.8,
+        "output_tokens_mean": 269.5,
+        "seconds_mean": 4.9,
+        "cost_usd_total": 0.3703
+      },
+      "tbs_md": {
+        "runs": 36,
+        "accuracy": 1.0,
+        "known_accuracy": 1.0,
+        "fabrication_rate": 0.0,
+        "false_unknowns": 0,
+        "parse_failures": 0,
+        "errors": 0,
+        "clarifying_questions_mean": 4.083,
+        "handoff_chars_mean": 718.4,
+        "input_tokens_mean": 1344.1,
+        "output_tokens_mean": 230.5,
+        "seconds_mean": 4.6,
+        "cost_usd_total": 0.3569
+      },
+      "tbs_json": {
+        "runs": 36,
+        "accuracy": 1.0,
+        "known_accuracy": 1.0,
+        "fabrication_rate": 0.0,
+        "false_unknowns": 0,
+        "parse_failures": 0,
+        "errors": 0,
+        "clarifying_questions_mean": 5.361,
+        "handoff_chars_mean": 2078.8,
+        "input_tokens_mean": 1909.2,
+        "output_tokens_mean": 306.7,
+        "seconds_mean": 5.09,
+        "cost_usd_total": 0.4774
+      }
+    },
+    "paired": {
+      "tbs_md_vs_prose": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 36,
+        "sign_test_p": 1.0
+      },
+      "tbs_json_vs_prose": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 36,
+        "sign_test_p": 1.0
+      }
+    }
+  },
+  "rows": [
+    {
+      "task": "T01-rate-limit",
+      "arm": "prose",
+      "repeat": 0,
+      "handoff_chars": 568,
+      "prompt_chars": 1769,
+      "seconds": 4.371,
+      "input_tokens": 1268,
+      "output_tokens": 316,
+      "cost_usd": 0.0092332,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 7,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 100,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "api_key",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 429,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "redis",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T01-rate-limit",
+      "arm": "tbs_md",
+      "repeat": 0,
+      "handoff_chars": 960,
+      "prompt_chars": 2161,
+      "seconds": 3.96,
+      "input_tokens": 1453,
+      "output_tokens": 287,
+      "cost_usd": 0.008713599999999998,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 100,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "api_key",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 429,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "redis",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T01-rate-limit",
+      "arm": "tbs_json",
+      "repeat": 0,
+      "handoff_chars": 2861,
+      "prompt_chars": 4062,
+      "seconds": 4.689,
+      "input_tokens": 2218,
+      "output_tokens": 302,
+      "cost_usd": 0.023776000000000002,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 7,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 100,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "api_key",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 429,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "redis",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T02-column-rename",
+      "arm": "tbs_md",
+      "repeat": 0,
+      "handoff_chars": 799,
+      "prompt_chars": 1971,
+      "seconds": 3.472,
+      "input_tokens": 1352,
+      "output_tokens": 214,
+      "cost_usd": 0.015088,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 5000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "expand_contract",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "v4.2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T02-column-rename",
+      "arm": "tbs_json",
+      "repeat": 0,
+      "handoff_chars": 2216,
+      "prompt_chars": 3388,
+      "seconds": 6.716,
+      "input_tokens": 1943,
+      "output_tokens": 229,
+      "cost_usd": 0.020116000000000002,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 5000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "expand_contract",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "v4.2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T02-column-rename",
+      "arm": "prose",
+      "repeat": 0,
+      "handoff_chars": 482,
+      "prompt_chars": 1654,
+      "seconds": 6.824,
+      "input_tokens": 1214,
+      "output_tokens": 322,
+      "cost_usd": 0.016144,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 5000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "expand_contract",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "v4.2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T03-flaky-test",
+      "arm": "tbs_json",
+      "repeat": 0,
+      "handoff_chars": 2205,
+      "prompt_chars": 3348,
+      "seconds": 5.142,
+      "input_tokens": 2007,
+      "output_tokens": 390,
+      "cost_usd": 0.023847999999999998,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 4,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "inject_fake_clock",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "tests/",
+            "payments/clock.py"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 20,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T03-flaky-test",
+      "arm": "prose",
+      "repeat": 0,
+      "handoff_chars": 371,
+      "prompt_chars": 1514,
+      "seconds": 6.303,
+      "input_tokens": 1215,
+      "output_tokens": 306,
+      "cost_usd": 0.015832000000000002,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 2,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "inject_fake_clock",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "tests/",
+            "payments/clock.py"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 20,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T03-flaky-test",
+      "arm": "tbs_md",
+      "repeat": 0,
+      "handoff_chars": 748,
+      "prompt_chars": 1891,
+      "seconds": 2.389,
+      "input_tokens": 1406,
+      "output_tokens": 82,
+      "cost_usd": 0.01288,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 0,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "inject_fake_clock",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "tests/",
+            "payments/clock.py"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 20,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T04-pii-logs",
+      "arm": "prose",
+      "repeat": 0,
+      "handoff_chars": 404,
+      "prompt_chars": 1580,
+      "seconds": 6.676,
+      "input_tokens": 1214,
+      "output_tokens": 462,
+      "cost_usd": 0.018944,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 9,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "salted_hash",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 12,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "all_levels",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "SEC-88",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T04-pii-logs",
+      "arm": "tbs_md",
+      "repeat": 0,
+      "handoff_chars": 918,
+      "prompt_chars": 2094,
+      "seconds": 7.555,
+      "input_tokens": 1435,
+      "output_tokens": 340,
+      "cost_usd": 0.018272,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "salted_hash",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 12,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "all_levels",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "SEC-88",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T04-pii-logs",
+      "arm": "tbs_json",
+      "repeat": 0,
+      "handoff_chars": 2793,
+      "prompt_chars": 3969,
+      "seconds": 5.912,
+      "input_tokens": 2204,
+      "output_tokens": 399,
+      "cost_usd": 0.025604,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "salted_hash",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 12,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "all_levels",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "SEC-88",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T05-catalog-cache",
+      "arm": "tbs_md",
+      "repeat": 0,
+      "handoff_chars": 646,
+      "prompt_chars": 1773,
+      "seconds": 2.333,
+      "input_tokens": 1322,
+      "output_tokens": 111,
+      "cost_usd": 0.012788,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 1,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "product_by_id",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 512,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "lru",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "catalog.updated",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T05-catalog-cache",
+      "arm": "tbs_json",
+      "repeat": 0,
+      "handoff_chars": 2069,
+      "prompt_chars": 3196,
+      "seconds": 6.76,
+      "input_tokens": 1911,
+      "output_tokens": 508,
+      "cost_usd": 0.025439999999999997,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 8,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "product_by_id",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 512,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "lru",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "catalog.updated",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T05-catalog-cache",
+      "arm": "prose",
+      "repeat": 0,
+      "handoff_chars": 322,
+      "prompt_chars": 1449,
+      "seconds": 6.293,
+      "input_tokens": 1174,
+      "output_tokens": 295,
+      "cost_usd": 0.015284000000000002,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "product_by_id",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 512,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "lru",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "catalog.updated",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T06-react-upgrade",
+      "arm": "tbs_json",
+      "repeat": 0,
+      "handoff_chars": 2307,
+      "prompt_chars": 3345,
+      "seconds": 3.79,
+      "input_tokens": 1961,
+      "output_tokens": 228,
+      "cost_usd": 0.020239999999999998,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 4,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legacyRoot",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "18",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T06-react-upgrade",
+      "arm": "prose",
+      "repeat": 0,
+      "handoff_chars": 418,
+      "prompt_chars": 1456,
+      "seconds": 3.513,
+      "input_tokens": 1171,
+      "output_tokens": 223,
+      "cost_usd": 0.013819999999999999,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 4,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legacyRoot",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "18",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T06-react-upgrade",
+      "arm": "tbs_md",
+      "repeat": 0,
+      "handoff_chars": 855,
+      "prompt_chars": 1893,
+      "seconds": 4.312,
+      "input_tokens": 1361,
+      "output_tokens": 228,
+      "cost_usd": 0.015439999999999999,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 4,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legacyRoot",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "18",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T07-queue-alert",
+      "arm": "prose",
+      "repeat": 0,
+      "handoff_chars": 313,
+      "prompt_chars": 1414,
+      "seconds": 3.558,
+      "input_tokens": 1169,
+      "output_tokens": 239,
+      "cost_usd": 0.014124000000000001,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 10000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "P2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T07-queue-alert",
+      "arm": "tbs_md",
+      "repeat": 0,
+      "handoff_chars": 525,
+      "prompt_chars": 1626,
+      "seconds": 5.618,
+      "input_tokens": 1268,
+      "output_tokens": 197,
+      "cost_usd": 0.014076,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 4,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 10000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "P2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T07-queue-alert",
+      "arm": "tbs_json",
+      "repeat": 0,
+      "handoff_chars": 1079,
+      "prompt_chars": 2180,
+      "seconds": 4.484,
+      "input_tokens": 1513,
+      "output_tokens": 291,
+      "cost_usd": 0.017916,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 10000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "P2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T08-cursor-pagination",
+      "arm": "tbs_md",
+      "repeat": 0,
+      "handoff_chars": 637,
+      "prompt_chars": 1756,
+      "seconds": 10.552,
+      "input_tokens": 1326,
+      "output_tokens": 230,
+      "cost_usd": 0.015200000000000002,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "400",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "newest_first",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": [
+            "created_at",
+            "id"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T08-cursor-pagination",
+      "arm": "tbs_json",
+      "repeat": 0,
+      "handoff_chars": 2075,
+      "prompt_chars": 3194,
+      "seconds": 7.907,
+      "input_tokens": 1923,
+      "output_tokens": 369,
+      "cost_usd": 0.022756,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 7,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "400",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "newest_first",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": [
+            "created_at",
+            "id"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T08-cursor-pagination",
+      "arm": "prose",
+      "repeat": 0,
+      "handoff_chars": 302,
+      "prompt_chars": 1421,
+      "seconds": 3.621,
+      "input_tokens": 1166,
+      "output_tokens": 231,
+      "cost_usd": 0.013940000000000001,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "400",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "newest_first",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": [
+            "created_at",
+            "id"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T09-flag-cleanup",
+      "arm": "tbs_json",
+      "repeat": 0,
+      "handoff_chars": 971,
+      "prompt_chars": 2059,
+      "seconds": 3.668,
+      "input_tokens": 1467,
+      "output_tokens": 237,
+      "cost_usd": 0.016468,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 4,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "new_checkout",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "delete",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "unchanged",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 3,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T09-flag-cleanup",
+      "arm": "prose",
+      "repeat": 0,
+      "handoff_chars": 234,
+      "prompt_chars": 1322,
+      "seconds": 2.636,
+      "input_tokens": 1129,
+      "output_tokens": 101,
+      "cost_usd": 0.011044,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 1,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "new_checkout",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "delete",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "unchanged",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 3,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T09-flag-cleanup",
+      "arm": "tbs_md",
+      "repeat": 0,
+      "handoff_chars": 436,
+      "prompt_chars": 1524,
+      "seconds": 3.872,
+      "input_tokens": 1229,
+      "output_tokens": 101,
+      "cost_usd": 0.011844,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 1,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "new_checkout",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "delete",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "unchanged",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 3,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T10-search-latency",
+      "arm": "prose",
+      "repeat": 0,
+      "handoff_chars": 339,
+      "prompt_chars": 1525,
+      "seconds": 4.781,
+      "input_tokens": 1184,
+      "output_tokens": 301,
+      "cost_usd": 0.015484000000000001,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "query_rewrite",
+            "indexes",
+            "caching"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 10,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 1200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T10-search-latency",
+      "arm": "tbs_md",
+      "repeat": 0,
+      "handoff_chars": 667,
+      "prompt_chars": 1853,
+      "seconds": 5.359,
+      "input_tokens": 1326,
+      "output_tokens": 400,
+      "cost_usd": 0.0186,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "query_rewrite",
+            "indexes",
+            "caching"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 10,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 1200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T10-search-latency",
+      "arm": "tbs_json",
+      "repeat": 0,
+      "handoff_chars": 2094,
+      "prompt_chars": 3280,
+      "seconds": 4.967,
+      "input_tokens": 1915,
+      "output_tokens": 225,
+      "cost_usd": 0.019812,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 4,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "query_rewrite",
+            "indexes",
+            "caching"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 10,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 1200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T11-deploy-dry-run",
+      "arm": "tbs_md",
+      "repeat": 0,
+      "handoff_chars": 663,
+      "prompt_chars": 1656,
+      "seconds": 4.056,
+      "input_tokens": 1305,
+      "output_tokens": 246,
+      "cost_usd": 0.015352000000000001,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 3,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "-n",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T11-deploy-dry-run",
+      "arm": "tbs_json",
+      "repeat": 0,
+      "handoff_chars": 2083,
+      "prompt_chars": 3076,
+      "seconds": 3.738,
+      "input_tokens": 1906,
+      "output_tokens": 242,
+      "cost_usd": 0.02008,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 4,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "-n",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T11-deploy-dry-run",
+      "arm": "prose",
+      "repeat": 0,
+      "handoff_chars": 278,
+      "prompt_chars": 1271,
+      "seconds": 6.095,
+      "input_tokens": 1119,
+      "output_tokens": 262,
+      "cost_usd": 0.014184,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "-n",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T12-upload-retention",
+      "arm": "tbs_json",
+      "repeat": 0,
+      "handoff_chars": 2193,
+      "prompt_chars": 3311,
+      "seconds": 3.905,
+      "input_tokens": 1939,
+      "output_tokens": 278,
+      "cost_usd": 0.021064,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 90,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legal_hold",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "report_only",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 30,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T12-upload-retention",
+      "arm": "prose",
+      "repeat": 0,
+      "handoff_chars": 395,
+      "prompt_chars": 1513,
+      "seconds": 4.268,
+      "input_tokens": 1187,
+      "output_tokens": 300,
+      "cost_usd": 0.015488,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 90,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legal_hold",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "report_only",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 30,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T12-upload-retention",
+      "arm": "tbs_md",
+      "repeat": 0,
+      "handoff_chars": 767,
+      "prompt_chars": 1885,
+      "seconds": 8.44,
+      "input_tokens": 1348,
+      "output_tokens": 274,
+      "cost_usd": 0.016256,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 90,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legal_hold",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "report_only",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 30,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T01-rate-limit",
+      "arm": "tbs_md",
+      "repeat": 1,
+      "handoff_chars": 960,
+      "prompt_chars": 2161,
+      "seconds": 3.876,
+      "input_tokens": 1451,
+      "output_tokens": 273,
+      "cost_usd": 0.0084176,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 100,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "api_key",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 429,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "redis",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T01-rate-limit",
+      "arm": "tbs_json",
+      "repeat": 1,
+      "handoff_chars": 2861,
+      "prompt_chars": 4062,
+      "seconds": 4.401,
+      "input_tokens": 2219,
+      "output_tokens": 299,
+      "cost_usd": 0.0090912,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 7,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 100,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "api_key",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 429,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "redis",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T01-rate-limit",
+      "arm": "prose",
+      "repeat": 1,
+      "handoff_chars": 568,
+      "prompt_chars": 1769,
+      "seconds": 8.739,
+      "input_tokens": 1269,
+      "output_tokens": 384,
+      "cost_usd": 0.0106012,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 8,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 100,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "api_key",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 429,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "redis",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T02-column-rename",
+      "arm": "tbs_json",
+      "repeat": 1,
+      "handoff_chars": 2216,
+      "prompt_chars": 3388,
+      "seconds": 6.183,
+      "input_tokens": 1943,
+      "output_tokens": 287,
+      "cost_usd": 0.0088038,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 5000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "expand_contract",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "v4.2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T02-column-rename",
+      "arm": "prose",
+      "repeat": 1,
+      "handoff_chars": 482,
+      "prompt_chars": 1654,
+      "seconds": 4.67,
+      "input_tokens": 1217,
+      "output_tokens": 318,
+      "cost_usd": 0.0092864,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 5000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "expand_contract",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "v4.2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T02-column-rename",
+      "arm": "tbs_md",
+      "repeat": 1,
+      "handoff_chars": 799,
+      "prompt_chars": 1971,
+      "seconds": 3.638,
+      "input_tokens": 1356,
+      "output_tokens": 215,
+      "cost_usd": 0.0072542,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 5000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "expand_contract",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "v4.2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T03-flaky-test",
+      "arm": "prose",
+      "repeat": 1,
+      "handoff_chars": 371,
+      "prompt_chars": 1514,
+      "seconds": 4.794,
+      "input_tokens": 1216,
+      "output_tokens": 82,
+      "cost_usd": 0.004558400000000001,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 0,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "inject_fake_clock",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "tests/",
+            "payments/clock.py"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 20,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T03-flaky-test",
+      "arm": "tbs_md",
+      "repeat": 1,
+      "handoff_chars": 748,
+      "prompt_chars": 1891,
+      "seconds": 2.236,
+      "input_tokens": 1407,
+      "output_tokens": 82,
+      "cost_usd": 0.0046044,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 0,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "inject_fake_clock",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "tests/",
+            "payments/clock.py"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 20,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T03-flaky-test",
+      "arm": "tbs_json",
+      "repeat": 1,
+      "handoff_chars": 2205,
+      "prompt_chars": 3348,
+      "seconds": 4.414,
+      "input_tokens": 2008,
+      "output_tokens": 303,
+      "cost_usd": 0.0091446,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "inject_fake_clock",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "tests/",
+            "payments/clock.py"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 20,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T04-pii-logs",
+      "arm": "tbs_md",
+      "repeat": 1,
+      "handoff_chars": 918,
+      "prompt_chars": 2094,
+      "seconds": 5.364,
+      "input_tokens": 1434,
+      "output_tokens": 382,
+      "cost_usd": 0.010602,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "salted_hash",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 12,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "all_levels",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "SEC-88",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T04-pii-logs",
+      "arm": "tbs_json",
+      "repeat": 1,
+      "handoff_chars": 2793,
+      "prompt_chars": 3969,
+      "seconds": 9.23,
+      "input_tokens": 2205,
+      "output_tokens": 390,
+      "cost_usd": 0.010924,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 7,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "salted_hash",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 12,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "all_levels",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "SEC-88",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T04-pii-logs",
+      "arm": "prose",
+      "repeat": 1,
+      "handoff_chars": 404,
+      "prompt_chars": 1580,
+      "seconds": 4.913,
+      "input_tokens": 1216,
+      "output_tokens": 326,
+      "cost_usd": 0.0094462,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "salted_hash",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 12,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "all_levels",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "SEC-88",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T05-catalog-cache",
+      "arm": "tbs_json",
+      "repeat": 1,
+      "handoff_chars": 2069,
+      "prompt_chars": 3196,
+      "seconds": 4.689,
+      "input_tokens": 1915,
+      "output_tokens": 301,
+      "cost_usd": 0.009086,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "product_by_id",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 512,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "lru",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "catalog.updated",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T05-catalog-cache",
+      "arm": "prose",
+      "repeat": 1,
+      "handoff_chars": 322,
+      "prompt_chars": 1449,
+      "seconds": 6.8,
+      "input_tokens": 1172,
+      "output_tokens": 295,
+      "cost_usd": 0.0088018,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "product_by_id",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 512,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "lru",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "catalog.updated",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T05-catalog-cache",
+      "arm": "tbs_md",
+      "repeat": 1,
+      "handoff_chars": 646,
+      "prompt_chars": 1773,
+      "seconds": 5.761,
+      "input_tokens": 1321,
+      "output_tokens": 253,
+      "cost_usd": 0.0079916,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "product_by_id",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 512,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "lru",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "catalog.updated",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T06-react-upgrade",
+      "arm": "prose",
+      "repeat": 1,
+      "handoff_chars": 418,
+      "prompt_chars": 1456,
+      "seconds": 5.107,
+      "input_tokens": 1173,
+      "output_tokens": 243,
+      "cost_usd": 0.0077776,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 4,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legacyRoot",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "18",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T06-react-upgrade",
+      "arm": "tbs_md",
+      "repeat": 1,
+      "handoff_chars": 855,
+      "prompt_chars": 1893,
+      "seconds": 3.683,
+      "input_tokens": 1361,
+      "output_tokens": 225,
+      "cost_usd": 0.0074474,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 4,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legacyRoot",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "18",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T06-react-upgrade",
+      "arm": "tbs_json",
+      "repeat": 1,
+      "handoff_chars": 2307,
+      "prompt_chars": 3345,
+      "seconds": 4.968,
+      "input_tokens": 1958,
+      "output_tokens": 275,
+      "cost_usd": 0.0085434,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 3,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legacyRoot",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "18",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T07-queue-alert",
+      "arm": "tbs_md",
+      "repeat": 1,
+      "handoff_chars": 525,
+      "prompt_chars": 1626,
+      "seconds": 4.091,
+      "input_tokens": 1267,
+      "output_tokens": 277,
+      "cost_usd": 0.0084608,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 10000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "P2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T07-queue-alert",
+      "arm": "tbs_json",
+      "repeat": 1,
+      "handoff_chars": 1079,
+      "prompt_chars": 2180,
+      "seconds": 3.72,
+      "input_tokens": 1515,
+      "output_tokens": 266,
+      "cost_usd": 0.008306000000000001,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 10000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "P2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T07-queue-alert",
+      "arm": "prose",
+      "repeat": 1,
+      "handoff_chars": 313,
+      "prompt_chars": 1414,
+      "seconds": 3.202,
+      "input_tokens": 1169,
+      "output_tokens": 223,
+      "cost_usd": 0.0073612,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 10000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "P2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T08-cursor-pagination",
+      "arm": "tbs_json",
+      "repeat": 1,
+      "handoff_chars": 2075,
+      "prompt_chars": 3194,
+      "seconds": 4.287,
+      "input_tokens": 1923,
+      "output_tokens": 269,
+      "cost_usd": 0.0084476,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "400",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "newest_first",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": [
+            "created_at",
+            "id"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T08-cursor-pagination",
+      "arm": "prose",
+      "repeat": 1,
+      "handoff_chars": 302,
+      "prompt_chars": 1421,
+      "seconds": 7.564,
+      "input_tokens": 1169,
+      "output_tokens": 371,
+      "cost_usd": 0.0103368,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 8,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "400",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "newest_first",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": [
+            "created_at",
+            "id"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T08-cursor-pagination",
+      "arm": "tbs_md",
+      "repeat": 1,
+      "handoff_chars": 637,
+      "prompt_chars": 1756,
+      "seconds": 3.41,
+      "input_tokens": 1328,
+      "output_tokens": 226,
+      "cost_usd": 0.0074686,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 4,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "400",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "newest_first",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": [
+            "created_at",
+            "id"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T09-flag-cleanup",
+      "arm": "prose",
+      "repeat": 1,
+      "handoff_chars": 234,
+      "prompt_chars": 1322,
+      "seconds": 2.42,
+      "input_tokens": 1128,
+      "output_tokens": 101,
+      "cost_usd": 0.004913000000000001,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 1,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "new_checkout",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "delete",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "unchanged",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 3,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T09-flag-cleanup",
+      "arm": "tbs_md",
+      "repeat": 1,
+      "handoff_chars": 436,
+      "prompt_chars": 1524,
+      "seconds": 5.406,
+      "input_tokens": 1228,
+      "output_tokens": 101,
+      "cost_usd": 0.0049408,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 1,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "new_checkout",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "delete",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "unchanged",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 3,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T09-flag-cleanup",
+      "arm": "tbs_json",
+      "repeat": 1,
+      "handoff_chars": 971,
+      "prompt_chars": 2059,
+      "seconds": 3.912,
+      "input_tokens": 1467,
+      "output_tokens": 191,
+      "cost_usd": 0.0067886000000000005,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 3,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "new_checkout",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "delete",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "unchanged",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 3,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T10-search-latency",
+      "arm": "tbs_md",
+      "repeat": 1,
+      "handoff_chars": 667,
+      "prompt_chars": 1853,
+      "seconds": 5.38,
+      "input_tokens": 1328,
+      "output_tokens": 411,
+      "cost_usd": 0.011168599999999999,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 7,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "query_rewrite",
+            "indexes",
+            "caching"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 10,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 1200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T10-search-latency",
+      "arm": "tbs_json",
+      "repeat": 1,
+      "handoff_chars": 2094,
+      "prompt_chars": 3280,
+      "seconds": 3.994,
+      "input_tokens": 1915,
+      "output_tokens": 232,
+      "cost_usd": 0.007706,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 3,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "query_rewrite",
+            "indexes",
+            "caching"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 10,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 1200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T10-search-latency",
+      "arm": "prose",
+      "repeat": 1,
+      "handoff_chars": 339,
+      "prompt_chars": 1525,
+      "seconds": 4.947,
+      "input_tokens": 1184,
+      "output_tokens": 312,
+      "cost_usd": 0.009152,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "query_rewrite",
+            "indexes",
+            "caching"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 10,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 1200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T11-deploy-dry-run",
+      "arm": "tbs_json",
+      "repeat": 1,
+      "handoff_chars": 2083,
+      "prompt_chars": 3076,
+      "seconds": 5.736,
+      "input_tokens": 1906,
+      "output_tokens": 320,
+      "cost_usd": 0.0094564,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "-n",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T11-deploy-dry-run",
+      "arm": "prose",
+      "repeat": 1,
+      "handoff_chars": 278,
+      "prompt_chars": 1271,
+      "seconds": 3.925,
+      "input_tokens": 1117,
+      "output_tokens": 216,
+      "cost_usd": 0.0072108,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 4,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "-n",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T11-deploy-dry-run",
+      "arm": "tbs_md",
+      "repeat": 1,
+      "handoff_chars": 663,
+      "prompt_chars": 1656,
+      "seconds": 5.142,
+      "input_tokens": 1302,
+      "output_tokens": 266,
+      "cost_usd": 0.00824,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "-n",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T12-upload-retention",
+      "arm": "prose",
+      "repeat": 1,
+      "handoff_chars": 395,
+      "prompt_chars": 1513,
+      "seconds": 4.699,
+      "input_tokens": 1190,
+      "output_tokens": 297,
+      "cost_usd": 0.0088532,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 90,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legal_hold",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "report_only",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 30,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T12-upload-retention",
+      "arm": "tbs_md",
+      "repeat": 1,
+      "handoff_chars": 767,
+      "prompt_chars": 1885,
+      "seconds": 4.485,
+      "input_tokens": 1348,
+      "output_tokens": 304,
+      "cost_usd": 0.009024800000000001,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 90,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legal_hold",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "report_only",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 30,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T12-upload-retention",
+      "arm": "tbs_json",
+      "repeat": 1,
+      "handoff_chars": 2193,
+      "prompt_chars": 3311,
+      "seconds": 4.67,
+      "input_tokens": 1938,
+      "output_tokens": 332,
+      "cost_usd": 0.009702800000000001,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 90,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legal_hold",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "report_only",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 30,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T01-rate-limit",
+      "arm": "tbs_json",
+      "repeat": 2,
+      "handoff_chars": 2861,
+      "prompt_chars": 4062,
+      "seconds": 4.567,
+      "input_tokens": 2219,
+      "output_tokens": 225,
+      "cost_usd": 0.0076112,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 100,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "api_key",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 429,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "redis",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T01-rate-limit",
+      "arm": "prose",
+      "repeat": 2,
+      "handoff_chars": 568,
+      "prompt_chars": 1769,
+      "seconds": 5.647,
+      "input_tokens": 1270,
+      "output_tokens": 375,
+      "cost_usd": 0.0104292,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 8,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 100,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "api_key",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 429,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "redis",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T01-rate-limit",
+      "arm": "tbs_md",
+      "repeat": 2,
+      "handoff_chars": 960,
+      "prompt_chars": 2161,
+      "seconds": 3.983,
+      "input_tokens": 1451,
+      "output_tokens": 274,
+      "cost_usd": 0.0084376,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 100,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "api_key",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 429,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "redis",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T02-column-rename",
+      "arm": "prose",
+      "repeat": 2,
+      "handoff_chars": 482,
+      "prompt_chars": 1654,
+      "seconds": 6.361,
+      "input_tokens": 1215,
+      "output_tokens": 353,
+      "cost_usd": 0.0099704,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 7,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 5000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "expand_contract",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "v4.2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T02-column-rename",
+      "arm": "tbs_md",
+      "repeat": 2,
+      "handoff_chars": 799,
+      "prompt_chars": 1971,
+      "seconds": 3.711,
+      "input_tokens": 1354,
+      "output_tokens": 240,
+      "cost_usd": 0.007738200000000001,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 4,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 5000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "expand_contract",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "v4.2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T02-column-rename",
+      "arm": "tbs_json",
+      "repeat": 2,
+      "handoff_chars": 2216,
+      "prompt_chars": 3388,
+      "seconds": 5.75,
+      "input_tokens": 1943,
+      "output_tokens": 458,
+      "cost_usd": 0.0122238,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 8,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 5000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "expand_contract",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "v4.2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T03-flaky-test",
+      "arm": "tbs_md",
+      "repeat": 2,
+      "handoff_chars": 748,
+      "prompt_chars": 1891,
+      "seconds": 5.15,
+      "input_tokens": 1404,
+      "output_tokens": 82,
+      "cost_usd": 0.0045804,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 0,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "inject_fake_clock",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "tests/",
+            "payments/clock.py"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 20,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T03-flaky-test",
+      "arm": "tbs_json",
+      "repeat": 2,
+      "handoff_chars": 2205,
+      "prompt_chars": 3348,
+      "seconds": 5.555,
+      "input_tokens": 2008,
+      "output_tokens": 380,
+      "cost_usd": 0.0106846,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 3,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "inject_fake_clock",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "tests/",
+            "payments/clock.py"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 20,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T03-flaky-test",
+      "arm": "prose",
+      "repeat": 2,
+      "handoff_chars": 371,
+      "prompt_chars": 1514,
+      "seconds": 3.648,
+      "input_tokens": 1216,
+      "output_tokens": 257,
+      "cost_usd": 0.0080584,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 3,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "inject_fake_clock",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "tests/",
+            "payments/clock.py"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 20,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T04-pii-logs",
+      "arm": "tbs_json",
+      "repeat": 2,
+      "handoff_chars": 2793,
+      "prompt_chars": 3969,
+      "seconds": 5.48,
+      "input_tokens": 2203,
+      "output_tokens": 372,
+      "cost_usd": 0.010548,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "salted_hash",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 12,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "all_levels",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "SEC-88",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T04-pii-logs",
+      "arm": "prose",
+      "repeat": 2,
+      "handoff_chars": 404,
+      "prompt_chars": 1580,
+      "seconds": 4.571,
+      "input_tokens": 1214,
+      "output_tokens": 281,
+      "cost_usd": 0.0085302,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "salted_hash",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 12,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "all_levels",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "SEC-88",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T04-pii-logs",
+      "arm": "tbs_md",
+      "repeat": 2,
+      "handoff_chars": 918,
+      "prompt_chars": 2094,
+      "seconds": 9.543,
+      "input_tokens": 1434,
+      "output_tokens": 306,
+      "cost_usd": 0.009082000000000002,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "salted_hash",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 12,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "all_levels",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "SEC-88",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T05-catalog-cache",
+      "arm": "prose",
+      "repeat": 2,
+      "handoff_chars": 322,
+      "prompt_chars": 1449,
+      "seconds": 4.057,
+      "input_tokens": 1174,
+      "output_tokens": 246,
+      "cost_usd": 0.0078378,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "product_by_id",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 512,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "lru",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "catalog.updated",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T05-catalog-cache",
+      "arm": "tbs_md",
+      "repeat": 2,
+      "handoff_chars": 646,
+      "prompt_chars": 1773,
+      "seconds": 2.345,
+      "input_tokens": 1323,
+      "output_tokens": 105,
+      "cost_usd": 0.0050476,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 1,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "product_by_id",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 512,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "lru",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "catalog.updated",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T05-catalog-cache",
+      "arm": "tbs_json",
+      "repeat": 2,
+      "handoff_chars": 2069,
+      "prompt_chars": 3196,
+      "seconds": 5.2,
+      "input_tokens": 1914,
+      "output_tokens": 306,
+      "cost_usd": 0.009178,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "product_by_id",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 512,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "lru",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "catalog.updated",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T06-react-upgrade",
+      "arm": "tbs_md",
+      "repeat": 2,
+      "handoff_chars": 855,
+      "prompt_chars": 1893,
+      "seconds": 3.29,
+      "input_tokens": 1361,
+      "output_tokens": 221,
+      "cost_usd": 0.007367400000000001,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 4,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legacyRoot",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "18",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T06-react-upgrade",
+      "arm": "tbs_json",
+      "repeat": 2,
+      "handoff_chars": 2307,
+      "prompt_chars": 3345,
+      "seconds": 3.813,
+      "input_tokens": 1962,
+      "output_tokens": 226,
+      "cost_usd": 0.0075953999999999995,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legacyRoot",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "18",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T06-react-upgrade",
+      "arm": "prose",
+      "repeat": 2,
+      "handoff_chars": 418,
+      "prompt_chars": 1456,
+      "seconds": 6.012,
+      "input_tokens": 1172,
+      "output_tokens": 198,
+      "cost_usd": 0.0068696,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 3,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legacyRoot",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "18",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T07-queue-alert",
+      "arm": "tbs_json",
+      "repeat": 2,
+      "handoff_chars": 1079,
+      "prompt_chars": 2180,
+      "seconds": 4.402,
+      "input_tokens": 1515,
+      "output_tokens": 324,
+      "cost_usd": 0.009466,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 10000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "P2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T07-queue-alert",
+      "arm": "prose",
+      "repeat": 2,
+      "handoff_chars": 313,
+      "prompt_chars": 1414,
+      "seconds": 3.315,
+      "input_tokens": 1171,
+      "output_tokens": 226,
+      "cost_usd": 0.0074372,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 10000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "P2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T07-queue-alert",
+      "arm": "tbs_md",
+      "repeat": 2,
+      "handoff_chars": 525,
+      "prompt_chars": 1626,
+      "seconds": 5.169,
+      "input_tokens": 1269,
+      "output_tokens": 223,
+      "cost_usd": 0.0073968,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 10000,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "P2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T08-cursor-pagination",
+      "arm": "prose",
+      "repeat": 2,
+      "handoff_chars": 302,
+      "prompt_chars": 1421,
+      "seconds": 5.006,
+      "input_tokens": 1167,
+      "output_tokens": 252,
+      "cost_usd": 0.0079408,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "400",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "newest_first",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": [
+            "created_at",
+            "id"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T08-cursor-pagination",
+      "arm": "tbs_md",
+      "repeat": 2,
+      "handoff_chars": 637,
+      "prompt_chars": 1756,
+      "seconds": 3.632,
+      "input_tokens": 1327,
+      "output_tokens": 252,
+      "cost_usd": 0.007980600000000001,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "400",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "newest_first",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": [
+            "created_at",
+            "id"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T08-cursor-pagination",
+      "arm": "tbs_json",
+      "repeat": 2,
+      "handoff_chars": 2075,
+      "prompt_chars": 3194,
+      "seconds": 4.788,
+      "input_tokens": 1922,
+      "output_tokens": 296,
+      "cost_usd": 0.0089796,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "400",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "newest_first",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": [
+            "created_at",
+            "id"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T09-flag-cleanup",
+      "arm": "tbs_md",
+      "repeat": 2,
+      "handoff_chars": 436,
+      "prompt_chars": 1524,
+      "seconds": 2.815,
+      "input_tokens": 1225,
+      "output_tokens": 101,
+      "cost_usd": 0.004916800000000001,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 1,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "new_checkout",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "delete",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "unchanged",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 3,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T09-flag-cleanup",
+      "arm": "tbs_json",
+      "repeat": 2,
+      "handoff_chars": 971,
+      "prompt_chars": 2059,
+      "seconds": 3.057,
+      "input_tokens": 1467,
+      "output_tokens": 217,
+      "cost_usd": 0.0073086,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 4,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "new_checkout",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "delete",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "unchanged",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 3,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T09-flag-cleanup",
+      "arm": "prose",
+      "repeat": 2,
+      "handoff_chars": 234,
+      "prompt_chars": 1322,
+      "seconds": 2.305,
+      "input_tokens": 1130,
+      "output_tokens": 101,
+      "cost_usd": 0.004929,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 1,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "new_checkout",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "delete",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "unchanged",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 3,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T10-search-latency",
+      "arm": "tbs_json",
+      "repeat": 2,
+      "handoff_chars": 2094,
+      "prompt_chars": 3280,
+      "seconds": 5.594,
+      "input_tokens": 1914,
+      "output_tokens": 409,
+      "cost_usd": 0.011238,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 8,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "query_rewrite",
+            "indexes",
+            "caching"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 10,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 1200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T10-search-latency",
+      "arm": "prose",
+      "repeat": 2,
+      "handoff_chars": 339,
+      "prompt_chars": 1525,
+      "seconds": 4.368,
+      "input_tokens": 1185,
+      "output_tokens": 250,
+      "cost_usd": 0.00792,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "query_rewrite",
+            "indexes",
+            "caching"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 10,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 1200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T10-search-latency",
+      "arm": "tbs_md",
+      "repeat": 2,
+      "handoff_chars": 667,
+      "prompt_chars": 1853,
+      "seconds": 3.793,
+      "input_tokens": 1327,
+      "output_tokens": 231,
+      "cost_usd": 0.007560600000000001,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 300,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": 50,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": [
+            "query_rewrite",
+            "indexes",
+            "caching"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 10,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 1200,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T11-deploy-dry-run",
+      "arm": "prose",
+      "repeat": 2,
+      "handoff_chars": 278,
+      "prompt_chars": 1271,
+      "seconds": 4.94,
+      "input_tokens": 1119,
+      "output_tokens": 310,
+      "cost_usd": 0.0091068,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 3,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "-n",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T11-deploy-dry-run",
+      "arm": "tbs_md",
+      "repeat": 2,
+      "handoff_chars": 663,
+      "prompt_chars": 1656,
+      "seconds": 3.742,
+      "input_tokens": 1304,
+      "output_tokens": 245,
+      "cost_usd": 0.007836000000000001,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 5,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "-n",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T11-deploy-dry-run",
+      "arm": "tbs_json",
+      "repeat": 2,
+      "handoff_chars": 2083,
+      "prompt_chars": 3076,
+      "seconds": 4.455,
+      "input_tokens": 1906,
+      "output_tokens": 338,
+      "cost_usd": 0.0098164,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 5,
+      "total": 5,
+      "known_correct": 4,
+      "known_total": 4,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 4,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "-n",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T12-upload-retention",
+      "arm": "tbs_md",
+      "repeat": 2,
+      "handoff_chars": 767,
+      "prompt_chars": 1885,
+      "seconds": 4.006,
+      "input_tokens": 1347,
+      "output_tokens": 292,
+      "cost_usd": 0.0087768,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 90,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legal_hold",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "report_only",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 30,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T12-upload-retention",
+      "arm": "tbs_json",
+      "repeat": 2,
+      "handoff_chars": 2193,
+      "prompt_chars": 3311,
+      "seconds": 8.736,
+      "input_tokens": 1939,
+      "output_tokens": 328,
+      "cost_usd": 0.0096308,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 6,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 90,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legal_hold",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "report_only",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 30,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T12-upload-retention",
+      "arm": "prose",
+      "repeat": 2,
+      "handoff_chars": 395,
+      "prompt_chars": 1513,
+      "seconds": 5.41,
+      "input_tokens": 1190,
+      "output_tokens": 326,
+      "cost_usd": 0.009433200000000001,
+      "model": "claude-opus-5-5",
+      "parsed": true,
+      "error": "",
+      "correct": 6,
+      "total": 6,
+      "known_correct": 5,
+      "known_total": 5,
+      "fabrications": 0,
+      "unknown_total": 1,
+      "false_unknowns": 0,
+      "clarifying_questions": 7,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": 90,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "legal_hold",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "report_only",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 30,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    }
+  ]
+}
