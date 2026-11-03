@@ -1,0 +1,313 @@
+{
+ "W01-herald-dispatch-prod-rollout": {
+  "nl": "Hi, please write the production rollout config for herald-dispatch as one YAML document. It must contain the version, start date and time, instance type, region order, per-region min and max replicas, canary steps with traffic and bake times, both rollback triggers, and the queue. The rollout controller accepts only literal values; every number below is final and already computed, so write them exactly as given, with no formulas or rules.\n\nDeploy version 4.12.2. The rollout starts Thursday, November 12, 2026, at 15:00 UTC. The instance type is c6i.xlarge in both regions.\n\neu-west-1 goes first; us-east-1 starts only once eu-west-1 is fully at 100%. Both regions use the same config shape, and only the replica counts differ: eu-west-1 gets min 7 and max 16 replicas, us-east-1 gets min 13 and max 24. Don't add any scale-down settings; cluster defaults apply.\n\nThe canary steps are identical in each region, and each step applies to the whole regional fleet at once (no per-zone canaries): 2% traffic with a 45-minute bake, then 20% with a 40-minute bake, then 50% with an 80-minute bake, then 100%. No bake time was defined for the 100% step. Progression is automatic when a bake completes without a rollback trigger firing; there is no manual approval, though on-call can pause at any point.\n\nThere are two automatic rollback triggers, and either one rolls back: 5xx error rate above 0.45%, or p99 send latency above 650 ms.\n\nThe queue is hd-prod-outbound, the same name in both regions.\n",
+  "tbs": {
+   "intent": "Write the herald-dispatch production rollout config as one YAML document of literal values.",
+   "concepts": [
+    {
+     "id": "config-doc",
+     "name": "Requested config fields",
+     "kind": "goal",
+     "definition": "One YAML document with: version, start date/time, instance type, region order, per-region min/max replicas, canary steps (traffic, bake time), both rollback triggers, queue.",
+     "constraints": [
+      "Controller accepts only literal values: write computed numbers, never rules or formulas.",
+      "Same config shape in both regions; only replica numbers differ."
+     ]
+    },
+    {
+     "id": "version",
+     "name": "Release version",
+     "kind": "decision",
+     "definition": "Deploy 4.12.2",
+     "counterexamples": [
+      "4.12.1: superseded, APNs double-send bug",
+      "4.13.0-rc1: staging only"
+     ],
+     "relations": [
+      [
+       "part_of",
+       "config-doc"
+      ]
+     ]
+    },
+    {
+     "id": "start",
+     "name": "Rollout start",
+     "kind": "decision",
+     "definition": "Thursday Nov 12, 15:00 UTC",
+     "counterexamples": [
+      "Tuesday Nov 10: superseded"
+     ],
+     "open_questions": [
+      "Year unstated; Thursday Nov 12 implies 2026."
+     ],
+     "relations": [
+      [
+       "part_of",
+       "config-doc"
+      ]
+     ]
+    },
+    {
+     "id": "instance-type",
+     "name": "Instance type",
+     "kind": "decision",
+     "definition": "c6i.xlarge in both regions",
+     "counterexamples": [
+      "c7g.xlarge: postponed, SMS library lacks arm64",
+      "m6i.large: staging"
+     ],
+     "relations": [
+      [
+       "part_of",
+       "config-doc"
+      ]
+     ]
+    },
+    {
+     "id": "region-order",
+     "name": "Region order",
+     "kind": "decision",
+     "definition": "eu-west-1 first; us-east-1 begins after eu-west-1 reaches 100%.",
+     "relations": [
+      [
+       "part_of",
+       "config-doc"
+      ],
+      [
+       "related_to",
+       "canary"
+      ]
+     ]
+    },
+    {
+     "id": "replicas",
+     "name": "Replica limits",
+     "kind": "decision",
+     "definition": "eu-west-1: min 7, max 16. us-east-1: min 13, max 24.",
+     "constraints": [
+      "Max = peak sends/s divided by 350 per c6i.xlarge pod, no headroom: 5,600->16, 8,400->24.",
+      "Scale-down: cluster defaults, add nothing."
+     ],
+     "relations": [
+      [
+       "part_of",
+       "config-doc"
+      ],
+      [
+       "depends_on",
+       "instance-type"
+      ]
+     ]
+    },
+    {
+     "id": "canary",
+     "name": "Canary steps",
+     "kind": "decision",
+     "definition": "Per region: 2% (bake 45 minutes), 20% (bake 40 minutes), 50% (bake 80 minutes), then 100% (no bake defined).",
+     "constraints": [
+      "50% bake = twice the 20% bake.",
+      "Steps apply to the whole regional fleet; no per-zone canaries.",
+      "Auto-advance if no trigger fires during bake; no manual approvals; on-call can pause."
+     ],
+     "counterexamples": [
+      "2% bake 30 minutes: superseded"
+     ],
+     "relations": [
+      [
+       "part_of",
+       "config-doc"
+      ],
+      [
+       "related_to",
+       "rollback"
+      ]
+     ]
+    },
+    {
+     "id": "rollback",
+     "name": "Rollback triggers",
+     "kind": "constraint",
+     "definition": "Automatic rollback if 5xx rate exceeds 0.45% or p99 send latency exceeds 650 ms.",
+     "constraints": [
+      "0.45% = 3x prod trailing 5xx baseline (0.15%)."
+     ],
+     "counterexamples": [
+      "p99 500 ms: superseded"
+     ],
+     "relations": [
+      [
+       "part_of",
+       "config-doc"
+      ]
+     ]
+    },
+    {
+     "id": "queue",
+     "name": "Consumer queue",
+     "kind": "entity",
+     "definition": "hd-prod-outbound, same name in both regions.",
+     "counterexamples": [
+      "hd-stg-outbound: staging"
+     ],
+     "relations": [
+      [
+       "part_of",
+       "config-doc"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "W02-invoices-db-pg16-cutover": {
+  "nl": "Runbook header: change CHG-73214, Sunday 15 November 2026, window 02:00–03:30 UTC. Each step: owner and concrete values. Fixed times and deadlines in absolute UTC, never T-plus offsets.\n\nOld primary inv-pg12-a1, new primary inv-pg16-b3.\n\nPrep: Friday 13 November, Lena posts the status-page notice with that window. Saturday 14 November afternoon, Marcus sets pgb-inv-04 max_db_connections to exactly 205 (billing-api 135, invoice-worker 48, ledger-export 22); Priya checks subscription health and that the reverse-direction publication exists on inv-pg16-b3.\n\nNight, in order: By 01:45 UTC, everyone joins the bridge (link in #inc-inv-cutover topic); Dana posts updates every 15 minutes. Before 02:00 UTC, whoever is on keys re-checks that max_db_connections is 205, and Priya snapshots the inv-pg12-a1 volume. 02:00 UTC, Lena freezes writes with billing_ro_lock and sets the status page to in progress. Priya waits for subscription lag of exactly zero bytes. Tomás compares exact old/new row counts on invoices, invoice_lines and payments; any mismatch is a stop. Priya runs seq_sync.sql. Marcus repoints CNAME invoices-rw.db.internal from bouncer pgb-inv-01 to pgb-inv-04, which fronts inv-pg16-b3 (TTL 20 seconds). Lena immediately rolling-restarts invoice-worker (about 2 minutes). Priya starts reverse logical replication inv-pg16-b3 to inv-pg12-a1. Lena unlocks. Lena smoke-tests tenant acme-qa-17: create and void a test invoice, check PDF renders and webhook fires.\n\nFrom unlock to the 02:50 UTC hard go/no-go, roll back if the pinned Grafana invoices-db cutover board (not raw logs) shows billing-api 5xx rate over 1% for 5 minutes or POST /v2/invoices p99 over 750 ms for 5 minutes. Rollback, worst case 40 minutes: Lena relocks, Priya waits for zero reverse lag, Marcus repoints the CNAME to pgb-inv-01, Lena unlocks. Dana decides go/no-go on Priya's and Marcus's readings; afterwards, fix forward only.\n\nLast step: inv-pg12-a1 stays read-only for 10 days (until 25 November 2026), then decommission it; Marcus stops pgb-inv-01 that day.\n",
+  "tbs": {
+   "intent": "Write the us-east invoices-db PG12→PG16 cutover runbook: one ordered markdown checklist, each step with owner and concrete values, absolute UTC for fixed times/deadlines (no T-plus offsets), final decisions only.",
+   "concepts": [
+    {
+     "id": "runbook-header",
+     "name": "Runbook header",
+     "kind": "decision",
+     "definition": "Required by CAB checker: change CHG-73214, Sunday 15 November 2026, window 02:00–03:30 UTC.",
+     "relations": [
+      [
+       "related_to",
+       "comms"
+      ]
+     ]
+    },
+    {
+     "id": "bouncer-limit",
+     "name": "pgb-inv-04 max_db_connections",
+     "kind": "constraint",
+     "definition": "Exactly 205 (pools: billing-api 135, invoice-worker 48, ledger-export 22). Targets inv-pg16-b3.",
+     "constraints": [
+      "No headroom"
+     ]
+    },
+    {
+     "id": "saturday-prep",
+     "name": "Saturday 14 November prep",
+     "kind": "action",
+     "definition": "Afternoon: Marcus sets 205 limit; Priya confirms subscription healthy and reverse-direction publication exists on inv-pg16-b3.",
+     "relations": [
+      [
+       "depends_on",
+       "bouncer-limit"
+      ]
+     ]
+    },
+    {
+     "id": "comms",
+     "name": "Comms",
+     "kind": "decision",
+     "definition": "Run in #inc-inv-cutover; all on bridge by 01:45 UTC; Dana posts status every 15 minutes. Status-page notice (Lena, posted Friday) shows 02:00–03:30 UTC."
+    },
+    {
+     "id": "freeze-sequence",
+     "name": "Freeze sequence",
+     "kind": "action",
+     "definition": "On-keys operator verifies 205 limit; Priya snapshots inv-pg12-a1 volume before lock; 02:00 UTC Lena enables billing_ro_lock and sets status page in progress; Priya waits for subscription lag exactly 0 bytes; Tomás compares exact row counts (invoices, invoice_lines, payments) old vs new; any mismatch stops; Priya runs seq_sync.sql on inv-pg16-b3.",
+     "relations": [
+      [
+       "depends_on",
+       "saturday-prep"
+      ],
+      [
+       "depends_on",
+       "comms"
+      ]
+     ]
+    },
+    {
+     "id": "flip-sequence",
+     "name": "Flip sequence",
+     "kind": "action",
+     "definition": "Marcus repoints CNAME invoices-rw.db.internal from pgb-inv-01 to pgb-inv-04; Lena rolling-restarts invoice-worker only; Priya starts reverse replication inv-pg16-b3→inv-pg12-a1; Lena disables lock.",
+     "relations": [
+      [
+       "depends_on",
+       "freeze-sequence"
+      ]
+     ]
+    },
+    {
+     "id": "smoke-test",
+     "name": "Smoke test",
+     "kind": "action",
+     "definition": "After unlock, Lena creates and voids test invoice on tenant acme-qa-17; checks PDF renders and webhook fires.",
+     "relations": [
+      [
+       "depends_on",
+       "flip-sequence"
+      ]
+     ]
+    },
+    {
+     "id": "rollback-triggers",
+     "name": "Rollback triggers",
+     "kind": "metric",
+     "definition": "Roll back if billing-api 5xx >1% for 5 minutes or POST /v2/invoices p99 >750 ms for 5 minutes.",
+     "constraints": [
+      "Active from unlock to go/no-go",
+      "Source: Grafana invoices-db cutover board only, pinned in channel, no runbook link"
+     ],
+     "relations": [
+      [
+       "depends_on",
+       "flip-sequence"
+      ]
+     ]
+    },
+    {
+     "id": "go-no-go",
+     "name": "Go/no-go",
+     "kind": "decision",
+     "definition": "02:50 UTC (03:30 close minus 40-minute worst-case rollback). Dana decides on Priya's and Marcus's readings; afterwards fix forward.",
+     "relations": [
+      [
+       "measured_by",
+       "rollback-triggers"
+      ],
+      [
+       "related_to",
+       "runbook-header"
+      ]
+     ]
+    },
+    {
+     "id": "rollback",
+     "name": "Rollback",
+     "kind": "action",
+     "definition": "Lena re-locks; Priya waits for reverse lag zero; Marcus repoints CNAME back to pgb-inv-01; Lena unlocks.",
+     "open_questions": [
+      "Restart invoice-worker (caches DNS) after rollback repoint?"
+     ],
+     "relations": [
+      [
+       "depends_on",
+       "rollback-triggers"
+      ],
+      [
+       "related_to",
+       "go-no-go"
+      ]
+     ]
+    },
+    {
+     "id": "post-cutover",
+     "name": "Post-cutover (last step)",
+     "kind": "action",
+     "definition": "inv-pg12-a1 stays read-only 10 days (until 25 November 2026), then decommissioned; Marcus stops pgb-inv-01 that day.",
+     "relations": [
+      [
+       "depends_on",
+       "go-no-go"
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}

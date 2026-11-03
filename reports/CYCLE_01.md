@@ -384,6 +384,91 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
   - `render_markdown` is unchanged.
 - Tests: 164, all passing (21 new). All 5 gates pass.
 
+## Runner session 7 (2026-11-03): long-thread clarification relabel (EXP-0012) and work-order pilot (EXP-0013)
+
+- `research/benchmarks/clar_relabel.py` now takes relabel sets: `--set v2` (the default) and
+  `--set v3pilot`.
+  - `v2` is byte-identical to EXP-0006. A test rebuilds the committed v2 materials and guide and
+    compares them.
+  - A new `collect` step copies each labeller's file unchanged, but only once both files
+    validate.
+- **EXP-0012** was pre-registered at 11:09Z, before any materials existed. It is a blind relabel
+  of the 8 clarification candidates on the EXP-0010/0011 long threads.
+  - Two labellers (opus and sonnet) saw only the threads and the candidates, and they agree on
+    all 8.
+  - **Only 1 of the authors' 4 "required" candidates is confirmed**: C01 c1, whether existing
+    images need a backfill. The other 3 are `not_needed`: the resizer switch-off is out of scope,
+    the submission date is deliberately deferred in the thread, and the halt recovery is a
+    contingency. The 4 answered candidates hold.
+  - Saved picks re-scored with no receiver calls. haiku's "0 of 36 required asks" was mostly the
+    gold. On blind gold, haiku is the only model with no unneeded asks: clarification errors
+    are haiku 9 in 18 runs, opus 10 in 8, sonnet 7 in 8.
+  - **No-go** for a clarification-centred v3, because the rule needs 2 or more confirmed items.
+  - Over v2 and this pilot, single-author "required" labels hold in 6 of 24 cases; answered
+    labels hold in 44 of 44.
+- New tooling for work-applying receivers. Each module was written and tested before any task
+  existed.
+  - `research/benchmarks/work_order.py`, 11 tests. The receiver writes an artifact from the
+    thread and a work order of at most 60 words with no field list. Value checks are regexes:
+    required (direct, changed, derived) and forbidden (superseded, distractor). `--check` proves
+    from the task file alone that the author's reference artifact passes every check and that
+    each forbidden check catches its own trap text.
+  - `research/experiments/exp_0013.py`, 7 tests. It implements the pre-registered gold check and
+    failure-review rule.
+  - `research/benchmarks/blind_sender.py`, 5 tests. It is v3 tooling:
+    - a blind sender sees only the thread and the work order, and writes a TBS packet (concept
+      specs, built by the real Composer) or a plain-prose note;
+    - its fidelity metric is how many required values a handoff states, measured with the
+      checker's own patterns.
+- **EXP-0013** was pre-registered at 11:15Z, before any task existed: a work-order pilot.
+  - Two blind authors wrote one task each, both 2,000-word threads with 23 value checks:
+    - W01, a rollout config for a notification service, in YAML;
+    - W02, a Postgres 12 to 16 cutover runbook, as a markdown checklist.
+  - Frozen at 11:48:16Z, sha256 `77d5c430944362b6...`. The session read no content before the
+    runs.
+  - Before any model call, the oracle receiver failed 0 of 46 checks and the null receiver failed
+    exactly the 27 required ones.
+  - 14 receiver calls, 0 errors, $0.41.
+  - **Result: no-go.**
+    - opus and sonnet passed every check (0 of 92 each).
+    - haiku failed 6 of 138 (4.35%; threshold 10%), every one a forbidden value it mentioned
+      only to set aside ("`inv-pg16-b1` is out of service", the EU ticket under
+      "Out of scope").
+    - Its real failure rate is 0: it stated all 81 required values, including every changed and
+      derived one.
+  - Caveat, found when reading the tasks after the runs: both threads' last message lists the
+    artifact's contents. The author brief invited that, so the field list sat in the thread
+    rather than the work order.
+- **Finding: no receiver-side design tried so far separates handoff forms when the receiver gets
+  the whole thread.** That covers quizzes (EXP-0003 to EXP-0011), clarification menus on blind
+  gold (EXP-0006, EXP-0012) and work orders (EXP-0013).
+  - `research/decisions/ADR-0002-retire-quiz-handoff-benchmarks.md` records the decision and an
+    addendum.
+  - Next is the sender side. Do the facts the work needs survive when a blind sender condenses
+    the thread into a prose note or a TBS packet? `blind_sender.py` measures that as fidelity,
+    with the same value checks. Receivers are run only on condensed handoffs whose fidelity
+    differs.
+- **EXP-0014** was pre-registered at 11:59Z, before any sender output existed: a sender-side
+  fidelity pilot on the two EXP-0013 dev tasks.
+  - 8 blind senders: opus and haiku, each writing a prose note and a TBS packet. Each saw only
+    the thread and the work order, under a shared 300-word budget.
+  - Amendment before scoring: a unit test showed that the packet's rendered hash can match
+    bare-number value patterns, so packets are scored with the hash scrubbed.
+  - **Result: no-go.** Required values stated: note mean 0.962, packet 0.981. No pair differs
+    by more than 1 value.
+  - Exploratory:
+    - On W01, both notes lost one value, and neither packet did once derivable inputs count.
+      That is 2 of 2 pairs on one task.
+    - Packets name superseded or distractor values as counterexamples 20 times; notes do so 3
+      times.
+  - 0 receiver calls; about 480k sender tokens.
+- Next (in the handoff):
+  - fresh tasks without a final content list;
+  - a 150-word budget;
+  - receivers that get only the condensed handoffs, to test whether failures follow lost
+    fidelity and whether named traps help or hurt.
+- Tests: 202, all passing (38 new). All 5 gates pass.
+
 ## Risks
 
 - Agent permissions: `acceptEdits` with an allow-list. Shell access through

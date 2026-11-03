@@ -289,16 +289,16 @@ def null_receiver(prompt: str, task: dict[str, Any]) -> Reply:
                              "clarifying_questions": [], "clarify": []}))
 
 
-def claude_command(model: str | None = None) -> list[str]:
+def claude_command(model: str | None = None, system_prompt: str = RECEIVER_SYSTEM) -> list[str]:
     cmd = ["claude", "-p", "--output-format", "json", "--tools", "", "--no-session-persistence",
-           "--disable-slash-commands", "--strict-mcp-config", "--system-prompt", RECEIVER_SYSTEM]
+           "--disable-slash-commands", "--strict-mcp-config", "--system-prompt", system_prompt]
     if model:
         cmd += ["--model", model]
     return cmd
 
 
 def make_claude_receiver(model: str | None = None, timeout_s: float = 300.0,
-                         runner=subprocess.run) -> Receiver:
+                         runner=subprocess.run, system_prompt: str = RECEIVER_SYSTEM) -> Receiver:
     if os.environ.get("ANTHROPIC_API_KEY"):
         raise RuntimeError("ANTHROPIC_API_KEY is set; refusing to spend paid API credits without authorization")
 
@@ -306,7 +306,7 @@ def make_claude_receiver(model: str | None = None, timeout_s: float = 300.0,
         with tempfile.TemporaryDirectory(prefix="tbs-receiver-") as cwd:
             t0 = time.monotonic()
             try:
-                cp = runner(claude_command(model), input=prompt, cwd=cwd, capture_output=True,
+                cp = runner(claude_command(model, system_prompt), input=prompt, cwd=cwd, capture_output=True,
                             text=True, timeout=timeout_s)
             except subprocess.TimeoutExpired:
                 return Reply("", seconds=time.monotonic() - t0, error="timeout")

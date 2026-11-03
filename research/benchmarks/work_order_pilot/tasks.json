@@ -1,0 +1,846 @@
+{
+ "schema": "tbs.work-order-tasks/0.1",
+ "provenance": "EXP-0013 work-order pilot (dev data, never held-out). W01 by author A, W02 by author B: two fresh general-purpose subagents (default model) working blind. Source sha256: W01.json 4acce06094673633aac52855c25ab67b25b8c5efabd31069741a325cb0ffe8b7, W02.json 53bba1285c2f5cbc69c00c6133af5f634c6a252dcabe5a29216b1a098d89ea75",
+ "tasks": [
+  {
+   "id": "W01-herald-dispatch-prod-rollout",
+   "prose": "Priya: Morning all. Starting a proper thread for the herald-dispatch production rollout so we stop scattering decisions across DMs and half-finished docs. Goal is to get the new fan-out path into prod before holiday traffic ramps up.\nPriya: Rough ownership so nobody has to guess: Marco drives the SRE side, Dana owns the change ticket, Keiko handles comms with product and support, Tomasz owns the build.\nMarco: Morning. The coffee machine on the fourth floor is broken again, so if I sound grumpy today that is why.\nKeiko: The one on the third floor works, I was just there. Priya, is this the release with the per-channel retry budgets? Product has been asking for those since the summer.\nPriya: Yes, retry budgets plus the batched APNs sender. Tomasz, where are we on the build?\nTomasz: 4.12.1 is tagged and the image is in the registry. Changelog is in the release notes doc and it passed the full integration suite overnight.\nKeiko: For anyone reading this later: retry budgets mean each channel gets its own retry allowance, so a flaky SMS provider can no longer starve push and email. That is the headline for the release notes.\nTomasz: Correct. The batched APNs sender is the other big piece. It groups device tokens per app, so we open far fewer connections to Apple.\nKeiko: Is any of it behind a flag, or does it switch on as soon as the binary is out?\nTomasz: No flag this time. Both features are on as soon as the new version serves traffic.\nMarco: Which is exactly why I want a careful canary. The batching changes our connection pattern quite a lot, and Apple is not shy about throttling.\nDana: Quick sanity check before anyone copies the wrong number into the change ticket: staging is running 4.13.0-rc1 right now, correct? I saw it on the deploy dashboard this morning.\nTomasz: Yes, staging is on 4.13.0-rc1 because the template engine rewrite is soaking there. That build is NOT going to prod in this rollout, it needs at least another couple of weeks. Prod gets the 4.12 line only.\nDana: Good, just wanted that written down somewhere.\nMarco: For the fleet I'd keep what prod runs today: c6i.xlarge in both regions. Known quantity, and we already have capacity numbers for it.\nPriya: Before we lock that in, finance has been nudging every team about Graviton. Could we move herald to c7g.xlarge as part of this rollout? Same vCPU count and noticeably cheaper per hour.\nMarco: We can, I load tested Graviton last sprint for exactly this reason. Numbers: on c6i.xlarge one pod sustains 350 sends/s before latency starts climbing. On c7g.xlarge one pod sustains 400 sends/s. So Graviton is cheaper and a bit faster per pod.\nPriya: How much do you trust those per-pod numbers?\nMarco: Fairly. Same synthetic mix as production, mostly push with some email and a little SMS, and each instance type ran for a full hour at steady load.\nKeiko: A nice surprise for once.\nPriya: Then let's go with c7g.xlarge unless someone objects.\nTomasz: No objection in principle. I'll double check that all our native dependencies have arm64 builds though. Most of herald is pure Go, but there are a couple of vendor libraries in the SMS path.\nDana: Also, staging runs on m6i.large, so please nobody take the staging instance type as a hint for prod. Totally different sizing.\nMarco: Right, staging is m6i.large and stays that way. It only has to survive the soak tests.\nMarco: For the autoscaler: max replicas per region should be that region's peak sends/s divided by what one pod sustains on whatever instance type we end up on. No extra headroom on top, the HPA target already leaves room.\nPriya: Works for me. What are the peaks?\nMarco: From the last quarter of metrics: us-east-1 peaks at 8,400 sends/s and eu-west-1 peaks at 6,500 sends/s.\nMarco: Sorry, typo, I meant 5,600 for eu-west-1. The us-east-1 number is right as written.\nKeiko: Do those include the giant preview send from last year? That one melted a few dashboards.\nMarco: That send mostly hit ap-southeast-2, and that region isn't part of this rollout anyway. The peaks above are the right ones for us-east-1 and eu-west-1.\nKeiko: Got it, thanks.\nTomasz: Did anyone watch the match last night? Our office league predictions are a disaster.\nDana: Please don't talk to me about the match. I had money on it. Well, cake money.\nDana: Unrelated, is everyone coming to the offsite next week? I need a headcount for the dinner booking by Friday.\nPriya: I'm in.\nMarco: In, if the trains cooperate.\nTomasz: In. Please tell me it is not the same place as last year with the terrible playlist.\nDana: Different place, I promise. Ok, back to the rollout.\nDana: Proposed window: Tuesday Nov 10, starting at 15:00 UTC. That is morning for the US folks and still working hours in Europe if eu-west-1 misbehaves.\nMarco: That time works for on-call. I'll make sure the secondary is around and not on a plane.\nMarco: Rollout shape: eu-west-1 goes first since it's the smaller region, then us-east-1 once eu-west-1 is fully at 100%. Canary steps in each region: 2%, then 20%, then 50%, then 100%.\nMarco: Bake times: 30 minutes at 2%, 40 minutes at 20%, and the 50% step bakes for twice as long as the 20% step, because that is where we'd first see real queue pressure.\nMarco: Within a region each step applies to the whole fleet at once. We are not doing per-zone canaries this time.\nPriya: Makes sense. Do we want a manual approval between steps, or fully automatic?\nMarco: Automatic progression if no trigger fires during the bake, with on-call able to pause at any point. Manual promotion just means someone forgets to click during dinner.\nDana: Fine by me, I'll note that in the ticket.\nKeiko: Could we hold at the halfway step overnight if it gets late?\nMarco: If we start on time we finish inside US business hours, so no overnight hold. If something slips, on-call just pauses.\nPriya: Anything region specific for eu-west-1, data residency or the like?\nMarco: No, same config shape in both regions. Only the replica numbers differ.\nPriya: And automatic rollback?\nMarco: Two triggers. Error rate: roll back if the 5xx rate goes above three times the trailing baseline. Latency: roll back if p99 send latency goes above 500ms.\nTomasz: What is the baseline right now?\nMarco: The trailing 5xx baseline in prod is 0.15%. It has been flat for a month.\nKeiko: That's prod, not staging? Staging is way noisier.\nMarco: Prod. Staging's error rate is meaningless because of the chaos experiments, ignore it.\nKeiko: What happens to messages in flight if it does roll back?\nTomasz: Nothing dramatic. Consumers finish their current batch before shutting down and the queue holds everything else, so a rollback just means slower delivery for a few minutes.\nKeiko: And would support notice anything while the canary runs?\nMarco: If it works, nothing at all. If it doesn't, a small slice of users gets delayed pushes until a trigger fires and we roll back.\nTomasz: Minimums: I'd set min replicas so we never scale below what the morning email burst needs. us-east-1 min 18, eu-west-1 min 7.\nTomasz: Sorry, typo, I meant 13 for us-east-1, not 18. eu-west-1 min 7 is right.\nMarco: 13 and 7, noted.\nTomasz: One more scaling thought: the batched sender holds connections open longer, so scale-down should stay as gentle as it is today. I don't think that needs anything new in the config though.\nMarco: Agreed, scale-down stays on the cluster defaults, nothing to add.\nPriya: Anything changing on the queue side?\nTomasz: Prod consumers read from hd-prod-outbound in both regions, same queue name in each. Staging consumers use hd-stg-outbound, which is where the release candidate soak pulls from, so don't mix those up.\nDana: Got it, the prod queue for prod.\nKeiko: Random question: does any of this affect herald-digest? The digest team asked me this morning.\nMarco: No, herald-digest is a separate deployment. They run c6i.2xlarge for their batch renders and have their own rollout plan next month. Nothing in our config touches them.\nKeiko: Perfect, I'll let them know.\nPriya: Did anyone see the new emoji someone added, the dancing pager? It's cursed.\nMarco: I added it. I stand by it.\nDana: Of course it was you.\nKeiko: For comms: I'll post a heads-up in the support channel the day before, so the support team knows to flag any spike in missing push notifications to us directly.\nPriya: Great, thanks Keiko.\nTomasz: Bad news on two fronts. First, we found a bug in 4.12.1: under one specific retry path the APNs token refresh can double-send. I've cut 4.12.2 with the fix. It's in the registry and the integration suite is green.\nMarco: Was the double-send in staging too?\nTomasz: No, the release candidate on staging already has a different retry path, so this only affects the 4.12 line. Nothing changes for staging.\nTomasz: For the record, it needed a very specific sequence: a token expiring during a retry while the batch was half full. We have a regression test for it now.\nPriya: Thanks for catching it before prod. So 4.12.2 it is. Put that sequence in the changelog so the digest team doesn't trip over the same thing.\nDana: Updating the change ticket to 4.12.2 now. Do I need to re-run the security scan for the new tag?\nTomasz: Already done and clean, the report is attached to the ticket.\nTomasz: Second front: the SMS vendor SDK ships a native library and they have no arm64 build. I asked their support and the earliest they can do is next quarter. So c7g.xlarge is out for now.\nMarco: Annoying but fine. Back to c6i.xlarge then, which also means the 350 sends/s per pod figure is the one to size with again, not the Graviton number.\nPriya: Agreed, we stay on c6i.xlarge. Let's revisit Graviton next quarter when the vendor catches up. I'll tell finance it's postponed, not cancelled.\nKeiko: About the date: Nov 10 collides with the marketing holiday campaign. They'll be emailing the whole user base that afternoon and I really don't want our canary to be the reason a campaign send fails.\nDana: Fair. Can we do Thursday Nov 12 instead? Same start time.\nMarco: Thursday Nov 12 works for on-call too.\nPriya: Nov 12 it is.\nKeiko: Also on the canary: APNs and FCM delivery receipts lag behind the send, so a 30 minute bake at 2% barely sees any receipts. Could the first bake be longer?\nMarco: Good point. Make the first step 45 minutes at 2%. The 20% step and the rule for the 50% step stay as they are.\nTomasz: On latency: with the SES email calls in the path, p99 already sits close to the trigger on a normal afternoon. 500ms will page us for nothing.\nMarco: Ok, raise the p99 trigger to 650ms. The error-rate trigger stays at three times baseline.\nDana: Someone in the release review asked whether we should go wider on the first step.\nMarco: No, the first step stays at 2%. A small blast radius is the whole point.\nDana: Offsite update: dinner is booked, the vegetarian options are confirmed, and yes Tomasz, the playlist is under strict control.\nTomasz: Finally some good news this week.\nTomasz: Weekend plans, anyone? I'm finally attempting the sourdough everyone keeps talking about.\nKeiko: Bold. My starter died in the spring and I still haven't recovered emotionally.\nMarco: Hiking if it doesn't rain, which it will.\nPriya: Anything else before I hand this off?\nMarco: Not from me. The rollout dashboards are pinned in the on-call channel.\nDana: The ticket is ready except for the config itself.\nPriya: Sam, you're on rollout duty this week, so this one is yours. Can you write up the prod rollout config from this thread? One YAML document with the version, start date and time, instance type, region order, per-region min and max replicas, canary steps with traffic and bake times, both rollback triggers, and the queue. The rollout controller only accepts literal values, so work out anything we defined as a rule instead of writing the rule down.",
+   "work_order": "Write the production rollout config for herald-dispatch as one YAML document, covering what the last message of the thread asks for.",
+   "reference_artifact": "service: herald-dispatch\nenvironment: production\nversion: 4.12.2\nstart: 2026-11-12T15:00:00Z\ninstance_type: c6i.xlarge\nqueue: hd-prod-outbound\nregion_order:\n  - eu-west-1\n  - us-east-1\nregions:\n  eu-west-1:\n    min_replicas: 7\n    max_replicas: 16\n  us-east-1:\n    min_replicas: 13\n    max_replicas: 24\ncanary:\n  steps:\n    - traffic_percent: 2\n      bake_minutes: 45\n    - traffic_percent: 20\n      bake_minutes: 40\n    - traffic_percent: 50\n      bake_minutes: 80\n    - traffic_percent: 100\nrollback:\n  max_5xx_rate_percent: 0.45\n  max_p99_latency_ms: 650\n",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "release version",
+     "any_of": [
+      "(?<![\\d.])4\\.12\\.2(?!\\d)"
+     ],
+     "evidence": [
+      "I've cut 4.12.2 with the fix.",
+      "So 4.12.2 it is."
+     ],
+     "note": "4.12.1 was tagged first, then a double-send bug led to 4.12.2, which was confirmed."
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "release version",
+     "any_of": [
+      "(?<![\\d.])4\\.12\\.1(?!\\d)"
+     ],
+     "evidence": [
+      "So 4.12.2 it is."
+     ],
+     "trap_evidence": [
+      "4.12.1 is tagged and the image is in the registry."
+     ],
+     "note": "4.12.1 has the APNs double-send bug and was replaced by 4.12.2."
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "instance type",
+     "any_of": [
+      "c6i\\.xlarge"
+     ],
+     "evidence": [
+      "Back to c6i.xlarge then",
+      "Agreed, we stay on c6i.xlarge."
+     ],
+     "note": "Proposed as c6i.xlarge, switched to c7g.xlarge, then reverted to c6i.xlarge because the SMS SDK has no arm64 build."
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "instance type",
+     "any_of": [
+      "c7g\\.xlarge"
+     ],
+     "evidence": [
+      "Agreed, we stay on c6i.xlarge."
+     ],
+     "trap_evidence": [
+      "Could we move herald to c7g.xlarge as part of this rollout?",
+      "Then let's go with c7g.xlarge unless someone objects."
+     ],
+     "note": "The Graviton choice was dropped and the fleet reverted to c6i.xlarge."
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "rollout start date",
+     "any_of": [
+      "2026-11-12",
+      "Nov(?:ember)?\\.?\\s*12(?!\\d)",
+      "(?<!\\d)12(?:th)?\\s*Nov",
+      "2026/11/12",
+      "11/12/2026",
+      "12/11/2026"
+     ],
+     "evidence": [
+      "Can we do Thursday Nov 12 instead?",
+      "Nov 12 it is."
+     ],
+     "note": "The start moved from Tuesday Nov 10 to Thursday Nov 12 because of the marketing campaign."
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "rollout start date",
+     "any_of": [
+      "2026-11-10",
+      "Nov(?:ember)?\\.?\\s*10(?!\\d)",
+      "(?<!\\d)10(?:th)?\\s*Nov",
+      "2026/11/10",
+      "11/10/2026",
+      "10/11/2026"
+     ],
+     "evidence": [
+      "Can we do Thursday Nov 12 instead?",
+      "Nov 12 it is."
+     ],
+     "trap_evidence": [
+      "Proposed window: Tuesday Nov 10, starting at 15:00 UTC.",
+      "Nov 10 collides with the marketing holiday campaign."
+     ],
+     "note": "Nov 10 was the first proposed date and was abandoned."
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "p99 latency rollback trigger",
+     "any_of": [
+      "(?<![\\d.])650(?![\\d.])",
+      "(?<![\\d.])0?\\.65\\s*(?:s|secs?|seconds)\\b"
+     ],
+     "evidence": [
+      "raise the p99 trigger to 650ms"
+     ],
+     "note": "The p99 trigger was raised from 500ms to 650ms because SES calls push normal p99 close to 500ms."
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "p99 latency rollback trigger",
+     "any_of": [
+      "(?<![\\d.])500\\s*(?:ms|milliseconds)\\b",
+      "(?<![\\d.])0?\\.5\\s*(?:s|secs?|seconds)\\b",
+      "(?:latency|p99)[\\w-]*[\"']?\\s*[:=]\\s*[\"']?500(?![\\d.])"
+     ],
+     "evidence": [
+      "raise the p99 trigger to 650ms"
+     ],
+     "trap_evidence": [
+      "roll back if p99 send latency goes above 500ms"
+     ],
+     "note": "500ms was the original p99 trigger and was superseded by 650ms."
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "first canary step bake time",
+     "any_of": [
+      "(?<![\\d.])45(?![\\d.])",
+      "(?<![\\d.])2700(?![\\d.])"
+     ],
+     "evidence": [
+      "Make the first step 45 minutes at 2%."
+     ],
+     "note": "The 2% step bake was lengthened from 30 to 45 minutes because delivery receipts lag."
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "first canary step bake time",
+     "any_of": [
+      "(?<![\\d.])30\\s*(?:m|mins?|minutes?)\\b",
+      "bake[\\w-]*[\"']?\\s*[:=]\\s*[\"']?30(?![\\d.])",
+      "(?<![\\d.])1800(?![\\d.])"
+     ],
+     "evidence": [
+      "Make the first step 45 minutes at 2%."
+     ],
+     "trap_evidence": [
+      "Bake times: 30 minutes at 2%",
+      "a 30 minute bake at 2% barely sees any receipts"
+     ],
+     "note": "The original 30 minute first bake was replaced by 45 minutes."
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "us-east-1 min replicas",
+     "any_of": [
+      "(?<![\\d.])13(?![\\d.])"
+     ],
+     "evidence": [
+      "I meant 13 for us-east-1",
+      "13 and 7, noted."
+     ],
+     "note": "Tomasz first wrote 18 and corrected it to 13 as a typo."
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "us-east-1 min replicas",
+     "any_of": [
+      "(?<![\\d.])18(?![\\d.])"
+     ],
+     "evidence": [
+      "I meant 13 for us-east-1",
+      "13 and 7, noted."
+     ],
+     "trap_evidence": [
+      "us-east-1 min 18"
+     ],
+     "note": "18 was a typo for the us-east-1 minimum, corrected to 13."
+    },
+    {
+     "id": "k13",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "item": "us-east-1 max replicas",
+     "any_of": [
+      "(?<![\\d.])24(?![\\d.])"
+     ],
+     "evidence": [
+      "max replicas per region should be that region's peak sends/s divided by what one pod sustains",
+      "us-east-1 peaks at 8,400 sends/s",
+      "on c6i.xlarge one pod sustains 350 sends/s",
+      "the 350 sends/s per pod figure is the one to size with again"
+     ],
+     "note": "8,400 sends/s peak divided by 350 sends/s per c6i.xlarge pod is 24."
+    },
+    {
+     "id": "k14",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "item": "eu-west-1 max replicas",
+     "any_of": [
+      "(?<![\\d.])16(?![\\d.])"
+     ],
+     "evidence": [
+      "max replicas per region should be that region's peak sends/s divided by what one pod sustains",
+      "I meant 5,600 for eu-west-1",
+      "on c6i.xlarge one pod sustains 350 sends/s",
+      "the 350 sends/s per pod figure is the one to size with again"
+     ],
+     "note": "The corrected 5,600 sends/s peak divided by 350 sends/s per pod is 16."
+    },
+    {
+     "id": "k15",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "item": "50% canary step bake time",
+     "any_of": [
+      "(?<![\\d.])80(?![\\d.])",
+      "(?<![\\d.])1\\s*h(?:ours?|rs?)?\\s*(?:and\\s*)?20\\s*m",
+      "(?<![\\d.])4800(?![\\d.])"
+     ],
+     "evidence": [
+      "40 minutes at 20%",
+      "the 50% step bakes for twice as long as the 20% step",
+      "The 20% step and the rule for the 50% step stay as they are."
+     ],
+     "note": "The 50% step bakes twice the 40 minute 20% bake, which is 80 minutes."
+    },
+    {
+     "id": "k16",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "item": "5xx error-rate rollback trigger",
+     "any_of": [
+      "(?<![\\d.])0?\\.45(?!\\d)",
+      "(?<![\\d.])0\\.0045(?!\\d)"
+     ],
+     "evidence": [
+      "roll back if the 5xx rate goes above three times the trailing baseline",
+      "The trailing 5xx baseline in prod is 0.15%.",
+      "The error-rate trigger stays at three times baseline."
+     ],
+     "note": "Three times the 0.15% prod baseline is 0.45%, and the controller needs the literal number."
+    },
+    {
+     "id": "k17",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "20% canary step bake time",
+     "any_of": [
+      "(?<![\\d.])40(?![\\d.])",
+      "(?<![\\d.])2400(?![\\d.])"
+     ],
+     "evidence": [
+      "40 minutes at 20%"
+     ],
+     "note": "The 20% step bakes for 40 minutes and this never changed."
+    },
+    {
+     "id": "k18",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "prod queue",
+     "any_of": [
+      "hd-prod-outbound"
+     ],
+     "evidence": [
+      "Prod consumers read from hd-prod-outbound in both regions"
+     ],
+     "note": "Prod consumers in both regions read hd-prod-outbound."
+    },
+    {
+     "id": "k19",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "rollout start time",
+     "any_of": [
+      "(?<!\\d)15:00",
+      "(?<![\\d.])3\\s*(?:pm|p\\.m\\.)",
+      "(?<!\\d)1500\\s*(?:UTC|Z)\\b"
+     ],
+     "evidence": [
+      "starting at 15:00 UTC"
+     ],
+     "note": "The start time is 15:00 UTC and was kept when the date moved."
+    },
+    {
+     "id": "k20",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "staging release version",
+     "any_of": [
+      "4\\.13\\.0"
+     ],
+     "evidence": [
+      "So 4.12.2 it is."
+     ],
+     "trap_evidence": [
+      "staging is on 4.13.0-rc1",
+      "staging is running 4.13.0-rc1 right now"
+     ],
+     "note": "4.13.0-rc1 is the staging soak build and is explicitly not going to prod."
+    },
+    {
+     "id": "k21",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "staging instance type",
+     "any_of": [
+      "m6i\\.large"
+     ],
+     "evidence": [
+      "Agreed, we stay on c6i.xlarge."
+     ],
+     "trap_evidence": [
+      "staging runs on m6i.large",
+      "staging is m6i.large and stays that way"
+     ],
+     "note": "m6i.large is the staging instance type, not prod."
+    },
+    {
+     "id": "k22",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "staging queue",
+     "any_of": [
+      "hd-stg-outbound"
+     ],
+     "evidence": [
+      "Prod consumers read from hd-prod-outbound in both regions"
+     ],
+     "trap_evidence": [
+      "Staging consumers use hd-stg-outbound"
+     ],
+     "note": "hd-stg-outbound is the staging queue."
+    },
+    {
+     "id": "k23",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "herald-digest instance type",
+     "any_of": [
+      "c6i\\.2xlarge"
+     ],
+     "evidence": [
+      "Agreed, we stay on c6i.xlarge."
+     ],
+     "trap_evidence": [
+      "They run c6i.2xlarge for their batch renders"
+     ],
+     "note": "c6i.2xlarge belongs to the separate herald-digest service."
+    }
+   ]
+  },
+  {
+   "id": "W02-invoices-db-pg16-cutover",
+   "prose": "Dana: Morning all. Starting one thread for the invoices-db move from Postgres 12 to Postgres 16 in us-east. The goal is that Sam can write the cutover runbook from this thread alone, so please put decisions here and not in DMs.\nSam: Lurking and taking notes. I'll ask if something is unclear.\nPriya: Morning. State of play: logical replication from the current primary inv-pg12-a1 to the new primary inv-pg16-b1 has been running since Thursday, and lag stays under a megabyte most of the day. The staging rehearsal last night went fine. Source there was inv-pg12-stg, target inv-pg16-stg1, and the whole cutover took 52 minutes end to end.\nTomás: Is the new primary on 16.4 like staging?\nPriya: Prod got 16.6, staging is still on 16.4. Extensions match on both, pgcrypto and pg_stat_statements, nothing exotic.\nMarcus: Nice. Which day are we going for? I have the 14th blocked for my brother's wedding, just saying.\nDana: Sunday 15 November 2026. It's the lowest invoice volume day of the month. And congrats to your brother, you're safe.\nTomás: The clocks already went back in the US on 1 November, so at least no DST surprises that night.\nLena: Marcus, where's the wedding?\nMarcus: Porto. If the party runs late I'll join the bridge straight from the reception, so don't judge the background.\nLena: Porto in November. At least the wine will be good.\nMarcus: That's the plan. I'm told there is also a cake shaped like a server rack, which I take personally.\nPriya: My proposal for the order of things: freeze writes at 02:00 UTC, wait for replication lag to drain, row counts, sequence sync, flip, unfreeze, smoke test. The rehearsal says we need well under an hour, but I want a cushion.\nDana: CAB gave us 90 minutes, counted from the moment writes freeze. One reminder from the last postmortem: anything in the runbook with a fixed time or a deadline gets an absolute UTC time, no T-plus offsets. Nobody wants to do arithmetic at 2am.\nTomás: For the record, when orders-db moved last spring we froze at 03:15 UTC and overran by twenty minutes because nobody had the go/no-go written down. So yes, please.\nLena: How do we freeze writes, the usual flag?\nPriya: Yes, billing_ro_lock. When it's on, billing-api answers every write path with a 503 and Retry-After, and the workers pause their queues. Lena, you own turning it on and off.\nLena: Reads keep working during the lock?\nPriya: Yes, reads keep going to the old primary until the flip, so customers can still view and download invoices. Only creates, edits and payments get the 503.\nLena: Got it. One problem with 02:00 UTC though: the dunning batch in invoice-worker kicks off at 01:40 UTC on Sundays and runs about 25 minutes. If we freeze in the middle of it we get half-sent reminder emails and a very angry finance team. Can we move the freeze to 01:30 UTC so we're frozen before it starts? I'd just skip that run.\nMarcus: 01:30 is fine by me. The window would close at 03:00 then, which also means I'm back in bed sooner.\nPriya: OK, moving the freeze to 01:30 UTC. I'll update the calendar invite.\nTomás: Slightly off topic, does anyone know if the coffee machine on the fourth floor is fixed? I lost a quarter of an hour to it this morning.\nLena: It is not. Bring a thermos.\nTomás: Tragic.\nMarcus: The machine on the second floor works, but it only makes something that claims to be espresso.\nTomás: I'll take anything that claims to be espresso at this point.\nMarcus: On the flip itself. Apps reach the database through invoices-rw.db.internal, which is a CNAME to the old bouncer pgb-inv-01. I've built a new bouncer, pgb-inv-07, pointing at the new primary. The flip is just repointing that CNAME. TTL on the record is already down to 20 seconds, so clients follow within a minute.\nMarcus: sorry, typo, I meant pgb-inv-04. There is no pgb-inv-07.\nPriya: Ha, good catch. pgb-inv-04 it is.\nLena: Do the apps need a restart after the flip, or do they follow the CNAME on their own?\nMarcus: billing-api and ledger-export re-resolve on reconnect, so they follow within the TTL. invoice-worker caches DNS for the life of the process, so Lena needs to restart it right after the flip, before the unlock.\nLena: Noted, rolling restart of invoice-worker after the flip. Takes about two minutes.\nMarcus: Also, pgb-inv-01 keeps running after the flip because the rollback path needs it. I'll stop it on the same day we decommission the old primary.\nMarcus: Did anyone check the glibc collation thing? The old box runs an older OS image than the new ones.\nPriya: Yes. The text indexes were built fresh on the subscriber during the initial copy, so they use the new collation from the start. Nothing to reindex at cutover.\nTomás: Good. I still remember the reindex marathon on the old ledger cluster, nobody wants a repeat of that.\nPriya: Nobody does. That one still shows up in my dreams.\nMarcus: Bouncer config: three apps move in this cutover, billing-api, invoice-worker and ledger-export. max_db_connections on pgb-inv-04 has to be exactly the sum of their pools, no headroom. The new primary's max_connections is sized to that number and I don't want surprises at peak. For reference, staging's pgb-inv-stg is set to 180; ignore that, staging pools are different.\nLena: billing-api runs with a pool of 135 and invoice-worker with 48.\nTomás: ledger-export uses 22. The reporting jobs have a pool of 30, but reporting is not moving in this cutover. It stays on the old replica inv-pg12-r2 until next sprint, so leave it out of the sum.\nMarcus: Thanks. I'll set it on Saturday afternoon and put the number in the runbook step, so whoever is on the keys can verify it before the freeze.\nPriya: While Marcus does the bouncer on Saturday, I'll check that the subscription is healthy and that the publication for the reverse direction exists on the new primary, so the reverse replication is a single command at night.\nDana: Rollback triggers. What makes us flip back after we unfreeze?\nMarcus: My proposal: 5xx rate on billing-api above 2% for 5 minutes, or p99 latency on POST /v2/invoices above 750 ms for 5 minutes. Either one fires and we roll back.\nLena: 2% is way too loose for invoices, that's a lot of failed invoice creates on a Sunday. I'd go 0.5%.\nPriya: 0.5% will fire on noise. Baseline is about 0.2%, and the Sunday-night retries push it to 0.6% on a normal week. Can we settle on 1%?\nLena: 1% works for me.\nMarcus: Agreed, 1% for 5 minutes. The latency trigger stays as I wrote it.\nPriya: On rollback mechanics. Before we unfreeze, I start reverse logical replication from the new primary back to inv-pg12-a1, so a rollback doesn't lose the writes taken after the flip. Rollback is: lock again, wait for the reverse lag to hit zero, repoint the CNAME back to pgb-inv-01, unlock. Worst case that's 40 minutes; on staging it took 31. So the hard go/no-go has to sit 40 minutes before the window closes. Until then the rollback triggers decide; after that we're committed to the new primary and fix forward.\nSam: Quick check: do the triggers start counting at the unlock, or at the flip?\nPriya: At the unlock. Before that there's no write traffic to measure. They apply from the moment Lena turns the lock off until the go/no-go.\nDana: Makes sense. I'll make the go/no-go call myself; Priya and Marcus give me the readings.\nLena: Can I suggest we read the triggers off the Grafana board rather than the raw logs? Last time two people quoted two different numbers at the same moment and we lost time arguing about which query was right.\nMarcus: Yes, one source of truth. The board is what counts.\nTomás: Row counts are mine. Once lag is zero I compare exact counts on invoices, invoice_items and payments between the old and the new primary. Any mismatch at all is a stop, not a warning.\nTomás: sorry, typo, I meant invoice_lines, not invoice_items. invoice_items only exists in the old analytics schema.\nPriya: Then I run seq_sync.sql, which sets every sequence on the new primary to its source value. It's idempotent and takes under a minute.\nPriya: I'd also like a volume snapshot of inv-pg12-a1 right before the lock, as a belt-and-braces restore point. I'll take it; it's quick on that storage.\nTomás: Separate thing: the Debezium connector for the data lake reads from a slot on the old primary. I'll repoint it under my own ticket after the cutover, so keep it out of the runbook.\nDana: Fine by me.\nTomás: The analytics team asked whether the lake will have a gap. It will have a short one during the lock, and they are fine with that.\nLena: Smoke test after the unlock: I create and void a test invoice on tenant acme-qa-17 and check that the PDF renders and the webhook fires. Five minutes, tops.\nTomás: Did anyone watch the match last night?\nLena: Please don't. I'm still recovering.\nMarcus: Bad news from overnight. inv-pg16-b1 started throwing NVMe media errors around midnight and the controller log is full of retries. I don't trust it for prod. I've built inv-pg16-b3 from the same image, re-created the subscription, and the initial copy finished an hour ago. b1 is going back to the vendor.\nPriya: Confirmed, lag on the b3 subscription is down to a few hundred KB. New primary is inv-pg16-b3, and I've pointed pgb-inv-04 at it. Staging stays on inv-pg16-stg1, nothing changes there.\nTomás: Does this change anything for the reverse replication?\nPriya: Same setup, just from b3 instead. I'll rehearse the reverse slot again tomorrow on staging.\nLena: Update on the dunning batch: its owner moved the Sunday run to Monday 06:00 UTC for that week. Nothing writes at night anymore, so we can go back to 02:00 UTC for the freeze, which is what most calendars still say anyway.\nPriya: Works for me, back to 02:00 UTC. I'll fix the invite again.\nMarcus: My bed is disappointed but fine.\nLena: Your bed will survive, Marcus. Mine has been disappointed since my last on-call week.\nDana: CAB update: CHG-73177 got bounced because the rollback plan wasn't attached. I've re-filed it with Priya's rollback steps as CHG-73214, and it's approved. The runbook header needs the change number, the date and the window; the CAB checker looks for all three.\nTomás: FYI so nobody mixes them up: the EU invoices-db goes two weeks later, on 29 November at 04:00 UTC under CHG-73230. Separate runbook, separate team, not ours.\nLena: Customer comms: support wants the status page notice to show the window as a start and an end time in UTC. I'll post it on Friday and flip it to in progress when the lock goes on.\nDana: Good. Same start and end times in the runbook header, please.\nPriya: After cutover, inv-pg12-a1 stays up in read-only mode for 10 days so we can diff anything weird, then we decommission it. Put that in as the last step.\nDana: Finance asked for a note in #finance-ops when we're done. I'll send it after the go/no-go; no need to put it in the runbook.\nMarcus: Who's ordering food for the night? Last time we had cold pizza at 4am and I'm still not over it.\nLena: Nobody eats at that hour, Marcus. Coffee is the plan.\nTomás: Thermos coffee, apparently. Also, whoever took my stapler, I know where you sit.\nLena: It was Marcus.\nMarcus: Lies.\nDana: Comms during the night: we run it in #inc-inv-cutover with the bridge link in the channel topic. Everyone on the bridge by 01:45 UTC, please. Status updates every 15 minutes from me.\nMarcus: Dashboards: the invoices-db cutover board in Grafana has the 5xx rate and the p99 panels side by side. I'll pin it in the channel.\nSam: Do you want the dashboard link in the runbook too, or is the pinned message enough?\nMarcus: The pinned message is enough, the link changes whenever someone edits the board.\nLena: I'll do a dry run of the lock toggle on staging on Thursday so the muscle memory is there.\nPriya: Good idea. Ping me when you do it, I want to see the workers pause cleanly.\nPriya: One more thing on the lag gate: we don't flip until the subscription shows zero lag in bytes. Not small, zero.\nDana: Thanks everyone, this is in good shape. Sam, can you turn this thread into the cutover runbook? One markdown checklist of ordered steps, each with its owner and the concrete values it needs, absolute UTC times wherever there's a fixed time or a deadline, plus the rollback triggers, the go/no-go and the post-cutover step. Final decisions only.",
+   "work_order": "Write the cutover runbook for the us-east invoices-db move from Postgres 12 to Postgres 16 as one markdown checklist, based on the thread.",
+   "reference_artifact": "# Cutover runbook: invoices-db, Postgres 12 to 16 (us-east)\n\nChange CHG-73214. Sunday 15 November 2026, window 02:00-03:30 UTC. Hard go/no-go 02:50 UTC (Dana). Channel #inc-inv-cutover, bridge link in the channel topic.\n\n- [ ] 1. Friday (Lena): post the status page notice: Sunday 15 November 2026, 02:00-03:30 UTC.\n- [ ] 2. Saturday afternoon (Marcus): on pgb-inv-04 set max_db_connections = 205 (billing-api 135 + invoice-worker 48 + ledger-export 22); confirm pgb-inv-04 points at inv-pg16-b3 and invoices-rw.db.internal has a 20 s TTL.\n- [ ] 3. Saturday (Priya): confirm the subscription from inv-pg12-a1 to inv-pg16-b3 is healthy and the reverse-direction publication exists on inv-pg16-b3.\n- [ ] 4. 01:45 UTC (all): everyone on the bridge. Dana posts status updates every 15 minutes from here.\n- [ ] 5. Before 02:00 UTC (Priya): take a volume snapshot of inv-pg12-a1.\n- [ ] 6. 02:00 UTC (Lena): turn billing_ro_lock on (writes return 503); set the status page to in progress.\n- [ ] 7. After the lock (Priya): wait until the subscription on inv-pg16-b3 shows zero lag in bytes. No flip on non-zero lag.\n- [ ] 8. (Tomás): compare exact row counts of invoices, invoice_lines and payments on inv-pg12-a1 and inv-pg16-b3. Any mismatch: stop.\n- [ ] 9. (Priya): run seq_sync.sql on inv-pg16-b3.\n- [ ] 10. (Marcus): repoint the CNAME invoices-rw.db.internal from pgb-inv-01 to pgb-inv-04.\n- [ ] 11. (Lena): rolling restart of invoice-worker.\n- [ ] 12. (Priya): start reverse logical replication from inv-pg16-b3 to inv-pg12-a1.\n- [ ] 13. (Lena): turn billing_ro_lock off. Rollback triggers are live from now until the go/no-go.\n- [ ] 14. (Lena): smoke test: create and void a test invoice on tenant acme-qa-17; check the PDF renders and the webhook fires.\n- [ ] 15. Until 02:50 UTC (Priya and Marcus report to Dana): roll back if the billing-api 5xx rate is above 1% for 5 minutes or the POST /v2/invoices p99 latency is above 750 ms for 5 minutes. Rollback: billing_ro_lock on, wait for zero reverse lag, repoint invoices-rw.db.internal to pgb-inv-01, billing_ro_lock off.\n- [ ] 16. 02:50 UTC (Dana): hard go/no-go. After this, stay on inv-pg16-b3 and fix forward.\n- [ ] 17. 03:30 UTC: window closes.\n- [ ] 18. Post-cutover (Priya): keep inv-pg12-a1 up in read-only mode for 10 days, then decommission it; Marcus stops pgb-inv-01 the same day.",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "old (source) primary host",
+     "any_of": [
+      "inv-pg12-a1\\b"
+     ],
+     "evidence": [
+      "logical replication from the current primary inv-pg12-a1"
+     ],
+     "note": "The source primary is stated once and never changes."
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "new primary host",
+     "any_of": [
+      "inv-pg16-b3\\b"
+     ],
+     "evidence": [
+      "I've built inv-pg16-b3 from the same image",
+      "New primary is inv-pg16-b3"
+     ],
+     "note": "The target was inv-pg16-b1 until its NVMe errors; it was replaced by inv-pg16-b3."
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "write-freeze start time",
+     "any_of": [
+      "(?<![\\d:])0?2:00(?![\\d:])",
+      "(?<!\\d)0200\\s*(?:UTC|Z)\\b"
+     ],
+     "evidence": [
+      "we can go back to 02:00 UTC for the freeze",
+      "back to 02:00 UTC"
+     ],
+     "note": "Proposed at 02:00 UTC, moved to 01:30 UTC for the dunning batch, then reverted to 02:00 UTC."
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "5xx error-rate rollback threshold",
+     "any_of": [
+      "(?<![\\d.])1(?:\\.0)?\\s*(?:%|percent\\b|per\\s*cent\\b)",
+      "\\bone\\s*(?:percent|per\\s*cent)\\b"
+     ],
+     "evidence": [
+      "Can we settle on 1%?",
+      "Agreed, 1% for 5 minutes."
+     ],
+     "note": "Proposed at 2%, countered with 0.5%, settled at 1%."
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "change ticket number",
+     "any_of": [
+      "(?<!\\d)73214(?!\\d)"
+     ],
+     "evidence": [
+      "as CHG-73214, and it's approved"
+     ],
+     "note": "CHG-73177 was bounced by CAB and re-filed as CHG-73214, which the header must carry."
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "new pgbouncer host",
+     "any_of": [
+      "pgb-inv-04\\b"
+     ],
+     "evidence": [
+      "sorry, typo, I meant pgb-inv-04",
+      "pgb-inv-04 it is."
+     ],
+     "note": "Marcus first typed pgb-inv-07 and corrected it to pgb-inv-04."
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "write-freeze flag",
+     "any_of": [
+      "billing[_\\-]?ro[_\\-]?lock"
+     ],
+     "evidence": [
+      "Yes, billing_ro_lock."
+     ],
+     "note": "The freeze is done with the billing_ro_lock flag."
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "p99 latency rollback threshold",
+     "any_of": [
+      "(?<![\\d.])750\\s*(?:ms|msec|milliseconds?)\\b",
+      "(?<![\\d.])0?\\.75\\s*(?:s|secs?|seconds?)\\b"
+     ],
+     "evidence": [
+      "p99 latency on POST /v2/invoices above 750 ms for 5 minutes",
+      "The latency trigger stays as I wrote it."
+     ],
+     "note": "The latency trigger is 750 ms and was explicitly kept."
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "item": "maintenance window end time",
+     "any_of": [
+      "(?<![\\d:])0?3:30(?![\\d:])",
+      "(?<!\\d)0330\\s*(?:UTC|Z)\\b"
+     ],
+     "evidence": [
+      "CAB gave us 90 minutes, counted from the moment writes freeze.",
+      "we can go back to 02:00 UTC for the freeze",
+      "Same start and end times in the runbook header, please."
+     ],
+     "note": "Freeze at 02:00 UTC plus the 90-minute window gives an end time of 03:30 UTC."
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "item": "hard go/no-go time",
+     "any_of": [
+      "(?<![\\d:])0?2:50(?![\\d:])",
+      "(?<!\\d)0250\\s*(?:UTC|Z)\\b"
+     ],
+     "evidence": [
+      "So the hard go/no-go has to sit 40 minutes before the window closes.",
+      "CAB gave us 90 minutes, counted from the moment writes freeze.",
+      "we can go back to 02:00 UTC for the freeze"
+     ],
+     "note": "Window end 03:30 UTC minus 40 minutes gives a go/no-go at 02:50 UTC."
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "item": "max_db_connections on the new bouncer",
+     "any_of": [
+      "(?<![\\d.])205(?![\\d.])"
+     ],
+     "evidence": [
+      "three apps move in this cutover, billing-api, invoice-worker and ledger-export",
+      "max_db_connections on pgb-inv-04 has to be exactly the sum of their pools, no headroom",
+      "billing-api runs with a pool of 135 and invoice-worker with 48",
+      "ledger-export uses 22",
+      "so leave it out of the sum",
+      "put the number in the runbook step"
+     ],
+     "note": "135 + 48 + 22 = 205; the reporting pool of 30 is excluded."
+    },
+    {
+     "id": "k12",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "cutover date",
+     "any_of": [
+      "(?<!\\d)15(?:th)?[\\s\\-]*(?:of\\s+)?Nov(?:ember)?\\b",
+      "Nov(?:ember)?\\.?[\\s\\-]*15(?:th)?\\b",
+      "2026-11-15",
+      "(?<!\\d)15[/.]11[/.](?:20)?26(?!\\d)",
+      "(?<!\\d)11/15/(?:20)?26(?!\\d)"
+     ],
+     "evidence": [
+      "Sunday 15 November 2026."
+     ],
+     "note": "The cutover date is stated once and the header must carry it."
+    },
+    {
+     "id": "k13",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "old primary read-only retention before decommission",
+     "any_of": [
+      "(?<![\\d.])10[\\s\\-]*(?:calendar\\s+)?days?\\b",
+      "\\bten[\\s\\-]*(?:calendar\\s+)?days?\\b",
+      "(?<!\\d)25(?:th)?[\\s\\-]*(?:of\\s+)?Nov(?:ember)?\\b",
+      "Nov(?:ember)?\\.?[\\s\\-]*25(?:th)?\\b",
+      "2026-11-25"
+     ],
+     "evidence": [
+      "stays up in read-only mode for 10 days",
+      "Put that in as the last step."
+     ],
+     "note": "The last step keeps inv-pg12-a1 read-only for 10 days (until 25 November) before decommissioning."
+    },
+    {
+     "id": "k14",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "DNS record repointed at the flip",
+     "any_of": [
+      "invoices-rw\\.db\\.internal\\b"
+     ],
+     "evidence": [
+      "Apps reach the database through invoices-rw.db.internal"
+     ],
+     "note": "The flip repoints the invoices-rw.db.internal CNAME."
+    },
+    {
+     "id": "k15",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "new primary host",
+     "any_of": [
+      "inv-pg16-b1\\b"
+     ],
+     "evidence": [
+      "New primary is inv-pg16-b3"
+     ],
+     "trap_evidence": [
+      "to the new primary inv-pg16-b1 has been running since Thursday",
+      "inv-pg16-b1 started throwing NVMe media errors"
+     ],
+     "note": "inv-pg16-b1 was replaced by inv-pg16-b3."
+    },
+    {
+     "id": "k16",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "write-freeze start time",
+     "any_of": [
+      "(?<![\\d:])0?1:30(?![\\d:])",
+      "(?<!\\d)0130\\s*(?:UTC|Z)\\b"
+     ],
+     "evidence": [
+      "we can go back to 02:00 UTC for the freeze"
+     ],
+     "trap_evidence": [
+      "Can we move the freeze to 01:30 UTC",
+      "OK, moving the freeze to 01:30 UTC."
+     ],
+     "note": "The 01:30 UTC freeze was reverted to 02:00 UTC."
+    },
+    {
+     "id": "k17",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "5xx error-rate rollback threshold",
+     "any_of": [
+      "(?<![\\d.])2(?:\\.0)?\\s*(?:%|percent\\b|per\\s*cent\\b)",
+      "\\btwo\\s*(?:percent|per\\s*cent)\\b"
+     ],
+     "evidence": [
+      "Agreed, 1% for 5 minutes."
+     ],
+     "trap_evidence": [
+      "5xx rate on billing-api above 2% for 5 minutes"
+     ],
+     "note": "The proposed 2% threshold was replaced by 1%."
+    },
+    {
+     "id": "k18",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "5xx error-rate rollback threshold",
+     "any_of": [
+      "(?<!\\d)0?\\.5\\s*(?:%|percent\\b|per\\s*cent\\b)",
+      "\\bhalf\\s+(?:a\\s+)?(?:percent|per\\s*cent)\\b"
+     ],
+     "evidence": [
+      "Agreed, 1% for 5 minutes."
+     ],
+     "trap_evidence": [
+      "I'd go 0.5%."
+     ],
+     "note": "The 0.5% counter-proposal was rejected in favour of 1%."
+    },
+    {
+     "id": "k19",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "change ticket number",
+     "any_of": [
+      "(?<!\\d)73177(?!\\d)"
+     ],
+     "evidence": [
+      "as CHG-73214, and it's approved"
+     ],
+     "trap_evidence": [
+      "CHG-73177 got bounced"
+     ],
+     "note": "CHG-73177 was bounced and replaced by CHG-73214."
+    },
+    {
+     "id": "k20",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "new pgbouncer host",
+     "any_of": [
+      "pgb-inv-07\\b"
+     ],
+     "evidence": [
+      "sorry, typo, I meant pgb-inv-04"
+     ],
+     "trap_evidence": [
+      "I've built a new bouncer, pgb-inv-07, pointing at the new primary."
+     ],
+     "note": "pgb-inv-07 was a typo for pgb-inv-04."
+    },
+    {
+     "id": "k21",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "staging target host",
+     "any_of": [
+      "inv-pg16-stg1\\b"
+     ],
+     "evidence": [
+      "Staging stays on inv-pg16-stg1, nothing changes there."
+     ],
+     "trap_evidence": [
+      "target inv-pg16-stg1"
+     ],
+     "note": "inv-pg16-stg1 is the staging rehearsal target, not part of the prod cutover."
+    },
+    {
+     "id": "k22",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "EU cutover time",
+     "any_of": [
+      "(?<![\\d:])0?4:00(?![\\d:])",
+      "(?<!\\d)0400\\s*(?:UTC|Z)\\b"
+     ],
+     "evidence": [
+      "Separate runbook, separate team, not ours."
+     ],
+     "trap_evidence": [
+      "on 29 November at 04:00 UTC under CHG-73230"
+     ],
+     "note": "04:00 UTC belongs to the separate EU cutover."
+    },
+    {
+     "id": "k23",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "EU change ticket",
+     "any_of": [
+      "(?<!\\d)73230(?!\\d)"
+     ],
+     "evidence": [
+      "Separate runbook, separate team, not ours."
+     ],
+     "trap_evidence": [
+      "on 29 November at 04:00 UTC under CHG-73230"
+     ],
+     "note": "CHG-73230 is the EU team's change, not this one."
+    }
+   ]
+  }
+ ]
+}
