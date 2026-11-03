@@ -469,6 +469,87 @@ token-budget stop, stop flag, safety refusals and TBS handoff validation.
     fidelity and whether named traps help or hurt.
 - Tests: 202, all passing (38 new). All 5 gates pass.
 
+## Runner session 8 (2026-11-03): condensed-handoff pilot (EXP-0015)
+
+- **Pre-registered at 12:23Z, before any task file, sender or receiver output existed.** EXP-0015
+  removes both things that helped in EXP-0013 and EXP-0014:
+  - the threads end with a short request that lists no contents;
+  - the budget is **150 words**.
+
+  Receivers then get **only the condensed handoff** and the work order.
+- The EXP-0013 author brief was recovered verbatim from the session 7 transcript and is now
+  stored with its hash (`EXP-0015/author_brief_template.md`). The new brief changes only the
+  last-message rule, adds derived `inputs`, and excludes the earlier domains.
+- New tooling, written and tested before any task existed:
+  - `work_order --spec v2`:
+    - derived checks need `inputs`, 2 or more pattern lists that each match the thread;
+    - the last message is at most 40 words and states no required value.
+
+    It rejects the EXP-0013 tasks for exactly those reasons, and `--spec pilot` still passes
+    them.
+  - `blind_sender`:
+    - `fidelity` now reports `carried` values: a derived value counts when its inputs are all
+      stated;
+    - `sender_prompt` and `SENDER_SYSTEM` for isolated sender calls;
+    - `parse_packet_reply` and `packet_issues`.
+  - `research/experiments/exp_0015.py` covers senders, receivers, gold and analyze.
+    - Senders are `claude -p` calls with no tools, so blindness is structural rather than
+      instructed.
+    - Calls run 12 at a time, and infrastructure errors are retried once.
+    - `--sha256` guards the frozen file.
+  - 13 new tests.
+- The `prose_digest` structure control was deferred: it needs a second model-written round
+  after the packets exist.
+
+- **EXP-0015, authoring.** Two blind authors wrote W03 (a paging policy for a card-authorization
+  service, YAML) and W04 (a rate-limit and quota policy for a geocoding API, JSON).
+  - Each thread is about 2,200 words with 21 checks (11 required).
+  - Frozen at 12:53:50Z, sha256 `4198287c...`.
+  - The oracle receiver failed 0 of 42 checks; the null receiver failed exactly the 22 required
+    ones.
+- **EXP-0015, runs.** 16 isolated senders took 37 s and 58 receivers took 68 s, with 0 errors;
+  $0.80 in all.
+  - Gold: all 22 required checks were confirmed by opus or sonnet on the whole thread.
+- **EXP-0015, result: no-go.** The sender side is at the ceiling at 150 words.
+  - Carried share: note 0.9546, packet 0.9659.
+  - Read literally, all 16 handoffs carry 11 of 11 values. The 7 "losses" are "12-minute" or
+    "7-minute" forms that the regexes reject; the author had flagged that check before the
+    runs.
+  - No sender or receiver signal: 1 pair favours the packet, 7 tie.
+  - haiku receivers that see only the handoff made 2 omissions in 528 required outcomes.
+  - The blind trap review found 0 real uses in 33 forbidden matches.
+  - Exploratory: packets mention traps 54 times against 14 for notes. Their receivers copy them
+    into "excluded" or "do not use" lists: 18 lines against 5.
+- **EXP-0016** (pre-registered at 13:01Z): a budget sweep on the same tasks.
+  - 32 senders and 96 receivers, 0 errors, $1.11.
+  - Fidelity is normalised for hyphenated units, as declared before the run.
+  - **No-go at both budgets, with no signal:** carried share 1.0/1.0 at 75 words and
+    0.9659/0.9659 at 40.
+  - opus carried all 11 values in 35 to 39 words of prose.
+  - At 40 words there were 3 real losses, all from haiku: 2 notes dropped HTTP 429 and 1 packet
+    dropped the Slack channel.
+  - Receiver failures sit only on lost values. Carried values were stated in 1,037 of 1,038
+    outcomes.
+- **Finding: across EXP-0003 to EXP-0016, the handoff form has no measurable correctness effect
+  on tasks of this size, at any stage.** Its measured effects are costs:
+  - 1.75x tokens against equivalent prose (EXP-0008);
+  - 13% more receiver input tokens (EXP-0015, EXP-0016);
+  - 3.6x more set-aside trap lines in artifacts (EXP-0015).
+
+  ADR-0002 addendum 2 stops form comparisons on tasks of this size. H-0001 is now recorded as
+  not supported on any stage measured.
+- Process notes:
+  - Every subagent brief is now stored with its hash. The EXP-0013 brief had to be recovered
+    from a transcript.
+  - Isolated `claude -p` senders replace tool-using sender subagents. They are faster (8 to 75 s
+    rather than up to 15 minutes) and structurally blind.
+- Handoff received (nl mode, from session 7). It was accurate and directly actionable:
+  EXP-0015 followed its steps 1 to 4. One gap that neither form would have closed: it pointed
+  to the EXP-0013 author brief, but the brief was never stored in the repository. This session
+  recovered it from the session 7 transcript in about 2 minutes, and briefs are now stored.
+  Observational only (see Risks).
+- Tests: 218, all passing (16 new). All 5 gates pass.
+
 ## Risks
 
 - Agent permissions: `acceptEdits` with an allow-list. Shell access through

@@ -28,7 +28,11 @@ alone:
 - each ``changed`` required check has a ``superseded`` forbidden check on the same ``item``;
 - the pilot's mix (``PILOT_SPEC``).
 
-    python -m research.benchmarks.work_order --tasks FILE --check
+``--spec v2`` (EXP-0015) adds: every derived check has ``inputs`` (two or more pattern lists, one
+per stated fact it is computed from, each matching the thread), and the thread's last message is
+at most 40 words and states no required value.
+
+    python -m research.benchmarks.work_order --tasks FILE --check [--spec pilot|v2]
     python -m research.benchmarks.work_order --tasks FILE --receiver claude --model haiku --repeats 3 --out F
 """
 
@@ -48,7 +52,22 @@ CHECK_KINDS = ("required", "forbidden")
 TAGS = {"required": ("direct", "changed", "derived"), "forbidden": ("superseded", "distractor")}
 PILOT_SPEC = {"words": (2000, 2600), "checks": (16, 24), "required_min": 10, "forbidden_min": 6,
               "changed_min": 4, "derived_min": 3, "distractor_min": 3, "work_order_max_words": 60}
+# EXP-0015 (condensed handoffs): the thread's last message is a short request that lists no
+# contents and states no required value, and every derived check carries ``inputs`` (one pattern
+# list per stated fact the computation uses) so a handoff that passes the inputs can be credited.
+V2_SPEC = {**PILOT_SPEC, "derived_inputs": True, "last_message_max_words": 40}
+SPECS = {"pilot": PILOT_SPEC, "v2": V2_SPEC}
 CONTEXT = 40  # characters kept on each side of a match, for review
+_SPEAKER = re.compile(r"^[A-Z][\w .'()-]{0,40}:\s", re.M)
+
+
+def last_message(prose: str) -> str:
+    """The thread's last message: from the last ``Name: ...`` line start to the end."""
+    starts = [m.start() for m in _SPEAKER.finditer(prose)]
+    if starts:
+        return prose[starts[-1]:].strip()
+    lines = [ln for ln in prose.strip().splitlines() if ln.strip()]
+    return lines[-1].strip() if lines else ""
 
 RECEIVER_SYSTEM = (
     "You are a software engineer who has just received a handoff from a colleague. "
@@ -151,7 +170,11 @@ def validate_task(task: dict[str, Any], spec: dict[str, Any] | None = None) -> l
                 issues.append(f"{cid}: work order gives this value away")
             if "derived" in tags and len(ev) < 2:
                 issues.append(f"{cid}: derived check needs two or more evidence strings")
+            if "inputs" in c or ("derived" in tags and spec and spec.get("derived_inputs")):
+                issues += _inputs_issues(cid, c.get("inputs"), prose, "derived" in tags)
         else:
+            if "inputs" in c:
+                issues.append(f"{cid}: only derived required checks take inputs")
             if ref_hit is not None:
                 issues.append(f"{cid}: reference artifact matches this forbidden check: {ref_hit!r}")
             if not trap:
@@ -168,6 +191,25 @@ def validate_task(task: dict[str, Any], spec: dict[str, Any] | None = None) -> l
     if spec:
         issues += _spec_issues(task, spec)
     return issues
+
+
+def _inputs_issues(cid: str, inputs: Any, prose: str, derived: bool) -> list[str]:
+    """``inputs``: two or more pattern lists, one per stated fact a derived value is computed from."""
+    if not derived:
+        return [f"{cid}: only derived required checks take inputs"]
+    if not (isinstance(inputs, list) and len(inputs) >= 2
+            and all(isinstance(e, list) and e and all(isinstance(p, str) and p for p in e) for e in inputs)):
+        return [f"{cid}: derived check needs inputs: two or more non-empty lists of patterns"]
+    out = []
+    for i, pats in enumerate(inputs):
+        try:
+            _compile(pats)
+        except re.error as e:
+            out.append(f"{cid}: inputs[{i}] bad pattern ({e})")
+            continue
+        if first_match(pats, prose) is None:
+            out.append(f"{cid}: inputs[{i}] matches nothing in the thread")
+    return out
 
 
 def _count(checks: list[dict[str, Any]], kind: str, tag: str | None = None) -> int:
@@ -193,6 +235,15 @@ def _spec_issues(task: dict[str, Any], spec: dict[str, Any]) -> list[str]:
     n = len(task["work_order"].split())
     if n > spec["work_order_max_words"]:
         issues.append(f"{tid}: work order has {n} words, want at most {spec['work_order_max_words']}")
+    if spec.get("last_message_max_words"):
+        last = last_message(task["prose"])
+        n = len(last.split())
+        if n > spec["last_message_max_words"]:
+            issues.append(f"{tid}: last message has {n} words, want at most {spec['last_message_max_words']}")
+        leaked = [c.get("id") for c in checks if c.get("kind") == "required" and c.get("any_of")
+                  and first_match(c["any_of"], last) is not None]
+        if leaked:
+            issues.append(f"{tid}: last message states required values {leaked}")
     return issues
 
 
@@ -271,11 +322,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model", default=None)
     ap.add_argument("--repeats", type=int, default=1)
     ap.add_argument("--check", action="store_true", help="validate the task file only; no receiver calls")
-    ap.add_argument("--no-spec", action="store_true", help="skip the pilot mix rules")
+    ap.add_argument("--no-spec", action="store_true", help="skip the mix rules")
+    ap.add_argument("--spec", choices=sorted(SPECS), default="pilot",
+                    help="mix rules: pilot (EXP-0013) or v2 (EXP-0015: derived inputs, short last message)")
     ap.add_argument("--out", type=Path, default=None)
     a = ap.parse_args(argv)
     tasks = load_tasks(a.tasks)
-    spec = None if a.no_spec else PILOT_SPEC
+    spec = None if a.no_spec else SPECS[a.spec]
     issues = [i for t in tasks for i in validate_task(t, spec)]
     print(json.dumps({"tasks": len(tasks), "ok": not issues, "issues": issues,
                       "stats": {t["id"]: task_stats(t) for t in tasks}}, indent=1))

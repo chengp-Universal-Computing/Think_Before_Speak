@@ -62,3 +62,21 @@ EXP-0014 (same session) ran that first step at a 300-word budget and came back *
 - fidelity: note 0.962, packet 0.981, with no pair differing by more than 1 value;
 - receivers on the condensed handoffs are still the right next test, at a tighter budget and on
   threads without a final content list.
+
+## Addendum 2 (runner session 8, after EXP-0015 and EXP-0016)
+
+Receivers on *condensed* handoffs were tested at 150, 75 and 40 words, on 2 fresh tasks whose
+threads end without a content list. All three are **no-go**, with no form signal:
+- carried share: 0.9546 / 0.9659 at 150 words (11 of 11 in every handoff, read literally),
+  1.0 / 1.0 at 75, and 0.9659 / 0.9659 at 40;
+- receiver failures sit only on values the handoff lost.
+
+Decision: **stop building handoff-form comparisons on tasks of this size.**
+- Required content of about 11 values fits in 40 words of prose for opus, so no budget a real
+  user would set separates the forms.
+- A further form comparison needs tasks whose required content is far larger than a sender can
+  hold (for example, 50 or more values or multi-artifact work).
+- Until such a benchmark exists, TBS work should go to what has evidence:
+  - elicitation (H-0005);
+  - cutting the packet's measured costs: 13% more receiver input tokens, renders of 1.4 to 2.75
+    times its content words, and 3.6 times more set-aside trap lines copied into artifacts.

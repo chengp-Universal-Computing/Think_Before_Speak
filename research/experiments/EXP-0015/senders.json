@@ -1,0 +1,286 @@
+{
+ "meta": {
+  "started_at": 1793710434.683593,
+  "wall_seconds": 36.6,
+  "budget": 150,
+  "system_prompt": "You are a software engineer handing work over to a colleague. You have no tools, no repository access and no other context. Work strictly from the material given.",
+  "models": {
+   "opus": null,
+   "haiku": "haiku"
+  }
+ },
+ "rows": [
+  {
+   "key": "W03.nl.opus.r0",
+   "task": "W03-cardauth-paging-policy",
+   "form": "nl",
+   "sender": "opus",
+   "repeat": 0,
+   "text": "Write the YAML policy for the new production cardauth service only. Legacy is out of scope; ignore its 2,700 ms page.\n\n- **SLO (put at top):** 99.95% availability, rolling 30 days. The sandbox's 99.5% doesn't apply.\n- **Escalation:** L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic (PagerDuty). 12-minute ack timeout at every level. Remove the fraud-primary fallback.\n- **Paging rules:** Every paging alert needs its condition to hold 7 minutes, same for all. No deploy mutes. Use absolute thresholds only:\n  1. 5xx ratio above 2.5%, across all auth requests at the edge (not per merchant). Issuer declines are not 5xx.\n  2. Edge p99 latency above 1,960 ms, aggregated across the fleet.\n  3. One global low-traffic page when total auth volume drops below 2,085 auths/s. That's us-east-1 1,240, eu-west-1 655 and ap-southeast-2 190; us-west-2 is drained, so exclude it.\n  4. Global issuer timeout rate above 3.6% of auth attempts.\n- **Warnings (Slack only, never page, any hour):** go to #cardauth-alerts, not #cardauth-alerts-staging. These cover SLO burn-rate, single-host errors, single slow pod, cert expiry and single-issuer outages.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.35,
+   "input_tokens": 5531,
+   "output_tokens": 758,
+   "cost_usd": 0.0594,
+   "model_reported": "claude-opus-5-5"
+  },
+  {
+   "key": "W03.nl.opus.r1",
+   "task": "W03-cardauth-paging-policy",
+   "form": "nl",
+   "sender": "opus",
+   "repeat": 1,
+   "text": "Write the cardauth production paging policy as one YAML file. It covers only the new production cardauth service, not cardauth-legacy.\n\n**SLO:** put this at the top. 99.95% availability over a rolling 30 days.\n\n**Escalation:** each level gets a 12-minute ack timeout.\n- L1: PagerDuty schedule cardauth-primary.\n- L2: cardauth-secondary.\n- L3: payments-ic.\n- Remove the fraud-primary fallback.\n\n**Paging alerts:** there are exactly four. Every one must hold for 7 minutes before firing. All thresholds must be absolute numbers, not percentages of something or multiples of a baseline. There are no deploy mutes.\n1. 5xx ratio above 2.5% across all auth requests at the edge, globally. Issuer declines are 200s, so they don't count.\n2. Edge p99 latency above 1,960 ms, aggregated across the fleet.\n3. Total global auth volume below 2,085 auths/s.\n4. Global issuer timeout rate above 3.6% of auth attempts, across all issuers.\n\n**Warnings:** these go to Slack #cardauth-alerts only and never page, at any hour. They include slow SLO burn, burn-rate alerts, single-host or single-pod issues, cert expiry and single-issuer outages.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.63,
+   "input_tokens": 5530,
+   "output_tokens": 669,
+   "cost_usd": 0.057612,
+   "model_reported": "claude-opus-5-5"
+  },
+  {
+   "key": "W03.nl.haiku.r0",
+   "task": "W03-cardauth-paging-policy",
+   "form": "nl",
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Write the production cardauth paging policy as one YAML document, with the SLO at the top. It covers the new prod service only, not sandbox (99.5%) or cardauth-legacy. SLO: 99.95% availability, rolling 30 days. Routing: L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic. Remove the fraud-primary fallback. Each level waits 12 minutes for ack. Paging alerts all require 7 minutes sustained, and all thresholds are absolute: (1) global edge 5xx ratio on auth requests above 2.5%, excluding issuer declines; (2) fleet edge p99 above 1,960 ms (80% of 2,450 ms); (3) total auth volume below 2,085/s, the sum of us-east-1 1,240, eu-west-1 655 and ap-southeast-2 190; us-west-2 is drained, so ignore its 310; (4) global issuer timeout rate above 3.6%. No deploy mutes, no burn-rate pages. Everything else (single-pod latency, single-issuer timeouts, slow burn, single-host errors, cert expiry) is a Slack warning to #cardauth-alerts (not staging), never PagerDuty.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 12.96,
+   "input_tokens": 5557,
+   "output_tokens": 2748,
+   "cost_usd": 0.0024852,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "W03.nl.haiku.r1",
+   "task": "W03-cardauth-paging-policy",
+   "form": "nl",
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Write the cardauth production paging policy as one YAML document, covering the new prod service only; cardauth-legacy and sandbox are out of scope. Put the SLO at the top: 99.95% availability, rolling 30 days. Routing: L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic. Remove the fraud-primary fallback. Every escalation level has a 12-minute ack timeout. Every paging alert uses a 7-minute evaluation window. No deploy mutes. Four paging alerts, absolute thresholds only: (1) global edge 5xx ratio on auth requests above 2.5%, excluding issuer declines; (2) fleet edge p99 above 1,960 ms; (3) one global low-traffic page when total auths/s falls below 2,085 (us-east-1 1,240 + eu-west-1 655 + ap-southeast-2 190; us-west-2 is drained); (4) global issuer timeout rate above 3.6%. Everything else, including burn rate, single host, pod or issuer, and cert expiry, goes to Slack #cardauth-alerts as a warning, never a page.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 13.39,
+   "input_tokens": 5556,
+   "output_tokens": 2585,
+   "cost_usd": 0.0024035000000000003,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "W03.tbs.opus.r0",
+   "task": "W03-cardauth-paging-policy",
+   "form": "tbs",
+   "sender": "opus",
+   "repeat": 0,
+   "text": "```json\n{\"intent\": \"Write cardauth production paging policy as one YAML document\",\n \"concepts\": [\n  {\"id\": \"slo\", \"name\": \"SLO\", \"kind\": \"constraint\", \"definition\": \"99.95% availability, rolling 30 days; put at top\", \"counterexamples\": [\"99.5% (sandbox)\"]},\n  {\"id\": \"scope\", \"name\": \"Scope\", \"kind\": \"constraint\", \"definition\": \"New prod cardauth only\", \"counterexamples\": [\"cardauth-legacy 2,700ms page\"]},\n  {\"id\": \"routing\", \"name\": \"Escalation\", \"kind\": \"decision\", \"definition\": \"cardauth-primary, cardauth-secondary, payments-ic; 12-minute ack timeout per level\", \"counterexamples\": [\"payments-secondary\", \"payments-em\", \"fraud-primary: remove\"]},\n  {\"id\": \"pages\", \"name\": \"Four pages\", \"kind\": \"decision\", \"definition\": \"Absolute thresholds, all must hold 7 minutes: edge 5xx ratio >2.5%; fleet edge p99 >1960ms; global volume <2085 auths/s; global issuer timeouts >3.6%\", \"constraints\": [\"Global, never per-merchant/region/issuer\", \"No deploy mutes\", \"No burn-rate pages\"]},\n  {\"id\": \"warnings\", \"name\": \"Warnings\", \"kind\": \"decision\", \"definition\": \"Burn rate, single-host, certs: Slack #cardauth-alerts only, never paged\", \"counterexamples\": [\"#payments-alerts\", \"#cardauth-alerts-staging\"]}\n ]}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.43,
+   "input_tokens": 5807,
+   "output_tokens": 753,
+   "cost_usd": 0.061508,
+   "model_reported": "claude-opus-5-5"
+  },
+  {
+   "key": "W03.tbs.opus.r1",
+   "task": "W03-cardauth-paging-policy",
+   "form": "tbs",
+   "sender": "opus",
+   "repeat": 1,
+   "text": "```json\n{\"intent\":\"Write the prod cardauth paging policy as one YAML document\",\n\"concepts\":[\n{\"id\":\"slo\",\"name\":\"SLO\",\"kind\":\"constraint\",\"definition\":\"99.95% availability, rolling 30 days, at top of document\",\"counterexamples\":[\"99.5% (sandbox)\"]},\n{\"id\":\"scope\",\"name\":\"Scope\",\"kind\":\"constraint\",\"definition\":\"New production cardauth only\",\"counterexamples\":[\"cardauth-legacy 2,700ms page\"]},\n{\"id\":\"routing\",\"name\":\"Escalation\",\"kind\":\"decision\",\"definition\":\"L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic; 12-min ack timeout per level\",\"counterexamples\":[\"payments-secondary\",\"payments-em\",\"fraud-primary fallback (remove)\",\"6 min\"]},\n{\"id\":\"pages\",\"name\":\"Four paging alerts\",\"kind\":\"decision\",\"definition\":\"Condition must hold 7 min. Absolute thresholds: global edge auth 5xx >2.5%; fleet edge p99 >1,960ms; global volume <2,085 auths/s; global issuer timeouts >3.6%\",\"constraints\":[\"No deploy mutes\"]},\n{\"id\":\"warnings\",\"name\":\"Warnings\",\"kind\":\"decision\",\"definition\":\"Slack #cardauth-alerts only, never page: burn rate, single-host, certs, single-issuer (also internal issuer board)\",\"counterexamples\":[\"#payments-alerts\",\"#cardauth-alerts-staging\"]}]}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.64,
+   "input_tokens": 5806,
+   "output_tokens": 761,
+   "cost_usd": 0.06166,
+   "model_reported": "claude-opus-5-5"
+  },
+  {
+   "key": "W03.tbs.haiku.r0",
+   "task": "W03-cardauth-paging-policy",
+   "form": "tbs",
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "{\"intent\": \"Write the production cardauth alerting and paging policy as one YAML document.\",\n\"concepts\": [\n{\"id\": \"slo\", \"name\": \"Prod SLO\", \"kind\": \"goal\", \"definition\": \"99.95% availability, rolling 30 days.\", \"counterexamples\": [\"99.5% is sandbox only\"], \"relations\": [[\"related_to\", \"warnings\"]]},\n{\"id\": \"escalation\", \"name\": \"Escalation chain\", \"kind\": \"decision\", \"definition\": \"L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic.\", \"counterexamples\": [\"Not payments-secondary/payments-em\"], \"relations\": [[\"depends_on\", \"ack-timeout\"]]},\n{\"id\": \"ack-timeout\", \"name\": \"Ack timeout\", \"kind\": \"constraint\", \"definition\": \"12 min per level, not 6.\", \"relations\": [[\"part_of\", \"escalation\"]]},\n{\"id\": \"eval-window\", \"name\": \"Evaluation window\", \"kind\": \"constraint\", \"definition\": \"7 min for all paging alerts.\", \"relations\": [[\"related_to\", \"error-page\"], [\"related_to\", \"latency-page\"], [\"related_to\", \"low-traffic-page\"], [\"related_to\", \"issuer-page\"]]},\n{\"id\": \"error-page\", \"name\": \"5xx page\", \"kind\": \"metric\", \"definition\": \"Global edge 5xx ratio above 2.5%, all auth requests.\", \"counterexamples\": [\"issuer declines excluded\"], \"relations\": [[\"measured_by\", \"slo\"]]},\n{\"id\": \"latency-page\", \"name\": \"Edge p99 page\", \"kind\": \"metric\", \"definition\": \"Fleet-aggregated gateway-edge p99 above 1,960 ms (80% of 2,450 ms).\", \"counterexamples\": [\"legacy 2,700 ms excluded\"], \"relations\": [[\"measured_by\", \"slo\"]]},\n{\"id\": \"low-traffic-page\", \"name\": \"Low-traffic page\", \"kind\": \"metric\", \"definition\": \"Global auth volume below 2,085/s: sum of live-region floors (us-east-1 1,240, eu-west-1 655, ap-southeast-2 190).\", \"counterexamples\": [\"us-west-2 drained, excluded\"], \"constraints\": [\"Not time-of-day aware\"], \"relations\": [[\"measured_by\", \"slo\"]]},\n{\"id\": \"issuer-page\", \"name\": \"Issuer timeout page\", \"kind\": \"metric\", \"definition\": \"Global timeout rate across all issuers above 3.6% (3x 1.2% baseline).\", \"counterexamples\": [\"single-issuer: Slack warning only\"], \"relations\": [[\"measured_by\", \"slo\"]]},\n{\"id\": \"warnings\", \"name\": \"Warnings\", \"kind\": \"decision\", \"definition\": \"Slow SLO burn, burn-rate, single-host errors, cert expiry: #cardauth-alerts Slack only, never page.\", \"counterexamples\": [\"#payments-alerts, #cardauth-alerts-staging\"], \"relations\": [[\"related_to\", \"slo\"]]}\n]}",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 27.79,
+   "input_tokens": 5831,
+   "output_tokens": 6685,
+   "cost_usd": 0.0045085,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "W03.tbs.haiku.r1",
+   "task": "W03-cardauth-paging-policy",
+   "form": "tbs",
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\"intent\": \"Write the cardauth prod paging policy as one YAML document.\",\n \"concepts\": [\n  {\"id\": \"slo\", \"name\": \"Availability SLO\", \"kind\": \"goal\",\n   \"definition\": \"Prod availability 99.95%, rolling 30 days; state at top.\",\n   \"counterexamples\": [\"99.5%, sandbox only\"]},\n  {\"id\": \"escalation-chain\", \"name\": \"Escalation chain\", \"kind\": \"decision\",\n   \"definition\": \"L1 cardauth-primary; L2 cardauth-secondary; L3 payments-ic; 12-minute ack timeout each level.\",\n   \"counterexamples\": [\"payments-secondary, payments-em, fraud-primary\"]},\n  {\"id\": \"five-xx-page\", \"name\": \"5xx page\", \"kind\": \"metric\",\n   \"definition\": \"Global edge 5xx ratio on auth requests >2.5%.\",\n   \"counterexamples\": [\"issuer declines; per-merchant\"],\n   \"relations\": [[\"depends_on\", \"evaluation-window\"], [\"part_of\", \"escalation-chain\"]]},\n  {\"id\": \"latency-page\", \"name\": \"Latency page\", \"kind\": \"metric\",\n   \"definition\": \"Fleet-aggregated edge p99 >1,960 ms (80% of 2,450 ms scheme timeout).\",\n   \"counterexamples\": [\"2,405 typo; 2,700 legacy\"],\n   \"relations\": [[\"depends_on\", \"evaluation-window\"], [\"part_of\", \"escalation-chain\"]]},\n  {\"id\": \"low-traffic-page\", \"name\": \"Low-traffic page\", \"kind\": \"metric\",\n   \"definition\": \"One global page when total auth volume <2,085 auths/s (sum of live-region floors: us-east-1 1,240; eu-west-1 655; ap-southeast-2 190).\",\n   \"counterexamples\": [\"us-west-2 310/s; eu-west-1 565/s\"],\n   \"relations\": [[\"depends_on\", \"evaluation-window\"]]},\n  {\"id\": \"issuer-timeout-page\", \"name\": \"Issuer timeout page\", \"kind\": \"metric\",\n   \"definition\": \"Global issuer timeout rate >3.6% (3× 1.2% baseline). Single-issuer: Slack warning only.\",\n   \"relations\": [[\"depends_on\", \"evaluation-window\"]]},\n  {\"id\": \"evaluation-window\", \"name\": \"Evaluation window\", \"kind\": \"constraint\",\n   \"definition\": \"Paging alerts: condition holds 7 minutes, same for all.\",\n   \"open_questions\": [\"Expected pages/week unknown until Dana's replay.\"]},\n  {\"id\": \"warnings-slack\", \"name\": \"Warnings to Slack\", \"kind\": \"decision\",\n   \"definition\": \"Slow burn, single-host errors, cert expiry: Slack #cardauth-alerts only, never page.\",\n   \"counterexamples\": [\"#payments-alerts\"]},\n  {\"id\": \"scope\", \"name\": \"Scope\", \"kind\": \"constraint\",\n   \"definition\": \"New prod cardauth only; legacy excluded; no deploy mutes.\",\n   \"relations\": [[\"related_to\", \"slo\"]]}\n ]}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 28.81,
+   "input_tokens": 5831,
+   "output_tokens": 6725,
+   "cost_usd": 0.0045285,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "W04.nl.opus.r0",
+   "task": "W04-geocoding-api-rate-limits",
+   "form": "nl",
+   "sender": "opus",
+   "repeat": 0,
+   "text": "Jordan, Priya asked you to write the production rate-limit and quota policy for Meridian Geocoding API v2 as one JSON document. These are the final values; several were revised during the thread.\n\n- **Scope:** Production only. Sandbox and v1 are out of scope.\n- **Mechanism:** Token bucket per API key, refilled continuously at the tier's sustained rate. Buckets, quotas and counters are all per key.\n- **Batch requests:** Each address costs one token and one quota unit.\n- **Burst rule:** 3 seconds of the sustained rate. State it as a token capacity per tier.\n- **Free:** 9 rps, capacity 27, 2,500 requests/day. Maximum two free keys per account.\n- **Pro:** 55 rps, capacity 165, 1.75M requests/month. No overage; keys are blocked until the reset.\n- **Enterprise:** One published combined rate of 435 rps, capacity 1,305. No gateway quota; keep the regional split internal.\n- **Resets:** Daily at 00:00 UTC. Monthly at 00:00 UTC on the 1st.\n- **When throttled:** HTTP 429 with Retry-After. Body error code is rate_limited or quota_exceeded.\n- **All responses:** RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset.\n- **Effective date:** 2026-12-08.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.99,
+   "input_tokens": 5546,
+   "output_tokens": 720,
+   "cost_usd": 0.05876000000000001,
+   "model_reported": "claude-opus-5-5"
+  },
+  {
+   "key": "W04.nl.opus.r1",
+   "task": "W04-geocoding-api-rate-limits",
+   "form": "nl",
+   "sender": "opus",
+   "repeat": 1,
+   "text": "Jordan, here's the agreed v2 production rate-limit policy for the JSON doc. Scope is production only: leave out v1, sandbox and the Routing API.\n\n- **Effective date:** Tuesday 2026-12-08.\n- **Enforcement:** per API key (bucket, quota and counters). Each key gets a gateway token bucket that refills continuously at the sustained rate.\n- **Burst:** state it as bucket capacity in tokens, which is 3 seconds × the sustained rate.\n- **Free:** 9 rps, capacity 27, 2,500 requests/day. Maximum two free keys per account.\n- **Pro:** 55 rps, capacity 165, 1.75M requests/month. No overage; keys are blocked until the reset.\n- **Enterprise:** publish a single combined rate of 435 rps, capacity 1,305. No gateway quota; billing handles volume by contract. Keep the regional split internal.\n- **Resets:** daily at 00:00 UTC; monthly at 00:00 UTC on the 1st.\n- **Batch requests:** one token and one quota unit per address.\n- **When a limit is hit:** HTTP 429 with Retry-After. The body error is `rate_limited` (bucket empty) or `quota_exceeded`.\n- **Every response:** includes RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.95,
+   "input_tokens": 5544,
+   "output_tokens": 732,
+   "cost_usd": 0.058984,
+   "model_reported": "claude-opus-5-5"
+  },
+  {
+   "key": "W04.nl.haiku.r0",
+   "task": "W04-geocoding-api-rate-limits",
+   "form": "nl",
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Write the production rate-limit and quota policy for the Meridian Geocoding API v2 as one JSON document. Production only: v1 and sandbox stay unchanged, and Routing figures don't apply. Limits are per API key. Use a token bucket refilled continuously at the sustained rate, with a 3-second burst, so capacity = rate × 3 tokens.\n\nFree: 9 rps sustained, capacity 27, 2,500 requests/day, maximum two free keys per account.\n\nPro: 55 rps sustained, capacity 165, 1,750,000 requests/month. No overage; requests are blocked until the monthly reset.\n\nEnterprise: publish one combined rate of 435 rps and capacity 1,305. The regional split (us-east-1 210, eu-west-1 140, ap-southeast-1 85) stays internal. No gateway quota.\n\nBatch requests cost one token plus one quota unit per address. Daily quotas reset at 00:00 UTC; monthly quotas reset at 00:00 UTC on the 1st.\n\nThrottled responses return HTTP 429 with Retry-After. The body code is rate_limited for the bucket or quota_exceeded for quota. All responses carry RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset.\n\nEffective Tuesday, December 8, 2026. Ignore the earlier 40 and 75 rps, 1.5M, 1,200 and 900k figures.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.26,
+   "input_tokens": 5570,
+   "output_tokens": 1703,
+   "cost_usd": 0.0019653,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "W04.nl.haiku.r1",
+   "task": "W04-geocoding-api-rate-limits",
+   "form": "nl",
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Write the production rate-limit and quota policy for Meridian Geocoding API v2. Scope is production only: exclude v1, sandbox and Routing figures. Limits are per API key, enforced by a continuously refilling token bucket at the gateway. The burst window is 3 seconds, so state capacity as sustained rate × 3 tokens per tier. Free: 9 rps, capacity 27, quota 2,500 requests/day, max two free keys per account. Pro: 55 rps, capacity 165, quota 1,750,000 requests/month, no overage. Enterprise: publish one combined rate of 435 rps (regional split stays internal), capacity 1,305, no gateway quota. Daily and monthly quotas reset at 00:00 UTC. Batch calls consume one token and one quota unit per address. Throttling returns HTTP 429 with Retry-After; the body error is rate_limited or quota_exceeded. All responses carry RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset. Effective 8 December 2026. Finance reviews any plan-limit wording.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.68,
+   "input_tokens": 5570,
+   "output_tokens": 1706,
+   "cost_usd": 0.0019668,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "W04.tbs.opus.r0",
+   "task": "W04-geocoding-api-rate-limits",
+   "form": "tbs",
+   "sender": "opus",
+   "repeat": 0,
+   "text": "```json\n{\"intent\": \"Write production rate-limit/quota policy JSON for public Meridian Geocoding API v2\",\n \"concepts\": [\n  {\"id\": \"tiers\", \"name\": \"Tier limits\", \"kind\": \"decision\",\n   \"definition\": \"Per-key token bucket, continuous refill at sustained rate. Free: 9 rps, capacity 27, 2,500/day. Pro: 55 rps, capacity 165, 1,750,000/month. Enterprise: 435 rps, capacity 1305, no gateway quota.\",\n   \"constraints\": [\"Capacity = rate × 3s burst; publish token count\", \"Enterprise regional split stays internal\"],\n   \"counterexamples\": [\"Pro 40/75 rps, 1.5M\", \"Free 1,200\", \"Sandbox, v1, Routing numbers\"]},\n  {\"id\": \"rules\", \"name\": \"Enforcement rules\", \"kind\": \"constraint\",\n   \"definition\": \"Batch consumes per address. Resets 00:00 UTC daily and 1st of month. Pro over quota blocked until reset, no overage. Max two Free keys per account.\",\n   \"counterexamples\": [\"Midnight Pacific\"]},\n  {\"id\": \"responses\", \"name\": \"Responses\", \"kind\": \"term\",\n   \"definition\": \"Throttled: HTTP 429 + Retry-After, body code rate_limited or quota_exceeded. Every response: RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset.\",\n   \"counterexamples\": [\"503\"]},\n  {\"id\": \"effective\", \"name\": \"Effective date\", \"kind\": \"decision\",\n   \"definition\": \"Tuesday, December 8, 2026\",\n   \"counterexamples\": [\"Nov 17\", \"Jan 12\"]}]}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.31,
+   "input_tokens": 5821,
+   "output_tokens": 869,
+   "cost_usd": 0.06394,
+   "model_reported": "claude-opus-5-5"
+  },
+  {
+   "key": "W04.tbs.opus.r1",
+   "task": "W04-geocoding-api-rate-limits",
+   "form": "tbs",
+   "sender": "opus",
+   "repeat": 1,
+   "text": "```json\n{\"intent\": \"Write Meridian Geocoding API v2 production rate-limit/quota policy as one JSON document\",\n \"concepts\": [\n  {\"id\": \"scope\", \"name\": \"Scope\", \"kind\": \"constraint\",\n   \"definition\": \"Production v2 only; per-key limits, continuous-refill token bucket at gateway\",\n   \"counterexamples\": [\"v1\", \"sandbox (2 rps, 350/day)\", \"Routing API 900k\"]},\n  {\"id\": \"tiers\", \"name\": \"Tier limits\", \"kind\": \"decision\",\n   \"definition\": \"Free 9 rps, capacity 27, 2,500/day. Pro 55 rps, capacity 165, 1,750,000/month, blocked until reset. Enterprise 435 rps, capacity 1,305, no quota\",\n   \"constraints\": [\"capacity = rate × 3 s burst, stated as tokens\", \"publish enterprise combined only\"],\n   \"counterexamples\": [\"Pro 40/75 rps, 1.5M\", \"Free 1,200\"]},\n  {\"id\": \"resets\", \"name\": \"Quota resets\", \"kind\": \"decision\",\n   \"definition\": \"Daily 00:00 UTC; monthly 00:00 UTC on the 1st\",\n   \"counterexamples\": [\"midnight Pacific\"]},\n  {\"id\": \"behavior\", \"name\": \"Throttle behaviour\", \"kind\": \"constraint\",\n   \"definition\": \"Batch counts per address. HTTP 429 + Retry-After; body code rate_limited or quota_exceeded. RateLimit-Limit/Remaining/Reset on every response\"},\n  {\"id\": \"effective\", \"name\": \"Effective date\", \"kind\": \"decision\",\n   \"definition\": \"Tuesday 2026-12-08\",\n   \"counterexamples\": [\"Nov 17\", \"Jan 12\"]}\n ]}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.58,
+   "input_tokens": 5819,
+   "output_tokens": 869,
+   "cost_usd": 0.06392400000000001,
+   "model_reported": "claude-opus-5-5"
+  },
+  {
+   "key": "W04.tbs.haiku.r0",
+   "task": "W04-geocoding-api-rate-limits",
+   "form": "tbs",
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "{\"intent\":\"Write production v2 rate-limit/quota policy as one JSON document.\",\"concepts\":[{\"id\":\"scope\",\"name\":\"Scope\",\"kind\":\"constraint\",\"definition\":\"Production v2 only.\",\"counterexamples\":[\"v1, sandbox, Routing\"]},{\"id\":\"bucket\",\"name\":\"Token bucket\",\"kind\":\"decision\",\"definition\":\"Per API key; refills continuously at sustained rate.\",\"relations\":[[\"part_of\",\"scope\"]]},{\"id\":\"burst\",\"name\":\"Burst\",\"kind\":\"decision\",\"definition\":\"Capacity = sustained rate × 3 s, all tiers; publish capacity.\",\"examples\":[\"Free 27, Pro 165, Enterprise 1,305\"],\"counterexamples\":[\"3 ms\"],\"relations\":[[\"depends_on\",\"bucket\"]]},{\"id\":\"free\",\"name\":\"Free\",\"kind\":\"entity\",\"definition\":\"9 rps; 2,500 requests/day; max two keys per account.\",\"counterexamples\":[\"1,200/day\"],\"relations\":[[\"part_of\",\"bucket\"]]},{\"id\":\"pro\",\"name\":\"Pro\",\"kind\":\"entity\",\"definition\":\"55 rps; 1,750,000 requests/month; blocked at quota, no overage.\",\"counterexamples\":[\"40 rps, 1.5M, 75 rps\"],\"relations\":[[\"part_of\",\"bucket\"]]},{\"id\":\"enterprise\",\"name\":\"Enterprise\",\"kind\":\"entity\",\"definition\":\"Single published 435 rps; no gateway quota.\",\"constraints\":[\"Internal regional split: us-east-1 210, eu-west-1 140, ap-southeast-1 85 rps\"],\"counterexamples\":[\"58 rps\"],\"relations\":[[\"part_of\",\"bucket\"]]},{\"id\":\"reset\",\"name\":\"Quota reset\",\"kind\":\"decision\",\"definition\":\"Daily and monthly quotas reset 00:00 UTC (monthly on 1st).\",\"counterexamples\":[\"midnight Pacific\"]},{\"id\":\"batch\",\"name\":\"Batch\",\"kind\":\"decision\",\"definition\":\"One token; one quota unit per address.\"},{\"id\":\"throttle\",\"name\":\"Throttling response\",\"kind\":\"decision\",\"definition\":\"429 + Retry-After; code rate_limited (bucket) or quota_exceeded (quota).\",\"constraints\":[\"Every response has RateLimit-Limit/Remaining/Reset; no 503\"]},{\"id\":\"effective\",\"name\":\"Effective date\",\"kind\":\"constraint\",\"definition\":\"Tuesday, December 8, 2026; v1 keys unchanged until migration.\",\"counterexamples\":[\"Nov 17, Jan 12\"]}]}",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 27.36,
+   "input_tokens": 5846,
+   "output_tokens": 6452,
+   "cost_usd": 0.0043950000000000005,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "W04.tbs.haiku.r1",
+   "task": "W04-geocoding-api-rate-limits",
+   "form": "tbs",
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\"intent\": \"Write the production v2 rate-limit and quota policy as JSON.\",\n \"concepts\": [\n  {\"id\": \"free-tier\", \"name\": \"Free\", \"kind\": \"entity\",\n   \"definition\": \"9 rps sustained, 2,500 requests/day, burst capacity 27.\",\n   \"constraints\": [\"Max two keys per account.\"],\n   \"counterexamples\": [\"1,200/day\"],\n   \"relations\": [[\"part_of\", \"scope\"]]},\n  {\"id\": \"pro-tier\", \"name\": \"Pro\", \"kind\": \"entity\",\n   \"definition\": \"55 rps sustained, 1,750,000 requests/month, burst capacity 165.\",\n   \"constraints\": [\"Over quota blocks until monthly reset; no overage.\"],\n   \"counterexamples\": [\"40/75 rps; 1.5M/month\"],\n   \"relations\": [[\"part_of\", \"scope\"]]},\n  {\"id\": \"enterprise-tier\", \"name\": \"Enterprise\", \"kind\": \"entity\",\n   \"definition\": \"Single published rate 435 rps, burst capacity 1,305.\",\n   \"constraints\": [\"No gateway quota; regional split internal.\"],\n   \"relations\": [[\"part_of\", \"scope\"]]},\n  {\"id\": \"burst-rule\", \"name\": \"Burst rule\", \"kind\": \"term\",\n   \"definition\": \"Bucket capacity = sustained rate × 3 seconds, refilled continuously.\",\n   \"relations\": [[\"depends_on\", \"free-tier\"], [\"depends_on\", \"pro-tier\"], [\"depends_on\", \"enterprise-tier\"]]},\n  {\"id\": \"quota-reset\", \"name\": \"Quota reset\", \"kind\": \"term\",\n   \"definition\": \"Daily quotas reset 00:00 UTC; monthly on the 1st.\",\n   \"counterexamples\": [\"midnight Pacific\"]},\n  {\"id\": \"batch-counting\", \"name\": \"Batch counting\", \"kind\": \"term\",\n   \"definition\": \"One token per request; one quota unit per address.\"},\n  {\"id\": \"throttle-response\", \"name\": \"Throttle response\", \"kind\": \"term\",\n   \"definition\": \"HTTP 429, Retry-After; code rate_limited or quota_exceeded. All responses carry RateLimit-Limit/Remaining/Reset.\",\n   \"counterexamples\": [\"503\"]},\n  {\"id\": \"effective-date\", \"name\": \"Effective date\", \"kind\": \"decision\",\n   \"definition\": \"Tuesday, December 8, 2026.\",\n   \"constraints\": [\"30-day notice to paying customers. Finance reviews plan-limit wording.\"],\n   \"counterexamples\": [\"Nov 17; Jan 12\"]},\n  {\"id\": \"scope\", \"name\": \"Scope\", \"kind\": \"constraint\",\n   \"definition\": \"Production v2 only; excludes v1, sandbox, Routing.\"}\n ]}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 20.44,
+   "input_tokens": 5845,
+   "output_tokens": 5058,
+   "cost_usd": 0.0036978000000000002,
+   "model_reported": "claude-haiku-5-5"
+  }
+ ]
+}

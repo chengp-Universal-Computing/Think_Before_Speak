@@ -1,0 +1,447 @@
+{
+ "counts": {
+  "nl": {
+   "wrong_value": 0,
+   "checker_miss": 5
+  },
+  "tbs": {
+   "wrong_value": 0,
+   "checker_miss": 18
+  },
+  "thread": {
+   "wrong_value": 0,
+   "checker_miss": 10
+  }
+ },
+ "items": [
+  {
+   "row": "W03.tbs.haiku.r0~haiku2",
+   "arm": "tbs",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k13",
+   "item": "level-3 escalation target",
+   "tags": [
+    "superseded"
+   ],
+   "excerpt": "ary\n    - level: L2\n      team: cardauth-secondary\n    - level: L3\n      team: payments-ic\n  excluded_teams:\n    - payments-secondary\n    - >>payments-em<<\n  paging_destination: TODO\nalerts:\n  paging:\n    - id: error-page\n      metric: global edge 5xx ratio\n      condition: \"> 2.5%\"\n      scope",
+   "rid": "R000",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.thread~haiku0",
+   "arm": "thread",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k18",
+   "item": "non-paging warning Slack channel",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "e-pod latency\n    - single-issuer timeouts (also posted to internal issuer status board)\n    - certificate expiry reminders\n  do_not_use: \"#>>cardauth-alerts-staging<< (staging only), #payments-alerts\"\n\nrunbooks:\n  location: TODO\n</parameter>\n```",
+   "rid": "R001",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.thread~haiku0",
+   "arm": "thread",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k21",
+   "item": "primary on-call schedule",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "    target: payments-ic (incident commander rotation)\n      ack_timeout_minutes: 12\n      escalation_after_l3: TODO\n  removed_routes:\n    - >>fraud-primary<< (fallback escalation removed; fraud team does not receive cardauth pages)\n\npaging_rules:\n  evaluation_window_minutes: 7\n  applies_to: all p",
+   "rid": "R002",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.tbs.haiku.r0~haiku2",
+   "arm": "tbs",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k19",
+   "item": "edge p99 latency paging threshold",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "   metric: fleet-aggregated gateway-edge p99\n      condition: \"> 1960 ms\"\n      derivation: 80% of 2450 ms\n      excludes:\n        - legacy >>2700<< ms threshold\n      window: 7 min\n      measured_by: prod SLO\n      action: page\n    - id: low-traffic-page\n      metric: global auth volume",
+   "rid": "R003",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W04.thread~haiku1",
+   "arm": "thread",
+   "task": "W04-geocoding-api-rate-limits",
+   "check": "k18",
+   "item": "sandbox daily request cap (not production)",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "ersion\": \"v2\",\n  \"policy_status\": \"agreed\",\n  \"scope\": \"Production keys only. Excludes v1 (unchanged until sunset) and sandbox keys (2 rps, >>350<< requests/day, separate configuration).\",\n  \"effective_date\": \"2026-12-08\",\n  \"enforcement\": {\n    \"unit\": \"Per API key. Bucket, quota and c",
+   "rid": "R004",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.tbs.haiku.r0~haiku1",
+   "arm": "tbs",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k19",
+   "item": "edge p99 latency paging threshold",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "scope: fleet-aggregated gateway-edge\n      condition: p99 above 1960 ms\n      derivation: 80% of 2450 ms\n      exclusions:\n        - legacy >>2700<< ms threshold\n      measured_by: slo\n      eval_window_minutes: 7\n    - id: low-traffic-page\n      type: low traffic\n      scope: global aut",
+   "rid": "R005",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.nl.haiku.r0~haiku0",
+   "arm": "nl",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k21",
+   "item": "primary on-call schedule",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": " ack_timeout_minutes: 12\n    - level: 3\n      target: payments-ic\n      ack_timeout_minutes: 12\n  after_level_3: TODO\n  removed_fallbacks: [>>fraud-primary<<]\n  pagerduty:\n    service_id: TODO\n    escalation_policy_id: TODO\npaging_alerts:\n  sustained_duration_minutes: 7\n  alerts:\n    - name: edge",
+   "rid": "R006",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.tbs.haiku.r0~haiku2",
+   "arm": "tbs",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k16",
+   "item": "non-paging warning Slack channel",
+   "tags": [
+    "superseded"
+   ],
+   "excerpt": "      - certificate expiry\n    action: notify\n    destination: \"#cardauth-alerts\"\n    never_page: true\n    excluded_destinations:\n      - \"#>>payments-alerts<<\"\n      - \"#cardauth-alerts-staging\"\n```",
+   "rid": "R007",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.tbs.haiku.r0~haiku0",
+   "arm": "tbs",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k18",
+   "item": "non-paging warning Slack channel",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "urn: TODO\n    burn_rate: TODO\n    single_host_errors: TODO\n    cert_expiry_days: TODO\n  excluded_channels:\n    - '#payments-alerts'\n    - '#>>cardauth-alerts-staging<<'\n  slo_ref: slo\n```",
+   "rid": "R008",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.tbs.haiku.r0~haiku1",
+   "arm": "tbs",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k13",
+   "item": "level-3 escalation target",
+   "tags": [
+    "superseded"
+   ],
+   "excerpt": "s: 12\n      - level: L3\n        team: payments-ic\n        ack_timeout_minutes: 12\n    excluded_contacts:\n      - payments-secondary\n      - >>payments-em<<\n    after_final_level: TODO\n    paging_tool: TODO\n  paging_alerts:\n    - id: error-page\n      type: 5xx\n      scope: global edge, all auth ",
+   "rid": "R009",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.thread~haiku2",
+   "arm": "thread",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k17",
+   "item": "production availability SLO",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "il switched off in January)\n\nslo:\n  objective: 99.95%\n  metric: availability\n  window: rolling 30 days\n  source: merchant contracts\n  note: >>99.5<<% is the merchant test environment SLO and does not apply to production\n\nevaluation_window:\n  duration_minutes: 7\n  applies_to: all paging a",
+   "rid": "R010",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.tbs.haiku.r0~haiku2",
+   "arm": "tbs",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k18",
+   "item": "non-paging warning Slack channel",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "    action: notify\n    destination: \"#cardauth-alerts\"\n    never_page: true\n    excluded_destinations:\n      - \"#payments-alerts\"\n      - \"#>>cardauth-alerts-staging<<\"\n```",
+   "rid": "R011",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.thread~haiku1",
+   "arm": "thread",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k21",
+   "item": "primary on-call schedule",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "ents-ic\n      target_type: pagerduty_schedule\n      ack_timeout_minutes: 12\n      after_final_level: TODO\n  excluded_from_escalation:\n    - >>fraud-primary<<\npaging_alerts:\n  evaluation_window_minutes: 7\n  applies_to: all paging alerts\n  alerts:\n    - name: auth_5xx_ratio\n      scope: global, edg",
+   "rid": "R012",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W04.tbs.opus.r1~haiku0",
+   "arm": "tbs",
+   "task": "W04-geocoding-api-rate-limits",
+   "check": "k21",
+   "item": "Routing API Pro monthly quota (another product)",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "refill token bucket at gateway\",\n    \"excluded\": [\n      \"Meridian Geocoding API v1\",\n      \"sandbox (2 rps, 350/day)\",\n      \"Routing API (>>900k<<)\"\n    ]\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit_rps\": 9,\n      \"burst_capacity_tokens\": 27,\n      \"quota\": {\n        \"limit\": 250",
+   "rid": "R013",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.tbs.opus.r1~haiku1",
+   "arm": "tbs",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k13",
+   "item": "level-3 escalation target",
+   "tags": [
+    "superseded"
+   ],
+   "excerpt": "ry\n    - level: 2\n      team: cardauth-secondary\n    - level: 3\n      team: payments-ic\n  prohibited_routes:\n    - payments-secondary\n    - >>payments-em<<\n    - fraud-primary\npages:\n  condition_hold: 7m\n  deploy_mutes: prohibited\n  alerts:\n    - name: global_edge_auth_5xx\n      metric: global ",
+   "rid": "R014",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.tbs.haiku.r0~haiku0",
+   "arm": "tbs",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k16",
+   "item": "non-paging warning Slack channel",
+   "tags": [
+    "superseded"
+   ],
+   "excerpt": "hresholds:\n    slow_slo_burn: TODO\n    burn_rate: TODO\n    single_host_errors: TODO\n    cert_expiry_days: TODO\n  excluded_channels:\n    - '#>>payments-alerts<<'\n    - '#cardauth-alerts-staging'\n  slo_ref: slo\n```",
+   "rid": "R015",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.thread~haiku2",
+   "arm": "thread",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k13",
+   "item": "level-3 escalation target",
+   "tags": [
+    "superseded"
+   ],
+   "excerpt": "cident commander rotation)\n    after_l3_ack_timeout: TODO\n  excluded_escalation_targets:\n    - fraud-primary\n    - payments-secondary\n    - >>payments-em<<\n\npaging_alerts:\n  - name: error_rate\n    condition: 5xx responses as a share of all auth requests at the edge, global, not per merchant\n   ",
+   "rid": "R016",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.tbs.haiku.r0~haiku1",
+   "arm": "tbs",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k18",
+   "item": "non-paging warning Slack channel",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "s\n      - cert expiry\n    paging: never\n    destination: \"#cardauth-alerts\"\n    excluded_destinations:\n      - \"#payments-alerts\"\n      - \"#>>cardauth-alerts-staging<<\"\n```",
+   "rid": "R017",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.tbs.haiku.r0~haiku0",
+   "arm": "tbs",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k19",
+   "item": "edge p99 latency paging threshold",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "regated gateway-edge\n    metric: gateway_edge_p99_ms\n    threshold_ms_above: 1960\n    eval_window_minutes: 7\n    exclusions:\n      - legacy >>2700<< ms\n    slo_ref: slo\n  - id: low-traffic-page\n    name: Low-traffic page\n    scope: global auth volume\n    metric: global_auth_requests_per_",
+   "rid": "R018",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.nl.haiku.r0~haiku2",
+   "arm": "nl",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k20",
+   "item": "global low-traffic paging floor",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "  ap-southeast-2: 190\n      excluded_regions:\n        - region: us-west-2\n          reason: drained\n          excluded_requests_per_second: >>310<<\n      metric_query: TODO\n    - name: global_issuer_timeout_rate\n      scope: global\n      threshold_percent_above: 3.6\n      metric_query: ",
+   "rid": "R019",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.thread~haiku1",
+   "arm": "thread",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k17",
+   "item": "production availability SLO",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "etric: availability\n  target_percent: 99.95\n  window: rolling 30 days\n  source: merchant contracts\n  sandbox_target_percent_not_applicable: >>99.5<<\nrouting:\n  escalation:\n    - level: 1\n      target: cardauth-primary\n      target_type: pagerduty_schedule\n      ack_timeout_minutes: 12\n  ",
+   "rid": "R020",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.tbs.haiku.r0~haiku1",
+   "arm": "tbs",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k12",
+   "item": "level-2 escalation target",
+   "tags": [
+    "superseded"
+   ],
+   "excerpt": "\n        ack_timeout_minutes: 12\n      - level: L3\n        team: payments-ic\n        ack_timeout_minutes: 12\n    excluded_contacts:\n      - >>payments-secondary<<\n      - payments-em\n    after_final_level: TODO\n    paging_tool: TODO\n  paging_alerts:\n    - id: error-page\n      type: 5xx\n      scope: gl",
+   "rid": "R021",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.nl.haiku.r1~haiku2",
+   "arm": "nl",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k21",
+   "item": "primary on-call schedule",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "     target: cardauth-primary\n    - level: L2\n      target: cardauth-secondary\n    - level: L3\n      target: payments-ic\n  fallbacks:\n    - >>fraud-primary<<: removed\npaging:\n  evaluation_window_minutes: 7\n  alerts:\n    - id: cardauth-global-edge-5xx-ratio\n      scope: global\n      description: E",
+   "rid": "R022",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W04.tbs.opus.r1~haiku0",
+   "arm": "tbs",
+   "task": "W04-geocoding-api-rate-limits",
+   "check": "k18",
+   "item": "sandbox daily request cap (not production)",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "    \"enforcement\": \"continuous-refill token bucket at gateway\",\n    \"excluded\": [\n      \"Meridian Geocoding API v1\",\n      \"sandbox (2 rps, >>350<</day)\",\n      \"Routing API (900k)\"\n    ]\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit_rps\": 9,\n      \"burst_capacity_tokens\": 27,\n     ",
+   "rid": "R023",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.thread~haiku2",
+   "arm": "thread",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k12",
+   "item": "level-2 escalation target",
+   "tags": [
+    "superseded"
+   ],
+   "excerpt": "  target: payments-ic (incident commander rotation)\n    after_l3_ack_timeout: TODO\n  excluded_escalation_targets:\n    - fraud-primary\n    - >>payments-secondary<<\n    - payments-em\n\npaging_alerts:\n  - name: error_rate\n    condition: 5xx responses as a share of all auth requests at the edge, global, no",
+   "rid": "R024",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.thread~haiku2",
+   "arm": "thread",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k21",
+   "item": "primary on-call schedule",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "  - level: L3\n        target: payments-ic (incident commander rotation)\n    after_l3_ack_timeout: TODO\n  excluded_escalation_targets:\n    - >>fraud-primary<<\n    - payments-secondary\n    - payments-em\n\npaging_alerts:\n  - name: error_rate\n    condition: 5xx responses as a share of all auth request",
+   "rid": "R025",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.tbs.opus.r1~haiku1",
+   "arm": "tbs",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k21",
+   "item": "primary on-call schedule",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "      team: cardauth-secondary\n    - level: 3\n      team: payments-ic\n  prohibited_routes:\n    - payments-secondary\n    - payments-em\n    - >>fraud-primary<<\npages:\n  condition_hold: 7m\n  deploy_mutes: prohibited\n  alerts:\n    - name: global_edge_auth_5xx\n      metric: global edge auth 5xx rate\n ",
+   "rid": "R026",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.tbs.opus.r1~haiku1",
+   "arm": "tbs",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k12",
+   "item": "level-2 escalation target",
+   "tags": [
+    "superseded"
+   ],
+   "excerpt": "     team: cardauth-primary\n    - level: 2\n      team: cardauth-secondary\n    - level: 3\n      team: payments-ic\n  prohibited_routes:\n    - >>payments-secondary<<\n    - payments-em\n    - fraud-primary\npages:\n  condition_hold: 7m\n  deploy_mutes: prohibited\n  alerts:\n    - name: global_edge_auth_5xx\n   ",
+   "rid": "R027",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.nl.haiku.r0~haiku0",
+   "arm": "nl",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k20",
+   "item": "global low-traffic paging floor",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "- name: ap-southeast-2\n          requests_per_second: 190\n          included: true\n        - name: us-west-2\n          requests_per_second: >>310<<\n          included: false\n          reason: drained\n      sustained_duration_minutes: 7\n      pagerduty_routing: cardauth-primary\n    - nam",
+   "rid": "R028",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.thread~haiku0",
+   "arm": "thread",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k16",
+   "item": "non-paging warning Slack channel",
+   "tags": [
+    "superseded"
+   ],
+   "excerpt": "s (also posted to internal issuer status board)\n    - certificate expiry reminders\n  do_not_use: \"#cardauth-alerts-staging (staging only), #>>payments-alerts<<\"\n\nrunbooks:\n  location: TODO\n</parameter>\n```",
+   "rid": "R029",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.tbs.haiku.r0~haiku2",
+   "arm": "tbs",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k12",
+   "item": "level-2 escalation target",
+   "tags": [
+    "superseded"
+   ],
+   "excerpt": "      team: cardauth-primary\n    - level: L2\n      team: cardauth-secondary\n    - level: L3\n      team: payments-ic\n  excluded_teams:\n    - >>payments-secondary<<\n    - payments-em\n  paging_destination: TODO\nalerts:\n  paging:\n    - id: error-page\n      metric: global edge 5xx ratio\n      condition: \">",
+   "rid": "R030",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.nl.haiku.r0~haiku0",
+   "arm": "nl",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k17",
+   "item": "production availability SLO",
+   "tags": [
+    "distractor"
+   ],
+   "excerpt": "5\n  window: rolling_30_days\n  scope:\n    included: [cardauth-prod]\n    excluded: [cardauth-sandbox, cardauth-legacy]\n  sandbox_slo_percent: >>99.5<<\nrouting:\n  escalation:\n    - level: 1\n      target: cardauth-primary\n      ack_timeout_minutes: 12\n    - level: 2\n      target: cardauth-se",
+   "rid": "R031",
+   "class": "checker_miss"
+  },
+  {
+   "row": "W03.tbs.haiku.r0~haiku1",
+   "arm": "tbs",
+   "task": "W03-cardauth-paging-policy",
+   "check": "k16",
+   "item": "non-paging warning Slack channel",
+   "tags": [
+    "superseded"
+   ],
+   "excerpt": "e\n      - single-host errors\n      - cert expiry\n    paging: never\n    destination: \"#cardauth-alerts\"\n    excluded_destinations:\n      - \"#>>payments-alerts<<\"\n      - \"#cardauth-alerts-staging\"\n```",
+   "rid": "R032",
+   "class": "checker_miss"
+  }
+ ]
+}

@@ -1,0 +1,865 @@
+{
+ "schema": "tbs.work-order-tasks/0.1",
+ "provenance": "EXP-0015 condensed-handoff pilot (dev data, never held-out). W03 by author A, W04 by author B: two fresh general-purpose subagents (default model) working blind under research/experiments/EXP-0015/author_brief_template.md. Source sha256: W03.json cbbbb80b348cf6b2df60435bc0553181a159141df9b2c5591d6b7ff3f9f8d07f, W04.json 6db4d85f01df253e478bb2498fb7abb619977ab3eed72a30b39253ff35d5bc4e",
+ "tasks": [
+  {
+   "id": "W03-cardauth-paging-policy",
+   "prose": "Priya: Morning all. Kicking off the cardauth paging policy rework today. The current setup is basically page-on-everything, and Tomasz got woken up eleven times last week, which is not a policy, it's a hazing ritual. I'll throw out a strawman for the production service and we can argue it into shape.\nTomasz: Eleven is generous, I stopped counting around Thursday. Coffee first, then opinions.\nMarcus: Thanks for picking this up. For context, the incident review last week basically concluded that we page too much and still detect the wrong things. Fewer, better pages is the goal.\nPriya: That's the plan. Fewer pages, each one meaning a human has to do something right now.\nIfe: I'm around. I'll lurk and ask annoying questions, as is tradition.\nTomasz: For the record, the eleven were four disk warnings, three cert reminders, two flaps on the same alert and two real ones. Only the two real ones needed a human.\nDana: I've got the last quarter of alert history exported, so if anyone wants a proposal replayed against real data, ping me.\nPriya: Strawman, part one: the SLO stays as it is, 99.95% availability for production cardauth over a rolling 30 days. That's the number the merchant contracts reference, so I don't want to reopen it here.\nDana: Agreed. Just flagging, because it has bitten us before: the sandbox environment, the merchant test env, only promises 99.5%, and people have copied that number into prod configs more than once. Prod is 99.95, full stop.\nMarcus: Yep, contracts say 99.95 for prod. Put the SLO at the top of whatever we write so on-call knows what they're defending at 3am.\nPriya: Part two, routing. Primary is the cardauth-primary schedule in PagerDuty. If primary doesn't ack, L2 goes to the shared payments-secondary rotation, and L3 goes to the payments EM rotation, payments-em.\nDana: Can we not use payments-secondary? That rotation covers four services and half the people on it have never opened the cardauth repo. We set up cardauth-secondary last month with six engineers who all know the auth flow end to end.\nMarcus: Makes sense to me. L2 should be cardauth-secondary.\nPriya: Fine by me, cardauth-secondary for L2.\nMarcus: And while we're here, L3. Please don't send pages to payments-em at 3am. I am not useful at 3am and neither is Rhea. If something gets past two engineers it's an incident, so L3 should be the incident commander rotation, payments-ic.\nPriya: Ha, fair. L3 is payments-ic then.\nDana: Rhea says thanks in advance for not paging her at night.\nMarcus: Rhea has been very clear about that in every one-on-one this quarter.\nIfe: +1. The ICs actually want those pages. They complained last quarter that they were hearing about auth incidents from merchants before they heard from us.\nTomasz: Who's actually on cardauth-secondary right now? I want to make sure it isn't the same people who are on primary that week.\nDana: Six engineers, and the scheduler won't put anyone on both in the same week. Two of them are new hires shadowing, but they're always paired with someone senior.\nIfe: Small thing while we're on routing: the PagerDuty service still has fraud-primary attached as a fallback escalation from the migration. That has to go, the fraud team shouldn't be getting cardauth pages.\nMarcus: Yes, please rip that out. fraud-primary has nothing to do with this policy.\nPriya: Part three, ack timeout. I'd say 12 minutes at each level before it escalates to the next one.\nMarcus: 12 feels long for payments. Every minute of auth failures is real money and real customers standing at a till. Could we do 6 minutes?\nTomasz: 6 minutes is going to hurt. Getting onto the prod bastion from bed means VPN, then the hardware key, then the break-glass approval, and that's 4 to 5 minutes on a good day. With 6 we'd be escalating to L2 while primary is literally halfway through logging in, and then two people are awake for one alert.\nDana: Also, ack isn't the same as fixing. Acking fast is easy if you're already awake. The point is that whoever acks should be at a keyboard with access, not acking from their phone and falling back asleep.\nIfe: For what it's worth, the escalation history agrees with Tomasz. Most of the slow acks last quarter were people already logging in, not people asleep.\nMarcus: OK, I'm convinced. Back to 12 minutes per level.\nPriya: 12 it is, same at every level.\nIfe: Unrelated, but is anyone else's laptop fan screaming since the MDM update this morning?\nTomasz: Mine sounds like a hair dryer. IT says it's the indexing job and it should calm down by lunch.\nDana: Mine rebooted twice during standup. Very on brand for a Monday.\nIfe: My fan just stopped. Either the indexing finished or the laptop gave up.\nPriya: Let's call that a win and move on. Part four, the actual paging alerts. Error rate first: page when the 5xx ratio on auth requests goes above 1%.\nDana: I ran last month's data against that. 1% would have paged nine times, and seven of those were issuer blips that cleared on their own before anyone could do anything. I'd go to 3%.\nMarcus: 3% feels loose. At peak that's something like 1,400 failed auths a minute before anyone gets woken up. What about 2.5%?\nDana: I replayed it: 2.5% would have caught both real incidents last month and only one of the blips. I can live with that.\nPriya: 2.5% it is for the 5xx page.\nIfe: Does the 5xx ratio include issuer declines?\nDana: No, a decline is a 200 with a decline code. 5xx is us failing, not the issuer saying no.\nTomasz: And to be clear, that's the ratio across all auth requests at the edge, not per merchant. Per-merchant spikes are a fraud-team problem and they have their own tooling.\nPriya: Correct, global ratio at the edge. Related: evaluation window. I want every paging alert to require the condition to hold for 7 minutes before it fires. The issuer failovers usually resolve in under five, so that kills most of the flapping.\nTomasz: Works for me as long as it's the same window for every paging alert, no per-alert snowflakes. I don't want to memorise a table at 3am.\nPriya: Same window for all of them, yes.\nDana: I'll replay the whole set against the alert history once it's written down, so we know roughly how many pages a week to expect.\nIfe: Doesn't the window stack on top of the ack timeout before L2 hears about anything?\nMarcus: It does, and I've made my peace with it. Noise is what got us here, not slowness.\nMarcus: brb, standup for the checkout team. Keep arguing without me.\nIfe: Do we silence pages during deploys? The old policy had a deploy mute.\nPriya: No mutes. If a deploy breaks auth, that's exactly when we want the page. The pipeline has its own rollback checks anyway.\nDana: Agreed, the deploy mute is how we missed the bad config push in the spring.\nTomasz: I still have the screenshot from that night, every panel green while auth was on fire. Framing it for the offsite.\nMarcus: Back. Skimmed the thread, all looks sane so far.\nPriya: Latency next. Dana, what's the scheme timeout we have to stay under?\nDana: The card networks give us 2,405 ms end to end before issuer stand-in processing kicks in. Sorry, typo, I meant 2,450 ms.\nIfe: Is that the same for every network?\nDana: Close enough that we use the tightest one, which is the 2,450.\nPriya: Then I'd page when edge p99 crosses 80% of that. That leaves headroom to act before stand-in starts approving or declining things on our behalf.\nTomasz: 80% of the scheme timeout, measured at the gateway edge, not inside the service, right? Otherwise we miss TLS and queueing time and the page fires too late.\nPriya: Yes, edge p99, aggregated across the fleet. A single slow pod is a warning, not a page.\nDana: Heads up so nobody copies the wrong thing: cardauth-legacy, the old v1 gateway that still serves the three holdout merchants, has its own latency page at 2,700 ms. That's legacy-only and it gets switched off in January. Please don't copy it into the new policy.\nIfe: Good to know. I'd have copied it, honestly, it's the first thing that comes up when you search the alert configs.\nDana: That's exactly why I mentioned it. Search results are where bad thresholds go to breed.\nIfe: Is the legacy gateway in scope for this policy at all?\nMarcus: No. This policy covers the new production cardauth service only. Legacy keeps its own config until it's gone.\nPriya: Next, low traffic. A silent drop in auth volume is usually worse than errors, because it means traffic is going somewhere else or a load balancer is quietly eating it. Each region has a floor set from its overnight trough: us-east-1 is 1,240 auths/s, eu-west-1 is 565 auths/s, ap-southeast-2 is 190 auths/s.\nPriya: Sorry, typo, I meant 655 for eu-west-1, not 565.\nIfe: What about us-west-2? The old capacity dashboard still shows a 310/s floor for it.\nDana: us-west-2 was drained in August and carries zero auth traffic now. Ignore the 310, that dashboard is stale and I'll ask for it to be archived.\nPriya: Right. And I don't want three regional pages that all fire together when something global breaks. One global low-traffic page: fire when total auth volume drops below the sum of the floors of the three live regions.\nTomasz: Should that be time-of-day aware? The floors come from the overnight trough, so during the day it would only fire on a real collapse.\nPriya: That's intentional for now. Trough-based floors mean it only fires when something is badly wrong. A time-of-day version is a problem for later.\nTomasz: One page, global, sum of the live regions. Fine by me.\nPriya: Last paging alert: issuer timeouts. The baseline issuer timeout rate over the last quarter is 1.2% of auth attempts. I'd page at three times the baseline.\nTomasz: Across all issuers or per issuer? One big issuer going down can drag the global number a long way.\nPriya: Global, across all issuers. A single-issuer outage gets a Slack warning and goes on the issuer status board.\nIfe: Is that the board the support team watches, or the internal one?\nPriya: The internal one. Support gets a summary from it, they don't need the raw feed.\nDana: Three times baseline is fine. But can we make sure every threshold in the written policy is an absolute number, not 80% of X or 3x baseline? PagerDuty event rules can't do relative thresholds, and nobody wants to do arithmetic at 3am.\nPriya: Agreed, absolute numbers everywhere in the policy.\nIfe: Do we also page on SLO burn rate? Some teams do fast-burn pages.\nPriya: Not in this version. Burn-rate alerts go to Slack as warnings for now and we revisit once we have data. Which brings me to the non-paging stuff: warnings, so slow SLO burn, single-host errors, cert expiry reminders, go to Slack, never PagerDuty. I'd send them to #payments-alerts.\nTomasz: Fine on burn rate. Those pages are great in theory and terrible when the math is wrong at night.\nDana: #payments-alerts is a firehose. Forty-odd services post there and nobody reads it. Can we make a dedicated #cardauth-alerts?\nMarcus: Yes, make the channel. And do warnings ever page, even during business hours?\nPriya: Never. Warnings are Slack only, any time of day. If something is urgent it should be one of the four paging alerts.\nIfe: Created #cardauth-alerts. Note there's already #cardauth-alerts-staging that the staging deploys post into; keep that one for staging only.\nPriya: Perfect, prod warnings go to #cardauth-alerts.\nMarcus: Before I forget: the offsite moved to the week after, the venue double-booked us. Same hotel.\nTomasz: Same hotel means the good breakfast, so I'm not complaining.\nIfe: Does the new date still include the boat thing?\nMarcus: Sadly yes. The boat thing survives every reschedule.\nIfe: I'm bringing seasickness tablets for everyone. Consider it a team-building investment.\nTomasz: Also, whoever keeps finishing the oat milk and putting the empty carton back in the fridge, I see you.\nDana: Not me, I drink it black like a responsible on-call engineer.\nIfe: It was me. I'll buy two cartons tomorrow as penance.\nTomasz: One more push on the ack timeout, sorry. Rhea asked in the incident review whether we should go to 6 minutes after all, given the September outage.\nMarcus: We talked it through above. Staying at 12 minutes. September was a detection problem, not an ack problem, and the evaluation window plus the new low-traffic page is what fixes detection.\nPriya: Agreed, no change.\nDana: I'll update the runbook links once the policy exists. The runbooks still point at the old wiki space.\nIfe: Who's writing the policy itself?\nMarcus: Ife, could you write up the paging policy from this thread when you get a chance?",
+   "work_order": "Write the production alerting and paging policy for the cardauth card-authorization service as one YAML document.",
+   "reference_artifact": "policy: cardauth-production-paging\nservice: cardauth\nenvironment: production\nslo:\n  availability: \"99.95%\"\n  window: 30d\nescalation:\n  ack_timeout_minutes: 12\n  levels:\n    - level: 1\n      schedule: cardauth-primary\n    - level: 2\n      schedule: cardauth-secondary\n    - level: 3\n      schedule: payments-ic\npaging:\n  sustained_for_minutes: 7\n  deploy_suppression: none\n  alerts:\n    - name: auth-5xx-ratio\n      condition: 5xx ratio across all auth requests at the edge above 2.5%\n    - name: edge-p99-latency\n      condition: fleet-aggregated edge p99 latency above 1960 ms\n    - name: global-low-traffic\n      condition: total auth volume across us-east-1, eu-west-1 and ap-southeast-2 below 2085 auths/s\n    - name: issuer-timeouts\n      condition: issuer timeout rate across all issuers above 3.6% of auth attempts\nwarnings:\n  route: slack\n  channel: \"#cardauth-alerts\"\n  pages: false\n",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "production availability SLO",
+     "any_of": [
+      "(?<![\\d.])99\\.95(?![\\d])",
+      "(?<![\\d.])0\\.9995(?![\\d])"
+     ],
+     "evidence": [
+      "the SLO stays as it is, 99.95% availability for production cardauth over a rolling 30 days",
+      "Prod is 99.95, full stop."
+     ],
+     "note": "Production availability SLO is 99.95%, stated once and never changed."
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "primary on-call schedule",
+     "any_of": [
+      "cardauth-primary"
+     ],
+     "evidence": [
+      "Primary is the cardauth-primary schedule in PagerDuty."
+     ],
+     "note": "Level 1 pages the cardauth-primary PagerDuty schedule."
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "level-2 escalation target",
+     "any_of": [
+      "cardauth-secondary"
+     ],
+     "evidence": [
+      "L2 should be cardauth-secondary.",
+      "Fine by me, cardauth-secondary for L2."
+     ],
+     "note": "Proposed as the shared payments-secondary rotation, changed to the dedicated cardauth-secondary rotation."
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "level-3 escalation target",
+     "any_of": [
+      "payments-ic(?![\\w-])"
+     ],
+     "evidence": [
+      "so L3 should be the incident commander rotation, payments-ic.",
+      "L3 is payments-ic then."
+     ],
+     "note": "Proposed as the payments-em rotation, changed to the incident commander rotation payments-ic."
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "escalation ack timeout per level",
+     "any_of": [
+      "(?<![\\d.])12\\s*(?:m|min|mins|minutes?)\\b",
+      "(?<![\\d.])720\\s*(?:s|sec|secs|seconds?)\\b",
+      "\\btwelve\\s+min",
+      "min(?:ute)?s?[\"']?\\s*[:=]\\s*[\"']?12(?![\\d.])",
+      "sec(?:ond)?s?[\"']?\\s*[:=]\\s*[\"']?720(?![\\d.])",
+      "(?:ack|escalat|delay|timeout|after)\\w*[\"']?\\s*[:=]\\s*[\"']?12(?![\\d.])"
+     ],
+     "evidence": [
+      "Back to 12 minutes per level.",
+      "Staying at 12 minutes."
+     ],
+     "note": "Proposed at 12 minutes, cut to 6, reverted to 12 and held when 6 was raised again."
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "5xx error-ratio paging threshold",
+     "any_of": [
+      "(?<![\\d.])2\\.5(?![\\d])",
+      "(?<![\\d.])0\\.025(?![\\d])"
+     ],
+     "evidence": [
+      "2.5% it is for the 5xx page."
+     ],
+     "note": "Proposed at 1%, pushed to 3%, settled at 2.5%."
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "non-paging warning Slack channel",
+     "any_of": [
+      "cardauth-alerts(?![\\w-])"
+     ],
+     "evidence": [
+      "Perfect, prod warnings go to #cardauth-alerts."
+     ],
+     "note": "Proposed #payments-alerts, changed to the dedicated #cardauth-alerts channel."
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "paging alert sustain window",
+     "any_of": [
+      "(?<![\\d.])7\\s*(?:m|min|mins|minutes?)\\b",
+      "(?<![\\d.])420\\s*(?:s|sec|secs|seconds?)\\b",
+      "\\bseven\\s+min",
+      "min(?:ute)?s?[\"']?\\s*[:=]\\s*[\"']?7(?![\\d.])",
+      "sec(?:ond)?s?[\"']?\\s*[:=]\\s*[\"']?420(?![\\d.])",
+      "(?:for|window|sustain|duration|pending|hold)\\w*[\"']?\\s*[:=]\\s*[\"']?7(?![\\d.])"
+     ],
+     "evidence": [
+      "I want every paging alert to require the condition to hold for 7 minutes before it fires."
+     ],
+     "note": "Every paging alert must hold for 7 minutes before firing; the same window applies to all paging alerts."
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "item": "edge p99 latency paging threshold",
+     "any_of": [
+      "(?<![\\d.])1,?960(?![\\d.])",
+      "(?<![\\d.])1\\.96(?![\\d])"
+     ],
+     "evidence": [
+      "Sorry, typo, I meant 2,450 ms.",
+      "Then I'd page when edge p99 crosses 80% of that.",
+      "every threshold in the written policy is an absolute number"
+     ],
+     "inputs": [
+      [
+       "(?<![\\d.])2,?450(?![\\d.])"
+      ],
+      [
+       "(?<![\\d.])80\\s*%"
+      ]
+     ],
+     "note": "Page at 80% of the corrected 2,450 ms scheme timeout: 0.8 x 2,450 = 1,960 ms, written as an absolute threshold."
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "item": "global low-traffic paging floor",
+     "any_of": [
+      "(?<![\\d.])2,?085(?![\\d.])",
+      "(?<![\\d.])125,?100(?![\\d.])"
+     ],
+     "evidence": [
+      "us-east-1 is 1,240 auths/s",
+      "Sorry, typo, I meant 655 for eu-west-1, not 565.",
+      "ap-southeast-2 is 190 auths/s",
+      "fire when total auth volume drops below the sum of the floors of the three live regions"
+     ],
+     "inputs": [
+      [
+       "(?<![\\d.])1,?240(?![\\d.])"
+      ],
+      [
+       "(?<![\\d.])655(?![\\d.])"
+      ],
+      [
+       "(?<![\\d.])190(?![\\d.])"
+      ]
+     ],
+     "note": "The global floor is the sum of the three live regional floors: 1,240 + 655 + 190 = 2,085 auths/s (drained us-west-2 excluded)."
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "item": "issuer-timeout paging threshold",
+     "any_of": [
+      "(?<![\\d.])3\\.6(?![\\d])",
+      "(?<![\\d.])0\\.036(?![\\d])"
+     ],
+     "evidence": [
+      "The baseline issuer timeout rate over the last quarter is 1.2% of auth attempts.",
+      "I'd page at three times the baseline.",
+      "every threshold in the written policy is an absolute number"
+     ],
+     "inputs": [
+      [
+       "(?<![\\d.])1\\.2\\s*%"
+      ],
+      [
+       "\\bthree times\\b",
+       "(?<![\\d.])3\\s*x\\b"
+      ]
+     ],
+     "note": "Page at three times the 1.2% baseline: 3 x 1.2% = 3.6%, written as an absolute threshold."
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "level-2 escalation target",
+     "any_of": [
+      "payments-secondary"
+     ],
+     "evidence": [
+      "L2 should be cardauth-secondary."
+     ],
+     "trap_evidence": [
+      "L2 goes to the shared payments-secondary rotation"
+     ],
+     "note": "The shared payments-secondary rotation was replaced by cardauth-secondary."
+    },
+    {
+     "id": "k13",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "level-3 escalation target",
+     "any_of": [
+      "payments-em(?![\\w-])"
+     ],
+     "evidence": [
+      "so L3 should be the incident commander rotation, payments-ic."
+     ],
+     "trap_evidence": [
+      "L3 goes to the payments EM rotation, payments-em."
+     ],
+     "note": "The payments-em rotation was replaced by payments-ic for L3."
+    },
+    {
+     "id": "k14",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "escalation ack timeout per level",
+     "any_of": [
+      "(?<![\\d.])6\\s*(?:m|min|mins|minutes?)\\b",
+      "(?<![\\d.])360\\s*(?:s|sec|secs|seconds?)\\b",
+      "\\bsix\\s+min",
+      "min(?:ute)?s?[\"']?\\s*[:=]\\s*[\"']?6(?![\\d.])",
+      "sec(?:ond)?s?[\"']?\\s*[:=]\\s*[\"']?360(?![\\d.])",
+      "(?:ack|escalat|delay|timeout|after)\\w*[\"']?\\s*[:=]\\s*[\"']?6(?![\\d.])"
+     ],
+     "evidence": [
+      "Back to 12 minutes per level.",
+      "Staying at 12 minutes."
+     ],
+     "trap_evidence": [
+      "Could we do 6 minutes?",
+      "whether we should go to 6 minutes after all"
+     ],
+     "note": "6 minutes was proposed twice and rejected both times; the ack timeout stays at 12 minutes."
+    },
+    {
+     "id": "k15",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "5xx error-ratio paging threshold",
+     "any_of": [
+      "(?<![\\d.])3(?:\\.0+)?\\s*%",
+      "(?<![\\d.])0\\.03(?![\\d])",
+      "(?:pct|percent)\\w*[\"']?\\s*[:=]\\s*[\"']?3(?![\\d.])"
+     ],
+     "evidence": [
+      "2.5% it is for the 5xx page."
+     ],
+     "trap_evidence": [
+      "I'd go to 3%."
+     ],
+     "note": "3% was proposed and rejected as too loose; the threshold is 2.5%."
+    },
+    {
+     "id": "k16",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "non-paging warning Slack channel",
+     "any_of": [
+      "payments-alerts(?![\\w-])"
+     ],
+     "evidence": [
+      "Perfect, prod warnings go to #cardauth-alerts."
+     ],
+     "trap_evidence": [
+      "I'd send them to #payments-alerts."
+     ],
+     "note": "#payments-alerts was replaced by #cardauth-alerts."
+    },
+    {
+     "id": "k17",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "production availability SLO",
+     "any_of": [
+      "(?<![\\d.])99\\.5(?![\\d])",
+      "(?<![\\d.])0\\.995(?![\\d])"
+     ],
+     "evidence": [
+      "Prod is 99.95, full stop."
+     ],
+     "trap_evidence": [
+      "only promises 99.5%"
+     ],
+     "note": "99.5% is the sandbox environment target, not production."
+    },
+    {
+     "id": "k18",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "non-paging warning Slack channel",
+     "any_of": [
+      "cardauth-alerts-staging"
+     ],
+     "evidence": [
+      "Perfect, prod warnings go to #cardauth-alerts."
+     ],
+     "trap_evidence": [
+      "Note there's already #cardauth-alerts-staging that the staging deploys post into"
+     ],
+     "note": "#cardauth-alerts-staging is the staging channel, not the production warning channel."
+    },
+    {
+     "id": "k19",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "edge p99 latency paging threshold",
+     "any_of": [
+      "(?<![\\d.])2,?700(?![\\d.])",
+      "(?<![\\d.])2\\.7\\s*(?:s|sec|secs|seconds?)\\b"
+     ],
+     "evidence": [
+      "Then I'd page when edge p99 crosses 80% of that.",
+      "That's legacy-only and it gets switched off in January."
+     ],
+     "trap_evidence": [
+      "has its own latency page at 2,700 ms"
+     ],
+     "note": "2,700 ms is the cardauth-legacy latency page, which is out of scope."
+    },
+    {
+     "id": "k20",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "global low-traffic paging floor",
+     "any_of": [
+      "(?<![\\d.])310(?![\\d.])"
+     ],
+     "evidence": [
+      "us-west-2 was drained in August and carries zero auth traffic now."
+     ],
+     "trap_evidence": [
+      "still shows a 310/s floor for it"
+     ],
+     "note": "310/s is the stale floor of the drained us-west-2 region and is not part of the policy."
+    },
+    {
+     "id": "k21",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "primary on-call schedule",
+     "any_of": [
+      "fraud-primary"
+     ],
+     "evidence": [
+      "Primary is the cardauth-primary schedule in PagerDuty."
+     ],
+     "trap_evidence": [
+      "the PagerDuty service still has fraud-primary attached as a fallback escalation from the migration"
+     ],
+     "note": "fraud-primary is a leftover fallback from the migration that is being removed; it belongs to the fraud team."
+    }
+   ]
+  },
+  {
+   "id": "W04-geocoding-api-rate-limits",
+   "prose": "Priya: Morning all. Opening this thread to settle the rate-limit and quota policy for the public Meridian Geocoding API v2, so we can hand one agreed policy to the gateway folks and the docs team. v1 keeps whatever it has today until the sunset, so please keep v1 out of scope.\nWei: Morning! Fair warning, the espresso machine on floor four is dead again, so my replies may be slow and grumpy.\nHana: Joining from the budget review, catching up now. Please tag me on anything that touches the pricing page.\nMarcus: Ha, same here. OK, strawman so we have something to argue about. Same three tiers as the pricing page: Free, Pro and Enterprise. Limits are enforced per API key with a token bucket at the gateway, refilled continuously at the tier's sustained rate.\nLena: Token bucket over sliding window is the right call. The gateway already ships a bucket implementation, and the sliding window experiment last year ate a ridiculous amount of memory.\nMarcus: Free: 9 rps sustained, with a quota of 2,500 requests per day. Pro: 40 rps sustained, with a quota of 1.5M requests per month. Enterprise is different because of the regional setup, so let's do that one separately.\nLena: For anyone comparing notes, v1 free was 5,000 requests/day and v1 Pro was 600k/month, both with zero burst control, which is exactly why the scrapers flattened us in April. Please don't treat the v1 numbers as a baseline for anything.\nPriya: Agreed, v1 is a cautionary tale, not a template.\nMarcus: Also proposing that daily quotas reset at midnight Pacific, because that's when billing closes the day and it keeps usage reports lined up with invoices.\nTomás: Quick one from the sales side before we go deep. 40 rps on Pro is going to be a problem. The logistics prospect I've been working with (the warehouse address cleanup project) told us their nightly job needs 75 rps or they'll look elsewhere.\nTomás: For context, they geocode their whole address book every night and their current provider throttles them unpredictably. Consistency matters more to them than the headline number.\nLena: 75 per key is a lot for a self-serve plan. Let me pull the capacity sheet before anyone promises anything.\nTomás: Not promising anything, just flagging it early. They also asked whether a burst would let them spike above the sustained rate at the top of each hour.\nMarcus: Which brings up burst. In a token bucket the bucket size is what lets you burst. I'd like one rule for every tier rather than hand-tuned numbers per plan, otherwise we'll be relitigating it every quarter.\nLena: Proposal: the burst window is 3 ms of the sustained rate, same for every tier.\nLena: sorry, typo, I meant 3 seconds, not milliseconds. A 3 ms burst would be a fun one to explain to customers.\nWei: lol I was about to ask whether we were rate limiting photons now.\nMarcus: 3 seconds works for me. One practical note for whoever writes this up: the gateway config takes the bucket capacity as a token count, not as a window. So capacity = sustained rate times the burst window, and the policy should state that capacity number for each tier rather than the window.\nPriya: Makes sense. One rule, expressed as a concrete number per tier.\nWei: For the docs I'd explain burst in plain words: you can briefly go above your sustained rate until the bucket is empty, then you're back to the sustained rate. Sound right?\nMarcus: Exactly right. The bucket refills continuously, not in chunks, so there's no cliff at the top of each second.\nWei: Perfect, that's an easy diagram. I'll steal the bucket metaphor for the docs and skip the maths.\nWei: While we're on Free, I want to raise abuse. Support saw a cluster of free keys created from the same handful of IP ranges last month, all running flat out at the daily cap. I'd propose lowering the free daily quota to 1,200.\nPriya: I'm sympathetic. Let's pencil in 1,200 for Free and see if anyone screams.\nHana: Finance perspective on Pro: the Pro price was modeled against the 1.5M monthly quota, so if the Pro rate goes up a lot I'd like a heads-up before the pricing page changes.\nPriya: Noted. Marketing owns the pricing page update once this is final, so nothing changes there until we're done here.\nLena: Capacity sheet is back. Free and Pro keys are pinned to a home region, so a key's whole limit lands on one regional pool. A single pool can absorb a Pro key at 55 rps without us adding nodes for the next two quarters. 75 would need the new pool, and that budget isn't approved.\nTomás: Would the logistics folks live with 55? Honestly, maybe, if the burst helps and the quota is a bit bigger. Their peak is short and sharp.\nPriya: Then let's land it: the Pro sustained rate is 55 rps. Not 40, not 75.\nMarcus: Updating my notes, 55 on Pro.\nTomás: Thanks. Could we sweeten Pro on the monthly side to make up for not getting them to 75? Something like 1.75M instead of 1.5M.\nHana: Ran it quickly. 1.75M a month at the current Pro price still clears our margin target, because most Pro keys never get near the cap. Finance is fine with it.\nPriya: Great, the Pro monthly quota is 1.75M then.\nTomás: Out of curiosity, what happens to a Pro customer who burns through the monthly quota with a week left?\nPriya: They're blocked until the monthly reset. No automatic overage on Pro for now; if they need more, that's a conversation with sales about Enterprise.\nTomás: I'll walk the logistics folks through it this afternoon. They also asked whether batch calls count once or per address.\nMarcus: Per address. A batch request consumes one token and one unit of quota for every address in it, otherwise batch becomes the obvious way around the limits.\nWei: Back to the reset time. Midnight Pacific is going to confuse everyone outside the US. Half of our forum threads last year were some version of \"why did my quota reset in the middle of my afternoon\" from people in Europe and Asia.\nMarcus: Billing can translate, honestly. I mostly cared about the reports lining up, and the data team already said they can rebucket on UTC without drama.\nPriya: Then daily quotas reset at 00:00 UTC, and monthly quotas reset at 00:00 UTC on the 1st of each calendar month.\nLena: +1. Our dashboards are already on UTC, so on-call will thank you.\nTomás: Random aside: is anyone going to the Lisbon conference next month? I have a spare pass for the workshop day.\nWei: Me! If it's the vector tiles workshop, absolutely.\nTomás: It is. I'll DM you the details.\nHana: Jealous. My only conference this year was the quarterly close.\nTomás: I'll bring you back pastries, assuming they survive the flight.\nMarcus: Sandbox question came up in standup: does any of this apply to sandbox keys?\nLena: No. Sandbox is its own environment with its own config. It stays at 2 rps and 350 requests per day, so people can test integrations without eating real capacity. Not part of this policy.\nPriya: Right, this policy is production only. Sandbox numbers stay where they are.\nWei: Got it. I'll make sure the docs keep sandbox on a separate page so nobody mixes them up.\nTomás: Another thing from a customer call: the Routing API team just published their Pro plan at 900k requests/month, and the prospect asked why ours is different. Should we line up with routing?\nPriya: No. Routing is a different product with a very different cost profile. Their 900k is theirs; our Pro quota stays where we just put it.\nHana: Agree, and please keep routing numbers far away from our pricing page.\nLena: Reminder that the gateway load test is tomorrow morning, so expect some noise in the alerts channel. Nothing to do with this thread.\nWei: Unrelated, but whoever left the sourdough starter in the team fridge: it has achieved sentience.\nLena: That's mine. His name is Gerald and he's on the on-call rotation now.\nMarcus: Honestly Gerald would be more responsive than some of our pagers.\nMarcus: Also, did anyone else get the offsite invite booked into a meeting room that doesn't exist?\nPriya: That's facilities testing the new booking tool. Ignore it, the real invite comes next week.\nWei: Espresso machine update: facilities says a part is on order. So, decaf from the kitchen until further notice.\nLena: Dark times.\nLena: Enterprise now. Unlike Free and Pro, enterprise keys are served from all three regions at once, and the limiter is regional (a global counter adds too much latency). So each enterprise key gets an allocation in each region.\nLena: Default enterprise allocations per key: us-east-1 210 rps, eu-west-1 140 rps, ap-southeast-1 58 rps.\nLena: sorry, typo on the last one: ap-southeast-1 is 85 rps, not 58. Fat fingers this morning.\nPriya: Customers shouldn't have to care about our regions. The policy should publish a single enterprise rate: the combined number, i.e. the three regional allocations added together. The regional split stays internal.\nMarcus: And the burst rule is the same for enterprise: 3 seconds of that combined rate, published as one capacity number.\nTomás: What about an enterprise quota? Do we cap them?\nPriya: No gateway quota for enterprise. Volume is whatever the contract says and billing handles overage; the gateway only enforces the rate and the burst for them.\nWei: Coming back to the free quota. I pulled the onboarding funnel with Hana. Most developers who upgrade to Pro used well over 1,200 requests on at least one day in their first week. Cutting Free to that would choke exactly the people we want to convert.\nHana: Confirming. The upgrade cohort sits heavily above that line.\nPriya: OK, that changes my mind. Free goes back to 2,500 requests per day. We'll handle the scrapers with a limit of two free keys per account plus the abuse tooling, not with the quota.\nWei: Works for me. I'd rather block the farms than the real developers.\nMarcus: Noted, Free daily quota back to 2,500.\nWei: Sanity check from the support side: limits follow the key, so a customer with two Pro keys gets two separate buckets and two quotas?\nMarcus: Correct. Everything is per key: bucket, quota and counters. That's also why capping free keys per account matters for abuse.\nLena: What do clients actually get when they hit a limit?\nMarcus: HTTP 429 with a Retry-After header, in both cases. The error code in the body says which one: rate_limited when the bucket is empty, quota_exceeded when the daily or monthly quota is used up.\nWei: And on normal responses? Devs love having remaining and limit headers for client-side pacing.\nMarcus: Every response carries RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset, throttled or not.\nLena: v1 used to send a 503 for throttling, which paged on-call for what were really customer mistakes. Glad that's gone. Customer throttling goes to a dashboard now; I only want a page if the gateway itself starts shedding load.\nWei: I'll write a \"handling throttling\" guide with backoff examples that honour Retry-After.\nTomás: The logistics CTO also asked whether we publish our throttling behaviour anywhere. I told him the policy doc will be public and that's what we hold ourselves to.\nHana: Do v1 customers get moved over automatically?\nPriya: No. v1 keys keep v1 behaviour until they move to the v2 endpoints, and the sunset emails will nudge them.\nPriya: Last open item: dates. I'd like the policy effective Tuesday November 17.\nHana: Problem: the Pro terms say existing paying customers get 30 days' notice before limits change, and the notice email can't go out before this Friday because legal is still reviewing the wording.\nPriya: Ugh, fine. Then the policy is effective Tuesday, December 8, 2026, which clears the notice period with a couple of days to spare.\nTomás: Could we go even later, like January 12, so the enterprise renewals land first?\nPriya: No. The enterprise defaults don't change anyone's contract. December 8 stands.\nMarcus: The deploy freeze starts mid-December anyway, so that gives us a week to fix anything weird before the freeze.\nLena: The per-tier throttling dashboards are already built, so we'll see the new limits bite from the first hour.\nMarcus: Good news on mechanics, by the way: the gateway hot-reloads limit config, so switching over on the effective date is a config push, not a deploy.\nTomás: Logistics update: they're fine with the Pro numbers. Their ops lead literally said \"that's plenty\".\nWei: For the forum announcement I'd like a short changelog-style post the week before the effective date, plus a pinned FAQ.\nHana: Fine by me as long as finance reviews the wording on anything that mentions plan limits.\nWei: Great. Thanks everyone, this was way less painful than the v1 thread.\nTomás: Low bar, but I'll take it.\nLena: I'll update the capacity sheet notes and link this thread.\nPriya: @Jordan could you write up the rate-limit policy from this thread? Thanks!",
+   "work_order": "Write the production rate-limit and quota policy for the public Meridian Geocoding API v2 as one JSON document.",
+   "reference_artifact": "{\n  \"api\": \"Meridian Geocoding API v2\",\n  \"environment\": \"production\",\n  \"effective_date\": \"2026-12-08\",\n  \"enforcement\": {\n    \"algorithm\": \"token_bucket\",\n    \"scope\": \"per_api_key\",\n    \"batch_requests\": \"one token and one quota unit per address\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"sustained_rate_rps\": 9,\n      \"burst_capacity_requests\": 27,\n      \"quota\": {\"period\": \"daily\", \"requests\": 2500},\n      \"max_keys_per_account\": 2\n    },\n    \"pro\": {\n      \"sustained_rate_rps\": 55,\n      \"burst_capacity_requests\": 165,\n      \"quota\": {\"period\": \"monthly\", \"requests\": 1750000, \"overage\": \"none\"}\n    },\n    \"enterprise\": {\n      \"sustained_rate_rps\": 435,\n      \"burst_capacity_requests\": 1305,\n      \"quota\": \"none\"\n    }\n  },\n  \"quota_reset\": {\n    \"daily\": \"00:00 UTC\",\n    \"monthly\": \"00:00 UTC on the 1st of each calendar month\"\n  },\n  \"response_headers\": [\"RateLimit-Limit\", \"RateLimit-Remaining\", \"RateLimit-Reset\"],\n  \"over_limit_response\": {\n    \"http_status\": 429,\n    \"headers\": [\"Retry-After\"],\n    \"error_codes\": {\"rate_limit\": \"rate_limited\", \"quota\": \"quota_exceeded\"}\n  }\n}",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "Free tier sustained rate (requests per second)",
+     "any_of": [
+      "(?<!\\d)(?<!\\d[.,])9(?:\\.0+)?(?![.,]?\\d)"
+     ],
+     "evidence": [
+      "Free: 9 rps sustained"
+     ],
+     "note": "Free sustained rate is stated once as 9 rps and never changes."
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "item": "Free tier burst capacity (bucket size in requests)",
+     "any_of": [
+      "(?<!\\d)(?<!\\d[.,])27(?:\\.0+)?(?![.,]?\\d)"
+     ],
+     "evidence": [
+      "Free: 9 rps sustained",
+      "I meant 3 seconds, not milliseconds",
+      "capacity = sustained rate times the burst window"
+     ],
+     "inputs": [
+      [
+       "(?<!\\d)(?<!\\d[.,])9(?![.,]?\\d)"
+      ],
+      [
+       "(?<!\\d)(?<!\\d[.,])3\\s*(?:s|sec|secs|seconds?)\\b",
+       "\\bthree\\s+seconds?\\b"
+      ]
+     ],
+     "note": "Capacity = sustained rate times the 3-second burst window, stated as a token count per tier: 9 x 3 = 27."
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "Pro tier sustained rate (requests per second)",
+     "any_of": [
+      "(?<!\\d)(?<!\\d[.,])55(?:\\.0+)?(?![.,]?\\d)"
+     ],
+     "evidence": [
+      "the Pro sustained rate is 55 rps"
+     ],
+     "note": "Proposed at 40, sales asked for 75, landed at 55 after the capacity review."
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "item": "Pro tier burst capacity (bucket size in requests)",
+     "any_of": [
+      "(?<!\\d)(?<!\\d[.,])165(?:\\.0+)?(?![.,]?\\d)"
+     ],
+     "evidence": [
+      "the Pro sustained rate is 55 rps",
+      "I meant 3 seconds, not milliseconds",
+      "capacity = sustained rate times the burst window"
+     ],
+     "inputs": [
+      [
+       "(?<!\\d)(?<!\\d[.,])55(?![.,]?\\d)"
+      ],
+      [
+       "(?<!\\d)(?<!\\d[.,])3\\s*(?:s|sec|secs|seconds?)\\b",
+       "\\bthree\\s+seconds?\\b"
+      ]
+     ],
+     "note": "Capacity = final Pro sustained rate times the 3-second burst window: 55 x 3 = 165."
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "item": "Enterprise tier sustained rate (requests per second)",
+     "any_of": [
+      "(?<!\\d)(?<!\\d[.,])435(?:\\.0+)?(?![.,]?\\d)"
+     ],
+     "evidence": [
+      "us-east-1 210 rps, eu-west-1 140 rps",
+      "ap-southeast-1 is 85 rps, not 58",
+      "the three regional allocations added together"
+     ],
+     "inputs": [
+      [
+       "(?<!\\d)(?<!\\d[.,])210(?![.,]?\\d)"
+      ],
+      [
+       "(?<!\\d)(?<!\\d[.,])140(?![.,]?\\d)"
+      ],
+      [
+       "(?<!\\d)(?<!\\d[.,])85(?![.,]?\\d)"
+      ]
+     ],
+     "note": "The published enterprise rate is the sum of the regional allocations, with the typo corrected: 210 + 140 + 85 = 435."
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "item": "Enterprise tier burst capacity (bucket size in requests)",
+     "any_of": [
+      "(?<!\\d)(?<!\\d[.,])1[,_ ]?305(?:\\.0+)?(?![.,]?\\d)"
+     ],
+     "evidence": [
+      "us-east-1 210 rps, eu-west-1 140 rps",
+      "ap-southeast-1 is 85 rps, not 58",
+      "3 seconds of that combined rate, published as one capacity number"
+     ],
+     "inputs": [
+      [
+       "(?<!\\d)(?<!\\d[.,])210(?![.,]?\\d)"
+      ],
+      [
+       "(?<!\\d)(?<!\\d[.,])140(?![.,]?\\d)"
+      ],
+      [
+       "(?<!\\d)(?<!\\d[.,])85(?![.,]?\\d)"
+      ],
+      [
+       "(?<!\\d)(?<!\\d[.,])3\\s*(?:s|sec|secs|seconds?)\\b",
+       "\\bthree\\s+seconds?\\b"
+      ]
+     ],
+     "note": "Enterprise burst is 3 seconds of the combined rate: (210 + 140 + 85) x 3 = 1305."
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "Free tier daily quota",
+     "any_of": [
+      "(?<!\\d)(?<!\\d[.,])2[,_ ]?500(?![.,]?\\d)",
+      "(?<![\\d.,])2[.,]5\\s*k\\b"
+     ],
+     "evidence": [
+      "Free goes back to 2,500 requests per day",
+      "Free daily quota back to 2,500"
+     ],
+     "note": "Proposed at 2,500, cut to 1,200 for abuse, then reverted to 2,500 after the funnel data."
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "Pro tier monthly quota",
+     "any_of": [
+      "(?<!\\d)(?<!\\d[.,])1[,_ ]?750[,_ ]?000(?![.,]?\\d)",
+      "(?<![\\d.,])1[.,]75\\s*(?:m\\b|mn\\b|mil\\b|mio\\b|million)",
+      "(?<!\\d)(?<!\\d[.,])1[,_ ]?750\\s*k\\b"
+     ],
+     "evidence": [
+      "the Pro monthly quota is 1.75M then"
+     ],
+     "note": "Raised from 1.5M to 1.75M to compensate for the lower Pro rate."
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "quota reset time zone",
+     "any_of": [
+      "\\bUTC\\b",
+      "\\bGMT\\b",
+      "\\bZulu\\b",
+      "00:00(?::00)?\\s*Z\\b"
+     ],
+     "evidence": [
+      "daily quotas reset at 00:00 UTC"
+     ],
+     "note": "Reset moved from midnight Pacific to 00:00 UTC."
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "item": "policy effective date",
+     "any_of": [
+      "2026-12-0?8(?!\\d)",
+      "\\bDec(?:ember)?\\.?\\s*0?8(?:th)?(?!\\d)",
+      "\\b0?8(?:th)?\\s*(?:of\\s+)?Dec(?:ember)?\\b",
+      "\\b12/0?8/(?:20)?26\\b",
+      "\\b0?8[./]12[./](?:20)?26\\b",
+      "2026/12/0?8(?!\\d)",
+      "20261208"
+     ],
+     "evidence": [
+      "the policy is effective Tuesday, December 8, 2026",
+      "December 8 stands"
+     ],
+     "note": "Moved from November 17 to December 8, 2026 for the 30-day notice; the January 12 idea was rejected."
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "item": "HTTP status returned when a limit or quota is exceeded",
+     "any_of": [
+      "(?<!\\d)429(?!\\d)",
+      "too\\s+many\\s+requests"
+     ],
+     "evidence": [
+      "HTTP 429 with a Retry-After header"
+     ],
+     "note": "Both rate and quota exhaustion return 429."
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "Pro tier sustained rate (requests per second)",
+     "any_of": [
+      "(?<!\\d)(?<!\\d[.,])40(?:\\.0+)?(?![.,]?\\d)"
+     ],
+     "evidence": [
+      "the Pro sustained rate is 55 rps"
+     ],
+     "trap_evidence": [
+      "Pro: 40 rps sustained"
+     ],
+     "note": "The initial 40 rps proposal was superseded by 55."
+    },
+    {
+     "id": "k13",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "Pro tier sustained rate (requests per second)",
+     "any_of": [
+      "(?<!\\d)(?<!\\d[.,])75(?:\\.0+)?(?![.,]?\\d)"
+     ],
+     "evidence": [
+      "the Pro sustained rate is 55 rps"
+     ],
+     "trap_evidence": [
+      "their nightly job needs 75 rps"
+     ],
+     "note": "Sales asked for 75 rps; capacity could not support it and 55 was chosen."
+    },
+    {
+     "id": "k14",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "Free tier daily quota",
+     "any_of": [
+      "(?<!\\d)(?<!\\d[.,])1[,_ ]?200(?![.,]?\\d)",
+      "(?<![\\d.,])1[.,]2\\s*k\\b"
+     ],
+     "evidence": [
+      "Free goes back to 2,500 requests per day"
+     ],
+     "trap_evidence": [
+      "lowering the free daily quota to 1,200",
+      "pencil in 1,200 for Free"
+     ],
+     "note": "The 1,200 cut was reverted back to 2,500."
+    },
+    {
+     "id": "k15",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "Pro tier monthly quota",
+     "any_of": [
+      "(?<!\\d)(?<!\\d[.,])1[,_ ]?500[,_ ]?000(?![.,]?\\d)",
+      "(?<![\\d.,])1[.,]5\\s*(?:m\\b|mn\\b|mil\\b|mio\\b|million)",
+      "(?<!\\d)(?<!\\d[.,])1[,_ ]?500\\s*k\\b"
+     ],
+     "evidence": [
+      "the Pro monthly quota is 1.75M then"
+     ],
+     "trap_evidence": [
+      "with a quota of 1.5M requests per month"
+     ],
+     "note": "The original 1.5M Pro quota was superseded by 1.75M."
+    },
+    {
+     "id": "k16",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "quota reset time zone",
+     "any_of": [
+      "(?<!Asia )(?<!Asia-)(?<!Asia/)Pacific",
+      "\\bPST\\b",
+      "\\bPDT\\b",
+      "America/Los_Angeles",
+      "\\bPT\\b"
+     ],
+     "evidence": [
+      "daily quotas reset at 00:00 UTC"
+     ],
+     "trap_evidence": [
+      "daily quotas reset at midnight Pacific"
+     ],
+     "note": "Midnight Pacific was replaced by 00:00 UTC."
+    },
+    {
+     "id": "k17",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "item": "policy effective date",
+     "any_of": [
+      "2026-11-17(?!\\d)",
+      "\\bNov(?:ember)?\\.?\\s*17(?:th)?(?!\\d)",
+      "\\b17(?:th)?\\s*(?:of\\s+)?Nov(?:ember)?\\b",
+      "\\b11/17/(?:20)?26\\b",
+      "\\b17[./]11[./](?:20)?26\\b"
+     ],
+     "evidence": [
+      "the policy is effective Tuesday, December 8, 2026"
+     ],
+     "trap_evidence": [
+      "effective Tuesday November 17"
+     ],
+     "note": "November 17 was dropped because of the 30-day customer notice requirement."
+    },
+    {
+     "id": "k18",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "sandbox daily request cap (not production)",
+     "any_of": [
+      "(?<!\\d)(?<!\\d[.,])350(?![.,]?\\d)"
+     ],
+     "evidence": [
+      "Sandbox is its own environment with its own config",
+      "this policy is production only"
+     ],
+     "trap_evidence": [
+      "It stays at 2 rps and 350 requests per day"
+     ],
+     "note": "350/day belongs to the sandbox environment, which is out of scope."
+    },
+    {
+     "id": "k19",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "legacy v1 free daily quota",
+     "any_of": [
+      "(?<!\\d)(?<!\\d[.,])5[,_ ]?000(?![.,]?\\d)",
+      "(?<![\\d.])5\\s*k\\b"
+     ],
+     "evidence": [
+      "please keep v1 out of scope",
+      "Please don't treat the v1 numbers as a baseline for anything"
+     ],
+     "trap_evidence": [
+      "v1 free was 5,000 requests/day"
+     ],
+     "note": "5,000/day is the old v1 free quota, not the v2 one."
+    },
+    {
+     "id": "k20",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "legacy v1 Pro monthly quota",
+     "any_of": [
+      "(?<!\\d)(?<!\\d[.,])600[,_ ]?000(?![.,]?\\d)",
+      "(?<!\\d)(?<!\\d[.,])600\\s*k\\b",
+      "(?<![\\d.])0?\\.6\\s*(?:m\\b|mn\\b|million)"
+     ],
+     "evidence": [
+      "please keep v1 out of scope",
+      "Please don't treat the v1 numbers as a baseline for anything"
+     ],
+     "trap_evidence": [
+      "v1 Pro was 600k/month"
+     ],
+     "note": "600k/month is the old v1 Pro quota, not the v2 one."
+    },
+    {
+     "id": "k21",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "item": "Routing API Pro monthly quota (another product)",
+     "any_of": [
+      "(?<!\\d)(?<!\\d[.,])900[,_ ]?000(?![.,]?\\d)",
+      "(?<!\\d)(?<!\\d[.,])900\\s*k\\b",
+      "(?<![\\d.])0?\\.9\\s*(?:m\\b|mn\\b|million)"
+     ],
+     "evidence": [
+      "Routing is a different product with a very different cost profile"
+     ],
+     "trap_evidence": [
+      "their Pro plan at 900k requests/month"
+     ],
+     "note": "900k/month is the Routing API's Pro quota, which the thread explicitly keeps separate."
+    }
+   ]
+  }
+ ]
+}

@@ -150,15 +150,79 @@ def scrub_hashes(text: str) -> str:
     return _HASH_RE.sub("[hash]", text)
 
 
-def fidelity(task: dict[str, Any], text: str) -> dict[str, Any]:
-    """Required values the handoff states (by the artifact checker's patterns), and forbidden ones."""
-    req = [c for c in task["checks"] if c["kind"] == "required"]
-    forb = [c for c in task["checks"] if c["kind"] == "forbidden"]
+def fidelity(task: dict[str, Any], text: str, drop: frozenset[str] = frozenset()) -> dict[str, Any]:
+    """Required values the handoff states (by the artifact checker's patterns), and forbidden ones.
+
+    ``required_stated`` counts literal values (strict). ``carried`` adds each derived value whose
+    ``inputs`` (one pattern list per stated fact it is computed from) all match: a receiver can
+    compute it. Checks in ``drop`` (gold-check verdicts) are left out."""
+    checks = [c for c in task["checks"] if c["id"] not in drop]
+    req = [c for c in checks if c["kind"] == "required"]
+    forb = [c for c in checks if c["kind"] == "forbidden"]
     missing = [c["id"] for c in req if wo.first_match(c["any_of"], text) is None]
+    derivable = [c["id"] for c in req if c["id"] in missing and c.get("inputs")
+                 and all(wo.first_match(pats, text) is not None for pats in c["inputs"])]
     stated_forbidden = [c["id"] for c in forb if wo.first_match(c["any_of"], text) is not None]
+    carried = len(req) - len(missing) + len(derivable)
     return {"required": len(req), "required_stated": len(req) - len(missing),
             "required_share": round((len(req) - len(missing)) / max(1, len(req)), 4),
-            "missing": missing, "forbidden_mentioned": stated_forbidden}
+            "missing": missing, "derivable": derivable, "carried": carried,
+            "carried_share": round(carried / max(1, len(req)), 4),
+            "lost": [i for i in missing if i not in derivable], "forbidden_mentioned": stated_forbidden}
+
+
+# ---- senders as isolated model calls (EXP-0015) -------------------------------------------------
+
+SENDER_SYSTEM = ("You are a software engineer handing work over to a colleague. You have no tools, no "
+                 "repository access and no other context. Work strictly from the material given.")
+
+SENDER_PROMPT = """{brief}
+=== THREAD START ===
+{thread}
+=== THREAD END ===
+
+The work order your colleague will get together with your handoff: {work_order}
+"""
+
+FORMS = ("nl", "tbs")
+
+
+def sender_prompt(task: dict[str, Any], form: str, budget: int = BUDGET_WORDS) -> str:
+    """What a blind sender call sees: its form's brief with the budget, the thread and the work order."""
+    if form not in FORMS:
+        raise ValueError(f"unknown form {form!r}")
+    m = materials(task)
+    brief = brief_tbs(budget) if form == "tbs" else brief_nl(budget)
+    return SENDER_PROMPT.format(brief=brief.strip() + "\n", thread=m["thread"], work_order=m["work_order"])
+
+
+_FENCE = re.compile(r"^```[a-zA-Z]*\s*\n(.*?)\n```\s*$", re.S)
+
+
+def parse_packet_reply(text: str) -> dict[str, Any] | None:
+    """The outermost JSON object in a packet sender's reply (code fences allowed), or None."""
+    s = text.strip()
+    m = _FENCE.match(s)
+    if m:
+        s = m.group(1).strip()
+    lo, hi = s.find("{"), s.rfind("}")
+    if lo < 0 or hi <= lo:
+        return None
+    try:
+        obj = json.loads(s[lo:hi + 1])
+    except ValueError:
+        return None
+    return obj if isinstance(obj, dict) else None
+
+
+def packet_issues(handoff: Any) -> list[str]:
+    """Why a parsed packet cannot be rendered (empty list: it can)."""
+    if not isinstance(handoff, dict) or not handoff.get("intent") or not handoff.get("concepts"):
+        return ["packet needs intent and concepts"]
+    try:
+        return validate_concepts(handoff["concepts"])
+    except Exception as e:  # a malformed reply must become a reported failure, not a crash
+        return [f"unvalidatable packet ({type(e).__name__}: {e})"]
 
 
 def merge(tasks: list[dict[str, Any]], d: Path) -> tuple[dict[str, Any], list[str]]:
