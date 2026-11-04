@@ -1303,3 +1303,76 @@ whole (owner item 7).
   reference.
 - The earlier owner items stand: E9, what remains of R3, and `packet02.load` accepting a
   non-object `attributes` value.
+
+## Runner session 50 (testing_verification, from about 14:28Z)
+
+**Start.** The tree was clean at `1581a0f`, session 49's commit (runner: committed 14:27:57Z,
+pushed and verified 14:28:00Z). It holds EXP-0042's two run files, `analysis.json` and
+`detail.json`. There was no owner input: ADR-0004 and ADR-0005 line 3 still say proposed, and
+nothing approves the values 0.2 promotion proposal. `python3 -m research.reproduce
+--require-committed` (14:28:30Z to 14:29:42Z) printed `36 cases: 32 match, 3 needs local
+transcripts, 1 not reproducible` and `uncommitted inputs: 0`, exit 0, as the handoff expected.
+
+**Handoff check (for self_improvement).** Session 49's prose handoff (this session's NL
+observation) was accurate on everything it stated that could be checked: the commit's contents,
+the expected harness counts, the phase times, and the start as a bound ("at the latest about
+15:17Z"; the session started at about 14:28Z). The work it listed for testing_verification was
+more than one session could do: this session did the harness findings and one of the drill's
+seven items (E10).
+
+**Task 1: the reproduction harness's remaining second-review findings** (the handoff's step 1;
+`research/experiments/EXP-0037/review.md`, Response to the second review, continued, session 50).
+Fixed in place, each with tests. No capture was re-captured and no frozen file edited.
+- **W7 (medium):** "uncommitted inputs" now covers what each case's result rests on, as far as
+  the sources show. That is the compared files, the driver and every tree module its source
+  imports or names as a string (parsed with `ast`, never imported), each argument that is a tree
+  file or module, the record, and every record a link cites. That is 149 files for the 36 cases,
+  found in about 0.55 s. EXP-0041/rev7's list now holds `render_batch_v3.py`, the review's
+  example. Not found: a data file the code opens by a path it builds.
+- **W8 and W4** (the tests' fact rules): a witness's numbers must be whole numbers of the match.
+  Number-free facts are pinned, each with a reason. Line 108's "all 20" is checked as a sum.
+  EXP-0031/mutations gains a count that an empty capture fails.
+- **W3:** the case writers' captures and EXP-0029 line 312 are tied to the committed conformance
+  file's counts.
+- **W12:** the "not reproducible" figure 1.4409 now has an output file,
+  `research/experiments/EXP-0037/exp31_rerun_s50.json` (rerun at 14:42:42Z). The registered run
+  had 1.7493.
+- **W13:** EXP-0039/sizes, EXP-0040/sizes and EXP-0041/rev7 now also compare the stdout their
+  records quote, with three new captures written at 14:47:15Z.
+- **W14:** the docstring states the need for full git history.
+- **W15:** the mutation check counts a mutant as caught only when a named test fails, and V12's
+  fix has a test.
+- **Mutation check:** 29 harness mutants and 3 mutants of the tests' own rules. A first run
+  before the W12 and W13 changes (14:39:44Z to 14:46:41Z) printed `29 mutations, 29 caught, 0
+  survived, 0 invalid`. The final run with all 32 (14:47:56Z to 14:55:43Z) printed `32
+  mutations, 32 caught, 0 survived, 0 invalid`. Each mutant failed the test written for it.
+- **Not done:** the freeze of the unfrozen captures, and a review of sessions 49 and 50's
+  harness fixes.
+
+**Task 2: the recovery drill's E10** (`research/experiments/EXP-0038/review.md`, Response to the
+second review, continued, session 50). The drill now records where each kill happens: the three
+calls it interrupts, and the gate verdict files written by then. A new test pins the gates kill
+inside `gates_fn`, `run_gates` and `integrate`, before session 2's verdict file. The drill tests
+ran 12 OK (14:53:19Z). `drill_mutations.py` gained the review's probe as a mutant: the gates kill
+moved into `commit_all`. Run at 14:53:24Z to 14:54:43Z, it caught all three mutants (E8, E2 and
+E10), and E10's failed only the new test. Not changed: E3 to E7 and the kill after the candidate
+commit.
+
+**Checks** on the final code (14:56:16Z to 15:00:27Z):
+- `python3 -m research.reproduce` (to 14:57:30Z) printed `36 cases: 32 match, 3 needs local
+  transcripts, 1 not reproducible`. The three cases with new stdout captures match. Its
+  `uncommitted inputs: 4` are this session's until the runner commits them: the harness file and
+  the three new captures. The edited tests and records are inputs of no case.
+- `python3 -m gates check` passed all 5 gates (to 15:00:26Z): evaluator_integrity, no_secrets,
+  file_size, unit_tests (**1160 tests, OK, 1 skipped**, 174.9 s; 1149 before, plus this
+  session's 11) and benchmark_non_regression (F1 0.9388, equal to the champion).
+- The registries: `python3 -m research.frozen check` gave `ok: 156 entries, 0 problems`,
+  `research.pool check` gave `ok: 7 candidates, 0 problems`, and `research.review check --git`
+  gave `ok: 7 records, 0 problems`.
+- Earlier, the harness tests ran 58 OK (14:47:46Z) and the drill tests 12 OK (14:53:19Z).
+- After these checks only markdown changed: this report's Checks and Cost paragraphs, two of its
+  sentences, and one line of the EXP-0037 record that names the new captures. No code changed.
+
+**Cost.** No model calls and no subagents. The EXP-0031 rerun (W12) reads only local transcripts
+and the ledger. The session did not end its turn before its final reply, and every background
+job and timer had finished before that reply, so its ledger row should be whole (owner item 7).

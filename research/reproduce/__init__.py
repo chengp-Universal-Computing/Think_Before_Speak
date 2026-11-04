@@ -27,14 +27,24 @@ kept one, and otherwise a capture under ``research/reproduce/expected/``. Each c
 against the lines its record quotes (``Case.quotes``), the figures its record states
 (``Case.facts``) or the number of times a stated thing occurs (``Case.counts``) by
 ``tests/test_reproduce.py``. The CLI prints the git HEAD and lists every
-compared file or driver that is not committed unchanged at HEAD; ``--require-committed`` makes
-that a failure. ``--capture`` writes a missing capture, only from a run whose other checks pass,
-and never overwrites one unless ``--force`` is given; a re-capture is a recorded change, never a
-way to make a case pass.
+input of the selected cases, and every file of the harness, that is not committed unchanged at
+HEAD; ``--require-committed`` makes that a failure. A case's inputs (``inputs``, EXP-0037 second
+review, W7) are its compared files, its driver and every tree module the driver's source imports
+or names as a string (read with ``ast``, never imported), each argument that is a tree file or
+names a tree module, its record, and each record its links cite. Not found: a data file the code
+opens by a path it builds, and a module named only in a data file. ``--capture`` writes a missing capture,
+only from a run whose other checks pass, and never overwrites one unless ``--force`` is given; a
+re-capture is a recorded change, never a way to make a case pass.
+
+"From committed files" means committed with their history. EXP-0028/mutations and
+EXP-0028/defect-rate read ``git show dc39ecb:...``, so in a shallow clone, or in an exported tree
+without ``.git``, they give ``error`` (EXP-0037 review, V13; second review, W14). The cases that
+need local transcripts also read the HEAD (masked in their outputs).
 """
 
 from __future__ import annotations
 
+import ast
 import dataclasses
 import hashlib
 import os
@@ -145,7 +155,11 @@ REC = {
 }
 CONFORMANCE = "docs/protocol/conformance/packets-0.2.json"
 ADR5 = "research/decisions/ADR-0005-cycle3-plan.md"  # its Review (session 39) records the case writers' output
-# EXP-0029's line 312 states the conformance counts that the case writers also print
+# the output of rerunning EXP-0031's registered command on sessions 25-35 (session 50; W12)
+EXP31_RERUN = f"{E}/EXP-0037/exp31_rerun_s50.json"
+# EXP-0029's line 312 states the conformance counts that the case writers also print: line 312 is
+# exp_0027_packet_conformance's run, and both count the committed CONFORMANCE file, which
+# tests/test_reproduce.py checks (W3)
 COUNTS_312 = ((REC[29], 312, "17 cases", r'"cases": 17\b'), (REC[29], 312, "54 rejects", r'"rejects": 54\b'),
               (REC[29], 312, "2 accepts", r'"accepts": 2\b'))
 # exp_0027_packet_conformance.check counts a case in expect_equal and round_trips, and a reject or
@@ -230,13 +244,16 @@ CASES: tuple[Case, ...] = (
          stdout=_x("EXP-0031/mutations"),
          facts=((REC[31], 248, "runs 36 standing and 10 stale-check", r'"killed": "36/36"[\s\S]*"killed": "10/10"'),
                 (REC[31], 250, "none of them by a load error", r'\A(?![\s\S]*"load_error": (?!null))')),
-         counts=((REC[31], 249, "It kills all 46", r'"killed": true\b', 46),)),
+         counts=((REC[31], 249, "It kills all 46", r'"killed": true\b', 46),
+                 # W4: line 250's absence check matches an empty capture; with line 249's 46, it
+                 # also says that each of the 46 killed rows has a null load_error
+                 (REC[31], 249, "It kills all 46", r'"load_error": null,\n +"killed": true\b', 46),)),
     Case("EXP-0031/results", REC[31], "research.experiments.exp_0022", EXP31_ARGS,
          out=f"{E}/EXP-0031/results.json", needs_local=True,
          unreproducible="the registered run (EXP-0031 line 256) read session 35's handoff.json and "
                         "handoff.md from orchestrator/state/, since overwritten by later sessions; rerun "
                         "on sessions 25-35 it drops sender 35's pair (matched_sender_ratio_median 1.4409, "
-                        "registered 1.7493)"),
+                        f"registered 1.7493; the rerun's output is {EXP31_RERUN})"),
     Case("EXP-0031/standing", REC[31], "research.experiments.exp_0031_standing", EXP31_ARGS,
          out=f"{E}/EXP-0031/standing.json", out_masks=(SOURCES_HEAD, SOURCES_LEDGER), needs_local=True,
          note="--sessions 25-35 is added: the registered run took every Cycle 2 session then in the "
@@ -285,19 +302,24 @@ CASES: tuple[Case, ...] = (
          note="the record's block at lines 35 to 44 leaves out four lines it quotes at lines 88 to 91"),
     Case("EXP-0036/h02-k6", REC[36], "research.experiments.exp_0036_h02_k6",
          stdout=_x("EXP-0036/h02-k6"), quotes=((REC[36], 49, 55, False),)),
-    # added by session 46: the record's rows file (its printed block is checked by
-    # tests/test_exp_0039_renderings.py, which pins the same numbers)
+    # added by session 46: the record's rows file; session 50 added the stdout the record quotes
+    # (W13; tests/test_exp_0039_renderings.py pins the same numbers)
     Case("EXP-0039/sizes", REC[39], "research.experiments.exp_0039_renderings", ("--json", OUT),
-         out=f"{E}/EXP-0039/sizes.json"),
-    # added by session 47: the record's rows file (its printed summary is pinned by
-    # tests/test_exp_0040_values02.py)
+         out=f"{E}/EXP-0039/sizes.json", stdout=_x("EXP-0039/sizes"),
+         quotes=((REC[39], 50, 57, False), (REC[39], 58, 60, False), (REC[39], 61, 62, False),
+                 (REC[39], 63, 64, False), (REC[39], 65, 66, False), (REC[39], 67, 68, False),
+                 (REC[39], 69, 72, False)),
+         note="the record's block at lines 50 to 72 leaves out some printed lines (its line 75 says "
+              "which), so each run of consecutive printed lines is quoted"),
+    # added by session 47: the record's rows file; session 50 added the stdout (W13; its summary is
+    # also pinned by tests/test_exp_0040_values02.py)
     Case("EXP-0040/sizes", REC[40], "research.experiments.exp_0040_values02", ("--json", OUT),
-         out=f"{E}/EXP-0040/sizes.json"),
+         out=f"{E}/EXP-0040/sizes.json", stdout=_x("EXP-0040/sizes"), quotes=((REC[40], 80, 83, False),)),
     # added by session 48: REV-0007's batch on values 0.2 (scorer version 3, cross-checked with
-    # version 2); the file holds no times or seconds (its printed lines are pinned by
-    # tests/test_exp_0041_rev7.py)
+    # version 2); the file holds no times or seconds; session 50 added the stdout the record quotes
+    # (W13; tests/test_exp_0041_rev7.py pins the same lines)
     Case("EXP-0041/rev7", REC[41], "research.experiments.exp_0041_rev7", ("--json", OUT),
-         out=f"{E}/EXP-0041/rev7.json"),
+         out=f"{E}/EXP-0041/rev7.json", stdout=_x("EXP-0041/rev7"), quotes=((REC[41], 128, 130, False),)),
     # added by session 49: EXP-0042's analysis by the frozen driver (it rescores the committed
     # chunks and reruns the input checks; no call), and the detail written after the run
     Case("EXP-0042/analysis", REC[42], "research.experiments.exp_0042", ("analyse", "--json", OUT),
@@ -532,10 +554,98 @@ def capture(case: Case, root: Path = ROOT, force: bool = False) -> str:
     return f"{case.name}: wrote {case.stdout} ({len(run.stdout)} bytes)"
 
 
+HARNESS = ("research/reproduce/__init__.py", "research/reproduce/__main__.py")
+MODULE_NAME = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+")  # a dotted module name
+
+
+def module_file(name: str, root: Path = ROOT) -> str:
+    """The tree file that holds a dotted module name ('' when none does, as for the stdlib)."""
+    base = Path(root, *name.split("."))
+    for path in (base.parent / f"{base.name}.py", base / "__init__.py"):
+        if path.is_file():
+            return path.relative_to(root).as_posix()
+    return ""
+
+
+def named_modules(path: Path, module: str) -> set[str]:
+    """The dotted names a source file imports (relative imports resolved against ``module``), and
+    each string constant that is a dotted name or "module:attribute", since the code may import it
+    by name at run time (an argparse default such as ``research.benchmarks.checker_v2``, or a
+    render spec)."""
+    tree = ast.parse(path.read_bytes(), filename=str(path))
+    package = module.split(".") if path.name == "__init__.py" else module.split(".")[:-1]
+    names: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update(a.name for a in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            base = node.module or ""
+            if node.level:
+                if node.level - 1 > len(package):
+                    continue
+                base = ".".join([*package[:len(package) - (node.level - 1)], *([base] if base else [])])
+            if base:
+                names.add(base)
+                names.update(f"{base}.{a.name}" for a in node.names if a.name != "*")
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            name = node.value.partition(":")[0]
+            if MODULE_NAME.fullmatch(name):
+                names.add(name)
+    return names
+
+
+def imports(module: str, root: Path = ROOT, memo: dict[str, set[str]] | None = None) -> list[str]:
+    """The tree files a module rests on (W7): its own file, every tree module it names
+    (``named_modules``), directly or through other tree modules, and each package's
+    ``__init__.py`` on the way. Sources are parsed, never imported."""
+    memo = {} if memo is None else memo
+    files: set[str] = set()
+    seen: set[str] = set()
+    todo = [module]
+    while todo:
+        parts = todo.pop().split(".")
+        for i in range(1, len(parts) + 1):  # importing a.b.c also runs a/__init__.py and a/b/__init__.py
+            name = ".".join(parts[:i])
+            if name in seen:
+                continue
+            seen.add(name)
+            rel = module_file(name, root)
+            if not rel:
+                continue
+            files.add(rel)
+            if rel not in memo:
+                try:
+                    memo[rel] = named_modules(root / rel, name)
+                except (OSError, SyntaxError, ValueError):
+                    memo[rel] = set()
+            todo.extend(memo[rel])
+    return sorted(files)
+
+
+def inputs(case: Case, root: Path = ROOT, memo: dict[str, set[str]] | None = None) -> list[str]:
+    """The tree files a case's result rests on, as far as the sources show (W7): its compared
+    files, its driver and the tree modules it rests on (``imports``), each argument that is a tree
+    file or names a tree module (with that module's imports), its record, and each record its
+    links cite. Not found: a data file the code opens by a path it builds, or a module named only
+    in a data file."""
+    memo = {} if memo is None else memo
+    found = {*case.committed(), case.driver_file(), *imports(case.module, root, memo), case.record}
+    found.update(link[0] for link in (*case.quotes, *case.facts, *case.counts))
+    for arg in case.args:
+        if arg == OUT or os.path.isabs(arg):
+            continue
+        if (root / arg).is_file():
+            found.add(Path(arg).as_posix())
+        elif MODULE_NAME.fullmatch(arg.partition(":")[0]):
+            found.update(imports(arg.partition(":")[0], root, memo))
+    return sorted(found)
+
+
 def uncommitted(cases: list[Case], root: Path = ROOT) -> list[str] | None:
-    """Compared files and drivers that git reports as untracked or modified (None without git)."""
-    paths = sorted({p for c in cases for p in (*c.committed(), c.driver_file()) if (root / p).exists()})
-    paths += ["research/reproduce/__init__.py", "research/reproduce/__main__.py"]
+    """The cases' inputs (``inputs``) and the harness files that git reports as untracked or
+    modified (None without git)."""
+    memo: dict[str, set[str]] = {}
+    paths = sorted({p for c in cases for p in inputs(c, root, memo) if (root / p).exists()} | set(HARNESS))
     try:
         cp = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all", "--", *paths],
                             cwd=root, capture_output=True, text=True, timeout=60)

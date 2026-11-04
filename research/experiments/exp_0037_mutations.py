@@ -5,8 +5,11 @@
 Each mutation copies ``research/``, ``tbs/``, ``docs/`` and ``tests/`` to a temporary directory,
 replaces one piece of ``research/reproduce/__init__.py`` (or of the registry) with what the review
 found wrong, runs ``python3 -m unittest tests.test_reproduce`` there, and prints whether the tests
-failed. A mutation the tests do not catch is printed as ``SURVIVED``. Nothing in the working tree
-is changed.
+failed. ``TEST_MUTATIONS`` do the same to ``tests/test_reproduce.py``, for fixes made in the
+tests' own rules (W4, W8). A mutation is ``caught`` only when the run fails a named test; a run
+whose test module does not load, or that fails without naming a test, is ``INVALID`` (W15: any
+non-zero exit used to count as caught), and one that passes is ``SURVIVED``. Nothing in the
+working tree is changed.
 """
 
 from __future__ import annotations
@@ -21,6 +24,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = "research/reproduce/__init__.py"
+TESTS = "tests/test_reproduce.py"
+LOAD_FAILURE = "unittest.loader._FailedTest"  # how unittest names a test module that did not import
 
 # (review finding, what the mutation does, old text, new text); each old text occurs exactly once
 MUTATIONS = (
@@ -81,45 +86,106 @@ MUTATIONS = (
      "                 if not (root / rel).is_file() or (root / rel).read_bytes() != before[rel]]  # W10\n",
      "                 if (root / rel).read_bytes() != before[rel]]  # W10\n"),
     ("W11", "EXP-0031/mutations without its count of killed mutants",
-     "counts=((REC[31], 249, \"It kills all 46\", r'\"killed\": true\\b', 46),)),", "counts=()),"),
+     "counts=((REC[31], 249, \"It kills all 46\", r'\"killed\": true\\b', 46),\n", "counts=(\n"),
     ("W11", "EXP-0027/conformance without the counts that line 313's 'no mismatches' implies",
      "facts=COUNTS_312 + DERIVED_312 + (", "facts=COUNTS_312 + ("),
     ("W1", "call-costs over every experiment, not EXP-0034 and earlier",
      '("--through", "EXP-0034"), stdout=_x("call-costs"),', 'stdout=_x("call-costs"),'),
+    # session 50: the second review's W7, W4 and V12 (W15: V12's fix had no test)
+    ("W7", "uncommitted lists only the compared files and the drivers, as before",
+     "    paths = sorted({p for c in cases for p in inputs(c, root, memo) if (root / p).exists()} | set(HARNESS))",
+     "    paths = sorted({p for c in cases for p in (*c.committed(), c.driver_file()) if (root / p).exists()}"
+     " | set(HARNESS))"),
+    ("W7", "string constants that name a module are not followed",
+     "        elif isinstance(node, ast.Constant) and isinstance(node.value, str):", "        elif False:"),
+    ("W7", "a package __init__'s relative imports resolved as a module's",
+     '    package = module.split(".") if path.name == "__init__.py" else module.split(".")[:-1]',
+     '    package = module.split(".")[:-1]'),
+    ("W7", "the packages on the way to a module are left out",
+     "        for i in range(1, len(parts) + 1):  # importing a.b.c also runs a/__init__.py and a/b/__init__.py",
+     "        for i in range(len(parts), len(parts) + 1):"),
+    ("W7", "the records the links cite are left out",
+     "    found.update(link[0] for link in (*case.quotes, *case.facts, *case.counts))", "    pass"),
+    ("W7", "the arguments that are tree files are left out",
+     "        if (root / arg).is_file():\n            found.add(Path(arg).as_posix())\n",
+     "        if False:\n            found.add(Path(arg).as_posix())\n"),
+    ("W4", "EXP-0031/mutations without the count of killed rows with a null load_error",
+     "                 (REC[31], 249, \"It kills all 46\", r'\"load_error\": null,\\n +\"killed\": true\\b', 46),)),",
+     "                 )),"),
+    ("V12", "line 108's pattern requires 'with a budget 0' again",
+     r'r"dev\.json arm 3: packets 2 load 2\b[^\n]*\ndev\.json arm 3L',
+     r'r"dev\.json arm 3: packets 2 load 2 with a budget 0\ndev\.json arm 3L'),
+    ("W12", "the unreproducible case's rerun figure no longer that of its output file",
+     "(matched_sender_ratio_median 1.4409, ", "(matched_sender_ratio_median 1.44, "),
+    ("W13", "EXP-0041/rev7's stdout capture without its quote",
+     'stdout=_x("EXP-0041/rev7"), quotes=((REC[41], 128, 130, False),)),', 'stdout=_x("EXP-0041/rev7")),'),
+    ("W13", "EXP-0040/sizes without its stdout capture",
+     'out=f"{E}/EXP-0040/sizes.json", stdout=_x("EXP-0040/sizes"), quotes=((REC[40], 80, 83, False),)),',
+     'out=f"{E}/EXP-0040/sizes.json"),'),
+)
+
+# the same for the rules in the tests themselves (session 50); each old text occurs once in TESTS
+TEST_MUTATIONS = (
+    ("W8", "the number rule is a substring test again",
+     "    return all(n in found for n in NUMBER.findall(witness))",
+     "    return all(n in matched for n in NUMBER.findall(witness))"),
+    ("W8", "the old number pattern, which takes a list's comma into the number",
+     r'NUMBER = re.compile(r"(?<![\w.-])\d+(?:,\d{3})*(?:\.\d+)?(?![\w])")',
+     r'NUMBER = re.compile(r"(?<![\w.-])\d[\d,]*(?:\.\d+)?(?![\w])")'),
+    ("W4", "a number-free fact left out of the pinned list",
+     "    (\"call-costs\", rp.REC[34], 908): \"the regex pins the audit's clean line\",\n", ""),
 )
 
 
-def applicable(text: str) -> list[str]:
+def applicable(text: str, mutations: tuple = MUTATIONS) -> list[str]:
     """Each mutation's id and whether its old text occurs exactly once (for the tests)."""
-    return [f"{i}:{text.count(old)}" for i, (_, _, old, _) in enumerate(MUTATIONS)]
+    return [f"{i}:{text.count(old)}" for i, (_, _, old, _) in enumerate(mutations)]
 
 
-def run_one(old: str, new: str) -> tuple[bool, str]:
+def verdict(returncode: int, stderr: str) -> tuple[str, list[str]]:
+    """'caught' when the run failed a named test, 'survived' when it passed, and 'invalid' when it
+    failed in another way: a test module that did not load, or no test named (W15)."""
+    failing = sorted(set(re.findall(r"^(?:FAIL|ERROR): (\w+)", stderr, flags=re.M)))
+    if returncode == 0:
+        return "survived", failing
+    if LOAD_FAILURE in stderr or not failing:
+        return "invalid", failing
+    return "caught", failing
+
+
+def run_one(old: str, new: str, target: str = TARGET) -> tuple[str, str]:
     with tempfile.TemporaryDirectory(prefix="tbs-mut-") as tmp:
         copy = Path(tmp)
         for d in ("research", "tbs", "docs", "tests"):
             shutil.copytree(ROOT / d, copy / d, ignore=shutil.ignore_patterns("__pycache__"))
-        path = copy / TARGET
+        path = copy / target
         text = path.read_text(encoding="utf-8")
         if text.count(old) != 1:
-            return False, f"not applicable ({text.count(old)} matches)"
+            return "invalid", f"not applicable ({text.count(old)} matches)"
         path.write_text(text.replace(old, new), encoding="utf-8")
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
-        cp = subprocess.run([sys.executable, "-m", "unittest", "tests.test_reproduce"], cwd=copy,
-                            capture_output=True, text=True, env=env, timeout=900)
+        try:
+            cp = subprocess.run([sys.executable, "-m", "unittest", "tests.test_reproduce"], cwd=copy,
+                                capture_output=True, text=True, env=env, timeout=900)
+        except subprocess.TimeoutExpired:
+            return "invalid", "timed out after 900 s"
+        status, failing = verdict(cp.returncode, cp.stderr)
         tail = [x for x in cp.stderr.splitlines() if x.startswith(("FAILED", "OK", "Ran"))]
-        failing = sorted(set(re.findall(r"^(?:FAIL|ERROR): (\w+)", cp.stderr, flags=re.M)))
-        return cp.returncode != 0, " ".join(tail) + (f" [{', '.join(failing)}]" if failing else "")
+        return status, " ".join(tail) + (f" [{', '.join(failing)}]" if failing else "")
 
 
 def main() -> int:
-    survived = 0
-    for finding, what, old, new in MUTATIONS:
-        caught, detail = run_one(old, new)
-        survived += not caught
-        print(f"{finding:<4} {'caught  ' if caught else 'SURVIVED'} {what}: {detail}")
-    print(f"{len(MUTATIONS)} mutations, {len(MUTATIONS) - survived} caught, {survived} survived")
-    return 1 if survived else 0
+    rows = [(m, TARGET) for m in MUTATIONS] + [(m, TESTS) for m in TEST_MUTATIONS]
+    counts = {"caught": 0, "survived": 0, "invalid": 0}
+    for (finding, what, old, new), target in rows:
+        status, detail = run_one(old, new, target)
+        counts[status] += 1
+        label = {"caught": "caught  ", "survived": "SURVIVED", "invalid": "INVALID "}[status]
+        where = " (in the tests)" if target == TESTS else ""
+        print(f"{finding:<4} {label} {what}{where}: {detail}")
+    print(f"{len(rows)} mutations, {counts['caught']} caught, {counts['survived']} survived, "
+          f"{counts['invalid']} invalid")
+    return 0 if counts["caught"] == len(rows) else 1
 
 
 if __name__ == "__main__":

@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import inspect
 import json
 import os
 import signal
@@ -155,9 +156,14 @@ def drill(point: str) -> dict[str, Any]:
             if snap:
                 return  # one kill per drill
             head = _git(repo, "rev-parse", "HEAD")
+            sessions_dir = repo / "orchestrator/state/sessions"
             snap.update(state=state_path.read_bytes(), at=clock.now(), where=where, head=head,
                         branch=_git(repo, "rev-parse", "--abbrev-ref", "HEAD"),
-                        head_pushed=_remote_ref(repo, f"refs/heads/{BRANCH}") == head)
+                        head_pushed=_remote_ref(repo, f"refs/heads/{BRANCH}") == head,
+                        # where the kill is (E10): the calls it interrupts, innermost first, and the
+                        # gate verdicts written by then
+                        frames=[f.function for f in inspect.stack(0)[1:4]],
+                        gate_files=sorted(p.name for p in sessions_dir.glob("session_*_gates.json")))
             raise Kill(where)
 
         def gates_fn(repo_, changed, manifest, champion):
@@ -230,6 +236,7 @@ def drill(point: str) -> dict[str, Any]:
                 outcome = f"error: {type(ex).__name__}: {ex}"
         return {"point": point, "killed": True, "killed_at_s": snap["at"] - START,
                 "branch_at_kill": snap["branch"], "head_pushed_at_kill": snap["head_pushed"],
+                "kill_frames": snap["frames"], "gate_files_at_kill": snap["gate_files"],
                 "stale_lock_pid": pid, "stale_lock_pid_alive": _alive(pid), "lock_seen_at_resume": seen.get("pid"),
                 "agent_calls": agent.calls, "outcome": outcome, **observe(repo, second, snap)}
 

@@ -33,6 +33,10 @@
     recorded (7 state sessions for 8 agent calls), and its session number is used again in the
     ledger (`[2]`, as in R1). The test now pins that. The resume's lock is checked as the
     resumed runner saw it (E2). The kill after the candidate commit is still not drilled.
+  - **Update, runner session 50:** where each kill happens is now recorded (the calls it
+    interrupts, and the gate verdicts written by then). A test pins the gates kill inside the
+    gate call, before the verdict file (E10), so 12 tests now. The result dicts gain
+    `kill_frames` and `gate_files_at_kill`; nothing else in them changed.
 - Plan: `research/decisions/ADR-0005-cycle3-plan.md` §8 and its Review, item 4 (session 39).
 - Code: `research/experiments/exp_0038_recovery_drill.py` (version 2). Tests:
   `tests/test_exp_0038_recovery_drill.py` (11 tests, about 25 s).

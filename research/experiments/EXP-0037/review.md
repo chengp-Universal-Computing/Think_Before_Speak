@@ -291,3 +291,48 @@ ran 48 tests OK at 14:02:00Z; `tests.test_call_costs` 11 OK.
 
 Not fixed in session 49: W3, W4, W7, W8 and W12 to W15 (all low except W7, medium), and the
 loosely linked captures' freeze.
+
+## Response to the second review, continued (runner session 50)
+
+Fixed in place from about 14:31Z, after session 50's step-0 harness run (14:28:30Z to 14:29:42Z on
+the clean tree at `1581a0f`: `36 cases: 32 match, 3 needs local transcripts, 1 not reproducible`,
+`uncommitted inputs: 0`, exit 0). No capture was re-captured and no frozen file was edited; three
+stdout captures are new (W13). Each code fix has a test, and
+`research/experiments/exp_0037_mutations.py` undoes each one in a temporary copy.
+
+| Finding | Disposition |
+|---|---|
+| W7 | **Fixed.** `inputs(case)` lists the tree files a case's result rests on, as far as the sources show: its compared files; its driver and every tree module the driver's source imports, directly or through other tree modules, with each package's `__init__.py` on the way (`imports`); each string constant in those sources that is a dotted module name or a "module:attribute" spec (an argparse default such as `research.benchmarks.checker_v2`, or EXP-0041's `RENDER`); each argument that is a tree file or a module name; its record; and each record its links cite. Sources are parsed with `ast`, never imported. `uncommitted()` checks the union with the 2 harness files: 149 files for the 36 cases, from 84 parsed sources, in about 0.55 s (before: the compared files, the drivers and the harness files). EXP-0041/rev7's list now holds `research/review/render_batch_v3.py` (the review's example) and `tbs/candidates/render02_values_0_2.py`. Not found: a data file the code opens by a path it builds (EXP-0042's `runs/` files, read by `exp_0042 analyse`), and a module named only in a data file (a batch file's render spec). Tests: `test_inputs_hold_imported_modules_and_cited_records` (every registry case, and five named inputs), `test_imports_follow_the_source`, and `test_uncommitted_lists_imported_modules_and_cited_records` (in a committed temporary repository, a changed imported module, string-named module, argument module, cited record and data argument are listed; a changed module that is no input, and a new file, are not). |
+| W8 | **Fixed** (in the tests). `numbers_hold`: each number a witness states must be a whole number of the match, so a witness "2" no longer matches "12 mismatches". The number pattern now takes a comma only before a group of three digits, so `"rejects": 54,` holds 54 (the old pattern read "54,"). Every existing fact passes the stricter rule. Test: `test_numbers_are_whole`. |
+| W4 | **Fixed.** (1) `NUMBER_FREE_FACTS` in `tests/test_reproduce.py` pins the 6 facts whose witness states no number, each with why it still pins something; a new one fails `test_number_free_facts_are_pinned` until it is added. (2) Line 108's "all 20 EXP-0024 packets load" is checked as the sum of the four arms its pattern pins (2 + 2 + 8 + 8, each "packets N load N"): `test_line_108_total`. (3) Line 250's absence check, which an empty capture passes, has a partner: a second count on EXP-0031/mutations requires 46 rows in which `"load_error": null` comes just before `"killed": true` (line 249's 46 with line 250's "none of them by a load error"). `test_wrong_captures_fail_the_links` gains two captures: every mutant row's `load_error` removed (only the new count catches it), and a 47th `"killed": true` outside a row (only the first count does). |
+| W3 | **Linked through the file.** `test_case_writers_count_the_conformance_file`: both case-writer captures equal `{"added": [], "cases": 17, "rejects": 54, "accepts": 2}` built from the committed `packets-0.2.json`'s list lengths, and EXP-0029 line 312 states the same three counts. So line 312 (`exp_0027_packet_conformance`'s run) and the captures count one file. The `"added": []` fact stays on ADR-0005 line 540, session 39's account of running both writers, which is the only record of their output once nothing was left to add. No mutant: the fix checks data, not code. |
+| W12 | **Fixed.** `python3 -m research.experiments.exp_0022 --cycle 2 --sessions 25-35 --out ...` was rerun at 14:42:42Z (2 s): `matched_sender_ratio_median` 1.4409, matched senders 26, 28, 30, 32 and 34. The registered `EXP-0031/results.json` has 1.7493, with sender 35 too. The output is committed as `research/experiments/EXP-0037/exp31_rerun_s50.json` (29,813 bytes, sha256 `54d00a22798e6c6a856558c4ec512f01282e99d242dbb47485a139b6353d9e85`; numbers and hashes only, the longest string a 64-character sha256). The case's reason names it, and `test_unreproducible_figure_has_a_file` checks both figures and the senders against the two files. |
+| W13 | **Fixed.** EXP-0039/sizes, EXP-0040/sizes and EXP-0041/rev7 now also compare their stdout, with new captures written by `--capture` at 14:47:15Z (each from a run whose output file equalled the committed one and whose tree was unchanged), linked by quotes: EXP-0041 lines 128 to 130 (the whole stdout), EXP-0040 lines 80 to 83 (its last 4 lines), and EXP-0039 lines 50 to 72 as 7 runs of consecutive printed lines, since that block leaves some lines out (its line 75 says which). EXP-0042's record quotes no printed block. The captures are not frozen; they have had no review. |
+| W14 | **Fixed** (docstring). "From committed files" means committed with their history: EXP-0028/mutations and /defect-rate read `git show dc39ecb:...`, and give `error` in a shallow clone or a tree without `.git`. |
+| W15 | **Fixed.** `verdict` counts a mutant as caught only when a named test fails. A test module that does not load (`unittest.loader._FailedTest`), a failure that names no test, a timeout, or a mutation whose old text does not occur once is INVALID; a pass is SURVIVED; the check exits 1 unless every mutant is caught. Test: `test_verdict`. V12's fix has a test now: `test_line_108_pins_no_budget` (line 108 states no budget, so a capture with "with a budget 3" still passes it), and a V12 mutant restores the old pattern. |
+
+New captures (sha256):
+
+| File under `research/reproduce/expected/` | sha256 |
+|---|---|
+| `EXP-0039_sizes.txt` (4,457 bytes) | `dc2f72bf4deb3b3575d4c1148c65f27712f969027f168f1d7ef7775269292700` |
+| `EXP-0040_sizes.txt` (5,870 bytes) | `ea8ef4fa025dec94b9f4055eae54a6ab4d47ef3798ac10f1cfdf80ebec3abd52` |
+| `EXP-0041_rev7.txt` (346 bytes) | `86a72de14476d32ab112500039f58e4b9c807f79b15709d98c2c42337d062d90` |
+
+**Mutation check.** The mutation list now has 29 mutants of the harness (the earlier 18; W7 six,
+W4, V12, W12, and W13 two) and 3 of the tests' own rules (`TEST_MUTATIONS`: W8 two, W4). A first
+run before the W12 and W13 changes (14:39:44Z to 14:46:41Z, 26 + 3 mutants) printed `29
+mutations, 29 caught, 0 survived, 0 invalid`, each mutant failing the test written for it (for
+example W7's string-constant mutant failed `test_imports_follow_the_source`,
+`test_inputs_hold_imported_modules_and_cited_records` and
+`test_uncommitted_lists_imported_modules_and_cited_records`; W8's substring rule failed
+`test_numbers_are_whole`). The final run, with all of them (14:47:56Z to 14:55:43Z, 29 + 3
+mutants), printed `32 mutations, 32 caught, 0 survived, 0 invalid`. W12's mutant failed
+`test_unreproducible_figure_has_a_file`, and W13's two failed `test_every_capture_is_linked_to_its_record`
+and `test_every_capture_belongs_to_one_case`.
+
+Tests: `python3 -m unittest tests.test_reproduce tests.test_reproduce_cli tests.test_exp_0037_mutations`
+ran 58 tests OK at 14:47:46Z.
+
+Not done in session 50: the freeze of the loosely linked and the new captures, and a review of
+sessions 49 and 50's fixes. The limit of W7's fix is stated above.

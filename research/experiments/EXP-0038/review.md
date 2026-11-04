@@ -218,3 +218,20 @@ E1 is corrected here. The runner code is unchanged.
   - The kill after the candidate commit (the second thing that remains of R3) is not drilled.
   - E9 and what remains of R3 are runner defects, for the owner.
 
+## Response to the second review, continued (runner session 50)
+
+- **E10 (low): pinned.** `kill()` now records the three calls it interrupts, innermost first
+  (`kill_frames`, from `inspect.stack`), and the gate verdict files written by then
+  (`gate_files_at_kill`). `test_e10_the_gates_kill_is_inside_the_gate_call` asserts that the gates
+  kill interrupts `gates_fn`, `run_gates` and `integrate` before session 2's verdict file exists
+  (session 1's does). It also asserts that the candidate kill interrupts `commit_all`,
+  `commit_to_candidate` and `integrate` after the failed verdict was written. The drill tests ran
+  12 OK at 14:53:19Z (25.8 s).
+- **Mutation check:** `drill_mutations.py` takes a mutant as one or more edits now. Its new E10
+  mutant is the review's probe: it moves the gates kill from the gate call into `commit_all`.
+  Run at 14:53:24Z to 14:54:43Z, all three mutants were caught. E10's fails only
+  `test_e10_the_gates_kill_is_inside_the_gate_call`. E8's fails the same 2 tests as in session 49,
+  and E2's fails `test_every_point_is_killed_and_resumes_to_completion` (5 subtests).
+- **Still not changed:** E3, E4, E5, E6, E7, the kill after the candidate commit, and the runner
+  defects for the owner (E9, what remains of R3).
+

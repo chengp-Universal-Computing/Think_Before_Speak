@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import json
 import re
 import tempfile
 import textwrap
@@ -25,7 +26,28 @@ from pathlib import Path
 from research import reproduce as rp
 
 ROOT = rp.ROOT
-NUMBER = re.compile(r"(?<![\w.-])\d[\d,]*(?:\.\d+)?(?![\w])")
+# a number as a record writes it: thousands groups ("1,176,160") and decimals ("2.07"); a comma
+# that does not start a group of three digits ends it ('"rejects": 54,' holds 54)
+NUMBER = re.compile(r"(?<![\w.-])\d+(?:,\d{3})*(?:\.\d+)?(?![\w])")
+# Facts whose witness states no number (W4), and why each still pins something. A new
+# number-free fact fails test_number_free_facts_are_pinned until it is added here.
+NUMBER_FREE_FACTS = {
+    ("EXP-0027/conformance", rp.REC[29], 313): "no mismatches: the regex pins an empty mismatch list",
+    ("EXP-0028/mutations", rp.REC[29], 108): "line 108's 20 packets are the sum of the four arms the regex "
+                                             "pins (test_line_108_total)",
+    ("EXP-0028/cases", rp.ADR5, 540): 'the regex pins the empty "added" list',
+    ("EXP-0029/cases", rp.ADR5, 540): 'the regex pins the empty "added" list',
+    ("EXP-0031/mutations", rp.REC[31], 250): "an absence check, which an empty capture passes; the second "
+                                             "count on line 249 pins the 46 rows' null load_error",
+    ("call-costs", rp.REC[34], 908): "the regex pins the audit's clean line",
+}
+
+
+def numbers_hold(witness: str, matched: str) -> bool:
+    """Every number the witness states is a whole number of the matched text (V2; W8: "2" is not
+    the number of "12 mismatches")."""
+    found = NUMBER.findall(matched)
+    return all(n in found for n in NUMBER.findall(witness))
 
 
 def _record_lines(record: str, first: int, last: int) -> list[str]:
@@ -70,7 +92,7 @@ def links_hold(case: rp.Case, output: str) -> bool:
     for record, line, witness, pattern in case.facts:
         text = (ROOT / record).read_text(encoding="utf-8").split("\n")[line - 1]
         m = re.search(pattern, output)
-        if witness not in text or m is None or any(n not in m.group(0) for n in NUMBER.findall(witness)):
+        if witness not in text or m is None or not numbers_hold(witness, m.group(0)):
             return False
     for record, line, witness, pattern, count in case.counts:
         text = (ROOT / record).read_text(encoding="utf-8").split("\n")[line - 1]
@@ -126,6 +148,26 @@ class RegistryTest(unittest.TestCase):
                     self.assertFalse(m.startswith(("research.experiments", "research.review", "tbs")),
                                      f"{path.name} imports {m}")
 
+    def test_inputs_hold_imported_modules_and_cited_records(self):  # W7
+        memo: dict[str, set[str]] = {}
+        for c in rp.CASES:
+            found = rp.inputs(c, ROOT, memo)
+            links = [link[0] for link in (*c.quotes, *c.facts, *c.counts)]
+            for rel in (*c.committed(), c.driver_file(), c.record, *links, "research/__init__.py"):
+                self.assertIn(rel, found, c.name)
+            for rel in found:
+                self.assertTrue((ROOT / rel).is_file(), f"{c.name}: {rel}")
+        def inputs_of(name):
+            (case,) = rp.select([name])
+            return rp.inputs(case)
+        self.assertIn("research/review/render_batch_v3.py", inputs_of("EXP-0041/rev7"))  # the review's example
+        self.assertIn("tbs/candidates/render02_values_0_2.py", inputs_of("EXP-0041/rev7"))  # a string constant
+        self.assertIn("research/benchmarks/checker_v2_0_1.py", inputs_of("EXP-0030/0.1"))  # an argument
+        self.assertIn("research/benchmarks/checker_v2.py", inputs_of("EXP-0030/0.2"))  # an argparse default
+        self.assertIn("research/review/batches/REV-0002-checker-v2-0.2.json", inputs_of("EXP-0035/batch"))
+        self.assertIn(rp.ADR5, inputs_of("EXP-0028/cases"))  # cited by a fact
+        self.assertNotIn("research/reproduce/__init__.py", inputs_of("EXP-0033"))  # added by uncommitted
+
     def test_unreproducible_cases_say_why(self):  # V6
         (c,) = rp.select(["EXP-0031/results"])
         self.assertIn("session 35's handoff", c.unreproducible)
@@ -166,10 +208,64 @@ class CaptureLinkTest(unittest.TestCase):
                 self.assertIn(witness, text, f"{c.name}: {record} line {line} does not state {witness!r}")
                 m = re.search(pattern, output)
                 self.assertIsNotNone(m, f"{c.name}: {pattern!r} ({record} line {line})")
-                for number in NUMBER.findall(witness):
-                    self.assertIn(number, m.group(0), f"{c.name}: {witness!r} vs {m.group(0)[:80]!r}")
+                self.assertTrue(numbers_hold(witness, m.group(0)), f"{c.name}: {witness!r} vs {m.group(0)[:80]!r}")
                 n += 1
         self.assertGreaterEqual(n, 30)
+
+    def test_numbers_are_whole(self):  # W8
+        case = rp.Case("w8", rp.REC[29], "research.x", stdout="x",
+                       facts=((rp.REC[29], 95, "nearest-scope check disabled, 2 mismatch",
+                               r"shared cases [\d.]+ mismatches"),))
+        self.assertTrue(links_hold(case, "shared cases 2 mismatches\n"))
+        self.assertFalse(links_hold(case, "shared cases 12 mismatches\n"))  # "2" occurs in "12"
+        self.assertFalse(links_hold(case, "shared cases 2.5 mismatches\n"))
+        self.assertEqual(NUMBER.findall('"rejects": 54, "x": 1,176,160 and 2.07.'), ["54", "1,176,160", "2.07"])
+
+    def test_number_free_facts_are_pinned(self):  # W4
+        free = {(c.name, record, line) for c in rp.CASES for record, line, witness, _ in c.facts
+                if not NUMBER.findall(witness)}
+        self.assertEqual(free, set(NUMBER_FREE_FACTS))
+
+    def test_line_108_total(self):  # W4: "all 20 EXP-0024 packets load" (EXP-0029 line 108)
+        (case,) = rp.select(["EXP-0028/mutations"])
+        (fact,) = [f for f in case.facts if f[:2] == (rp.REC[29], 108)]
+        total = re.search(r"all (\d+) EXP-0024 packets load", _record_lines(rp.REC[29], 108, 108)[0])
+        m = re.search(fact[3], (ROOT / case.stdout).read_text(encoding="utf-8"))
+        arms = re.findall(r"packets (\d+) load (\d+)\b", m.group(0))
+        self.assertEqual(len(arms), 4)
+        self.assertTrue(all(a == b for a, b in arms), arms)
+        self.assertEqual(sum(int(a) for a, _ in arms), int(total.group(1)))
+
+    def test_case_writers_count_the_conformance_file(self):  # W3
+        """The case writers' counts are cited to EXP-0029 line 312, which reports another driver's
+        run; both count the committed conformance file, so tie the captures and the line to it."""
+        data = json.loads((ROOT / rp.CONFORMANCE).read_text(encoding="utf-8"))
+        counts = {k: len(data[k]) for k in ("cases", "rejects", "accepts")}
+        for name in ("EXP-0028/cases", "EXP-0029/cases"):
+            (case,) = rp.select([name])
+            got = json.loads((ROOT / case.stdout).read_text(encoding="utf-8"))
+            self.assertEqual(got, {"added": [], **counts}, name)
+        line = _record_lines(rp.REC[29], 312, 312)[0]
+        self.assertIn(f"{counts['cases']} cases, {counts['rejects']} rejects, {counts['accepts']} accepts", line)
+
+    def test_unreproducible_figure_has_a_file(self):  # W12
+        (case,) = rp.select(["EXP-0031/results"])
+        rerun = json.loads((ROOT / rp.EXP31_RERUN).read_text(encoding="utf-8"))
+        registered = json.loads((ROOT / case.out).read_text(encoding="utf-8"))
+        self.assertEqual((rerun["cycle"], rerun["sessions"]), (2, list(range(25, 36))))
+        self.assertEqual(registered["sessions"], rerun["sessions"])
+        self.assertIn(f"matched_sender_ratio_median {rerun['extras']['matched_sender_ratio_median']}",
+                      case.unreproducible)
+        self.assertIn(f"registered {registered['extras']['matched_sender_ratio_median']}", case.unreproducible)
+        self.assertIn(rp.EXP31_RERUN, case.unreproducible)
+        senders = [m["sender"] for m in rerun["matched_sender"]]
+        self.assertEqual([m["sender"] for m in registered["matched_sender"]], senders + [35])  # 35's pair dropped
+
+    def test_line_108_pins_no_budget(self):  # V12, which had no test (W15): line 108 states no budget
+        (case,) = rp.select(["EXP-0028/mutations"])
+        text = (ROOT / case.stdout).read_text(encoding="utf-8")
+        self.assertEqual(text.count("with a budget 0"), 4)
+        self.assertTrue(links_hold(case, text.replace("with a budget 0", "with a budget 3")))
 
     def test_counts(self):  # W11
         n = 0
@@ -192,6 +288,10 @@ class CaptureLinkTest(unittest.TestCase):
             self.assertIn(old, text)
             return case, text.replace(old, new, count)
         wrong = [changed("EXP-0031/mutations", '"killed": true', '"killed": false'),
+                 # W4: no load_error field in any mutant row (line 250's absence check alone passes it)
+                 changed("EXP-0031/mutations", '"load_error": null,\n', "", -1),
+                 # a 47th "killed": true, outside a mutant row: only the first count catches it
+                 changed("EXP-0031/mutations", '"name": "near ratio 0.99",', '"name": "near ratio 0.99", "killed": true,'),
                  changed("EXP-0027/conformance", '"rejected": 54', '"rejected": 50'),
                  changed("EXP-0027/conformance", '"round_trips": 17', '"round_trips": 0'),
                  changed("EXP-0027/conformance", '"accepted": 2', '"accepted": 1')]
@@ -493,6 +593,57 @@ class RunCaseTest(unittest.TestCase):
         dirty = rp.uncommitted([self.case(out="want_out.txt")], root=self.root)
         self.assertIn("want.txt", dirty)
         self.assertIn("research/fakedrv.py", dirty)
+
+    def _modules(self):
+        """A driver that names tree modules in each way a source can (W7)."""
+        r = self.root / "research"
+        files = {
+            "drv2.py": "import research.sub.deep\nfrom research import other\nimport json\n"
+                       "RENDER = 'research.named:render'\nprint('hello')\n",
+            "sub/__init__.py": "from .pkgmod import y\n",  # relative, in a package's __init__
+            "sub/deep.py": "from . import sibling\n",  # relative, level 1
+            "sub/sibling.py": "def f():\n    from ..helper import x\n    return x\n",  # level 2, in a function
+            "sub/pkgmod.py": "y = 1\n", "helper.py": "x = 1\n", "other.py": "", "named.py": "",
+            "argmod.py": "from research import argdep\n", "argdep.py": "", "unused.py": "",
+        }
+        for rel, text in files.items():
+            (r / rel).parent.mkdir(parents=True, exist_ok=True)
+            (r / rel).write_text(text, encoding="utf-8")
+        (self.root / "cited.md").write_text("one 1\n", encoding="utf-8")
+        (self.root / "data.json").write_text("{}\n", encoding="utf-8")
+        return rp.Case("fake2", "want.txt", "research.drv2", ("--data", "data.json", "--mod", "research.argmod"),
+                       stdout="want.txt", facts=(("cited.md", 1, "one 1", "hello"),))
+
+    def test_imports_follow_the_source(self):  # W7
+        self._modules()
+        got = rp.imports("research.drv2", self.root)
+        want = ["research/__init__.py", "research/drv2.py", "research/helper.py", "research/named.py",
+                "research/other.py", "research/sub/__init__.py", "research/sub/deep.py", "research/sub/pkgmod.py",
+                "research/sub/sibling.py"]
+        self.assertEqual(got, want)  # not unused.py, argmod.py or fakedrv.py; json is not a tree file
+        self.assertEqual(rp.imports("research.sub.sibling", self.root),  # the packages on the way
+                         ["research/__init__.py", "research/helper.py", "research/sub/__init__.py",
+                          "research/sub/pkgmod.py", "research/sub/sibling.py"])
+        self.assertEqual(rp.module_file("research.sub", self.root), "research/sub/__init__.py")
+        self.assertEqual(rp.module_file("json", self.root), "")
+        (self.root / "research" / "broken.py").write_text("import research.other\ndef (\n", encoding="utf-8")
+        self.assertEqual(rp.imports("research.broken", self.root), ["research/__init__.py", "research/broken.py"])
+
+    def test_uncommitted_lists_imported_modules_and_cited_records(self):  # W7
+        import subprocess
+        case = self._modules()
+        git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
+               "-c", "core.hooksPath=/dev/null"]
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        subprocess.run(["git", "add", "-A"], cwd=self.root, check=True)
+        subprocess.run([*git, "commit", "-q", "-m", "tree"], cwd=self.root, check=True)
+        self.assertEqual(rp.uncommitted([case], root=self.root), [])
+        inputs = ["research/sub/sibling.py", "research/named.py", "research/argdep.py", "cited.md", "data.json"]
+        for rel in [*inputs, "research/unused.py", "research/fakedrv.py"]:  # the last two are no inputs
+            path = self.root / rel
+            path.write_text(path.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+        (self.root / "research" / "new.py").write_text("", encoding="utf-8")
+        self.assertEqual(sorted(rp.uncommitted([case], root=self.root)), sorted(inputs))
 
 
 class RealCasesTest(unittest.TestCase):

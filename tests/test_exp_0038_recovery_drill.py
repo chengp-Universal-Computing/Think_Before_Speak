@@ -63,6 +63,16 @@ class RecoveryDrillTest(unittest.TestCase):
         for p in GOOD:
             self.assertEqual(r[p]["branch_at_kill"], d.BRANCH, p)
 
+    def test_e10_the_gates_kill_is_inside_the_gate_call(self):  # E10: pin where the gates kill is
+        killed = f"session_{d.KILL_AT:04d}_gates.json"
+        r = self.res["gates"]
+        self.assertEqual(r["kill_frames"], ["gates_fn", "run_gates", "integrate"])
+        self.assertNotIn(killed, r["gate_files_at_kill"])  # before the runner wrote the verdict
+        self.assertIn(f"session_{d.KILL_AT - 1:04d}_gates.json", r["gate_files_at_kill"])
+        c = self.res["candidate"]
+        self.assertEqual(c["kill_frames"], ["commit_all", "commit_to_candidate", "integrate"])
+        self.assertIn(killed, c["gate_files_at_kill"])  # the failed verdict was written first
+
     def test_session_kill_loses_only_the_killed_calls_ledger_row(self):
         r = self.res["session"]
         self.assertEqual(len(r["ledger_sessions"]), r["agent_calls"] - 1)

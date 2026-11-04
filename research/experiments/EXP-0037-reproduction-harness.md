@@ -11,6 +11,12 @@
     W9 and W10 are fixed, W11 for three of its four probes, and W2's note is corrected
     (`EXP-0037/review.md`, Response to the second review, continued). The harness now also fails
     a case during which any other file of the tree changed. These fixes have had no review.
+    **Update, runner session 50:** the rest of the second review's findings are answered (W3,
+    W4, W7, W8 and W12 to W15; the same file, session 50's section). "Uncommitted inputs" now
+    covers the modules each driver imports or names, file and module arguments, and every record
+    a link cites (W7). EXP-0039/sizes, EXP-0040/sizes and EXP-0041/rev7 now also compare their
+    stdout with new captures (W13), so there are 19 capture files. These fixes have had no review
+    either.
   - The review is not a `tbs.review/0.1` record in `research/review/records/`. Those are for
     frozen pool candidates, which are never fixed in place. The harness is a tool, fixed in place
     after its review.
@@ -18,8 +24,10 @@
 - Code:
   - `research/reproduce/__init__.py` (registry and runner) and `research/reproduce/__main__.py`
     (CLI);
-  - captures in `research/reproduce/expected/` (16 files);
-  - tests in `tests/test_reproduce.py` (33 tests) and `tests/test_exp_0037_mutations.py` (2);
+  - captures in `research/reproduce/expected/` (16 files; 19 since session 50);
+  - tests in `tests/test_reproduce.py` (33 tests; 49 since session 50) and
+    `tests/test_exp_0037_mutations.py` (2; 3 since session 50), and the CLI's in
+    `tests/test_reproduce_cli.py` (6, session 48);
   - the mutation check `research/experiments/exp_0037_mutations.py`.
 
 ## Question
@@ -49,7 +57,10 @@ the record it comes from. The design below is the final one, after the review's 
     can overwrite a committed file.
 - **Provenance.** The CLI prints the git HEAD first. At the end it lists every compared file,
   driver or harness file that git reports as untracked or modified. `--require-committed` turns
-  that list into a failure, for Cycle 4's final comparison (V7).
+  that list into a failure, for Cycle 4's final comparison (V7). Since session 50 the list also
+  covers every tree module a driver imports or names as a string, each argument that is a tree
+  file or module, and every record a link cites (W7). It cannot see a data file that a driver
+  opens by a path it builds.
 - **Drivers that rewrite a tracked file.** `exp_0028_cases` and `exp_0029_cases` rewrite
   `docs/protocol/conformance/packets-0.2.json` (session 39's note). They run in a temporary copy of
   `research/`, `tbs/`, `docs/` and `tests/`, and the file they rewrote must still equal the tree's.
@@ -329,6 +340,10 @@ loosely linked, so they are not frozen: EXP-0027_conformance, EXP-0028_mutations
 EXP-0031_mutations. Two are not fit to freeze: EXP-0027_mutations (W2) and call-costs, which is
 re-captured by design (W1).
 
+**Added in session 50 (14:47:15Z), not frozen:** `EXP-0039_sizes.txt`, `EXP-0040_sizes.txt` and
+`EXP-0041_rev7.txt`, the stdout their records quote (W13). Their sha256 are in `EXP-0037/review.md`,
+session 50's section. They have had no review.
+
 ## Limits
 
 - **A capture shows only that today's code prints today's output.**
@@ -339,7 +354,8 @@ re-captured by design (W1).
     parts of EXP-0028/defect-rate's line 282 that the record elides.
   - For the committed-file cases, the committed file is the record's own output.
 - **The review's fixes have had no second review.** The mutation check shows that each fix's test
-  is not vacuous; it does not show that the fixes are complete.
+  is not vacuous; it does not show that the fixes are complete. (Session 48's second review
+  checked the first review's fixes; sessions 49 and 50's fixes of its findings have had none.)
 - **Clock and history.**
   - EXP-0035/batch depends on batch_score's 1-second fault rule, so a very slow machine can give a
     false `differs` (V16).
