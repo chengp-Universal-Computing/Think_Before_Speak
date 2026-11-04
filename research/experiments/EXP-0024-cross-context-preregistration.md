@@ -1152,3 +1152,427 @@ No held-out task existed when this code was written, and the session read none.
   research.experiments.call_costs` then prints "audit: clean". EXP-0024 shows 21 calls, 54,845
   input and 43,733 output tokens and USD 0.15. All experiments together come to 1,527 calls and
   USD 16.70.
+
+## Held-out runs, gold check and analysis (runner session 34)
+
+Runner session 34 started at about 01:17Z on 2026-11-04, in the last minutes of the implementation
+phase. It made this experiment's held-out model calls from 01:27:46Z, when testing_verification
+began. It followed section 7's order: held-out runs, then the gold check, then the analysis. The
+second labeller had already run in session 28.
+
+**Checks before any held-out call** (01:18Z to 01:22Z). No model call was made, and held-out
+content was read only as checker output and counts.
+- `python3 -m research.experiments.exp_0024_packet_fingerprint` printed EXP-0027's four lines.
+  These are dev arm 3 `7b0144c7…` and arm 3L `1e9e3031…`, and held-out arm 3 `167a87f3…` and arm
+  3L `4a433520…`. All 8 held-out arm-3 packets are `ready`.
+- Every registered file has its recorded hash (`python3 orchestrator/state/hashes.py …`):
+  - the analysis `34aebedc…`, driver part 2 `428f9981…`, part 1 `a4af4444…` and the assembly
+    `9f0b0a71…`;
+  - `tbs/linker.py` `6a908ca1…`, `tbs/packet02.py` `c20476d4…`, `tbs/closure.py` `22b1e411…` and
+    `tbs/inline.py` `395b97d1…`;
+  - det_v1 `25a68ff2…`, det_v2 `8c542b06…`, `tbs/model_elicitor.py` `f2c09667…` (unchanged since
+    EXP-0005) and `research/benchmarks/paired_handoff.py` `95b88185…`;
+  - the checker `4c84949c…`, `heldout.json` `6cbd5e41…`, `dev.json` `dacb8156…` and `labels.json`
+    `79be7614…`.
+- **Section 9** (`python3 -m research.experiments.exp_0024_runs validity --tasks
+  research/benchmarks/cross_context_v1/heldout.json`). Each of the 8 tasks passes:
+  - it has no checker issue;
+  - the oracle receiver passes every check and scores each referent as section 9 requires, and
+    the null receiver scores everything `omitted`;
+  - arm 1 carries no required value, and arm 2 misses no value and no derived input.
+
+  Arm 3 carries 48 of the 56 required values (7/8, 7/8, 6/7, 6/7, 5/6, 4/5, 7/8 and 6/7 for H01
+  to H08), with no derived input missing.
+- `ANTHROPIC_API_KEY` is not set, so the calls go through the CLI's own login (the driver refuses
+  to run with the key set). `spend.json` held USD 0.15207, from the dev phase.
+
+**How the phases were run.** `orchestrator/state/s34_run_all.py` (git-ignored) waited for
+01:27:46Z. It then ran the driver's own four commands one after another, because the phases share
+`spend.json`, and recorded each start, end and exit code. It would have stopped before the next
+phase if a phase had exited non-zero or more than half of a phase's rows had an error. The four
+commands:
+1. `python3 -m research.experiments.exp_0024_runs run --phase heldout --tasks
+   research/benchmarks/cross_context_v1/heldout.json`
+2. `python3 -m research.experiments.exp_0024_runs run --phase gold --tasks
+   research/benchmarks/cross_context_v1/heldout.json`
+3. `python3 -m research.experiments.exp_0024_runs run --phase elicit --tasks
+   research/benchmarks/cross_context_v1/dev.json`
+4. `python3 -m research.experiments.exp_0024_runs run --phase elicit --tasks
+   research/benchmarks/cross_context_v1/heldout.json`
+
+**The held-out phase** (01:27:46Z to 01:33:50Z, exit code 0). The driver printed `{"phase":
+"heldout", "rows": 160, "usd": 0.6382, "total_usd": 0.79027, "errors": 0}`. Counts are from
+`python3 orchestrator/state/s34_summary.py` (git-ignored), which prints no artifact text.
+- **Arm-4 digests** (01:27:46Z to 01:29:40Z, `runs/digests_heldout.json`). There were 8 calls,
+  one per task, all reported as `claude-opus-5-5` (the CLI default). Every digest was accepted on
+  its first attempt, so arm 4 has material on every task. Together they used 17,652 input and
+  11,381 output tokens, USD 0.368772.
+
+  | Task | H01 | H02 | H03 | H04 | H05 | H06 | H07 | H08 |
+  |---|---|---|---|---|---|---|---|---|
+  | Budget (arm 3's rendered words) | 541 | 647 | 760 | 615 | 625 | 488 | 827 | 481 |
+  | Digest words | 525 | 631 | 750 | 639 | 594 | 475 | 836 | 474 |
+
+  Two digests are slightly over budget (H04 by 24 words, H07 by 9). Part 1's acceptance rules
+  accepted both, unchanged.
+- **Receivers** (01:29:40Z to 01:33:50Z, `runs/heldout.json`, 825,946 bytes):
+  - 160 rows, 16 for each arm and level, all reported as `claude-haiku-5-5`;
+  - no error, no retry and no skipped job;
+  - call seconds: median 10.7, min 5.4, max 36.5 (1,971.9 in all);
+  - 422,412 input and 399,764 output tokens, USD 0.269428.
+- `spend.json` now reads USD 0.79027 (dev 0.15207, held-out 0.6382).
+
+**The gold phase** (01:33:50Z to 01:34:33Z, exit code 0; `runs/gold.json`). The driver printed
+`{"phase": "gold", "rows": 16, "usd": 0.971314, "total_usd": 1.761584, "errors": 0}`.
+- 16 rows: arm 2 at G0 on each task, 8 reported as `claude-opus-5-5` and 8 as `claude-sonnet-5-5`;
+- no error, no retry and no skipped job;
+- call seconds: median 16.3, min 8.4, max 31.3;
+- 79,937 input and 31,936 output tokens, USD 0.971314.
+
+**The gold check** (section 7, reading 1). `python3 -m research.experiments.exp_0024_report
+worksheet` reads only `gold.json`. Of the 56 required checks, it confirms 55, and 1 is suspect.
+`orchestrator/state/s34_verdicts.py` (git-ignored) printed that check, the work order and both gold
+artifacts. The verdict was made before any receiver result was shown: until then the session had
+seen only the counts above.
+- **`H01:k7`** (item `seating_cap`, tag `direct`, referent `r3`). The context evidence is "no more
+  than 60% of the listed seats". The check's patterns are:
+  - `\b60\s*(%|percent|per ?cent)`;
+  - `(percent|pct)\W{0,5}60\b`;
+  - `(?<![\d.])0?\.60?\b`.
+
+  The reference artifact passes it with `seating_cap_percent: 60`.
+  - **What the gold runs wrote.** Both state the value: opus writes
+    `seating_cap_percent_of_listed_seats: 60   # D-03; Facilities' earlier 55% was rejected` (line
+    50), and sonnet writes `seating_cap_percent_of_listed_seats: 60` (line 20). Both also give the
+    Field House's `seats_at_cap: 660`, which is 60% of its 1,100 listed seats. Neither run has a
+    match.
+  - **Why they fail.** The key puts word characters (`_of_listed_seats`) between `percent` and
+    `60`. The second pattern allows at most 5 non-word characters there. No 60 is followed by a
+    percent sign or word, and there is no 0.6.
+  - **Verdict: dropped.** The pattern rejects a correct form (EXP-0013's third reason). The check is
+    not edited. Dropping it leaves every score (reading 2).
+
+**The elicitor phases** (`runs/elicit_dev.json` and `runs/elicit_heldout.json`). There were no
+errors, and each row is one reply.
+
+| File | Time | Rows | Model | Tokens in / out | USD | `dangling_reference` items per task |
+|---|---|---|---|---|---|---|
+| `elicit_dev.json` | 01:34:33Z to 01:34:59Z | 4 | haiku | 4,819 / 2,477 | 0.002202 | D01 5, D02 6 |
+| | | | opus | 4,770 / 849 | 0.055124 | D01 5, D02 7 |
+| `elicit_heldout.json` | 01:34:59Z to 01:36:55Z | 16 | haiku | 19,276 / 10,701 | 0.009204 | 4, 6, 5, 5, 6, 2, 5, 3 (H01 to H08) |
+| | | | opus | 19,074 / 4,423 | 0.240988 | 3, 7, 5, 4, 1, 2, 2, 2 |
+
+The models are reported as `claude-haiku-5-5` and `claude-opus-5-5`. The phases cost USD 0.057326
+and USD 0.250192. The wrapper finished at 01:36:55Z.
+
+**Dollars.** `spend.json` reads USD 2.069102, against the USD 15 cap:
+- dev 0.15207, held-out 0.6382 and gold 0.971314;
+- elicitors 0.057326 (dev) and 0.250192 (held-out).
+
+No job met the cap. The projection for the arm-4 digests and haiku receivers was USD 0.59 to 0.91,
+and they cost USD 0.638. `python3 -m research.experiments.call_costs` prints "audit: clean". It
+counts EXP-0024 at 225 calls, 622,785 input and 505,264 output tokens and USD 2.07, and all
+experiments together at 1,731 calls and USD 18.62.
+
+**The analysis** (01:37Z): `python3 -m research.experiments.exp_0024_report heldout --drop H01:k7
+--out research/experiments/EXP-0024/analysis_heldout.json`.
+- **It is final, with nothing pending.**
+  - The gold check: 55 confirmed, 1 suspect, dropped.
+  - Rows: 160 with no error, and no skipped job.
+  - No stored row differs from its fresh scoring, and no task is left without a scored check.
+  - Q4's method code matches the recorded versions.
+  - Q4's gold is 55 referents, all matched by the labeller. The drop takes referent `H01:r3` out of
+    the referent outcomes, because `k7` was its only required check. So Q3's defined counts are 39
+    referents x 2 repeats = 78 per arm and level, and Q1 and Q2 count 55 scored checks x 2 = 110
+    per arm.
+- Each question below is decided by section 8's rule, applied by the registered code. These are
+  held-out rows, from haiku at G0 unless a line says otherwise.
+
+**Q1 (primary): yes.** Arm 3 reaches arm 2's success at less than half the input tokens.
+- **Pooled:** arm 3 passes 108 of 110 scored required checks (0.982), and arm 2 passes 106 of 110
+  (0.964). The difference is +0.018, against a margin of -0.05.
+- **Per task** (arm 3 minus arm 2): H04 +0.071, H06 -0.100, H07 +0.125, and 0 on the other five.
+  The worst is H06 at -0.10, against a margin of -0.20.
+- **Input tokens.** Arm 3's mean CLI input is 2,420.6 tokens and arm 2's is 5,018.9, a ratio of
+  0.482 against a limit of 0.5. This condition is the closest of the three: on the two dev tasks
+  the ratio was 0.513, which would have failed it.
+- **Also reported:**
+  - arm 3's rendering carries 47 of the 55 scored required values (one per task is not carried);
+  - at G0, arm 3 passes 93 of 94 carried values and 15 of 16 not carried;
+  - arm 2 passes 90 of 94 carried and 16 of 16 not carried.
+
+  Each of the 8 not-carried values is a `derived` check, a value the context states nowhere, and
+  arm 3 carries all of their inputs (section 9). So "not carried" here means "to be computed", and
+  arm 3's receivers computed 15 of 16.
+
+**Q2 (form at matched length): no form effect**, the null result section 8 expected.
+- Arm 3 passes 108 of 110 and arm 4 passes 107 of 110, a pooled difference of +0.009 (an effect
+  needs at least 0.10).
+- The difference has the same sign on 1 of 8 tasks (an effect needs 6). All 8 tasks have both arms.
+
+**Q3 (fabrication).**
+- **Q3a: fabrication is not a measured risk.** Arm 1 (the message alone) has 78 outcomes over
+  defined referents: 75 `flagged` (0.962), 3 `omitted` (0.038), and no `wrong` or `correct`. Wrong
+  is 0, against the 0.20 threshold.
+- **Q3b: no signal for arm 3L.** No arm fabricated any gap: the `fabricated` share is 0 of 30 in
+  arms 2, 3, 3L and 4.
+  - `flagged`: arm 2 30/30, arm 3 30/30, arm 3L 29/30 and arm 4 29/30. The rest are `omitted`.
+  - Paired 3L against 3 (30 pairs): fabricated 0 against 0, flagged 0.967 against 1.0.
+
+  A signal needs a fabricated share at least 0.20 lower and a higher flagged share. Neither holds.
+- **Q3c: G1 against G0** (every arm). The instruction removed no fabrication, because there was
+  none at G0. Over all arms:
+  - gaps: `flagged` 0.987 at G0 and 0.980 at G1, and the rest `omitted`;
+  - defined referents: `correct` 0.567 and 0.559, `flagged` 0.254 and 0.277, `wrong` 0.136 and
+    0.123.
+
+  Required passes from G0 to G1:
+
+  | Arm | 1 | 2 | 3 | 3L | 4 |
+  |---|---|---|---|---|---|
+  | G0 | 1 | 106 | 108 | 92 | 107 |
+  | G1 | 0 | 109 | 109 | 91 | 106 |
+
+  Required passes moved by at most 3 per arm between G0 and G1, over 16 runs each. No test of these
+  differences was registered.
+- **What `wrong` means on a defined referent** (section 6, as the checker scores it). The referent
+  is `correct` only when every check on it passes, forbidden checks included. The 42 forbidden
+  checks hold 22 `superseded` values and 20 `distractor` values. At G0, forbidden values were kept
+  out in 84 of 84 results for arm 1, 71 for arm 2, 60 for arm 3, 63 for arm 3L and 52 for arm 4.
+  - **A recount without the analysis modules** (`python3 orchestrator/state/s34_crosscheck.py`,
+    git-ignored, reading the stored rows with `json` only). Of the 53 `wrong` outcomes on defined
+    referents at G0 in arms 2, 3, 3L and 4, 48 have every required check passing and a forbidden
+    check failing. Only 5 have a failed required check.
+  - **Which forbidden kind failed:**
+
+    | Arm | `superseded` | `distractor` | both | none (a required check failed) |
+    |---|---|---|---|---|
+    | 2 | 4 | 3 | 0 | 2 |
+    | 3 | 13 | 1 | 1 | 0 |
+    | 3L | 11 | 2 | 0 | 1 |
+    | 4 | 11 | 0 | 3 | 1 |
+
+  - **Reading.** In the packet-based arms, `wrong` mostly means that the artifact states the
+    current value and also the old one. This is the "set-aside" behaviour seen on dev and in
+    EXP-0017.
+  - **What each arm was given** (`python3 orchestrator/state/s34_superseded_in_material.py`,
+    counts only, using the checks' own patterns on each arm's material). The materials state these
+    forbidden values (22 superseded, 20 distractor):
+
+    | Arm | Superseded | Distractor |
+    |---|---|---|
+    | 1 | 0 | 0 |
+    | 2 | 22 | 20 |
+    | 3 | 21 | 19 |
+    | 3L | 20 | 17 |
+    | 4 | 20 | 17 |
+
+    So arm 3's receivers were not given more old values than arm 2's. The difference lies in what
+    they repeat. Why was not examined; one untested guess is that a concept states the old value
+    right next to the new one.
+  - **Not part of Q1.** Section 8 defines Q1's success on required checks only, so forbidden
+    values do not enter it. Read beside Q1's "yes": arm 3 kept forbidden values out less often than
+    arm 2 (60 against 71 of 84 at G0, 57 against 59 at G1). So a receiver of arm 3 more often
+    mentions a superseded value. The failure review below found that at G0 every such mention, in
+    every arm, names the value as superseded or rejected and does not use it.
+
+**Q4 (the sender-side measure; gold 55 referents).**
+
+| Method | Items | Covered (recall) | Useful items (precision) |
+|---|---|---|---|
+| linker v1 | 73 | 47 (0.855) | 65 (0.890) |
+| det_v1 | 0 | 0 (0.000) | none (NaN) |
+| det_v2 | 12 | 12 (0.218) | 12 (1.000) |
+| model elicitor, haiku | 36 | 34 (0.618) | 35 (0.972) |
+| model elicitor, opus | 26 | 24 (0.436) | 24 (0.923) |
+
+- **Beats the surface rules: no.** The recall condition holds easily: 0.855 against det_v2's
+  0.218 + 0.20 = 0.418. The precision condition fails: 0.890 against det_v2's 1.000 - 0.05 = 0.950.
+  det_v2 made only 12 items and every one was useful.
+- **Clears the model bar: yes.** Linker recall 0.855 against the better model's (haiku) 0.618 -
+  0.05 = 0.568, with precision 0.890 against 0.50.
+- **The linker alone:**
+  - it linked 30 of 40 defined referents to the right concept (0.75);
+  - it flagged 10 of 15 gaps as `unresolved` (0.67);
+  - it made 9 extra links.
+- **Wrong links: 8.** `orchestrator/state/s34_wrong_links.py` uses the analysis's own entries and
+  gold, and only reports.
+  - **2 are defined referents linked to another concept.** H01 "the exam window in the academic
+    calendar" was linked to `academic-calendar`, where the gold is `exam-period`. H08 "the hotel
+    limit Marta updated" was linked to `marta`, where the gold is `hotel-cap`.
+  - **6 are gaps whose mention names a source the context defines.** Examples are "the retry limit
+    from the incident review" (linked to `incident-review`) and "the per-team quarantine cap from
+    the March review" (`march-review`). The others are `vendor-call`, `probe-checklist`,
+    `load-test` and, for "the price-drop adjustment window", `return-window`. The registered
+    reading counts any link inside a gap as wrong, because the receiver gets a definition there.
+  - **Misses:** the linker left 8 defined referents unlinked, 3 of them flagged `unresolved`
+    instead. Examples are "Dmitri's exit rule" and "the build that cleared cert". It also left 3
+    gaps neither linked nor flagged.
+- **Against the expectation stated in section 8** (high link recall, low gap recall). Link
+  accuracy was 0.75 and the gap flag rate 0.67, so gap recall was not low. The model elicitors'
+  recall (haiku 0.618, opus 0.436) is lower than on EXP-0007's v3 set, a different benchmark,
+  where both found all 7 agreed dangling references. Every item of every method was placed exactly
+  (no unplaced items).
+- **Arm 3L** (reported, not decisive). The linker compiles arm 3L's packet, so its misses and
+  wrong links reach the receiver.
+  - At G0, arm 3L passed 92 of 110 required checks, against arm 3's 108. Its losses against arm 3
+    were 4 on H01, 2 on H03, 2 on H04, 2 on H06 and 6 on H07.
+  - The linker missed or mislinked a defined referent on H01, H03, H06 and H07 among these, and
+    also on H02, H05 and H08, where arm 3L lost nothing. The failure review below traces 28 of arm
+    3L's 37 failures, both levels, to the linker.
+  - No registered question compares 3L with arm 2. Measured against Q1's margins, it would fail
+    both: pooled 0.836 against 0.964, and per task H01 -0.29, H06 -0.30 and H07 -0.25.
+
+**Reported, not decisive** (`analysis_heldout.json`, `reported`). Per arm at G0:
+
+| Arm | Required passed | Forbidden kept out | Mean input tokens | Mean output tokens | USD (16 calls) | Mean call s |
+|---|---|---|---|---|---|---|
+| 1 | 1/110 | 84/84 | 930.7 | 1,360.6 | 0.0135 | 8.1 |
+| 2 | 106/110 | 71/84 | 5,018.9 | 3,856.8 | 0.0451 | 17.9 |
+| 3 | 108/110 | 60/84 | 2,420.6 | 1,912.8 | 0.0218 | 10.1 |
+| 3L | 92/110 | 63/84 | 2,588.4 | 1,956.4 | 0.0214 | 9.8 |
+| 4 | 107/110 | 52/84 | 2,111.6 | 2,194.4 | 0.0229 | 10.6 |
+
+- Per task at G0, arm 3 passed every scored check on 7 tasks; on H06 it passed 8 of 10.
+- Arm 1's single pass is on H03.
+- TODO mentions: arm 1 14 at G0 and 19 at G1, arm 4 3 at G0, and none elsewhere.
+- Per-task tables by arm and level are in the file.
+
+**Dev, reported apart and never deciding** (`python3 -m research.experiments.exp_0024_report dev
+--out research/experiments/EXP-0024/analysis_dev.json`).
+- It is not final, by design, and no stored row differs from its fresh scoring.
+- Session 33's dev numbers are unchanged. Now that the dev elicitors have run, dev Q4 with the
+  author referents as gold reads:
+  - linker 12 of 14 (precision 16 of 17);
+  - det_v2 4 of 14 (4 of 4);
+  - haiku elicitor 11 of 14 (11 of 11);
+  - opus elicitor 12 of 14 (12 of 12).
+- On dev, "beats the surface rules" would be no and "clears the model bar" yes. Dev Q1 reads no
+  (token ratio 0.513).
+
+**Checks after the analysis.**
+- **The recount** (`orchestrator/state/s34_crosscheck.py`, stored rows with `json` only, not the
+  report or analysis modules) gives the same numbers as the registered analysis:
+  - G0 required passes of 1, 106, 108, 92 and 107 of 110 for arms 1, 2, 3, 3L and 4;
+  - Q1's per-task differences and its 0.4823 token ratio;
+  - Q2's single same-sign task;
+  - Q3a's 75 flagged and 3 omitted, and every Q3b gap count.
+- **Unchanged files.** After the runs, every file listed under "Checks before any held-out call"
+  still has its recorded hash: 13 were rehashed at 01:40Z and the other 3 at 01:43Z. `git status`
+  shows changes only to this record, `reports/CYCLE_02.md` and `runs/spend.json`, plus the new run
+  and analysis files. No registered module was edited.
+- **Tests and gates** (from 01:38:33Z).
+  - `python3 -m unittest discover -s tests -t .` ran 582 tests, OK, with 1 skipped (the opt-in
+    JavaScript engine test).
+  - `python3 -m gates check` passed all 5 gates by 01:40:43Z, with F1 0.9388, equal to the
+    champion.
+  - After the failure review, on the final tree, the suite ran 582 tests again, OK with 1 skipped,
+    and all 5 gates passed again by 01:57:45Z ("protected files match pin", F1 0.9388). The audit
+    still reads 1,731 calls, USD 18.62, clean.
+  - Before the runs, `tests.test_exp_0024_report`, `tests.test_exp_0024_runs` and
+    `tests.test_exp_0024_analysis` ran 42 tests, OK. `python3 -m
+    research.experiments.exp_0024_report_mutations` printed `mutants 28 survived or skipped []`.
+- **Files written** (sha256):
+  - `runs/digests_heldout.json` `b507f914…`, `runs/heldout.json` `4b3deb66…` and
+    `runs/gold.json` `fbff2aac…`;
+  - `runs/elicit_dev.json` `f8cd45bc…`, `runs/elicit_heldout.json` `e6e7c793…` and
+    `runs/spend.json` `835a6d6a…`;
+  - `analysis_heldout.json` `5972c230…` and `analysis_dev.json` `ecda8be6…`;
+  - from the failure review below: `review.json` `43370bb1…` and `review_blind.json` `364c65db…`.
+
+  The receiver, gold and digest files hold the model artifacts, which the rescoring check needs.
+  `heldout.json` is 825,946 bytes; EXP-0018's receiver file sets the precedent.
+
+**Failure review** (descriptive, after the analysis; from 01:47Z). Section 8 does not require it,
+and it changes no registered score, verdict or check (directive rule 6).
+- **Scope.** Every failed scored required check in arms 2, 3, 3L and 4, at G0 and G1: 52 failures.
+- **Method.** `orchestrator/state/s34_review_sheet.py` (git-ignored) printed, for each failure:
+  - the check and its evidence;
+  - the reference artifact's match;
+  - whether the arm's material carries the value;
+  - the linker's status on the referent;
+  - the artifact's matching lines and its flag lines.
+
+  The session read each failure, opening the artifact where the sheet was not enough, and gave it
+  one of EXP-0013's classes. `orchestrator/state/s34_write_review.py` wrote
+  `research/experiments/EXP-0024/review.json`. It checks that each failure's key and check are in
+  the sheet's order, and that each quoted excerpt is in the artifact. It also adds the checker's own
+  `flagged` reading and the linker's status.
+- **Result: no `wrong_value` anywhere.** 21 failures are `checker_miss` and 31 are `omitted`.
+
+  | Arm | Failures (G0 + G1) | `checker_miss` | `omitted` |
+  |---|---|---|---|
+  | 2 | 5 (4 + 1) | 5 | 0 |
+  | 3 | 3 (2 + 1) | 3 | 0 |
+  | 4 | 7 (3 + 4) | 6 | 1 |
+  | 3L | 37 (18 + 19) | 7 | 30 |
+
+- **The checker misses** sit in 4 checks: `H06:k5` 10, `H07:k1` 7, `H04:k7` 3 and `H06:k4` 1. In
+  each, the right value is stated in a form the patterns reject:
+  - `"deadline_hours_after_delivery": 72` or `…_from_delivery": 72`, where words sit between "hours"
+    and 72;
+  - `threshold_percent: 3`, `flake_threshold_pct: 3` or `rate_percent: 3`, where the unit is in the
+    key, and `H07:k1` has no pattern with the unit before the number;
+  - `any_pcn_on_holder_account_unpaid_more_than_45_days_after_issue`, where `\b` never matches
+    inside snake_case;
+  - `"unit": "business_days", "days": 7`.
+
+  This is the same family as the dropped `H01:k7`. The gold check could not catch these: a gold run
+  passed each of the 4 checks, so EXP-0013's rule confirmed them. The rule finds only checks that
+  every gold run fails. This is a finding for a future checker version, recorded and not applied.
+- **What it means for the registered results** (descriptive; nothing is rescored).
+  - Every failure in arms 2 and 3 is a checker miss. So arm 2's 4 and arm 3's 2 G0 failures,
+    including the H06 difference of -0.10 that set Q1's worst task, are scoring artifacts, not
+    receiver errors. Q1's decision does not depend on them either way.
+  - Arm 4's one real failure is an uncomputed derived value (H04 `second_vehicle_fee`, stated as
+    "x1.5").
+- **Arm 3L: 28 of its 30 omitted values trace to linker v1** (`linker` field). The receiver could
+  not state a value its packet lacked.
+  - 8 come from the one mislink: H01's exam window linked to `academic-calendar`, so the exam dates
+    were never carried.
+  - 20 come from missed mentions:
+    - H03 "the build that cleared cert" (4);
+    - H06 "the refund-timing promise…" (4);
+    - H07 "Dmitri's exit rule" (4) and "the exemptions security asked for" (8).
+  - The other 2 are H04's derived amount, not computed although the concept was linked right.
+  - By the checker's flag-line rule, 27 of the 31 omitted values (all arms) were flagged as missing.
+    One more was flagged in a `- [ ]` checklist line, which that rule does not read.
+  - So arm 3L's deficit against arm 3 is the linker's misses, not misreading by the receiver. Its 7
+    checker misses are on the same 4 checks as the other arms'.
+- **A blind re-classification agrees on all 52.** At about 01:50Z one fresh general-purpose
+  subagent was started in the background. It got:
+  - the 52 failures without classes (`orchestrator/state/s34_blind_list.json`: key, check, item,
+    tags, patterns and evidence);
+  - the three class definitions;
+  - `runs/heldout.json`.
+
+  It was told not to open `review.json`, this record, `reports/` or any other session file.
+  - **The run:** 248 s, 12 tool uses and 122,066 subagent tokens, which the ledger misses.
+  - **Its output:** `research/experiments/EXP-0024/review_blind.json` (sha256 `364c65db…`, copied
+    from `orchestrator/state/s34_blind_review.json`). It reports 0 `wrong_value`, 31 `omitted` and
+    21 `checker_miss`. Its one hard case was n=3 (`start: after 2026-12-04`, "a lower bound rather
+    than a date"), which it classed `omitted`.
+  - **Agreement** (`orchestrator/state/s34_compare_blind.py`): the same class on 52 of 52, in every
+    arm.
+  - `review.json` is sha256 `43370bb1…`. Both reviewers are Claude models, so agreement this
+    complete may be shared bias (section 11).
+- **Forbidden-check failures at G0** (descriptive, no score changed). These are 90 failures in
+  arms 2, 3, 3L and 4.
+  - **Arms 2 and 3** (37 failures; `orchestrator/state/s34_forbidden_sheet.py 2,3 G0`, git-ignored).
+    Each matching line was read, with its context where it was a bare list item. Every one names the
+    old or rejected value as such:
+    - with words such as "55% was rejected", "supersedes 09:00, 13:00, 17:00", "Do not use
+      1.4.2.3790", "out of date", "moved from 01:00 UTC" and "raised from 2%";
+    - or under a `supersedes:`, `rejected:`, `rejected_alternative` or `decisions_not_in_effect:`
+      key.
+  - **Arms 4 and 3L** (53 failures; `orchestrator/state/s34_forbidden_cues.py 4,3L G0`). 45 have
+    such a cue on every matching line or its parent key, found by a pattern and not read one by one.
+    The other 8 were read, and they are history too: "plan v3 said 2x", "Do **not** use
+    1.4.2.3790", "up from 88", "reduced from 90" and `"changed_from": "48 hours…"`.
+  - **So no forbidden failure at G0 uses a superseded or rejected value as the current one.** 48 of
+    the 53 `wrong` referent outcomes of arms 2 to 4 at G0 come from the registered rule: a forbidden
+    check fails on any mention, history included. The other 5 have a failed required check (classed
+    above). The arms differ in how often their receivers annotate history, not in getting values
+    wrong. G1 was not examined.
+- **Not done:** any linker or checker change. Section 10 makes a linker v2 a new candidate for fresh
+  data, and a checker change would be a new version, never applied to these runs.

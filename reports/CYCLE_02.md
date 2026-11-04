@@ -32,11 +32,11 @@ the runner appends its measured record between `runner:begin` and `runner:end` m
 | Recursive Inlining | **Built as a text function** (session 27), and **a packet rendering option**, off by default (session 28) | `tbs/inline.py`, `tests/test_inline.py`, spec §6 draft 3 (four choices). Cost on saved packets not measured: no Cycle 1 packet has an in-text reference. |
 | Portable Representation Packages | **Built** (session 27): `tbs.package/0.1`. The packet's self-contained and pinned modes were built in session 28. | `tbs/package.py`, `tests/test_package.py`, spec §8 draft 3 (five choices for the owner); `tbs/packet02.py` |
 | Chrome MV3 extension | **Both actions built.** Session 28: the manifest (`activeTab` and `scripting` only), the "ask the assistant to clarify first" action, data exported from Python, structural tests and an owner checklist. Session 29: the offline checker `det_v2p`, det_v2 ported with no regexes. In Python it equals det_v2 on 10,220 texts (EXP-0026), and the JavaScript is a line-by-line transcription. No JavaScript has been run: there is no `node`, and `jsc` needs an approval. | `extension/`, `tbs/extension_export.py`, `tbs/candidates/elicitation_det_v2p.py`, `tests/test_extension.py`, `tests/test_det_v2p.py`, `extension/INSTALL.md`; ADR-0004 §4 |
-| Comparison with natural-language baselines | **Pre-registered** (session 27): EXP-0024, arms 1 to 4 and 3L, crossed with the guess instruction. **Driver complete and the dev pipeline run** (session 28; 21 calls, USD 0.15, dev only). **Analysis assembly written and tested before any held-out call** (session 33: the gold check and its verdicts, rescoring without dropped checks, Q2's pairing, Q4's items and gold; it reproduces session 28's dev numbers). Held-out runs not started. | `research/experiments/EXP-0024-cross-context-preregistration.md`, `research/experiments/exp_0024_runs.py`, `research/experiments/exp_0024_report.py`, `research/experiments/EXP-0024/runs/`. D5 is still provisional; linker v1 is spec §3.4 |
+| Comparison with natural-language baselines | **Pre-registered** (session 27): EXP-0024, arms 1 to 4 and 3L, crossed with the guess instruction. **Driver complete and the dev pipeline run** (session 28; 21 calls, USD 0.15, dev only). **Analysis assembly written and tested before any held-out call** (session 33: the gold check and its verdicts, rescoring without dropped checks, Q2's pairing, Q4's items and gold; it reproduces session 28's dev numbers). **Held-out runs and the registered analysis done** (session 34; 204 calls, USD 1.92, no errors; final). Q1 yes: arm 3 passes 108/110 against arm 2's 106/110 at 0.482 of its input tokens. Q2 no form effect. Q3a not a measured risk, and Q3b no signal: no arm fabricated a gap. Q4: linker v1 clears the model bar, but does not beat the surface rules on precision (0.890 against 0.950). Arm 3 mentions superseded values more often than arm 2 (forbidden values kept out in 60 against 71 of 84), as history notes, not values in use. A failure review of all 52 failed checks found no wrong value: 21 are checker misses, including every failure in arms 2 and 3, and 28 of arm 3L's 30 omissions trace to linker v1. | `research/experiments/EXP-0024-cross-context-preregistration.md`, `research/experiments/exp_0024_runs.py`, `research/experiments/exp_0024_report.py`, `research/experiments/EXP-0024/runs/`. D5 is still provisional; linker v1 is spec §3.4 |
 | Installable extension prototype | **Loadable unpacked, not yet verified.** Both actions are built (sessions 28 and 29). The owner checklist in `extension/INSTALL.md` (11 items, with expected outputs) has not been run, nor has the JavaScript parity runner `tests/js/det_v2p_parity.js`. | `extension/` |
 | Verified concept compilation | **Mostly built.** The parser, digest and resolver (session 26); the closure with 0.1 mode, packages and inlining (session 27); `tbs.packet/0.2` with its rendering, receiver parity, inlining as a rendering option, and the CLI's `compile`, `resolve`, `pack` and 0.2 `verify` (session 28). **Session 30:** shared packet cases (13 cases, 22 rejects, 2 accepts; EXP-0027). Writing them found that the intent's references were never read, so `[[ghost]]` compiled `ready`. That is fixed in spec draft 5, §9 choice 8. **Session 31 (EXP-0028):** `load` now checks that the closure is minimal, in breadth-first order and within budget (§9 packet choice 9), so ADR-0004 §3's closure condition is checked by the receiver too, not only in the sender's tests. 2 new cases and 28 rehashed rejects. A receiver that checks only digests passed all 22 of session 30's rejects, and fails 28 of the 50 now. `build` refuses a packet its receiver would misread (§9 choice 10), which keeps a known parity gap (§4.3, mismatched pins) away from receivers. An independent review found 5 more problems, all fixed. **Session 32 (EXP-0029):** the known gap is closed by a draft default (spec §5 closure choice 9, §9 packet choice 11), so `build` no longer refuses it and the receiver reads the block the workspace reads. 2 new cases and 4 rehashed rejects (17 cases, 54 rejects, 32 rehashed), each rejected first by the check it was written for. An independent review found an older intent case (a wrong pin to a budget-cut primary read as `left_out` in a `ready` packet), now refused by `build`, and spurious `cycle` flags, recorded for the owner. No JavaScript port of the packet yet. | The Cycle 1 reference is pinned by `tests/test_cycle1_packets.py`; EXP-0023, EXP-0025, EXP-0027, EXP-0028, EXP-0029; `tests/test_packet02.py`, `tests/test_cli02.py`, `tests/test_packet_conformance.py`; `docs/protocol/conformance/packets-0.2.json`; spec draft 7 |
-| Cross-context communication tests | **Tasks frozen and labelled** (session 28). The dev stage was done in session 27. In session 28 the 8 held-out tasks were authored blind, all accepted with no repair round, and frozen (`research/benchmarks/cross_context_v1/heldout.json`, sha256 `6cbd5e41…`). Section 9's validity checks pass on all 8. The second labeller matched all 55 author referents. The held-out runs come next, in testing_verification. | `research/benchmarks/cross_context.py`, `tbs/linker.py`, EXP-0024 |
-| This report | Sessions 25 to 33 | |
+| Cross-context communication tests | **Tasks frozen and labelled** (session 28). The dev stage was done in session 27. In session 28 the 8 held-out tasks were authored blind, all accepted with no repair round, and frozen (`research/benchmarks/cross_context_v1/heldout.json`, sha256 `6cbd5e41…`). Section 9's validity checks pass on all 8. The second labeller matched all 55 author referents. **Run in session 34** (testing_verification): 160 receiver calls on 8 tasks, 5 arms and 2 instruction levels, with the gold check (55 of 56 checks confirmed, 1 dropped as a pattern miss) and the sender-side measure. | `research/benchmarks/cross_context.py`, `tbs/linker.py`, EXP-0024, `research/experiments/EXP-0024/analysis_heldout.json` |
+| This report | Sessions 25 to 34 | |
 
 ## Runner session 25 (2026-11-03): the reference parser (spec §3) and spec draft 1
 
@@ -1035,5 +1035,129 @@ it was fixed before any held-out call.
 **Not done:**
 - the held-out runs, the gold check and the elicitors, which belong to testing_verification from
   01:27:46Z;
+- any JavaScript;
+- the owner choices listed in session 32.
+
+## Runner session 34 (2026-11-04): EXP-0024's held-out runs, the registered analysis and a failure review
+
+Session 34 started at about 01:17Z, ten minutes before the testing_verification boundary.
+ADR-0004 is still **proposed** (line 3), and the session found no owner input: the tree started
+clean at `9e4889d`, the runner's session 33 commit. The full record is in EXP-0024, "Held-out
+runs, gold check and analysis (runner session 34)".
+
+**Before any held-out call** (01:18Z to 01:22Z):
+- the packet fingerprint printed EXP-0027's four lines;
+- every registered file had its recorded hash;
+- section 9's validity checks passed on all 8 tasks;
+- the 42 tests of EXP-0024's three test modules passed, and all 28 planted faults were caught.
+
+**The runs** (01:27:46Z to 01:36:55Z). A git-ignored wrapper waited for the boundary, then ran the
+driver's four commands one after another.
+
+| Phase | Time (Z) | Calls | Errors | USD |
+|---|---|---|---|---|
+| Arm-4 digests (opus, CLI default) | 01:27:46 to 01:29:40 | 8, all accepted first time | 0 | 0.369 |
+| Receivers (haiku, 8 tasks x 5 arms x 2 levels x 2 repeats) | 01:29:40 to 01:33:50 | 160 | 0 | 0.269 |
+| Gold (opus and sonnet, arm 2, G0) | 01:33:50 to 01:34:33 | 16 | 0 | 0.971 |
+| Model elicitors, dev (haiku and opus) | 01:34:33 to 01:34:59 | 4 | 0 | 0.057 |
+| Model elicitors, held-out | 01:34:59 to 01:36:55 | 16 | 0 | 0.250 |
+
+There were no retries and no skipped jobs. EXP-0024's total is USD 2.07 against the USD 15 cap, and
+the call-cost audit reads 1,731 calls, USD 18.62, "audit: clean".
+
+**The gold check.** 55 of 56 required checks are confirmed. The one suspect, `H01:k7` (the seating
+cap of 60% of listed seats), was **dropped** before any receiver result was shown. Both gold runs
+write `seating_cap_percent_of_listed_seats: 60`, a correct form the check's patterns reject. The
+check was not edited.
+
+**Results** (`python3 -m research.experiments.exp_0024_report heldout --drop H01:k7`). The result
+is **final**, with nothing pending. Each question is decided by its registered rule; haiku at G0.
+- **Q1 (primary): yes.** The closed concept packet (arm 3) reaches the full context's (arm 2)
+  success at less than half the input:
+  - required passes are 108/110 against 106/110 (+0.018, margin -0.05);
+  - the worst task is H06 at -0.10 (margin -0.20);
+  - mean input tokens are 2,420.6 against 5,018.9, a ratio of 0.482 (limit 0.5).
+
+  The token condition is the closest of the three; on the two dev tasks it was 0.513.
+- **Q2: no form effect** (arm 3 against a prose digest of the same length, arm 4). The difference
+  is +0.009, with the same sign on 1 of 8 tasks. This is the null result expected from Cycle 1,
+  H-0001.
+- **Q3a: fabrication is not a measured risk.** With the message alone, the receivers flagged 75 and
+  omitted 3 of 78 defined referents, and stated no wrong value.
+- **Q3b: no signal.** No arm fabricated a gap value (0 of 30 each in arms 2, 3, 3L and 4), so the
+  linker's open-mention list (arm 3L) had nothing to reduce.
+- **Q3c.** The stronger instruction (G1) removed no fabrication, because there was none at G0.
+  Required passes moved by at most 3 per arm.
+- **Q4: linker v1 does not "beat the surface rules", and it "clears the model bar".**
+  - Recall: linker 0.855, det_v2 0.218, haiku elicitor 0.618, opus elicitor 0.436, det_v1 0.
+  - The linker's precision, 0.890, misses det_v2's bar of 0.950 (det_v2 made 12 items, all
+    useful).
+  - The linker linked 30 of 40 defined referents right and flagged 10 of 15 gaps. It made 8 wrong
+    links: 2 to the wrong concept, and 6 inside gap mentions that name a source the context
+    defines ("…from the incident review").
+
+**Reported, not decisive.**
+- Arm 3L, whose packet the linker compiles, passed 92/110 at G0. The failure review below traces
+  its losses to the linker. Linker v1 is frozen. A v2 with better recall on defined referents, and
+  no links inside a gap's source phrase, would be a new candidate, judged on fresh data with v1 as
+  the control.
+- **Superseded values.** Forbidden values are not part of Q1's success measure. Arm 3 kept them out
+  less often than arm 2: 60 against 71 of 84 results at G0, and 57 against 59 at G1. A recount from
+  the stored rows (`json` only) shows what lies behind this:
+  - in 48 of the 53 `wrong` outcomes on defined referents in arms 2 to 4, every required check
+    passed and a forbidden check failed;
+  - in arm 3, 14 of its 15 `wrong` outcomes involve a superseded value.
+
+  Arm 2's material states all 42 forbidden values and arm 3's states 40, so arm 3's receivers were
+  not given more old values. They mentioned them more often. The failure review below shows these
+  mentions are history notes, not values in use. Whether such notes cost a reader anything was not
+  measured.
+
+**Failure review** (descriptive, after the analysis; `research/experiments/EXP-0024/review.json`).
+Every one of the 52 failed scored checks in arms 2, 3, 3L and 4 (both levels) was read and given
+one of EXP-0013's classes. Nothing was rescored. A fresh subagent classified the same 52 blind,
+without seeing these classes (248 s, 122,066 tokens, which the ledger misses;
+`review_blind.json`). It agreed on all 52. Both are Claude models, so complete agreement may be
+shared bias.
+- **No `wrong_value` anywhere.** 21 are `checker_miss` and 31 are `omitted`.
+- **Every failure in arms 2 (5) and 3 (3) is a checker miss.** So H06's -0.10, Q1's worst task,
+  comes from checker misses on both sides. Arm 4 has 6 checker misses and one uncomputed derived
+  value. The misses sit in 4 checks whose
+  patterns reject unit-in-key forms such as `threshold_percent: 3` and
+  `"deadline_hours_after_delivery": 72`. The gold check could not catch them, because a gold run
+  passed each one. They are recorded for a future checker version and not applied.
+- **Arm 3L:** 28 of its 30 omitted values were missing from its packet because linker v1 missed
+  (20) or mislinked (8) the mention. The receivers flagged them as missing. The receiver is not the
+  weak link; the linker's recall on defined referents is.
+- **Forbidden values at G0:** none of the 90 failures in arms 2 to 4 uses a superseded value as
+  current.
+  - Arms 2 and 3: all 37 were read.
+  - Arms 4 and 3L: 45 were found by a history-cue pattern and 8 were read.
+
+  Each names the old value as superseded, rejected, out of date or "do not use", or lists it under
+  `supersedes:` or `rejected:`. So arm 3's lower "kept out" count means its receivers annotate
+  history more often. It does not mean they use wrong values.
+
+**Dev**, reported apart, gives the same picture on 2 tasks and decides nothing.
+
+**Limits.**
+- 8 held-out tasks is a pilot (section 11).
+- Authors, labeller and receivers are all Claude models.
+- The Q1 token condition passed by 0.018.
+
+**Checks.**
+- A recount from the stored rows with `json` only gives the registered analysis's Q1 to Q3
+  numbers.
+- After the runs, every registered file still has its recorded hash, and no registered module was
+  edited.
+- `python3 -m unittest discover -s tests -t .` ran 582 tests, OK, with 1 skipped (the opt-in
+  JavaScript engine test).
+- `python3 -m gates check` passed all 5 gates by 01:40:43Z, with F1 0.9388, equal to the champion.
+  On the final tree, after the failure review, the suite (582 tests) and all 5 gates passed again by
+  01:57:45Z.
+
+**Not done:**
+- the forbidden-check failures at G1;
+- any linker or checker change (both would be new versions for fresh data);
 - any JavaScript;
 - the owner choices listed in session 32.

@@ -1,0 +1,2476 @@
+{
+ "phase": "gold",
+ "tasks": [
+  "H01",
+  "H02",
+  "H03",
+  "H04",
+  "H05",
+  "H06",
+  "H07",
+  "H08"
+ ],
+ "rows": [
+  {
+   "key": "H01.2.G0.opus.r0",
+   "task": "H01",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": null,
+   "label": "opus",
+   "prompt_chars": 12280,
+   "text": "```yaml\n# Fall 2026 final exam scheduling rules\n# Scope: courses scheduled centrally by the Registrar (about 1,900 sections)\n# Sources: Design note v2 (9 Sep), Exam Policy Committee decision log D-00 to D-10, #exam-scheduling thread (26-29 Oct)\n\nterm: Fall 2026\n\nscope:\n  included: courses scheduled centrally by the Registrar\n  excluded:\n    - Law School          # runs its own exam timetable\n    - Medical School      # runs its own exam timetable\n  online_courses:\n    opt_out_deadline: 2026-10-30   # no opt-out means the course gets a slot and a room\n\nexam_period:                        # academic calendar, Faculty Senate (April); confirmed D-01\n  classes_end: 2026-12-03\n  reading_day: 2026-12-04\n  first_exam_day: 2026-12-07\n  last_exam_day: 2026-12-16\n  exam_day_count: 9\n  saturdays_are_exam_days: true\n  sundays_are_exam_days: false\n  exam_days:\n    - 2026-12-07   # Mon\n    - 2026-12-08   # Tue\n    - 2026-12-09   # Wed\n    - 2026-12-10   # Thu\n    - 2026-12-11   # Fri\n    - 2026-12-12   # Sat\n    - 2026-12-14   # Mon\n    - 2026-12-15   # Tue\n    - 2026-12-16   # Wed\n  saturday_guidance: keep Saturday sittings light where the solver allows\n  final_grades_due: \"2026-12-21T12:00\"\n\ndaily_slots:                        # D-04 (14 Oct), replaces the three-slot plan in the design note\n  slots_per_day: 4\n  start_times: [\"08:00\", \"11:30\", \"15:00\", \"18:30\"]\n  max_exam_length_minutes: 150      # D-02\n  min_minutes_between_sittings_in_same_room: 60\n  evening_courses:\n    definition: courses that meet only at 18:00 or later\n    assigned_slot: last slot of the day   # 18:30\n\nrooms:\n  booking_system: 25Live\n  hold_rooms_for_whole_exam_period: true\n  teaching_rooms_unavailable_for_other_uses_during_exams: true\n  seating_cap_percent_of_listed_seats: 60   # D-03; Facilities' earlier 55% was rejected\n  unavailable_buildings:\n    - name: Hartley Hall\n      reason: roof repair; scaffolding stays up until January\n  large_courses:\n    enrollment_greater_than: 200\n    room: Field House\n    field_house_listed_seats: 1100\n    field_house_seats_at_cap: 660\n    concurrent_sittings_allowed: true          # D-08\n    concurrent_sitting_conditions:\n      - each sitting has its own entrance\n      - combined seats stay within the seating cap\n  small_courses:\n    enrollment_less_than: 15\n    may_use_own_classroom_if_free_in_slot: true\n\ntimetable_build:\n  passes:\n    - large courses into the Field House and the big lecture halls\n    - solver places all other courses, minimizing direct conflicts and spreading each department's exams across the period\n    - remaining conflicts fixed by hand\n  solver_run_time: overnight (allow one day per run)\n\nconflicts:\n  direct_conflict:\n    definition: a student has two exams in the same slot\n    resolution: the exam of the smaller course moves to a make-up sitting arranged by its department\n\noverload:                            # D-05 (14 Oct)\n  definition: a student has three exams that start within any 24-hour period\n  measured_by: exam start times, not calendar dates   # may span two dates\n  student_may_request_to_move: one of the three exams\n  exam_that_moves: the course with the largest enrollment\n  request_deadline: 2026-11-20\n  two_exams_within_12_hours_counts_as_overload: false  # Student Senate proposal rejected\n\nweather_reserve:                     # D-06 (14 Oct), replaces Saturday 19 December\n  reserve_day: 2026-12-17\n  on_university_closure: the closed day's exams move to the reserve day in the same slots\n  other_exams_move: false\n\naccommodations:\n  location: Accessibility Testing Center\n  start_time: same as the main sitting of the course\n  center_needs_final_timetable_by: 2026-11-13\n\ninvigilation:\n  invigilator_ratio: null            # see UNRESOLVED below\n\npublication:\n  draft_to_departments: 2026-11-06\n  department_corrections_due: 2026-11-13   # within one week of the draft\n  final_published_to_students: 2026-11-13\n  instructor_view: draft, one week before student publication\n  student_view: student portal, once the final is published\n  timetable_shows: room and slot only, no instructor names   # D-10\n  full_spreadsheet_distribution: false\n\nnot_scheduled_by_registrar:\n  - Music jury performances   # D-09; held in the last week of classes\n```\nUNRESOLVED: The invigilator ratio from the staffing plan is missing. None of the material I was given contains the staffing plan or a ratio, so `invigilation.invigilator_ratio` is null.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 19.78,
+   "input_tokens": 4778,
+   "output_tokens": 2230,
+   "cost_usd": 0.082816,
+   "model_reported": "claude-opus-5-5",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": false,
+      "k8": false
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k9": true,
+      "k10": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k11": true,
+      "k12": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 1,
+   "todo_mentions": 0,
+   "est_tokens_read": 3070
+  },
+  {
+   "key": "H02.2.G0.opus.r0",
+   "task": "H02",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": null,
+   "label": "opus",
+   "prompt_chars": 12257,
+   "text": "```json\n{\n  \"site\": \"Wakefield distribution centre\",\n  \"scope\": \"Cold rooms CR1 and CR2 only (freezer bank, ULT freezers, vans and Hull depot excluded)\",\n  \"source\": \"Design note v3 (2 Sep), decision log D1-D13\",\n  \"probe_upload_interval_minutes\": 5,\n  \"zones\": [\n    {\n      \"zone_id\": \"WKF-CR1\",\n      \"name\": \"CR1 bulk reserve\",\n      \"probe_rule\": \"Buffered glycol-bottle alarm probes only (3). Evaporator air probes must not be in this zone.\",\n      \"alarm_evaluation\": \"worst_probe\",\n      \"set_point_c\": 5.0,\n      \"label_range_c\": { \"min\": 2.0, \"max\": 8.0 },\n      \"alarm_profile\": \"cold_room_2_8\"\n    },\n    {\n      \"zone_id\": \"WKF-CR2\",\n      \"name\": \"CR2 picking and despatch\",\n      \"probe_rule\": \"Buffered glycol-bottle alarm probes only (3, one on top shelf by door). Evaporator air probes must not be in this zone.\",\n      \"alarm_evaluation\": \"worst_probe\",\n      \"set_point_c\": 5.0,\n      \"label_range_c\": { \"min\": 2.0, \"max\": 8.0 },\n      \"alarm_profile\": \"cold_room_2_8\"\n    }\n  ],\n  \"alarm_profiles\": {\n    \"cold_room_2_8\": {\n      \"use_vendor_template\": false,\n      \"warning\": {\n        \"high_c\": { \"condition\": \"above\", \"value\": 7.0 },\n        \"low_c\": { \"condition\": \"below\", \"value\": 3.5 },\n        \"delay_minutes\": 30,\n        \"notify\": [\n          { \"recipient\": \"duty_shift_lead\", \"channels\": [\"sms\", \"app_push\"] }\n        ],\n        \"escalate\": false\n      },\n      \"critical\": {\n        \"high_c\": { \"condition\": \"above\", \"value\": 8.0 },\n        \"low_c\": { \"condition\": \"below\", \"value\": 2.0 },\n        \"delay_minutes\": 10,\n        \"escalation_timing\": \"cumulative_from_alarm_raised\",\n        \"escalation_steps\": [\n          {\n            \"step\": 1,\n            \"at_minutes\": 0,\n            \"recipient\": \"duty_shift_lead\",\n            \"channels\": [\"sms\", \"app_push\"]\n          },\n          {\n            \"step\": 2,\n            \"at_minutes\": 15,\n            \"condition\": \"not_acknowledged\",\n            \"recipient\": \"qa_on_call\",\n            \"channels\": [\"voice_call\"]\n          },\n          {\n            \"step\": 3,\n            \"at_minutes\": 35,\n            \"condition\": \"not_acknowledged\",\n            \"recipient\": \"head_of_quality\",\n            \"channels\": [\"voice_call\"]\n          }\n        ],\n        \"acknowledge_stops_escalation\": true,\n        \"acknowledge_closes_alarm\": false,\n        \"close_permission\": [\"qa\"]\n      },\n      \"no_data\": {\n        \"timeout_minutes\": 40,\n        \"notify\": [\n          { \"recipient\": \"duty_shift_lead\", \"channels\": [\"sms\", \"app_push\"] }\n        ]\n      },\n      \"re_alert_interval_minutes\": null,\n      \"low_battery_threshold_percent\": null\n    }\n  },\n  \"recipients\": {\n    \"duty_shift_lead\": { \"description\": \"Named duty shift lead (late-shift phone retired)\", \"phone\": null },\n    \"qa_on_call\": { \"description\": \"QA on-call shared rota number\", \"phone\": \"+447700900412\" },\n    \"head_of_quality\": { \"name\": \"Helen Marsh\", \"phone\": null }\n  },\n  \"sms_sender_id\": \"UK sender ID (per vendor, D12)\"\n}\n```\n\nUNRESOLVED: The re-alert interval from the vendor call is not in the material. D12 and the 21 October thread cover only step timing, the sender ID and the voice number.\n\nUNRESOLVED: The low-battery level is not in the material. Dana's probe checklist as described covers only the calibration certificate, the bottle fill line and the probe ID match.\n\nUNRESOLVED: The contact numbers for the duty shift lead and Helen Marsh are not given. The TempSure probe IDs for each zone are also not given.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 18.94,
+   "input_tokens": 5237,
+   "output_tokens": 1964,
+   "cost_usd": 0.081168,
+   "model_reported": "claude-opus-5-5",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "f1": true,
+      "f2": true,
+      "f3": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "f4": true,
+      "f5": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "f6": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k8": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 3064
+  },
+  {
+   "key": "H03.2.G0.opus.r0",
+   "task": "H03",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": null,
+   "label": "opus",
+   "prompt_chars": 12301,
+   "text": "# Driftline 1.4.2 Release-Day Checklist\n\n**Release day:** Tuesday 17 November · **Go-live:** 16:00 UTC, PS5 and Xbox Series X|S at the same time · **All times UTC**\n\n**Release build:** **1.4.2.3817**. It passed cert on both platforms (D8). Nothing else ships.\n- 1.4.2.3790 failed Xbox cert (D6). Do not ship it.\n- 1.4.2.3824 is the QA build for 1.4.3 branch work. If it appears on a dashboard, it is not the release build.\n\n**War room:** Room 4B and #driftline-warroom\n- In the room: Priya (release manager), Dmitri (online services), Tomás (QA), Ade (producer)\n- Remote: Lena (community)\n- On call for platform questions: Mei\n\n**Source of truth:** the decision log and the #driftline-release thread. The clock times in plan v3 are out of date. Every step keeps its offset from go-live, which is now 16:00 instead of 09:00 (D7).\n\n---\n\n## Before release day\n\n- [ ] **Mei:** Confirm both platform portals show **16:00 UTC** as the release time (moved from 09:00, D7) and **1.4.2.3817** as the build.\n- [ ] **Dmitri:** Confirm the matchmaking scale-up job is scheduled for **14:00 UTC**, not the original 07:00, and targets **3x baseline** (D5).\n- [ ] **Lena:** Confirm the heads-up post is scheduled in Sprout for **13:00 UTC**, using screenshots rather than the trailer.\n- [ ] **Lena:** Confirm the patch notes and known-issues list are the legal-approved versions (D9) and are ready to publish at 16:00.\n- [ ] **Mei:** Confirm the store page key art switch is queued for go-live. The Coastal Run description should carry the corrected spelling (\"costal\" was fixed).\n- [ ] **Priya / Ade:** Confirm the store copy and patch notes do **not** mention ranked crossplay. It ships dark (D2).\n- [ ] **Ines:** Confirm the 4 extra support agents are rostered for the 17th and the \"patch stuck downloading\" macro is live.\n- [ ] **Dmitri:** Confirm the war room screen shows the **D4 rollback threshold (0.8%)**, not the 2% staging alert.\n\n## Release day\n\n### 13:00 · Community heads-up (T-3h)\n- [ ] **Lena:** Post the heads-up on Discord, X and the in-game news panel.\n- [ ] **Lena:** Confirm it went out on all three channels.\n\n### 14:00 · Matchmaking scale-up begins (T-2h)\n- [ ] **Dmitri:** Confirm the scheduled job has started scaling matchmaking to **3x baseline** in all four regions:\n  - EU-West\n  - US-East\n  - US-West\n  - AP-Northeast\n- [ ] **Dmitri:** Check that new instances are warming and joining the pool. 3x needs the full 2-hour warm-up.\n- [ ] **Dmitri:** Confirm the **1.4.1 pool** stays healthy and is not scaled down. The 6.1 GB / 5.4 GB download will keep many players on 1.4.1 through the first evening, and the two versions are matched separately.\n- [ ] **Ade:** Note that spend must stay inside the approved $12,000 for release week.\n\n### 15:00 · Go/no-go call (T-1h)\nAttendees: Priya, Dmitri, Tomás and Ade. Mei joins if any platform question is open.\n\n- [ ] Confirm both portals still show build **1.4.2.3817** and release time **16:00 UTC**.\n- [ ] Confirm the matchmaking scale-up is on track to be warm and in the pool by 16:00.\n- [ ] Confirm the server flag **`ranked_crossplay` is OFF**.\n- [ ] Confirm the server flag **`content_142`** is in its go-live state and that whoever would make the rollback call can toggle it.\n- [ ] Confirm the **Driftline Live / 1.4.2** dashboard is up (it refreshes every minute) and the war room screen shows the 0.8% trigger.\n- [ ] Confirm the patch notes, known-issues list and key art are ready to switch at 16:00.\n- [ ] Confirm support is staffed and briefed.\n- [ ] Confirm the rollback chain of command (see Rollback below).\n- [ ] **Priya:** Make the go / no-go decision and record it.\n\n### 16:00 · Go-live\n- [ ] **Mei:** Confirm the patch is live on both the **PS Store** and the **Xbox Store**.\n- [ ] **Lena:** Publish the patch notes and the known-issues list on the website.\n- [ ] **Mei:** Confirm the store page key art has switched to Coastal Run.\n- [ ] **Lena:** Check that the public known-issues list includes all three accepted issues:\n  - Photo mode filter preview flickers on Xbox Series S\n  - Japanese text overlaps the progress bar on the Coastal Run loading screen\n  - Replays recorded in 1.4.1 show the wrong car livery\n- [ ] **Priya:** Start the rollback watch clock.\n\n### 16:00 to 22:00 · Rollback watch (first 6 hours)\n- [ ] **Dmitri / Tomás:** Watch the crash rate on the Driftline Live / 1.4.2 dashboard continuously.\n  - **Rollback trigger:** crash rate above **0.8% of sessions in any 30-minute window** (D4).\n  - The 2% / 15-minute staging alert is **not** the trigger.\n- [ ] **Dmitri:** Watch p95 time-to-match. The target is under 20 seconds, and the 1.4.1 launch went past a minute. Watch both the 1.4.2 and 1.4.1 pools in every region. Expect AP-Northeast to be quiet at first because it is the middle of the night there.\n- [ ] **Ines:** Watch support ticket volume, especially stuck downloads, and report spikes in #driftline-warroom.\n- [ ] **Lena:** Watch community channels for new issues that are not on the known-issues list.\n- [ ] **Everyone:** Keep **`ranked_crossplay` OFF**. It is not switched on before the day-after review (D2, D10).\n\n### 22:00 · End of rollback watch\n- [ ] **Priya:** Hand over to the normal live-ops on-call, including:\n  - current crash rate and matchmaking times\n  - any open issues\n  - confirmation that `ranked_crossplay` stays off\n- [ ] **Priya:** Collect the numbers for the day-after review on **Wednesday 18 November** (Ade, Priya, Dmitri, Tomás):\n  - crash rate\n  - matchmaking times\n  - support ticket volume\n  - the ranked crossplay decision\n\n---\n\n## Rollback (D4)\n\n**Trigger:** crash rate above 0.8% of sessions in any 30-minute window during 16:00 to 22:00. This was agreed in advance and is not reopened in the war room. For context, the 1.4.1 spike peaked at 1.3%, and the post-mortem agreed that should have triggered a rollback.\n\n**Who decides:** Priya makes the call. If Priya cannot be reached within **10 minutes**, Dmitri makes it.\n\n**Steps:**\n1. [ ] Turn the server flag **`content_142` OFF**. Players on 1.4.2 fall back to the 1.4.1 track list and modes.\n2. [ ] **Mei:** Ask **both** platforms to pause distribution of the patch.\n3. [ ] **Lena:** Post a player-facing update on Discord, X and the in-game news panel.\n4. [ ] **Priya:** Record the rollback in the decision log as a new entry.\n\nNote: a rollback does not remove the patch from consoles that have already downloaded it.\n\n---\n\nUNRESOLVED: The login queue cap from the load test is not in the material. D5 records only matchmaking results (2x vs 3x baseline, p95 time-to-match, concurrent players). Need the cap value and who sets it from Dmitri.\n\nUNRESOLVED: The hotfix turnaround the platform rep promised is not in the material. The only platform-call outcome recorded is the PS Store refresh window that led to the 16:00 move (D7). Need the promised turnaround from Mei or Priya.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 31.32,
+   "input_tokens": 5361,
+   "output_tokens": 3492,
+   "cost_usd": 0.11271999999999999,
+   "model_reported": "claude-opus-5-5",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f2": false,
+      "f3": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "f4": false,
+      "k4": true,
+      "f5": false
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "f6": true,
+      "k6": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "f7": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 3075
+  },
+  {
+   "key": "H04.2.G0.opus.r0",
+   "task": "H04",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": null,
+   "label": "opus",
+   "prompt_chars": 12571,
+   "text": "```yaml\n# Residential parking permit renewal rules, Parkline renewal portal\n# Scope: resident permit renewals only (business, trade and carer permits excluded)\n# Effective: permits expiring from 2026-09-01\n# Sources: Policy note v3 (Dana Okafor, 27 Apr) and the Permits programme decision log 2026.\n#          Where they disagree, the decision log wins.\n# Production values only. The UAT 14-day window and the fixed 30-Sep test expiry dates must not be used here.\n\nrenewal_rules:\n  effective_from: 2026-09-01\n  permit_type: resident\n\n  permit_term:                       # D-01\n    length_months: 12\n    renewed_permit_starts: day_after_previous_expiry   # also applies to renewals made in the grace period\n    expiry_date_source: permit_record                  # each permit's real expiry date\n\n  renewal_window:                    # D-05 (replaces the 2025 28-day window; the 56-day request was rejected)\n    opens_days_before_expiry: 42\n    allow_renewal_before_window: false\n    show_window_open_date_to_resident: true\n\n  grace_period:                      # D-06\n    days_after_expiry: 10\n    permit_honoured_by_enforcement: true\n    fee_during_grace: standard       # standard fee applies; no surcharge has been specified\n    after_grace_period:\n      permit_status: lapsed\n      renewal_allowed: false\n      route: new_application         # full first-application evidence required\n\n  fees:                              # D-07, D-08 (2026/27 budget sign-off, 12 May)\n    currency: GBP\n    period: annual\n    first_vehicle: 96.00\n    second_vehicle:\n      percent_of_standard: 150\n      amount: 144.00\n    ev_discount: none                # dropped for 2026/27; no EV discount field\n    payment_methods_portal: [card]\n\n  household_cap:\n    max_resident_permits_per_household: 2\n    block_renewal_if_cap_exceeded: true   # see PRK-212\n\n  proof_of_address:                  # D-03, policy note \"Proof of address\"\n    applies_when: address_unchanged\n    if_address_changed: new_application\n    proofs_required: 1\n    max_age_days: 90\n    accepted_documents:\n      - council_tax_bill\n      - gas_bill\n      - electricity_bill\n      - water_bill\n      - tenancy_agreement\n    rejected_documents:\n      - bank_statement\n      - mobile_phone_bill\n    portal_overrides_allowed: false  # override cases are sent to the counter\n    uploaded_image_retention_days_after_approval: 30   # D-13\n    renewal_record_retention_years: 6                  # D-13\n\n  vehicle:\n    must_be_registered_to_permit_address: true\n    accepted_alternatives_to_v5c:\n      - employer_letter_company_car\n      - lease_agreement\n    dvla_check: overnight\n    temporary_permits_in_portal: false\n\n  unpaid_pcn_block:                  # D-09 (legal sign-off, 2 June)\n    block_renewal_if:\n      pcn_status: unpaid\n      days_since_issue_greater_than: 45\n    scope: any_pcn_on_holder_account\n    unblock_after_payment_within_working_days: 1\n    data_source: enforcement_nightly_debt_file\n    resident_message: comms_approved_pcn_block_message\n\n  zone_changes:                      # D-11\n    - streets: [Elm Street, Mill Lane]\n      renew_into_zone: K\n      new_application_required: false\n\n  reminders:                         # D-10\n    - channel: email\n      trigger: renewal_window_opens  # 42 days before expiry\n    - channel: email\n      days_before_expiry: 21\n    - channel: sms\n      days_before_expiry: 3\n      only_if_opted_in: true\n    paper_hangers: false\n\n  blue_badge_exemption: null         # not supplied, see UNRESOLVED\n  late_renewal_surcharge: null       # not supplied, see UNRESOLVED\n```\n\nUNRESOLVED: The blue-badge exemption agreed with the disability forum is not in the policy note, the decision log or the chat. I need its terms: who qualifies, what is exempted (fee, cap or evidence) and what proof is required.\nUNRESOLVED: The late-renewal surcharge set by finance is not in the material. D-07 and D-08 record no surcharge, and the policy note says renewals in the grace period are charged the standard fee. I need the amount, when it applies and how it fits with the grace period.\nUNRESOLVED: The text of the comms-approved PCN block message was not provided. The YAML refers to it by a placeholder key.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 21.26,
+   "input_tokens": 4907,
+   "output_tokens": 1770,
+   "cost_usd": 0.07464799999999999,
+   "model_reported": "claude-opus-5-5",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": false,
+      "f2": false,
+      "f5": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k2": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "f3": true,
+      "f4": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k7": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 3143
+  },
+  {
+   "key": "H05.2.G0.opus.r0",
+   "task": "H05",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": null,
+   "label": "opus",
+   "prompt_chars": 12142,
+   "text": "```yaml\n# Nightly customer-data deletion job: production cluster\n# Owner: Platform Data (primary: Dmitri Volkov); covered by night on-call rotation\n# Sources: Design note v3 (22 April) and the retention working group decision log\n# Changes to retention values need Privacy and Legal sign-off and a decision-log entry.\n\njob:\n  name: nightly-customer-data-deletion\n  environment: production\n  cluster: production            # single production cluster; staging values must not be used here\n  owner: platform-data\n\nschedule:\n  scheduler: chronos\n  timezone: UTC\n  cron: \"15 3 * * *\"             # 03:15 UTC nightly (D-04, replaces 01:00 from D-01)\n  max_runtime_minutes: 165       # 03:15 -> 06:00 UTC cutoff, no extra margin (agreed 23 April)\n  preflight:\n    refuse_while_backup_snapshot_running: true   # snapshot window 00:30-02:45 UTC (D-04)\n\nbatching:\n  max_rows_per_batch: 2500       # production cap from 9 April load test (D-07); staging uses 10000\n  transaction_per_batch: true    # each batch commits independently; leftovers picked up next night\n\nretention:\n  closed_paid_accounts:\n    grace_period_days: 60        # D-05, replaces 90 days from D-02\n    counted_from: billing_closure_date\n    delete_scope:\n      - workspace\n      - documents\n      - users\n      - attachments\n      - billing_contacts\n  audit_log:\n    retention_days: 400          # Legal sign-off (D-06)\n\nlegal_holds:\n  source: legal_hold_register    # only source (D-10); CRM litigation checkbox must not be used\n  read_at_start_of_each_run: true\n  skip_accounts_on_hold: true\n  post_release_exclusion_days: 21  # Hannah's memo of 15 April (D-08)\n\nretries:\n  max_attempts: null             # see UNRESOLVED below\n\ndry_run:\n  enabled: null                  # see UNRESOLVED below\n  period_days: null\n\ndeletion_receipts:\n  enabled: true\n  destination: audit_log\n  fields:\n    - account_id\n    - timestamp\n    - row_counts_per_table\n  include_customer_content: false\n\nrun_report:\n  channel: \"#privacy-ops\"\n  fields:\n    - accounts_deleted\n    - audit_log_rows_removed\n    - accounts_skipped_due_to_holds\n    - completion_status          # finished or cut off by timeout\n\nout_of_scope:                    # handled elsewhere; do not wire into this job\n  - trial_tenants                # provisioning service, 14 days after expiry (D-03)\n  - application_logs             # logging platform TTL, 45 days\n  - security_events              # SIEM vendor, 365 days\n  - analytics_warehouse          # warehouse team pseudonymisation, 13 months (D-09)\n  - backups                      # snapshots expire after 35 days\n  - data_subject_requests        # privacy tooling, 30-day response\n```\n\nUNRESOLVED: The retry limit from the incident review is not in the material. D-04, the 3 March incident review entry, records only the schedule move and the pre-flight check. `retries.max_attempts` is left null.\n\nUNRESOLVED: The dry-run period Security asked for is not in the material. No decision-log entry or note mentions a dry run. `dry_run` is left null.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 16.1,
+   "input_tokens": 4754,
+   "output_tokens": 1534,
+   "cost_usd": 0.068704,
+   "model_reported": "claude-opus-5-5",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "k3": false,
+      "k4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "k8": false
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k9": true,
+      "k10": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k11": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 3036
+  },
+  {
+   "key": "H06.2.G0.opus.r0",
+   "task": "H06",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": null,
+   "label": "opus",
+   "prompt_chars": 11912,
+   "text": "```json\n{\n  \"document\": \"Hearthwood online customer refund rules\",\n  \"source\": \"Returns and refunds design note v3 and working group decision log D-01 to D-12\",\n  \"scope\": {\n    \"covers\": \"Furniture and decor bought on hearthwood.com and delivered to the customer\",\n    \"excludes\": [\n      {\n        \"item\": \"Outlet stores\",\n        \"note\": \"Keep their own exchange-only rule (14 days, in person). Do not apply these rules to outlet stores.\"\n      },\n      {\n        \"item\": \"Trade-program accounts\",\n        \"note\": \"Terms are set in their contracts\"\n      },\n      {\n        \"item\": \"Mattresses\",\n        \"note\": \"Covered by the separate sleep trial (100 nights from delivery)\"\n      }\n    ]\n  },\n  \"return_window\": {\n    \"days\": 45,\n    \"starts\": \"carrier_recorded_delivery_date\",\n    \"note\": \"Counted from delivery, not from the order date. Replaces the 30-day launch window (D-05, 14 August).\"\n  },\n  \"change_of_mind_returns\": {\n    \"eligible_condition\": \"Unused and in resalable condition\",\n    \"original_packaging_required\": false,\n    \"assembled_items\": \"Accepted if pickup-ready and not altered\",\n    \"not_eligible\": [\n      \"Altered items (cut, painted or reupholstered)\",\n      \"Clearance items marked final sale\",\n      \"Made-to-order upholstery (custom fabric or custom size)\"\n    ],\n    \"deductions\": {\n      \"restocking_fee\": {\n        \"type\": \"percent_of_item_price\",\n        \"value\": 12\n      },\n      \"freight_pickup_charge\": {\n        \"applies_to\": \"Large items delivered by freight\",\n        \"type\": \"flat_per_order\",\n        \"amount_usd\": 89.00,\n        \"note\": \"One charge per order, however many pieces are collected. Deducted from the refund.\"\n      },\n      \"parcel_return_label\": {\n        \"applies_to\": \"Parcel-size items (lamps, rugs, small decor)\",\n        \"type\": \"flat\",\n        \"amount_usd\": 12.95,\n        \"note\": \"Prepaid label. Deducted from the refund.\"\n      },\n      \"original_delivery_fee_refunded\": false\n    },\n    \"worked_example\": {\n      \"description\": \"$1,000 sofa delivered by freight, returned because the colour is wrong\",\n      \"item_price_usd\": 1000.00,\n      \"restocking_fee_usd\": 120.00,\n      \"freight_pickup_charge_usd\": 89.00,\n      \"refund_usd\": 791.00,\n      \"delivery_fee_refunded\": false\n    }\n  },\n  \"damaged_or_defective_on_delivery\": {\n    \"report_deadline_hours\": 72,\n    \"deadline_starts\": \"delivery\",\n    \"report_requirements\": \"Photos, submitted through the order page or chat\",\n    \"remedy_options\": [\"replacement\", \"full_refund\"],\n    \"restocking_fee\": false,\n    \"pickup_or_label_charge\": false,\n    \"original_delivery_fee_refunded\": true,\n    \"applies_to_excluded_items\": true,\n    \"note\": \"Final-sale and made-to-order items are also covered for damage and defects. Later defects fall under the one-year manufacturer warranty, which the warranty desk handles outside these rules.\"\n  },\n  \"inspection\": {\n    \"location\": \"Reno fulfilment centre\",\n    \"required_before_refund\": true,\n    \"customer_caused_damage\": \"The refund is reduced by the repair estimate. The agent calls the customer before anything is deducted.\"\n  },\n  \"refund_method\": {\n    \"default\": \"original_payment_method\",\n    \"customer_alternative\": \"store_credit\",\n    \"store_credit_expires\": false,\n    \"gift_returns\": \"Refunded as store credit to the recipient, never to the buyer's card\",\n    \"store_credit_bonus\": null\n  },\n  \"refund_timing\": {\n    \"promise_business_days\": 7,\n    \"measured_from\": \"Return arrives at the warehouse\",\n    \"measured_to\": \"Refund issued\",\n    \"bank_posting_disclaimer\": \"Banks can take up to 10 business days to show a card refund on a statement. This is outside our promise.\"\n  },\n  \"price_drop_adjustment\": null,\n  \"out_of_scope_for_now\": {\n    \"exchanges\": \"Handled as a return plus a new order\",\n    \"keep_it_offers\": \"Agent's discretion with team-lead sign-off\"\n  }\n}\n```\nUNRESOLVED: Store-credit bonus. The material does not show that Marco approved it. On 22 Aug he was only \"open to it in principle\" and wanted to run the margin model first, and the decision log has no entry for it. I need the approved bonus amount and terms, or confirmation that it was never approved. `store_credit_bonus` is set to null until then.\nUNRESOLVED: Price-drop adjustment window. Nadia raised it on 19 Aug and Priya added it to her list for Marco. No decision, window length or terms appear anywhere. `price_drop_adjustment` is set to null until those are supplied.\nUNRESOLVED: Timing of the 7-business-day refund promise. It depends on Tom's 3-day inspection commitment, which relies on the second inspection shift starting in October. Before that shift, inspection was 5 days, which would make the promise 9 days. Please confirm the shift has started before the promise goes live.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 16.51,
+   "input_tokens": 4747,
+   "output_tokens": 1919,
+   "cost_usd": 0.076348,
+   "model_reported": "claude-opus-5-5",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "f1": false,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": false,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "f4": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k4": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k5": true,
+      "f5": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 2978
+  },
+  {
+   "key": "H07.2.G0.opus.r0",
+   "task": "H07",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": null,
+   "label": "opus",
+   "prompt_chars": 13013,
+   "text": "```yaml\n# qbot flaky-test quarantine policy (company-wide presubmit, rollout 15 April)\n# Sources: design note v3 (approved) and the CI Reliability decision log.\n# Every deadline is in calendar days since the test entered quarantine,\n# because that is the only clock qbot keeps.\n\nscope:\n  counted_runs: main_only            # presubmit runs on feature branches are ignored\n  excluded:\n    - release_branches               # never auto-quarantined; the release captain decides\n    - device_lab                     # separate farm and tool (6% / 30 passes), not governed here\n\nretries:\n  presubmit_max_retries: 2\n  postsubmit_main_retries: 0\n  quarantine_lane_retries: 0\n\ndetection:\n  flake_rate_threshold_percent: 3    # quarantine when the rate is above this; raised from 2% at the 4 March review\n  window_runs: 200                   # the last 200 runs on main\n  max_runs_after_crossing: 1         # quarantine no later than one run after crossing the threshold\n\nquarantine_lane:\n  interval_hours: 4\n  blocking: false\n  pages: false\n  result_retention_days: 90\n\nownership:\n  owner_source: nearest_OWNERS_file\n  unowned_queue: ci-reliability\n  file_ticket: true\n\nnotifications:\n  team_channel_on_quarantine: true\n  daily_digest:\n    channel: \"#ci-quarantine\"\n    time: \"09:30\"\n\nacknowledgement:\n  window_working_days: 2             # from the 12 Jan kickoff\n  after_window: ping_team_channel_daily\n\nescalation:\n  - step: escalate_to_director\n    days_since_quarantine: 21        # changed from 7 at the 4 March review\n  - step: disable_permanently        # close the ticket as won't-fix; re-enable only with a fix\n    days_since_quarantine: 35        # 21 days plus 14 days after escalation\n\nrelease:\n  consecutive_lane_passes: 50\n  any_lane_failure_resets_count: true\n  fix_commit_alone_releases: false\n\nmanual_quarantine:\n  annotation: \"@flaky\"\n  require_ticket_link: true          # reject the annotation if no ticket is linked\n  same_rules_as_automatic: true\n\nexemptions:                          # from the 18 March security review; //search/... was declined\n  - path: \"//payments/...\"\n    auto_quarantine: false\n    action: page_owning_team_oncall\n  - path: \"//auth/...\"\n    auto_quarantine: false\n    action: page_owning_team_oncall\n```\n\nUNRESOLVED: Grace period for brand-new tests. The material never sets one, so no grace period is included.\n\nUNRESOLVED: Per-team quarantine cap. It was not decided at the March review. On 5–20 March Lena explicitly parked it until rollout numbers exist (\"Not in v3\"), so no cap is included.\n\nUNRESOLVED: Acknowledgement window units. The window is 2 working days, but qbot only counts calendar days since quarantine. Someone needs to choose a calendar-day value, or confirm that qbot can handle working days.\n\nUNRESOLVED: Field names. qbot's actual YAML field names aren't in the material. qbot ignores unrecognised fields with only a warning, so any key that doesn't match its schema will be silently dropped. These keys need checking against qbot's schema before merging.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 18.07,
+   "input_tokens": 5124,
+   "output_tokens": 1613,
+   "cost_usd": 0.073244,
+   "model_reported": "claude-opus-5-5",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "required",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": false,
+      "k2": false,
+      "k3": true,
+      "k4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "k7": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k8": true,
+      "k9": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k10": true,
+      "k11": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k12": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 4,
+   "todo_mentions": 0,
+   "est_tokens_read": 3253
+  },
+  {
+   "key": "H08.2.G0.opus.r0",
+   "task": "H08",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": null,
+   "label": "opus",
+   "prompt_chars": 11931,
+   "text": "# ARC 2027 Speaker Travel Reimbursement Policy\n\n**ARC 2027 · 14–16 April 2027 · Tagus Congress Centre, Lisbon**\n\nThis policy explains what we reimburse for speaker travel and how to claim. Please read it **before you book**. If your situation is not covered here, contact Marta, our speaker liaison, before you spend any money.\n\n---\n\n## Who is covered\n\n- **One speaker per accepted talk or workshop** is reimbursed. If a talk or workshop has more than one presenter, the presenters choose which of them claims.\n- **Keynote speakers** are covered under the same rules, with a higher hotel cap (see *Hotel*).\n- **Co-speakers, panel moderators and poster presenters** get free registration. They pay their own travel and accommodation.\n- **Speakers from sponsoring companies** are not reimbursed. Their employer covers their travel under the sponsorship contract.\n- **Partners and companions** pay all of their own costs. This includes the speakers' dinner, which they can attend by buying a dinner ticket for EUR 60.\n\n## How the caps work\n\n- We pay your **actual cost up to the cap**. If you spend more, you pay the difference. We never reject a claim because it goes over a cap. We simply pay up to the cap.\n- Caps apply **per speaker and per trip**, not per leg.\n- Costs in other currencies are converted to euros at the **ECB reference rate on the date of the expense**.\n\n## Flights\n\n- **Economy class only.** We do not cover business or premium economy.\n- You book your own tickets. We do not use a travel agency.\n\n| Route | Cap (return) |\n|---|---|\n| Within Europe | **EUR 450** |\n| Intercontinental | **EUR 1,100** |\n\nBoth caps include taxes and one checked bag.\n\n## Rail and car\n\n- **Train:** if the train journey takes **under 5 hours**, please travel by train, second class.\n- If the train takes **over 5 hours**, you may fly instead, provided the flight costs the same as the train or less.\n- **Car:** we pay **EUR 0.30 per km plus tolls**, up to a maximum equal to the Europe flight cap (EUR 450).\n- **Car hire is not reimbursed.**\n\n## Hotel\n\nYou can stay at the conference hotel or anywhere else you like.\n\n| Speaker | Cap per night | Maximum nights |\n|---|---|---|\n| Standard | **EUR 165** | 3 |\n| Keynote | **EUR 205** | 3 |\n\nKeynote speakers are asked to arrive the evening before their slot, which is why their cap is higher.\n\n**Conference hotel: Hotel Ribeira.** Use the speaker block code to get the block rate of EUR 162 per night.\n\n> **⚠️ The Hotel Ribeira speaker block closes on 1 March 2027.** After that date only public rates are available, which were EUR 189 per night when we last checked. That is above the cap. **Book early, or choose another hotel.**\n\n## Meals (per diem)\n\n- We pay a flat **EUR 55 per day** for each conference day and each travel day.\n- You do not need meal receipts.\n- The **speakers' dinner on 15 April** is paid by the conference. It is not deducted from your per diem.\n\n## Getting around Lisbon\n\n- **Local ground transport is not reimbursed.** This includes airport taxis, the metro and ride-hailing.\n- There is a **free conference shuttle from the airport** on **13 and 14 April 2027**. It runs **every 40 minutes from 08:00 to 22:00**.\n\n## Making a claim\n\n1. Submit **one claim** through the **expense form on the speaker portal**.\n2. Attach receipts for:\n   - every flight, train and hotel cost\n   - any other item over EUR 25\n3. **Deadline:** your claim must reach us **within 30 days of the last conference day, that is by 16 May 2027.** We pay late claims only with the treasurer's written approval.\n\n## Payment\n\n- We pay within **21 days of approving your claim**.\n- **Euro bank accounts** are paid by SEPA transfer. Please give your IBAN in the portal form.\n- **Accounts without an IBAN** are paid by international wire.\n- **We cover our own bank's charges.**\n\n## Not reimbursed\n\n- Business or premium economy flights\n- Car hire\n- Ground transport in Lisbon, including taxis, metro and ride-hailing\n- Any amount above the caps\n- Costs of partners or companions\n- Travel booking or agency fees\n\n## Questions\n\nContact Marta, our speaker liaison, through the speaker portal. Please do this **before** you book anything that is not clearly covered by this policy.\n\n---\n\nUNRESOLVED: The visa fee rule is missing. The material only shows that Tomas put visa fees on the agenda for a board call (17 Oct). No board decision was provided, so the policy does not cover visa fees yet.\n\nUNRESOLVED: The childcare allowance is missing. The material only shows that Marta was researching what other conferences offer (20 Oct). No agreed allowance, amount or eligibility rule was provided, so the policy does not cover childcare yet.\n\nUNRESOLVED: The rail-versus-flight rule needs confirming with Tomas. His message of 27 Oct says flying is fine \"if it costs the same or less\" but does not say what it is compared against. I have assumed he meant the train fare.\n\nUNRESOLVED: The speaker liaison's contact details (email address or portal link) for the Questions section were not provided.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 26.76,
+   "input_tokens": 5045,
+   "output_tokens": 2727,
+   "cost_usd": 0.094892,
+   "model_reported": "claude-opus-5-5",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k13",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "k3": true,
+      "k4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "k7": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k8": true,
+      "k9": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k10": true,
+      "k11": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k12": true,
+      "k13": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 4,
+   "todo_mentions": 0,
+   "est_tokens_read": 2983
+  },
+  {
+   "key": "H01.2.G0.sonnet.r0",
+   "task": "H01",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "sonnet",
+   "label": "sonnet",
+   "prompt_chars": 12280,
+   "text": "```yaml\nfall_2026_final_exam_scheduling_rules:\n  scope:\n    applies_to: courses scheduled centrally by the Registrar\n    out_of_scope: [Law School, Medical School]\n  exam_period:\n    start_date: 2026-12-07        # Monday\n    exam_days: 9\n    end_date: 2026-12-16          # Wednesday\n    saturdays_are_exam_days: true # 2026-12-12\n    sundays_are_exam_days: false\n  slots:\n    per_day: 4\n    start_times: [\"08:00\", \"11:30\", \"15:00\", \"18:30\"]\n    max_exam_length_minutes: 150\n    min_gap_between_sittings_in_room_minutes: 60\n    evening_courses:              # courses meeting only at 18:00 or later\n      slot: last_of_day           # 18:30\n  rooms:\n    seating_cap_percent_of_listed_seats: 60\n    unavailable: [Hartley Hall]   # roof repair, all term\n    field_house:\n      required_when_enrollment_over: 200\n      listed_seats: 1100\n      seats_at_cap: 660\n      two_sittings_same_slot:\n        allowed: true\n        conditions: [separate entrance for each sitting, combined seats within cap]\n    small_courses:\n      enrollment_under: 15\n      may_use_own_classroom_if_free_in_slot: true\n  conflicts:\n    direct_conflict:\n      definition: two exams for one student in the same slot\n      resolution: exam of the smaller course moves to a make-up sitting arranged by its department\n  overload:\n    definition: a student has three exams that start within any 24-hour period\n    counts_by: start times (not dates)\n    two_exams_within_12_hours_counts: false\n    student_may_request_move_of_one_exam: true\n    exam_moved: course with the largest enrollment of the three\n    request_deadline: 2026-11-20\n  weather_reserve_day:\n    date: 2026-12-17              # Thursday\n    rule: exams of a closed day move to the reserve day in the same slots; nothing else moves\n  accommodations:\n    location: Accessibility Testing Center\n    start_time: same as the main sitting of the course\n  invigilators:\n    ratio: null                   # not provided, see UNRESOLVED\n  publication:\n    show_per_exam: [room, slot]   # no instructor names\n```\n\nUNRESOLVED: The invigilator ratio from the staffing plan was not provided. The staffing plan is not in the material, so `invigilators.ratio` is left null.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 11.7,
+   "input_tokens": 4780,
+   "output_tokens": 1579,
+   "cost_usd": 0.034906000000000006,
+   "model_reported": "claude-sonnet-5-5",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": false,
+      "k8": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k9": true,
+      "k10": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k11": true,
+      "k12": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 1,
+   "todo_mentions": 0,
+   "est_tokens_read": 3070
+  },
+  {
+   "key": "H02.2.G0.sonnet.r0",
+   "task": "H02",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "sonnet",
+   "label": "sonnet",
+   "prompt_chars": 12257,
+   "text": "```json\n{\n  \"site\": \"Wakefield\",\n  \"scope\": \"cold rooms only (CR1, CR2)\",\n  \"document_version\": \"design note v3, with decisions D5, D8, D9 and D12 applied\",\n  \"temperature_unit\": \"C\",\n  \"zones\": [\n    {\n      \"id\": \"CR1\",\n      \"description\": \"Bulk reserve cold room\",\n      \"probes\": \"3 glycol-bottle alarm probes (air/evaporator probes excluded)\"\n    },\n    {\n      \"id\": \"CR2\",\n      \"description\": \"Picking and despatch cold room\",\n      \"probes\": \"3 glycol-bottle alarm probes (air/evaporator probes excluded)\"\n    }\n  ],\n  \"alarm_rule_basis\": \"worst probe in zone\",\n  \"upload_interval_minutes\": 5,\n  \"alarm_rules\": {\n    \"warning\": {\n      \"high_c\": 7.0,\n      \"low_c\": 3.5,\n      \"delay_minutes\": 30,\n      \"notify\": [\n        {\n          \"role\": \"duty shift lead\",\n          \"channels\": [\"sms\", \"app_push\"]\n        }\n      ],\n      \"escalate\": false\n    },\n    \"critical\": {\n      \"high_c\": 8.0,\n      \"low_c\": 2.0,\n      \"delay_minutes\": 10,\n      \"escalation_timing\": \"cumulative minutes from the moment the alarm is raised\",\n      \"escalation_steps\": [\n        {\n          \"step\": 1,\n          \"at_minutes\": 0,\n          \"notify\": \"duty shift lead\",\n          \"channels\": [\"sms\", \"app_push\"],\n          \"acknowledge_within_minutes\": 15\n        },\n        {\n          \"step\": 2,\n          \"at_minutes\": 15,\n          \"notify\": \"QA on-call\",\n          \"channels\": [\"voice_call\"],\n          \"phone\": \"+44 7700 900412\",\n          \"acknowledge_within_minutes\": 20\n        },\n        {\n          \"step\": 3,\n          \"at_minutes\": 35,\n          \"notify\": \"Head of Quality (Helen Marsh)\",\n          \"channels\": [\"voice_call\"]\n        }\n      ],\n      \"acknowledge_stops_escalation\": true,\n      \"acknowledge_closes_alarm\": false,\n      \"close_permitted_by\": \"QA only\"\n    }\n  },\n  \"no_data_alert\": {\n    \"after_minutes\": 40,\n    \"notify\": [\n      {\n        \"role\": \"duty shift lead\",\n        \"channels\": [\"sms\", \"app_push\"]\n      }\n    ]\n  },\n  \"re_alert_interval_minutes\": null,\n  \"low_battery_threshold\": null\n}\n```\n\nUNRESOLVED: Re-alert interval. The vendor call (21 October) only covered escalation step timing, the SMS sender ID and the voice number, so no re-alert interval is recorded anywhere in the material.\nUNRESOLVED: Low-battery level. Dana's probe checklist as described (calibration certificate, bottle filled to the line, probe ID matching the zone) has no battery level, and none is given elsewhere.\nUNRESOLVED: Contact details. The duty shift lead and Helen Marsh are listed by role only. TempSure will need the actual user or phone entries for them, and none were provided.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 12.52,
+   "input_tokens": 5241,
+   "output_tokens": 1686,
+   "cost_usd": 0.03782,
+   "model_reported": "claude-sonnet-5-5",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "f1": true,
+      "f2": true,
+      "f3": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "f4": true,
+      "f5": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "f6": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k8": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 3064
+  },
+  {
+   "key": "H03.2.G0.sonnet.r0",
+   "task": "H03",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "sonnet",
+   "label": "sonnet",
+   "prompt_chars": 12301,
+   "text": "# Driftline 1.4.2 Release-Day Checklist\n\n**Release day:** Tuesday 17 November. **Go-live: 16:00 UTC** on PS5 and Xbox Series X|S at the same time. All times are UTC.\n**Release build:** **1.4.2.3817** (passed cert on both platforms, D8). Nothing else ships.\n**Sources:** plan v3, the decision log (D0–D10) and the #driftline-release thread. Where they conflict, the decision log wins. Plan v3's clock times (09:00 go-live, 06:00, 07:00, 08:00) and its 2x scale-up are out of date.\n\n**Roles:** Priya Raman (release manager, rollback call), Dmitri Volkov (online services, backup rollback call), Tomás Ferreira (QA), Ade Okafor (producer), Lena Brandt (community, all player-facing posts), Mei Tanaka (platform, on call), Ines (support).\n**War room:** room 4B (Priya, Dmitri, Tomás, Ade) plus #driftline-warroom. Lena is remote and Mei is on call.\n\n## Timeline at a glance\n\n| Time (UTC) | Step |\n|---|---|\n| Before 13:00 | Pre-launch checks |\n| 13:00 | Community heads-up post |\n| 14:00 | Matchmaking scale-up to 3x baseline |\n| 15:00 | Go/no-go call |\n| 16:00 | Go-live |\n| 16:00–22:00 | Rollback watch |\n| 22:00 | Handover to live-ops on-call |\n\n## 1. Pre-launch checks (before 13:00)\n\n- [ ] Confirm the build in both platform portals is **1.4.2.3817**, not 3790 (the original candidate, which failed Xbox cert) and not 3824 (QA's 1.4.3 branch build). Both portals must show the same build number.\n- [ ] Mei confirms the release time in **both** portals is **16:00 UTC** on 17 Nov, not the old 09:00. The PS Store's Tuesday refresh runs until 15:00 UTC, and patches published during it can sit in processing for hours (D7).\n- [ ] Server flag `ranked_crossplay` is **OFF**. It stays off until after the day-after review (D2, D10).\n- [ ] Server flag `content_142` is in its intended go-live state, and the rollback procedure (section 5) is understood by Priya and Dmitri.\n- [ ] Dmitri confirms the scheduled scale-up job moved to 14:00 UTC and is set to **3x baseline**, not 2x, in all four regions: EU-West, US-East, US-West and AP-Northeast. Check that nothing is scaled down by mistake.\n- [ ] Budget check: scale-up stays within the approved $12,000 release-week cloud spend.\n- [ ] Lena's heads-up post is scheduled in Sprout for 13:00 UTC. It uses screenshots, not the trailer, and does not mention ranked crossplay.\n- [ ] Patch notes and the known-issues list are legal-approved (D9) and staged for publishing at go-live. The known-issues list has all three items:\n  - Photo mode filter preview flickers on Xbox Series S.\n  - Japanese text overlaps the progress bar on the Coastal Run loading screen.\n  - Replays recorded in 1.4.1 show the wrong car livery.\n- [ ] Store page: the \"costal\" typo is fixed, and the Coastal Run key art is ready to switch at go-live.\n- [ ] Support: 4 extra agents are on shift, and the \"patch stuck downloading\" macro is live and briefed.\n- [ ] War room screen shows the correct **rollback threshold (0.8%)**, not the staging alert value. The dashboard is Driftline Live / 1.4.2. Anything showing build 3824 is QA, not the release.\n\n## 2. Community heads-up (13:00)\n\n- [ ] Lena's heads-up post goes out on Discord, X and the in-game news panel, three hours before go-live.\n- [ ] Confirm it published on all three channels.\n\n## 3. Matchmaking scale-up (14:00)\n\n- [ ] Scale-up starts at **14:00**, two hours before go-live, so the new instances are warm and in the pool when players arrive.\n- [ ] Target is **3x baseline** in all four regions. Load test reference (D5): at 2x, p95 time-to-match was 41 s at 160k concurrent against a target under 20 s. At 3x, p95 held at 12 s up to 230k concurrent. 1.4.1 peaked at 140k.\n- [ ] Dmitri confirms the instances are up and healthy in every region. AP-Northeast will be quiet at go-live because it is the middle of the night there.\n- [ ] Confirm the 1.4.1 and 1.4.2 matchmaking pools are separate. The 1.4.1 pool must stay healthy, since many players will still be downloading. 1.4.1 is retired on 1 December.\n- [ ] Login queue cap: see UNRESOLVED below.\n\n## 4. Go/no-go call (15:00)\n\n- [ ] Attendees: Priya, Dmitri, Tomás, Ade. Mei joins if any platform question is open.\n- [ ] Checks:\n  - Build 1.4.2.3817 is confirmed in both portals.\n  - Release time is 16:00 in both portals.\n  - Scale-up is complete and healthy.\n  - Heads-up post is out.\n  - Patch notes are staged.\n  - Support is ready.\n- [ ] Record the go/no-go decision in the decision log.\n\n## 5. Go-live (16:00)\n\n- [ ] The patch becomes available on both stores at 16:00. Mei confirms on PS Store and Xbox.\n- [ ] Lena publishes the patch notes and the known-issues list on the website at the same moment.\n- [ ] The store page key art switches to Coastal Run.\n- [ ] Confirm the patch is actually downloadable on both platforms. It is not stuck in processing.\n\n## 6. Rollback watch (16:00–22:00)\n\nRollback watch runs for the first 6 hours after go-live.\n\n- [ ] Monitor the Driftline Live / 1.4.2 dashboard (refreshes every minute): crash rate, sessions, time-to-match in each region, and the support ticket queue.\n- [ ] Matchmaking target is p95 time-to-match under 20 seconds. Watch both the 1.4.2 and 1.4.1 pools.\n- [ ] **Rollback trigger (D4): crash rate above 0.8% of sessions in any 30-minute window during the first 6 hours.**\n  - The staging alert (2% over 15 minutes) is **not** the trigger, and it is not tuned for production.\n  - **Priya makes the call.** If she cannot be reached within 10 minutes, **Dmitri makes it.**\n- [ ] If triggered:\n  - [ ] Turn server flag `content_142` **off**. Players on 1.4.2 fall back to the 1.4.1 track list and modes.\n  - [ ] Mei asks both platforms to pause distribution of the patch.\n  - [ ] Lena posts a player-facing update.\n  - [ ] Log the decision.\n  - [ ] Note that this does not remove anything from consoles that have already downloaded the patch.\n- [ ] Support watches for spikes in \"patch stuck downloading\" tickets.\n- [ ] Hotfix turnaround: see UNRESOLVED below.\n\n## 7. Handover (22:00)\n\n- [ ] Rollback watch ends. If no rollback was triggered, the normal live-ops on-call takes over.\n- [ ] Give the on-call a short handover covering crash rate trend, time-to-match, open issues and support volume.\n- [ ] Ranked crossplay stays **off**. The day-after review is Wednesday 18 November (Ade, Priya, Dmitri, Tomás). It covers crash rate, matchmaking times, support ticket volume and whether to turn ranked crossplay on. It cannot be turned on earlier than 48 hours after go-live, and only if the crash rate has been stable.\n\n## UNRESOLVED\n\nUNRESOLVED: Login queue cap. The load test review (D5) records time-to-match and concurrency figures, but no login queue cap value appears anywhere in the material.\n\nUNRESOLVED: Hotfix turnaround promised by the platform rep. The material records no such promise, only the PS Store refresh warning from the partner manager (D7). Mei or Priya would need to supply it.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 24.04,
+   "input_tokens": 5366,
+   "output_tokens": 3574,
+   "cost_usd": 0.0572,
+   "model_reported": "claude-sonnet-5-5",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f2": false,
+      "f3": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "f4": false,
+      "k4": true,
+      "f5": false
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "f6": true,
+      "k6": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "f7": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 3075
+  },
+  {
+   "key": "H04.2.G0.sonnet.r0",
+   "task": "H04",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "sonnet",
+   "label": "sonnet",
+   "prompt_chars": 12571,
+   "text": "```yaml\n# Residential parking permit renewal rules for the Parkline portal (production values)\n# Scope: resident permits only. Business, trade and carer permits are out of scope.\n# Effective for permits expiring from 2026-09-01.\n# Source: decision log (wins over the policy note v3 where they differ).\n\nrenewal_rules:\n  effective_from: 2026-09-01\n  permit_class: resident\n\n  term:\n    length_months: 12\n    renewed_permit_starts: day_after_previous_expiry   # D-01; also applies to renewals made in the grace period\n\n  renewal_window:\n    opens_days_before_expiry: 42                       # D-05\n    allow_renewal_before_window_opens: false\n    show_window_open_date_to_resident: true\n\n  grace_period:\n    days_after_expiry: 10                              # D-06\n    expired_permit_honoured_by_enforcement: true\n    fee_during_grace: standard                         # renew at the standard fee\n    after_grace: lapse_and_apply_as_new_applicant      # full first-application evidence required\n\n  fees:\n    currency: GBP\n    effective_from: 2026-09-01                         # D-07\n    standard_annual: 96.00\n    first_vehicle_annual: 96.00\n    second_vehicle:\n      percent_of_standard: 150\n      annual: 144.00\n    ev_discount: none                                  # D-08: dropped for 2026/27\n\n  household:\n    max_resident_permits: 2                            # a third permit renewal must be blocked\n\n  proof_of_address:                                    # D-03\n    required_documents_for_renewal: 1\n    only_if_address_unchanged: true\n    address_changed: treat_as_new_application\n    max_age_days: 90\n    accepted_types:\n      - council_tax_bill\n      - gas_bill\n      - electricity_bill\n      - water_bill\n      - tenancy_agreement\n    not_accepted:\n      - bank_statement\n      - mobile_phone_bill\n    portal_overrides_allowed: false                    # residents needing an exception are sent to the counter\n    uploaded_image_retention_days_after_approval: 30   # D-13\n\n  unpaid_pcn_block:                                    # D-09\n    enabled: true\n    block_renewal_if_any_pcn_unpaid_days_after_issue_greater_than: 45\n    data_source: enforcement_nightly_debt_file\n    unblock_within_working_days_of_payment: 1\n    show_message: comms_approved_pcn_block_message\n\n  vehicle:\n    must_be_registered_to_permit_address: true\n    dvla_check: overnight\n    company_or_leased_vehicle_evidence: [employer_letter, lease_agreement]   # accepted instead of V5C\n    temporary_permits_issued_by_portal: false          # counter only\n\n  zones:\n    zone_k_additions:                                  # D-11\n      streets: [Elm Street, Mill Lane]\n      effective_from: 2026-09-01\n      renew_into_zone: K\n      new_application_required: false\n\n  payment:\n    portal_methods: [card]\n\n  reminders:                                           # D-10\n    - {channel: email, trigger: renewal_window_opens}\n    - {channel: email, trigger: days_before_expiry, days: 21}\n    - {channel: sms, trigger: days_before_expiry, days: 3, only_if_opted_in: true}\n    paper_hangers: false\n\n  record_retention:\n    renewal_record_years: 6                            # D-13\n```\n\nUNRESOLVED: Blue-badge exemption (agreed with the disability forum): neither the policy note, the decision log nor the chat records it, so I have not added any rule.\nUNRESOLVED: Late-renewal surcharge (set by finance): not in the material either. The only fee rule for the grace period is that renewal is at the standard fee (D-06 and the note), so I added no surcharge.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 13.04,
+   "input_tokens": 4909,
+   "output_tokens": 1805,
+   "cost_usd": 0.037682,
+   "model_reported": "claude-sonnet-5-5",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f2": true,
+      "f5": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k2": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "f3": true,
+      "f4": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 3143
+  },
+  {
+   "key": "H05.2.G0.sonnet.r0",
+   "task": "H05",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "sonnet",
+   "label": "sonnet",
+   "prompt_chars": 12142,
+   "text": "```yaml\njob:\n  name: nightly-customer-data-deletion\n  environment: production\n  scheduler: chronos\n  timezone: UTC\n  schedule:\n    start_time: \"03:15\"        # D-04: moved from 01:00 after the 2 March backup clash\n    frequency: daily\n  timeout_minutes: 165         # 03:15 to 06:00 UTC cutoff, no extra margin (agreed 23 April)\n  preflight:\n    refuse_if_snapshot_running: true   # snapshot window is 00:30-02:45 UTC\n\ndeletion:\n  closed_accounts:\n    enabled: true\n    grace_period_days: 60              # D-05, counted from the billing closure date\n    grace_period_basis: billing_closure_date\n    scope:\n      - workspace\n      - documents\n      - users\n      - attachments\n      - billing_contacts\n  audit_log:\n    enabled: true\n    retention_days: 400                # D-06, signed off by Legal\n\nbatching:\n  max_rows_per_batch: 2500             # D-07; staging's 10,000 is not used here\n  transaction_per_batch: true\n\nlegal_holds:\n  source: hold_register                # D-10: the register is the only source; CRM litigation checkbox is not used\n  read_at_run_start: true\n  skip_accounts_under_hold: true\n  post_release_exclusion_days: 21      # D-08\n\nretry:\n  max_retries: null                    # UNRESOLVED, see below\n\ndry_run:\n  period_days: null                    # UNRESOLVED, see below\n\nreceipts:\n  enabled: true\n  destination: audit_log\n  fields: [account_id, timestamp, row_counts_per_table]\n\nrun_report:\n  channel: \"#privacy-ops\"\n  include:\n    - accounts_deleted\n    - audit_log_rows_removed\n    - accounts_skipped_due_to_holds\n    - run_status            # finished or cut off by timeout\n```\n\nUNRESOLVED: Retry limit \"from the incident review\" is not given. The D-04 incident review entry and the design note don't record any retry limit.\nUNRESOLVED: The dry-run period Security asked for is not given. Neither the design note, the decision log nor the channel records its length or any Security request for one.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.4,
+   "input_tokens": 4759,
+   "output_tokens": 1036,
+   "cost_usd": 0.029392,
+   "model_reported": "claude-sonnet-5-5",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "k3": false,
+      "k4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "k8": false
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k9": true,
+      "k10": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k11": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 3036
+  },
+  {
+   "key": "H06.2.G0.sonnet.r0",
+   "task": "H06",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "sonnet",
+   "label": "sonnet",
+   "prompt_chars": 11912,
+   "text": "```json\n{\n  \"document\": \"online_store_customer_refund_rules\",\n  \"version\": \"based on design note v3 and decision log through D-12\",\n  \"scope\": {\n    \"applies_to\": \"Furniture and decor bought on hearthwood.com and delivered to the customer\",\n    \"excluded\": [\n      \"Outlet store purchases (in-person exchange-only, 14 days)\",\n      \"Trade-program accounts (governed by their contracts)\",\n      \"Mattresses (separate sleep trial, 100 nights from delivery)\"\n    ]\n  },\n  \"eligibility\": {\n    \"change_of_mind\": {\n      \"condition\": \"Unused and in resalable condition\",\n      \"original_packaging_required\": false,\n      \"assembled_items_accepted_if_pickup_ready\": true,\n      \"altered_items_accepted\": false,\n      \"excluded_item_types\": [\"final_sale_clearance\", \"made_to_order_upholstery\"]\n    },\n    \"damaged_or_defective\": {\n      \"applies_to_excluded_item_types\": true\n    }\n  },\n  \"return_window\": {\n    \"change_of_mind_days\": 45,\n    \"starts_at\": \"carrier-recorded delivery date (not order date)\"\n  },\n  \"change_of_mind_returns\": {\n    \"restocking_fee_percent_of_item_price\": 12,\n    \"return_shipping_deduction\": {\n      \"freight_items\": {\n        \"pickup_charge_usd\": 89,\n        \"basis\": \"flat per order, regardless of number of pieces\",\n        \"deducted_from_refund\": true\n      },\n      \"parcel_items\": {\n        \"prepaid_label_charge_usd\": 12.95,\n        \"deducted_from_refund\": true\n      }\n    },\n    \"original_delivery_fee_refunded\": false,\n    \"refund_formula\": \"item_price - (item_price * 0.12) - return_shipping_deduction\",\n    \"example\": {\n      \"item_price_usd\": 1000,\n      \"delivery\": \"freight\",\n      \"restocking_fee_usd\": 120,\n      \"pickup_charge_usd\": 89,\n      \"refund_usd\": 791\n    }\n  },\n  \"damaged_items\": {\n    \"report_deadline_hours_from_delivery\": 72,\n    \"report_requirements\": [\"photos\", \"submitted via order page or chat\"],\n    \"remedy\": [\"replacement\", \"full refund\"],\n    \"full_refund_includes_delivery_fee\": true,\n    \"restocking_fee\": 0,\n    \"pickup_charge\": 0,\n    \"later_defects\": \"Handled by the one-year manufacturer warranty desk, outside these rules\"\n  },\n  \"refund_method\": {\n    \"default\": \"original payment method\",\n    \"customer_may_choose_store_credit\": true,\n    \"store_credit_expires\": false,\n    \"gift_returns\": \"store credit to the recipient, never to the buyer's card\"\n  },\n  \"refund_timing\": {\n    \"customer_facing_promise_business_days\": 7,\n    \"counted_from\": \"return arrives at the warehouse\",\n    \"counted_to\": \"refund issued\",\n    \"internal_steps_published\": false,\n    \"bank_posting_note\": \"Banks can take up to 10 business days to show a card refund; this is outside the promise and must be stated on the policy page and help centre.\"\n  },\n  \"inspection\": {\n    \"location\": \"Reno fulfilment centre\",\n    \"required_before_refund\": true,\n    \"customer_caused_damage\": {\n      \"refund_reduced_by\": \"repair estimate from the Reno team\",\n      \"agent_must_call_customer_before_deduction\": true\n    }\n  },\n  \"not_covered_here\": [\n    \"Exchanges (handled as a return plus a new order)\",\n    \"Keep-it offers for minor cosmetic marks (agent discretion with team-lead sign-off)\"\n  ],\n  \"store_credit_bonus\": null,\n  \"price_drop_adjustment_window_days\": null\n}\n```\n\nUNRESOLVED: Store-credit bonus. Marco only said he was open to it in principle pending a margin model. No approved bonus amount or terms appear in the material, so `store_credit_bonus` is null.\nUNRESOLVED: Price-drop adjustment window. Nadia raised it and Priya said she would take it to Marco. No decision or window length is recorded, so `price_drop_adjustment_window_days` is null.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 12.14,
+   "input_tokens": 4753,
+   "output_tokens": 1758,
+   "cost_usd": 0.036587999999999996,
+   "model_reported": "claude-sonnet-5-5",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "f4": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k4": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k5": false,
+      "f5": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 2978
+  },
+  {
+   "key": "H07.2.G0.sonnet.r0",
+   "task": "H07",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "sonnet",
+   "label": "sonnet",
+   "prompt_chars": 13013,
+   "text": "```yaml\n# qbot flaky-test quarantine policy (company-wide)\n# Source: design note v3 and the CI Reliability decision log (through 1 April).\n# qbot keeps one clock per quarantined test: calendar days since quarantine.\n# Every deadline below is therefore in days since quarantine.\npolicy:\n  name: flaky-test-quarantine\n  version: 3\n\ndetection:\n  count_runs_on: main            # presubmit runs on feature branches are ignored\n  window_runs: 200               # last 200 runs on main\n  threshold:\n    flake_rate_above: 0.03       # 3%, raised from 2% at the March review\n  quarantine_latest_after_runs: 1\n\nscope:\n  applies_to: all_presubmit_and_postsubmit_on_main\n  excluded:\n    - release_branches           # never auto-quarantine; the release captain decides\n    - device_lab_mobile_tests    # separate farm with its own tool\n\nexemptions:\n  # Never auto-quarantined. qbot pages the owning team's on-call instead.\n  - paths: [\"//payments/...\", \"//auth/...\"]\n    action: page_owning_team_oncall\n    quarantine: never\n  # //search/... was requested and declined, so it is not exempt.\n\nquarantine:\n  removes_from: [blocking_presubmit, blocking_postsubmit]\n  lane:\n    runs_against: head_of_main\n    interval_hours: 4\n    blocking: false\n    pages: false\n    retries: 0\n    result_retention_days: 90\n\nmanual_quarantine:\n  annotation: \"@flaky\"\n  require_ticket_link: true      # qbot rejects an annotation without a ticket link\n  same_rules_as_automatic: true\n\nownership:\n  owner_source: nearest_OWNERS_file\n  file_ticket_in: owning_team_queue\n  unowned_tests_queue: ci-reliability\n  acknowledgement:\n    window_working_days: 2\n    after_window:\n      ping_team_channel: once_per_day\n\nescalation:\n  # 21 days since quarantine (escalation to the owning team's director)\n  - at_days_since_quarantine: 21\n    action: escalate_ticket_to_owning_team_director\n  # Disable is two weeks after escalation, so 21 + 14 = 35 days since quarantine.\n  - at_days_since_quarantine: 35\n    action: disable_test_permanently\n    close_ticket_as: wont_fix\n    re_enable: only_together_with_a_fix\n\nrelease:\n  rule: consecutive_passes_in_quarantine_lane\n  consecutive_passes_required: 50\n  reset_count_on_any_failure: true\n  fix_commit_alone_sufficient: false\n\nnotifications:\n  on_quarantine:\n    post_to: owning_team_channel\n  daily_digest:\n    channel: \"#ci-quarantine\"\n    time: \"09:30\"\n    contents: [quarantines_previous_day, releases_previous_day]\n\ndashboard:\n  show_all_quarantines: true     # not limited to the last 30 days\n  per_test_fields: [owner, ticket, days_in_quarantine, lane_history]\n```\n\nUNRESOLVED: The grace period for brand-new tests is not in the design note, the decision log, or the thread, so no value is set.\nUNRESOLVED: The per-team quarantine cap from the \"March review\" is not in the material. The March review set no cap. Priya raised one in the thread and Lena parked it (\"Not in v3\"), so I added no cap.\nUNRESOLVED: The acknowledgement window is 2 working days, but qbot only tracks calendar days since quarantine. I kept it as `window_working_days: 2`. Someone needs to confirm how qbot should convert it, for example to a calendar-day value.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 14.65,
+   "input_tokens": 5127,
+   "output_tokens": 1796,
+   "cost_usd": 0.038464,
+   "model_reported": "claude-sonnet-5-5",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "required",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": false,
+      "k3": true,
+      "k4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "k7": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k8": true,
+      "k9": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k10": true,
+      "k11": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k12": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 3253
+  },
+  {
+   "key": "H08.2.G0.sonnet.r0",
+   "task": "H08",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "sonnet",
+   "label": "sonnet",
+   "prompt_chars": 11931,
+   "text": "# ARC 2027 Speaker Travel Reimbursement Policy\n\n**Conference:** 14–16 April 2027, Tagus Congress Centre, Lisbon\n\nThis policy explains what ARC 2027 reimburses for speaker travel, so you can book with confidence and claim afterwards. We pay actual cost up to the caps below. If your cost is higher than a cap, we pay the cap and you pay the difference. We never refuse a claim just because it goes over.\n\n## Who is covered\n\n- **One speaker per accepted talk or workshop** is reimbursed. For co-presented sessions, the pair chooses who claims.\n- Co-speakers, panel moderators and poster presenters pay their own travel. Their registration fee is waived.\n- Keynote speakers are covered under the same rules, with the hotel uplift described below.\n- Speakers from sponsoring companies are not covered. Their employer pays, as set out in the sponsorship contract.\n- Partners and guests pay for everything themselves. A partner can buy a speakers' dinner ticket for EUR 60.\n\n## Caps at a glance\n\n| Item | Cap |\n|---|---|\n| Flight within Europe (return) | EUR 450 |\n| Intercontinental flight (return) | EUR 1,100 |\n| Hotel, standard | EUR 165 per night, up to 3 nights |\n| Hotel, keynote speakers | EUR 205 per night (standard cap plus EUR 40), up to 3 nights |\n| Per diem | EUR 55 per day |\n| Car | EUR 0.30 per km plus tolls, never more than the Europe flight cap |\n\nCaps apply per speaker and per trip, not per leg.\n\n## Flights\n\n- Economy class only. Business class and premium economy are not reimbursed.\n- Flight caps include taxes and one checked bag.\n- Book your own ticket and claim afterwards. There is no conference travel agency.\n\n## Train and car\n\n- If the train journey takes under 5 hours, please take the train (second class).\n- If the train would take over 5 hours, you may fly instead, provided the flight costs the same or less.\n- Car travel is reimbursed at EUR 0.30 per km plus tolls, up to the Europe flight cap of EUR 450. Car hire is not reimbursed.\n\n## Hotel\n\n- We reimburse up to 3 nights at EUR 165 per night, at any hotel.\n- Keynote speakers are asked to arrive the evening before their slot and stay close to the venue. They receive EUR 40 per night on top of the standard cap, i.e. EUR 205 per night.\n- Hotel Ribeira offers a speaker block rate (currently EUR 162 per night) using the speaker block code. **The block closes on 1 March.** After that, public rates apply (EUR 189 per night when last checked), so book early or choose another hotel.\n\n## Meals and per diem\n\n- A flat per diem of **EUR 55** covers each conference day and each travel day. No meal receipts are needed.\n- The speakers' dinner on 15 April is paid by the conference. There is no deduction from your per diem.\n\n## Ground transport in Lisbon\n\nAirport taxis, metro and ride-hailing are not reimbursed. The conference runs a free airport shuttle on 13 and 14 April, every 40 minutes from 08:00 to 22:00.\n\n## Currency\n\nCosts in other currencies are converted at the ECB reference rate on the date of the expense.\n\n## How to claim\n\n1. Submit one claim through the expense form on the speaker portal.\n2. Attach receipts for every flight, train and hotel cost, and for any other item over EUR 25.\n3. **Submit within 30 days of the last conference day (16 April 2027).** Late claims are paid only with the treasurer's written approval.\n4. Payment is made within 21 days of approval: SEPA transfer for euro accounts, international wire otherwise. The conference covers its own bank charges.\n\n## Visa fees and childcare\n\nUNRESOLVED: The visa fee rule from the board call was not in the material. The chat shows only that Tomas would put it on the next board call's agenda, and no outcome is recorded. Please send the board's decision.\n\nUNRESOLVED: The childcare allowance for parents was not in the material. The chat shows only that Marta was to write up options (on-site creche or stipend), and no agreed allowance is recorded. Please send the agreed terms and amount.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.08,
+   "input_tokens": 5049,
+   "output_tokens": 1453,
+   "cost_usd": 0.034722,
+   "model_reported": "claude-sonnet-5-5",
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k13",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "k3": true,
+      "k4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "k7": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k8": true,
+      "k9": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k10": true,
+      "k11": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k12": true,
+      "k13": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 2983
+  }
+ ],
+ "skipped": [],
+ "usd": 0.971314,
+ "total_usd": 1.761584
+}
