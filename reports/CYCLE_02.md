@@ -1,8 +1,12 @@
 # Cycle 02 report: Concept Protocol & Browser Integration
 
-**Status: in progress.** Cycle 2 runs from 2026-11-03T18:51:46Z to 2026-11-04T06:51:46Z (run
-`run-976d7098`). Each runner session adds a "Runner session N" section below. At the cycle boundary
-the runner appends its measured record between `runner:begin` and `runner:end` markers.
+**Status: summary written; the runner's record follows at the boundary.** Cycle 2 runs from
+2026-11-03T18:51:46Z to 2026-11-04T06:51:46Z (run `run-976d7098`). Each runner session adds a
+"Runner session N" section below. Runner session 38 (git_checkpoint) wrote the **Cycle 2 summary**
+from those sections and the records, through session 37's ledger row. A session's ledger row is
+written only when it ends, so session 38 is not in its figures. At the cycle boundary the runner
+appends its measured record between `runner:begin` and `runner:end` markers. The Cycle 3 plan is
+`research/decisions/ADR-0005-cycle3-plan.md` (proposed).
 
 ## Plan and owner input
 
@@ -33,13 +37,119 @@ the runner appends its measured record between `runner:begin` and `runner:end` m
 | Portable Representation Packages | **Built** (session 27): `tbs.package/0.1`. The packet's self-contained and pinned modes were built in session 28. | `tbs/package.py`, `tests/test_package.py`, spec §8 draft 3 (five choices for the owner); `tbs/packet02.py` |
 | Chrome MV3 extension | **Both actions built.** Session 28: the manifest (`activeTab` and `scripting` only), the "ask the assistant to clarify first" action, data exported from Python, structural tests and an owner checklist. Session 29: the offline checker `det_v2p`, det_v2 ported with no regexes. In Python it equals det_v2 on 10,220 texts (EXP-0026), and the JavaScript is a line-by-line transcription. No JavaScript has been run: there is no `node`, and `jsc` needs an approval. | `extension/`, `tbs/extension_export.py`, `tbs/candidates/elicitation_det_v2p.py`, `tests/test_extension.py`, `tests/test_det_v2p.py`, `extension/INSTALL.md`; ADR-0004 §4 |
 | Comparison with natural-language baselines | **Pre-registered** (session 27): EXP-0024, arms 1 to 4 and 3L, crossed with the guess instruction. **Driver complete and the dev pipeline run** (session 28; 21 calls, USD 0.15, dev only). **Analysis assembly written and tested before any held-out call** (session 33: the gold check and its verdicts, rescoring without dropped checks, Q2's pairing, Q4's items and gold; it reproduces session 28's dev numbers). **Held-out runs and the registered analysis done** (session 34; 204 calls, USD 1.92, no errors; final). Q1 yes: arm 3 passes 108/110 against arm 2's 106/110 at 0.482 of its input tokens. Q2 no form effect. Q3a not a measured risk, and Q3b no signal: no arm fabricated a gap. Q4: linker v1 clears the model bar, but does not beat the surface rules on precision (0.890 against 0.950). Arm 3 mentions superseded values more often than arm 2 (forbidden values kept out in 60 against 71 of 84), as history notes, not values in use. A failure review of all 52 failed checks found no wrong value: 21 are checker misses, including every failure in arms 2 and 3, and 28 of arm 3L's 30 omissions trace to linker v1. **Session 35:** all 97 forbidden failures at G1 are mentions too, none a use. A checker v2 candidate, built from the 21 misses, was audited on recorded artifacts and not applied (EXP-0030). | `research/experiments/EXP-0024-cross-context-preregistration.md`, `research/experiments/exp_0024_runs.py`, `research/experiments/exp_0024_report.py`, `research/experiments/EXP-0024/runs/`. D5 is still provisional; linker v1 is spec §3.4 |
-| Installable extension prototype | **Loadable unpacked, not yet verified.** Both actions are built (sessions 28 and 29). The owner checklist in `extension/INSTALL.md` (11 items, with expected outputs) has not been run, nor has the JavaScript parity runner `tests/js/det_v2p_parity.js`. | `extension/` |
+| Installable extension prototype | **Loadable unpacked, not yet verified.** Both actions are built (sessions 28 and 29). The owner checklist in `extension/INSTALL.md` (12 items, 11 with expected outputs and one for reporting errors) has not been run, nor has the JavaScript parity runner `tests/js/det_v2p_parity.js`. | `extension/` |
 | Verified concept compilation | **Mostly built.** The parser, digest and resolver (session 26); the closure with 0.1 mode, packages and inlining (session 27); `tbs.packet/0.2` with its rendering, receiver parity, inlining as a rendering option, and the CLI's `compile`, `resolve`, `pack` and 0.2 `verify` (session 28). **Session 30:** shared packet cases (13 cases, 22 rejects, 2 accepts; EXP-0027). Writing them found that the intent's references were never read, so `[[ghost]]` compiled `ready`. That is fixed in spec draft 5, §9 choice 8. **Session 31 (EXP-0028):** `load` now checks that the closure is minimal, in breadth-first order and within budget (§9 packet choice 9), so ADR-0004 §3's closure condition is checked by the receiver too, not only in the sender's tests. 2 new cases and 28 rehashed rejects. A receiver that checks only digests passed all 22 of session 30's rejects, and fails 28 of the 50 now. `build` refuses a packet its receiver would misread (§9 choice 10), which keeps a known parity gap (§4.3, mismatched pins) away from receivers. An independent review found 5 more problems, all fixed. **Session 32 (EXP-0029):** the known gap is closed by a draft default (spec §5 closure choice 9, §9 packet choice 11), so `build` no longer refuses it and the receiver reads the block the workspace reads. 2 new cases and 4 rehashed rejects (17 cases, 54 rejects, 32 rehashed), each rejected first by the check it was written for. An independent review found an older intent case (a wrong pin to a budget-cut primary read as `left_out` in a `ready` packet), now refused by `build`, and spurious `cycle` flags, recorded for the owner. No JavaScript port of the packet yet. | The Cycle 1 reference is pinned by `tests/test_cycle1_packets.py`; EXP-0023, EXP-0025, EXP-0027, EXP-0028, EXP-0029; `tests/test_packet02.py`, `tests/test_cli02.py`, `tests/test_packet_conformance.py`; `docs/protocol/conformance/packets-0.2.json`; spec draft 7 |
 | Cross-context communication tests | **Tasks frozen and labelled** (session 28). The dev stage was done in session 27. In session 28 the 8 held-out tasks were authored blind, all accepted with no repair round, and frozen (`research/benchmarks/cross_context_v1/heldout.json`, sha256 `6cbd5e41…`). Section 9's validity checks pass on all 8. The second labeller matched all 55 author referents. **Run in session 34** (testing_verification): 160 receiver calls on 8 tasks, 5 arms and 2 instruction levels, with the gold check (55 of 56 checks confirmed, 1 dropped as a pattern miss) and the sender-side measure. | `research/benchmarks/cross_context.py`, `tbs/linker.py`, EXP-0024, `research/experiments/EXP-0024/analysis_heldout.json` |
 | Checker v2 candidate (testing & verification, self-improvement prep) | **Built and audited, not adopted** (session 35, EXP-0030). It reads unit-in-key and snake_case forms. Version 0.1 recovers all 21 recorded EXP-0024 misses (in-sample) and 4 never recorded before, out of sample. An independent code review then found 8 ways it reads unstated values, including 4 misreadings in recorded artifacts. Version 0.2 fixes them, with the same audit results apart from those 4. 0.2 has no out-of-sample test. It never rescores; adoption needs a pre-registration and the owner. | `research/benchmarks/checker_v2.py`, `tests/test_checker_v2.py`, `research/experiments/exp_0030_checker_v2.py`, `research/experiments/EXP-0030/` |
 | Self-improvement comparison (directive rule 5, ADR-0004 §6) | **Run** (session 36, EXP-0031): EXP-0022's instrument, unchanged, on sessions 25 to 35, plus the standing-package measure. **No metric flagged**, on ledger or transcript tokens; no process change. The integrity checks found that **the ledger keeps only the last segment of a re-invoked session**: 5 of 11 sessions, 184.8M tokens missing. TBS handoffs are now 1.75× the same sender's prose (Cycle 1: 1.07×). The standing package has 9 to 18% headroom: not supported. | `research/experiments/EXP-0031-cycle2-handoff-comparison.md`, `research/experiments/EXP-0031/`, `research/experiments/exp_0031_*.py` |
 | Forbidden-use rule candidate (self-improvement) | **Built, reviewed and audited; not safe, not adopted** (session 37, EXP-0032). A forbidden check fails only where the old value is used, not where it is named as history. An independent review found the first draft read 75 of 97 adversarial uses as mentions; all 15 findings were fixed before the freeze. Frozen 0.1: 160 of 187 in-sample false alarms pass, and it fails all 989 injected uses. Out of sample, 12 of 12 on EXP-0024 dev but only 3 of 121 on the work-order runs, whose mentions are exclusion lists. **A second adversarial pass: 31 of 94 new uses read as mentions, all in prose or markdown** (0 of 28 in config formats). It never rescores. | `research/benchmarks/forbidden_use.py`, `tests/test_forbidden_use.py`, `research/experiments/exp_0032_forbidden_use.py`, `research/experiments/EXP-0032/` |
-| This report | Sessions 25 to 37 | |
+| This report | **Summary written** (session 38). Sessions 25 to 38 each have a section. | "Cycle 2 summary" below |
+
+## Cycle 2 summary
+
+Written by runner session 38 from the session sections below and the committed records. Nothing in
+it is new evidence. Each figure is cited to the session or experiment that measured it. The token
+figures were recomputed in session 38 (see "Token use").
+
+### Deliverables (directive v3.0, Cycle 2)
+
+| Deliverable | State |
+|---|---|
+| Installable extension prototype | **Built; loads unpacked in principle; not verified.** MV3 with `activeTab` and `scripting` only: no host permissions, no declared content script and no network APIs (static scan). Both actions work through on-demand injection: "ask the assistant to clarify first" and the offline checker `det_v2p`, which equals det_v2 on 10,220 texts in Python (EXP-0026). **No JavaScript has been parsed or run by any tool**: sessions have no `node`, and `jsc` needs an approval the unattended sessions did not route around. The owner checklist (`extension/INSTALL.md`, 12 items) has not been run. |
+| Verified concept compilation | **Built and verified deterministically, on draft defaults.** References, resolver, scope, budgeted closure, inlining, packages, `tbs.packet/0.2` and the CLI (`compile`, `resolve`, `pack`, 0.2 `verify`). A receiver's `load` replays the closure, so minimality, breadth-first order and budgets are checked on the receiving side (EXP-0028). Hand-written shared cases for a port: references 46, digests 10 plus 6 rejects, resolver 10 units, linker 27, packets 17 cases with 54 rejects and 2 accepts. The 0.1 path stays byte-identical (`tests/test_cycle1_packets.py`). Open decisions D1 to D8 and the closure and packet choices of spec draft 7 run on draft defaults that the owner has not reviewed. |
+| Cross-context communication tests | **Run and final** (EXP-0024: 8 held-out tasks, a pilot; results below). |
+| `reports/CYCLE_02.md` | This report. |
+
+The research champion is unchanged: `elicitation_v1` F1 0.9388 (commit `8cf7ffe`). No candidate
+was promoted in Cycle 2. Every session from 25 to 37 passed all 5 gates and was committed and
+pushed, with the remote ref read back. The runner records this in the git-ignored
+`orchestrator/state/run_state.json`, and the commits are on `origin/dev/tbs-autonomous-research`.
+
+### What Cycle 2 established
+
+| Line | Records | Result |
+|---|---|---|
+| Messages that name context the receiver lacks | EXP-0024 (held-out, haiku receivers, G0) | **Q1 yes.** The closure of the referenced concepts (arm 3) passed 108/110 required checks against the full context's 106/110 (arm 2), at 0.482 of its mean input tokens (limit 0.5; it passed by 0.018). **Q2: no form effect.** A prose digest of the same content at arm 3's length did as well (+0.009). So the saving comes from *what is selected*, not from the packet form, as H-0001 found in Cycle 1. Arm 3's workspace was written by the task authors, so its concepts are ideal. |
+| Fabrication | EXP-0024 Q3 | **No headroom.** With the message alone, receivers flagged 75 and omitted 3 of 78 defined referents and stated no wrong value. No arm fabricated a gap value (0 of 30 in each of arms 2, 3, 3L and 4). The stronger instruction (G1) had nothing to remove. |
+| Finding references in prose | EXP-0024 Q4; linker v1 (spec §3.4) | Linker v1 clears the model bar (recall 0.855 against the haiku elicitor's 0.618 and the opus elicitor's 0.436), but its precision, 0.890, misses the registered bar of 0.950 (det_v2 made 12 items, all useful, at recall 0.218). Arm 3L, the packet linker v1 compiles, passed 92/110: 28 of its 30 omitted values trace to linker misses (20) or mislinks (8). The weak link of the practical pipeline is the linker's recall on defined referents. |
+| The instrument | EXP-0024 failure review; EXP-0030; EXP-0032 | **The checker made more errors than the receivers.** No failed check is a wrong value: 21 of the 52 failed checks in arms 2, 3, 3L and 4 are checker misses, including every failure in arms 2 and 3, and 31 are omissions. Every forbidden failure any review has read is a mention of an old value, not a use: EXP-0013 6, EXP-0015 33, EXP-0017 64, EXP-0024 90 at G0 and 97 at G1. Two candidates were built and **not adopted**: checker v2 0.2 (no out-of-sample test) and forbidden-use 0.1 (a held-back batch: 31 of 94 uses read as mentions, all in prose or markdown). |
+| Protocol verification | EXP-0023, EXP-0025, EXP-0027 to EXP-0029 | Seeded generators against brute-force oracles, receiver parity, planted faults and shared cases found real defects that the sessions' first tests missed: the intent's references were never read (session 30), a budget defect that misread a second reference (session 31), and the pinned-reference gap of §4.3 (sessions 31 and 32). Each is fixed or refused, and each fix has a test. |
+| Self-improvement (rule 5) | EXP-0031 | **No metric flagged**, on ledger or transcript tokens; no process change. TBS handoffs grew to 1.75× the same sender's prose (median; Cycle 1: 1.07×). The standing-package candidate is not supported (9 to 18% headroom). |
+
+### Process lessons
+
+- **Independent code review found problems in every session that used it**, after the session's
+  own tests passed. Session 31: 5 problems. Session 32: 5 findings, among them an older defect.
+  Session 33: 4 defects and 3 readings. Session 35: 8 defects, 4 of them misreadings in recorded
+  artifacts. Session 36: 4 defects, and 18 of 20 extra mutants survived the first tests. Session
+  37: 15 findings, then 31 of 94 held-back uses read as mentions. The session 29 review found no
+  transcription bug, but 2 discrepancies, both fixed.
+- **A held-back adversarial batch, hashed before the candidate is run, found what self-tests and
+  mutants did not** (EXP-0032). Each pass found failures that the previous checks could not reach.
+- **Ending the turn to wait truncates the ledger row** (EXP-0031). Sessions that kept working while
+  background jobs ran have exact rows.
+- **Orientation cost grew.** Sessions spent 395 to 466 s (13 to 17%) orienting, against 221 s (7 to
+  10%) in Cycle 1 (EXP-0031, descriptive).
+
+### Failed, unverified or still open
+
+- **No JavaScript has run.** The extension's behaviour and the JavaScript parity runner wait for the
+  owner (a local engine, or the checklist).
+- **The owner has not reviewed anything this cycle.** ADR-0004 is still proposed (line 3), and no
+  session found owner input. D1 to D8 and the spec's choices are draft defaults, and the
+  cross-context data is unpinned.
+- **EXP-0024 is a pilot**: 8 held-out tasks; authors, labeller and receivers are all Claude models;
+  haiku receivers only. Q1's token condition passed by 0.018.
+- **Untested:** whether a sender can build the workspace that arm 3 assumes, at a cost that keeps
+  the saving. Cycle 1 measured blind senders only on handoffs (EXP-0014 to EXP-0019).
+- **Not fixed:** spurious `cycle` flags (spec §4.3) and a faithful form for an intent pin to a cut
+  primary (refused by `build`). Both are owner choices.
+- **The ledger misses most of Cycle 2's tokens** (below). The fix is a runner change (owner item 7).
+
+### Token use
+
+Recomputed by session 38: `python3 -m research.experiments.session_usage --out
+orchestrator/token_ledger/cost_state_audit.json` (37 sessions, `consistent`; the 23 Cycle 1
+entries are unchanged and only the totals moved), and `python3 -m research.experiments.call_costs`
+(`audit: clean`).
+- **Ledger, sessions 25 to 37:** 252,347,132 tokens and $271.70.
+- **Complete count** (each session's cost state, which equals its main transcript plus its subagent
+  transcripts in all 37 sessions): **528,806,313 tokens**, of which subagent transcripts hold
+  41,889,072. The dollars equal the ledger's, $271.70.
+  - **The ledger misses 276,459,181 tokens, 52.3% of Cycle 2's** (Cycle 1, all 24 sessions:
+    13.3%). Sessions 29 and 32 to 37 were re-invoked by background notifications, and their rows
+    keep only the last segment: 0.8% to 41.7% of their main transcripts' tokens
+    (`python3 -m research.experiments.exp_0031_ledger_check`). Subagents are missing too.
+  - The subagent figures quoted in session sections are the subagents' own reported totals, a
+    smaller measure than their transcripts' sums, which count every cache read.
+- **Run through session 37:** the ledger says 529,365,175 tokens (8.8% of the 6B soft ceiling);
+  the complete count is 848,294,006 (14.1%), and $487.20.
+- **Experiment calls** are outside both counts. Cycle 2's only ones are EXP-0024's 225 calls,
+  USD 2.07. All experiments together: 1,731 calls with 0 errors, 8,161,102 input and 5,349,769
+  output tokens, USD 18.62 (smoke runs apart: 7 calls, USD 0.09).
+- **Total recorded use through session 37:** 861,804,877 tokens (14.4% of the ceiling) and
+  $505.81 (487.195809 + 18.61861392): the sessions' complete count plus the experiment calls,
+  excluding smoke runs.
+
+### Owner decisions pending
+
+Sessions must not make these. Items 1 to 7 of the Cycle 1 list are still open (`reports/CYCLE_01.md`,
+"Owner decisions pending"). Added or sharpened in Cycle 2:
+1. Approve or adjust ADR-0004 (still proposed) and ADR-0005, the Cycle 3 plan.
+2. Settle D1 to D8 and the closure, packet and package choices of `docs/protocol/tbs-0.2.md`
+   draft 7, or confirm their draft defaults.
+3. Pin `research/benchmarks/cross_context_v1/` (dev, held-out) and EXP-0024's labels, and extend
+   the trusted manifest to the frozen Cycle 2 evaluators (ADR-0005 §3).
+4. **The ledger fix** (item 7). Cycle 2 makes it urgent: the runner's "tokens used so far" and its
+   ceiling check read a ledger that misses 52.3% of this cycle's tokens.
+5. Handoff measurement: seeded random mode assignment instead of alternation, and a size cap for TBS
+   renderings equal to the prose one (12,000 characters).
+6. JavaScript: allow a local engine (`jsc`) for the parity test, and run the extension checklist.
+   Site adapters and publication stay owner choices.
+7. Whether checker v2 0.2 and the forbidden-use rule may be pre-registered as second scorers, with
+   v1 primary.
+8. The two refused protocol cases: a faithful form for an intent pin to a cut primary, and whether
+   to fix the spurious `cycle` flags.
 
 ## Runner session 25 (2026-11-03): the reference parser (spec §3) and spec draft 1
 
@@ -1453,3 +1563,46 @@ files), with F1 0.9388, equal to the champion.
 
 This session ended its turn twice to wait (for the code reviewer, then for a second adversarial
 pass), so its ledger row will be partial (`ledger-truncation`).
+
+## Runner session 38 (2026-11-04): the Cycle 2 summary, the usage audit and the Cycle 3 plan
+
+Session 38 started at 04:47:07Z, in self_improvement, 24 minutes before git_checkpoint (05:10:58Z).
+ADR-0004 is still **proposed** (line 3). The session found no owner input: the tree started clean at
+`2a19ff7`, session 37's commit. It made no model calls, and used one subagent, an independent
+fact-checker (below).
+
+**Why this task.** The cycle's remaining deliverables were this report's summary and the Cycle 3
+plan. Session 37's handoff named both, and the self_improvement comparison was already done
+(EXP-0031). The summary is written once and checked once. Cycle 1 spent sessions 14 to 24 bringing
+its summary up to date.
+
+**What was done:**
+- **The Cycle 2 summary** (above), written from the session sections and the records. The Status
+  paragraph and the objectives table's "This report" row are updated. The extension row now says
+  the checklist has 12 items, 11 of them with expected outputs.
+- **The usage audit was rebuilt.**
+  - Commands: `python3 -m research.experiments.session_usage --out
+    orchestrator/token_ledger/cost_state_audit.json`, then `--check`.
+  - It covers 37 sessions (23 before), and both runs printed `consistent`. The 23 Cycle 1 entries
+    are unchanged; only the totals block moved.
+  - `python3 -m unittest tests.test_summary_numbers` ran 17 tests, OK. So Cycle 1's summary checker
+    still accepts its summary against the larger audit.
+- **The Cycle 3 plan**, `research/decisions/ADR-0005-cycle3-plan.md` (proposed). It covers the
+  yardstick, the Developer and Reviewer roles, gates extended through a frozen-file registry, a
+  candidate pool, a fresh cross-context replication with sender-built and natural-language
+  selection arms, renderings, the self-improvement rerun, a recovery drill, a reproduction harness
+  and the order of work.
+- **The plan was checked against the code** while it was written:
+  - **Product modules cannot be hash-frozen.** EXP-0024 registered `tbs/resolver.py`, `closure.py`
+    and `packet02.py`, and sessions 30 to 32 changed them with recorded addenda. So the plan pins
+    them by behaviour. `python3 -m research.experiments.exp_0024_packet_fingerprint` printed
+    EXP-0027's lines exactly in this session.
+  - **Existing runner tests.** `tests/test_runner.py` already covers resume, downtime, usage limits,
+    crashing sessions, failing gates, the budget and the stop flag. So the drill covers only a
+    runner stopped at given points and restarted.
+  - **Drivers.** Every Cycle 2 record has a committed driver module, so the reproduction harness
+    needs no driver edit.
+- **A frozen-file check at the checkpoint.** All 17 frozen evaluator, data and analysis files
+  hash, on this tree, to a value a committed record states. 15 match a full hash; `work_order.py`
+  and `exp_0022.py` match recorded prefixes. The list and hashes are ADR-0005's appendix. The check
+  was a git-ignored scratch script; anyone can recompute the hashes with `shasum -a 256`.
