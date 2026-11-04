@@ -386,6 +386,11 @@ Per session, from `results.json` and `ledger_check.json`:
   (21,283 / 7,151) and 2.14 for sender 48 (12,814 / 5,978). Those two ratios are unregistered.
 - So the TBS form grew again. The largest packets went to sessions 43 and 45: 22,552 and 26,891
   characters.
+- **Sender 50's row is reproducible** (added by runner session 52). `python3 -m
+  research.experiments.exp_0043_c3_last` applies the frozen driver's rule for the last sender to
+  the committed copies in `EXP-0043/handoffs/`. It prints 13,076 and 7,197 characters, ratio 1.8169,
+  the same pair and sha256 as `results.json`. The harness case `EXP-0043/c3-last` compares that
+  output with a capture, linked to this table's row. Sender 44's row rests on local transcripts.
 
 ### The standing-package measure (`standing.json`)
 

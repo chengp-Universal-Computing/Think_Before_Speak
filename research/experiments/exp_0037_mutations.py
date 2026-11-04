@@ -8,8 +8,9 @@ found wrong, runs ``python3 -m unittest tests.test_reproduce`` there, and prints
 failed. ``TEST_MUTATIONS`` do the same to ``tests/test_reproduce.py``, for fixes made in the
 tests' own rules (W4, W8). A mutation is ``caught`` only when the run fails a named test; a run
 whose test module does not load, or that fails without naming a test, is ``INVALID`` (W15: any
-non-zero exit used to count as caught), and one that passes is ``SURVIVED``. Nothing in the
-working tree is changed.
+non-zero exit used to count as caught), and one that passes is ``SURVIVED``. The unmutated copy
+runs first as a control, and no mutant runs unless it passes (R9: with a failing baseline, every
+mutant counted as caught). Nothing in the working tree is changed.
 """
 
 from __future__ import annotations
@@ -63,9 +64,9 @@ MUTATIONS = (
      'return data.decode("utf-8", "replace")'),
     ("V9", "capture runs in the real tree (no sandbox copy)",
      "        if case.sandbox:\n            cwd = tmp / \"tree\"\n            _copy_tree(root, cwd)\n"
-     "        out_path = tmp / \"out\" if OUT in case.args else None\n        try:",
+     "        out_path = tmp / \"out\" if OUT in case.args else None\n",
      "        if False:\n            cwd = tmp / \"tree\"\n            _copy_tree(root, cwd)\n"
-     "        out_path = tmp / \"out\" if OUT in case.args else None\n        try:"),
+     "        out_path = tmp / \"out\" if OUT in case.args else None\n"),
     ("V10", "the EXP-0036/h02-k6 quote read with '...' as a wildcard",
      "quotes=((REC[36], 49, 55, False),)", "quotes=((REC[36], 49, 55, True),)"),
     # session 49: the second review's W5, W9 and W10
@@ -93,9 +94,8 @@ MUTATIONS = (
      '("--through", "EXP-0034"), stdout=_x("call-costs"),', 'stdout=_x("call-costs"),'),
     # session 50: the second review's W7, W4 and V12 (W15: V12's fix had no test)
     ("W7", "uncommitted lists only the compared files and the drivers, as before",
-     "    paths = sorted({p for c in cases for p in inputs(c, root, memo) if (root / p).exists()} | set(HARNESS))",
-     "    paths = sorted({p for c in cases for p in (*c.committed(), c.driver_file()) if (root / p).exists()}"
-     " | set(HARNESS))"),
+     "        strict.update(inputs(c, root, memo, gone))\n",
+     "        strict.update((*c.committed(), c.driver_file()))\n"),
     ("W7", "string constants that name a module are not followed",
      "        elif isinstance(node, ast.Constant) and isinstance(node.value, str):", "        elif False:"),
     ("W7", "a package __init__'s relative imports resolved as a module's",
@@ -109,9 +109,8 @@ MUTATIONS = (
     ("W7", "the arguments that are tree files are left out",
      "        if (root / arg).is_file():\n            found.add(Path(arg).as_posix())\n",
      "        if False:\n            found.add(Path(arg).as_posix())\n"),
-    ("W4", "EXP-0031/mutations without the count of killed rows with a null load_error",
-     "                 (REC[31], 249, \"It kills all 46\", r'\"load_error\": null,\\n +\"killed\": true\\b', 46),)),",
-     "                 )),"),
+    ("W4", "EXP-0031/mutations without the count of whole killed rows (a null load_error; applied)",
+     '                 (REC[31], 249, "It kills all 46", WHOLE_ROW, 46),)),', "                 )),"),
     ("V12", "line 108's pattern requires 'with a budget 0' again",
      r'r"dev\.json arm 3: packets 2 load 2\b[^\n]*\ndev\.json arm 3L',
      r'r"dev\.json arm 3: packets 2 load 2 with a budget 0\ndev\.json arm 3L'),
@@ -122,6 +121,33 @@ MUTATIONS = (
     ("W13", "EXP-0040/sizes without its stdout capture",
      'out=f"{E}/EXP-0040/sizes.json", stdout=_x("EXP-0040/sizes"), quotes=((REC[40], 80, 83, False),)),',
      'out=f"{E}/EXP-0040/sizes.json"),'),
+    # session 52: the third review's R1 to R3, R6 and R8
+    ("R1", "the driver runs without the open hook",
+     "capture_output=True, timeout=case.timeout, env=_env(hook_dir, log_dir))",
+     "capture_output=True, timeout=case.timeout, env=_env())"),
+    ("R1", "the hook records no module files at exit",
+     "                    files.add(os.path.abspath(name))\n", "                    pass\n"),
+    ("R1", "the records of the driver's child processes are dropped",
+     '        driver = driver or record.get("ppid") == parent\n',
+     '        driver = driver or record.get("ppid") == parent\n'
+     '        if record.get("ppid") != parent:\n            continue\n'),
+    ("R1", "the files a run opened are not checked",
+     "        (local if c.needs_local else strict).update(opened.get(c.name) or ())\n", "        pass\n"),
+    ("R2", "git status without --ignored",
+     '"--untracked-files=all", "--ignored", "--"', '"--untracked-files=all", "--"'),
+    ("R2", "an ignored file that a local case opened counts",
+     "        elif path in strict:\n", "        else:\n"),
+    ("R3", "inputs missing from the tree are dropped, as before",
+     "    paths = sorted(strict | local)\n", "    paths = sorted(p for p in strict | local if (root / p).exists())\n"),
+    ("R3", "a deleted tracked module is not followed",
+     "        if path.is_file() or rel in gone:\n", "        if path.is_file():\n"),
+    ("R6", "a module file before a package of the same name, as before",
+     '    for path in (base / "__init__.py", base.parent / f"{base.name}.py"):',
+     '    for path in (base.parent / f"{base.name}.py", base / "__init__.py"):'),
+    ("R8", "git status read without -z (quoted paths)",
+     '["status", "--porcelain", "-z",', '["status", "--porcelain",'),
+    ("W11", "a whole killed row need not say it was applied (the third review's probe)",
+     "WHOLE_ROW = r'\"applied\": true,\\n +\"failures\": \\d+,\\n +\"errors\": \\d+,\\n +", "WHOLE_ROW = r'"),
 )
 
 # the same for the rules in the tests themselves (session 50); each old text occurs once in TESTS
@@ -134,6 +160,14 @@ TEST_MUTATIONS = (
      r'NUMBER = re.compile(r"(?<![\w.-])\d[\d,]*(?:\.\d+)?(?![\w])")'),
     ("W4", "a number-free fact left out of the pinned list",
      "    (\"call-costs\", rp.REC[34], 908): \"the regex pins the audit's clean line\",\n", ""),
+    # session 52: the third review's R7, and the W11 probes that still passed
+    ("R7", "the fast real cases run on the live tree again",
+     "                res = rp.run_case(case, root=copy)\n", "                res = rp.run_case(case)\n"),
+    ("W11", "the conformance check compares only the mismatch list",
+     '    return json.loads(text) == {"counts": want, "mismatches": []}\n',
+     '    return json.loads(text)["mismatches"] == []\n'),
+    ("W11", "EXP-0031's baselines are not checked",
+     "    return len(targets) == 2 and all(", "    return True or all("),
 )
 
 
@@ -142,10 +176,14 @@ def applicable(text: str, mutations: tuple = MUTATIONS) -> list[str]:
     return [f"{i}:{text.count(old)}" for i, (_, _, old, _) in enumerate(mutations)]
 
 
+FIXTURES = {"setUpClass", "tearDownClass", "setUpModule", "tearDownModule"}  # R9: not tests
+
+
 def verdict(returncode: int, stderr: str) -> tuple[str, list[str]]:
     """'caught' when the run failed a named test, 'survived' when it passed, and 'invalid' when it
-    failed in another way: a test module that did not load, or no test named (W15)."""
-    failing = sorted(set(re.findall(r"^(?:FAIL|ERROR): (\w+)", stderr, flags=re.M)))
+    failed in another way: a test module that did not load, or no test named (W15; an error in a
+    class or module fixture names no test, R9)."""
+    failing = sorted(set(re.findall(r"^(?:FAIL|ERROR): (\w+)", stderr, flags=re.M)) - FIXTURES)
     if returncode == 0:
         return "survived", failing
     if LOAD_FAILURE in stderr or not failing:
@@ -153,16 +191,18 @@ def verdict(returncode: int, stderr: str) -> tuple[str, list[str]]:
     return "caught", failing
 
 
-def run_one(old: str, new: str, target: str = TARGET) -> tuple[str, str]:
+def run_one(old: str | None, new: str | None, target: str = TARGET) -> tuple[str, str]:
+    """Run the tests in a copy with one mutation applied (none when ``old`` is None: the control)."""
     with tempfile.TemporaryDirectory(prefix="tbs-mut-") as tmp:
         copy = Path(tmp)
         for d in ("research", "tbs", "docs", "tests"):
             shutil.copytree(ROOT / d, copy / d, ignore=shutil.ignore_patterns("__pycache__"))
         path = copy / target
         text = path.read_text(encoding="utf-8")
-        if text.count(old) != 1:
+        if old is not None and text.count(old) != 1:
             return "invalid", f"not applicable ({text.count(old)} matches)"
-        path.write_text(text.replace(old, new), encoding="utf-8")
+        if old is not None:
+            path.write_text(text.replace(old, new), encoding="utf-8")
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
         try:
             cp = subprocess.run([sys.executable, "-m", "unittest", "tests.test_reproduce"], cwd=copy,
@@ -175,6 +215,13 @@ def run_one(old: str, new: str, target: str = TARGET) -> tuple[str, str]:
 
 
 def main() -> int:
+    """Exit 0 when every mutant is caught, 1 when one is not, and 2 when the unmutated copy (the
+    control, run first) fails its tests, since then every mutant would count as caught (R9)."""
+    control, detail = run_one(None, None)
+    print(f"control  {'passes' if control == 'survived' else 'FAILS'} (the unmutated copy): {detail}")
+    if control != "survived":
+        print("no mutant run: the unmutated copy must pass its tests first")
+        return 2
     rows = [(m, TARGET) for m in MUTATIONS] + [(m, TESTS) for m in TEST_MUTATIONS]
     counts = {"caught": 0, "survived": 0, "invalid": 0}
     for (finding, what, old, new), target in rows:

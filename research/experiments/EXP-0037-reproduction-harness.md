@@ -41,6 +41,32 @@
         Their counts are 2, 2 and 1 changed lines, as EXP-0031's are: the head and ledger lines.
         The first full test run after the cases were added failed on that pin, until it was
         extended.
+    **Update, runner session 52:**
+    - **The third review is answered** (`EXP-0037/review.md`, Response to the third review,
+      continued). R1 to R3 and R5 to R9 are fixed in place, each with a test and a mutant, and
+      so is the rest of W11: the four wrong captures that still passed their links now fail. R4
+      (latent) and the loose links of W1, W2 and W3 are not done.
+      - **R1.** Each run now records the tree files its Python processes open or import, through
+        an audit hook, and "uncommitted inputs" checks them as well. On the real tree that was 279
+        files for 33 runs, 196 of them files the sources do not show, and all of them committed.
+      - **The other fixes.** Ignored inputs are reported (R2), and so are deleted tracked inputs
+        (R3). `--capture` fails when a capture is refused (R5). A package wins over a module file
+        of the same name (R6). The suite's real cases run in a copy of the tree (R7). Paths are
+        read unquoted (R8). The mutation check runs a control first (R9).
+    - **A new case, `EXP-0043/c3-last`** (41 in all), reproduces session 50's C3 pair from the
+      committed copies of its handoff files, with a new small driver (`exp_0043_c3_last.py`).
+    - **A fourth review** (`EXP-0037/review.md`, Fourth review) found R2 and R5 to R9 fixed, R1
+      and R3 partly fixed, and W11 partly. It also found Q1 to Q7, all low or very low and none
+      fixed yet:
+      - a deletion staged with `git rm` (Q1);
+      - a Python child with a replaced environment, which leaves no record (Q2);
+      - write-only opens counted as inputs (Q3);
+      - assume-unchanged files (Q4);
+      - `WHOLE_ROW` accepting killed rows with 0 failures and 0 errors (Q5);
+      - deleted run-time inputs dropped (Q6);
+      - the exemption for local cases being wider than `orchestrator/state/` (Q7).
+
+      It found no defect in the C3 driver.
   - The review is not a `tbs.review/0.1` record in `research/review/records/`. Those are for
     frozen pool candidates, which are never fixed in place. The harness is a tool, fixed in place
     after its review.
@@ -48,11 +74,13 @@
 - Code:
   - `research/reproduce/__init__.py` (registry and runner) and `research/reproduce/__main__.py`
     (CLI);
-  - captures in `research/reproduce/expected/` (16 files; 19 since session 50);
-  - tests in `tests/test_reproduce.py` (33 tests; 49 since session 50) and
-    `tests/test_exp_0037_mutations.py` (2; 3 since session 50), and the CLI's in
-    `tests/test_reproduce_cli.py` (6, session 48);
-  - the mutation check `research/experiments/exp_0037_mutations.py`.
+  - captures in `research/reproduce/expected/` (16 files; 19 since session 50; 20 since session
+    52);
+  - tests in `tests/test_reproduce.py` (33 tests; 49 since session 50; 57 since session 52) and
+    `tests/test_exp_0037_mutations.py` (2; 3 since session 50; 5 since session 52), and the CLI's
+    in `tests/test_reproduce_cli.py` (6, session 48; 9 since session 52);
+  - the mutation check `research/experiments/exp_0037_mutations.py`, and the R1 probe
+    `research/experiments/EXP-0037/r1_opened.py` (session 52).
 
 ## Question
 
@@ -368,6 +396,10 @@ re-captured by design (W1).
 `EXP-0041_rev7.txt`, the stdout their records quote (W13). Their sha256 are in `EXP-0037/review.md`,
 session 50's section. They have had no review.
 
+**Added in session 52 (16:12:11Z), not frozen:** `EXP-0043_c3-last.txt` (280 bytes, sha256
+`2a65b47695e7871692a153ff4ba474e49596a5f9038e02a86e7dbf246e65a3d1`). It is the new
+`exp_0043_c3_last` driver's stdout, linked to EXP-0043 line 381 by two facts. It has had no review.
+
 ## Limits
 
 - **A capture shows only that today's code prints today's output.**
@@ -396,4 +428,13 @@ session 50's section. They have had no review.
   EXP-0024's and EXP-0034's rows keep holding.
 - **Out of scope:** Cycle 1's records and EXP-0022, which reads transcripts; and records with no
   committed driver output.
-- **Runtime** is about 71 s with 4 jobs. EXP-0026 alone takes about 70 s.
+- **Runtime** is about 71 s with 4 jobs. EXP-0026 alone takes about 70 s. Session 52's open hook
+  did not change the times.
+- **Run-time inputs (R1, session 52)** are what the Python processes open or import.
+  - A non-Python child, such as `git show`, is not recorded.
+  - Neither is a Python child started with `-I` or `-E`, or given an environment without
+    `PYTHONPATH`. Nothing reports that such a record is missing (fourth review, Q2).
+  - Write-only opens count too (Q3), and a deleted file the run tried to open is dropped (Q6).
+  - A folder listing counts only through the files the run then opens.
+  - Files outside the tree are not checked.
+  - `git status` does not show files flagged `assume-unchanged` or `skip-worktree` (Q4).

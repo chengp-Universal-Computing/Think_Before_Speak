@@ -23,7 +23,9 @@ def main(argv: list[str] | None = None) -> int:
                     help="write missing captures under research/reproduce/expected/ and stop")
     ap.add_argument("--force", action="store_true", help="with --capture: overwrite existing captures")
     ap.add_argument("--require-committed", action="store_true",
-                    help="fail when a compared file, a driver or the harness is not committed unchanged")
+                    help="fail when an input (a compared file, a driver, a module or file it rests on or "
+                         "opened, a record) or the harness is not committed unchanged, or a run left no "
+                         "record of the files it opened")
     a = ap.parse_args(argv)
     cases = rp.select(a.only)
     if a.list:
@@ -35,9 +37,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{c.name:<22} {c.display()}\n{'':<22} -> {files}{flags}")
         return 0
     if a.capture:
+        refused = 0
         for c in cases:
-            print(rp.capture(c, force=a.force))
-        return 0
+            msg = rp.capture(c, force=a.force)
+            refused += msg.endswith("not captured")
+            print(msg)
+        return 1 if refused else 0  # R5: a refused capture is a failure
     print(f"head {rp.head()}", flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, a.jobs)) as pool:
         futures = [pool.submit(rp.run_case, c, rp.ROOT, a.local) for c in cases]
@@ -47,7 +52,11 @@ def main(argv: list[str] | None = None) -> int:
             results.append(res)
             print(res.line(), flush=True)
     print(rp.summary(results))
-    dirty = rp.uncommitted(cases)
+    opened = {r.case.name: r.opened for r in results if r.opened is not None}
+    unrecorded = [r.case.name for r in results if r.status == rp.MATCH and r.opened is None]
+    print(f"run-time inputs: {len({p for files in opened.values() for p in files})} tree files opened by "
+          f"{len(opened)} runs" + (f"; not recorded for {', '.join(unrecorded)}" if unrecorded else ""))
+    dirty = rp.uncommitted(cases, opened=opened)
     if dirty is None:
         print("uncommitted inputs: unknown (git status failed)")
     else:
@@ -55,6 +64,8 @@ def main(argv: list[str] | None = None) -> int:
                                                      if dirty else ""))
     failed = any(r.status in rp.FAILING for r in results)
     if a.require_committed and (dirty is None or dirty):
+        failed = True
+    if a.require_committed and unrecorded:  # R1: the files such a run opened are unknown
         failed = True
     return 1 if failed else 0
 

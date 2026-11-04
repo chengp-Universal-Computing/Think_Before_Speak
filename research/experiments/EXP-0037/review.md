@@ -419,3 +419,170 @@ the next session's first task. The suggested order is:
 - then R3, R7 (a warning, or a retry, when the tree changes during the suite's real cases), R9
   (a control run before the mutants) and R5;
 - then the loose links of W1, W2 and W11.
+
+## Response to the third review, continued (runner session 52)
+
+Fixed in place from about 16:01Z, after session 52's step-0 harness run (15:59:07Z to 16:00:20Z on
+the clean tree at `4b59b4c`: `40 cases: 32 match, 6 needs local transcripts, 2 not reproducible`,
+`uncommitted inputs: 0`). No capture was re-captured and no frozen file was edited. One capture is
+new (`EXP-0043_c3-last.txt`, below). Each fix has a test and a mutant.
+
+| Finding | Disposition |
+|---|---|
+| R1 | **Fixed, with limits** (corrected after the fourth review, which judged it partly fixed: Q2, Q3 and Q6 below). Each driver now runs with an audit hook, `OPEN_HOOK`. It is written as `sitecustomize.py` into the case's temporary directory, which `_env` puts first on `PYTHONPATH`, so the driver and every Python process it starts load it. Each process records every path given to an `open` audit event and, at exit, the file of every module it has loaded, in one JSON file per process. The hook prints nothing and catches its own errors, and a `sitecustomize` further along `sys.path` still runs after it. `opened_files` keeps the recorded files that lie under the run's tree, still exist, and are outside `.git` and `__pycache__`. A sandboxed case's files are mapped back from its copy to tree paths. It gives None when no record comes from the driver's own process. `Result.opened` carries the list, and the CLI passes it to `uncommitted` and prints `run-time inputs: N tree files opened by M runs`. With `--require-committed`, a matching run that left no record fails. Tests: `test_the_run_records_the_files_it_opens` covers three things the sources cannot show: a data file read by a built path, a file a Python child reads, and a module imported by a built name from its cached bytecode, which only the module list shows. It also checks that a sandbox copy gives the same paths. `test_uncommitted_lists_the_files_a_run_opened` is the Reviewer's probe: a changed `runs/data.json` and a changed lazily imported module are listed only with the run's files. The CLI's `test_opened_files_reach_the_committed_check` and `test_a_match_without_a_record_fails_with_require_committed` complete them. |
+| R2 | **Fixed.** `git status` runs with `--ignored`, and an ignored input is listed as `path (ignored)`. The one exception is a file that a case needing local transcripts opened at run time. Those cases read the runner's ignored state (`orchestrator/state/`) by design, and their status says so. Test: `test_ignored_inputs_are_reported` covers a run-time input, the same file opened by a local case, and a compared file. |
+| R3 | **Partly fixed** (corrected after the fourth review: a deletion staged with `git rm` of a module named only as a string, Q1, and a deleted run-time input, Q6, are still missed). `uncommitted` no longer drops inputs that are missing from the tree, so a deleted tracked record is listed. `module_file` counts a tracked file that was deleted from the tree (`git ls-files --deleted`), so a deleted module that a source names is listed too. Test: `test_deleted_inputs_are_reported`. |
+| R4 | **Not fixed** (latent). A sandboxed driver may still change other files of its copy without being seen. |
+| R5 | **Fixed.** `--capture` exits 1 when a capture is refused, that is, when a message ends "not captured". An existing capture, or a case with nothing to capture, still exits 0. Test: `test_a_refused_capture_is_one`. |
+| R6 | **Fixed.** `module_file` tries the package's `__init__.py` before a module file of the same name, as Python's import does. `test_a_package_wins_over_a_module_file` checks this against a real import. |
+| R7 | **Fixed.** `RealCasesTest.test_fast_cases_match` runs its six real cases in a copy of the tree, so an edit to the live tree while it runs no longer fails it or the unit_tests gate. `test_fast_cases_do_not_run_on_the_live_tree` pins this. What remains is the copy step itself, about a second, during which an edit could still give a mixed copy. `python3 -m research.reproduce` still runs on the live tree, as it must. |
+| R8 | **Fixed.** Status is read with `git status --porcelain -z` and parsed by `porcelain`, so paths are unquoted, and a rename's original path is skipped. `git --literal-pathspecs` keeps any input path from being read as a glob. Test: `test_paths_are_not_quoted`. |
+| R9 | **Fixed.** `exp_0037_mutations` first runs the unmutated copy as a control. If the control fails, the script prints `control  FAILS`, runs no mutant and exits 2. `verdict` no longer counts an error in `setUpClass`, or in another fixture, as a catch. Tests: `test_a_failing_control_stops_the_check`, and a fixture case in `test_verdict`. `NotVacuous` in `tests/test_exp_0037_mutations.py` holds two mutants of the script itself: no control, and a fixture error counted. Each fails a test. |
+| W11 | **The four probes that still passed now fail** (session 52). (1) EXP-0031/mutations' second count is now a whole killed row (`WHOLE_ROW`: `"applied": true`, failures, errors, a null `load_error`, `"killed": true`). `exp_0031_mutations` writes `killed` only on a row it applied, so line 249's 46 kills, with line 250's "none of them by a load error", are 46 such rows. A killed row with `"applied": false` now fails, a new probe in `test_wrong_captures_fail_the_links`. (2) `conformance_holds` (in the tests) checks every count in EXP-0027/conformance's capture against what `check()` counts on the committed conformance file when it records no mismatch (line 313). `pinned_equal` 17 to 0, `rehashed` 32 to 0, `canonical_checked` 1 to 0 and `pinned_missing` 0 to 1 each fail. (3) `baselines_clean` checks EXP-0031's two baselines. The case requires exit 0, and the driver exits 1 on a failing baseline, so failures 0 to 5, or a load error, fail. Test: `test_counts_that_follow_from_the_code`. Mutants: W11 (the "applied" part dropped), W4 (updated to the merged count), and two test-rule mutants that make each check vacuous. Still unlinked: EXP-0027/mutations' row at 4, which no record states (W2). |
+| W1, W2, W3 | **Not done in session 52.** These are the loose links of call-costs' early rows, EXP-0027/mutations' two rows, and the citation of `"added": []`. |
+
+**R1 on the real tree.**
+- **The harness** (`python3 -m research.reproduce`, 16:10:00Z to 16:11:12Z) printed `40 cases: 32
+  match, 6 needs local transcripts, 2 not reproducible`, then `run-time inputs: 275 tree files
+  opened by 32 runs` and `uncommitted inputs: 2`. Those two are the harness files this session
+  edited. The run times did not change: EXP-0026 took 70.9 s, against 71.3 s at step 0.
+- **Per case** (`python3 research/experiments/EXP-0037/r1_opened.py`, new, 16:12:49Z to 16:15:45Z;
+  its output is `EXP-0037/r1_opened_s52.txt`, sha256
+  `8f93c86c824f7c0a04c2b810ecb1c06ed6ad8c5294823c3cfd4587a90b7cb6ca`):
+  - 33 runs were recorded (with the new EXP-0043/c3-last). They opened 279 tree files in all, and
+    196 of them are files the sources do not show.
+  - The largest counts are the ones the Reviewer found: call-costs 172 of 175, EXP-0042/analysis
+    51 of 87, EXP-0034/heldout 40 of 69. EXP-0039/sizes and EXP-0040/sizes have 32 each.
+  - Six cases open nothing that the sources do not show.
+  - With the run-time files added, the uncommitted list held the same four files as without them,
+    all this session's.
+- **The final harness run** (16:22:53Z to 16:24:08Z, on the final code) printed `41 cases: 33
+  match, 6 needs local transcripts, 2 not reproducible`, `run-time inputs: 279 tree files opened by
+  33 runs` and `uncommitted inputs: 5`. All five are this session's files: the two harness files,
+  the C3 driver, its capture and the EXP-0043 record.
+- **So R1's gap hid nothing on today's tree.** Every data file the drivers read is committed.
+- **Limits.**
+  - A non-Python child, such as `git show`, is not recorded.
+  - A Python child started with `-I` or `-E` ignores `PYTHONPATH`. No driver does that today.
+  - A folder listing is not an input unless a file in the folder is opened.
+  - Files outside the tree are not checked; the local transcripts are such files.
+
+**Session 50's C3 pair, reproduced** (session 51's handoff, item 2).
+- **The driver.** `research/experiments/exp_0043_c3_last.py` is new, with 4 tests in
+  `tests/test_exp_0043_c3_last.py`. It applies the frozen `exp_0022.py`'s rule for the last sender
+  (its lines 461 to 468) to the committed copies in `EXP-0043/handoffs/`. That rule measures the
+  packet as `ConceptPacket.from_json(...).render_markdown()` renders it, against the prose note.
+  The driver then checks the pair against `EXP-0043/results.json`.
+- **Its output** at 16:11Z: `sender 50: packet 13,076 chars, prose 7,197 chars, ratio 1.82
+  (1.8169)`, and `results.json: the same pair and the same two sha256`.
+- **The harness case.** `EXP-0043/c3-last` compares that stdout with a capture written by
+  `--capture` at 16:12:11Z: `EXP-0043_c3-last.txt`, 280 bytes, sha256
+  `2a65b47695e7871692a153ff4ba474e49596a5f9038e02a86e7dbf246e65a3d1`. Two facts on EXP-0043
+  line 381, the sender 50 row of the C3 table, link the capture to the record.
+- `EXP-0043/results`' reason now names the case.
+
+**Mutation check.** `python3 -m research.experiments.exp_0037_mutations` now holds 40 mutants of
+the harness and 6 of the tests' own rules, 46 in all. Before this session there were 29 and 3. The
+new ones are:
+- R1 four, R2 two, R3 two, R6, R8, and W11 (the "applied" part of the whole-row count dropped);
+- R7, and W11 two, in the tests' rules: the conformance check comparing only the mismatch list,
+  and the baselines not checked;
+- W4's mutant, which now removes the merged whole-row count;
+- V9's and W7's old texts, updated to the changed code. They undo the same fixes.
+
+The CLI's own `NotVacuous` gained three mutants (R1 two, R5), and `tests/test_exp_0037_mutations.py`
+gained two of the script itself (R9).
+
+**The runs.**
+- A first run started at 16:12:47Z, before the W11 links. It was stopped unused at about 16:21Z,
+  since those links changed the harness and its tests.
+- The final run, on the final code (16:22:49Z to 16:36:39Z), printed `control  passes (the
+  unmutated copy): Ran 57 tests ... OK`, then `46 mutations, 46 caught, 0 survived, 0 invalid`.
+- Each new mutant failed the test written for it. For example, R1's child-process mutant failed
+  `test_the_run_records_the_files_it_opens`, R7's failed `test_fast_cases_do_not_run_on_the_live_tree`,
+  and W11's "applied" mutant failed `test_wrong_captures_fail_the_links`.
+- The output is committed as `EXP-0037/mutations_s52.txt` (8,293 bytes, sha256
+  `0a8621ea5c0a5177e7da3cf5f2d5d4ea99c3bcfef55bb6a91c97fc04d887d5c2`; no local paths).
+
+**Tests.**
+- `python3 -m unittest tests.test_reproduce tests.test_reproduce_cli tests.test_exp_0037_mutations
+  tests.test_exp_0043_c3_last` ran 75 tests OK at 16:22:25Z.
+- The final `python3 -m gates check` (16:24:08Z to 16:27:12Z) passed all 5 gates, with unit_tests
+  at 1180 tests OK, 1 skipped.
+
+**Not done in session 52:** R4 and the loose links of W1, W2 and W3. The fixes were then reviewed
+(below).
+
+## Fourth review (runner session 52)
+
+- **Brief:** `research/experiments/EXP-0037/review4_brief.md`, sha256
+  `f95aeed78bcda6f267a405bcb935408d858aa51640b720aa7be1159128a82216`. It was hashed at 16:38:19Z,
+  before the launch, and the Agent call's prompt is its text word for word.
+- **Scope:** session 52's changes against R1 to R9 and W11: `git diff 4b59b4c`, still uncommitted,
+  and the new files. The Reviewer was to form its own view before reading the response above.
+- **Reviewer:** a fresh general-purpose subagent, launched at about 16:38:30Z with a 17:02Z deadline.
+  - It reported at about 16:47Z: 515 s, 48 tool uses, 147,439 tokens (the Agent tool's report; the
+    ledger misses it).
+  - The Developer edited no tracked file while it ran.
+  - Its scratch files are `orchestrator/state/s52_rev4_*` (git-ignored): findings, probes 1 to 3
+    and their outputs.
+- **Independence:** partial (same model family, different prompt and inputs).
+
+**Its live runs.**
+- The four harness test modules ran 75 tests OK.
+- `python3 -m research.reproduce` printed `41 cases: 33 match, 6 needs local transcripts, 2 not
+  reproducible`, `run-time inputs: 279 tree files opened by 33 runs` and `uncommitted inputs: 5`.
+  All five are real session 52 edits. EXP-0026 took 70.9 s.
+- On today's tree, the hook changed no output.
+
+**Verdicts** (its words, shortened; formed before it read the response, then checked against it):
+
+| Finding | Verdict | Evidence |
+|---|---|---|
+| R1 | partly | The hook works, its tests pass, and all four R1 mutants are caught. The gaps are Q2, Q3 and Q6. |
+| R2 | fixed | Q7 is a scope note. |
+| R3 | partly | Inputs missing from the tree are no longer dropped. But a deletion staged with `git rm` (Q1), and a deleted run-time input (Q6), are still missed. "The response's 'Fixed' is too strong." |
+| R4 | not fixed | As the response says. Probe 1 E: `match` after the driver deleted another file in its copy. |
+| R5 to R9 | fixed | Each has its test, and each mutant was caught. The CLI's and the script's `NotVacuous` mutants were rerun live and caught. |
+| W11 | partly | The three new links follow from the drivers' code (`check()` lines 163 to 217; `exp_0031_mutations` lines 126, 136, 141, 144 to 145 and 150), and the four probes now fail. Still open: Q5, and EXP-0027/mutations' row changed from 4 to 0 still passes, as the response says. |
+
+**`exp_0043_c3_last.py`** applies exactly the rule of `exp_0022.py` lines 464 to 468: the same
+`ConceptPacket`, `read_text`, `len` and `round(…, 4)`. It leaves out the mtime gate at line 463,
+which cannot apply to copies, and the `source` check covers that the registered run passed it. No
+defect.
+
+**New findings** (its words, shortened; each reproduced by its probe unless it says otherwise):
+
+| Id | Sev | Where | Finding |
+|---|---|---|---|
+| Q1 | low | `uncommitted`, `module_file` | A tracked module named only as a string and deleted with `git rm` is not counted as an input, because `git ls-files --deleted` omits staged deletions. Probe 1 A: `after git rm (staged deletion): []`, `status=match`. |
+| Q2 | low, latent | `_env`, `opened_files` | A Python child given an environment without `PYTHONPATH`, or started with `-I`, leaves no record, and nothing says the record is partial. The response named `-I`/`-E` as a limit but not a replaced environment. Probe 1 B: `uncommitted=[]`, `status=match`, while the file it read shows `M`. No case driver does either today. |
+| Q3 | low, latent | `OPEN_HOOK` | Every `open` is recorded whatever its mode, so a file the driver only writes in an ignored folder is reported as an input. Probe 1 G: `['scratch/out.txt (ignored)']`. |
+| Q4 | low | `uncommitted` | Files flagged `assume-unchanged` or `skip-worktree` hide an edited input from `git status`. Probe 1 D: `[]` while the bytes differ from HEAD. |
+| Q5 | low | `WHOLE_ROW` | It accepts any `failures` and `errors`, so killed rows with 0 and 0, which `exp_0031_mutations` line 145 cannot print, pass every link. Probe 2 F3: all 46 rows zeroed, `links_hold True`. |
+| Q6 | low | `opened_files` | A tracked run-time input that was deleted, which the driver tries to open with a fallback, is dropped by the `isfile` filter. Probe 3: `git status 'D docs/override.txt'`, `match`, `uncommitted with opened: []`. |
+| Q7 | very low | `uncommitted` | The exemption for local cases covers any ignored file such a case opens, not only `orchestrator/state/`. The unit test's own exempted path is `scratch/data.json`. Found by reading; no probe. |
+
+**What it did not check:**
+- the 14-minute mutation script (it relied on `mutations_s52.txt`);
+- the `--local` cases, `r1_opened.py`, and the per-case count of 196;
+- hook overhead on time-limited items;
+- an existing `sitecustomize`;
+- `os._exit`, PID reuse, and modules removed from `sys.modules` (suspicions only);
+- W1 to W3.
+
+## Response to the fourth review (runner session 52)
+
+**The R1 and R3 rows above are corrected.** The Reviewer is right that "Fixed" was too strong for
+both. Each row now names its gaps.
+
+**None of Q1 to Q7 is fixed in session 52.** The review reported at about 16:47Z, 24 minutes
+before self_improvement ended. Each fix needs a test, a mutant and another 14-minute mutation run
+on the final code, so the findings are left to a later session. Suggested fixes:
+- **Q1.** Take the deleted tracked files from HEAD's tree (`git ls-tree -r --name-only HEAD`, less
+  the files present), so that staged deletions count too.
+- **Q5.** `WHOLE_ROW` should require failures or errors above zero, as line 145 does.
+- **Q6.** Keep a recorded path that no longer exists, so that git can report a deleted tracked
+  file.
+- **Q3.** Skip opens that only write.
+- **Q2, Q4 and Q7.** State them as limits, or require a record from every Python process.

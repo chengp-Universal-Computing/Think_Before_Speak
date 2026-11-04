@@ -1517,3 +1517,108 @@ to run the harness on the live tree.
 - The session did not end its turn before its final reply, and every background job and timer had
   finished before that reply. So its ledger row should be whole (owner item 7;
   `python3 -m research.experiments.exp_0031_ledger_check` can confirm it).
+
+## Runner session 52 (self_improvement, from about 15:58Z)
+
+*Written during the session; the final paragraph lists the checks run before it ended.*
+
+**Start.** The tree was clean at `4b59b4c`, session 51's commit. There was no owner input:
+- ADR-0004 and ADR-0005 line 3 still say proposed;
+- nothing approves the values 0.2 promotion proposal (EXP-0042).
+
+`python3 -m research.reproduce --require-committed` (15:59:07Z to 16:00:20Z) printed `40 cases:
+32 match, 6 needs local transcripts, 2 not reproducible` and `uncommitted inputs: 0`, as the
+handoff expected.
+
+**Handoff check (for self_improvement).** Session 51's prose note, this session's NL observation,
+was accurate on everything checked:
+- the commit and its contents;
+- the step-0 counts;
+- the phase times;
+- the start bound ("at the latest at about 16:35Z"; the session started at about 15:58Z);
+- the third review's nine findings, and where the Reviewer's probe and its outputs are.
+
+Its work list again held more than one session could do. Session 52 took its step 1, the review
+fixes, and its step 2, session 50's C3 pair.
+
+**Task (self_improvement): the third review of the reproduction harness, answered**
+(`research/experiments/EXP-0037/review.md`, Response to the third review, continued). Each fix is
+made in place with a test and a mutant. No capture was re-captured and no frozen file was edited.
+- **R1 (medium).** "Uncommitted inputs" missed every data file a driver opens by a path it builds.
+  - Each run now loads an audit hook through `sitecustomize` on `PYTHONPATH`, so every Python
+    process the driver starts loads it too. The hook records the tree files the run opens or
+    imports, and the committed check covers them as well.
+  - On the real tree: 279 files for 33 runs, 196 of them files the sources do not show. The
+    largest counts are the ones the Reviewer found (call-costs 172, EXP-0042/analysis 51,
+    EXP-0034/heldout 40).
+  - **All of them are committed**, so the gap hid nothing today. Run times did not change.
+- **R2, R3, R5 to R9 (low), fixed** (R3 only partly, as the fourth review found below):
+  - an ignored input is reported (R2), except the local state that the transcript cases read by
+    design;
+  - a deleted tracked input or module is reported (R3), unless the deletion is staged;
+  - `--capture` fails when a capture is refused (R5);
+  - a package wins over a module file of the same name, as in Python (R6);
+  - the suite's real cases run in a copy of the tree, so an edit made meanwhile no longer fails
+    the unit_tests gate (R7);
+  - paths are read unquoted (R8);
+  - the mutation check runs a control first and stops if it fails, and a fixture error is no
+    longer a catch (R9).
+- **W11's last four probes now fail.** These are a killed mutant row marked not applied, a failing
+  EXP-0031 baseline, and EXP-0027/conformance's `pinned_equal` or `rehashed` changed. Each new
+  link follows from a record line together with the driver's code, or from the committed
+  conformance file.
+- **Not done:** R4 (latent: a sandboxed driver may change other files of its copy) and the loose
+  links of W1, W2 and W3.
+
+**A fourth review of these fixes** (`research/experiments/EXP-0037/review.md`, Fourth review;
+brief `EXP-0037/review4_brief.md`, hashed before the launch). A fresh Reviewer ran from about
+16:38:30Z to 16:47Z, while the Developer edited nothing in the tree.
+- **Verdicts.** R2 and R5 to R9 fixed; R1 and R3 partly; R4 not fixed (as stated); W11 partly. It
+  found no defect in the C3 driver, which applies the frozen driver's rule exactly.
+- **New findings: Q1 to Q7, all low or very low,** each reproduced by a probe except Q7. Examples:
+  a deletion staged with `git rm` is missed (Q1); a write-only open counts as an input (Q3);
+  `WHOLE_ROW` accepts killed rows with 0 failures and 0 errors, which the driver cannot print (Q5).
+- **The record's R1 and R3 rows are corrected.** "Fixed" was too strong.
+- **None of Q1 to Q7 is fixed yet.** Each needs a test, a mutant and another 14-minute mutation run,
+  which did not fit before the phase ended.
+
+**Session 50's C3 pair, reproduced.** A new driver, `research/experiments/exp_0043_c3_last.py`,
+applies the frozen `exp_0022.py`'s rule for the last sender to the committed copies of session
+50's handoff files. It printed 13,076 against 7,197 characters, ratio 1.8169, the same pair and
+sha256 as `EXP-0043/results.json`. The new harness case `EXP-0043/c3-last` (41 cases in all) links
+its capture to the record's C3 table, EXP-0043 line 381.
+
+**Checks.**
+- **On the real tree, mid-session.** The harness with the hook (16:10:00Z to 16:11:12Z) printed
+  `40 cases: 32 match, ...`, `run-time inputs: 275 tree files opened by 32 runs` and `uncommitted
+  inputs: 2`, the two harness files then edited. The per-case probe followed
+  (`research/experiments/EXP-0037/r1_opened.py`, 16:12:49Z to 16:15:45Z).
+- **The harness tests** ran 75 OK at 16:22:25Z (`tests.test_reproduce`, `test_reproduce_cli`,
+  `test_exp_0037_mutations` and `test_exp_0043_c3_last`).
+- **A first mutation run** started at 16:12:47Z, before the W11 links, and was stopped unused at
+  about 16:21Z. Those links changed the harness and its tests, so only a run on the final code
+  counts.
+- **The final chain, on the final code** (16:22:53Z to 16:27:12Z):
+  - `python3 -m research.reproduce` (to 16:24:08Z) printed `41 cases: 33 match, 6 needs local
+    transcripts, 2 not reproducible` and `run-time inputs: 279 tree files opened by 33 runs`. Its
+    `uncommitted inputs: 5` are this session's files until the runner commits them: the two
+    harness files, the C3 driver, its capture and the EXP-0043 record.
+  - `python3 -m gates check` passed all 5 gates: evaluator_integrity, no_secrets, file_size,
+    unit_tests (**1180 tests, OK, 1 skipped**, 183.7 s; 1163 before, plus this session's 17) and
+    benchmark_non_regression (F1 0.9388, equal to the champion).
+  - The frozen, pool and review checks gave `ok: 156 entries`, `ok: 7 candidates` and `ok: 7
+    records`, each with 0 problems.
+- **Harness mutation check** (`python3 -m research.experiments.exp_0037_mutations`, 16:22:49Z to
+  16:36:39Z, on the final code). Its control, the unmutated copy, passed 57 tests first. It then
+  printed `46 mutations, 46 caught, 0 survived, 0 invalid`. Each new mutant failed the test written
+  for it. The output is `research/experiments/EXP-0037/mutations_s52.txt`.
+- **After the final harness run (16:24:08Z),** only markdown changed: the EXP-0037 record and
+  review, and this report. Some of those edits were made while the gates ran, but no test reads
+  these files (checked with a search of `tests/`). Two files were added: the mutation output at
+  about 16:37Z, and the fourth review's brief at 16:38Z.
+
+**Cost.**
+- No experiment model calls.
+- One subagent ran, the fourth Reviewer: 147,439 tokens, which the ledger misses.
+- The session did not end its turn before its final reply, so its ledger row should be whole
+  (owner item 7).

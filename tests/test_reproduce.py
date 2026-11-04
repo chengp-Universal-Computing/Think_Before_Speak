@@ -40,6 +40,8 @@ NUMBER_FREE_FACTS = {
     ("EXP-0031/mutations", rp.REC[31], 250): "an absence check, which an empty capture passes; the second "
                                              "count on line 249 pins the 46 rows' null load_error",
     ("call-costs", rp.REC[34], 908): "the regex pins the audit's clean line",
+    ("EXP-0043/c3-last", rp.REC[43], 381): "the regex pins the driver's check that the pair and both sha256 "
+                                           "equal results.json's",
 }
 
 
@@ -99,6 +101,32 @@ def links_hold(case: rp.Case, output: str) -> bool:
         if witness not in text or len(re.findall(pattern, output)) != count:
             return False
     return True
+
+
+def conformance_holds(text: str) -> bool:
+    """Every count in EXP-0027/conformance's capture is what exp_0027_packet_conformance.check
+    (its lines 163 to 217) counts on the committed conformance file when it records no mismatch,
+    as EXP-0029 line 313 states (W11, third review: pinned_equal 17 to 0, or rehashed 32 to 0,
+    passed the links)."""
+    data = json.loads((ROOT / rp.CONFORMANCE).read_text(encoding="utf-8"))
+    cases, rejects, accepts = data["cases"], data.get("rejects", []), data.get("accepts", [])
+    pinned = sum(c.get("pinned") is not None for c in cases)
+    want = {"cases": len(cases), "expect_equal": len(cases), "pinned_equal": pinned,
+            "pinned_missing": len(cases) - pinned, "canonical_checked": sum("canonical" in c for c in cases),
+            "round_trips": len(cases), "rejects": len(rejects), "rejected": len(rejects),
+            "accepts": len(accepts), "accepted": len(accepts),
+            "rehashed": sum(bool(e.get("rehash")) for e in rejects + accepts)}
+    return json.loads(text) == {"counts": want, "mismatches": []}
+
+
+def baselines_clean(text: str) -> bool:
+    """EXP-0031/mutations' two unmutated modules pass their tests: the case requires exit 0, and
+    exp_0031_mutations exits 1 when a baseline fails or errors (its lines 136 and 150), so a capture
+    with a failing baseline cannot come from a run the harness accepts (W11, third review: baseline
+    failures 0 to 5 passed the links)."""
+    targets = json.loads(text)["targets"]
+    return len(targets) == 2 and all(t["baseline"]["failures"] == 0 and t["baseline"]["errors"] == 0
+                                     and t["baseline"]["load_error"] is None for t in targets)
 
 
 class RegistryTest(unittest.TestCase):
@@ -292,6 +320,8 @@ class CaptureLinkTest(unittest.TestCase):
                  changed("EXP-0031/mutations", '"load_error": null,\n', "", -1),
                  # a 47th "killed": true, outside a mutant row: only the first count catches it
                  changed("EXP-0031/mutations", '"name": "near ratio 0.99",', '"name": "near ratio 0.99", "killed": true,'),
+                 # W11 (third review): a killed row that says it was not applied
+                 changed("EXP-0031/mutations", '"applied": true,', '"applied": false,'),
                  changed("EXP-0027/conformance", '"rejected": 54', '"rejected": 50'),
                  changed("EXP-0027/conformance", '"round_trips": 17', '"round_trips": 0'),
                  changed("EXP-0027/conformance", '"accepted": 2', '"accepted": 1')]
@@ -301,6 +331,22 @@ class CaptureLinkTest(unittest.TestCase):
             self.assertFalse(links_hold(case, text), f"{case.name}: a wrong capture passes its links")
         for case in captures():
             self.assertTrue(links_hold(case, (ROOT / case.stdout).read_text(encoding="utf-8")), case.name)
+
+    def test_counts_that_follow_from_the_code(self):  # W11 (third review): the probes that still passed
+        (conf_case,) = rp.select(["EXP-0027/conformance"])
+        (mut_case,) = rp.select(["EXP-0031/mutations"])
+        conf = (ROOT / conf_case.stdout).read_text(encoding="utf-8")
+        mut = (ROOT / mut_case.stdout).read_text(encoding="utf-8")
+        self.assertTrue(conformance_holds(conf))
+        self.assertTrue(baselines_clean(mut))
+        for old, new in (('"pinned_equal": 17', '"pinned_equal": 0'), ('"rehashed": 32', '"rehashed": 0'),
+                         ('"canonical_checked": 1', '"canonical_checked": 0'),
+                         ('"pinned_missing": 0', '"pinned_missing": 1')):
+            self.assertIn(old, conf)
+            self.assertFalse(conformance_holds(conf.replace(old, new)), old)
+        self.assertLess(mut.index('"failures": 0,'), mut.index('"mutations"'))  # the first baseline's
+        self.assertFalse(baselines_clean(mut.replace('"failures": 0,', '"failures": 5,', 1)))
+        self.assertFalse(baselines_clean(mut.replace('"load_error": null\n', '"load_error": "boom"\n', 1)))
 
     def test_elision_only_where_the_record_elides(self):  # V10
         elided = {(c.name, rec, a, b) for c in rp.CASES for rec, a, b, elide in c.quotes if elide}
@@ -378,7 +424,18 @@ ap.add_argument("--rewrite")
 ap.add_argument("--rewrite-with", default="same")
 ap.add_argument("--bytes", action="store_true")
 ap.add_argument("--delete")
+ap.add_argument("--read-in")  # a folder: its data.json is read by a path the driver builds (R1)
+ap.add_argument("--child")  # a file that a child Python process reads (R1)
+ap.add_argument("--import-prefix")  # imports PREFIX + "dyn", a name its source does not show (R1)
 a = ap.parse_args()
+if a.read_in:
+    pathlib.Path(a.read_in, "data.json").read_text(encoding="utf-8")
+if a.child:
+    import subprocess
+    subprocess.run([sys.executable, "-c", "import sys; open(sys.argv[1]).read()", a.child], check=True)
+if a.import_prefix:
+    import importlib
+    importlib.import_module(a.import_prefix + "dyn")
 time.sleep(a.sleep)
 if a.bytes:
     sys.stdout.buffer.write(b"\\xff\\n")
@@ -649,16 +706,123 @@ class RunCaseTest(unittest.TestCase):
         (self.root / "research" / "new.py").write_text("", encoding="utf-8")
         self.assertEqual(sorted(rp.uncommitted([case], root=self.root)), sorted(inputs))
 
+    # the third review (session 51): R1 to R3, R6 and R8
+    def _commit(self):
+        import subprocess
+        git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
+               "-c", "core.hooksPath=/dev/null"]
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        subprocess.run(["git", "add", "-A"], cwd=self.root, check=True)
+        subprocess.run([*git, "commit", "-q", "-m", "tree"], cwd=self.root, check=True)
+
+    def _runtime_case(self, **kw):
+        """A case whose driver reads a data file by a path it builds, starts a Python child that
+        reads a file, and imports a module by a built name, from its cached bytecode (R1)."""
+        import py_compile
+        (self.root / "research" / "runs").mkdir(exist_ok=True)
+        (self.root / "research" / "runs" / "data.json").write_text("{}\n", encoding="utf-8")
+        (self.root / "research" / "dyn.py").write_text("x = 1\n", encoding="utf-8")
+        py_compile.compile(str(self.root / "research" / "dyn.py"), doraise=True)  # so no open of dyn.py
+        (self.root / "docs" / "child.txt").write_text("c\n", encoding="utf-8")
+        return self.case("--read-in", "research/runs", "--child", "docs/child.txt", "--import-prefix", "research.",
+                         **kw)
+
+    def test_the_run_records_the_files_it_opens(self):  # R1
+        case = self._runtime_case()
+        r = self.run_(case)
+        self.assertEqual(r.status, rp.MATCH, r.detail)
+        self.assertEqual(r.opened, ("docs/child.txt", "research/__init__.py", "research/dyn.py",
+                                    "research/fakedrv.py", "research/runs/data.json"))  # no __pycache__ file
+        static = rp.inputs(case, self.root)
+        self.assertNotIn("research/runs/data.json", static)  # the sources do not show these two
+        self.assertNotIn("research/dyn.py", static)
+        boxed = self.run_(self._runtime_case(sandbox=("docs/tracked.txt",)))  # in a copy: the same tree paths
+        self.assertEqual((boxed.status, boxed.opened), (rp.MATCH, r.opened))
+        self.assertIsNone(self.run_(self.case(stdout="nope.txt")).opened)  # not run
+        self.assertEqual(rp.opened_files(self.root, self.root), None)  # no record from a driver process
+
+    def test_uncommitted_lists_the_files_a_run_opened(self):  # R1: the Reviewer's untracked runs/data.json
+        case = self._runtime_case()
+        self._commit()
+        (self.root / "research" / "runs" / "data.json").write_text('{"x": 1}\n', encoding="utf-8")
+        (self.root / "research" / "runs" / "new.json").write_text("{}\n", encoding="utf-8")  # not opened
+        (self.root / "research" / "dyn.py").write_text("x = 2\n", encoding="utf-8")
+        r = self.run_(case)
+        self.assertEqual(r.status, rp.MATCH, r.detail)
+        self.assertEqual(rp.uncommitted([case], root=self.root), [])  # what the sources show is committed
+        self.assertEqual(rp.uncommitted([case], root=self.root, opened={case.name: r.opened}),
+                         ["research/dyn.py", "research/runs/data.json"])
+
+    def test_ignored_inputs_are_reported(self):  # R2
+        (self.root / ".gitignore").write_text("scratch/\n", encoding="utf-8")
+        (self.root / "scratch").mkdir()
+        (self.root / "scratch" / "data.json").write_text("{}\n", encoding="utf-8")
+        self._commit()
+        case = self.case("--read-in", "scratch")
+        r = self.run_(case)
+        self.assertIn("scratch/data.json", r.opened)
+        self.assertEqual(rp.uncommitted([case], root=self.root, opened={case.name: r.opened}),
+                         ["scratch/data.json (ignored)"])
+        local = self.case("--read-in", "scratch", needs_local=True)  # reads ignored local state by design
+        self.assertEqual(rp.uncommitted([local], root=self.root, opened={local.name: r.opened}), [])
+        static = self.case(out="scratch/data.json")  # a compared file is checked for every case
+        self.assertEqual(rp.uncommitted([static], root=self.root), ["scratch/data.json (ignored)"])
+
+    def test_deleted_inputs_are_reported(self):  # R3: a deleted record, and a deleted lazily named module
+        case = self._modules()
+        self._commit()
+        self.assertEqual(rp.uncommitted([case], root=self.root), [])
+        (self.root / "cited.md").unlink()
+        (self.root / "research" / "named.py").unlink()  # named only as a string, never imported at run time
+        (self.root / "research" / "unused.py").unlink()  # no input
+        self.assertEqual(rp.uncommitted([case], root=self.root), ["cited.md", "research/named.py"])
+
+    def test_a_package_wins_over_a_module_file(self):  # R6, as Python imports it
+        import subprocess
+        import sys
+        (self.root / "research" / "clash").mkdir()
+        (self.root / "research" / "clash" / "__init__.py").write_text("", encoding="utf-8")
+        (self.root / "research" / "clash.py").write_text("", encoding="utf-8")
+        self.assertEqual(rp.module_file("research.clash", self.root), "research/clash/__init__.py")
+        cp = subprocess.run([sys.executable, "-c", "import research.clash as m; print(m.__file__)"],
+                            cwd=self.root, capture_output=True, text=True, check=True)
+        self.assertTrue(cp.stdout.strip().endswith("research/clash/__init__.py"), cp.stdout)
+
+    def test_paths_are_not_quoted(self):  # R8
+        self.assertEqual(rp.porcelain(b"?? my rec.md\0 M a.py\0R  new.md\0old.md\0!! x y.txt\0"),
+                         [("??", "my rec.md"), (" M", "a.py"), ("R ", "new.md"), ("!!", "x y.txt")])
+        self._commit()
+        (self.root / "my rec.md").write_text("x\n", encoding="utf-8")
+        case = rp.Case("fake", "my rec.md", "research.fakedrv", stdout="want.txt")
+        self.assertEqual(rp.uncommitted([case], root=self.root), ["my rec.md"])
+
 
 class RealCasesTest(unittest.TestCase):
     """A few fast real cases, one of them in a sandbox (the full set: python3 -m research.reproduce)."""
 
     def test_fast_cases_match(self):
-        for name in ("EXP-0025", "EXP-0027/fingerprint", "EXP-0029/cases", "EXP-0034/dev", "EXP-0035/batch",
-                     "call-costs"):  # call-costs: EXP-0042's later rows must not change it (W1)
-            (case,) = rp.select([name])
-            res = rp.run_case(case)
-            self.assertEqual(res.status, rp.MATCH, f"{name}: {res.detail}")
+        """In a copy of the tree (R7: on the live tree, any edit made meanwhile, even to an unrelated
+        file, made a case differ, and so failed the suite and the unit_tests gate)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp)
+            rp._copy_tree(ROOT, copy)
+            for name in ("EXP-0025", "EXP-0027/fingerprint", "EXP-0029/cases", "EXP-0034/dev", "EXP-0035/batch",
+                         "call-costs"):  # call-costs: EXP-0042's later rows must not change it (W1)
+                (case,) = rp.select([name])
+                res = rp.run_case(case, root=copy)
+                self.assertEqual(res.status, rp.MATCH, f"{name}: {res.detail}")
+
+    def test_fast_cases_do_not_run_on_the_live_tree(self):  # R7
+        from unittest import mock
+        roots = []
+
+        def fake(case, root=ROOT, local=False):
+            roots.append(Path(root))
+            return rp.Result(case, rp.MATCH)
+        with mock.patch.object(rp, "run_case", fake):
+            RealCasesTest("test_fast_cases_match").test_fast_cases_match()
+        self.assertEqual(len(roots), 6)
+        self.assertNotIn(ROOT, roots)
 
     def test_a_changed_committed_output_is_caught(self):
         """In a copy of the tree, alter committed outputs and a capture: each case differs."""

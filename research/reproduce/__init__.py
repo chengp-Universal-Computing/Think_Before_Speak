@@ -31,10 +31,15 @@ input of the selected cases, and every file of the harness, that is not committe
 HEAD; ``--require-committed`` makes that a failure. A case's inputs (``inputs``, EXP-0037 second
 review, W7) are its compared files, its driver and every tree module the driver's source imports
 or names as a string (read with ``ast``, never imported), each argument that is a tree file or
-names a tree module, its record, and each record its links cite. Not found: a data file the code
-opens by a path it builds, and a module named only in a data file. ``--capture`` writes a missing capture,
+names a tree module, its record, and each record its links cite. The sources do not show a data
+file the code opens by a path it builds, or a module named only in a data file, so each run also
+records the tree files its Python processes open or import (``OPEN_HOOK``, an audit hook; third
+review, R1), and those are checked too. A deleted tracked input is reported (R3), and so is an
+input git ignores (R2), except a file that a case needing local transcripts read at run time:
+those cases read the runner's ignored state by design. ``--capture`` writes a missing capture,
 only from a run whose other checks pass, and never overwrites one unless ``--force`` is given; a
-re-capture is a recorded change, never a way to make a case pass.
+re-capture is a recorded change, never a way to make a case pass. It exits 1 when a capture was
+refused (R5).
 
 "From committed files" means committed with their history. EXP-0028/mutations and
 EXP-0028/defect-rate read ``git show dc39ecb:...``, so in a shallow clone, or in an exported tree
@@ -47,6 +52,7 @@ from __future__ import annotations
 import ast
 import dataclasses
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -82,6 +88,10 @@ ITEM_SECONDS = (r'^(   "seconds": )[0-9.eE+-]+(,?)$', r"\1<seconds>\2")
 # grows with every session, while the rows read for the registered sessions stay the same.
 SOURCES_HEAD = (r'^(  "head": )"[0-9a-f]{40}"', r'\1"<head>"')
 SOURCES_LEDGER = (r'^(  "ledger": )"[0-9a-f]{64}"', r'\1"<ledger sha256>"')
+# EXP-0031/mutations: one killed mutant's whole row. exp_0031_mutations writes "killed" only on a
+# row it applied, so EXP-0031 line 249's 46 kills, with line 250's "none of them by a load error",
+# are 46 such rows (W4; W11, third review: a killed row with "applied": false passed the links)
+WHOLE_ROW = r'"applied": true,\n +"failures": \d+,\n +"errors": \d+,\n +"load_error": null,\n +"killed": true\b'
 EXP31_ARGS = ("--cycle", "2", "--sessions", "25-35", "--out", OUT)  # the registered run's sessions
 EXP43_ARGS = ("--cycle", "3", "--sessions", "41-50", "--out", OUT)  # EXP-0043's, the same instrument
 
@@ -248,8 +258,9 @@ CASES: tuple[Case, ...] = (
                 (REC[31], 250, "none of them by a load error", r'\A(?![\s\S]*"load_error": (?!null))')),
          counts=((REC[31], 249, "It kills all 46", r'"killed": true\b', 46),
                  # W4: line 250's absence check matches an empty capture; with line 249's 46, it
-                 # also says that each of the 46 killed rows has a null load_error
-                 (REC[31], 249, "It kills all 46", r'"load_error": null,\n +"killed": true\b', 46),)),
+                 # also says that each of the 46 killed rows has a null load_error (and, W11, was
+                 # applied: WHOLE_ROW)
+                 (REC[31], 249, "It kills all 46", WHOLE_ROW, 46),)),
     Case("EXP-0031/results", REC[31], "research.experiments.exp_0022", EXP31_ARGS,
          out=f"{E}/EXP-0031/results.json", needs_local=True,
          unreproducible="the registered run (EXP-0031 line 256) read session 35's handoff.json and "
@@ -334,7 +345,8 @@ CASES: tuple[Case, ...] = (
          unreproducible="the registered run read session 50's handoff.json and handoff.md from "
                         "orchestrator/state/, which session 51 overwrote after the run, and its sources "
                         "hash the run state, which every session changes; the two handoff files are "
-                        "committed, with their sha256, in research/experiments/EXP-0043/handoffs/"),
+                        "committed, with their sha256, in research/experiments/EXP-0043/handoffs/, and "
+                        "EXP-0043/c3-last reproduces the last sender's C3 pair from them"),
     Case("EXP-0043/standing", REC[43], "research.experiments.exp_0031_standing", EXP43_ARGS,
          out=f"{E}/EXP-0043/standing.json", out_masks=(SOURCES_HEAD, SOURCES_LEDGER), needs_local=True,
          note="--sessions 41-50 is added: the registered run took every Cycle 3 session then in the "
@@ -345,6 +357,14 @@ CASES: tuple[Case, ...] = (
     Case("EXP-0043/ledger-check", REC[43], "research.experiments.exp_0031_ledger_check", EXP43_ARGS,
          out=f"{E}/EXP-0043/ledger_check.json", out_masks=(SOURCES_HEAD, SOURCES_LEDGER), needs_local=True,
          note="--sessions 41-50 is added, as for EXP-0043/standing"),
+    # session 52: the last sender's C3 pair, by exp_0022's rule, from the committed copies of session
+    # 50's handoff files (EXP-0043/results is not reproducible); the driver checks it against
+    # results.json too
+    Case("EXP-0043/c3-last", REC[43], "research.experiments.exp_0043_c3_last", stdout=_x("EXP-0043/c3-last"),
+         facts=((REC[43], 381, "| 50 | 13,076 | 7,197 | 1.82 |",
+                 r"sender 50: packet 13,076 chars, prose 7,197 chars, ratio 1\.82 \(1\.8169\)"),
+                (REC[43], 381, "both files on disk (the copies in `EXP-0043/handoffs/`)",
+                 r"\nresults\.json: the same pair and the same two sha256\n"))),
 )
 
 
@@ -355,6 +375,9 @@ class Result:
     detail: str = ""
     seconds: float = 0.0
     stdout: bytes = b""
+    # the tree files the run's Python processes opened or imported (R1); None when the driver did
+    # not run, or its own process left no record
+    opened: tuple[str, ...] | None = None
 
     def line(self) -> str:
         secs = f"{self.seconds:7.1f} s" if self.seconds else " " * 9
@@ -390,11 +413,98 @@ def compare(got: bytes, want: bytes, masks: tuple[tuple[str, str], ...]) -> str:
     return first_difference(mask(decode(got), masks), mask(decode(want), masks))
 
 
-def _env() -> dict[str, str]:
+OPEN_LOG = "TBS_REPRODUCE_OPEN_LOG"
+# R1: written as sitecustomize.py into a temporary directory that _env puts first on PYTHONPATH,
+# so the driver and every Python process it starts load it. Each process records every path given
+# to an "open" audit event and, at exit, the file of every module it has loaded, as one JSON file
+# in the directory OPEN_LOG names. It prints nothing and catches its own errors. A sitecustomize
+# found further along sys.path still runs after it.
+OPEN_HOOK = '''\
+import atexit, json, os, sys
+
+
+def _tbs_reproduce_hook():
+    log = os.environ.get("TBS_REPRODUCE_OPEN_LOG")
+    if not log:
+        return
+    seen = set()
+
+    def hook(event, args):
+        if event == "open" and args and isinstance(args[0], (str, bytes, os.PathLike)):
+            try:
+                seen.add(os.path.abspath(os.fsdecode(args[0])))
+            except Exception:
+                pass
+
+    sys.addaudithook(hook)
+
+    def dump():
+        try:
+            files = set(seen)
+            for module in list(sys.modules.values()):
+                name = getattr(module, "__file__", None)
+                if isinstance(name, str):
+                    files.add(os.path.abspath(name))
+            record = {"pid": os.getpid(), "ppid": os.getppid(), "files": sorted(files)}
+            with open(os.path.join(log, "%d.json" % os.getpid()), "w", encoding="utf-8") as fh:
+                json.dump(record, fh)
+        except Exception:
+            pass
+
+    atexit.register(dump)
+
+
+def _tbs_reproduce_chain():
+    try:
+        import importlib.machinery
+        import importlib.util
+        here = os.path.dirname(os.path.abspath(__file__))
+        rest = [p for p in sys.path if os.path.abspath(p or os.curdir) != here]
+        spec = importlib.machinery.PathFinder.find_spec("sitecustomize", rest)
+    except Exception:
+        return
+    if spec is not None and spec.loader is not None:
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+
+_tbs_reproduce_hook()
+_tbs_reproduce_chain()
+'''
+
+
+def _env(hook_dir: Path | None = None, log_dir: Path | None = None) -> dict[str, str]:
     env = dict(os.environ)
     env["PYTHONIOENCODING"] = "utf-8"
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    if hook_dir is not None and log_dir is not None:  # R1
+        env["PYTHONPATH"] = os.pathsep.join([str(hook_dir), *filter(None, [env.get("PYTHONPATH")])])
+        env[OPEN_LOG] = str(log_dir)
     return env
+
+
+def opened_files(log_dir: Path, base: Path, parent: int | None = None) -> tuple[str, ...] | None:
+    """The files under ``base`` that the hook's records name, as tree paths (R1): files that still
+    exist, outside ``.git`` and ``__pycache__``. None when no record comes from the driver's own
+    process (a child of ``parent``, by default this process)."""
+    parent = os.getpid() if parent is None else parent
+    real = os.path.realpath(base)
+    found: set[str] = set()
+    driver = False
+    for log in sorted(log_dir.glob("*.json")):
+        try:
+            record = json.loads(log.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        driver = driver or record.get("ppid") == parent
+        for name in record.get("files", []):
+            path = os.path.realpath(name)
+            if not path.startswith(real + os.sep) or not os.path.isfile(path):
+                continue
+            rel = Path(os.path.relpath(path, real)).as_posix()
+            if "__pycache__" not in rel.split("/") and not rel.startswith(".git/"):
+                found.add(rel)
+    return tuple(sorted(found)) if driver else None
 
 
 def _copy_tree(root: Path, dest: Path) -> None:
@@ -455,10 +565,12 @@ class _Run:
     out: bytes | None = None  # the output file, when the case has one and it was written
     sandbox_changed: list[str] = dataclasses.field(default_factory=list)
     seconds: float = 0.0
+    opened: tuple[str, ...] | None = None  # R1
 
 
 def _execute(case: Case, root: Path, before: dict[str, bytes]) -> _Run:
-    """Run the driver; read its output file and the sandboxed files before the temp dir goes."""
+    """Run the driver with the open hook (R1); read its output file, the hook's records and the
+    sandboxed files before the temp dir goes."""
     t0 = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="tbs-reproduce-") as tmp_name:
         tmp = Path(tmp_name)
@@ -467,12 +579,16 @@ def _execute(case: Case, root: Path, before: dict[str, bytes]) -> _Run:
             cwd = tmp / "tree"
             _copy_tree(root, cwd)
         out_path = tmp / "out" if OUT in case.args else None
+        hook_dir, log_dir = tmp / "hook", tmp / "opened"
+        hook_dir.mkdir()
+        log_dir.mkdir()
+        (hook_dir / "sitecustomize.py").write_text(OPEN_HOOK, encoding="utf-8")
         try:
             proc = subprocess.run(case.command(str(out_path) if out_path else None), cwd=cwd,
-                                  capture_output=True, timeout=case.timeout, env=_env())
+                                  capture_output=True, timeout=case.timeout, env=_env(hook_dir, log_dir))
         except subprocess.TimeoutExpired:
             return _Run(error=f"timed out after {case.timeout:.0f} s", seconds=time.monotonic() - t0)
-        run = _Run(stdout=proc.stdout, seconds=time.monotonic() - t0)
+        run = _Run(stdout=proc.stdout, seconds=time.monotonic() - t0, opened=opened_files(log_dir, cwd))
         if proc.returncode != case.exit_code:
             err = decode(proc.stderr or proc.stdout).strip().splitlines()
             last = err[-1][:120] if err else ""
@@ -504,7 +620,7 @@ def run_case(case: Case, root: Path = ROOT, local: bool = False) -> Result:
     run = _execute(case, root, before)
     changes = tree_changes(tree, tree_state(root), case.committed())
     if run.error:
-        return Result(case, ERROR, "; ".join([run.error, *changes]), run.seconds, run.stdout)
+        return Result(case, ERROR, "; ".join([run.error, *changes]), run.seconds, run.stdout, run.opened)
     problems = []
     for rel, data in before.items():
         if not (root / rel).is_file() or (root / rel).read_bytes() != data:
@@ -523,8 +639,8 @@ def run_case(case: Case, root: Path = ROOT, local: bool = False) -> Result:
                 problems.append(f"{case.out}: {diff}")
     problems += [f"the driver left {rel} different from the tree's" for rel in run.sandbox_changed]
     if problems:
-        return Result(case, DIFFERS, "; ".join(problems), run.seconds, run.stdout)
-    return Result(case, MATCH, "", run.seconds, run.stdout)
+        return Result(case, DIFFERS, "; ".join(problems), run.seconds, run.stdout, run.opened)
+    return Result(case, MATCH, "", run.seconds, run.stdout, run.opened)
 
 
 def select(names: list[str] | None, cases: tuple[Case, ...] = CASES) -> list[Case]:
@@ -577,12 +693,15 @@ HARNESS = ("research/reproduce/__init__.py", "research/reproduce/__main__.py")
 MODULE_NAME = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+")  # a dotted module name
 
 
-def module_file(name: str, root: Path = ROOT) -> str:
-    """The tree file that holds a dotted module name ('' when none does, as for the stdlib)."""
+def module_file(name: str, root: Path = ROOT, gone: frozenset[str] | set[str] = frozenset()) -> str:
+    """The tree file that holds a dotted module name ('' when none does, as for the stdlib): the
+    package's ``__init__.py`` before a module file of the same name, as Python imports it (R6); a
+    tracked file deleted from the tree (``gone``) still counts, so that it is reported (R3)."""
     base = Path(root, *name.split("."))
-    for path in (base.parent / f"{base.name}.py", base / "__init__.py"):
-        if path.is_file():
-            return path.relative_to(root).as_posix()
+    for path in (base / "__init__.py", base.parent / f"{base.name}.py"):
+        rel = path.relative_to(root).as_posix()
+        if path.is_file() or rel in gone:
+            return rel
     return ""
 
 
@@ -613,10 +732,11 @@ def named_modules(path: Path, module: str) -> set[str]:
     return names
 
 
-def imports(module: str, root: Path = ROOT, memo: dict[str, set[str]] | None = None) -> list[str]:
+def imports(module: str, root: Path = ROOT, memo: dict[str, set[str]] | None = None,
+            gone: frozenset[str] | set[str] = frozenset()) -> list[str]:
     """The tree files a module rests on (W7): its own file, every tree module it names
     (``named_modules``), directly or through other tree modules, and each package's
-    ``__init__.py`` on the way. Sources are parsed, never imported."""
+    ``__init__.py`` on the way. Sources are parsed, never imported. ``gone``: see ``module_file``."""
     memo = {} if memo is None else memo
     files: set[str] = set()
     seen: set[str] = set()
@@ -628,7 +748,7 @@ def imports(module: str, root: Path = ROOT, memo: dict[str, set[str]] | None = N
             if name in seen:
                 continue
             seen.add(name)
-            rel = module_file(name, root)
+            rel = module_file(name, root, gone)
             if not rel:
                 continue
             files.add(rel)
@@ -641,14 +761,15 @@ def imports(module: str, root: Path = ROOT, memo: dict[str, set[str]] | None = N
     return sorted(files)
 
 
-def inputs(case: Case, root: Path = ROOT, memo: dict[str, set[str]] | None = None) -> list[str]:
+def inputs(case: Case, root: Path = ROOT, memo: dict[str, set[str]] | None = None,
+           gone: frozenset[str] | set[str] = frozenset()) -> list[str]:
     """The tree files a case's result rests on, as far as the sources show (W7): its compared
     files, its driver and the tree modules it rests on (``imports``), each argument that is a tree
     file or names a tree module (with that module's imports), its record, and each record its
     links cite. Not found: a data file the code opens by a path it builds, or a module named only
-    in a data file."""
+    in a data file; the run's open hook records those (R1). ``gone``: see ``module_file``."""
     memo = {} if memo is None else memo
-    found = {*case.committed(), case.driver_file(), *imports(case.module, root, memo), case.record}
+    found = {*case.committed(), case.driver_file(), *imports(case.module, root, memo, gone), case.record}
     found.update(link[0] for link in (*case.quotes, *case.facts, *case.counts))
     for arg in case.args:
         if arg == OUT or os.path.isabs(arg):
@@ -656,23 +777,62 @@ def inputs(case: Case, root: Path = ROOT, memo: dict[str, set[str]] | None = Non
         if (root / arg).is_file():
             found.add(Path(arg).as_posix())
         elif MODULE_NAME.fullmatch(arg.partition(":")[0]):
-            found.update(imports(arg.partition(":")[0], root, memo))
+            found.update(imports(arg.partition(":")[0], root, memo, gone))
     return sorted(found)
 
 
-def uncommitted(cases: list[Case], root: Path = ROOT) -> list[str] | None:
-    """The cases' inputs (``inputs``) and the harness files that git reports as untracked or
-    modified (None without git)."""
-    memo: dict[str, set[str]] = {}
-    paths = sorted({p for c in cases for p in inputs(c, root, memo) if (root / p).exists()} | set(HARNESS))
+def _git(root: Path, args: list[str]) -> bytes | None:
     try:
-        cp = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all", "--", *paths],
-                            cwd=root, capture_output=True, text=True, timeout=60)
+        cp = subprocess.run(["git", "--literal-pathspecs", *args], cwd=root, capture_output=True, timeout=60)
     except (OSError, subprocess.TimeoutExpired):
         return None
-    if cp.returncode != 0:
+    return cp.stdout if cp.returncode == 0 else None
+
+
+def porcelain(out: bytes) -> list[tuple[str, str]]:
+    """(status, path) entries of ``git status --porcelain -z``: paths unquoted (R8); a rename's or
+    copy's original path is skipped."""
+    fields, entries, i = out.split(b"\0"), [], 0
+    while i < len(fields):
+        field = fields[i]
+        i += 1
+        if len(field) < 4:
+            continue
+        code = field[:2].decode("ascii", "replace")
+        entries.append((code, os.fsdecode(field[3:])))
+        if "R" in code or "C" in code:
+            i += 1
+    return entries
+
+
+def uncommitted(cases: list[Case], root: Path = ROOT, opened: dict[str, tuple[str, ...]] | None = None
+                ) -> list[str] | None:
+    """The inputs that git reports as not committed unchanged, sorted (None without git). The
+    inputs are each case's static inputs (``inputs``), the files its run opened (``opened``, case
+    name to tree paths; R1), and the harness files. A deleted tracked input counts (R3). An input
+    git ignores counts (R2), marked " (ignored)", unless it is only a file that a case needing
+    local transcripts opened at run time."""
+    opened = opened or {}
+    listing = _git(root, ["ls-files", "-z", "--deleted"])
+    if listing is None:
         return None
-    return [line[3:] for line in cp.stdout.splitlines() if line.strip()]
+    gone = frozenset(os.fsdecode(p) for p in listing.split(b"\0") if p)
+    memo: dict[str, set[str]] = {}
+    strict, local = set(HARNESS), set()
+    for c in cases:
+        strict.update(inputs(c, root, memo, gone))
+        (local if c.needs_local else strict).update(opened.get(c.name) or ())
+    paths = sorted(strict | local)
+    out = _git(root, ["status", "--porcelain", "-z", "--untracked-files=all", "--ignored", "--", *paths])
+    if out is None:
+        return None
+    found = []
+    for code, path in porcelain(out):
+        if code != "!!":
+            found.append(path)
+        elif path in strict:
+            found.append(f"{path} (ignored)")
+    return sorted(found)
 
 
 def head(root: Path = ROOT) -> str:

@@ -17,16 +17,41 @@ CASE = rp.Case("T/one", "research/experiments/EXP-0041-rev7-values-0.2.md", "res
 OTHER = rp.Case("T/two", "research/experiments/EXP-0041-rev7-values-0.2.md", "research.experiments.exp_0041_rev7")
 
 
-def run(statuses: list[str], dirty: list[str] | None, argv: list[str]) -> tuple[int, str]:
+RAN = (rp.MATCH, rp.DIFFERS, rp.ERROR)  # the statuses of a run that started the driver
+
+
+def run(statuses: list[str], dirty: list[str] | None, argv: list[str],
+        opened: dict[str, tuple[str, ...] | None] | None = None, calls: list | None = None) -> tuple[int, str]:
+    """``opened``: what each case's run recorded (R1; by default one file for a run, None otherwise);
+    ``calls`` collects the ``opened`` mapping that ``uncommitted`` was given."""
     cases = [CASE, OTHER][:len(statuses)]
     by_name = {c.name: s for c, s in zip(cases, statuses)}
+    opened = opened or {}
+    default = {c.name: (("research/data.json",) if by_name[c.name] in RAN else None) for c in cases}
+
+    def uncommitted(cs, opened=None):
+        if calls is not None:
+            calls.append(opened)
+        return dirty
+
     buf = io.StringIO()
     with mock.patch.object(rp, "select", lambda names: cases), \
-            mock.patch.object(rp, "run_case", lambda c, root, local: rp.Result(c, by_name[c.name])), \
-            mock.patch.object(rp, "uncommitted", lambda cs: dirty), \
+            mock.patch.object(rp, "run_case", lambda c, root, local: rp.Result(
+                c, by_name[c.name], opened=opened.get(c.name, default[c.name]))), \
+            mock.patch.object(rp, "uncommitted", uncommitted), \
             mock.patch.object(rp, "head", lambda: "abc123"), \
             contextlib.redirect_stdout(buf):
         code = cli.main(argv)
+    return code, buf.getvalue()
+
+
+def run_capture(messages: list[str]) -> tuple[int, str]:
+    by_case = dict(zip(["T/one", "T/two"], messages))
+    buf = io.StringIO()
+    with mock.patch.object(rp, "select", lambda names: [CASE, OTHER][:len(messages)]), \
+            mock.patch.object(rp, "capture", lambda c, force=False: by_case[c.name]), \
+            contextlib.redirect_stdout(buf):
+        code = cli.main(["--capture"])
     return code, buf.getvalue()
 
 
@@ -62,14 +87,47 @@ class ExitStatus(unittest.TestCase):
         code, _ = run([rp.MATCH], None, ["--require-committed"])
         self.assertEqual(code, 1)
 
+    def test_opened_files_reach_the_committed_check(self):  # R1
+        calls = []
+        code, out = run([rp.MATCH, rp.LOCAL], [], ["--require-committed"],
+                        opened={"T/one": ("research/a.json", "research/b.json")}, calls=calls)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(calls, [{"T/one": ("research/a.json", "research/b.json")}])  # not T/two: it did not run
+        self.assertIn("run-time inputs: 2 tree files opened by 1 runs", out)
+
+    def test_a_match_without_a_record_fails_with_require_committed(self):  # R1
+        code, out = run([rp.MATCH, rp.MATCH], [], [], opened={"T/two": None})
+        self.assertEqual(code, 0, out)
+        self.assertIn("not recorded for T/two", out)
+        code, _ = run([rp.MATCH, rp.MATCH], [], ["--require-committed"], opened={"T/two": None})
+        self.assertEqual(code, 1)
+        code, _ = run([rp.MATCH, rp.MATCH], [], ["--require-committed"], opened={"T/two": ()})  # none opened
+        self.assertEqual(code, 0)
+
+    def test_a_refused_capture_is_one(self):  # R5: --capture exited 0 when every capture was refused
+        code, out = run_capture(["T/one: exit 1 (expected 0): boom; not captured"])
+        self.assertEqual(code, 1, out)
+        code, _ = run_capture(["T/one: wrote x (3 bytes)", "T/two: missing y; not captured"])
+        self.assertEqual(code, 1)
+        code, out = run_capture(["T/one: wrote x (3 bytes)",
+                                 "T/two: x exists; not overwritten (use --force, and record why)"])
+        self.assertEqual(code, 0, out)
+        code, _ = run_capture(["T/one: compares with the record's own file z; nothing to capture"])
+        self.assertEqual(code, 0)
+
 
 class NotVacuous(unittest.TestCase):
-    """Each mutant of the CLI (the second review's probe P6 and two more) fails an ExitStatus test."""
+    """Each mutant of the CLI (the second review's probe P6 and two more; the third review's R1 and
+    R5, session 52) fails an ExitStatus test."""
 
     MUTANTS = {
         "never fails": ("failed = any(r.status in rp.FAILING for r in results)", "failed = False"),
         "no --require-committed": ("if a.require_committed and (dirty is None or dirty):", "if False:"),
         "unknown git status passes": ("(dirty is None or dirty)", "(dirty)"),
+        "opened files not checked (R1)": ("dirty = rp.uncommitted(cases, opened=opened)",
+                                          "dirty = rp.uncommitted(cases)"),
+        "a run without a record passes (R1)": ("if a.require_committed and unrecorded:", "if False:"),
+        "a refused capture exits 0 (R5)": ("return 1 if refused else 0", "return 0"),
     }
 
     def test_each_mutant_is_caught(self):
