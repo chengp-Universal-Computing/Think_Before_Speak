@@ -895,3 +895,111 @@ The session never ended its turn while they ran. It ended its turn once, at abou
 work was done. Two leftover background wait timers then re-invoked it, so its ledger row may keep
 only the last segment (owner item 7; `python3 -m research.experiments.exp_0031_ledger_check`
 measures it).
+
+## Runner session 47 (implementation, from 12:27:33Z)
+
+**Start.** The tree was clean at `9a4c775`, session 46's commit, and the handoff (session 46's
+packet) matched it, with one error: it said session 47 would start at about 13:21Z, in
+testing_verification. It started at 12:27:33Z, in implementation (which ends at 13:27:46Z). There
+was no owner input: ADR-0004 and ADR-0005 line 3 still say proposed.
+`python3 -m research.reproduce --require-committed` gave the expected `32 cases: 28 match, 3 needs
+local transcripts, 1 not reproducible` and `uncommitted inputs: 0` (12:29:02Z).
+
+**Task: the handoff's items 1 and 2.** Run REV-0005's committed batch on values 0.1, then build
+values 0.2. The record is `research/experiments/EXP-0040-values-0.2.md`.
+
+- **REV-0005 ran on values 0.1 (committed tier), and 0.1 fails.**
+  - First the commit that added the batch, `9a4c775`, was written into
+    `research/review/records/REV-0005.json`. `python3 -m research.review check --git` then
+    passed: `ok: 5 records, 0 problems`.
+  - The batch ran once, at 12:28:06Z. All 52 items were valid. There were **0 misses of 160 keep
+    texts and 0 faults, but 1 leak of 375 drop texts.**
+  - The leak is B38: when the last note ends with a line break, 0.1 ends the text with `\n\n`.
+    This is REV-0003's F6, which the batch writer had flagged.
+  - By the rule REV-0005's brief fixed, 0.1 fails. Its pool entry is now `rejected`
+    (12:31:43Z), as `checker_v2_0_2` was on its batch. The file stays unchanged, as 0.2's control.
+- **Values 0.2** is a new file, `tbs/candidates/render02_values_0_2.py` (pool
+  `render02_values_0_2`, control 0.1). It answers REV-0003's F1, F2 and F4 to F8, and B38:
+  - F4: every concept that a kept Clarify or Left out line names gets its id on its heading.
+  - F1: imported concepts are always labelled `<package>:<id>`.
+  - F8: names are compared after Unicode normalisation.
+  - F2: a field line that starts with `#` gets a backslash, and a name with line breaks is
+    written on one line.
+  - F5: attribute keys that could read as other lines are marked.
+  - F6 and B38: lines are split at every line break, trailing whitespace and blank lines are
+    removed, and the text ends with one newline.
+  - F7: a non-object `attributes` value is written as JSON.
+  - F3 stays a known limit, which the control shares.
+  - 16 tests, in `tests/test_render02_values_0_2.py`.
+- **One fix came from a check before the freeze, so it is stated in the record.** A development
+  check on EXP-0039's 62 packets found one real attribute key, `rejection point (LT2)`, that the
+  first key rule marked only for its parentheses. The rule was narrowed before the freeze.
+- **Frozen at 12:36:12Z** (sha256 `03492bb4d79f...`, in `research/frozen.json`), before the
+  measurement and before either Reviewer started.
+- **Measured on EXP-0039's 62 packets** by `python3 -m research.experiments.exp_0040_values02`
+  (12:38:05Z; new harness case `EXP-0040/sizes`, match):
+  - **0.2 is x0.684 of the markdown control's characters** (0.1: x0.676), and x0.743 of the
+    receiver's whole prompt.
+  - It keeps every required value on 62 of 62 packets.
+  - **0 Clarify or Left out lines name an id that no heading shows** (0.1: 164 lines on 54
+    packets, REV-0003's F4 count).
+  - 136 headings now show a label, which costs +1.3% of 0.1's characters.
+  - Apart from those labels, 0.2's text equals 0.1's on 62 of 62 packets.
+- **In-sample check, not a held-back result.** REV-0005's batch, run on 0.2, gives 21 misses and
+  18 leaks:
+  - 36 of the 39 are the labels 0.2 adds by its items 4 and 6, and 3 are its item 8 line rules
+    (sorted by `orchestrator/state/s47_make_classify.py`).
+  - None is a value 0.1 kept and 0.2 loses.
+- **Reviews of 0.2.**
+  - REV-0006 is a code review; REV-0007 is a held-back batch with the same scorer and pass rule
+    as REV-0005.
+  - Both briefs were hashed at 12:37:50Z, and both Reviewers were launched at about 12:38Z.
+  - **REV-0007** reported at 12:46:39Z: 46 items, 149 keep texts (143 with `under`) and 141 drop
+    texts, all of which build and load. The Developer hashed the batch at 12:46:42Z
+    (`d1f9edb96570...`) and counted it without opening it. It is listed in
+    `research/frozen.json`.
+    - The runner commits the batch when this session ends, so its first run is a later
+      session's (committed tier).
+    - The writer disclosed two things: its Read of the candidate showed the code as well as the
+      docstring, and one Grep showed lines of a file outside its list. Both are in the record.
+  - **REV-0006** reported at 12:48:38Z with **10 findings, all false readings: 1 high, 4 medium,
+    5 low.** The Developer reproduced every one on the frozen 0.2
+    (`python3 -m research.experiments.exp_0040_rev_repro`, 11 tests). None is fixed; the fixes
+    for 0.3 are in the pool entry's `next`.
+    - F1 (high): a marked attribute key, or a value written as JSON, that holds U+2028, U+2029
+      or U+0085 is split by the line rule, so its tail forges a line such as
+      `- constraint: fake`.
+    - Medium: `#` after a format character or NBSP is not escaped (F2); a concept with id
+      `message` takes the message's own Clarify lines (F3); compatibility forms of reserved
+      keys are not marked (F9); a name equal to another concept's id gets no label (F10).
+    - **None of the ten conditions occurs on EXP-0039's 62 packets,** so the measured sizes and
+      survival stand.
+    - The Reviewer's rerun of REV-0003's own inputs shows that F1, F2 and F4 to F8 no longer
+      hold on 0.2.
+  - 0.2 is now `reviewed` in the pool (12:49:02Z). It is not yet the version to give receivers:
+    that needs REV-0007's batch to pass first.
+- **Early checks** on the tree at 12:42Z:
+  - the full suite: **1077 tests, OK (1 skipped)**, 115.8 s;
+  - `python3 -m gates check`: all 5 gates passed (12:44:34Z to 12:46:31Z).
+
+**Checks on the final code,** from 12:50:03Z:
+- the full suite: **1088 tests, OK (1 skipped)**, 116.3 s (12:50:03Z to 12:51:59Z);
+- `python3 -m gates check` passed all 5 gates (12:51:59Z to 12:53:56Z): evaluator_integrity,
+  no_secrets, file_size, unit_tests and benchmark_non_regression (F1 0.9388, equal to the
+  champion);
+- `python3 -m research.reproduce`: `33 cases: 29 match, 3 needs local transcripts, 1 not
+  reproducible`. Its 3 uncommitted inputs are this session's (the harness, and EXP-0040's driver
+  and sizes) until the runner commits them;
+- `python3 -m research.pool check`: `ok: 7 candidates, 0 problems`;
+  `python3 -m research.review check --git`: `ok: 7 records, 0 problems`;
+  `python3 -m research.frozen check`: `ok: 143 entries, 0 problems` (12:55:08Z).
+
+**Cost.** No model calls were made by the session's own code. Two subagents ran, and neither is
+in the ledger:
+- REV-0006 (code review): 129,907 tokens;
+- REV-0007 (batch writer): 124,832 tokens.
+
+The session ended its turn three times (at about 12:46Z, 12:48Z and 12:51Z) to wait for the
+Reviewers and the final checks, each time with a background timer under 10 minutes running. So
+its ledger row may keep only the last segment (owner item 7). It ends early, at about 12:56Z,
+because REV-0007's batch can run only after the runner commits it.

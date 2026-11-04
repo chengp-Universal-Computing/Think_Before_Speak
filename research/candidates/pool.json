@@ -127,7 +127,7 @@
     "sha256": "c20476d4da1c6feeccfd6a07aa426f07293e738313b2af9eb1bd04d3d7286026",
     "note": "render_markdown, the default 0.2 rendering (EXP-0024 arms 3 and 3L, EXP-0034 arms 3, 3L and 3S), at EXP-0034's registered pin; the candidate is a new file and packet02.py is unchanged"
    },
-   "status": "reviewed",
+   "status": "rejected",
    "history": [
     {
      "status": "built",
@@ -146,12 +146,55 @@
      "at": "2026-11-04T12:14:45Z",
      "evidence": ["research/review/records/REV-0003.json", "research/experiments/EXP-0039-renderings-candidates.md"],
      "note": "REV-0003 reported 8 findings, all reproduced, none fixed: 4 false readings (3 medium), 1 other (F4, on 54 of EXP-0039's 62 packets), 1 contract, 2 robustness. Reviewed means a reported code review exists, not that 0.1 is sound."
+    },
+    {
+     "status": "rejected",
+     "at": "2026-11-04T12:31:43Z",
+     "evidence": ["research/review/records/REV-0005.json", "research/review/batches/REV-0005-result.json", "research/experiments/EXP-0040-values-0.2.md"],
+     "note": "REV-0005's held-back batch (committed tier: added in 9a4c775, first run 12:28:06Z in session 47) failed by the rule its brief fixed: 52 of 52 items valid, 0 misses of 160 keep texts, 1 leak of 375 drop texts (B38: the text ends in a blank line, '\\n\\n', when the last note ends with a line break; REV-0003's F6, which the batch writer flagged), 0 faults. Rejected as the version to give receivers, as checker_v2_0_2 was on its batch. The file stays byte-identical, as 0.2's control."
     }
    ],
    "next": [
-    "values 0.2 as a new file (control: this one), from REV-0003's findings: show the id on every carried concept that a kept Clarify or Left out line names (F4, on 54 of EXP-0039's 62 packets); always label imported concepts <package>:<id> (F1); escape a field line that starts with '#' and put a multi-line name on one line (F2); mark attribute lines apart from the fields values-only drops (F5); end the text as the control does and add no blank line (F6); render a non-object attributes value as JSON (F7; the control raises too); compare names for the duplicate rule after NFC and whitespace normalisation (F8). F3 (a shadowed in-text reference next to a label) is the control's too",
-    "REV-0005's held-back batch first runs on this version (committed tier); its misses and leaks also seed 0.2",
-    "a receiver test (ADR-0005 section 6) only for a version that has passed a committed batch"
+    "done in session 47: values 0.2 as a new file (render02_values_0_2, control this one) from REV-0003's findings and REV-0005's one leak"
+   ]
+  },
+  {
+   "id": "render02_values_0_2",
+   "kind": "representation",
+   "role": "component",
+   "version": "render02_values/0.2",
+   "file": "tbs/candidates/render02_values_0_2.py",
+   "sha256": "03492bb4d79f38ac3abb11dee69e6e8099e77bb4d24e11dde3a90b94654d71a6",
+   "control": {
+    "file": "tbs/candidates/render02_values.py",
+    "sha256": "f0040ec9cc1a42e8b05d045124a58bdfa6ab6d95b457675a02af1eb50d93b6d0",
+    "note": "version 0.1, byte-identical (rejected by REV-0005's batch); tbs.packet02.render_markdown at c20476d4 stays the reference for 'as the control writes it'"
+   },
+   "status": "reviewed",
+   "history": [
+    {
+     "status": "built",
+     "at": "2026-11-04T12:35:59Z",
+     "evidence": ["tbs/candidates/render02_values_0_2.py", "tests/test_render02_values_0_2.py"],
+     "note": "session 47: values 0.1 with REV-0003's F1, F2, F4 to F8 and REV-0005's B38 answered (F3 stays a known limit, the control's too); 16 tests"
+    },
+    {
+     "status": "frozen",
+     "at": "2026-11-04T12:36:12Z",
+     "evidence": ["research/experiments/EXP-0040-values-0.2.md"],
+     "note": "frozen before its measurement (12:38:05Z) and before its reviews (briefs hashed 12:37:50Z); two development checks ran before the freeze (EXP-0040 section 2)"
+    },
+    {
+     "status": "reviewed",
+     "at": "2026-11-04T12:49:02Z",
+     "evidence": ["research/review/records/REV-0006.json", "research/experiments/EXP-0040-values-0.2.md"],
+     "note": "REV-0006 reported 10 findings, all reproduced, none fixed: all false readings (1 high, F1; 4 medium, F2, F3, F9, F10; 5 low). None of their conditions occurs on EXP-0039's 62 packets. Reviewed means a reported code review exists, not that 0.2 is sound."
+    }
+   ],
+   "next": [
+    "REV-0007's held-back batch (research/review/batches/REV-0007-render02-values-0.2.json, 46 items, hashed 12:46:42Z, committed tier: the runner commits it when session 47 ends) first runs on this version in a later session; batch_passed only if it passes",
+    "a receiver test (ADR-0005 section 6) only for a version that has passed a committed batch",
+    "values 0.3 as a new file (control: 0.2), from REV-0006's findings and REV-0007's misses and leaks once its batch has run: write a marked attribute key, and every value written as JSON, with the characters of Unicode categories Cc, Cf, Zl and Zp escaped, so no line separator splits the line (F1, high); find a line's first character skipping every whitespace and format character before deciding to escape a leading # (F2); compare keys with the reserved words after NFKC, as names are (F9); do not count the bracketed source [message] of a mention or intent line as the label of a concept whose id is message (F3); label a heading whose name, normalised, equals another carried concept's label or a reference target in a kept text, in pinned mode too (F10); reserve the key attributes (F4); write a clarified question as JSON when it holds -> or a line break (F5, the control's too); escape a leading code fence and a setext underline line as # is escaped (F6); remove default-ignorable marks (variation selectors, combining grapheme joiner) in item 6c's comparison (F7); label a heading whose name is empty once format characters are removed (F8)"
    ]
   },
   {

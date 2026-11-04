@@ -130,6 +130,7 @@ REC = {
     35: f"{E}/EXP-0035-rev0002-batch-result.md",
     36: f"{E}/EXP-0036-renderings-deterministic.md",
     39: f"{E}/EXP-0039-renderings-candidates.md",
+    40: f"{E}/EXP-0040-values-0.2.md",
 }
 CONFORMANCE = "docs/protocol/conformance/packets-0.2.json"
 ADR5 = "research/decisions/ADR-0005-cycle3-plan.md"  # its Review (session 39) records the case writers' output
@@ -265,6 +266,10 @@ CASES: tuple[Case, ...] = (
     # tests/test_exp_0039_renderings.py, which pins the same numbers)
     Case("EXP-0039/sizes", REC[39], "research.experiments.exp_0039_renderings", ("--json", OUT),
          out=f"{E}/EXP-0039/sizes.json"),
+    # added by session 47: the record's rows file (its printed summary is pinned by
+    # tests/test_exp_0040_values02.py)
+    Case("EXP-0040/sizes", REC[40], "research.experiments.exp_0040_values02", ("--json", OUT),
+         out=f"{E}/EXP-0040/sizes.json"),
 )
 
 

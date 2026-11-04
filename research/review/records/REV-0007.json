@@ -1,0 +1,65 @@
+{
+ "schema": "tbs.review/0.1",
+ "id": "REV-0007",
+ "duty": "batch",
+ "candidate": {
+  "pool_id": "render02_values_0_2",
+  "file": "tbs/candidates/render02_values_0_2.py",
+  "sha256": "03492bb4d79f38ac3abb11dee69e6e8099e77bb4d24e11dde3a90b94654d71a6"
+ },
+ "brief": {
+  "template": "research/review/BRIEF.md",
+  "template_version": "tbs.review-brief/0.1",
+  "template_sha256": "8f8e4d57e98f1e83fa9b22efd0b9e004156f8d39ffc7c4bab127c4bc7a6024d6",
+  "file": "research/review/briefs/REV-0007.md",
+  "sha256": "ff558de6e52e581d7074d3bb7e3754bda058df024a4b5cf13982c8cc71ef9222"
+ },
+ "reviewer": {
+  "kind": "subagent",
+  "subagent_type": "general-purpose",
+  "launched_at": "2026-11-04T12:37:50Z",
+  "launched_note": "launched just after 12:37:50Z, the time the brief was hashed",
+  "reported_at": "2026-11-04T12:46:39Z",
+  "tokens": 124832,
+  "tool_uses": 33,
+  "duration_s": 509,
+  "tokens_source": "the Agent tool's completion report (subagent transcript total); the ledger misses it"
+ },
+ "status": "reported",
+ "findings": [],
+ "batch": {
+  "file": "research/review/batches/REV-0007-render02-values-0.2.json",
+  "sha256": "d1f9edb96570b5ec689c0cae8f03c12d3939cfbe8f344787a8e2e8f90abeb515",
+  "tier": "committed",
+  "fixed_at": "2026-11-04T12:46:42Z",
+  "fixed_note": "hashed by the Developer at fixed_at; the runner commits it when session 47 ends; the commit is named here before the first run, in a later session",
+  "commit": null,
+  "first_run_at": null,
+  "outcome": null,
+  "result": null,
+  "items": 46,
+  "keep": 149,
+  "keep_under": 143,
+  "drop": 141,
+  "primaries_null": 1,
+  "with_packages": 6,
+  "pass_rule": "research/review/briefs/REV-0007.md, section 'The pass rule' (the same rule as REV-0005's)",
+  "scorer": "research/review/render_batch.py version 2 (sha256 80eee7f27ac41e3fe214eb1b92de286f6f4540a330ff57c353f8357b0bf4e2d2), REV-0005's frozen scorer, unchanged and listed in research/frozen.json",
+  "read_by_developer": "no: the Developer hashed the file and counted its items with a script that prints only counts"
+ },
+ "independence": "partial: the batch writer is a fresh general-purpose subagent of the same model family as the Developer (the session's main thread), with a different prompt and inputs; it never ran the candidate; no promotion rests on its opinion alone",
+ "notes": [
+  "The writer's final reply: 46 items, 149 keep texts (143 with under), 141 drop texts; every item built and loaded by its own check script (orchestrator/state/s47_rev7_gen.py, 0 invalid); it never imported or ran the candidate and did not run git; finished at 12:46Z.",
+  "Its stated coverage of what 0.2 adds: item 4 (imported concepts labelled, scoped and with line breaks in the name, B19 to B23); item 6 labels from Clarify lines (mentions, open questions with back quotes, an unclosed back quote, needs a definition, blocking references, a pin mismatch) and Left out lines (depth, budget, not followed, hash_mismatch; via text, primary and relation), names equal after normalisation (case and sharp s, NFC/NFD, a ligature, fullwidth letters, a zero-width space, spaces, and a negative case, B24 to B27), empty and blank names (B28, B29); item 7 keys (reserved words, ':', back quote, '->', tab, Cf, U+2028, blank keys, NBSP, non-ASCII and punctuated plain keys, answers, string and null attributes values; B30 to B32, B44, B45); item 8 line rules (CRLF, lone CR, U+2028/2029, U+0085, VT, FF, U+001C to U+001E, blank lines, trailing spaces and tabs, '#' after spaces or tabs, notes, open questions, names, the final newline, the empty packet; B03, B34 to B40).",
+  "Left out as unclear, by the writer: the exact heading line for an empty name (B28 and B29 keep the label and definition without under); whether a marked key's JSON escapes non-ASCII format or separator characters (only the text before and after them is kept); an answers key whose value is not an object; JSON spacing for list or object values.",
+  "Readings the writer says rest on the spec's exact wording: B31 treats NBSP as whitespace; B42 expects the concept with id 'message' to be labelled because a Clarify line's bracketed source is 'message' (6b read literally); B26 expects a zero-width space to stay in the heading.",
+  "The writer reports that the control render_markdown raises AttributeError on B44 (attributes a string) and B45 (attributes null); the items stay valid (the scorer renders the control only for misses and leaks).",
+  "Disclosures by the writer: (1) its one Read of the candidate file showed the code as well as the docstring; it says it wrote the expectations from the docstring and checked them against packet content and the control's lines. (2) A Grep for 'def normalize_concept' returned about 40 lines of tbs/canonical.py, which is not on the brief's list; it says those lines shaped no expectation."
+ ],
+ "developer_notes": [
+  "The Developer did not open the batch: it hashed the file and counted items, keep, keep_under, drop, primaries-null and packages items with orchestrator/state/s47_make_rev7.py, which prints only counts (46, 149, 143, 141, 1, 6), and checked that the batch's candidate sha256 is the frozen 0.2's.",
+  "The Developer read the writer's reply (quoted in notes). It names some items' subjects; the batch and the pass rule are unchanged by it. The code review REV-0006 ran at the same time; the Developer had read the code Reviewer's scratch findings (F1 to F8) before this reply arrived, and neither Reviewer saw the other's work.",
+  "reported_at is the Developer's first command after the reply arrived (launch plus the reported 509 s is about 12:46:19Z). fixed_at is the time the Developer hashed the file.",
+  "Tier committed: the runner commits the batch when session 47 ends; the first run is for a later session, which names that commit here first (python3 -m research.review check --git verifies it). The batch is listed in research/frozen.json."
+ ]
+}
