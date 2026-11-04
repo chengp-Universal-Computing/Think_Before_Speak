@@ -38,7 +38,8 @@ the runner appends its measured record between `runner:begin` and `runner:end` m
 | Cross-context communication tests | **Tasks frozen and labelled** (session 28). The dev stage was done in session 27. In session 28 the 8 held-out tasks were authored blind, all accepted with no repair round, and frozen (`research/benchmarks/cross_context_v1/heldout.json`, sha256 `6cbd5e41…`). Section 9's validity checks pass on all 8. The second labeller matched all 55 author referents. **Run in session 34** (testing_verification): 160 receiver calls on 8 tasks, 5 arms and 2 instruction levels, with the gold check (55 of 56 checks confirmed, 1 dropped as a pattern miss) and the sender-side measure. | `research/benchmarks/cross_context.py`, `tbs/linker.py`, EXP-0024, `research/experiments/EXP-0024/analysis_heldout.json` |
 | Checker v2 candidate (testing & verification, self-improvement prep) | **Built and audited, not adopted** (session 35, EXP-0030). It reads unit-in-key and snake_case forms. Version 0.1 recovers all 21 recorded EXP-0024 misses (in-sample) and 4 never recorded before, out of sample. An independent code review then found 8 ways it reads unstated values, including 4 misreadings in recorded artifacts. Version 0.2 fixes them, with the same audit results apart from those 4. 0.2 has no out-of-sample test. It never rescores; adoption needs a pre-registration and the owner. | `research/benchmarks/checker_v2.py`, `tests/test_checker_v2.py`, `research/experiments/exp_0030_checker_v2.py`, `research/experiments/EXP-0030/` |
 | Self-improvement comparison (directive rule 5, ADR-0004 §6) | **Run** (session 36, EXP-0031): EXP-0022's instrument, unchanged, on sessions 25 to 35, plus the standing-package measure. **No metric flagged**, on ledger or transcript tokens; no process change. The integrity checks found that **the ledger keeps only the last segment of a re-invoked session**: 5 of 11 sessions, 184.8M tokens missing. TBS handoffs are now 1.75× the same sender's prose (Cycle 1: 1.07×). The standing package has 9 to 18% headroom: not supported. | `research/experiments/EXP-0031-cycle2-handoff-comparison.md`, `research/experiments/EXP-0031/`, `research/experiments/exp_0031_*.py` |
-| This report | Sessions 25 to 36 | |
+| Forbidden-use rule candidate (self-improvement) | **Built, reviewed and audited; not safe, not adopted** (session 37, EXP-0032). A forbidden check fails only where the old value is used, not where it is named as history. An independent review found the first draft read 75 of 97 adversarial uses as mentions; all 15 findings were fixed before the freeze. Frozen 0.1: 160 of 187 in-sample false alarms pass, and it fails all 989 injected uses. Out of sample, 12 of 12 on EXP-0024 dev but only 3 of 121 on the work-order runs, whose mentions are exclusion lists. **A second adversarial pass: 31 of 94 new uses read as mentions, all in prose or markdown** (0 of 28 in config formats). It never rescores. | `research/benchmarks/forbidden_use.py`, `tests/test_forbidden_use.py`, `research/experiments/exp_0032_forbidden_use.py`, `research/experiments/EXP-0032/` |
+| This report | Sessions 25 to 37 | |
 
 ## Runner session 25 (2026-11-03): the reference parser (spec §3) and spec draft 1
 
@@ -1364,3 +1365,91 @@ any Cycle 2 metric existed.**
 - any JavaScript;
 - the owner choices listed in session 32;
 - the ledger fix, which is the owner's.
+
+## Runner session 37 (2026-11-04): a forbidden-use rule candidate (EXP-0032)
+
+Session 37 started at 03:41Z in self_improvement. ADR-0004 is still **proposed** (line 3), and the
+session found no owner input: the tree started clean at `cf34404`, session 36's commit. It made no
+model calls. It used two subagents, whose tokens the ledger misses: an independent code reviewer
+(234,064) and a second adversarial pass (134,034). The record is EXP-0032
+(`research/experiments/EXP-0032-forbidden-use-rule.md`).
+
+**Why this candidate.** Of the three candidates session 36 listed, this one addresses the larger
+checker error. Every forbidden failure any review has read is a mention of an old value (history,
+rejected, do not use), never a use: EXP-0013 6, EXP-0015 33, EXP-0017 64, EXP-0024 90 at G0 and 97
+at G1. So v1's "forbidden values kept out" counts measure how often an artifact mentions history.
+
+**The candidate** (`research/benchmarks/forbidden_use.py`, `forbidden_use/0.1`, frozen at
+04:25:07Z, sha256 `89a2ba1d…`). Required checks are v1's results, unchanged. A forbidden check
+fails only when some occurrence of the old value is a use. An occurrence is a mention only when a
+specific cue governs it: a preceding cue in its clause, a participle right after it, a set-aside
+predicate, a cue key on or above its line, a cue heading or table column. Anything else is a use,
+and every rule fails closed. So the rule can only turn a v1 forbidden failure into a pass, never
+the reverse; the audit checks that on every row.
+
+**An independent code review changed the rule before the freeze.** The session tuned a draft on
+EXP-0024's held-out rows over four rounds; its own tests and use-injection mutants all passed. The
+reviewer (a subagent, 234,064 tokens the ledger misses) then ran 97 adversarial sentences that use
+an old value next to a cue word, and **the draft read 75 of them as mentions**. Examples: `Keep the
+old 90-day window.`, `Accounts unused for 90 days are disabled.`, `13:00 is not superseded.`,
+`Deploy window: 13:00 → 15:00`, `maxHistory: 90`. The draft's mutants could not have caught these,
+because they wrote uses with no cue word. All 15 findings were fixed: stricter gaps and lead
+words, refused negated, conditional and parameter contexts, no arrow rule, container keys and
+headings with generic words only, and a linear-time pass. The 86 review uses are now pinned in
+the tests, and four cue-carrying use templates were added to the mutants.
+
+**Results (`research/experiments/EXP-0032/audit.json`):**
+- **In-sample** (EXP-0024 held-out, 840 forbidden checks): 160 of the 187 v1 failures pass. All
+  187 had been classed as mentions by sessions 34 and 35. The 27 left are mostly load-test
+  rationales and "plan v3 said 2x"; 6 of them are mentions lost to the review's stricter rules
+  (for example `decisions_not_in_effect:`).
+- **Mutants:** 989 uses written into the 168 flipped artifacts (a new first line, four
+  cue-carrying sentences, the old value over the stated current one). The rule fails the check
+  on all 989.
+- **Out of sample** (scored once, after the freeze):
+  - EXP-0024's dev rows: 12 of 12 failures pass, all read by the session as mentions.
+  - The work-order runs: only **3 of 121** recorded mentions pass (EXP-0013 1/6, EXP-0015 2/33,
+    EXP-0017 0/64), and 0 of EXP-0016's 18 unread failures.
+  - Those mentions are exclusion lists and scope notes (`- fraud-primary` under a removal key,
+    `sandbox_slo_percent: 99.5`), forms the rule does not read. `excluded` was left out on
+    purpose because the session had seen two such excerpts before the freeze.
+  - So the rule removes most false alarms where artifacts write history notes, and almost none
+    where they write exclusions. It is benchmark-specific as it stands.
+- **Invariants** hold on every scored row: required results equal v1's, no v1 pass becomes a
+  failure, and v1 recomputed equals the recorded results.
+- **Descriptive only, in-sample:** at G0, forbidden values kept out of 84 become 80, 81, 82 and 76
+  for arms 2, 3, 3L and 4 (v1: 71, 60, 63, 52). Defined referents read `wrong` fall from 110 to
+  33. So most of v1's gap between arms 2 and 3 on this measure is history notes. No registered
+  number changes.
+
+**A second adversarial pass found the frozen rule unsafe on prose and markdown.** A fresh
+subagent (134,034 tokens the ledger misses) wrote 94 new adversarial uses and hashed them before
+running the rule. **31 were read as mentions**, which the session reproduced on the frozen module.
+All 31 are markdown or prose; the 28 config-format cases (YAML, JSON, env, ini, ...) all held.
+The failures:
+- "old" or "previous" right before a restored value (`Restored the old 90-day retention.`);
+- a predicate followed by its reversal (`was rejected in March but reinstated in October`);
+- headings reversed by their content (`## Superseded values` then `None.`);
+- negated labels (`Not deprecated:`).
+
+So each independent pass found what the previous checks missed. The record and the cycle plan
+should treat a held-back adversarial batch, written before the rule is run, as a gate for any
+evaluator candidate. The rule is not adopted. Adoption would need a pre-registration with v1
+primary, two readers for its flips, a held-back batch passed, and the owner (directive rule 6).
+
+**Checks.** On the frozen rule, `python3 -m unittest discover -s tests -t .` ran 696 tests, OK,
+with 1 skipped (the opt-in JavaScript test). That is 647 before this session, plus 44 in
+`tests/test_forbidden_use.py` and 5 in `tests/test_exp_0032.py`. `python3 -m gates check` passed
+all 5 gates at 04:29:28Z, and again at 04:45:20Z on the final tree (with the second pass's
+files), with F1 0.9388, equal to the champion.
+
+**Not done:**
+- linker v2;
+- checker v2 0.2 pre-registered as a second scorer;
+- the 0.2 candidates in EXP-0032 (exclusion keys, phrases anywhere in a key);
+- any JavaScript;
+- the owner items;
+- the ledger fix.
+
+This session ended its turn twice to wait (for the code reviewer, then for a second adversarial
+pass), so its ledger row will be partial (`ledger-truncation`).
