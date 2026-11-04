@@ -8,7 +8,9 @@ pinned down yet, records the meaning as explicit **Concepts** in a
 (a person or another agent) can check by hash. A packet whose concepts still
 have open questions is marked `needs_clarification`: think first, then speak.
 
-Status: Cycle 1 prototype (see `reports/CYCLE_01.md`). Python 3.11+, standard library only.
+Status: research prototype, in Cycle 4 (the last) of a 48-hour autonomous research run; see
+`reports/CYCLE_01.md` to `reports/CYCLE_04.md` and the plan, `research/decisions/ADR-0006-cycle4-plan.md`.
+Python 3.11+, standard library only. Installation and checks: [`docs/INSTALL.md`](docs/INSTALL.md).
 
 ## Try it
 

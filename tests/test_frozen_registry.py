@@ -78,7 +78,14 @@ EXPECTED = {
      "EXP-0023", "EXP-0025", "EXP-0027_fingerprint", "EXP-0028_defect-rate",     # EXP-0037 second review found
      "EXP-0028_cases", "EXP-0029_mutations", "EXP-0029_sweep", "EXP-0029_cases",  # fit to freeze
      "EXP-0035_batch", "EXP-0036_sizes", "EXP-0036_h02-k6")} \
-  | {"research/experiments/exp_0042.py"}                                       # session 48: EXP-0042's driver
+  | {"research/experiments/exp_0042.py",                                       # session 48: EXP-0042's driver
+     "research/experiments/exp_0044_briefs.py",                                # session 55: EXP-0044's authoring
+     "research/experiments/EXP-0044/analysis_plan.md"} \
+  | {f"research/experiments/EXP-0044/author_brief_H{n}.md" for n in range(31, 39)} \
+  | {"tbs/packet02.py", "tbs/resolver.py", "tbs/canonical.py",                 # session 55: EXP-0034's P6 pins
+     "research/benchmarks/paired_handoff.py"} \
+  | {f"research/benchmarks/cross_context_v3/tasks/H{n}.json" for n in range(31, 39)} \
+  | {"research/benchmarks/cross_context_v3/merged/heldout.json"}               # session 55: EXP-0044's tasks
 
 # EXP-0027 (lines 146 to 151): the product modules EXP-0024 used are pinned by behaviour.
 FINGERPRINT = [
@@ -110,7 +117,7 @@ class TreeTest(unittest.TestCase):
         with redirect_stdout(buf):
             code = frozen.main(["check"])
         self.assertEqual(code, 0, buf.getvalue())
-        self.assertIn("ok: 156 entries, 0 problems", buf.getvalue())
+        self.assertIn("ok: 179 entries, 0 problems", buf.getvalue())
 
     def test_packet_fingerprint_is_unchanged(self):
         from research.experiments.exp_0024_packet_fingerprint import fingerprint
