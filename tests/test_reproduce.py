@@ -1,0 +1,414 @@
+"""Tests for the reproduction harness (research/reproduce, ADR-0005 section 9).
+
+Groups:
+- the registry: every case names a record, a driver and committed files that exist, no case can
+  write to a committed file, and the harness imports no driver;
+- the captures' links to their records: quotes (record lines that must appear as one block) and
+  facts (a witness on the cited record line, whose numbers the capture's match must contain);
+- the masks: each hides its run-time field and nothing else on the line, and the number of lines
+  each case's masks change in its committed output is pinned;
+- run_case and capture, on fake drivers in a temporary tree;
+- a few fast real cases, and a copy of the tree with committed outputs altered.
+The review that led to most of these tests is research/experiments/EXP-0037/review.md (V1 to V16).
+"""
+
+from __future__ import annotations
+
+import ast
+import importlib.util
+import re
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+
+from research import reproduce as rp
+
+ROOT = rp.ROOT
+NUMBER = re.compile(r"(?<![\w.-])\d[\d,]*(?:\.\d+)?(?![\w])")
+
+
+def _record_lines(record: str, first: int, last: int) -> list[str]:
+    lines = (ROOT / record).read_text(encoding="utf-8").split("\n")
+    return textwrap.dedent("\n".join(lines[first - 1:last])).split("\n")
+
+
+def _line_matches(quoted: str, line: str, elide: bool) -> bool:
+    """A quoted line equals the output line, or (with elide) stands for its middle with '...'."""
+    if quoted == line:
+        return True
+    if not elide or "..." not in quoted:
+        return False
+    parts = quoted.split("...")
+    if not (line.startswith(parts[0]) and line.endswith(parts[-1])):
+        return False
+    pos = len(parts[0])
+    for part in parts[1:-1]:
+        pos = line.find(part, pos)
+        if pos < 0:
+            return False
+        pos += len(part)
+    return pos <= len(line) - len(parts[-1])
+
+
+def quote_found(quoted: list[str], output: list[str], elide: bool = False) -> bool:
+    n = len(quoted)
+    return any(all(_line_matches(q, o, elide) for q, o in zip(quoted, output[i:i + n]))
+               for i in range(len(output) - n + 1))
+
+
+def captures() -> list[rp.Case]:
+    return [c for c in rp.CASES if c.stdout.startswith(rp.EXPECTED_DIR + "/")]
+
+
+class RegistryTest(unittest.TestCase):
+    def test_names_unique_and_records_exist(self):
+        names = [c.name for c in rp.CASES]
+        self.assertEqual(len(names), len(set(names)))
+        for c in rp.CASES:
+            self.assertTrue((ROOT / c.record).is_file(), c.record)
+
+    def test_drivers_exist(self):
+        for c in rp.CASES:
+            self.assertIsNotNone(importlib.util.find_spec(c.module), c.module)
+            self.assertTrue((ROOT / c.driver_file()).is_file(), c.driver_file())
+
+    def test_committed_files_exist(self):
+        for c in rp.CASES:
+            self.assertTrue(c.stdout or c.out, c.name)
+            for rel in c.committed():
+                self.assertTrue((ROOT / rel).is_file(), f"{c.name}: {rel}")
+
+    def test_every_capture_belongs_to_one_case(self):
+        files = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / rp.EXPECTED_DIR).glob("*"))
+        self.assertEqual(files, sorted(c.stdout for c in captures()))
+
+    def test_every_capture_is_linked_to_its_record(self):  # V1
+        for c in captures():
+            self.assertTrue(c.quotes or c.facts, f"{c.name} has no quote or fact")
+
+    def test_output_files_go_to_a_temporary_path(self):
+        """A file-writing flag always takes OUT, so no case can overwrite a committed file."""
+        for c in rp.CASES:
+            for flag, value in zip(c.args, c.args[1:]):
+                if flag in ("--out", "--json"):
+                    self.assertEqual(value, rp.OUT, f"{c.name}: {flag} {value}")
+            self.assertEqual(rp.OUT in c.args, bool(c.out), c.name)
+
+    def test_harness_imports_no_driver(self):
+        for path in (ROOT / "research" / "reproduce").glob("*.py"):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                mods = []
+                if isinstance(node, ast.Import):
+                    mods = [a.name for a in node.names]
+                elif isinstance(node, ast.ImportFrom):
+                    mods = [node.module or ""] + [f"{node.module}.{a.name}" for a in node.names]
+                for m in mods:
+                    self.assertFalse(m.startswith(("research.experiments", "research.review", "tbs")),
+                                     f"{path.name} imports {m}")
+
+    def test_unreproducible_cases_say_why(self):  # V6
+        (c,) = rp.select(["EXP-0031/results"])
+        self.assertIn("session 35's handoff", c.unreproducible)
+        self.assertEqual(rp.run_case(c).status, rp.UNREPRODUCIBLE)
+
+    def test_select(self):
+        self.assertEqual([c.name for c in rp.select(["EXP-0029"])],
+                         ["EXP-0029/mutations", "EXP-0029/sweep", "EXP-0029/cases"])
+        self.assertEqual([c.name for c in rp.select(["EXP-0025"])], ["EXP-0025"])
+        self.assertEqual(len(rp.select([])), len(rp.CASES))
+        with self.assertRaises(SystemExit):
+            rp.select(["EXP-9999"])
+        with self.assertRaises(SystemExit):
+            rp.select(["EXP-002"])  # a prefix must end at a '/'
+
+
+class CaptureLinkTest(unittest.TestCase):
+    """Each capture holds what its record quotes or states (ADR-0005, Review, item 5)."""
+
+    def test_quotes(self):
+        n = 0
+        for c in rp.CASES:
+            for record, first, last, elide in c.quotes:
+                quoted = rp.mask("\n".join(_record_lines(record, first, last)), c.masks).split("\n")
+                output = rp.mask((ROOT / c.stdout).read_text(encoding="utf-8"), c.masks).split("\n")
+                self.assertTrue(quote_found(quoted, output, elide), f"{c.name}: {record} lines {first}-{last}")
+                n += 1
+        self.assertGreaterEqual(n, 12)
+
+    def test_facts(self):  # V2
+        n = 0
+        for c in rp.CASES:
+            if not c.facts:
+                continue
+            output = (ROOT / c.stdout).read_text(encoding="utf-8")
+            for record, line, witness, pattern in c.facts:
+                text = (ROOT / record).read_text(encoding="utf-8").split("\n")[line - 1]
+                self.assertIn(witness, text, f"{c.name}: {record} line {line} does not state {witness!r}")
+                m = re.search(pattern, output)
+                self.assertIsNotNone(m, f"{c.name}: {pattern!r} ({record} line {line})")
+                for number in NUMBER.findall(witness):
+                    self.assertIn(number, m.group(0), f"{c.name}: {witness!r} vs {m.group(0)[:80]!r}")
+                n += 1
+        self.assertGreaterEqual(n, 30)
+
+    def test_elision_only_where_the_record_elides(self):  # V10
+        elided = {(c.name, rec, a, b) for c in rp.CASES for rec, a, b, elide in c.quotes if elide}
+        self.assertEqual(elided, {("EXP-0028/defect-rate", rp.REC[28], 281, 283)})
+
+    def test_a_wrong_citation_fails(self):
+        """The fact check rejects a witness that is not on the cited line (V2's probe)."""
+        text = (ROOT / rp.REC[31]).read_text(encoding="utf-8").split("\n")[0]
+        self.assertNotIn("runs 36 standing and 10 stale-check", text)
+
+    def test_quote_matcher(self):
+        out = ["a", "closure: {'packets': 292, 'x': 1, 'refused': 8}", "b"]
+        self.assertTrue(quote_found(["closure: {'packets': 292, ..., 'refused': 8}"], out, elide=True))
+        self.assertFalse(quote_found(["closure: {'packets': 292, ..., 'refused': 8}"], out))  # V10
+        self.assertTrue(quote_found(["a", "closure: {'packets': 292, ..., 'refused': 8}", "b"], out, True))
+        self.assertFalse(quote_found(["closure: {'packets': 291, ..., 'refused': 8}"], out, True))
+        self.assertFalse(quote_found(["b", "a"], out))
+        self.assertFalse(_line_matches("ab...ba", "aba", True))  # the two parts may not overlap
+        self.assertTrue(quote_found(["x ...'sha'... y"], ["x ...'sha'... y"]))  # a literal '...'
+
+
+class MaskTest(unittest.TestCase):  # V3
+    PAIRS = {  # mask: (line, the same line with the run-time field changed, with another field changed)
+        "GENERATOR_TIME": ("generator: 400 workspaces, 2331 concepts, 7094 entries, 0.344 s",
+                           "generator: 400 workspaces, 2331 concepts, 7094 entries, 0.337 s",
+                           "generator: 400 workspaces, 2331 concepts, 9999 entries, 0.344 s"),
+        "WROTE_PATH": ("wrote research/experiments/EXP-0026/results.json", "wrote /tmp/x/out",
+                       "wrote research/experiments/EXP-0026/results.json extra"),
+        "SCORED_AT": (' "scored_at": "2026-11-04T07:43:32Z",', ' "scored_at": "2026-11-04T11:06:18Z",',
+                      ' "scored_by": "2026-11-04T07:43:32Z",'),
+        "ITEM_SECONDS": ('   "seconds": 0.0001,', '   "seconds": 0.0002,', '   "minutes": 0.0001,'),
+        "SOURCES_HEAD": ('  "head": "eb89356ca6e90c8996b2fd2dabb623b5966b11e1",',
+                         '  "head": "f9aab3f741e59816d6bc86be2251ff310820bf3d",',
+                         '  "head": "eb89356ca6e90c8996b2fd2dabb623b5966b11e1", "x": 1'),
+        "SOURCES_LEDGER": ('  "ledger": "' + "a" * 64 + '",', '  "ledger": "' + "b" * 64 + '",',
+                           '   "ledger": "' + "a" * 64 + '",'),
+    }
+
+    def test_each_mask_hides_its_field_and_nothing_else(self):
+        for name, (line, field_changed, other_changed) in self.PAIRS.items():
+            m = getattr(rp, name)
+            with self.subTest(mask=name):
+                self.assertNotEqual(rp.mask(line, (m,)), line)
+                self.assertEqual(rp.mask(line, (m,)), rp.mask(field_changed, (m,)))
+                self.assertNotEqual(rp.mask(line, (m,)), rp.mask(other_changed, (m,)))
+
+    CHANGED_LINES = {("EXP-0023", "stdout"): 1, ("EXP-0026", "stdout"): 1, ("EXP-0035/batch", "out"): 61,
+                     ("EXP-0031/standing", "out"): 2, ("EXP-0031/stale-check", "out"): 2,
+                     ("EXP-0031/ledger-check", "out"): 1}
+
+    def test_masks_change_only_the_pinned_lines(self):
+        """A broader mask changes more lines of the committed output, and fails here."""
+        seen = {}
+        for c in rp.CASES:
+            for kind, masks, rel in (("stdout", c.masks, c.stdout), ("out", c.out_masks, c.out)):
+                if masks:
+                    text = (ROOT / rel).read_text(encoding="utf-8")
+                    changed = sum(a != b for a, b in zip(text.split("\n"), rp.mask(text, masks).split("\n")))
+                    seen[(c.name, kind)] = changed
+        self.assertEqual(seen, self.CHANGED_LINES)
+
+
+FAKE = '''
+import argparse, pathlib, sys, time
+ap = argparse.ArgumentParser()
+ap.add_argument("--say", default="hello")
+ap.add_argument("--out")
+ap.add_argument("--exit", type=int, default=0)
+ap.add_argument("--sleep", type=float, default=0)
+ap.add_argument("--rewrite")
+ap.add_argument("--rewrite-with", default="same")
+ap.add_argument("--bytes", action="store_true")
+a = ap.parse_args()
+time.sleep(a.sleep)
+if a.bytes:
+    sys.stdout.buffer.write(b"\\xff\\n")
+else:
+    print(a.say)
+if a.out:
+    pathlib.Path(a.out).write_text("result " + a.say + "\\n", encoding="utf-8")
+if a.rewrite:
+    p = pathlib.Path(a.rewrite)
+    if a.rewrite_with != "same":
+        p.write_text(a.rewrite_with, encoding="utf-8")
+    else:
+        p.write_text(p.read_text(encoding="utf-8"), encoding="utf-8")
+sys.exit(a.exit)
+'''
+
+
+class RunCaseTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        (self.root / "research").mkdir()
+        (self.root / "research" / "__init__.py").write_text("", encoding="utf-8")
+        (self.root / "research" / "fakedrv.py").write_text(FAKE, encoding="utf-8")
+        (self.root / "docs").mkdir()
+        (self.root / "docs" / "tracked.txt").write_text("tracked\n", encoding="utf-8")
+        (self.root / "want.txt").write_text("hello\n", encoding="utf-8")
+        (self.root / "want_out.txt").write_text("result hello\n", encoding="utf-8")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def case(self, *args, **kw):
+        kw.setdefault("stdout", "want.txt")
+        return rp.Case("fake", "want.txt", "research.fakedrv", tuple(args), **kw)
+
+    def run_(self, case, local=False):
+        return rp.run_case(case, root=self.root, local=local)
+
+    def test_match_and_differs_on_stdout(self):
+        self.assertEqual(self.run_(self.case()).status, rp.MATCH)
+        r = self.run_(self.case("--say", "goodbye"))
+        self.assertEqual(r.status, rp.DIFFERS)
+        self.assertIn("line 1", r.detail)
+
+    def test_masks_apply_to_both_sides(self):
+        c = self.case("--say", "hullo", masks=((r"h.llo", "H"),))
+        self.assertEqual(self.run_(c).status, rp.MATCH)
+
+    def test_output_file(self):
+        c = self.case("--out", rp.OUT, out="want_out.txt")
+        self.assertEqual(self.run_(c).status, rp.MATCH)
+        (self.root / "want_out.txt").write_text("result other\n", encoding="utf-8")
+        r = self.run_(c)
+        self.assertEqual(r.status, rp.DIFFERS)
+        self.assertIn("want_out.txt", r.detail)
+        masked = self.case("--out", rp.OUT, out="want_out.txt", out_masks=((r"result \w+", "R"),))
+        self.assertEqual(self.run_(masked).status, rp.MATCH)
+
+    def test_output_file_not_written(self):
+        r = self.run_(self.case(out="want_out.txt"))  # no OUT in args: the driver writes nothing
+        self.assertEqual(r.status, rp.DIFFERS)
+        self.assertIn("no output file", r.detail)
+
+    def test_a_driver_that_rewrites_its_committed_output_differs(self):  # V4
+        c = self.case("--say", "forged", "--rewrite", "want.txt", "--rewrite-with", "forged\n")
+        r = self.run_(c)
+        self.assertEqual(r.status, rp.DIFFERS)
+        self.assertIn("changed the committed file want.txt", r.detail)
+
+    def test_exit_status_and_timeout(self):
+        r = self.run_(self.case("--exit", "3"))
+        self.assertEqual(r.status, rp.ERROR)
+        self.assertIn("exit 3", r.detail)
+        self.assertEqual(self.run_(self.case("--exit", "3", exit_code=3)).status, rp.MATCH)
+        r = self.run_(self.case("--sleep", "5", timeout=1))
+        self.assertEqual(r.status, rp.ERROR)
+        self.assertIn("timed out", r.detail)
+
+    def test_needs_local_is_not_run_without_local(self):
+        c = rp.Case("fake", "want.txt", "research.no_such_module", stdout="want.txt", needs_local=True)
+        self.assertEqual(self.run_(c).status, rp.LOCAL)
+        self.assertEqual(self.run_(c, local=True).status, rp.ERROR)  # it ran
+        self.assertEqual(self.run_(self.case(needs_local=True), local=True).status, rp.MATCH)
+
+    def test_missing_expected_file(self):
+        r = self.run_(self.case(stdout="nope.txt"))
+        self.assertEqual((r.status, r.detail), (rp.MISSING, "nope.txt"))
+        r = self.run_(self.case(stdout="nope.txt", needs_local=True))  # V5: missing comes first
+        self.assertEqual(r.status, rp.MISSING)
+        self.assertIn(rp.MISSING, rp.FAILING)
+
+    def test_unreproducible_is_not_run(self):
+        c = rp.Case("fake", "want.txt", "research.no_such_module", stdout="nope.txt", unreproducible="lost")
+        self.assertEqual((self.run_(c).status, self.run_(c).detail), (rp.UNREPRODUCIBLE, "lost"))
+        self.assertNotIn(rp.UNREPRODUCIBLE, rp.FAILING)
+
+    def test_invalid_utf8_is_not_replaced(self):  # V14
+        (self.root / "bin.txt").write_bytes(b"\xfe\n")
+        r = self.run_(self.case("--bytes", stdout="bin.txt", masks=((r"zzz", "z"),)))
+        self.assertEqual(r.status, rp.DIFFERS)  # with "replace", b"\xff" and b"\xfe" compared equal
+        (self.root / "bin.txt").write_bytes(b"\xff\n")
+        self.assertEqual(self.run_(self.case("--bytes", stdout="bin.txt", masks=((r"zzz", "z"),))).status, rp.MATCH)
+
+    def test_sandbox_keeps_the_tree(self):
+        tracked = self.root / "docs" / "tracked.txt"
+        same = self.case("--rewrite", "docs/tracked.txt", sandbox=("docs/tracked.txt",))
+        self.assertEqual(self.run_(same).status, rp.MATCH)
+        other = self.case("--rewrite", "docs/tracked.txt", "--rewrite-with", "changed",
+                          sandbox=("docs/tracked.txt",))
+        r = self.run_(other)
+        self.assertEqual(r.status, rp.DIFFERS)
+        self.assertIn("docs/tracked.txt", r.detail)
+        self.assertEqual(tracked.read_text(encoding="utf-8"), "tracked\n")
+
+    def test_capture_never_overwrites_without_force(self):
+        c = self.case("--say", "captured", stdout=f"{rp.EXPECTED_DIR}/fake.txt")
+        self.assertIn("wrote", rp.capture(c, root=self.root))
+        path = self.root / rp.EXPECTED_DIR / "fake.txt"
+        self.assertEqual(path.read_text(encoding="utf-8"), "captured\n")
+        c2 = self.case("--say", "again", stdout=f"{rp.EXPECTED_DIR}/fake.txt")
+        self.assertIn("not overwritten", rp.capture(c2, root=self.root))
+        self.assertEqual(path.read_text(encoding="utf-8"), "captured\n")
+        self.assertIn("wrote", rp.capture(c2, root=self.root, force=True))
+        self.assertEqual(path.read_text(encoding="utf-8"), "again\n")
+        self.assertIn("nothing to capture", rp.capture(self.case(), root=self.root))
+
+    def test_capture_checks_the_run(self):  # V9
+        cap = f"{rp.EXPECTED_DIR}/fake.txt"
+        path = self.root / cap
+        tracked = self.root / "docs" / "tracked.txt"
+        sandboxed = self.case("--rewrite", "docs/tracked.txt", "--rewrite-with", "changed", stdout=cap,
+                              sandbox=("docs/tracked.txt",))
+        self.assertIn("not captured", rp.capture(sandboxed, root=self.root))
+        self.assertEqual(tracked.read_text(encoding="utf-8"), "tracked\n")  # it ran in a copy
+        self.assertIn("wrote", rp.capture(self.case("--rewrite", "docs/tracked.txt", stdout=cap,
+                                                    sandbox=("docs/tracked.txt",)), root=self.root))
+        path.unlink()
+        wrong_out = self.case("--say", "other", "--out", rp.OUT, stdout=cap, out="want_out.txt")
+        self.assertIn("not captured", rp.capture(wrong_out, root=self.root))
+        self.assertIn("not captured", rp.capture(self.case("--sleep", "5", stdout=cap, timeout=1), root=self.root))
+        self.assertIn("not captured", rp.capture(self.case("--exit", "2", stdout=cap), root=self.root))
+        self.assertFalse(path.exists())
+
+    def test_first_difference(self):
+        self.assertEqual(rp.first_difference("a\nb", "a\nb"), "")
+        self.assertIn("line 2", rp.first_difference("a\nb", "a\nc"))
+        self.assertIn("got 3 lines, committed 2", rp.first_difference("a\nb\n", "a\nb"))
+
+    def test_uncommitted_lists_untracked_inputs(self):  # V7
+        import subprocess
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        dirty = rp.uncommitted([self.case(out="want_out.txt")], root=self.root)
+        self.assertIn("want.txt", dirty)
+        self.assertIn("research/fakedrv.py", dirty)
+
+
+class RealCasesTest(unittest.TestCase):
+    """A few fast real cases, one of them in a sandbox (the full set: python3 -m research.reproduce)."""
+
+    def test_fast_cases_match(self):
+        for name in ("EXP-0025", "EXP-0027/fingerprint", "EXP-0029/cases", "EXP-0034/dev", "EXP-0035/batch"):
+            (case,) = rp.select([name])
+            res = rp.run_case(case)
+            self.assertEqual(res.status, rp.MATCH, f"{name}: {res.detail}")
+
+    def test_a_changed_committed_output_is_caught(self):
+        """In a copy of the tree, alter committed outputs and a capture: each case differs."""
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp)
+            rp._copy_tree(ROOT, copy)
+            summary = copy / "research/experiments/EXP-0034/dev_summary.json"
+            summary.write_text(summary.read_text(encoding="utf-8").replace("1", "2", 1), encoding="utf-8")
+            capture = copy / rp.EXPECTED_DIR / "EXP-0025.txt"
+            capture.write_text(capture.read_text(encoding="utf-8").replace("300", "301", 1), encoding="utf-8")
+            result = copy / "research/review/batches/REV-0002-result.json"  # V3's probe, on the real masks
+            text = result.read_text(encoding="utf-8")
+            self.assertIn('"states_value_true": 24', text)
+            result.write_text(text.replace('"states_value_true": 24', '"states_value_true": 25'), encoding="utf-8")
+            for name, status in (("EXP-0034/dev", rp.DIFFERS), ("EXP-0025", rp.DIFFERS),
+                                 ("EXP-0035/batch", rp.DIFFERS), ("EXP-0027/fingerprint", rp.MATCH)):
+                (case,) = rp.select([name])
+                self.assertEqual(rp.run_case(case, root=copy).status, status, name)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,18 @@
+== 1. session 32's shared rejects
+pin-mismatch-entry-dropped-rehashed: digest-only receiver accepts; reference: the resolution report differs from the one recomputed from the packet
+pin-mismatch-entry-given-a-settings-reason-rehashed: digest-only receiver accepts; reference: left_out `s/a` depends_on `c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301` gives reason 'not_followed'; the closure setting
+pin-mismatch-entry-on-an-unpinned-reference-rehashed: digest-only receiver accepts; reference: left_out `a` related_to `r` gives reason 'hash_mismatch', which needs a pinned reference without a package
+pin-mismatch-entry-on-a-carried-target-rehashed: digest-only receiver accepts; reference: left_out `a` text `b@sha256:0000000000000000000000000000000000000000000000000000000000000000`: the packet carries the concept this names at its neares
+== 2. planted faults
+no fault: shared cases 0 mismatches; unit 70 tests, 0 failures, 0 errors
+closure choice 9 removed: shared cases 1 mismatches; first: ['crash PacketError: the receiver would read `s/a` depends_on `c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301` as resolved `c`, where the workspace reads hash_mismatch `s/c`, so the packet is not built (spec 4.3; spec 9, packet choice 10)']
+  unit 70 tests, 5 failures, 10 errors
+packet choice 11 removed: shared cases 1 mismatches; first: ['crash PacketError: the receiver would read `s/a` depends_on `c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301` as left_out, where the workspace reads hash_mismatch `s/c`, so the packet is not built (spec 4.3; spec 9, packet choice 10)']
+  unit 70 tests, 2 failures, 16 errors
+the pinned-reference condition disabled: shared cases 1 mismatches; first: ['reject pin-mismatch-entry-on-an-unpinned-reference-rehashed: loaded=True']
+the entry accepted only on a followed reference: shared cases 1 mismatches; first: ["crash PacketError: left_out `s/a` depends_on `c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301` gives reason 'hash_mismatch'; the closure settings give 'not_followed' and there is no budget"]
+a receiver that does not know the reason: shared cases 1 mismatches; first: ["crash PacketError: a left_out entry is {from, via, target, reason}: {'from': 's/a', 'via': 'depends_on', 'target': 'c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301', 'reason': 'hash_mismatch'}"]
+== 3. the gap on the property tests' workspaces
+generated: {"packets": 300, "packets with a hash_mismatch entry": 37, "hash_mismatch entries": 41, "without the entry: unresolved": 41}; seeds misread: []
+budgets: {"packets": 300, "packets with a hash_mismatch entry": 22, "hash_mismatch entries": 24, "without the entry: unresolved": 24}; seeds misread: []
+intent references: {"packets": 300, "packets with a hash_mismatch entry": 38, "hash_mismatch entries": 47, "without the entry: unresolved": 46, "without the entry: resolved": 1, "packets drafts 4-5 misread, draft 6 refused": 1}; seeds misread: [98]

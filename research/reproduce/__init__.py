@@ -1,0 +1,461 @@
+"""Reproduction harness (ADR-0005 section 9): rerun each record's deterministic part.
+
+``python3 -m research.reproduce`` reruns the deterministic part of each research record from
+committed files and compares the output with a committed one. It prints one line per case:
+
+- ``match``: the output equals the committed output (after the case's masks);
+- ``differs``: it does not, and the first differing line is shown;
+- ``error``: the driver exited with an unexpected status, or timed out;
+- ``no expected output``: a committed file the case needs is missing;
+- ``needs local transcripts``: the driver reads uncommitted session transcripts (``--local``
+  runs it anyway, on this machine's transcripts);
+- ``not reproducible``: the record's run read an input that no longer exists; the reason is shown.
+
+The harness imports no driver and edits none. Each case runs ``python3 -m MODULE ARGS`` in a
+subprocess from the repository root. A driver that writes its result to a file is given a
+temporary path in place of the committed one (the ``OUT`` placeholder), and that file is compared
+byte for byte (or after the case's ``out_masks``). A driver that rewrites a tracked file runs in a
+temporary copy of the tree, and the file it rewrote must still equal the tree's. The committed
+files are read before the driver runs, and a case whose driver changed one of them differs.
+
+Expected outputs are files in the working tree: the record's own output file where the record
+kept one, and otherwise a capture under ``research/reproduce/expected/``. Each capture is checked
+against the lines its record quotes (``Case.quotes``) or the figures its record states
+(``Case.facts``) by ``tests/test_reproduce.py``. The CLI prints the git HEAD and lists every
+compared file or driver that is not committed unchanged at HEAD; ``--require-committed`` makes
+that a failure. ``--capture`` writes a missing capture, only from a run whose other checks pass,
+and never overwrites one unless ``--force`` is given; a re-capture is a recorded change, never a
+way to make a case pass.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+EXPECTED_DIR = "research/reproduce/expected"
+OUT = "{OUT}"  # in Case.args: replaced by a temporary output path
+SANDBOX_DIRS = ("research", "tbs", "docs", "tests")
+
+MATCH = "match"
+DIFFERS = "differs"
+ERROR = "error"
+MISSING = "no expected output"
+LOCAL = "needs local transcripts"
+UNREPRODUCIBLE = "not reproducible"
+STATUSES = (MATCH, DIFFERS, ERROR, MISSING, LOCAL, UNREPRODUCIBLE)
+FAILING = (DIFFERS, ERROR, MISSING)
+
+# Masks hide run-time fields only; tests/test_reproduce.py pins what each one may change.
+# EXP-0023's generator line ends with its wall-clock time, e.g. "7094 entries, 0.337 s".
+GENERATOR_TIME = (r"(entries, )\d+\.\d+ s$", r"\1<seconds> s")
+# EXP-0026's last stdout line names the file it wrote, which the harness makes a temporary path.
+WROTE_PATH = (r"^wrote \S+$", "wrote <out>")
+# batch_score stores the time it scored and each item's checker time: the run's, not results.
+SCORED_AT = (r'^ "scored_at": "[0-9T:Z-]+",$', ' "scored_at": "<time>",')
+ITEM_SECONDS = (r'^(   "seconds": )[0-9.eE+-]+(,?)$', r"\1<seconds>\2")
+# EXP-0031's "sources" name the git HEAD and the whole ledger file's sha256 at run time; the ledger
+# grows with every session, while the rows read for the registered sessions stay the same.
+SOURCES_HEAD = (r'^(  "head": )"[0-9a-f]{40}"', r'\1"<head>"')
+SOURCES_LEDGER = (r'^(  "ledger": )"[0-9a-f]{64}"', r'\1"<ledger sha256>"')
+EXP31_ARGS = ("--cycle", "2", "--sessions", "25-35", "--out", OUT)  # the registered run's sessions
+
+
+@dataclasses.dataclass(frozen=True)
+class Case:
+    """One reproduction: a driver command and the committed output it must reproduce."""
+
+    name: str
+    record: str
+    module: str
+    args: tuple[str, ...] = ()
+    stdout: str = ""  # committed file the driver's stdout must equal (after masks)
+    out: str = ""  # committed file the driver's output file (args hold OUT) must equal
+    masks: tuple[tuple[str, str], ...] = ()  # (regex, replacement), applied to both stdout sides
+    out_masks: tuple[tuple[str, str], ...] = ()  # the same for the output file (else byte for byte)
+    sandbox: tuple[str, ...] = ()  # tracked files the driver rewrites: run in a copy, compare each
+    needs_local: bool = False
+    unreproducible: str = ""  # why the record's run cannot be repeated (the case is not run)
+    exit_code: int = 0
+    # (record, first line, last line, elide): record lines the stdout must contain as one block;
+    # with elide, a "..." in a quoted line stands for any text
+    quotes: tuple[tuple[str, int, int, bool], ...] = ()
+    # (record, line, witness, regex): the witness is text on that record line, every number in it
+    # appears in the regex's match, and the regex must match the stdout
+    facts: tuple[tuple[str, int, str, str], ...] = ()
+    note: str = ""  # how the command differs from the record's, or what is not linked
+    timeout: float = 900.0
+
+    def command(self, out_path: str | None = None) -> list[str]:
+        args = [out_path if a == OUT and out_path else a for a in self.args]
+        return [sys.executable, "-m", self.module, *args]
+
+    def display(self) -> str:
+        return " ".join(["python3 -m", self.module, *self.args])
+
+    def committed(self) -> list[str]:
+        return [rel for rel in (self.stdout, self.out, *self.sandbox) if rel]
+
+    def driver_file(self) -> str:
+        return self.module.replace(".", "/") + ".py"
+
+
+def _x(name: str) -> str:
+    """The capture path for a case without a committed output file of its own."""
+    return f"{EXPECTED_DIR}/{name.replace('/', '_')}.txt"
+
+
+E = "research/experiments"
+REC = {
+    23: f"{E}/EXP-0023-resolver-verification.md",
+    24: f"{E}/EXP-0024-cross-context-preregistration.md",
+    25: f"{E}/EXP-0025-closure-verification.md",
+    26: f"{E}/EXP-0026-det-v2p-portable-port.md",
+    27: f"{E}/EXP-0027-packet-conformance.md",
+    28: f"{E}/EXP-0028-closure-verification.md",
+    29: f"{E}/EXP-0029-pin-mismatch-left-out.md",
+    30: f"{E}/EXP-0030-checker-v2-candidate.md",
+    31: f"{E}/EXP-0031-cycle2-handoff-comparison.md",
+    32: f"{E}/EXP-0032-forbidden-use-rule.md",
+    33: f"{E}/EXP-0033-research-loop-base.md",
+    34: f"{E}/EXP-0034-cross-context-v2-preregistration.md",
+    35: f"{E}/EXP-0035-rev0002-batch-result.md",
+    36: f"{E}/EXP-0036-renderings-deterministic.md",
+}
+CONFORMANCE = "docs/protocol/conformance/packets-0.2.json"
+ADR5 = "research/decisions/ADR-0005-cycle3-plan.md"  # its Review (session 39) records the case writers' output
+# EXP-0029's line 312 states the conformance counts that the case writers also print
+COUNTS_312 = ((REC[29], 312, "17 cases", r'"cases": 17\b'), (REC[29], 312, "54 rejects", r'"rejects": 54\b'),
+              (REC[29], 312, "2 accepts", r'"accepts": 2\b'))
+# the five rows of EXP-0027's planted-fault table that today's output still agrees with
+EXP27_TABLE = ((REC[27], 126, "one resolution class flipped in `expect` | 1 |",
+                r"expect: one resolution class flipped: 1 mismatches"),
+               (REC[27], 127, "one status flipped in `expect` | 1 |", r"expect: one status flipped: 1 mismatches"),
+               (REC[27], 128, "one character changed in `canonical` | 1 |",
+                r"canonical: one character changed: 1 mismatches"),
+               (REC[27], 130, "status ignores mentions | 1 |", r"code: status ignores mentions: 1 mismatches"),
+               (REC[27], 131, "the digest leaves out `notes` | 1 (caught only by the hand-written canonical",
+                r"code: digest leaves out notes: 1 mismatches; first: \['one-concept-ready: the hand-written"
+                r" canonical"))
+
+CASES: tuple[Case, ...] = (
+    # Cycle 2 (ADR-0005 section 9's list)
+    Case("EXP-0023", REC[23], "research.experiments.exp_0023", stdout=_x("EXP-0023"),
+         masks=(GENERATOR_TIME,), quotes=((REC[23], 56, 68, False),),
+         note="the record ran the file as a script (its line 53); the module form prints the same"),
+    Case("EXP-0024/heldout", REC[24], "research.experiments.exp_0024_report",
+         ("heldout", "--drop", "H01:k7"), stdout=f"{E}/EXP-0024/analysis_heldout.json",
+         note="the record wrote the file with --out; the driver prints the same text it writes"),
+    Case("EXP-0024/dev", REC[24], "research.experiments.exp_0024_report", ("dev",),
+         stdout=f"{E}/EXP-0024/analysis_dev.json",
+         note="the record wrote the file with --out; the driver prints the same text it writes"),
+    Case("EXP-0025", REC[25], "research.experiments.exp_0025", stdout=_x("EXP-0025"),
+         quotes=((REC[25], 24, 34, False),)),
+    Case("EXP-0026", REC[26], "research.experiments.exp_0026_det_v2p_parity",
+         ("--random", "5000", "--seed", "26", "--mutations", "--out", OUT),
+         out=f"{E}/EXP-0026/results.json", stdout=f"{E}/EXP-0026/stdout.txt", masks=(WROTE_PATH,)),
+    Case("EXP-0027/conformance", REC[27], "research.experiments.exp_0027_packet_conformance",
+         stdout=_x("EXP-0027/conformance"),
+         facts=COUNTS_312 + ((REC[29], 313, "no mismatches", r'"mismatches": \[\]'),)),
+    Case("EXP-0027/mutations", REC[27], "research.experiments.exp_0027_mutations",
+         stdout=_x("EXP-0027/mutations"), facts=EXP27_TABLE,
+         note="EXP-0027's table rows at lines 129 ('2 cases') and 132 ('5') differ from today's output "
+              "(4 and 1 mismatches): later sessions added cases; no later record restates them"),
+    Case("EXP-0027/fingerprint", REC[27], "research.experiments.exp_0024_packet_fingerprint",
+         stdout=_x("EXP-0027/fingerprint"), quotes=((REC[27], 146, 151, False),)),
+    # EXP-0029's account of the final rerun of EXP-0028's checks (its lines 91 to 108)
+    Case("EXP-0028/mutations", REC[28], "research.experiments.exp_0028_mutations",
+         stdout=_x("EXP-0028/mutations"),
+         facts=((REC[29], 92, "accepts 32 of the 54 rejects",
+                 r'now: \{"rejects": 54, "digest_only_rejects": 22, "digest_only_accepts": 32\}'),
+                (REC[29], 93, "22 shared cases mismatch", r"packet choice 9 removed: shared cases 22 mismatches"),
+                (REC[29], 95, "nearest-scope check disabled, 2 mismatch",
+                 r"the nearest-scope entry check disabled: shared cases 2 mismatches"),
+                (REC[29], 104, "11 failures and 21 errors (70 tests)",
+                 r"closure choice 8 reverted \(dc39ecb\)[^\n]*\n  unit 70 tests, 11 failures, 21 errors"),
+                (REC[29], 106, "43 failures (70 tests)", r"packet choice 9 removed[^\n]*\n  unit 70 tests, 43 failures"),
+                (REC[29], 108, "EXP-0024 packets load",
+                 r"dev\.json arm 3: packets 2 load 2\b[^\n]*\ndev\.json arm 3L: packets 2 load 2\b[^\n]*\n"
+                 r"heldout\.json arm 3: packets 8 load 8\b[^\n]*\nheldout\.json arm 3L: packets 8 load 8\b"))),
+    Case("EXP-0028/defect-rate", REC[28], "research.experiments.exp_0028_defect_rate",
+         stdout=_x("EXP-0028/defect-rate"), quotes=((REC[28], 281, 283, True),),
+         note="the record's line 282 elides the middle of the 'with guard' dict"),
+    Case("EXP-0028/cases", REC[28], "research.experiments.exp_0028_cases",
+         stdout=_x("EXP-0028/cases"), sandbox=(CONFORMANCE,),
+         facts=((ADR5, 540, '(`"added": []`)', r'"added": \[\]'),) + COUNTS_312),
+    Case("EXP-0029/mutations", REC[29], "research.experiments.exp_0029_mutations",
+         stdout=_x("EXP-0029/mutations"), quotes=((REC[29], 141, 158, False),)),
+    Case("EXP-0029/sweep", REC[29], "research.experiments.exp_0029_sweep",
+         stdout=_x("EXP-0029/sweep"), quotes=((REC[29], 194, 197, False),)),
+    Case("EXP-0029/cases", REC[29], "research.experiments.exp_0029_cases",
+         stdout=_x("EXP-0029/cases"), sandbox=(CONFORMANCE,),
+         facts=((ADR5, 540, '(`"added": []`)', r'"added": \[\]'),) + COUNTS_312),
+    Case("EXP-0030/0.2", REC[30], "research.experiments.exp_0030_checker_v2", ("--out", OUT),
+         out=f"{E}/EXP-0030/audit.json"),
+    Case("EXP-0030/0.1", REC[30], "research.experiments.exp_0030_checker_v2",
+         ("--checker", "research.benchmarks.checker_v2_0_1", "--out", OUT),
+         out=f"{E}/EXP-0030/audit_v0.1.json"),
+    Case("EXP-0031/mutations", REC[31], "research.experiments.exp_0031_mutations",
+         stdout=_x("EXP-0031/mutations"),
+         facts=((REC[31], 248, "runs 36 standing and 10 stale-check", r'"killed": "36/36"[\s\S]*"killed": "10/10"'),
+                (REC[31], 250, "none of them by a load error", r'\A(?![\s\S]*"load_error": (?!null))'))),
+    Case("EXP-0031/results", REC[31], "research.experiments.exp_0022", EXP31_ARGS,
+         out=f"{E}/EXP-0031/results.json", needs_local=True,
+         unreproducible="the registered run (EXP-0031 line 256) read session 35's handoff.json and "
+                        "handoff.md from orchestrator/state/, since overwritten by later sessions; rerun "
+                        "on sessions 25-35 it drops sender 35's pair (matched_sender_ratio_median 1.4409, "
+                        "registered 1.7493)"),
+    Case("EXP-0031/standing", REC[31], "research.experiments.exp_0031_standing", EXP31_ARGS,
+         out=f"{E}/EXP-0031/standing.json", out_masks=(SOURCES_HEAD, SOURCES_LEDGER), needs_local=True,
+         note="--sessions 25-35 is added: the registered run took every Cycle 2 session then in the "
+              "ledger, which were 25 to 35 (EXP-0031 line 261)"),
+    Case("EXP-0031/stale-check", REC[31], "research.experiments.exp_0031_stale_check", EXP31_ARGS,
+         out=f"{E}/EXP-0031/stale_check.json", out_masks=(SOURCES_HEAD, SOURCES_LEDGER), needs_local=True,
+         note="--sessions 25-35 is added, as for EXP-0031/standing"),
+    Case("EXP-0031/ledger-check", REC[31], "research.experiments.exp_0031_ledger_check", EXP31_ARGS,
+         out=f"{E}/EXP-0031/ledger_check.json", out_masks=(SOURCES_HEAD, SOURCES_LEDGER), needs_local=True,
+         note="--sessions 25-35 is added, as for EXP-0031/standing"),
+    Case("EXP-0032", REC[32], "research.experiments.exp_0032_forbidden_use",
+         ("--part", "all", "--out", OUT), out=f"{E}/EXP-0032/audit.json",
+         stdout=f"{E}/EXP-0032/audit_stdout.txt"),
+    Case("call-costs", REC[34], "research.experiments.call_costs", stdout=_x("call-costs"),
+         facts=((REC[24], 1274, "225 calls, 622,785 input and 505,264 output tokens and USD 2.07",
+                 r"\nEXP-0024 +225 +0 +622,785 +505,264 +2\.07\n"),
+                (REC[34], 906, "reports EXP-0034 as 393", r"\nEXP-0034 +393 +0 +1,176,160 +790,315 +8\.91\n"),
+                (REC[34], 907, "1,176,160", r"\nEXP-0034 +393 +0 +1,176,160 +790,315 +8\.91\n"),
+                (REC[34], 908, "790,315 output tokens, and USD 8.91",
+                 r"\nEXP-0034 +393 +0 +1,176,160 +790,315 +8\.91\n"),
+                (REC[34], 908, "its audit is clean", r"\naudit: clean\n")),
+         note="the table grows with every experiment whose runs are committed; then re-capture with "
+              "--force and a recorded reason (the facts keep holding)"),
+    # Cycle 3
+    Case("EXP-0033", REC[33], "research.experiments.exp_0033_rev1_repro",
+         stdout=f"{E}/EXP-0033/rev1_repro.txt"),
+    Case("EXP-0034/heldout", REC[34], "research.experiments.exp_0034_report",
+         stdout=f"{E}/EXP-0034/analysis_heldout.json"),
+    Case("EXP-0034/extra", REC[34], "research.experiments.exp_0034_report_extra",
+         ("--labels", f"{E}/EXP-0034/labels.json"), stdout=f"{E}/EXP-0034/analysis_extra.json"),
+    Case("EXP-0034/dev", REC[34], "research.experiments.exp_0034_dev",
+         stdout=f"{E}/EXP-0034/dev_summary.json"),
+    Case("EXP-0035/batch", REC[35], "research.review.batch_score",
+         ("research/review/batches/REV-0002-checker-v2-0.2.json", "--out", OUT),
+         out="research/review/batches/REV-0002-result.json", out_masks=(SCORED_AT, ITEM_SECONDS),
+         stdout=_x("EXP-0035/batch"), quotes=((REC[35], 23, 23, False),),
+         note="batch_score counts an item over its time limit as a fault, so a very slow machine "
+              "can differ"),
+    Case("EXP-0035/views", REC[35], "research.experiments.exp_0035_rev2_views", ("--json", OUT),
+         out=f"{E}/EXP-0035/views.json"),
+    Case("EXP-0036/sizes", REC[36], "research.experiments.exp_0036_renderings", ("--json", OUT),
+         out=f"{E}/EXP-0036/sizes.json", stdout=_x("EXP-0036/sizes"),
+         quotes=((REC[36], 35, 40, False), (REC[36], 88, 89, False), (REC[36], 41, 44, False),
+                 (REC[36], 90, 91, False)),
+         note="the record's block at lines 35 to 44 leaves out four lines it quotes at lines 88 to 91"),
+    Case("EXP-0036/h02-k6", REC[36], "research.experiments.exp_0036_h02_k6",
+         stdout=_x("EXP-0036/h02-k6"), quotes=((REC[36], 49, 55, False),)),
+)
+
+
+@dataclasses.dataclass
+class Result:
+    case: Case
+    status: str
+    detail: str = ""
+    seconds: float = 0.0
+    stdout: bytes = b""
+
+    def line(self) -> str:
+        secs = f"{self.seconds:7.1f} s" if self.seconds else " " * 9
+        return f"{self.case.name:<22} {self.status:<23} {secs}  {self.detail}".rstrip()
+
+
+def mask(text: str, masks: tuple[tuple[str, str], ...]) -> str:
+    for pattern, repl in masks:
+        text = re.sub(pattern, repl, text, flags=re.M)
+    return text
+
+
+def decode(data: bytes) -> str:
+    """Text for comparison; invalid UTF-8 bytes stay distinct (surrogateescape), never replaced."""
+    return data.decode("utf-8", "surrogateescape")
+
+
+def first_difference(got: str, want: str) -> str:
+    """'' when equal; otherwise where the first difference is, with both lines shortened."""
+    if got == want:
+        return ""
+    g, w = got.split("\n"), want.split("\n")
+    for i, (a, b) in enumerate(zip(g, w), start=1):
+        if a != b:
+            return f"line {i}: got {a[:70]!r}, committed {b[:70]!r}"
+    return f"got {len(g)} lines, committed {len(w)}"
+
+
+def compare(got: bytes, want: bytes, masks: tuple[tuple[str, str], ...]) -> str:
+    """'' when equal (byte for byte without masks, as text after them); else the first difference."""
+    if not masks:
+        return "" if got == want else (first_difference(decode(got), decode(want)) or "bytes differ")
+    return first_difference(mask(decode(got), masks), mask(decode(want), masks))
+
+
+def _env() -> dict[str, str]:
+    env = dict(os.environ)
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    return env
+
+
+def _copy_tree(root: Path, dest: Path) -> None:
+    for d in SANDBOX_DIRS:
+        if (root / d).is_dir():
+            shutil.copytree(root / d, dest / d, ignore=shutil.ignore_patterns("__pycache__"))
+
+
+@dataclasses.dataclass
+class _Run:
+    error: str = ""  # an unexpected exit status or a timeout
+    stdout: bytes = b""
+    out: bytes | None = None  # the output file, when the case has one and it was written
+    sandbox_changed: list[str] = dataclasses.field(default_factory=list)
+    seconds: float = 0.0
+
+
+def _execute(case: Case, root: Path, before: dict[str, bytes]) -> _Run:
+    """Run the driver; read its output file and the sandboxed files before the temp dir goes."""
+    t0 = time.monotonic()
+    with tempfile.TemporaryDirectory(prefix="tbs-reproduce-") as tmp_name:
+        tmp = Path(tmp_name)
+        cwd = root
+        if case.sandbox:
+            cwd = tmp / "tree"
+            _copy_tree(root, cwd)
+        out_path = tmp / "out" if OUT in case.args else None
+        try:
+            proc = subprocess.run(case.command(str(out_path) if out_path else None), cwd=cwd,
+                                  capture_output=True, timeout=case.timeout, env=_env())
+        except subprocess.TimeoutExpired:
+            return _Run(error=f"timed out after {case.timeout:.0f} s", seconds=time.monotonic() - t0)
+        run = _Run(stdout=proc.stdout, seconds=time.monotonic() - t0)
+        if proc.returncode != case.exit_code:
+            err = decode(proc.stderr or proc.stdout).strip().splitlines()
+            last = err[-1][:120] if err else ""
+            run.error = f"exit {proc.returncode} (expected {case.exit_code}): {last}"
+            return run
+        if out_path is not None and out_path.is_file():
+            run.out = out_path.read_bytes()
+        for rel in case.sandbox:
+            copy = cwd / rel
+            if not copy.is_file() or copy.read_bytes() != before[rel]:
+                run.sandbox_changed.append(rel)
+    return run
+
+
+def run_case(case: Case, root: Path = ROOT, local: bool = False) -> Result:
+    """Run one case's driver and compare its output with the committed files under ``root``."""
+    if case.unreproducible:
+        return Result(case, UNREPRODUCIBLE, case.unreproducible)
+    missing = [rel for rel in case.committed() if not (root / rel).is_file()]
+    if missing:
+        return Result(case, MISSING, ", ".join(missing))
+    if case.needs_local and not local:
+        return Result(case, LOCAL)
+    before = {rel: (root / rel).read_bytes() for rel in case.committed()}  # read before the driver runs
+    run = _execute(case, root, before)
+    if run.error:
+        return Result(case, ERROR, run.error, run.seconds, run.stdout)
+    problems = []
+    for rel, data in before.items():
+        if not (root / rel).is_file() or (root / rel).read_bytes() != data:
+            problems.append(f"the driver changed the committed file {rel}")
+    if case.stdout:
+        diff = compare(run.stdout, before[case.stdout], case.masks)
+        if diff:
+            problems.append(f"stdout vs {case.stdout}: {diff}")
+    if case.out:
+        if run.out is None:
+            problems.append(f"no output file written for {case.out}")
+        else:
+            diff = compare(run.out, before[case.out], case.out_masks)
+            if diff:
+                problems.append(f"{case.out}: {diff}")
+    problems += [f"the driver left {rel} different from the tree's" for rel in run.sandbox_changed]
+    if problems:
+        return Result(case, DIFFERS, "; ".join(problems), run.seconds, run.stdout)
+    return Result(case, MATCH, "", run.seconds, run.stdout)
+
+
+def select(names: list[str] | None, cases: tuple[Case, ...] = CASES) -> list[Case]:
+    """Cases whose name equals, or starts with NAME + '/', one of ``names`` (all when empty)."""
+    if not names:
+        return list(cases)
+    picked = [c for c in cases if any(c.name == n or c.name.startswith(n + "/") for n in names)]
+    unknown = [n for n in names if not any(c.name == n or c.name.startswith(n + "/") for c in cases)]
+    if unknown:
+        raise SystemExit(f"unknown case: {', '.join(unknown)}")
+    return picked
+
+
+def capture(case: Case, root: Path = ROOT, force: bool = False) -> str:
+    """Write a missing capture under EXPECTED_DIR from one run whose other checks pass."""
+    if not case.stdout.startswith(EXPECTED_DIR + "/"):
+        return f"{case.name}: compares with the record's own file {case.stdout or case.out}; nothing to capture"
+    path = root / case.stdout
+    if path.exists() and not force:
+        return f"{case.name}: {case.stdout} exists; not overwritten (use --force, and record why)"
+    if case.needs_local or case.unreproducible:
+        return f"{case.name}: reads local transcripts or a lost input; not captured"
+    others = [rel for rel in case.committed() if rel != case.stdout]
+    missing = [rel for rel in others if not (root / rel).is_file()]
+    if missing:
+        return f"{case.name}: missing {', '.join(missing)}; not captured"
+    before = {rel: (root / rel).read_bytes() for rel in others}
+    run = _execute(case, root, before)
+    if run.error:
+        return f"{case.name}: {run.error}; not captured"
+    problems = [f"rewrote {rel}" for rel in run.sandbox_changed]
+    problems += [f"changed {rel}" for rel in others if (root / rel).read_bytes() != before[rel]]
+    if case.out:
+        if run.out is None:
+            problems.append(f"wrote no {case.out}")
+        elif compare(run.out, before[case.out], case.out_masks):
+            problems.append(f"its output file differs from {case.out}")
+    if problems:
+        return f"{case.name}: {'; '.join(problems)}; not captured"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(run.stdout)
+    return f"{case.name}: wrote {case.stdout} ({len(run.stdout)} bytes)"
+
+
+def uncommitted(cases: list[Case], root: Path = ROOT) -> list[str] | None:
+    """Compared files and drivers that git reports as untracked or modified (None without git)."""
+    paths = sorted({p for c in cases for p in (*c.committed(), c.driver_file()) if (root / p).exists()})
+    paths += ["research/reproduce/__init__.py", "research/reproduce/__main__.py"]
+    try:
+        cp = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all", "--", *paths],
+                            cwd=root, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if cp.returncode != 0:
+        return None
+    return [line[3:] for line in cp.stdout.splitlines() if line.strip()]
+
+
+def head(root: Path = ROOT) -> str:
+    try:
+        cp = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return "unknown"
+    return cp.stdout.strip() if cp.returncode == 0 else "unknown"
+
+
+def summary(results: list[Result]) -> str:
+    counts = {s: sum(r.status == s for r in results) for s in STATUSES}
+    parts = [f"{counts[s]} {s}" for s in STATUSES if counts[s]]
+    return f"{len(results)} cases: " + ", ".join(parts)

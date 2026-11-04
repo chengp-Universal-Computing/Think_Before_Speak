@@ -21,17 +21,47 @@ a script or a Reviewer. At the cycle boundary the runner appends its measured re
   lack of context, which v1 shares. It is a different acceptance rule, proposed after 0.2 failed
   REV-0002, so the Developer does not adopt it alone (directive rule 6). REV-0002's rule and
   outcome stand.
+- **Added in session 45** (the first and third need the owner; the second is for the session that
+  reruns the instrument):
+  - **Runner defects R1 to R5** (EXP-0038). All are runner changes:
+    - a kill during gating reuses a session number in the ledger;
+    - a kill between creating and pushing a cycle tag leaves the tag local-only for good, and a
+      failed tag push is never retried;
+    - a kill inside the candidate-branch commit leaves the runner committing on the candidate
+      branch for the rest of the run;
+    - a killed runner leaves its agent running as an orphan;
+    - the resume pause starts at a heartbeat a whole session old.
+  - **The handoff instrument reads its last pair from the live state folder** (EXP-0037, finding
+    6). EXP-0031's main result cannot be reproduced, because session 35's handoff files were later
+    overwritten. `exp_0022` reads only the last session's pair from disk; every other pair comes
+    from the next session's prompt. A hashed copy of the two handoff files, taken when the
+    instrument runs, would fix this for the Cycle 3 rerun (ADR-0005 §7). Sessions can take that
+    copy themselves; it changes no runner code.
+  - **The pool has no step for a second score of a `scored` candidate.** linker_v1 was scored
+    again by EXP-0034's Q4 (recall 0.892, precision 0.857), and only an end status could record
+    that.
 
 ## Objectives (`orchestrator/cycles.json`, "3")
 
 | Objective | Where | State |
 |---|---|---|
-| Research Orchestrator with independent Developer and Reviewer roles | ADR-0005 §2; `research/review/` | Built (session 41): brief template, review records and validator; first reviews REV-0001 and REV-0002. First committed-tier batch run (session 42, EXP-0035) |
-| Trusted Evaluation Gates (extend; never weaken) | ADR-0005 §3; `research/frozen.json` | Built (session 41); 62 files since session 42, checked by the `unit_tests` gate; not pinned by the owner |
+| Research Orchestrator with independent Developer and Reviewer roles | ADR-0005 §2; `research/review/` | Built (session 41): brief template, review records and validator; first reviews REV-0001 and REV-0002. First committed-tier batch run (session 42, EXP-0035). Session 45: fresh Reviewers of the reproduction harness and the recovery drill found 16 and 9 issues, among them three runner defects the drill had missed |
+| Trusted Evaluation Gates (extend; never weaken) | ADR-0005 §3; `research/frozen.json` | Built (session 41); 137 files since session 44, checked by the `unit_tests` gate; not pinned by the owner |
 | Evolutionary research loop with a Candidate Pool | ADR-0005 §4; `research/candidates/pool.json` | Built (session 41). First full step (session 42): checker v2 0.2 failed its held-back batch and is `rejected`; its failures seed 0.3 |
-| Paired NL vs TBS communication benchmarks | ADR-0005 §5; `cross_context_v2` | Pre-registered (session 42, EXP-0034): 14 tasks authored blind and frozen; the analysis plan, prompts, analysis code and driver part 1 were fixed before any held-out reading; 25 review findings amended. No model call yet |
+| Paired NL vs TBS communication benchmarks | ADR-0005 §5; `cross_context_v2` | Pre-registered (session 42, EXP-0034): 14 tasks authored blind and frozen; the analysis plan, prompts, analysis code and driver part 1 were fixed before any held-out reading; 25 review findings amended. Run and analysed (sessions 43 and 44): Q1 not replicated on tokens only (ratio 0.531 > 0.5), Q5 no, Q6 not matched (arm 3S 0.378 against arm 5 0.982) |
 | Alternative Concept Representations | ADR-0005 §6 | Deterministic step on the four existing renderings (session 42, EXP-0036): inlining is a no-op on EXP-0024's tasks, and canonical JSON is ×2.03 with no loss. Compact and values-only are new code, not built |
 | Does TBS improve its own development communication? | ADR-0005 §7 | Not started |
+
+Deliverables:
+- **Reproducible research results** (ADR-0005 §9): the reproduction harness, `python3 -m
+  research.reproduce` (session 45, EXP-0037). 27 of 27 committed cases reproduce, the three
+  local-transcript measurements reproduce on this machine, and EXP-0031's main result is not
+  reproducible.
+- **Checkpoint and recovery** (ADR-0005 §8): the in-process recovery drill (session 45, EXP-0038).
+  All five kill points resume to completion, but with runner defects R1 to R5 for the owner. The
+  worst is R3: after a kill on the candidate path, the dev branch stops advancing while every push
+  reports "verified".
+- **`reports/CYCLE_03.md`**: this report.
 
 ## Runner session 41 (research_planning, from 06:52:07Z)
 
@@ -596,3 +626,158 @@ to 10:55:39Z:
   is still in the record;
 - `tests.test_frozen_registry` ran 13 tests, OK;
 - `python3 -m gates check` passed all 5 gates, the unit_tests gate's full suite included.
+
+## Runner session 45 (implementation, from 10:58:50Z)
+
+**Start.** The tree was clean at `f9aab3f`, session 44's commit, and the handoff (session 44's
+packet) matched it. There was no owner input: ADR-0004 and ADR-0005 line 3 still say proposed.
+
+**Task: ADR-0005 §9, the reproduction harness.** §2 to §5 are done, and §9 is next in the plan's
+priority order. The record is `research/experiments/EXP-0037-reproduction-harness.md`. The
+harness makes no model calls; its Reviewer is the session's only model use besides the drill's
+(Cost, below).
+
+- **What it is.** `python3 -m research.reproduce` (new package `research/reproduce/`) runs 31
+  cases: 30 as first built, and EXP-0031/results added after the review.
+  - Each case runs one record's deterministic driver from committed files, as `python3 -m DRIVER
+    ARGS` in a subprocess.
+  - It compares the output with a committed file, read before the driver runs, and prints match,
+    differs, error, no expected output, needs local transcripts, or not reproducible.
+  - The harness imports no driver and edits none.
+  - A driver that writes a result file is given a temporary path. The two drivers that rewrite a
+    tracked file (`exp_0028_cases`, `exp_0029_cases`) run in a temporary copy of the tree, and the
+    rewritten file must still equal the tree's.
+- **What each case is compared with.**
+  - 17 cases use the record's own committed output: EXP-0024's two analyses, EXP-0026, EXP-0030
+    (0.2 and 0.1), EXP-0031's four outputs, EXP-0032, EXP-0033, EXP-0034's three outputs,
+    EXP-0035's batch result and views, and EXP-0036's sizes.
+  - The other 14 use a capture in `research/reproduce/expected/`. There are 16 capture files,
+    because EXP-0035/batch and EXP-0036/sizes also capture stdout.
+  - After the review, `tests/test_reproduce.py` ties all 16 captures to their records:
+    - 12 quoted line ranges must appear verbatim;
+    - 30 facts must match figures the records state in prose, each with a witness phrase on the
+      cited line.
+  - For EXP-0027's mutation output, only the 5 table rows that still agree are linked (below).
+- **Runs.**
+  - The first full run (11:05:50Z to 11:07:01Z) gave 25 match, 2 differs and 3 needs local
+    transcripts. Both differences were run-time fields: EXP-0026's stdout names the temporary path
+    it wrote, and REV-0002's result stores its scoring time and per-item checker times.
+  - After masks for exactly those fields, the second full run (11:10:13Z to 11:11:24Z, 71 s) gave
+    **27 match and 3 needs local transcripts**.
+  - With `--local`, EXP-0031's transcript checks at first differed, because sessions 36 to 40
+    joined Cycle 2 after the registered run. With the registered sessions (`--sessions 25-35`),
+    they differ only in two provenance hashes (git HEAD, ledger file), and with those masked all
+    match.
+- **Found while building it.**
+  - EXP-0036's quoted output block (lines 35 to 44) leaves out 4 of the 14 printed lines, which the
+    record quotes at lines 88 to 91.
+  - EXP-0027's planted-fault table (lines 124 to 132) differs from today's output in 2 of 7 rows
+    (4 against 2, and 1 against 5), because later sessions added cases.
+  - EXP-0023's only difference is the generator's wall-clock time.
+- **Tests.** `tests/test_reproduce.py` had 23 tests before the review and has 33 after it. The 23
+  covered:
+  - the registry: files exist, no case can write to a committed file, and the harness imports no
+    driver;
+  - the record links;
+  - `run_case` on fake drivers, for each status, the masks, the sandbox and `--capture`;
+  - four fast real cases;
+  - a copy of the tree with one committed output and one capture altered, where both are caught.
+
+**The harness's review (ADR-0005 §2).**
+- **The Reviewer.** A fresh Reviewer was given `research/experiments/EXP-0037/review_brief.md`,
+  without the Developer's results. It reported at 11:24Z, using 161,322 tokens that are not in the
+  ledger.
+- **What it found.** 16 issues, 6 medium and 10 low (`research/experiments/EXP-0037/review.md`).
+  It found no wrong match and no change to the tree, but the guards were weak:
+  - the committed file was read after the driver ran;
+  - the masks and the facts' citations were not tested;
+  - one capture was unlinked;
+  - EXP-0031's main result had no case;
+  - nothing tied a result to a commit.
+- **The fixes, with tests.**
+  - The committed files are read before the driver runs.
+  - Each fact needs a witness phrase on its cited record line.
+  - Each mask is pinned to the lines it may change.
+  - Every capture must have a link.
+  - `--capture` checks the run.
+  - The CLI prints the HEAD and lists uncommitted inputs (`--require-committed`).
+  - There is a new status, "not reproducible".
+- **The mutation check.** `research/experiments/exp_0037_mutations.py` undoes each fix in a
+  temporary copy of the tree. Its tests catch 10 of 10.
+- **EXP-0031's main result cannot be reproduced.** Its registered run (`exp_0022`, `results.json`)
+  read session 35's handoff files from the state folder, and later sessions overwrote them. Rerun
+  on the same sessions, it drops sender 35's pair: the median ratio is 1.4409 against 1.7493. Only
+  the last session's pair is read from disk, so a hashed copy of the two handoff files, taken at
+  measurement time, keeps the Cycle 3 rerun reproducible.
+
+**Second task: ADR-0005 §8, the in-process recovery drill** (EXP-0038,
+`research/experiments/EXP-0038-recovery-drill.md`). The harness was done early, so the session
+went on to the next priority. The drill makes no model calls, and no runner code was changed.
+
+- **How it works.** `python3 -m research.experiments.exp_0038_recovery_drill`:
+  - It runs the runner in-process in a temporary repository with a bare remote, using a fake
+    clock, a stand-in agent and stand-in gates (2 cycles of 4 hours).
+  - It stops the runner with a `BaseException` at four points (five after the review): during a
+    session, during gating, between commit and push, between creating and pushing cycle 1's tag,
+    and inside the candidate-branch commit after failed gates.
+  - It restores what a real kill leaves: the state file as it was on disk, git on the branch it
+    was on, and a lock naming a dead process.
+  - It resumes after 30 minutes and checks the state, the ledger, the commits, the branches, the
+    remote, the tags, the pauses and each cycle's accounting.
+- **The original four resumes are whole.** In each, the dead process's lock was taken over, the
+  remote branch equals HEAD, and every file any agent call wrote is committed.
+- **The review.** A fresh Reviewer (11:34Z to 11:41Z, 112,033 tokens;
+  `research/experiments/EXP-0038/review.md`) reproduced R1 and R2 independently. It found 9 issues,
+  2 high, 3 medium and 4 low, including three more runner problems. The drill's second version adds
+  the candidate point, a longer downtime, restored signal handlers and the new observations, with
+  11 tests (25 s).
+- **Five runner defects, for the owner** (R3 and R5 observed in version 2; R4 from the code):
+  - **R1.** A kill during gating leaves that session's ledger row on disk, while the state still
+    holds the old session counter. So the ledger ends with session 2 twice, the session file is
+    overwritten, and anything keyed by session number merges them.
+  - **R2.** A kill between `git tag -a` and the tag push leaves `tbs-cycle-01` local-only for
+    good. `Git.create_tag` returns False when the tag exists locally. The checkpoint is then made
+    a second time, and the state's checkpoint commit is not the tagged one. From the code, a
+    failed tag push is never retried either.
+  - **R3.** A kill inside the candidate-branch commit leaves the runner on the candidate branch
+    for the rest of the run. Every later session and both checkpoints are committed there, the
+    remote dev branch keeps only session 1's work, and every push "verifies" the unmoved dev ref.
+  - **R4.** A kill during a real session leaves `claude -p` running as an orphan with no timeout:
+    it was started in its own process session. The resumed runner then starts a second agent in
+    the same tree.
+  - **R5.** After a kill, the pause starts at the heartbeat on disk, which is a whole session old.
+    So a completed session is counted as paused, and cycle 1's active plus paused time exceeds its
+    wall time (18,000 s of 14,400 s).
+- **Also found:**
+  - a kill during a stand-in session loses that call's ledger row, though not its work;
+  - a kill between commit and push loses nothing, but it is recovered by the next session's
+    ordinary push, not by the `pending_push` retry;
+  - downtime up to `heartbeat_gap_seconds` (600 s) counts as active time.
+- **Limits.** A subprocess SIGKILL drill would need the runner started outside any session, so it
+  stays the owner's.
+
+**Checks on the final code,** from 11:30:21Z:
+- `python3 -m research.experiments.exp_0037_mutations`: `10 mutations, 10 caught, 0 survived`
+  (11:31:36Z);
+- `python3 -m research.reproduce`: `31 cases: 27 match, 3 needs local transcripts, 1 not
+  reproducible` (11:32:47Z), and with `--only EXP-0031 --local`: `5 cases: 4 match, 1 not
+  reproducible`;
+- the full suite: **1022 tests, OK (1 skipped)**, 106.9 s (11:34:41Z). It was rerun after the
+  drill's version 2: **1026 tests, OK (1 skipped)**, 112.2 s (11:44:12Z to 11:46:05Z);
+- `python3 -m research.experiments.exp_0038_recovery_drill` (version 2, 11:47:06Z to 11:47:31Z):
+  all five kill points `completed`, with R1, R2, R3 and R5 as recorded;
+- `python3 -m research.frozen check`: `ok: 137 entries, 0 problems`;
+- `python3 -m research.pool check`: `ok: 4 candidates, 0 problems`;
+- `python3 -m research.review check --git`: `ok: 2 records, 0 problems`;
+- `python3 -m gates check` passed all 5 gates: evaluator_integrity ("protected files match pin"),
+  no_secrets, file_size, unit_tests and benchmark_non_regression (F1 0.9388, equal to the
+  champion).
+  - It first ran at 11:36:28Z, with 1022 tests.
+  - It ran again on the final code at 11:47:58Z, with 1026 tests.
+
+**Cost.** No model calls were made by the session's own code. Two Reviewer subagents ran: the
+harness's (161,322 tokens) and the drill's (112,033). Neither is in the ledger.
+- The session did not end its turn while they ran.
+- It ended its turn once, at about 11:48Z, when its work was done. Two background timers then
+  re-invoked it, so its ledger row may keep only the last segment (owner item 7;
+  `python3 -m research.experiments.exp_0031_ledger_check` measures it).
