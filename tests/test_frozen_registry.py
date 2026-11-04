@@ -40,7 +40,20 @@ EXPECTED = {
   | {f"research/experiments/EXP-0024/runs/{r}.json"
      for r in ("dev", "heldout", "gold", "digests_dev", "digests_heldout", "elicit_dev", "elicit_heldout", "spend")} \
   | {f"research/experiments/EXP-0024/{a}.json"
-     for a in ("analysis_heldout", "analysis_dev", "review", "review_blind", "review_forbidden_g1")}
+     for a in ("analysis_heldout", "analysis_dev", "review", "review_blind", "review_forbidden_g1")} \
+  | {  # session 42: EXP-0034's authoring materials and analysis plan, and REV-0002's batch and result
+    "research/benchmarks/cross_context_v2.py",
+    "research/experiments/EXP-0034/author_brief_template.md",
+    "research/experiments/exp_0034_briefs.py",
+    "research/experiments/EXP-0034/analysis_plan.md",
+    "research/experiments/exp_0034_prompts.py",
+    "research/review/batches/REV-0002-checker-v2-0.2.json",
+    "research/review/batches/REV-0002-result.json",
+} | {f"research/experiments/EXP-0034/author_brief_{t}.md"
+     for t in ["D11", "D12"] + [f"H{n}" for n in range(11, 23)]} \
+  | {f"research/benchmarks/cross_context_v2/tasks/{t}.json"  # session 42: tasks frozen as their authors reported
+     for t in ["D11", "D12"] + [f"H{n}" for n in range(11, 23)]} \
+  | {"research/benchmarks/cross_context_v2/dev.json", "research/benchmarks/cross_context_v2/heldout.json"}
 
 # EXP-0027 (lines 146 to 151): the product modules EXP-0024 used are pinned by behaviour.
 FINGERPRINT = [
@@ -72,7 +85,7 @@ class TreeTest(unittest.TestCase):
         with redirect_stdout(buf):
             code = frozen.main(["check"])
         self.assertEqual(code, 0, buf.getvalue())
-        self.assertIn("ok: 42 entries, 0 problems", buf.getvalue())
+        self.assertIn("ok: 79 entries, 0 problems", buf.getvalue())
 
     def test_packet_fingerprint_is_unchanged(self):
         from research.experiments.exp_0024_packet_fingerprint import fingerprint

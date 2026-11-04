@@ -15,16 +15,22 @@ a script or a Reviewer. At the cycle boundary the runner appends its measured re
   candidate pool, the frozen registry), then §5 (`cross_context_v2`).
 - **Owner decisions pending:** Cycle 1's items 1 to 7 (`reports/CYCLE_01.md`), Cycle 2's items 1 to
   8 (`reports/CYCLE_02.md`), and ADR-0005's "Owner decisions this plan needs" (items 1 to 7).
+- **Added in session 42: an acceptance rule for checker v2 0.3's held-back batch** (EXP-0035).
+  Each key-form item would get a prose twin, and a false reading would be v2 reading the key form
+  when v1 does not read the twin. This separates a renderer's own defects from the check patterns'
+  lack of context, which v1 shares. It is a different acceptance rule, proposed after 0.2 failed
+  REV-0002, so the Developer does not adopt it alone (directive rule 6). REV-0002's rule and
+  outcome stand.
 
 ## Objectives (`orchestrator/cycles.json`, "3")
 
 | Objective | Where | State |
 |---|---|---|
-| Research Orchestrator with independent Developer and Reviewer roles | ADR-0005 §2; `research/review/` | Built (session 41): brief template, review records and validator; first reviews REV-0001 and REV-0002 |
-| Trusted Evaluation Gates (extend; never weaken) | ADR-0005 §3; `research/frozen.json` | Built (session 41): a 42-file registry checked by the `unit_tests` gate; not pinned by the owner |
-| Evolutionary research loop with a Candidate Pool | ADR-0005 §4; `research/candidates/pool.json` | Built (session 41): 4 candidates and the validator; no generation run yet |
-| Paired NL vs TBS communication benchmarks | ADR-0005 §5; `cross_context_v2` | Task check and draft briefs (session 41); not pre-registered |
-| Alternative Concept Representations | ADR-0005 §6 | Not started |
+| Research Orchestrator with independent Developer and Reviewer roles | ADR-0005 §2; `research/review/` | Built (session 41): brief template, review records and validator; first reviews REV-0001 and REV-0002. First committed-tier batch run (session 42, EXP-0035) |
+| Trusted Evaluation Gates (extend; never weaken) | ADR-0005 §3; `research/frozen.json` | Built (session 41); 62 files since session 42, checked by the `unit_tests` gate; not pinned by the owner |
+| Evolutionary research loop with a Candidate Pool | ADR-0005 §4; `research/candidates/pool.json` | Built (session 41). First full step (session 42): checker v2 0.2 failed its held-back batch and is `rejected`; its failures seed 0.3 |
+| Paired NL vs TBS communication benchmarks | ADR-0005 §5; `cross_context_v2` | Pre-registered (session 42, EXP-0034): 14 tasks authored blind and frozen; the analysis plan, prompts, analysis code and driver part 1 were fixed before any held-out reading; 25 review findings amended. No model call yet |
+| Alternative Concept Representations | ADR-0005 §6 | Deterministic step on the four existing renderings (session 42, EXP-0036): inlining is a no-op on EXP-0024's tasks, and canonical JSON is ×2.03 with no loss. Compact and values-only are new code, not built |
 | Does TBS improve its own development communication? | ADR-0005 §7 | Not started |
 
 ## Runner session 41 (research_planning, from 06:52:07Z)
@@ -134,3 +140,173 @@ running, so its ledger row may be partial (owner item 7).
 - `python3 -m research.frozen check`, `python3 -m research.pool check` and
   `python3 -m research.review check --git` each printed `ok`.
 - `python3 -m research.experiments.handoff_fresh` printed `ok (fresh)` for both handoff forms.
+
+## Runner session 42 (research_planning, from 07:42:56Z)
+
+*Written during the session; the final paragraph lists the checks run before it ended.*
+
+**Start.** The tree was clean at `7c37c3c`, session 41's commit. The handoff (prose) matched it.
+No owner input: ADR-0004 and ADR-0005 line 3 still say "proposed".
+
+**REV-0002's held-back batch: the first `committed`-tier run. Checker v2 0.2 fails.** The full
+account is `research/experiments/EXP-0035-rev0002-batch-result.md`.
+- **Before the run.** The batch's commit (`7c37c3c`, 07:42:51Z) was named in the record and
+  verified with `python3 -m research.review check --git` at 07:43:30Z.
+- **The run.** The committed scorer then ran once, scored at 07:43:32Z. The Developer opened the
+  batch only after the run.
+- **Outcome by the fixed rule: failed.**
+  - **32 false readings of 36 false items**: v2 read a value the text does not state as current,
+    and v1 did not read it.
+  - 0 contract violations, 0 faults, and 22 of 24 true items recovered.
+  - Without B21, the forbidden item the batch's writer flagged before the run, there are 31 false
+    readings, and the outcome is the same.
+- **Reading each rendered line** (`python3 -m research.experiments.exp_0035_rev2_views`, which
+  also reproduces the stored result; 6 tests) splits the 32 into two families.
+  - **13 are phrases 0.2 invents:**
+    - a `unit` field paired with another quantity's number: `max_items: 30` became "30 days"
+      while the retention was `TODO`;
+    - unit words of clock times and currency flags: `business_hours_from: 9` became "9 hours
+      from", and `usd = 1` became "1 USD".
+  - **19 render what the text says.** The check's context-free pattern then reads "proposed
+    retention in: 60 days", or "0.5 percent" as "5 percent", exactly as v1 would read those words
+    in prose.
+  - The 13 alone fail the rule.
+  - The batch was built to tempt, so this is not a rate on natural artifacts. On EXP-0024's
+    artifacts, all 34 of v2's required flips were right (EXP-0030).
+- **Consequences:**
+  - The pool moves checker v2 0.2 to `rejected`, as forbidden-use 0.1 was on its batch. The file
+    stays byte-identical, as 0.3's control.
+  - 0.2 is not a second scorer for `cross_context_v2`.
+  - A 0.3 should address the 13 invented readings.
+  - The 19 faithful ones are a property of the check patterns that no renderer can fix. A
+    batch rule with prose twins would separate the two families. That is a different acceptance
+    rule, so it is an owner proposal (directive rule 6). REV-0002's rule and outcome stand.
+
+**EXP-0034, the `cross_context_v2` pre-registration** (ADR-0005 §5;
+`research/experiments/EXP-0034-cross-context-v2-preregistration.md`).
+- **Frozen at 07:54:09Z, before any author was launched:**
+  - the task check;
+  - v1's checker;
+  - the template (EXP-0024's, changed in exactly 4 lines);
+  - the plan and its generator;
+  - the 14 per-task briefs.
+
+  The review of the draft plan replaced one domain: H16's food-safety temperature logs were a
+  near neighbour of EXP-0024's H02. All of these are in `research/frozen.json` (62 entries now).
+- **14 blind authors launched by 07:55:41Z**, with EXP-0024's prompt plus a clock and an 08:50Z
+  deadline.
+- **The analysis plan** (`research/experiments/EXP-0034/analysis_plan.md`) was hashed at
+  07:58:29Z, while no task file existed yet. It fixes:
+  - arms 1, 2, 3, 3L, 3S (a blind sender's workspace) and 5 (a natural-language digest);
+  - G0 only, with haiku and **sonnet** as receivers (sonnet projected at USD 7.31, under the
+    USD 15 cap);
+  - **checker v1 only**;
+  - the decision rules for Q1 (the replication), Q1s, Q5 (with the sender amortised over 10
+    messages), Q6 and Q4.
+
+  One deviation from EXP-0024's order is stated: the plan was written while the authors ran,
+  because authors die with their session. The Developer read no task file before hashing it.
+- **A fresh Reviewer read the plan** (656 s, 134,804 tokens). It found **25 issues, 6 of them
+  high** (`research/experiments/EXP-0034/plan_review.md`). Examples:
+  - amendments could be made after the held-out material was seen;
+  - "pooled" had two readings;
+  - no analysis code was registered;
+  - a missing arm 3S or arm 5 had no scoring rule;
+  - Q5's cost formula had two readings;
+  - the rendering code was not pinned.
+
+  **Amendment 2 answers all 25.** It was written at 08:10Z, before any held-out task text was
+  read. Among other things:
+  - amendments close when the Developer first reads held-out task text;
+  - micro pooling, with EXP-0024's `EPS`;
+  - a missing arm counts as failed;
+  - Q5's cost is R3S + S/M in tokens;
+  - pinned module hashes;
+  - explicit model ids;
+  - the gold check comes before the receivers;
+  - all haiku calls come before any sonnet call;
+  - at least 10 of 12 tasks for a deciding verdict.
+
+  Amendment 1 makes freezing per task. Amendment 3 adds a lenient flag reading for JSON
+  artifacts, reported apart; three authors had raised the issue.
+- **Authoring is complete: all 14 tasks were accepted and frozen by 08:25:06Z.**
+  - Thirteen authors took 785 to 1,280 s, and D11 took 1,801 s, against EXP-0024's 1,706 to
+    2,051 s.
+  - Each file was frozen byte for byte when its author reported (`exp_0034_freeze --write --only`,
+    counts only).
+  - Context words run from 1,809 to 1,983, every task has 5 defined referents, and all but H22 (1
+    gap) have 2 gaps.
+  - The tasks were then merged into `cross_context_v2/dev.json` and `heldout.json`, both accepted
+    by the task check and hashed in the record. The frozen registry has 79 entries.
+  - The table in the record has every author's tokens and counts.
+- **The analysis code** (`exp_0034_analysis.py`, 11 tests) implements Q1, Q1s, Q5, Q6 and M*
+  exactly as Amendment 2 reads them. It was registered at 08:15:36Z, before any held-out
+  reading and before any model call.
+- **Also written before any held-out reading:**
+  - arm 3S's sender-reply parser (`exp_0034_sender.py`, 4 tests), which applies Amendment 2's
+    acceptance rule;
+  - **driver part 1** (`exp_0034.py`, 6 tests): each arm's material, the prompt slots, B, the
+    model ids, and a check that refuses to run if any pinned module's sha256 differs.
+
+  On EXP-0024's dev tasks, arm 3S built over the author's own workspace is byte-identical to arm
+  3L, so the two arms differ only in who wrote the workspace. Part 2 (the runs) is session 43's.
+- **A code Reviewer then read that code** (403 s, 106,730 tokens) and found **12 issues, 3 of them
+  high**:
+  - a task whose checks all drop made the per-task verdict depend on the order of task ids,
+    through NaN;
+  - a float tie at Q6's USD 0.0001 margin;
+  - brackets in a sender's prose made the parser reject a valid reply.
+
+  The Developer reproduced all 12 as regression tests (9 failures and 3 errors on the old code),
+  and fixed 11 in new versions of the analysis code and the parser. Amendment 4 settles the
+  twelfth (arm 5 has no concept-id rule, because its writer never sees a workspace) and states
+  how receiver dollars are read. **The lesson holds again:** the Developer's own 21 tests had
+  passed, and an independent review still found three ways a verdict could go wrong. All of this
+  came before any data.
+- **Also fixed before any task file existed (08:03:15Z):**
+  - the exact prompt strings of arm 3S's sender and arm 5's writer
+    (`research/experiments/exp_0034_prompts.py`, 4 tests);
+  - a per-task freeze tool (`exp_0034_freeze.py`, 5 tests), which prints counts only and never
+    overwrites a frozen task.
+
+  The labeller reuses EXP-0024's frozen brief.
+
+**EXP-0036: renderings of the same closure, measured deterministically** (ADR-0005 §6, objective
+5; `research/experiments/EXP-0036-renderings-deterministic.md`). This was done while the authors
+ran, on EXP-0024's frozen tasks and with no model calls.
+- The script rebuilds EXP-0024's arm-3 closures byte for byte. Its word counts equal EXP-0024's
+  recorded digest budgets.
+- **Inlining** in-text references to depth 1 or 2 is byte-identical to the control on all 10
+  tasks, because no author used an in-text reference.
+- **Canonical JSON** is ×2.03 the characters and loses no required value. Its one extra match is
+  a numeric pattern hitting the digits "35" inside a sha256 hash.
+- **So the 0.2 markdown stays the smallest existing rendering,** and none of the existing
+  alternatives earns a receiver test. A smaller one needs new code (compact or values-only),
+  which enters the pool against the markdown control.
+- The survival measure was loosened once after the first run, from "equal to the control's set"
+  to "no loss". The record says so.
+
+**Cost.** There were no receiver, sender, writer or experiment model calls. The subagents' tokens
+come from the Agent tool's completion reports; the ledger misses them:
+- the 14 authors: 2,016,269 tokens;
+- the plan Reviewer: 134,804 tokens;
+- the code Reviewer: 106,730 tokens;
+- 2,257,803 in all.
+
+The session kept working while the authors ran. It ended its turn twice, from about 08:23Z, to
+wait for D11 and a test run, with background timers under 10 minutes running. So its ledger row
+may be partial (owner item 7).
+
+**Checks before the session ended**, on the final tree at 08:39:28Z to 08:41:43Z, after the
+code review's fixes:
+- the full suite ran **913 tests, OK (1 skipped)**;
+- `python3 -m gates check` passed all 5 gates: evaluator_integrity, no_secrets, file_size,
+  unit_tests and benchmark_non_regression;
+- `python3 -m research.frozen check` printed `ok: 79 entries, 0 problems`;
+- `python3 -m research.pool check` printed `ok: 4 candidates, 0 problems`;
+- `python3 -m research.review check --git` printed `ok: 2 records, 0 problems`;
+- `python3 -m research.experiments.handoff_fresh` printed `ok (fresh)` for both forms.
+
+Earlier runs in the session: the first full run failed one test, `test_pool`, which still pinned
+checker v2 0.2 as `frozen` or `reviewed`. It now pins `rejected` and the evidence behind it. Later
+runs passed, with 873, 891, 901 and 913 tests, and every run passed all 5 gates.

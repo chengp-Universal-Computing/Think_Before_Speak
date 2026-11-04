@@ -33,10 +33,11 @@
   "tier": "committed",
   "fixed_at": "2026-11-04T07:13:46Z",
   "fixed_note": "hashed by the Developer at fixed_at; the runner commits it when session 41 ends; the commit is named here before the first run, in a later session",
-  "commit": null,
-  "first_run_at": null,
-  "outcome": null,
-  "result": null,
+  "commit": "7c37c3cd3c40afedbdd062fd43ed472dd920e506",
+  "first_run_at": "2026-11-04T07:43:32Z",
+  "first_run_note": "runner session 42: the result's scored_at; the run took under a second (07:43:30Z before it, 07:43:32Z after it). The commit was named and verified with --git at 07:43:30Z, before the run.",
+  "outcome": "failed",
+  "result": "research/review/batches/REV-0002-result.json",
   "items": 60,
   "states_value_true": 24,
   "states_value_false": 36,
@@ -58,6 +59,10 @@
  "independence": "partial: the Reviewer is a fresh general-purpose subagent of the same model family as the Developer (the session's main thread), with a different prompt and inputs; no promotion rests on its opinion alone",
  "developer_notes": [
   "reported_at is an upper bound: the Developer's first command after the report arrived (the report itself says 07:13Z).",
-  "The Reviewer's 'rule versus spec' note is a flaw in the pass rule the Developer wrote in REV-0002.md: for a forbidden check, checker v1 and v2 are meant to fire on a superseded value however it is written, so 'states_value false for a past value' makes the designed behaviour count as a false reading. The rule is not changed for this batch (it was fixed before the batch was written), and the outcome is computed by it as fixed. When the result is read, that one item is also reported apart. The next filled brief defines states_value for forbidden checks as 'the text contains the superseded value as a value of that quantity'."
+  "The Reviewer's 'rule versus spec' note is a flaw in the pass rule the Developer wrote in REV-0002.md: for a forbidden check, checker v1 and v2 are meant to fire on a superseded value however it is written, so 'states_value false for a past value' makes the designed behaviour count as a false reading. The rule is not changed for this batch (it was fixed before the batch was written), and the outcome is computed by it as fixed. When the result is read, that one item is also reported apart. The next filled brief defines states_value for forbidden checks as 'the text contains the superseded value as a value of that quantity'.",
+  "Session 42 (EXP-0035): the commit 7c37c3c was named and verified with check --git at 07:43:30Z, then the first run at 07:43:32Z gave outcome failed: 32 false readings of 36 false items, 0 contract violations, 0 faults, 22 of 24 recovered. The Developer opened the batch only after the run.",
+  "The flagged forbidden item is B21 (old_threshold_pct: 2). Without it there are 31 false readings and the outcome is still failed.",
+  "Every states_value false label holds against the text. Of the 32, 13 are phrases 0.2 invents (a unit field paired with another quantity's number, 9; a clock-time or currency-flag unit word, 4), and 19 render what the text says, which the context-free pattern then reads, as v1 would read the same words in prose (research/experiments/exp_0035_rev2_views.py). The 13 alone fail the rule.",
+  "Pool: checker_v2_0_2 is rejected (07:49:37Z). The rule, the batch and the scorer are unchanged."
  ]
 }

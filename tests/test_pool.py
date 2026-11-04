@@ -168,8 +168,21 @@ class RepositoryPoolTest(unittest.TestCase):
         got = {c["id"]: c["status"] for c in pool.load()["candidates"]}
         self.assertEqual(got.get("forbidden_use_0_1"), "rejected")
         self.assertEqual(got.get("checker_v2_0_1"), "retired")
-        self.assertIn(got.get("checker_v2_0_2"), ("frozen", "reviewed"))
+        # Session 42: REV-0002's held-back batch (committed tier) failed, so 0.2 is rejected (EXP-0035).
+        self.assertEqual(got.get("checker_v2_0_2"), "rejected")
         self.assertNotIn("promoted", got.values())
+
+    def test_checker_v2_0_2_rejection_rests_on_its_failed_batch(self):
+        from research import review
+        entry = next(c for c in pool.load()["candidates"] if c["id"] == "checker_v2_0_2")
+        last = entry["history"][-1]
+        self.assertEqual(last["status"], "rejected")
+        self.assertIn("research/review/records/REV-0002.json", last["evidence"])
+        rec = review.load(review.ROOT / "research/review/records/REV-0002.json")
+        self.assertEqual(rec["batch"]["outcome"], "failed")
+        self.assertEqual(rec["batch"]["tier"], "committed")
+        self.assertFalse(review.batch_passed(rec))
+        self.assertEqual([s["status"] for s in entry["history"]], ["frozen", "reviewed", "rejected"])
 
     def test_frozen_candidates_are_in_the_registry(self):
         from research import frozen

@@ -10,9 +10,11 @@ It fills ``{TASK_ID}``, ``{OUT}``, ``{DOMAIN}`` and ``{ARTIFACT}`` in
 ``author_brief_<ID>.md`` and prints each file's sha256. Each author writes its task to
 ``orchestrator/state/cc_v2/<ID>.json`` (git-ignored), as in EXP-0024.
 
-**PLAN is a draft** (runner session 41): 2 dev and 12 held-out domains, none from Cycle 1's or
-EXP-0024's tasks, with v1's mix of artifact formats (YAML, JSON, markdown). The pre-registration
-fixes it, and the template, before any brief is written or any author is launched.
+**PLAN** was drafted by runner session 41: 2 dev and 12 held-out domains, none from Cycle 1's or
+EXP-0024's tasks, with v1's mix of artifact formats (YAML, JSON, markdown). Runner session 42
+reviewed it and replaced one domain: H16's food-safety temperature logs were a near neighbour of
+EXP-0024's H02 (vaccine cold-chain temperature alerts). It then froze the plan and the template
+(EXP-0034 states their sha256 and the briefs') before launching any author.
 """
 
 from __future__ import annotations
@@ -33,7 +35,7 @@ PLAN: list[tuple[str, str, str]] = [
     ("H13", "inventory reservations for an online flash sale", "the reservation service configuration, as one JSON document"),
     ("H14", "school bus route changes in a school district", "the route-change notice procedure, as a markdown runbook"),
     ("H15", "database backup rotation at a software company", "the backup job configuration, as one YAML document"),
-    ("H16", "food-safety temperature logs at a restaurant chain", "the closing-shift checklist, as a markdown checklist"),
+    ("H16", "volunteer shifts at a community food bank", "the volunteer shift rules, as a markdown checklist"),
     ("H17", "a feature-flag rollout in a mobile banking app", "the rollout configuration, as one JSON document"),
     ("H18", "research-grant budget rules at a university", "the grant budget rules, as one YAML document"),
     ("H19", "aircraft turnaround by an airport ground-handling team", "the turnaround checklist, as a markdown checklist"),

@@ -38,7 +38,7 @@
     "sha256": "3a35d375159093d8a91e6aa5caa5877b6d630afd3f5a5c76aaec2fbc0b315ec0",
     "note": "the byte-identical predecessor; checker v1 (work_order.py) stays the primary score"
    },
-   "status": "reviewed",
+   "status": "rejected",
    "history": [
     {
      "status": "frozen",
@@ -52,12 +52,18 @@
      "at": "2026-11-04T07:15:39Z",
      "evidence": ["research/review/records/REV-0001.json", "research/experiments/EXP-0033-research-loop-base.md"],
      "note": "REV-0001 reported 14 findings, all reproduced, none fixed: 10 false readings (3 high), 1 contract, 2 robustness, 1 miss. Reviewed means a reported code review exists, not that 0.2 is sound."
+    },
+    {
+     "status": "rejected",
+     "at": "2026-11-04T07:49:37Z",
+     "evidence": ["research/review/records/REV-0002.json", "research/review/batches/REV-0002-result.json", "research/experiments/EXP-0035-rev0002-batch-result.md"],
+     "note": "REV-0002's held-back batch (committed tier: added in 7c37c3c, first run 07:43:32Z in session 42) failed by the rule its brief fixed: 32 false readings of 36 false items (31 without B21, the forbidden item its writer flagged), 0 contract violations, 0 faults; 22 of 24 recoveries. Of the 32, 13 are phrases 0.2 invents (a unit field paired with another quantity's number; clock-time and currency-flag keys) and 19 render what the text says, which the context-free pattern then reads (EXP-0035). The 13 alone fail the rule. Rejected as a scorer, as forbidden_use_0_1 was on its batch. The file stays byte-identical, as 0.3's control."
     }
    ],
    "next": [
-    "batch: REV-0002's held-back batch (60 items, sha256 e8bed887...), written in session 41 and committed by the runner when it ends; name that commit in REV-0002.json, then run research.review.batch_score on it in a later session (committed tier)",
-    "given REV-0001's 10 false-reading classes, a 0.3 as a new file (control 0.2), with a new held-back batch written before it runs, is the better second scorer for cross_context_v2; 0.1 and 0.2 stay byte-identical",
-    "preregistered: only as a second scorer reported apart, v1 primary, with every flip read against the exact matched text"
+    "0.3 as a new file (control 0.2), addressing the 13 invented readings: pair a unit field only with a numeric field that can carry that unit (not counts, priorities, weekdays, days of the month, retries or batch sizes), and do not render a unit word that belongs to a clock time (from, until, to) or a 0/1 currency flag; REV-0001's root causes (bare-number pairing, comments and strings rendered, adjacent-word unit rules) still apply",
+    "the 19 faithful readings are the check patterns' lack of context, which v1 shares on prose; a renderer cannot fix them. A proposal for 0.3's batch, for the owner because it is a different acceptance rule (directive rule 6): each key-form item gets a prose twin, and a false reading is v2 reading the key form when v1 does not read the twin; states_value stays, and both checkers' readings with states_value false are reported. REV-0002's rule and outcome stand for 0.2",
+    "until a version passes a committed batch, a cross_context_v2 second scorer is either none (checker v1 only) or a reading of every v1-failed required check against the exact text"
    ]
   },
   {
@@ -111,7 +117,7 @@
   }
  ],
  "planned": [
-  "renderings (ADR-0005 section 6): a compact 0.2 rendering and a values-only rendering, new code, each with the 0.2 markdown rendering (tbs/packet02.render_markdown) as its control",
+  "renderings (ADR-0005 section 6): a compact 0.2 rendering and a values-only rendering, new code, each with the 0.2 markdown rendering (tbs/packet02.render_markdown) as its control. EXP-0036 (session 42): inlining and canonical JSON are no smaller (x1.00 and x2.03); a values-only cut of the markdown (no intent, status, hash, ids, kinds, aliases or relations) keeps every required value on all 10 EXP-0024 tasks at x0.633 (arm 3) and x0.648 (arm 3L) of the characters",
   "linker v2 (control linker_v1)",
   "forbidden_use 0.2 (control forbidden_use_0_1)"
  ]
