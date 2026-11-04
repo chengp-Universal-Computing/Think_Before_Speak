@@ -37,7 +37,8 @@ the runner appends its measured record between `runner:begin` and `runner:end` m
 | Verified concept compilation | **Mostly built.** The parser, digest and resolver (session 26); the closure with 0.1 mode, packages and inlining (session 27); `tbs.packet/0.2` with its rendering, receiver parity, inlining as a rendering option, and the CLI's `compile`, `resolve`, `pack` and 0.2 `verify` (session 28). **Session 30:** shared packet cases (13 cases, 22 rejects, 2 accepts; EXP-0027). Writing them found that the intent's references were never read, so `[[ghost]]` compiled `ready`. That is fixed in spec draft 5, §9 choice 8. **Session 31 (EXP-0028):** `load` now checks that the closure is minimal, in breadth-first order and within budget (§9 packet choice 9), so ADR-0004 §3's closure condition is checked by the receiver too, not only in the sender's tests. 2 new cases and 28 rehashed rejects. A receiver that checks only digests passed all 22 of session 30's rejects, and fails 28 of the 50 now. `build` refuses a packet its receiver would misread (§9 choice 10), which keeps a known parity gap (§4.3, mismatched pins) away from receivers. An independent review found 5 more problems, all fixed. **Session 32 (EXP-0029):** the known gap is closed by a draft default (spec §5 closure choice 9, §9 packet choice 11), so `build` no longer refuses it and the receiver reads the block the workspace reads. 2 new cases and 4 rehashed rejects (17 cases, 54 rejects, 32 rehashed), each rejected first by the check it was written for. An independent review found an older intent case (a wrong pin to a budget-cut primary read as `left_out` in a `ready` packet), now refused by `build`, and spurious `cycle` flags, recorded for the owner. No JavaScript port of the packet yet. | The Cycle 1 reference is pinned by `tests/test_cycle1_packets.py`; EXP-0023, EXP-0025, EXP-0027, EXP-0028, EXP-0029; `tests/test_packet02.py`, `tests/test_cli02.py`, `tests/test_packet_conformance.py`; `docs/protocol/conformance/packets-0.2.json`; spec draft 7 |
 | Cross-context communication tests | **Tasks frozen and labelled** (session 28). The dev stage was done in session 27. In session 28 the 8 held-out tasks were authored blind, all accepted with no repair round, and frozen (`research/benchmarks/cross_context_v1/heldout.json`, sha256 `6cbd5e41…`). Section 9's validity checks pass on all 8. The second labeller matched all 55 author referents. **Run in session 34** (testing_verification): 160 receiver calls on 8 tasks, 5 arms and 2 instruction levels, with the gold check (55 of 56 checks confirmed, 1 dropped as a pattern miss) and the sender-side measure. | `research/benchmarks/cross_context.py`, `tbs/linker.py`, EXP-0024, `research/experiments/EXP-0024/analysis_heldout.json` |
 | Checker v2 candidate (testing & verification, self-improvement prep) | **Built and audited, not adopted** (session 35, EXP-0030). It reads unit-in-key and snake_case forms. Version 0.1 recovers all 21 recorded EXP-0024 misses (in-sample) and 4 never recorded before, out of sample. An independent code review then found 8 ways it reads unstated values, including 4 misreadings in recorded artifacts. Version 0.2 fixes them, with the same audit results apart from those 4. 0.2 has no out-of-sample test. It never rescores; adoption needs a pre-registration and the owner. | `research/benchmarks/checker_v2.py`, `tests/test_checker_v2.py`, `research/experiments/exp_0030_checker_v2.py`, `research/experiments/EXP-0030/` |
-| This report | Sessions 25 to 35 | |
+| Self-improvement comparison (directive rule 5, ADR-0004 §6) | **Run** (session 36, EXP-0031): EXP-0022's instrument, unchanged, on sessions 25 to 35, plus the standing-package measure. **No metric flagged**, on ledger or transcript tokens; no process change. The integrity checks found that **the ledger keeps only the last segment of a re-invoked session**: 5 of 11 sessions, 184.8M tokens missing. TBS handoffs are now 1.75× the same sender's prose (Cycle 1: 1.07×). The standing package has 9 to 18% headroom: not supported. | `research/experiments/EXP-0031-cycle2-handoff-comparison.md`, `research/experiments/EXP-0031/`, `research/experiments/exp_0031_*.py` |
+| This report | Sessions 25 to 36 | |
 
 ## Runner session 25 (2026-11-03): the reference parser (spec §3) and spec draft 1
 
@@ -1277,3 +1278,89 @@ to the original.
 - linker v2;
 - any JavaScript;
 - the owner choices listed in session 32.
+
+## Runner session 36 (2026-11-04): the Cycle 2 self-improvement comparison (EXP-0031)
+
+Session 36 started at 02:54Z in testing_verification. ADR-0004 is still **proposed** (line 3). The
+session found no owner input: the tree started clean at `eb89356`, session 35's commit. It made no
+model calls. It used one subagent, an independent code reviewer (149,590 tokens, which the ledger
+misses). The record is EXP-0031 (`research/experiments/EXP-0031-cycle2-handoff-comparison.md`).
+
+**Testing_verification (to 03:30:10Z): the instrument checked and the analysis registered before
+any Cycle 2 metric existed.**
+- **EXP-0022's instrument reproduces EXP-0022.** Its `analysis` and all 11 rows equal the
+  committed results, key for key. The only differences are expected ones: session 11's overwritten
+  handoff pair, and the source hashes.
+- **The registration (03:00Z)** lists what had been seen, the delivered handoff sizes among it. It
+  fixes the units (sessions 25 to 35), the pairs and the flag rule. It also states four known
+  instrument limits and how each is handled:
+  - the stale heuristic misses helpers named `sNN_handoff.py`;
+  - `handoff_invalid` is counted over the whole run state;
+  - subagents are missing from the ledger;
+  - the runner cuts prose at 12,000 characters and never cuts TBS.
+- **Two new tools**, each tested on synthetic transcripts:
+  - `exp_0031_standing.py`, the standing measure;
+  - `exp_0031_stale_check.py`, a direct check that a packet's title intent is one its sender
+    composed.
+- **An independent review** found four defects that could change a registered number, all fixed
+  before the run:
+  - a preamble section the registration does not define;
+  - inline code spans read as fences;
+  - `~~~` fences ignored, and headings accepted at any indentation;
+  - `#` marks kept in heading keys.
+
+  It also found weak tests: 18 of 20 extra mutants survived. The tests went from 15 to 31, and a
+  mutation script now kills 46 of 46 mutants, the reviewer's included. The stale check's remaining
+  limits can only make a fresh packet look stale, and are recorded.
+
+**Self_improvement (from 03:30:10Z): the registered run** (03:30:25Z to 03:30:29Z, no model calls).
+- **No metric is flagged** (sessions 25 to 35; 6 tbs-received, 5 nl). Nothing is flagged when the
+  rule is reapplied to transcript tokens either. **No process change is adopted.**
+- **Validity:** modes agree 11/11 and `prompt_chars` 11/11. There were no invalid handoffs and no
+  prose cuts. The prose-note rebuild was exact in 2 of 2 rebuildable cases. The heuristic listed
+  session 29 as stale; the stale check clears it, and all 6 TBS packets are fresh.
+- **A real defect, found by checking the rows: the ledger keeps only the last segment of a
+  re-invoked session.**
+  - Sessions 29, 32, 33, 34 and 35 were re-invoked by background notifications 2 to 9 times. Their
+    ledger tokens are 0.8% to 7.3% of their main-thread transcripts, with 1 to 10 turns.
+  - Never-re-invoked sessions match exactly.
+  - Cycle 1's sessions 2, 4 and 5 are the same case (the `ledger-gap` note).
+  - 184.8M tokens are missing for sessions 25 to 35: the ledger records 243.7M, the transcripts
+    hold 428.5M.
+  - Dollars are unaffected.
+  - A1, A2 and A5 are wrong for those 5 sessions, and so is the runner's "tokens used so far".
+  - The fix is a runner change, owner item 7. This session's own row will be short too: it was
+    re-invoked while it waited for the reviewer and the phase boundary.
+- **Descriptive:**
+  - tbs-received sessions ran 21% longer and added more tests, each in 8 of 10 pairs, short of
+    all 10.
+  - Orientation took 395 to 466 s, 13 to 17% of a session, against 221 s and 7 to 10% in Cycle 1.
+  - **TBS handoffs outgrew the prose.** The same sender's packet is 1.15× to 2.61× its prose note
+    (median 1.75), against 1.07× in Cycle 1. Prose is capped at 12,000 characters and TBS is not.
+    The handoff is about 1% of session input, so the cost is small, but nothing measured offsets
+    it.
+- **Standing package (ADR-0004 §6).** Consecutive TBS packets repeat:
+  - 15% of their lines verbatim (median; pooled 18%);
+  - 9% of their section text as unchanged concepts;
+  - 44% as the same concepts rewritten, mostly state meant to change (`next-step` v32 against
+    `eval-rules` v2).
+
+  Prose notes repeat 2% of their lines. So a pinned package could remove 9 to 18% of the packet
+  text, about 0.2% of a session's tokens, and nothing if the runner inlined it. The persistent
+  workspace already keeps the standing rules unchanged. The candidate is not supported.
+
+**Checks.**
+- On the final code, `python3 -m unittest discover -s tests -t .` ran 647 tests, OK, with 1 skipped
+  (the opt-in JavaScript test, as before). That is 616 before this session, plus 24 in
+  `tests/test_exp_0031_standing.py` and 7 in `tests/test_exp_0031_stale_check.py`.
+- `python3 -m gates check` passed all 5 gates with F1 0.9388, equal to the champion: at 03:06:04Z
+  before the review, at 03:36:20Z on the final code with the results, and at 03:39:30Z on the final
+  tree. The 647 tests passed again at 03:38:22Z.
+
+**Not done:**
+- a forbidden-use rule;
+- linker v2;
+- checker v2 0.2 pre-registered as a second scorer;
+- any JavaScript;
+- the owner choices listed in session 32;
+- the ledger fix, which is the owner's.
