@@ -45,18 +45,18 @@ a script or a Reviewer. At the cycle boundary the runner appends its measured re
 
 | Objective | Where | State |
 |---|---|---|
-| Research Orchestrator with independent Developer and Reviewer roles | ADR-0005 §2; `research/review/` | Built (session 41): brief template, review records and validator; first reviews REV-0001 and REV-0002. First committed-tier batch run (session 42, EXP-0035). Session 45: fresh Reviewers of the reproduction harness and the recovery drill found 16 and 9 issues, among them three runner defects the drill had missed |
+| Research Orchestrator with independent Developer and Reviewer roles | ADR-0005 §2; `research/review/` | Built (session 41): brief template, review records and validator; first reviews REV-0001 and REV-0002. First committed-tier batch run (session 42, EXP-0035). Session 45: fresh Reviewers of the reproduction harness and the recovery drill found 16 and 9 issues, among them three runner defects the drill had missed. Session 46: code reviews REV-0003 and REV-0004 of the two rendering candidates (8 and 12 findings, all reproduced) and a held-back batch REV-0005, scorer frozen before the batch existed |
 | Trusted Evaluation Gates (extend; never weaken) | ADR-0005 §3; `research/frozen.json` | Built (session 41); 137 files since session 44, checked by the `unit_tests` gate; not pinned by the owner |
 | Evolutionary research loop with a Candidate Pool | ADR-0005 §4; `research/candidates/pool.json` | Built (session 41). First full step (session 42): checker v2 0.2 failed its held-back batch and is `rejected`; its failures seed 0.3 |
 | Paired NL vs TBS communication benchmarks | ADR-0005 §5; `cross_context_v2` | Pre-registered (session 42, EXP-0034): 14 tasks authored blind and frozen; the analysis plan, prompts, analysis code and driver part 1 were fixed before any held-out reading; 25 review findings amended. Run and analysed (sessions 43 and 44): Q1 not replicated on tokens only (ratio 0.531 > 0.5), Q5 no, Q6 not matched (arm 3S 0.378 against arm 5 0.982) |
-| Alternative Concept Representations | ADR-0005 §6 | Deterministic step on the four existing renderings (session 42, EXP-0036): inlining is a no-op on EXP-0024's tasks, and canonical JSON is ×2.03 with no loss. Compact and values-only are new code, not built |
+| Alternative Concept Representations | ADR-0005 §6 | Deterministic step on the four existing renderings (session 42, EXP-0036): inlining is a no-op on EXP-0024's tasks, and canonical JSON is ×2.03 with no loss. Session 46 (EXP-0039): compact and values-only built as pool candidates and frozen. On both frozen task sets (62 packets), values-only is ×0.676 and compact ×0.927 of the characters, and both keep every required value. Both are `reviewed`; values 0.1 shows ids its headings lack on 54 of the 62 packets (REV-0003 F4), so a receiver test waits for a values 0.2 |
 | Does TBS improve its own development communication? | ADR-0005 §7 | Not started |
 
 Deliverables:
 - **Reproducible research results** (ADR-0005 §9): the reproduction harness, `python3 -m
   research.reproduce` (session 45, EXP-0037). 27 of 27 committed cases reproduce, the three
   local-transcript measurements reproduce on this machine, and EXP-0031's main result is not
-  reproducible.
+  reproducible. Session 46 added a 32nd case, EXP-0039/sizes.
 - **Checkpoint and recovery** (ADR-0005 §8): the in-process recovery drill (session 45, EXP-0038).
   All five kill points resume to completion, but with runner defects R1 to R5 for the owner. The
   worst is R3: after a kill on the candidate path, the dev branch stops advancing while every push
@@ -781,3 +781,117 @@ harness's (161,322 tokens) and the drill's (112,033). Neither is in the ledger.
 - It ended its turn once, at about 11:48Z, when its work was done. Two background timers then
   re-invoked it, so its ledger row may keep only the last segment (owner item 7;
   `python3 -m research.experiments.exp_0031_ledger_check` measures it).
+
+## Runner session 46 (implementation, from 11:51:22Z)
+
+**Start.** The tree was clean at `164f36b`, session 45's commit, and the handoff (session 45's
+prose) matched it. There was no owner input: ADR-0004 and ADR-0005 line 3 still say proposed.
+`python3 -m research.reproduce --require-committed` gave the expected `31 cases: 27 match, 3 needs
+local transcripts, 1 not reproducible` and `uncommitted inputs: 0` (11:52:44Z).
+
+**Task: ADR-0005 §6, the compact and values-only renderings as pool candidates** (the handoff's
+first item). The record is `research/experiments/EXP-0039-renderings-candidates.md`. The
+measurement makes no model calls.
+
+- **Two new files, each varying one factor** against the control, `tbs.packet02.render_markdown`
+  (unchanged, at EXP-0034's pin):
+  - `tbs/candidates/render02_values.py` changes **what** is rendered. It drops the title and
+    intent, the status line, the hash, sender and receiver, each concept's id, kind and context
+    tag, the aliases and the relations.
+  - `tbs/candidates/render02_compact.py` changes **how** it is rendered. It is EXP-0017's compact
+    form carried over to 0.2: one line per concept, labelled parts, and relation targets by name.
+  - Both render the packet document itself. They keep an id where an in-text reference or a
+    duplicate name needs it.
+- **Frozen at 11:58:39Z, before the measurement first ran** (12:00:21Z). In the pool, both went
+  `built`, `frozen`, then `reviewed` (below). Both files are in `research/frozen.json`, and they
+  have 18 tests.
+- **Result on both frozen task sets** (62 packets: EXP-0024's arms 3 and 3L, and EXP-0034's arms
+  3, 3L and 3S):
+  - **Values-only** is x0.676 of the control's characters (x0.633 to x0.756 by arm) and x0.736 of
+    the receiver's whole prompt. **It keeps every required value on 62 of 62 packets.**
+  - Its text equals EXP-0036's estimate on all 62 packets. That estimate was a cut of the markdown;
+    the candidate renders the packet itself.
+  - **Compact** is x0.927 (x0.941 of the prompt), also 62 of 62. That is about EXP-0017's 7% for
+    0.1.
+  - So values-only is the smallest rendering that keeps every required value, and the only one
+    ADR-0005 §6 allows a receiver test for. What it drops (aliases, relations with their notes,
+    kinds) is not measured by the checks: 372 of the 497 relations here have a note.
+- **Reproduction.** A new harness case, `EXP-0039/sizes`, compares the driver's rows with the
+  committed `research/experiments/EXP-0039/sizes.json` (match).
+
+**Reviews (ADR-0005 §2).** Two fresh code Reviewers ran: REV-0003 (values) and REV-0004
+(compact). They were launched at about 11:59:40Z with a 12:40Z deadline and reported at about
+12:12:32Z and 12:13:38Z. The Developer reproduced every finding before recording it
+(`python3 -m research.experiments.exp_0039_rev_repro`). None is fixed: both candidates are
+frozen, and the fixes are listed in each pool entry's `next`. Both candidates are now `reviewed`.
+
+- **Values-only, REV-0003: 8 findings.** Only F4 is on the measured data, and it is on most of
+  it.
+  - **F4.** Clarify and Left out lines keep the control's ids, while values-only headings drop
+    them, so the reader cannot tie those lines to their concepts. It happens on 54 of the 62
+    packets (164 lines).
+  - **The rest** are on inputs the data lacks:
+    - an imported concept's in-text reference is tied to the wrong heading;
+    - a field line starting with `###` forges a heading;
+    - a shadowed reference sits next to the root's label;
+    - attribute keys read as dropped fields;
+    - a doubled final newline;
+    - non-object `attributes` raise, as in the control;
+    - names equal under Unicode normalisation get no label.
+  - **The Reviewer's differential check.** On 600 generated packets with single-line fields, the
+    output equalled a text derived independently from the control.
+- **Compact, REV-0004: 12 findings,** 1 high.
+  - **On the data:** only F4, the same kind of Clarify ids, on 10 of the 62 packets (13 lines).
+  - **The rest** come from dropping the ids and using one `label: value.` form for every part:
+    - an uncarried relation target reads as a carried concept under shadowing (high, default
+      settings);
+    - attributes read as relations;
+    - empty parts merge with the next one;
+    - field text forges parts and lines;
+    - a free-text kind fakes the context marker.
+  - **The Reviewer's sweep:** 4,000 generated packets gave no exception.
+- **What it changes.**
+  - The measured sizes stand.
+  - **Values 0.1 is not the version to give receivers,** because of F4 on 54 of 62 packets. The
+    next step is values 0.2, a new file whose first fix is to show those ids on the headings.
+    It then needs its own review and a committed batch before a receiver test.
+  - Compact is not the smallest rendering, so it gets no receiver test.
+- **REV-0005, a held-back batch for values 0.1.** A third subagent wrote it from the spec and
+  never ran the candidate: `research/review/batches/REV-0005-render02-values-0.1.json`.
+  - It has 52 items, with 160 keep texts and 375 drop texts. The writer reported at 12:18:42Z.
+  - The Developer hashed it and counted its items without reading it.
+  - The writer's reply says one item, B38, expects a single final newline. 0.1 writes two there
+    (REV-0003's F6), so a leak is expected on it.
+  - This session's commit adds it, and it first runs in a later session, so it is in the
+    committed tier.
+  - Its scorer, `research/review/render_batch.py` (7 tests), was written from REV-0005's brief
+    before the batch existed, and is listed in `research/frozen.json`.
+  - Version 2 of the scorer (12:17:50Z) makes an item that breaks the brief's format invalid,
+    instead of stopping the run. It was changed before any run and before the Developer opened
+    the batch, and the pass rule did not change.
+
+**Checks on the final code,** from 12:19:33Z:
+- the full suite: **1057 tests, OK (1 skipped)**, 114.3 s (12:19:33Z to 12:21:27Z). An earlier
+  run, at 12:06Z, failed one test, `test_pool`'s "frozen candidates are in the registry". The two
+  candidates were then added to `research/frozen.json`, with the scorer and the batch (141
+  entries).
+- `python3 -m research.pool check`: `ok: 6 candidates, 0 problems`;
+- `python3 -m research.review check`: `ok: 5 records, 0 problems`;
+- `python3 -m research.frozen check`: `ok: 141 entries, 0 problems`;
+- `python3 -m gates check` passed all 5 gates (12:21:27Z to 12:23:22Z): evaluator_integrity,
+  no_secrets, file_size, unit_tests and benchmark_non_regression (F1 0.9388, equal to the
+  champion). An earlier run on the intermediate tree, at 12:13:05Z, also passed.
+- `python3 -m research.reproduce` (12:23:24Z to 12:24:33Z): `32 cases: 28 match, 3 needs local
+  transcripts, 1 not reproducible`. Its 3 uncommitted inputs are this session's (the harness, and
+  EXP-0039's driver and sizes) until the runner commits them.
+
+**Cost.** No model calls were made by the session's own code. Three subagents ran, and none is in
+the ledger:
+- REV-0003: 189,561 tokens;
+- REV-0004: 177,826 tokens;
+- the REV-0005 batch writer: 188,167 tokens.
+
+The session never ended its turn while they ran. It ended its turn once, at about 12:25Z, when its
+work was done. Two leftover background wait timers then re-invoked it, so its ledger row may keep
+only the last segment (owner item 7; `python3 -m research.experiments.exp_0031_ledger_check`
+measures it).

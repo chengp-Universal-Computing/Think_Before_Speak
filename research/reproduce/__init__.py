@@ -129,6 +129,7 @@ REC = {
     34: f"{E}/EXP-0034-cross-context-v2-preregistration.md",
     35: f"{E}/EXP-0035-rev0002-batch-result.md",
     36: f"{E}/EXP-0036-renderings-deterministic.md",
+    39: f"{E}/EXP-0039-renderings-candidates.md",
 }
 CONFORMANCE = "docs/protocol/conformance/packets-0.2.json"
 ADR5 = "research/decisions/ADR-0005-cycle3-plan.md"  # its Review (session 39) records the case writers' output
@@ -260,6 +261,10 @@ CASES: tuple[Case, ...] = (
          note="the record's block at lines 35 to 44 leaves out four lines it quotes at lines 88 to 91"),
     Case("EXP-0036/h02-k6", REC[36], "research.experiments.exp_0036_h02_k6",
          stdout=_x("EXP-0036/h02-k6"), quotes=((REC[36], 49, 55, False),)),
+    # added by session 46: the record's rows file (its printed block is checked by
+    # tests/test_exp_0039_renderings.py, which pins the same numbers)
+    Case("EXP-0039/sizes", REC[39], "research.experiments.exp_0039_renderings", ("--json", OUT),
+         out=f"{E}/EXP-0039/sizes.json"),
 )
 
 

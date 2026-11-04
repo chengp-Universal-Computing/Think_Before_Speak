@@ -114,10 +114,88 @@
    "next": [
     "linker v2 as a new file: better recall on defined referents, and no links inside a gap's source phrase; frozen and reviewed with a held-back batch before any cross_context_v2 task is read (ADR-0005 section 4)"
    ]
+  },
+  {
+   "id": "render02_values_0_1",
+   "kind": "representation",
+   "role": "component",
+   "version": "render02_values/0.1",
+   "file": "tbs/candidates/render02_values.py",
+   "sha256": "f0040ec9cc1a42e8b05d045124a58bdfa6ab6d95b457675a02af1eb50d93b6d0",
+   "control": {
+    "file": "tbs/packet02.py",
+    "sha256": "c20476d4da1c6feeccfd6a07aa426f07293e738313b2af9eb1bd04d3d7286026",
+    "note": "render_markdown, the default 0.2 rendering (EXP-0024 arms 3 and 3L, EXP-0034 arms 3, 3L and 3S), at EXP-0034's registered pin; the candidate is a new file and packet02.py is unchanged"
+   },
+   "status": "reviewed",
+   "history": [
+    {
+     "status": "built",
+     "at": "2026-11-04T11:58:11Z",
+     "evidence": ["tbs/candidates/render02_values.py", "tests/test_render02_candidates.py"],
+     "note": "session 46: ADR-0005 section 6's values-only rendering, rendered from the 0.2 document (EXP-0036's values_view was an estimate cut from the markdown); 9 tests"
+    },
+    {
+     "status": "frozen",
+     "at": "2026-11-04T11:58:39Z",
+     "evidence": ["research/experiments/EXP-0039-renderings-candidates.md"],
+     "note": "frozen before its first run on either task set (EXP-0039's measurement started at 12:00:21Z)"
+    },
+    {
+     "status": "reviewed",
+     "at": "2026-11-04T12:14:45Z",
+     "evidence": ["research/review/records/REV-0003.json", "research/experiments/EXP-0039-renderings-candidates.md"],
+     "note": "REV-0003 reported 8 findings, all reproduced, none fixed: 4 false readings (3 medium), 1 other (F4, on 54 of EXP-0039's 62 packets), 1 contract, 2 robustness. Reviewed means a reported code review exists, not that 0.1 is sound."
+    }
+   ],
+   "next": [
+    "values 0.2 as a new file (control: this one), from REV-0003's findings: show the id on every carried concept that a kept Clarify or Left out line names (F4, on 54 of EXP-0039's 62 packets); always label imported concepts <package>:<id> (F1); escape a field line that starts with '#' and put a multi-line name on one line (F2); mark attribute lines apart from the fields values-only drops (F5); end the text as the control does and add no blank line (F6); render a non-object attributes value as JSON (F7; the control raises too); compare names for the duplicate rule after NFC and whitespace normalisation (F8). F3 (a shadowed in-text reference next to a label) is the control's too",
+    "REV-0005's held-back batch first runs on this version (committed tier); its misses and leaks also seed 0.2",
+    "a receiver test (ADR-0005 section 6) only for a version that has passed a committed batch"
+   ]
+  },
+  {
+   "id": "render02_compact_0_1",
+   "kind": "representation",
+   "role": "component",
+   "version": "render02_compact/0.1",
+   "file": "tbs/candidates/render02_compact.py",
+   "sha256": "624bca0c1c2476c949faa67a4cde259fdf826ecf9d94a112767f7cb0fcc7c94d",
+   "control": {
+    "file": "tbs/packet02.py",
+    "sha256": "c20476d4da1c6feeccfd6a07aa426f07293e738313b2af9eb1bd04d3d7286026",
+    "note": "render_markdown, the default 0.2 rendering, at EXP-0034's registered pin; the candidate is a new file and packet02.py is unchanged"
+   },
+   "status": "reviewed",
+   "history": [
+    {
+     "status": "built",
+     "at": "2026-11-04T11:58:11Z",
+     "evidence": ["tbs/candidates/render02_compact.py", "tests/test_render02_candidates.py"],
+     "note": "session 46: EXP-0017's compact rendering (ConceptPacket.render_compact, 0.1) carried over to 0.2: the control's content without its markdown structure; 9 tests"
+    },
+    {
+     "status": "frozen",
+     "at": "2026-11-04T11:58:39Z",
+     "evidence": ["research/experiments/EXP-0039-renderings-candidates.md"],
+     "note": "frozen before its first run on either task set (EXP-0039's measurement started at 12:00:21Z)"
+    },
+    {
+     "status": "reviewed",
+     "at": "2026-11-04T12:14:45Z",
+     "evidence": ["research/review/records/REV-0004.json", "research/experiments/EXP-0039-renderings-candidates.md"],
+     "note": "REV-0004 reported 12 findings, all reproduced, none fixed: 8 false readings (1 high, 5 medium), 3 robustness, 1 contract; F4 is on 10 of EXP-0039's 62 packets. Reviewed means a reported code review exists, not that 0.1 is sound."
+    }
+   ],
+   "next": [
+    "low priority: compact is not the smallest rendering that keeps every required value, so ADR-0005 section 6 gives it no receiver test",
+    "compact 0.2 as a new file, from REV-0004's findings: mark a relation target that is not carried, so a raw id cannot read as a carried concept's name (F1, F2); keep relations apart from labelled parts, for example with the control's arrow (F3); show the [label] of every concept a Clarify line names (F4, on 10 of EXP-0039's 62 packets); end every part with a full stop, an empty one too (F5); escape '. <label>: ', '; ' and line breaks inside field text (F6); render a non-object attributes value as JSON (F7); keep a free-text kind apart from the context and import markers (F8); compare names after NFC and whitespace normalisation (F10); treat \\r, U+2028 and U+0085 as line breaks in the intent (F11); state in the docstring that a hash_mismatch target is written as in the packet (F12). F9 is the control's too",
+    "a crossed candidate (values-only content in the compact form) only after both factors pass their reviews"
+   ]
   }
  ],
  "planned": [
-  "renderings (ADR-0005 section 6): a compact 0.2 rendering and a values-only rendering, new code, each with the 0.2 markdown rendering (tbs/packet02.render_markdown) as its control. EXP-0036 (session 42): inlining and canonical JSON are no smaller (x1.00 and x2.03); a values-only cut of the markdown (no intent, status, hash, ids, kinds, aliases or relations) keeps every required value on all 10 EXP-0024 tasks at x0.633 (arm 3) and x0.648 (arm 3L) of the characters",
+  "renderings (ADR-0005 section 6): built in session 46 as render02_values_0_1 and render02_compact_0_1 (EXP-0039); the next step is in each entry's next",
   "linker v2 (control linker_v1)",
   "forbidden_use 0.2 (control forbidden_use_0_1)"
  ]

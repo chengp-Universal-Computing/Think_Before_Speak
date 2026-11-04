@@ -1,0 +1,167 @@
+{
+ "schema": "tbs.review/0.1",
+ "id": "REV-0003",
+ "duty": "code_review",
+ "candidate": {
+  "pool_id": "render02_values_0_1",
+  "file": "tbs/candidates/render02_values.py",
+  "sha256": "f0040ec9cc1a42e8b05d045124a58bdfa6ab6d95b457675a02af1eb50d93b6d0"
+ },
+ "brief": {
+  "template": "research/review/BRIEF.md",
+  "template_version": "tbs.review-brief/0.1",
+  "template_sha256": "8f8e4d57e98f1e83fa9b22efd0b9e004156f8d39ffc7c4bab127c4bc7a6024d6",
+  "file": "research/review/briefs/REV-0003.md",
+  "sha256": "012c0c6b12841df0646b0cdd162a8cf794e71e7a258793580bd0269e9fda0393"
+ },
+ "reviewer": {
+  "kind": "subagent",
+  "subagent_type": "general-purpose",
+  "launched_at": "2026-11-04T11:59:35Z",
+  "launched_note": "launched just after 11:59:35Z, the time the briefs were hashed",
+  "reported_at": "2026-11-04T12:13:12Z",
+  "tokens": 189561,
+  "tool_uses": 62,
+  "duration_s": 777,
+  "tokens_source": "the Agent tool's completion report (subagent transcript total); the ledger misses it"
+ },
+ "status": "reported",
+ "findings": [
+  {
+   "id": "F1",
+   "class": "false_reading",
+   "summary": "Item 6 cannot tie an imported concept's in-text reference to the right heading. Inside a self-contained import, [[b]] means the package's own lib:b. Item 6 labels only concepts named by the packet's resolution report, which covers the intent and the packet's own concepts but not imported ones, so lib:b's heading gets no id. Meanwhile the packet's own `b`, which a workspace text refers to, is headed with `b`. The only tie the text offers for the imported [[b]] is therefore to the wrong concept, and a value (ten seconds) reads as the attempt cap. The control heads lib:b '`lib:b` · term (from lib 1.0.0)', so a reader can find the right one. The code follows item 6 to the letter: the defect is in the rule, which is not among the listed 'Known limits'.",
+   "input": "from tbs import package; from tbs.resolver import Unit; import tbs.packet02 as p2\npkg = package.build('lib', '1.0.0', [{'id': 'a', 'name': 'Retry rule', 'definition': 'Retry up to [[b]] times.'}, {'id': 'b', 'name': 'Attempt cap', 'definition': 'Three attempts.'}], ['a', 'b'])\nunit = Unit([{'id': 'w', 'name': 'Checkout call', 'definition': 'Calls the bank; see [[b]].', 'relations': [{'type': 'depends_on', 'target': 'lib:a'}, {'type': 'depends_on', 'target': 'lib:b'}]}, {'id': 'b', 'name': 'Bank timeout', 'definition': 'Ten seconds.'}], imports={'lib': package.as_unit(pkg)})\ndoc = p2.build(unit, 'ship [[w]]', [], packages={'lib': pkg})   # p2.load(p2.to_json(doc)) accepts it",
+   "call": "render_values(doc)",
+   "observed": "## Concepts\n### Checkout call `w`\nCalls the bank; see [[b]].\n### Bank timeout `b`\nTen seconds.\n## Imported concepts\n### Retry rule\nRetry up to [[b]] times.\n### Attempt cap\nThree attempts.\n",
+   "required": "A text that ties the imported [[b]] to 'Attempt cap' (three attempts) and not to 'Bank timeout', e.g. '### Attempt cap `lib:b`', with the id as the control writes it. Variants: (1) with no own `b` (drop it and w's text), lib:b's heading has no id, so the imported [[b]] cannot be tied to anything; the control shows `lib:b`. (2) If lib:b is not carried at all (w depends only on lib:a), '[[b]]' in Retry rule still reads as the labelled 'Bank timeout `b`'. The control shares variant 2: the closure does not follow references inside packages.",
+   "severity": "medium",
+   "reproduced": true,
+   "reproduction": "python3 -m research.experiments.exp_0039_rev_repro (case REV-0003/F1): the Reviewer's minimal input gives the observed output on the frozen candidate",
+   "fixed": false,
+   "fix_note": "the candidate is frozen and is not edited; a fix is a new file (0.2) with its own review"
+  },
+  {
+   "id": "F2",
+   "class": "false_reading",
+   "summary": "Bare headings can be forged by a multi-line field. The candidate heads concepts '### <name>' with no id, kind or tag, so a definition line '### Timeout' has the same shape as a real concept heading. The text then shows two 'Timeout' concepts with conflicting values (thirty seconds vs five), and item 6's duplicate-name rule does not fire, because only one of them is a concept. In the control, every real heading carries '`id` · kind', so the forged line stands out. Variants I ran: (1) a note 'checked with ops\\n## Concepts\\n### Timeout\\nThirty seconds.' renders '...## Notes\\n- checked with ops\\n## Concepts\\n### Timeout\\nThirty seconds.\\n', a second 'Timeout' concept shaped exactly like the real one ('### Timeout\\nFive seconds.'); the control's real heading is '### Timeout `timeout` · term'. (2) A multi-line name 'Retry\\npolicy' renders '### Retry\\npolicy\\nThree attempts.\\n', so 'policy' reads as the first line of the definition; the control writes 'policy `retry` · term', which marks the line as part of the heading.",
+   "input": "unit = Unit([{'id': 'retry', 'name': 'Retry policy', 'definition': 'Retry failed calls.\\n### Timeout\\nThirty seconds per call.', 'relations': [{'type': 'depends_on', 'target': 'timeout'}]}, {'id': 'timeout', 'name': 'Timeout', 'definition': 'Five seconds.'}])\ndoc = p2.build(unit, 'ship it', ['retry'])   # load accepts it",
+   "call": "render_values(doc)",
+   "observed": "## Concepts\n### Retry policy\nRetry failed calls.\n### Timeout\nThirty seconds per call.\n### Timeout\nFive seconds.\n",
+   "required": "A text in which the concept `timeout` (five seconds) can be told apart from the definition's own line '### Timeout'. For example, real headings marked as the control marks them ('### Timeout `timeout`'), or field lines that start with '#' escaped or indented.",
+   "severity": "medium",
+   "reproduced": true,
+   "reproduction": "python3 -m research.experiments.exp_0039_rev_repro (case REV-0003/F2): the Reviewer's minimal input gives the observed output on the frozen candidate",
+   "fixed": false,
+   "fix_note": "the candidate is frozen and is not edited; a fix is a new file (0.2) with its own review"
+  },
+  {
+   "id": "F3",
+   "class": "false_reading",
+   "summary": "Shadowing: a scoped concept's [[t]] reads as the root concept labelled `t`. a/s writes [[t]], which resolves (in the packet and the workspace) to a/t. The intent's [[t]] resolves to the root t, so item 6 labels the root 'Trial period `t`' and a/t 'Settlement window `a/t`'. '[[t]]' in a/s's definition then reads as `t`, so the value fourteen days is attached to Settlement instead of two days. Variant: with depth=0, a/t is left out, the root t stays labelled `t`, and only the Left out line hints otherwise. The control writes the same headings' ids and the same text, so this is not new with the candidate. But item 6 keeps ids precisely to tie [[...]] to headings, and keeping the reference 'as written' makes the tie point to the wrong concept.",
+   "input": "unit = Unit([{'id': 's', 'scope': ['a'], 'name': 'Settlement', 'definition': 'Settle after [[t]].'}, {'id': 't', 'scope': ['a'], 'name': 'Settlement window', 'definition': 'Two days.'}, {'id': 't', 'name': 'Trial period', 'definition': 'Fourteen days.'}])\ndoc = p2.build(unit, 'use [[t]] and [[a/s]]', [])   (variant: depth=0)",
+   "call": "render_values(doc)",
+   "observed": "## Concepts\n### Trial period `t`\nFourteen days.\n### Settlement `a/s`\nSettle after [[t]].\n### Settlement window `a/t`\nTwo days.\n   (depth=0 variant: '## Concepts\\n### Trial period `t`\\nFourteen days.\\n### Settlement `a/s`\\nSettle after [[t]].\\n## Left out\\n- `a/s` mentions `t`: not included (beyond the depth limit)\\n')",
+   "required": "A text in which a/s's [[t]] reads as a/t (or, in the variant, as left out), not as 'Trial period `t`'. For example, the resolved target shown next to a reference whose resolution differs from its written form, or labels that do not collide with a written reference resolving elsewhere.",
+   "severity": "medium",
+   "reproduced": true,
+   "reproduction": "python3 -m research.experiments.exp_0039_rev_repro (case REV-0003/F3): the Reviewer's minimal input gives the observed output on the frozen candidate",
+   "fixed": false,
+   "fix_note": "the candidate is frozen and is not edited; a fix is a new file (0.2) with its own review"
+  },
+  {
+   "id": "F4",
+   "class": "other",
+   "summary": "Lines that name a carried concept by its id cannot be tied to its heading. Item 2 keeps the control's ids in Clarify lines (open questions, needs a definition, blocking references, mention candidates), and item 5 keeps the control's Left out lines with ids, but item 6 drops the id from every heading not named by a resolved in-text reference or a duplicate name. The rule is followed literally but defeats its stated purpose ('ids kept where the text needs them'). Seen on the dev benchmark: D01 (compile_message) gives '- `frequency-cap` related_to `global-cap`: not included ...' and '- `holdout-split` related_to `copy-variants`: ...', whose headings are 'Cart Rescue frequency cap' and 'Holdout and A/B split'. An ambiguous mention gives 'Which is meant by \"the cap\": `daily-cap` or `weekly-cap`?' over the headings 'Daily send cap' and 'Weekly send cap', with the aliases dropped too. A pin mismatch names `b` while b's heading is 'Payout window'. When ids and names diverge, the reader can only guess.",
+   "input": "unit = Unit([{'id': 'a', 'name': 'Payout rule', 'definition': 'Pay within [[b@sha256:' + '0'*64 + ']].', 'relations': [{'type': 'depends_on', 'target': 'b'}]}, {'id': 'b', 'name': 'Payout window', 'definition': 'Two days.'}]); doc = p2.build(unit, 'ship', ['a'])   (also dev.json task D01 via p2.compile_message(task['message'], Unit(task['workspace'])); and Unit([{'id': 'daily-cap', 'name': 'Daily send cap', 'definition': 'At most 2 pushes a day.', 'aliases': ['the cap']}, {'id': 'weekly-cap', 'name': 'Weekly send cap', 'definition': 'At most 5 pushes a week.', 'aliases': ['the cap']}, {'id': 'quiet-hours', 'name': 'Quiet hours', 'definition': '21:00 to 08:00.'}]) with p2.compile_message('Respect the daily send cap, the weekly send cap and quiet hours, and apply the cap; also the budget.', unit))",
+   "call": "render_values(doc)",
+   "observed": "## Clarify before acting\n- [a] `b@sha256:000...0` in its text is pinned to a digest that `b` does not have\n## Concepts\n### Payout rule\nPay within [[b@sha256:000...0]].\n### Payout window\nTwo days.\n",
+   "required": "The ids that Clarify and Left out lines name for carried concepts shown on those concepts' headings ('### Payout rule `a`', '### Payout window `b`'; '### Daily send cap `daily-cap`'; '### Cart Rescue frequency cap `frequency-cap`'), or those lines worded with names",
+   "severity": "low",
+   "reproduced": true,
+   "reproduction": "python3 -m research.experiments.exp_0039_rev_repro (case REV-0003/F4): the Reviewer's minimal input gives the observed output on the frozen candidate",
+   "fixed": false,
+   "fix_note": "the candidate is frozen and is not edited; a fix is a new file (0.2) with its own review"
+  },
+  {
+   "id": "F5",
+   "class": "false_reading",
+   "summary": "Attribute keys that read as other fields. An attribute is written '- <key>: <value>', so the keys 'not', 'example', 'constraint', 'clarified' or 'also called', or a key like 'depends_on -> `budget`', give lines that read as a counterexample, example, constraint, clarified answer, alias or relation. The spec requires these lines 'as the control writes them', and the control writes the same ones. In the candidate, though, aliases and relations are dropped by spec, so '- also called: ...' and '- depends_on -> `...`' can only be attributes, yet a reader takes them for exactly what was dropped.",
+   "input": "unit = Unit([{'id': 'a', 'name': 'Promo', 'definition': 'A promo push.', 'attributes': {'also called': 'Flash sale', 'depends_on -> `budget`': 'yes', 'not': 'weekends'}}]); doc = p2.build(unit, 'ship', ['a'])",
+   "call": "render_values(doc)",
+   "observed": "## Concepts\n### Promo\nA promo push.\n- also called: Flash sale\n- depends_on -> `budget`: yes\n- not: weekends\n",
+   "required": "Attribute lines that cannot be read as an alias, relation or counterexample, e.g. a distinct prefix for attributes. (Low: needs unusual keys; the control shares it.)",
+   "severity": "low",
+   "reproduced": true,
+   "reproduction": "python3 -m research.experiments.exp_0039_rev_repro (case REV-0003/F5): the Reviewer's minimal input gives the observed output on the frozen candidate",
+   "fixed": false,
+   "fix_note": "the candidate is frozen and is not edited; a fix is a new file (0.2) with its own review"
+  },
+  {
+   "id": "F6",
+   "class": "contract",
+   "summary": "Whitespace at the end of a field breaks item 7 (the text ends with one newline), item 1 (no blank line between blocks) and 'as the control writes it'. render_values joins the lines and adds '\\n' without the control's final rstrip. So a trailing newline, CRLF or spaces in the last rendered field (note, definition, counterexample) gives a text ending in '\\n\\n' or '\\r\\n\\n', or a last line with trailing spaces that the control does not write. A field ending in '\\n' in the middle of the text leaves a blank line between two concept blocks.",
+   "input": "unit = Unit([{'id': 'a', 'name': 'a', 'definition': 'means a'}]); doc = p2.build(unit, 'ship it', ['a'], notes=['see the runbook\\n'])  (variants: notes=['see the runbook\\r\\n']; definition 'line one\\nline two\\n'; counterexamples=['x  ']; definition '\\n'; and Unit([{'id': 'a', 'name': 'Alpha', 'definition': 'first\\n', 'relations': [{'type': 'depends_on', 'target': 'b'}]}, {'id': 'b', 'name': 'Beta', 'definition': 'second'}]) with build(unit, 'go', ['a']))",
+   "call": "render_values(doc)",
+   "observed": "'## Concepts\\n### a\\nmeans a\\n## Notes\\n- see the runbook\\n\\n'. CRLF: '...- see the runbook\\r\\n\\n'. Definition: '...line two\\n\\n'. Counterexample: '...- not: x  \\n', where the control writes '- not: x'. Definition '\\n': '### a\\n\\n\\n'. Mid-text: '## Concepts\\n### Alpha\\nfirst\\n\\n### Beta\\nsecond\\n'.",
+   "required": "'## Concepts\\n### a\\nmeans a\\n## Notes\\n- see the runbook\\n' (one final newline; the control's lines '- see the runbook' and '- not: x'), and no blank line between the Alpha and Beta blocks",
+   "severity": "low",
+   "reproduced": true,
+   "reproduction": "python3 -m research.experiments.exp_0039_rev_repro (case REV-0003/F6): the Reviewer's minimal input gives the observed output on the frozen candidate",
+   "fixed": false,
+   "fix_note": "the candidate is frozen and is not edited; a fix is a new file (0.2) with its own review"
+  },
+  {
+   "id": "F7",
+   "class": "robustness",
+   "summary": "An exception on packets that build produces and load accepts: a concept whose attributes value is not an object (a list, a string or null; normalize_concept and the digest accept it) makes concept_value_lines call .items() on it. The control raises the same AttributeError.",
+   "input": "unit = Unit([{'id': 'a', 'name': 'a', 'definition': 'means a', 'attributes': ['x', 'y']}]); doc = p2.build(unit, 'ship it', ['a'])   # also 'attributes': None and 'attributes': 'fast'; p2.load(p2.to_json(doc)) accepts all three",
+   "call": "render_values(doc)",
+   "observed": "AttributeError: 'list' object has no attribute 'items' (NoneType / str for the other two)",
+   "required": "No exception: a rendering of the value (e.g. '- attributes: [\"x\", \"y\"]' as JSON), or a documented refusal",
+   "severity": "low",
+   "reproduced": true,
+   "reproduction": "python3 -m research.experiments.exp_0039_rev_repro (case REV-0003/F7): the Reviewer's minimal input gives the observed output on the frozen candidate",
+   "fixed": false,
+   "fix_note": "the candidate is frozen and is not edited; a fix is a new file (0.2) with its own review"
+  },
+  {
+   "id": "F8",
+   "class": "robustness",
+   "summary": "Non-ASCII and whitespace in item 6's duplicate-name rule. Names compare as raw code points, so 'Caf\\u00e9 limit' (NFC) and 'Cafe\\u0301 limit' (NFD), or 'Cap' and 'Cap ', give headings that look identical and carry no ids. The two concepts' conflicting values then cannot be told apart, which is the rule's purpose.",
+   "input": "import unicodedata; n1 = unicodedata.normalize('NFC', 'Caf\\u00e9 limit'); n2 = unicodedata.normalize('NFD', 'Caf\\u00e9 limit')\nunit = Unit([{'id': 'a', 'name': n1, 'definition': 'Ten per day.', 'relations': [{'type': 'depends_on', 'target': 'b'}]}, {'id': 'b', 'name': n2, 'definition': 'Twenty per day.'}, {'id': 'c', 'name': 'Cap', 'definition': 'One.', 'relations': [{'type': 'depends_on', 'target': 'd'}]}, {'id': 'd', 'name': 'Cap ', 'definition': 'Two.'}])\ndoc = p2.build(unit, 'ship', ['a', 'c'])   # load accepts it",
+   "call": "render_values(doc)",
+   "observed": "## Concepts\n### Café limit\nTen per day.\n### Cap\nOne.\n### Café limit\nTwenty per day.\n### Cap \nTwo.\n",
+   "required": "Concepts whose names render the same are told apart, e.g. '### Café limit `a`' and '### Café limit `b`' (compare names after Unicode normalisation and whitespace stripping)",
+   "severity": "low",
+   "reproduced": true,
+   "reproduction": "python3 -m research.experiments.exp_0039_rev_repro (case REV-0003/F8): the Reviewer's minimal input gives the observed output on the frozen candidate",
+   "fixed": false,
+   "fix_note": "the candidate is frozen and is not edited; a fix is a new file (0.2) with its own review"
+  }
+ ],
+ "notes": [
+  "Differential check: 600 seeded packets from tests.test_resolver.generate workspaces. They covered self-contained and pinned imports, scopes, shadowing, pins (good, near-miss, wrong), budgets (count and chars), depth 0-2, random follow sets, text_refs on and off, intent references, stored and recomputed reports, sender and notes. 463 needed clarification and 137 were ready; 267 had left_out entries. On every one, render_values equals the text derived independently from render_markdown (drop the preamble, blank lines, alias and relation lines; headings per item 6). The mechanical contract holds for single-line fields; the defects above come from multi-line or whitespace-ending fields, from the item 6 rule itself, and from non-dict attributes.",
+  "dev.json has 2 tasks. Both compile with compile_message, load, and render; every non-heading line of render_values is a line of the control. D01's Left out lines name ids whose headings have none (F4).",
+  "Timing: adversarial definitions (runs of '[[', long section paths, backtick runs, fences) in 1.3k-1.7k-character packets without a stored report render in under 1 ms. No hang was found.",
+  "render_values did not mutate the document in any case checked. A packet with no concepts that is ready gives ''. One with only a mention gives the Clarify section alone.",
+  "Harmless: a [[c]] that appears only in a relation note (relations are dropped) still labels c's heading, as item 6's literal rule says.",
+  "Not findings against this candidate, from reading the code only (not run): an imported concept's open questions and empty definition are not rendered or flagged. The control's _concept_lines and status skip them too, and the spec does not list them."
+ ],
+ "not_checked": [
+  "The docstring's claim that, without sender, receiver, multi-line intent, multi-line field or in-text reference, the text is EXP-0036's values_view estimate plus a final newline: research/experiments is outside what the brief lets me open.",
+  "tbs.linker internals (not in the allowed files). Mentions were exercised only through compile_message on dev.json and one small aliased workspace.",
+  "Multi-line fields were spot-checked by hand (definitions, open questions, examples, notes), not in the 600-packet differential run.",
+  "Other Unicode hazards: bidi controls, zero-width characters, U+2028/U+2029 and lone CR inside fields.",
+  "Deeply nested attribute values near recursion limits.",
+  "Packets hand-edited beyond what build produces (e.g. a self-contained import entry with an empty concepts list that load might accept)."
+ ],
+ "independence": "partial: the Reviewer is a fresh general-purpose subagent of the same model family as the Developer (the session's main thread), with a different prompt and inputs; no promotion rests on its opinion alone",
+ "developer_notes": [
+  "Every finding was reproduced by the Developer before it was recorded: python3 -m research.experiments.exp_0039_rev_repro, cases REV-0003/F1 to F8 and F3's depth-0 variant. Each gives the observed output on the frozen 0.1.",
+  "F4 is the only finding on EXP-0039's data. On 54 of its 62 packets, 164 Clarify or Left out lines name a carried concept by an id that no values heading shows. The same command counts it.",
+  "The findings, notes and not_checked are the Reviewer's final reply, which its scratch file (orchestrator/state/s46_rev3_findings.json) matched. A mid-run version of that file had 7 findings in another order. The final reply renumbered them and added F5.",
+  "reported_at is an upper bound: it is the Developer's first command after the final reply arrived. Launch plus the reported 777 s is about 12:12:32Z.",
+  "No finding is fixed: 0.1 stays byte-identical, and the pool entry's next lists the fixes for 0.2. The measured sizes and survival (EXP-0039) are for 0.1 as frozen; no finding changes its output on those 62 packets except as F4 describes."
+ ]
+}

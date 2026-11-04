@@ -67,7 +67,10 @@ EXPECTED = {
      "spend.json")} | {
      "research/experiments/EXP-0034/dev_summary.json", "research/experiments/EXP-0034/material_heldout.json",
      "research/experiments/EXP-0034/labels.json", "research/experiments/EXP-0034/analysis_heldout.json",
-     "research/experiments/EXP-0034/analysis_extra.json"}
+     "research/experiments/EXP-0034/analysis_extra.json"} \
+  | {"tbs/candidates/render02_values.py", "tbs/candidates/render02_compact.py",  # session 46: EXP-0039's
+     "research/review/render_batch.py",                                          # candidates, REV-0005's scorer
+     "research/review/batches/REV-0005-render02-values-0.1.json"}               # and batch
 
 # EXP-0027 (lines 146 to 151): the product modules EXP-0024 used are pinned by behaviour.
 FINGERPRINT = [
@@ -99,7 +102,7 @@ class TreeTest(unittest.TestCase):
         with redirect_stdout(buf):
             code = frozen.main(["check"])
         self.assertEqual(code, 0, buf.getvalue())
-        self.assertIn("ok: 137 entries, 0 problems", buf.getvalue())
+        self.assertIn("ok: 141 entries, 0 problems", buf.getvalue())
 
     def test_packet_fingerprint_is_unchanged(self):
         from research.experiments.exp_0024_packet_fingerprint import fingerprint
