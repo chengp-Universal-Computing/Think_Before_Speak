@@ -112,7 +112,45 @@
     }
    ],
    "next": [
-    "linker v2 as a new file: better recall on defined referents, and no links inside a gap's source phrase; frozen and reviewed with a held-back batch before any cross_context_v2 task is read (ADR-0005 section 4)"
+    "done in session 57: linker v2 as a new file (linker_v2, control this one; EXP-0045), built on EXP-0024's and EXP-0034's tasks after cross_context_v3 was frozen"
+   ]
+  },
+  {
+   "id": "linker_v2",
+   "kind": "linker",
+   "role": "component",
+   "version": "linker-v2",
+   "file": "tbs/candidates/linker_v2.py",
+   "sha256": "1b2dfc92bc384a11522b5fdcd31921a7b892fcb77973ab26dd47c1ec2f20851d",
+   "control": {
+    "file": "tbs/linker.py",
+    "sha256": "6a908ca13fc337e4448c5e0b51a0739fad0f68fd6038994aef4fd9e66e4e7f2d",
+    "note": "linker v1, frozen and pinned by EXP-0034; v2 imports its masking, tokens, joins, labels and Entry, and its compile function is tbs/candidates/packet02_linker_v2.py (91718f184b4b...), since tbs.packet02.compile_message calls v1"
+   },
+   "status": "reviewed",
+   "history": [
+    {
+     "status": "built",
+     "at": "2026-11-04T20:21:46Z",
+     "evidence": ["tbs/candidates/linker_v2.py", "tbs/candidates/packet02_linker_v2.py", "tests/test_linker_v2.py"],
+     "note": "session 57: descriptions (a head matched on shared label words, a tail never linked) before v1's rule 6; 12 tests. Built and measured only on EXP-0024's 10 and EXP-0034's 14 tasks (development data), with the size bound fixed in EXP-0045 at 20:14:29Z before any v2 code; three measured versions"
+    },
+    {
+     "status": "frozen",
+     "at": "2026-11-04T20:23:31Z",
+     "evidence": ["research/experiments/EXP-0045-linker-v2.md", "research/experiments/EXP-0045/measure.json"],
+     "note": "frozen after the development measurement and before any review (briefs hashed at 20:26:39Z). Better on development data by EXP-0045's rule: carried 55 to 58, 57 to 65 and 44 to 65 on the three groups, size ratios 0.9494, 1.0120 and 1.2430 against the bound 1.25, wrong links 23 to 9 on the 24 labelled tasks. cross_context_v3 (heldout.json 915f30f9aa0c...) was merged before the freeze; no v3 task was read and every search skipped its folder"
+    },
+    {
+     "status": "reviewed",
+     "at": "2026-11-04T20:38:48Z",
+     "evidence": ["research/review/records/REV-0008.json", "research/experiments/EXP-0045-linker-v2.md"],
+     "note": "REV-0008 reported 11 findings, all reproduced (research/experiments/exp_0045_rev_repro.py), none fixed: F1 high (an undocumented possessive cut makes a possessive modifier the whole head, so the modifier's concept is linked and the real head covered), F2 high (heads take in verbs, so a second concept named whole in the tail is never linked), F3, F4 and F11 medium, F5 medium (an accepted [[id]] uncovers the source tail), F6 to F8 low (a TypeError on a concept with no id, 'led' not a past verb, over 1 s with 100 concepts), F9 and F10 low (two borderline docstring words of the held-out domains; no rule or word list holds one). Reviewed means a reported code review exists, not that v2 is sound."
+    }
+   ],
+   "next": [
+    "REV-0009's held-back batch (committed tier, written in session 57, research/review/batches/REV-0009-linker-v2.json 688d72dedab1...; scorer research/review/linker_batch.py): its first run in session 58 or later; if it passes, batch_passed, then EXP-0044's one addendum stating this hash and the size bound, by 02:30:00Z (EXP-0044 Amendment 2), else a dated note drops arms 3L2 and 3S2",
+    "linker v2.1 as a new file (control this one), from REV-0008: no possessive cut, or one the docstring states and that keeps the noun after the possessive in the head (F1); end the head before a verb and do not let a tail that is not a source phrase cover a concept named whole (F2, F11); cut before a name only when the word after it is a verb, not a participle inside a name (F3); prefer the concept that matches the head's last word when two concepts match disjoint words (F4); read a reference followed by a source tail as a linked head (F5); sort tied keys safely (F6); 'led' and 'fed' (F7); score each distinct head once (F8); domain-neutral docstring examples (F9, F10). It needs its own review and batch, and EXP-0044 takes one linker only"
    ]
   },
   {
@@ -258,7 +296,7 @@
  ],
  "planned": [
   "renderings (ADR-0005 section 6): built in session 46 as render02_values_0_1 and render02_compact_0_1 (EXP-0039); the next step is in each entry's next",
-  "linker v2 (control linker_v1)",
+  "linker v2 (control linker_v1): built and frozen in session 57 as linker_v2 (EXP-0045)",
   "forbidden_use 0.2 (control forbidden_use_0_1)"
  ]
 }

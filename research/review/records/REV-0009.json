@@ -1,0 +1,69 @@
+{
+ "schema": "tbs.review/0.1",
+ "id": "REV-0009",
+ "duty": "batch",
+ "candidate": {
+  "pool_id": "linker_v2",
+  "file": "tbs/candidates/linker_v2.py",
+  "sha256": "1b2dfc92bc384a11522b5fdcd31921a7b892fcb77973ab26dd47c1ec2f20851d"
+ },
+ "brief": {
+  "template": "research/review/BRIEF.md",
+  "template_version": "tbs.review-brief/0.1",
+  "template_sha256": "8f8e4d57e98f1e83fa9b22efd0b9e004156f8d39ffc7c4bab127c4bc7a6024d6",
+  "file": "research/review/briefs/REV-0009.md",
+  "sha256": "820e342f830b1cf42e5b79e1b6335ac6bb95b6064f34960ec2b00143838ee015"
+ },
+ "reviewer": {
+  "kind": "subagent",
+  "subagent_type": "general-purpose",
+  "launched_at": "2026-11-04T20:26:39Z",
+  "launched_note": "launched just after 20:26:39Z, the time the briefs were hashed",
+  "reported_at": "2026-11-04T20:37:43Z",
+  "tokens": 130377,
+  "tool_uses": 14,
+  "duration_s": 645,
+  "tokens_source": "the Agent tool's completion report (subagent transcript total); the ledger misses it"
+ },
+ "status": "reported",
+ "findings": [],
+ "batch": {
+  "file": "research/review/batches/REV-0009-linker-v2.json",
+  "sha256": "688d72dedab14be8c9b25ffeec85553083a1581f13074529035035146f14c5de",
+  "tier": "committed",
+  "fixed_at": "2026-11-04T20:37:44Z",
+  "fixed_note": "hashed by the Developer at fixed_at; the runner commits it when session 57 ends; the commit is named here before the first run, in a later session",
+  "commit": null,
+  "first_run_at": null,
+  "outcome": null,
+  "result": null,
+  "items": 38,
+  "spec_items": 22,
+  "require": 35,
+  "forbid": 17,
+  "meaning_items": 16,
+  "mentions": 67,
+  "defined": 51,
+  "gaps": 16,
+  "pass_rule": "research/review/briefs/REV-0009.md, section 'The pass rule': no fault on any valid item, no miss and no leak on any valid spec item, and, pooled over the valid meaning items, no more wrong links than linker v1 and no fewer correct links than linker v1 (EXP-0024's registered reading)",
+  "scorer": "research/review/linker_batch.py (sha256 0864a81dd8cb58cbc8e40e5b468c60d0cef3b0eeb78f017e5466b345fa61a768), written from the brief before the batch existed, listed in research/frozen.json; command: python3 -m research.review.linker_batch research/review/batches/REV-0009-linker-v2.json --link tbs.candidates.linker_v2:link --out research/review/batches/REV-0009-result.json",
+  "read_by_developer": "no: the Developer hashed the file and counted its items with orchestrator/state/s57/count_rev9.py, which prints only counts (38 items, 22 spec, 16 meaning, 35 require, 17 forbid, 67 mentions, 51 defined, 16 gaps) and checks that the batch names the frozen v2's sha256"
+ },
+ "independence": "partial: the batch writer is a fresh general-purpose subagent of the same model family as the Developer (the session's main thread), with a different prompt and inputs; it never ran the candidate; no promotion rests on its opinion alone",
+ "notes": [
+  "The writer's final reply: 38 items (22 spec, 16 meaning), 35 require and 17 forbid entries, 67 mentions (51 defined, 16 gaps); its check script (orchestrator/state/s57_rev9_check.py) reports 0 problems: every workspace builds, linker v1 runs on all 38 items (slowest 0.003 s), ids are unique and every id used is in its item's workspace, every require text is a substring of its message, every mention text occurs once in its message; all scopes are empty; meaning workspaces have 7 to 9 concepts. Finished at 20:37Z.",
+  "Its stated spec coverage: description starts (S13, S14, S21, S22), head length (S04, S09), head ends at a stop word (S01, S05), the past-verb cut, regular, irregular and after an acronym (S06 to S08), tail ends (S02, S03, S10 to S12), tail length (S19), referential by v1's clauses (S13 to S15, S20) and by a source word only (S14), scores (S01, S04, S10 to S13, S20), one-word heads referential and not (S05, S14, S15, S17), the tie-break and an ambiguous tie (S12), unresolved (S13, S20, S21), tails never linked, rule 6 on a description with no entry (S05, S17), left to right (S17, S18), a masked reference (S16), rule 6 outside descriptions (S16, S19).",
+  "Expectations the writer says follow strictly from the docstring: S09 ('wants' is not past tense, so no cut: the required text is 'the hotel cap Marta wants'); S13 and S20 (one shared word in a multi-word head links nothing: unresolved, and the concept forbidden); S12 uses 'UK', not 'US', because 'us' is a v1 stop word.",
+  "Disclosed tilt in the meaning part: every person concept carries its first name as an alias, so linker v1 links owners and possessive names inside descriptions; by the writer's count about 11 of v1's wrong links on the meaning items come from these aliases. This makes 'no more wrong links than v1' easier for a linker that covers descriptions. Per-item counts for both linkers are in the result.",
+  "Linker v1 on the spec items (the permitted control): 28 of 35 require entries missed and 12 of 17 forbids leaked, by the writer's own run; most because v1 links bare labels where the spec requires the determiner span.",
+  "Gold for the meaning items written from meaning only; gaps include ones whose source or neighbour is in the workspace (M03, M05, M09, M10, M13, M15).",
+  "Process disclosure by the writer: its one read of the candidate file covered lines 1 to 140, the docstring plus the constants and the start of descriptions(), more than the call signature the brief allows (those lines include the possessive break that REV-0008's F1 names). It says it wrote the expectations from the docstring's rules and the constants it names. It did not import or run the candidate, its compile function or the scorer, did not use Grep, Glob, git or subagents, and opened nothing under the held-out paths. Besides the brief, BRIEF.md, tbs/linker.py and the candidate's docstring, it read tbs/resolver.py lines 1 to 120 and cross_context_v2/dev.json lines 1 to 179; it did not open docs/protocol/tbs-0.2.md or tbs/references.py.",
+  "The brief named no scratch report file for this duty, so the final reply is the report."
+ ],
+ "developer_notes": [
+  "The Developer did not open the batch: it hashed the file and printed counts only, which match the writer's reply.",
+  "The code review REV-0008 ran at the same time; the Developer had read the code Reviewer's scratch findings (F1 to F10) before this reply arrived, and neither Reviewer saw the other's work.",
+  "reported_at is the Developer's first command after the reply arrived (launch plus the reported 645 s is about 20:37:24Z). fixed_at is the time the Developer hashed the file.",
+  "Tier committed: the runner commits the batch when session 57 ends; the first run is for a later session, which names that commit here first (python3 -m research.review check --git verifies it). The batch is listed in research/frozen.json."
+ ]
+}

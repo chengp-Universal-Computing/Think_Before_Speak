@@ -85,7 +85,10 @@ EXPECTED = {
   | {"tbs/packet02.py", "tbs/resolver.py", "tbs/canonical.py",                 # session 55: EXP-0034's P6 pins
      "research/benchmarks/paired_handoff.py"} \
   | {f"research/benchmarks/cross_context_v3/tasks/H{n}.json" for n in range(31, 39)} \
-  | {"research/benchmarks/cross_context_v3/merged/heldout.json"}               # session 55: EXP-0044's tasks
+  | {"research/benchmarks/cross_context_v3/merged/heldout.json"} \
+  | {"tbs/candidates/linker_v2.py", "tbs/candidates/packet02_linker_v2.py",     # session 57: linker v2, its
+     "research/review/linker_batch.py",                                        # batch scorer and REV-0009's
+     "research/review/batches/REV-0009-linker-v2.json"}                        # batch (EXP-0045)
 
 # EXP-0027 (lines 146 to 151): the product modules EXP-0024 used are pinned by behaviour.
 FINGERPRINT = [
@@ -117,7 +120,7 @@ class TreeTest(unittest.TestCase):
         with redirect_stdout(buf):
             code = frozen.main(["check"])
         self.assertEqual(code, 0, buf.getvalue())
-        self.assertIn("ok: 179 entries, 0 problems", buf.getvalue())
+        self.assertIn("ok: 183 entries, 0 problems", buf.getvalue())
 
     def test_packet_fingerprint_is_unchanged(self):
         from research.experiments.exp_0024_packet_fingerprint import fingerprint

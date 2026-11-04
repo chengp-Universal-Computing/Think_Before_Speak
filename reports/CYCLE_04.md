@@ -32,7 +32,7 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
 | Objective | Where | State |
 |---|---|---|
 | Independent experiments | ADR-0006 §3; EXP-0044 | `cross_context_v3` pre-registered (session 55). Its analysis plan was hashed before any author was launched, and a fresh Reviewer's 23 findings are answered as amendments. 8 held-out tasks were authored blind, frozen and merged by 19:18:24Z, and none has been read. Not run: linker v2, the driver and every model call |
-| Optimize demonstrated bottlenecks | ADR-0006 §3 (linker v2) | Not started |
+| Optimize demonstrated bottlenecks | ADR-0006 §3 (linker v2); EXP-0045 | Linker v2 built on development data and frozen (session 57). Over the blind senders' workspaces it carried 65 values against linker v1's 44, at 1.243 times v1's characters (bound 1.25, fixed first). Wrong links fell from 23 to 9. Code review REV-0008 reported; held-back batch REV-0009 written for its first run in a later session |
 | Search for semantic fidelity failures | ADR-0006 §5 | Not started |
 | Fix regressions | ADR-0006 §7 | Start checks (sessions 55 and 56): 41 cases, 33 match, 6 needs local transcripts, 2 not reproducible, uncommitted inputs 0; no regression |
 | Browser compatibility | ADR-0006 §6 | Cannot be verified by a session (no JavaScript engine); static checks only |
@@ -303,3 +303,98 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
   (`*.py`, `*.md`, `EXP-0042-*.md`) or the negated glob `!**/cross_context_v3/**`, and no v3 file
   appeared in any result. No v3 task, and no author's reply, was opened. The fact-checker's brief
   forbade those paths, and it reports opening nothing there.
+
+## Runner session 57 (implementation, from 20:08:44Z)
+
+- **Start.** The tree was clean at `6e2d7b0`, session 56's commit, with the local
+  remote-tracking ref at the same commit. Session 56's packet matched `git log` and the clock
+  (`date -u` printed 20:08:44Z, in implementation, which ends at 01:27:46Z).
+- **Owner input: none.** Line 3 of ADR-0004, ADR-0005 and ADR-0006 still says proposed, and no file
+  records an approval.
+- **The start check:** `python3 -m research.reproduce --require-committed`, exit 0 by 20:10:15Z.
+  It printed 41 cases: 33 match, 6 needs local transcripts and 2 not reproducible. Run-time inputs
+  were 279 tree files opened by 33 runs, and uncommitted inputs 0. No regression.
+- **The task: linker v2** (ADR-0006 §3; §11 ranks it sixth). It was started now because its path
+  to EXP-0044's addendum, due by 02:30:00Z, needs a batch committed in one session and run in a
+  later one. Record: `research/experiments/EXP-0045-linker-v2.md`.
+  - **The measures and the size bound came first** (§1, hashed at 20:14:29Z, before any v2 code;
+    byte copy `research/experiments/EXP-0045/record_at_bound.md`). Only the controls had been
+    measured. The bound: pooled rendered characters at most 1.25 times linker v1's, over the same
+    tasks and workspaces. For EXP-0044 it reads: arm 3S2's pooled characters over the 8 tasks at
+    most 1.25 times arm 3S's.
+  - **The candidate,** `tbs/candidates/linker_v2.py`, adds descriptions before v1's rule 6. A
+    description's head links the concept whose best label shares at least two of its words. A
+    description with an entry is covered whole, so a source named in its tail is never linked.
+    Its compile function is a new file, `tbs/candidates/packet02_linker_v2.py`. Linker v1 is the
+    control, unchanged.
+  - **Three measured versions; the third was frozen at 20:23:31Z.** On development data only
+    (EXP-0024's 10 tasks and EXP-0034's 14, with the 14 blind senders' workspaces), by the
+    record's rule:
+
+    | Group | Carried, v1 to v2 | Size ratio (bound 1.25) |
+    |---|---|---|
+    | EXP-0024, authors' workspaces | 55 to 58 | 0.9494 |
+    | EXP-0034, authors' workspaces | 57 to 65 | 1.0120 |
+    | EXP-0034, senders' workspaces | 44 to 65 | 1.2430 |
+
+    On the 24 labelled tasks, correct links rose from 87 to 96 and wrong links fell from 23 to 9.
+    Linker v1's rows reproduce the registered Q4 details. The size margin on the senders'
+    workspaces is thin. These are development numbers, not a test.
+  - **Frozen:** pool entry `linker_v2` at `frozen` (`research.pool check`: ok, 8 candidates);
+    `research/frozen.json` lists linker v2, its compile function and the batch scorer (182
+    entries).
+  - **Blindness:** no v3 task, author reply or `exp_0044_briefs.py` was opened; every search
+    skipped the v3 folder. `heldout.json` (`915f30f9aa0c...`) was merged before the freeze.
+- **Its code review and held-back batch** (ADR-0006 §3), both by fresh general-purpose subagents
+  launched at about 20:27Z in one message. Their briefs were hashed at 20:26:39Z, and each prompt
+  named only its brief. Neither started subagents.
+  - **REV-0008, the code review,** reported at 20:38:28Z (692 s, 57 tool uses, 136,829 tokens):
+    11 findings. The Developer reproduced all of them on the frozen file
+    (`research/experiments/exp_0045_rev_repro.py`, 16 of 16 deterministic cases, pinned by a test;
+    F8's timing too). None is fixed. Two are high: F1, an undocumented possessive cut that makes
+    "the project's" the whole head, and F2, heads that take in verbs, so a second concept named in
+    the tail is never linked. The domain check found no word of the 8 held-out domains in any rule
+    or word list. It found two borderline words in docstring examples (F9 and F10). The pool
+    entry is at `reviewed`, and its `next` lists the fixes for a v2.1.
+  - **REV-0009, the batch,** reported at 20:37:43Z (645 s, 14 tool uses, 130,377 tokens). The
+    Developer hashed it at 20:37:44Z without opening it: 38 items (22 spec, 16 meaning), 35
+    require and 17 forbid entries, and 67 mentions (51 defined, 16 gaps), sha256 `688d72dedab1...`.
+    Tier `committed`; its first run is for session 58 or later. Its scorer,
+    `research/review/linker_batch.py`, was written from the brief before the batch existed (10
+    tests), and is listed in `research/frozen.json` with the batch (183 entries).
+    - The pass rule, fixed by the brief: no fault; no miss or leak on the spec items; and, pooled
+      over the meaning items, no more wrong links and no fewer correct links than linker v1.
+    - The writer disclosed a tilt that favours any linker that covers descriptions: person
+      concepts carry first-name aliases, which v1 links inside descriptions.
+    - It also disclosed that it read the candidate file to line 140, past the docstring.
+  - **For EXP-0044:** the addendum needs `batch_passed`, and it is due by 02:30:00Z. If the batch
+    fails, a dated note drops arms 3L2 and 3S2. A v2.1 would need its own freeze, review and
+    committed batch before then.
+- **Also drafted:** `RELEASE_NOTES.md` (ADR-0006 §2), stating what is in the release, where the
+  evidence is, the draft defaults and the known limits. `tbs.__version__` is still `0.1.0`. Every
+  harness case imports `tbs/__init__.py`, so the bump is left for the start of a session, after
+  its start check.
+- **An early full suite** (20:33Z to 20:36:25Z): 1,259 tests OK (skipped=1), session 56's 1,230
+  plus this session's 29.
+- **Final checks, on the final tree** (session 57's files uncommitted until the runner commits
+  them):
+  - `python3 -m research.reproduce`, 20:40:10Z to 20:41:23Z, exit 0. It printed 41 cases: 33
+    match, 6 needs local transcripts and 2 not reproducible. Run-time inputs were 279 tree files
+    opened by 33 runs, and uncommitted inputs 0. So no case reads a file this session added or
+    changed.
+  - `python3 -m gates check`, to 20:44:29Z, exit 0, all 5 gates passed: `evaluator_integrity`,
+    `no_secrets`, `file_size`, `unit_tests` (1,259 tests OK, skipped=1) and
+    `benchmark_non_regression` (F1 0.9388, equal to the champion).
+  - `python3 -m research.frozen check`: ok, 183 entries. `research.pool check`: ok, 8 candidates.
+    `research.review check --git`: ok, 9 records.
+  - `python3 -m research.install_check --worktree`: 10 of 10 commands match, on 759 files, exit 0.
+  - After these checks, only this report changed. No test reads it, and the harness run above
+    shows that no case does either.
+- **Cost.** No experiment model calls. Two subagents, the Reviewers, reported 136,829 and 130,377
+  tokens; the ledger misses them. The session did not end its turn before its final reply, so its
+  ledger row should be whole.
+- **Searches.** Every content search this session ran skipped
+  `research/benchmarks/cross_context_v3/`. Each used Grep with no glob, or on named files, and no v3
+  file appeared in any result. Glob lists file names only, and it returned no v3 file. The session
+  opened no v3 task, no author reply and not `exp_0044_briefs.py`. The code Reviewer read `PLAN` there, as
+  its brief allowed. The batch writer opened nothing on the held-out paths.
