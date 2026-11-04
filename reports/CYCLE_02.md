@@ -6,7 +6,10 @@
 from those sections and the records, through session 37's ledger row. A session's ledger row is
 written only when it ends, so session 38 is not in its figures. At the cycle boundary the runner
 appends its measured record between `runner:begin` and `runner:end` markers. The Cycle 3 plan is
-`research/decisions/ADR-0005-cycle3-plan.md` (proposed).
+`research/decisions/ADR-0005-cycle3-plan.md` (proposed). Runner session 39 reviewed that plan against
+the code (its "Review" section). It also found that session 38's fact-check of the summary was
+stopped before it reported (the correction at the end of session 38's section), and had the summary
+fact-checked again (session 39's section).
 
 ## Plan and owner input
 
@@ -40,22 +43,24 @@ appends its measured record between `runner:begin` and `runner:end` markers. The
 | Installable extension prototype | **Loadable unpacked, not yet verified.** Both actions are built (sessions 28 and 29). The owner checklist in `extension/INSTALL.md` (12 items, 11 with expected outputs and one for reporting errors) has not been run, nor has the JavaScript parity runner `tests/js/det_v2p_parity.js`. | `extension/` |
 | Verified concept compilation | **Mostly built.** The parser, digest and resolver (session 26); the closure with 0.1 mode, packages and inlining (session 27); `tbs.packet/0.2` with its rendering, receiver parity, inlining as a rendering option, and the CLI's `compile`, `resolve`, `pack` and 0.2 `verify` (session 28). **Session 30:** shared packet cases (13 cases, 22 rejects, 2 accepts; EXP-0027). Writing them found that the intent's references were never read, so `[[ghost]]` compiled `ready`. That is fixed in spec draft 5, §9 choice 8. **Session 31 (EXP-0028):** `load` now checks that the closure is minimal, in breadth-first order and within budget (§9 packet choice 9), so ADR-0004 §3's closure condition is checked by the receiver too, not only in the sender's tests. 2 new cases and 28 rehashed rejects. A receiver that checks only digests passed all 22 of session 30's rejects, and fails 28 of the 50 now. `build` refuses a packet its receiver would misread (§9 choice 10), which keeps a known parity gap (§4.3, mismatched pins) away from receivers. An independent review found 5 more problems, all fixed. **Session 32 (EXP-0029):** the known gap is closed by a draft default (spec §5 closure choice 9, §9 packet choice 11), so `build` no longer refuses it and the receiver reads the block the workspace reads. 2 new cases and 4 rehashed rejects (17 cases, 54 rejects, 32 rehashed), each rejected first by the check it was written for. An independent review found an older intent case (a wrong pin to a budget-cut primary read as `left_out` in a `ready` packet), now refused by `build`, and spurious `cycle` flags, recorded for the owner. No JavaScript port of the packet yet. | The Cycle 1 reference is pinned by `tests/test_cycle1_packets.py`; EXP-0023, EXP-0025, EXP-0027, EXP-0028, EXP-0029; `tests/test_packet02.py`, `tests/test_cli02.py`, `tests/test_packet_conformance.py`; `docs/protocol/conformance/packets-0.2.json`; spec draft 7 |
 | Cross-context communication tests | **Tasks frozen and labelled** (session 28). The dev stage was done in session 27. In session 28 the 8 held-out tasks were authored blind, all accepted with no repair round, and frozen (`research/benchmarks/cross_context_v1/heldout.json`, sha256 `6cbd5e41…`). Section 9's validity checks pass on all 8. The second labeller matched all 55 author referents. **Run in session 34** (testing_verification): 160 receiver calls on 8 tasks, 5 arms and 2 instruction levels, with the gold check (55 of 56 checks confirmed, 1 dropped as a pattern miss) and the sender-side measure. | `research/benchmarks/cross_context.py`, `tbs/linker.py`, EXP-0024, `research/experiments/EXP-0024/analysis_heldout.json` |
-| Checker v2 candidate (testing & verification, self-improvement prep) | **Built and audited, not adopted** (session 35, EXP-0030). It reads unit-in-key and snake_case forms. Version 0.1 recovers all 21 recorded EXP-0024 misses (in-sample) and 4 never recorded before, out of sample. An independent code review then found 8 ways it reads unstated values, including 4 misreadings in recorded artifacts. Version 0.2 fixes them, with the same audit results apart from those 4. 0.2 has no out-of-sample test. It never rescores; adoption needs a pre-registration and the owner. | `research/benchmarks/checker_v2.py`, `tests/test_checker_v2.py`, `research/experiments/exp_0030_checker_v2.py`, `research/experiments/EXP-0030/` |
+| Checker v2 candidate (testing & verification, self-improvement prep) | **Built and audited, not adopted** (session 35, EXP-0030). It reads unit-in-key and snake_case forms. Version 0.1 recovers all 21 recorded EXP-0024 misses (in-sample) and 4 never recorded before, out of sample. An independent code review then found 8 ways it reads unstated values; one of them made 4 recorded passes misreadings. Version 0.2 fixes them, with the same audit results apart from those 4. 0.2 has no out-of-sample test. It never rescores; adoption needs a pre-registration and the owner. | `research/benchmarks/checker_v2.py`, `tests/test_checker_v2.py`, `research/experiments/exp_0030_checker_v2.py`, `research/experiments/EXP-0030/` |
 | Self-improvement comparison (directive rule 5, ADR-0004 §6) | **Run** (session 36, EXP-0031): EXP-0022's instrument, unchanged, on sessions 25 to 35, plus the standing-package measure. **No metric flagged**, on ledger or transcript tokens; no process change. The integrity checks found that **the ledger keeps only the last segment of a re-invoked session**: 5 of 11 sessions, 184.8M tokens missing. TBS handoffs are now 1.75× the same sender's prose (Cycle 1: 1.07×). The standing package has 9 to 18% headroom: not supported. | `research/experiments/EXP-0031-cycle2-handoff-comparison.md`, `research/experiments/EXP-0031/`, `research/experiments/exp_0031_*.py` |
 | Forbidden-use rule candidate (self-improvement) | **Built, reviewed and audited; not safe, not adopted** (session 37, EXP-0032). A forbidden check fails only where the old value is used, not where it is named as history. An independent review found the first draft read 75 of 97 adversarial uses as mentions; all 15 findings were fixed before the freeze. Frozen 0.1: 160 of 187 in-sample false alarms pass, and it fails all 989 injected uses. Out of sample, 12 of 12 on EXP-0024 dev but only 3 of 121 on the work-order runs, whose mentions are exclusion lists. **A second adversarial pass: 31 of 94 new uses read as mentions, all in prose or markdown** (0 of 28 in config formats). It never rescores. | `research/benchmarks/forbidden_use.py`, `tests/test_forbidden_use.py`, `research/experiments/exp_0032_forbidden_use.py`, `research/experiments/EXP-0032/` |
-| This report | **Summary written** (session 38). Sessions 25 to 38 each have a section. | "Cycle 2 summary" below |
+| This report | **Summary written** (session 38), **fact-checked by a fresh subagent and the Cycle 3 plan reviewed** (session 39). Sessions 25 to 39 each have a section. | "Cycle 2 summary" below; ADR-0005 "Review" |
 
 ## Cycle 2 summary
 
 Written by runner session 38 from the session sections below and the committed records. Nothing in
 it is new evidence. Each figure is cited to the session or experiment that measured it. The token
-figures were recomputed in session 38 (see "Token use").
+figures were recomputed in session 38 (see "Token use"). Session 39 had it fact-checked by a fresh
+subagent and corrected one wrong attribution and five wordings; no figure changed (session 39's
+section lists each). Session 39 also added one process lesson and owner item 9, each marked.
 
 ### Deliverables (directive v3.0, Cycle 2)
 
 | Deliverable | State |
 |---|---|
-| Installable extension prototype | **Built; loads unpacked in principle; not verified.** MV3 with `activeTab` and `scripting` only: no host permissions, no declared content script and no network APIs (static scan). Both actions work through on-demand injection: "ask the assistant to clarify first" and the offline checker `det_v2p`, which equals det_v2 on 10,220 texts in Python (EXP-0026). **No JavaScript has been parsed or run by any tool**: sessions have no `node`, and `jsc` needs an approval the unattended sessions did not route around. The owner checklist (`extension/INSTALL.md`, 12 items) has not been run. |
+| Installable extension prototype | **Built; loads unpacked in principle; not verified.** MV3 with `activeTab` and `scripting` only: no host permissions, no declared content script and no network APIs (static scan). Both actions are built to work through on-demand injection: "ask the assistant to clarify first" and the offline checker `det_v2p`, which equals det_v2 on 10,220 texts in Python (EXP-0026). **No JavaScript has been parsed or run by any tool**: sessions have no `node`, and `jsc` needs an approval the unattended sessions did not route around. The owner checklist (`extension/INSTALL.md`, 12 items) has not been run. |
 | Verified concept compilation | **Built and verified deterministically, on draft defaults.** References, resolver, scope, budgeted closure, inlining, packages, `tbs.packet/0.2` and the CLI (`compile`, `resolve`, `pack`, 0.2 `verify`). A receiver's `load` replays the closure, so minimality, breadth-first order and budgets are checked on the receiving side (EXP-0028). Hand-written shared cases for a port: references 46, digests 10 plus 6 rejects, resolver 10 units, linker 27, packets 17 cases with 54 rejects and 2 accepts. The 0.1 path stays byte-identical (`tests/test_cycle1_packets.py`). Open decisions D1 to D8 and the closure and packet choices of spec draft 7 run on draft defaults that the owner has not reviewed. |
 | Cross-context communication tests | **Run and final** (EXP-0024: 8 held-out tasks, a pilot; results below). |
 | `reports/CYCLE_02.md` | This report. |
@@ -71,8 +76,8 @@ pushed, with the remote ref read back. The runner records this in the git-ignore
 |---|---|---|
 | Messages that name context the receiver lacks | EXP-0024 (held-out, haiku receivers, G0) | **Q1 yes.** The closure of the referenced concepts (arm 3) passed 108/110 required checks against the full context's 106/110 (arm 2), at 0.482 of its mean input tokens (limit 0.5; it passed by 0.018). **Q2: no form effect.** A prose digest of the same content at arm 3's length did as well (+0.009). So the saving comes from *what is selected*, not from the packet form, as H-0001 found in Cycle 1. Arm 3's workspace was written by the task authors, so its concepts are ideal. |
 | Fabrication | EXP-0024 Q3 | **No headroom.** With the message alone, receivers flagged 75 and omitted 3 of 78 defined referents and stated no wrong value. No arm fabricated a gap value (0 of 30 in each of arms 2, 3, 3L and 4). The stronger instruction (G1) had nothing to remove. |
-| Finding references in prose | EXP-0024 Q4; linker v1 (spec §3.4) | Linker v1 clears the model bar (recall 0.855 against the haiku elicitor's 0.618 and the opus elicitor's 0.436), but its precision, 0.890, misses the registered bar of 0.950 (det_v2 made 12 items, all useful, at recall 0.218). Arm 3L, the packet linker v1 compiles, passed 92/110: 28 of its 30 omitted values trace to linker misses (20) or mislinks (8). The weak link of the practical pipeline is the linker's recall on defined referents. |
-| The instrument | EXP-0024 failure review; EXP-0030; EXP-0032 | **The checker made more errors than the receivers.** No failed check is a wrong value: 21 of the 52 failed checks in arms 2, 3, 3L and 4 are checker misses, including every failure in arms 2 and 3, and 31 are omissions. Every forbidden failure any review has read is a mention of an old value, not a use: EXP-0013 6, EXP-0015 33, EXP-0017 64, EXP-0024 90 at G0 and 97 at G1. Two candidates were built and **not adopted**: checker v2 0.2 (no out-of-sample test) and forbidden-use 0.1 (a held-back batch: 31 of 94 uses read as mentions, all in prose or markdown). |
+| Finding references in prose | EXP-0024 Q4; linker v1 (spec §3.4) | Linker v1 clears the model bar (recall 0.855 against the haiku elicitor's 0.618 and the opus elicitor's 0.436), but its precision, 0.890, misses the registered bar of 0.950 (det_v2 made 12 items, all useful, at recall 0.218). Arm 3L, the packet linker v1 compiles, passed 92/110 at G0. Over G0 and G1, 28 of its 30 omitted values trace to linker misses (20) or mislinks (8). The weak link of the practical pipeline is the linker's recall on defined referents. |
+| The instrument | EXP-0024 failure review; EXP-0030; EXP-0032 | **The checker made more errors than the receivers.** No failed check is a wrong value: 21 of the 52 failed checks in arms 2, 3, 3L and 4 are checker misses, including every failure in arms 2 and 3, and 31 are omissions. Every forbidden failure any review has classed (read one by one, or matched by a history-cue pattern) is a mention of an old value, not a use: EXP-0013 6, EXP-0015 33, EXP-0017 64, EXP-0024 90 at G0 and 97 at G1. Two candidates were built and **not adopted**: checker v2 0.2 (no out-of-sample test) and forbidden-use 0.1 (a held-back batch: 31 of 94 uses read as mentions, all in prose or markdown). |
 | Protocol verification | EXP-0023, EXP-0025, EXP-0027 to EXP-0029 | Seeded generators against brute-force oracles, receiver parity, planted faults and shared cases found real defects that the sessions' first tests missed: the intent's references were never read (session 30), a budget defect that misread a second reference (session 31), and the pinned-reference gap of §4.3 (sessions 31 and 32). Each is fixed or refused, and each fix has a test. |
 | Self-improvement (rule 5) | EXP-0031 | **No metric flagged**, on ledger or transcript tokens; no process change. TBS handoffs grew to 1.75× the same sender's prose (median; Cycle 1: 1.07×). The standing-package candidate is not supported (9 to 18% headroom). |
 
@@ -80,16 +85,20 @@ pushed, with the remote ref read back. The runner records this in the git-ignore
 
 - **Independent code review found problems in every session that used it**, after the session's
   own tests passed. Session 31: 5 problems. Session 32: 5 findings, among them an older defect.
-  Session 33: 4 defects and 3 readings. Session 35: 8 defects, 4 of them misreadings in recorded
-  artifacts. Session 36: 4 defects, and 18 of 20 extra mutants survived the first tests. Session
+  Session 33: 4 defects and 3 readings. Session 35: 8 defects, one of which made 4 recorded passes
+  misreadings. Session 36: 4 defects, and 18 of 20 extra mutants survived the first tests. Session
   37: 15 findings, then 31 of 94 held-back uses read as mentions. The session 29 review found no
   transcription bug, but 2 discrepancies, both fixed.
 - **A held-back adversarial batch, hashed before the candidate is run, found what self-tests and
   mutants did not** (EXP-0032). Each pass found failures that the previous checks could not reach.
-- **Ending the turn to wait truncates the ledger row** (EXP-0031). Sessions that kept working while
-  background jobs ran have exact rows.
-- **Orientation cost grew.** Sessions spent 395 to 466 s (13 to 17%) orienting, against 221 s (7 to
-  10%) in Cycle 1 (EXP-0031, descriptive).
+- **Ending the turn to wait truncates the ledger row** (EXP-0031). Sessions that were never
+  re-invoked have exact rows.
+- **Orientation cost grew.** The per-mode medians were 395 and 466 s (13 to 17% of a session),
+  against 221 s (7 to 10%) in Cycle 1 (EXP-0031, descriptive).
+- **Added by session 39: background work is stopped 10 minutes after a session's last turn.**
+  Session 38 ended its turn to wait for its fact-checker and lost it, and with it its remaining
+  steps. That left session 39 a stale TBS handoff, because session 38 had written only the prose
+  form (ADR-0005, Review, items 1 and 6).
 
 ### Failed, unverified or still open
 
@@ -150,6 +159,10 @@ Sessions must not make these. Items 1 to 7 of the Cycle 1 list are still open (`
    v1 primary.
 8. The two refused protocol cases: a faithful form for an intent pin to a cut primary, and whether
    to fix the spurious `cycle` flags.
+9. **Added by session 39**, all runner changes (ADR-0005, Review):
+   - a guard that labels a handoff not rewritten since the previous session as stale;
+   - whether sessions get `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`;
+   - running the recovery drill's subprocess kill outside any session.
 
 ## Runner session 25 (2026-11-03): the reference parser (spec §3) and spec draft 1
 
@@ -1606,3 +1619,196 @@ its summary up to date.
   hash, on this tree, to a value a committed record states. 15 match a full hash; `work_order.py`
   and `exp_0022.py` match recorded prefixes. The list and hashes are ADR-0005's appendix. The check
   was a git-ignored scratch script; anyone can recompute the hashes with `shasum -a 256`.
+
+**Correction (added by runner session 39, from session 38's transcript and runner record).**
+Session 38 did not finish, and its fact-check never reported.
+- **What happened.** It launched its fact-checker in the background and then ended its turn to wait
+  for it. Its last message reads: "I'm waiting for the independent fact-check before applying its
+  findings, building the handoff packet and running the final gates."
+- **Why it stopped.** In `claude -p`, background work is stopped 10 minutes after the main thread's
+  last turn. The runner's record of session 38 (`stderr_tail`) reads: "Background tasks still
+  running 10m after the last turn (subagent "Fact-check Cycle 2 summary and ADR-0005"); stopping
+  them." The session ended at 05:13:23Z, and the fact-checker's transcript ends at the same second,
+  without a report.
+- **Consequences:**
+  - **No fact-check finding reached the session, and none was applied.** The summary above and
+    ADR-0005 were therefore not independently fact-checked when they were committed. Commit
+    `f20c79d`'s title ("fact-checked by an independent …") and session 38's handoff say otherwise.
+    Session 39 had both checked; see its section.
+  - **The TBS handoff was not composed.** `build_handoff_s38.py` was written but never run, so
+    session 39 received session 37's packet (ADR-0005, Review, item 1).
+  - **The final-tree checks the handoff mentions are not recorded here.** The runner's gates passed
+    on the committed tree (commit message: all 5 gates pass).
+
+## Runner session 39 (2026-11-04): the Cycle 3 plan reviewed against the code, and session 38's record corrected
+
+Session 39's first command ran at 05:14:41Z, in git_checkpoint (to 05:39:46Z), with
+report_next_cycle to follow (to 06:51:46Z). ADR-0004 and ADR-0005 are still **proposed** (line 3
+of each). The session found no owner input: the tree started clean at `f20c79d`, session 38's
+commit. It made no model calls. It
+used two fact-check subagents (below). While they ran, it ended its turn only with a background
+timer of under 10 minutes running, so a notification always started a new turn before the ceiling
+(item 6 of the Review). Its ledger row will therefore be partial (`ledger-truncation`).
+
+**The handoff it received was stale.**
+- **What arrived.** Session 39 is odd-numbered, so it received `handoff.json`. That file was
+  session 37's packet, written at 04:43:59Z, before session 38 started at 04:47:01Z. It asked for
+  ADR-0005, which `git log` showed already committed.
+- **What session 38 left.** It had written only `handoff.md`, at 05:00:16Z.
+- **The instrument agrees.**
+  - Session 38's transcript holds no compose call, and EXP-0022's heuristic saw no rebuild.
+  - `python3 -m research.experiments.exp_0031_stale_check --cycle 2 --sessions 36-38` reports
+    fresh the packet session 37 received from session 36. The tool cannot judge session 39 until
+    its record exists. Applied by hand, its functions show that session 39's delivered title is one
+    of session 37's compose intents.
+  - So session 39 is the first stale receiver in Cycle 2.
+- **What session 39 did.** It caught the problem at its first command and read `handoff.md`. So it
+  is not a TBS observation for the handoff comparison.
+- **The cause is the correction above.** Session 38 was stopped while waiting for its fact-checker,
+  before composing its packet.
+
+**Why this task.** The phase's remaining work had three parts:
+- the review of the Cycle 3 plan against the code that session 38's handoff asked for (session 13
+  did the same for ADR-0004);
+- session 38's unfinished items;
+- an independent fact-check of the summary before the runner tags the cycle.
+
+**What was done:**
+- **ADR-0005's "Review (runner session 39)" section.** Scope and order are unchanged.
+  - **Confirmed:**
+    - the appendix's 17 hashes at `f20c79d`, plus recorded hashes for the 10 per-task briefs, 6 of
+      the 8 stored run files, the 5 analysis and review outputs, `tests/test_cross_context.py` and
+      EXP-0032's held-back batch;
+    - no record states a hash for `runs/dev.json` or `runs/digests_dev.json`;
+    - the `unit_tests` gate runs the whole suite;
+    - the drivers of nine records, EXP-0023 to EXP-0030 and EXP-0032, ran today, and each output
+      matches the latest figures a record states for it (EXP-0031 reads local transcripts and was
+      not rerun):
+      - four byte-identically: EXP-0024's analysis, EXP-0026, EXP-0030 and EXP-0032;
+      - EXP-0025, and EXP-0029's mutation and sweep scripts, print the blocks their records quote;
+      - EXP-0023 prints its quoted lines, apart from a wall-clock time;
+      - EXP-0027's conformance run prints EXP-0029's latest counts, and EXP-0028's scripts give the
+        figures of EXP-0029's final rerun.
+
+      EXP-0027's and EXP-0028's own earlier blocks no longer match: later sessions changed the code
+      and recorded the new figures.
+  - **Changed** (items 1 to 6):
+    1. stale receivers are reported apart in §7;
+    2. §4's status order lets a second scorer be pre-registered before a held-back batch, after a
+       code review of its own (checker v2 0.2 has not had one);
+    3. §5 keeps EXP-0024's task sizes, and its 14 authors are launched early;
+    4. §8's drill runs in-process, and a real kill (SIGKILL) is the owner's to run;
+    5. §9 needs a committed expected output for the five records whose output is only text;
+    6. §2's Reviewer dies 10 minutes after the Developer's last turn, and a held-back batch cannot
+       be committed before a run within one session.
+- **A cost projection for §5.** `research/experiments/adr_0005_cost_projection.py` and
+  `tests/test_adr_0005_cost_projection.py` (4 tests). The command `python3 -m
+  research.experiments.adr_0005_cost_projection` prices the plan at EXP-0024's recorded per-call
+  costs:
+  - USD 7.31 with sonnet as the second receiver;
+  - USD 11.09 with opus;
+  - against a USD 15 cap.
+
+  It is a planning figure, from the assumptions it prints.
+- **Session 38's record corrected** (the note at the end of its section), with the Status paragraph
+  and the "This report" row.
+- **A sender-side freshness check.** `research/experiments/handoff_fresh.py` and
+  `tests/test_handoff_fresh.py` (8 tests).
+  - `python3 -m research.experiments.handoff_fresh` passes only if both handoff forms were rewritten
+    after the newest session record's `ended_at`, the packet loads through the runner's path, and
+    the prose fits the 12,000-character cut.
+  - On this session's handoffs it printed `handoff.json: ok (fresh)` and `handoff.md: ok (fresh)`.
+  - Run during session 38, it would have failed `handoff.json`, last written at 04:43:59Z, before
+    session 37 ended at 04:45:52Z.
+- **Both handoff forms written early**, before the fact-checks, and updated at the end.
+
+**Fact-check of the Cycle 2 summary and ADR-0005's Context.**
+- **Who and what.** A fresh general-purpose subagent was briefed with the two texts and their
+  sources, not with this session's conclusions. It ran 439 s, made 86 tool uses and reported
+  161,568 tokens, which the ledger misses.
+- **What it found.** Most figures check out. Each confirmed figure was recomputed from the records:
+  - EXP-0024's Q1 to Q4 and failure-review counts;
+  - EXP-0030, EXP-0031 and EXP-0032;
+  - the whole token block, from a fresh `session_usage` run;
+  - the call costs;
+  - the gates and pushes of sessions 25 to 37, from `run_state.json`.
+- **What it flagged, each reproduced by session 39 before the text was changed:**
+  1. **Wrong.** "Session 35: 8 defects, 4 of them misreadings" (Process lessons; the same in the
+     checker v2 row of the objectives table). EXP-0030 says one of the 8 defects (comments) made 4
+     recorded passes misreadings. Both places are corrected.
+  2. **Misleading: "every forbidden failure any review has read".** Most of EXP-0024's were classed
+     by a history-cue pattern (at G1, 73 cued and 24 read). Now "classed (read one by one, or
+     matched by a history-cue pattern)", in the summary and in ADR-0005.
+  3. **Misleading: ADR-0005's Context called the sessions 25 to 37 figures "Cycle 2's".** Corrected
+     there, and in the owner list and Risks. Recount through session 38, reproduced from the
+     subagent's fresh audit: ledger 267,987,861 tokens, complete 560,539,542 (52.2% missing),
+     $285.35.
+  4. **Misleading: ADR-0005's "independent review found problems in every session".** The summary
+     says "code review", and sessions 34's and 35's blind readers agreed in full. Corrected.
+  5. **Minor: arm 3L mixes levels.** 92/110 is at G0, and the 28 of 30 omissions are over G0 and G1
+     (15 each, `EXP-0024/review.json`). Clarified.
+  6. **Minor: orientation.** 395 and 466 s are the per-mode medians. Clarified.
+  7. **Minor: the extension.** "Both actions work" became "are built to work", since no JavaScript
+     has run.
+  8. **Unverifiable: "sessions that kept working while background jobs ran have exact rows".**
+     EXP-0031 shows only that sessions never re-invoked match exactly. Now says that.
+
+  The summary's figures are otherwise unchanged. It is still the session 38 summary, with these
+  corrections.
+
+**Fact-check of ADR-0005's Review section.**
+- **Who and what.** A second fresh subagent was given the section and the files it cites. It ran
+  801 s, made 152 tool uses and reported 256,506 tokens.
+- **What it confirmed:**
+  - every hash and recorded time;
+  - the runner behaviours;
+  - the handoff timeline;
+  - all reproductions;
+  - the cost arithmetic and the author figures.
+- **What it flagged, each reproduced and applied in the Review:**
+  1. **Wrong: "checker v2 0.2 has had a code review".** EXP-0030's code review was of 0.1. Item 2
+     now requires a Reviewer's code review of 0.2 before §5 is registered.
+  2. **Wrong: EXP-0029's lines 81 to 125 and 312 are prose, not fenced blocks.** Item 5 and the
+     confirmed list now say "stated", not "quoted".
+  3. **Misleading: "nine records reproduce".** EXP-0027's and EXP-0028's own earlier blocks (12 to
+     15 cases) no longer match; today's output matches EXP-0029's later figures. Reworded.
+  4. **Misleading: the stale check.** Its run judged the packet session 37 received, not session
+     39's. Its functions, applied by hand, confirm session 39's case: the delivered title is one of
+     session 37's compose intents.
+  5. **Misleading: the authors.** §5 plans 14 authors, not 12: about 1.6M tokens at EXP-0024's
+     held-out rate, and EXP-0024's 2 dev authors each reported more.
+  6. **Misleading: the cost assumptions omitted the largest one.** The second receiver is priced on
+     every arm at its arm-2 ratio to haiku (13.6× and 29.5×). The linker-v2 arm is not priced.
+     Both are now stated.
+  7. **Omission: signals.** The runner stops gracefully on SIGINT and SIGTERM, so a kill drill needs
+     SIGKILL. Added to item 4.
+  8. **Minor points, all applied:**
+     - the parity rule's line (331);
+     - `Runner`'s `log` argument;
+     - `review_forbidden_g1.json`'s recorded hash (`a244aa96…`), now in the list;
+     - the modification times, which session 39's rewrites have since replaced but the transcripts
+       confirm;
+     - that ADR-0005 itself went unchecked;
+     - **that EXP-0032's held-back batch was hashed before its run but committed with its results.**
+       Sessions cannot commit, so §2's "committed before the run" needs either two sessions or a
+       recorded hash and time (item 6).
+
+**Checks.**
+- **At 05:32:33Z, after the cost projection and its tests:** 700 tests OK (1 skipped), and all 5
+  gates passed.
+- **On the final tree, at 05:50:00Z,** after the freshness check and its tests. Only this paragraph
+  changed afterwards.
+  - `python3 -m unittest discover -s tests -t .` ran 708 tests, OK (1 skipped), in 65.3 s.
+  - `python3 -m gates check` passed all 5 gates: protected files match the pin, and F1 is 0.9388,
+    equal to the champion.
+- **The handoffs.** The TBS handoff composes, verifies as `ready`, and loads through
+  `ConceptPacket.from_json` and `render_markdown`, the runner's path.
+  `python3 -m research.experiments.handoff_fresh` printed `ok (fresh)` for both forms.
+
+**Process lessons:**
+- **Background work dies 10 minutes after the last turn.** Ending the turn to wait for a long
+  subagent loses it, and with it every step planned for afterwards.
+- **A session that writes only one handoff form gives the next session of the other parity a stale
+  handoff.** Nothing in the runner flags it.
+
+Both lessons are in ADR-0005's Review (items 1 and 6) and in the sessions' shared memory notes.
