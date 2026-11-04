@@ -349,7 +349,11 @@ class MaskTest(unittest.TestCase):  # V3
 
     CHANGED_LINES = {("EXP-0023", "stdout"): 1, ("EXP-0026", "stdout"): 1, ("EXP-0035/batch", "out"): 61,
                      ("EXP-0031/standing", "out"): 2, ("EXP-0031/stale-check", "out"): 2,
-                     ("EXP-0031/ledger-check", "out"): 1}
+                     ("EXP-0031/ledger-check", "out"): 1,
+                     # session 51: EXP-0031's instrument on Cycle 3; the same two lines (head and
+                     # ledger), and the ledger check has no head
+                     ("EXP-0043/standing", "out"): 2, ("EXP-0043/stale-check", "out"): 2,
+                     ("EXP-0043/ledger-check", "out"): 1}
 
     def test_masks_change_only_the_pinned_lines(self):
         """A broader mask changes more lines of the committed output, and fails here."""

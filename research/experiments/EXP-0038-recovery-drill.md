@@ -37,9 +37,24 @@
     interrupts, and the gate verdicts written by then). A test pins the gates kill inside the
     gate call, before the verdict file (E10), so 12 tests now. The result dicts gain
     `kill_frames` and `gate_files_at_kill`; nothing else in them changed.
+  - **Update, runner session 51:** two more runner defects from the second review are pinned as
+    observed, and E3 is pinned as gone under the real restart. There are 15 tests now, and the
+    runner code is unchanged.
+    - **E3:** at every point, the candidate point included, both tags' targets and both work
+      commits are in the remote dev branch's history, and each checkpoint's pushed claim is true.
+      E3 was version 2's, without `ensure_branch`.
+    - **E7, the push point.** The killed session's record never gets `integrated`, so the cycle
+      report reads `Sessions: 4 (3 committed after passing gates)`, though that session's commit is
+      on the remote dev branch.
+    - **E6, the checkpoint_tag point.** Cycle 1's `work_commit`, in both `cycle_01.json` and the
+      state, names the first checkpoint commit, not session 4's work commit.
+    - The result dicts gain `state_integrated`, `report_sessions_lines`, `work_commit_subjects`,
+      `commit_subjects`, `tags_on_remote_dev` and `work_commits_on_remote_dev`; nothing else in
+      them changed.
 - Plan: `research/decisions/ADR-0005-cycle3-plan.md` §8 and its Review, item 4 (session 39).
-- Code: `research/experiments/exp_0038_recovery_drill.py` (version 2). Tests:
-  `tests/test_exp_0038_recovery_drill.py` (11 tests, about 25 s).
+- Code: `research/experiments/exp_0038_recovery_drill.py` (version 2 when this line was written;
+  version 3 since session 49). Tests: `tests/test_exp_0038_recovery_drill.py` (11 tests then, 15
+  since session 51, about 26 s).
 - **The first version's account is kept below** (four points, 10 minutes of downtime), followed by
   the second version's run.
 

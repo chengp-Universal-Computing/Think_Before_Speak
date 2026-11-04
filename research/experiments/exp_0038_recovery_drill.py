@@ -253,7 +253,14 @@ def observe(repo: Path, runner: Runner, snap: dict[str, Any]) -> dict[str, Any]:
     ledger_sessions = [r["session"] for r in rows]
     state_sessions = [s["n"] for s in st.get("sessions", [])]
     subjects = _git(repo, "log", "--format=%s").split("\n")
-    tags, accounting, checkpoint_commits = {}, {}, {}
+    remote_dev = _remote_ref(repo, f"refs/heads/{BRANCH}")
+
+    def on_remote_dev_branch(sha: str | None) -> bool:  # E3: is the commit in remote dev's history?
+        return bool(sha and remote_dev) and subprocess.run(
+            ["git", "merge-base", "--is-ancestor", sha, remote_dev], cwd=repo).returncode == 0
+
+    tags, accounting, checkpoint_commits, work_subjects = {}, {}, {}, {}
+    tags_on_remote_dev, work_on_remote_dev = {}, {}
     for k in range(1, CONFIG["cycles"] + 1):
         tag = f"tbs-cycle-{k:02d}"
         target = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}"],
@@ -262,20 +269,29 @@ def observe(repo: Path, runner: Runner, snap: dict[str, Any]) -> dict[str, Any]:
         tags[tag] = {"local": bool(target), "remote": _remote_ref(repo, f"refs/tags/{tag}") is not None,
                      "state_tag": cyc.get("tag"),
                      "points_at_state_checkpoint": bool(target) and target == cyc.get("checkpoint_commit")}
+        tags_on_remote_dev[tag] = on_remote_dev_branch(target)
         cp_path = repo / f"orchestrator/checkpoints/cycle_{k:02d}.json"
         if cp_path.exists():
             cp = json.loads(cp_path.read_text())
             accounting[str(k)] = {x: cp.get(x) for x in ("wall_seconds", "active_seconds", "paused_seconds",
                                                           "idle_seconds")}
+            # E6: which commit the checkpoint file and the state call the cycle's work commit
+            work_subjects[str(k)] = {
+                src: _git(repo, "log", "-1", "--format=%s", sha) if sha else None
+                for src, sha in (("checkpoint_file", cp.get("work_commit")), ("state", cyc.get("work_commit")))}
+            work_on_remote_dev[str(k)] = {"commit": on_remote_dev_branch(cp.get("work_commit")),
+                                          "claimed_pushed": cp.get("work_commit_pushed_verified")}
         checkpoint_commits[str(k)] = subjects.count(f"Cycle {k} checkpoint: report and state snapshot")
-    reports = {}
+    reports, report_sessions = {}, {}
     for k in range(1, CONFIG["cycles"] + 1):
         p = repo / f"reports/CYCLE_{k:02d}.md"
         reports[f"CYCLE_{k:02d}"] = p.read_text().count("runner:begin") if p.exists() else None
+        # E7: the runner block's session count, which counts sessions whose integrated is "committed"
+        report_sessions[f"CYCLE_{k:02d}"] = ([x for x in p.read_text().splitlines() if x.startswith("- Sessions:")]
+                                             if p.exists() else None)
     head = _git(repo, "rev-parse", "HEAD")
     local_dev = _git(repo, "rev-parse", BRANCH)
     tracked = set(_git(repo, "ls-files").split("\n"))
-    remote_dev = _remote_ref(repo, f"refs/heads/{BRANCH}")
     on_remote_dev = _git(repo, "ls-tree", "-r", "--name-only", remote_dev).split("\n") if remote_dev else []
     return {
         "status": st.get("status"),
@@ -299,6 +315,12 @@ def observe(repo: Path, runner: Runner, snap: dict[str, Any]) -> dict[str, Any]:
         "accounting": accounting,
         "tags": tags,
         "report_runner_blocks": reports,
+        "report_sessions_lines": report_sessions,
+        "work_commit_subjects": work_subjects,
+        "tags_on_remote_dev": tags_on_remote_dev,
+        "work_commits_on_remote_dev": work_on_remote_dev,
+        "state_integrated": {str(s["n"]): s.get("integrated") for s in st.get("sessions", [])},
+        "commit_subjects": subjects,
         "pauses": [[p["start"] - START, p["end"] - START, p["reason"]] for p in st.get("pauses", [])],
         "events": sorted({e["kind"] for e in st.get("events", [])}),
     }

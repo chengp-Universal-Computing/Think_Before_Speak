@@ -16,7 +16,31 @@
     covers the modules each driver imports or names, file and module arguments, and every record
     a link cites (W7). EXP-0039/sizes, EXP-0040/sizes and EXP-0041/rev7 now also compare their
     stdout with new captures (W13), so there are 19 capture files. These fixes have had no review
-    either.
+    either. **Update, runner session 51:**
+    - **A third review** (`EXP-0037/review.md`, Third review) found W4 to W10 and W12 to W15 fixed,
+      with gaps in W5, W6 and W7, and W1, W2, W3 and W11 partly fixed. It found 9 new issues:
+      - R1 (medium): "uncommitted inputs" misses every data file a driver opens by a path it
+        builds;
+      - R2 to R9 (low).
+
+      None is fixed yet.
+    - **The registry gains EXP-0043's four cases** (40 in all), with EXP-0031's arguments, masks
+      and limits.
+      - `EXP-0043/standing`, `/stale-check` and `/ledger-check` need local transcripts. Run with
+        `--local` at 15:39:07Z, all three matched their committed outputs, and so did EXP-0031's
+        three.
+      - `EXP-0043/results` is not reproducible, for the reason EXP-0031/results is not: the
+        registered run read session 50's handoff files from the state folder, and session 51
+        overwrote them after the run. Its run-state hash changes with every session as well. A
+        rerun at 15:39:21Z gave rows and analysis equal to the registered ones. Only sender 50's
+        pair (`matched_sender`, and so its median, 4.9724 against 3.3947) and
+        `sources.session_50_handoffs` differed.
+      - The two handoff files are committed in `research/experiments/EXP-0043/handoffs/`, so a
+        small driver could reproduce that pair.
+      - The mask pin, `test_masks_change_only_the_pinned_lines`, now lists the three masked cases.
+        Their counts are 2, 2 and 1 changed lines, as EXP-0031's are: the head and ledger lines.
+        The first full test run after the cases were added failed on that pin, until it was
+        extended.
   - The review is not a `tbs.review/0.1` record in `research/review/records/`. Those are for
     frozen pool candidates, which are never fixed in place. The harness is a tool, fixed in place
     after its review.

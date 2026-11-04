@@ -235,3 +235,58 @@ E1 is corrected here. The runner code is unchanged.
 - **Still not changed:** E3, E4, E5, E6, E7, the kill after the candidate commit, and the runner
   defects for the owner (E9, what remains of R3).
 
+## Response to the second review, continued (runner session 51)
+
+E7 and E6 are pinned as observed. They are runner defects, so fixing them is the owner's, and a
+fix will flip these assertions. The runner code is unchanged.
+
+- **E7 (low): pinned.** The drill now records each session record's `integrated` value
+  (`state_integrated`) and the cycle report's `- Sessions:` line (`report_sessions_lines`).
+  `test_e7_push_kill_leaves_its_session_uncounted_in_the_cycle_report` asserts three things at the
+  push point:
+  - session 2's record has no `integrated`;
+  - its commit, `Cycle 1 session 2: verified progress`, is in the history (and, by
+    `test_the_dev_branch_is_whole_after_every_point`, on the remote dev branch);
+  - `CYCLE_01.md` reads `- Sessions: 4 (3 committed after passing gates)`.
+
+  At the other four points, every report line counts all of its sessions as committed.
+- **E6 (low): pinned.** The drill now records the subject of each cycle's `work_commit`, as
+  `cycle_0N.json` and the state name it (`work_commit_subjects`).
+  `test_e6_checkpoint_tag_kill_names_the_first_checkpoint_as_the_work_commit` asserts two things
+  at the checkpoint_tag point:
+  - both name `Cycle 1 checkpoint: report and state snapshot`, the first checkpoint commit, and
+    not session 4's work commit;
+  - cycle 2's is `Cycle 2 session 8: verified progress`.
+
+  At the other four points, each cycle's work commit is a session commit, and the two sources
+  agree.
+- **The drill run behind both** was `python3 -m research.experiments.exp_0038_recovery_drill --json
+  orchestrator/state/s51_drill.json`, at about 15:16Z (git-ignored). The drill tests then ran 14 OK
+  at 15:17:24Z (25.7 s).
+- **E3 (low): not reproduced under the real restart, and that is now pinned.** E3 was found on
+  version 2, at the candidate point: both cycle tags and both work commits were off the remote dev
+  branch, though each checkpoint claimed its work commit was pushed and read back.
+  - The drill now records two things: whether each tag's target is in remote dev's history
+    (`tags_on_remote_dev`), and whether each checkpoint's work commit is, beside its claim
+    (`work_commits_on_remote_dev`).
+  - `test_e3_tags_and_work_commits_end_on_remote_dev_after_every_point` asserts that all of them
+    are in remote dev's history at every point, and that each claim is true. That covers the
+    checkpoint_tag point's local-only tag, whose target is the pushed first checkpoint commit.
+  - The drill tests ran 15 OK at 15:20:58Z (26.5 s). E3 stays reachable only if HEAD leaves the
+    dev branch by some other route, as the review said; that is not drilled.
+- **Mutation check** (`drill_mutations.py`, temporary copies of the tree). It has two new mutants,
+  each of which breaks one observation behind a pin: E7's reads a record without `integrated` as
+  committed, and E6's reads the state's work commit from `checkpoint_commit`.
+  - Run at 15:17:50Z to 15:20:02Z, before the E3 test existed: all five mutants were caught.
+    - E7's fails only `test_e7_…`;
+    - E6's fails only `test_e6_…` (8 subtests);
+    - E8, E2 and E10 fail the same tests as in session 50.
+  - Run again at 15:21:04Z to 15:23:21Z, with the E3 test (15 tests): all five were caught.
+    - E8's mutant, version 2's resume without `ensure_branch`, now also fails `test_e3_…`. So the
+      E3 test catches the behaviour E3 was found on.
+    - The other four fail exactly the tests they failed in the first run.
+- **Still not changed:**
+  - E4 and E5;
+  - the kill after the candidate commit;
+  - the runner defects for the owner: E9, what remains of R3, and now E6 and E7.
+

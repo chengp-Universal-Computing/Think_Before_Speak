@@ -6,11 +6,14 @@ research/experiments/EXP-0038-recovery-drill.md) are pinned as observed: fixing 
 change, the owner's, and a fix will flip these assertions. The review that widened the drill is
 research/experiments/EXP-0038/review.md (D1 to D9); the second review's E8 (R3 came from the drill,
 which skipped the real restart's ensure_branch) and E2 (assert the lock the runner saw) are answered
-by the drill's version 3 (runner session 49).
+by the drill's version 3 (runner session 49). E10 (where the gates kill is) is pinned since session
+50. E7 and E6 (the report's committed count and the cycle's work commit after a kill) are pinned
+since session 51, and so is E3's absence under the real restart.
 """
 
 from __future__ import annotations
 
+import re
 import signal
 import unittest
 
@@ -111,6 +114,41 @@ class RecoveryDrillTest(unittest.TestCase):
         # record for its call), and its session number is used again in the ledger, as in R1
         self.assertEqual(len(r["state_sessions"]), r["agent_calls"] - 1)
         self.assertEqual(r["ledger_duplicates"], [d.KILL_AT])
+
+    def test_e7_push_kill_leaves_its_session_uncounted_in_the_cycle_report(self):  # E7
+        r = self.res["push"]
+        # the kill came inside integrate's push, so the session's record never got "integrated"
+        self.assertIsNone(r["state_integrated"][str(d.KILL_AT)])
+        self.assertIn(f"Cycle 1 session {d.KILL_AT}: verified progress", r["commit_subjects"])
+        self.assertEqual(r["report_sessions_lines"]["CYCLE_01"], ["- Sessions: 4 (3 committed after passing gates)"])
+        for p in ("session", "gates", "checkpoint_tag", "candidate"):
+            for k, lines in self.res[p]["report_sessions_lines"].items():
+                with self.subTest(point=p, cycle=k):
+                    self.assertEqual(len(lines), 1)
+                    n, ok = re.fullmatch(r"- Sessions: (\d+) \((\d+) committed after passing gates\)", lines[0]).groups()
+                    self.assertEqual(n, ok)
+
+    def test_e6_checkpoint_tag_kill_names_the_first_checkpoint_as_the_work_commit(self):  # E6
+        first_checkpoint = "Cycle 1 checkpoint: report and state snapshot"
+        r = self.res["checkpoint_tag"]
+        self.assertEqual(r["work_commit_subjects"]["1"], {"checkpoint_file": first_checkpoint, "state": first_checkpoint})
+        self.assertEqual(r["work_commit_subjects"]["2"]["checkpoint_file"], "Cycle 2 session 8: verified progress")
+        for p in ("session", "gates", "push", "candidate"):
+            for k, w in self.res[p]["work_commit_subjects"].items():
+                with self.subTest(point=p, cycle=k):
+                    self.assertRegex(w["checkpoint_file"], rf"^Cycle {k} session \d+: verified progress$")
+                    self.assertEqual(w["checkpoint_file"], w["state"])
+
+    def test_e3_tags_and_work_commits_end_on_remote_dev_after_every_point(self):  # E3, under version 3
+        # E3 (version 2): at the candidate point both tags and both work commits were off remote dev,
+        # though each checkpoint claimed its work commit was pushed. Since the real restart's
+        # ensure_branch (E8), every tag target and work commit is in remote dev's history.
+        for p in d.POINTS:
+            r = self.res[p]
+            with self.subTest(point=p):
+                self.assertEqual(r["tags_on_remote_dev"], {"tbs-cycle-01": True, "tbs-cycle-02": True})
+                self.assertEqual(r["work_commits_on_remote_dev"],
+                                 {k: {"commit": True, "claimed_pushed": True} for k in ("1", "2")})
 
     def test_r5_the_resume_pause_starts_at_a_stale_heartbeat(self):  # D3, D4
         restart = 2 * 3600 + d.DOWNTIME

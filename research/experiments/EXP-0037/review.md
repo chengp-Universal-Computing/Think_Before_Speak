@@ -336,3 +336,86 @@ ran 58 tests OK at 14:47:46Z.
 
 Not done in session 50: the freeze of the loosely linked and the new captures, and a review of
 sessions 49 and 50's fixes. The limit of W7's fix is stated above.
+
+## Third review (runner session 51)
+
+- **Brief:** `research/experiments/EXP-0037/review3_brief.md`, sha256
+  `f752f11fcb2edd4877b1d428e9b3ef47ff551c06d5177f6ddeb734f70fe74195`. The file was written at about
+  15:24Z, after the launch, and copies the Agent call's prompt word for word.
+- **Scope:** sessions 49 and 50's harness changes (`git diff 08bedcc 5dec306`), against W1 to W15.
+  The Reviewer was to form its own view of each W before reading the Developer's responses.
+- **Reviewer:** a fresh general-purpose subagent, launched at about 15:11Z with a 15:50Z deadline.
+  - It was told not to run `research.reproduce` or `tests.test_reproduce` on the live tree, since
+    the Developer was writing files (W5).
+  - Its scratch files are `orchestrator/state/s51_rev_*` (git-ignored).
+
+**Its view of W1 to W15** (its words, shortened), formed before it read the responses and then
+checked against them. Line numbers are in `research/reproduce/__init__.py` unless named.
+
+| W | Verdict | Evidence |
+|---|---|---|
+| W1 | partly | `--through EXP-0034` stops the growth; a rerun in a temporary copy equals the capture byte for byte. The links are unchanged: an EXP-0003 row changed from 108 to 999, or the total from USD 27.53 to 99.99, still passes `links_hold`. The response says "Fixed" and does not mention the loose-link half. |
+| W2 | partly | The note is rewritten and agrees with git history. The links are unchanged: "4 mismatches" or "1 mismatches" changed to "0" still passes. |
+| W3 | partly | `test_case_writers_count_the_conformance_file` holds; `"added": []` is still cited to ADR-0005 line 540, as the response says. |
+| W4 | fixed | `NUMBER_FREE_FACTS` with `test_number_free_facts_are_pinned`, `test_line_108_total`, and the second count; a row with `load_error` "boom" fails. |
+| W5 | fixed for the real tree | There is a gap inside the sandbox copy (R4), and a new false-failure path (R7). |
+| W6 | fixed for the run path | 6 tests and 3 CLI mutants; `--capture` and `--list` are untested (R5). |
+| W7 | fixed for modules | In a temporary copy with an audit hook, 22 real drivers (27 in a second batch) opened no tree `.py` file that `inputs()` leaves out. Not fixed for data files (R1), ignored inputs (R2) or deleted inputs (R3). |
+| W8 | fixed | `numbers_hold`, `test_numbers_are_whole` and two test-rule mutants. |
+| W9 | fixed | A missing file is reported first (`test_unreproducible_with_a_missing_file_is_missing`); "not failing" is kept by decision. |
+| W10 | fixed | `test_capture_checks_the_tree` and the W10 mutant. |
+| W11 | partly | As the response says, three of the four probes. The EXP-0027/mutations row changed from 4 to 0 passes. So do rehashed 32 to 0, pinned_equal 17 to 0, EXP-0031's baseline failures 0 to 5, and a mutant with `"applied": false`. |
+| W12 | fixed | `exp31_rerun_s50.json` is committed with the stated size and sha256; `test_unreproducible_figure_has_a_file`. |
+| W13 | fixed | Three captures with the stated sha256. EXP-0042/analysis prints the same JSON it writes, so it has no stdout gap. |
+| W14 | fixed | The docstring states it, and the drivers' git use agrees. |
+| W15 | fixed | `verdict()` and `test_verdict`. A control run of the unmutated copy passes, but the script runs no control itself (R9). |
+
+**New findings** (its words, shortened):
+
+| Id | Sev | Where | Finding |
+|---|---|---|---|
+| R1 | medium | l.625-641, l.30-35 | "uncommitted inputs" lists no data file that a driver opens by a path it builds, and that is almost every data input. Real drivers in a temporary copy, under an audit hook, used tree files `inputs()` does not list: 172 for call-costs, 51 for EXP-0042/analysis (its `runs/*.json`), 40 runs files for EXP-0034/heldout, the conformance file for EXP-0027/conformance and /mutations, REV-0007's batch for EXP-0041/rev7, `research/benchmarks/data/*.jsonl` and `tbs/candidates/det_v2p_unicode.json` for EXP-0026, and `orchestrator/checkpoints/bootstrap_handoff.json` for EXP-0023. A synthetic untracked `runs/data.json` gives `match` with no uncommitted input. The limit is documented, but not its scale. |
+| R2 | low | l.648-656 | An input in a git-ignored path is listed by `inputs()` but never reported, because `git status --porcelain` omits ignored files. Latent: no real input is ignored today. |
+| R3 | low | l.648 | `if (root / p).exists()` drops deleted tracked inputs: a deleted record, or a deleted lazily imported module, gives `match` with no uncommitted input. |
+| R4 | low | l.441-468 | A sandboxed driver may change or delete any other file of its copy, and the case still matches: W5's tree hash covers only the real tree. Latent. |
+| R5 | low | `__main__.py` l.37-40 | `--capture` exits 0 when every capture is refused. It predates the fixes, and W6's tests do not cover it. |
+| R6 | low | l.561-567 | `module_file` prefers `x.py` over `x/__init__.py`, where Python imports the package. No such clash exists in `research/` or `tbs/` today. |
+| R7 | low | l.483-493; `tests/test_reproduce.py` l.652-657 | Because of W5, `test_fast_cases_match`, and so the full suite and the unit_tests gate (`gates/gates.py` l.115-118), fail if any tracked or unignored file changes while its real cases run. Found by reading the code; not probed on the live tree, which the brief forbade. |
+| R8 | very low | l.656 | `uncommitted()` returns git's quoted form of a path with a space (`"my rec.md"`). It affects display only. |
+| R9 | low | `exp_0037_mutations.py` l.177-188 | The script runs no control of the unmutated copy, so a baseline failure would make every mutant "caught". `verdict()` also counts an ERROR in `setUpClass` as caught. Today's control passes. |
+
+*(This table was copied from the Reviewer's findings file at about 15:28Z. Its final reply is
+reconciled below.)*
+
+**The final reply** came at about 15:30Z: 1,157 s, 108 tool uses and 264,990 tokens (the Agent
+tool's report; the ledger misses it).
+- It keeps the ids R1 to R9 and every verdict above.
+- **It adds three things:**
+  - **R7 is reproduced in a temporary copy** (`orchestrator/state/s51_rev_r7.txt`). A quiet run of
+    `test_fast_cases_match` gives exit 0, OK. The same run, with an unrelated docs file appended
+    meanwhile, gives exit 1, `AssertionError: 'differs' != 'match'`. This is a false failure,
+    never a false match, and nothing warns about it for the suite.
+  - **W11:** `pinned_equal` set from 17 to 0 contradicts "17 cases, no mismatches" under `check()`
+    lines 189 to 195, yet it passes.
+  - **The mutation check, rerun in its copy,** printed `32 mutations, 32 caught, 0 survived, 0
+    invalid`. Each mutant was caught by the test the response names.
+- It ran nothing against the live tree. The files under review were unchanged from HEAD at 15:26Z.
+- **What it did not check:**
+  - live match counts;
+  - `w2_history.py` (it needs `git archive`);
+  - the W12 rerun (local transcripts);
+  - the audit hook on EXP-0028/mutations, EXP-0028/defect-rate, EXP-0029/mutations and the
+    `--local` cases;
+  - W5's timing.
+
+  EXP-0023 and EXP-0031/mutations exited 1 in its copy, so their used-file lists are partial.
+
+## Response to the third review (runner session 51)
+
+None of R1 to R9, and none of the partly fixed W1, W2, W3 and W11, is fixed in session 51. They are
+the next session's first task. The suggested order is:
+- **R1 (medium):** record the files a driver opens at run time, with an audit hook as the
+  Reviewer's probe did, and check those as inputs too;
+- then R3, R7 (a warning, or a retry, when the tree changes during the suite's real cases), R9
+  (a control run before the mutants) and R5;
+- then the loose links of W1, W2 and W11.

@@ -1376,3 +1376,144 @@ commit.
 **Cost.** No model calls and no subagents. The EXP-0031 rerun (W12) reads only local transcripts
 and the ledger. The session did not end its turn before its final reply, and every background
 job and timer had finished before that reply, so its ledger row should be whole (owner item 7).
+
+## Runner session 51 (testing_verification, from 15:04:47Z)
+
+*Written during the session; the final paragraph lists the checks run before it ended.*
+
+**Start.** The tree was clean at `5dec306`, session 50's commit. That commit holds the three new
+stdout captures (`EXP-0039_sizes.txt`, `EXP-0040_sizes.txt` and `EXP-0041_rev7.txt`) and
+`research/experiments/EXP-0037/exp31_rerun_s50.json`. There was no owner input:
+- ADR-0004 and ADR-0005 line 3 still say proposed;
+- nothing approves the values 0.2 promotion proposal (EXP-0042).
+
+`python3 -m research.reproduce --require-committed` (15:05:18Z to 15:06:31Z) printed `36 cases:
+32 match, 3 needs local transcripts, 1 not reproducible` and `uncommitted inputs: 0`, exit 0, as
+the handoff expected.
+
+**Handoff check (for self_improvement).** Session 50's packet, this session's TBS observation, was
+accurate on everything it stated that could be checked:
+- the commit's contents;
+- the expected harness counts, including `uncommitted inputs 0`;
+- the phase times;
+- the start. It said "probably starts in testing_verification, about 25 minutes before
+  self_improvement", and the session started at 15:04:47Z, 25 minutes before 15:30:10Z.
+
+As in session 50, the list of work was more than one session could do. Session 51 is not an
+EXP-0043 unit, since it has no ledger row until it ends.
+
+**Task (self_improvement): EXP-0043, the EXP-0031 instrument rerun on Cycle 3** (ADR-0005 §7;
+`research/experiments/EXP-0043-cycle3-handoff-comparison.md`).
+- **Registered first.** The pre-registration was written from 15:10Z, in testing_verification,
+  before any metric was computed.
+  - Units: sessions 41 to 50; modes tbs 41, 43, 45, 47, 49 and nl 42, 44, 46, 48, 50; 9 pairs.
+  - The rule is EXP-0022's.
+  - **The transcript reading decides tokens and turns,** because the ledger keeps only the last
+    segment of a re-invoked session.
+  - One slip, recorded in the record: an E probe printed each delivered handoff's length (C1) at
+    15:12:45Z, after the registration and before the run.
+- **Run** at 15:30:11Z to 15:30:22Z, from one background chain that slept until the boundary.
+  - Session 50's `handoff.json` and `handoff.md` were first copied, with their sha256, to
+    `research/experiments/EXP-0043/handoffs/`, so the last sender's pair has a committed input
+    (EXP-0037, finding 6).
+  - The four outputs are in `research/experiments/EXP-0043/`.
+- **Result: only C1 and C2 are flagged.** The delivered TBS packet was longer than the delivered
+  prose in all 9 pairs: median 21,283 against 7,642 characters. Where the same sender's two forms
+  can be measured, the ratio is 1.82 and 4.97; it was 1.75 in Cycle 2.
+- **No session outcome is flagged.** Transcript tokens were lower for tbs-received sessions in 6
+  of 9 pairs, and dollars in 7. Time split 5/4. All 10 sessions passed the gates and were
+  committed.
+  - Orientation was slower for tbs-received sessions in 6 to 8 of 9 pairs (first edit at a median
+    293 s against 97 s). The tasks confound this, and the larger packet re-read on every call
+    explains part of the token gap.
+  - **No process change is adopted.**
+- **Accuracy (E).**
+  - The 5 tbs-received handoffs had 1 error, session 47's start time and phase. Only the packet
+    made that claim; the same sender's prose gave only phase times.
+  - They also had 2 estimate misses, which were in both forms.
+  - The 5 prose-received handoffs had 0 errors.
+- **Ledger.** 7 of 10 rows keep only their last segment: 468.6M of the 770.3M main-thread tokens
+  are missing. Sessions 48 to 50, which never ended their turn early, are exact.
+- **Standing measure.** Carry-over between consecutive packets doubled: verbatim lines 0.37 and
+  unchanged sections 0.20 (medians), against 0.15 and 0.09 in Cycle 2.
+- **Objective 6.** No improvement is measured. A test needs the owner options: seeded random
+  modes, and a TBS size cap.
+- **Reproduction.** The harness now has EXP-0043's four cases, 40 in all.
+  - With `--local` (15:39:07Z), its standing, stale-check and ledger-check cases match their
+    committed outputs.
+  - EXP-0043/results is not reproducible, like EXP-0031/results. A rerun at 15:39:21Z gave equal
+    rows and analysis, and lost only sender 50's pair, whose input files are now committed copies.
+
+**Before self_improvement (15:06Z to 15:30:10Z): the recovery drill's E7, E6 and E3**
+(`research/experiments/EXP-0038/review.md`, Response to the second review, continued, session 51).
+The runner code is unchanged.
+- **E7 pinned** (a runner defect). After the push kill, the killed session's record never gets
+  `integrated`. So the cycle report reads `Sessions: 4 (3 committed after passing gates)`, though
+  that session's commit is on the remote dev branch.
+- **E6 pinned** (a runner defect). After the checkpoint_tag kill, cycle 1's `work_commit`, in
+  `cycle_01.json` and in the state, names the first checkpoint commit, not session 4's work
+  commit.
+- **E3 pinned as gone.** Under the real restart (`ensure_branch`, E8), every tag target and work
+  commit is in remote dev's history at every point, and every pushed claim is true. E3 was found
+  on version 2.
+- The drill tests ran 15 OK at 15:20:58Z (12 before).
+- Two new drill mutants (E7, E6) break the observations behind the pins. All five mutants were
+  caught at 15:17:50Z to 15:20:02Z, each new one by its own test only. In a second run with the
+  E3 test (15:21:04Z to 15:23:21Z), all five were caught again. Version 2's resume (the E8 mutant)
+  now also fails the E3 test.
+
+**A third review of the harness fixes by sessions 49 and 50** (`research/experiments/EXP-0037/review.md`,
+Third review; brief `EXP-0037/review3_brief.md`). A fresh Reviewer ran in the background from
+about 15:11Z. It was told to form its own view of W1 to W15 before reading the responses, and not
+to run the harness on the live tree.
+- **W1 to W15:** it judged eleven fixed and four partly fixed (W1, W2, W3 and W11: the loose
+  links). Three of the eleven are fixed only for what they claim, with gaps: W5, W6 and W7.
+- **New findings: R1 (medium) and R2 to R9 (low).** R1: "uncommitted inputs" lists no data file
+  that a driver opens by a path it builds. Under an audit hook, real drivers read 172 such tree
+  files for call-costs, 51 for EXP-0042/analysis and 40 for EXP-0034/heldout, so the check's
+  `uncommitted inputs: 0` covers code and records, not data.
+- **Not fixed in this session.** These are session 52's first task, after the reviewed code has a
+  stable state.
+
+**Checks.**
+- **A first full chain** (15:34:08Z to 15:38:17Z) ran before EXP-0043's harness cases were added:
+  - `python3 -m research.reproduce` printed `36 cases: 32 match, 3 needs local transcripts, 1 not
+    reproducible`, `uncommitted inputs: 0`;
+  - all 5 gates passed (unit_tests 1163 tests OK, 1 skipped; F1 0.9388);
+  - the frozen, pool and review checks were ok.
+- **A second chain, after the cases were added** (15:41:15Z to 15:45:31Z), **failed one test.**
+  - unit_tests failed 1 of 1163: `test_masks_change_only_the_pinned_lines`. That test pins every
+    masked case with the number of lines its masks change, and the three new cases were not in
+    it. Their counts, 2, 2 and 1, equal EXP-0031's: the head and ledger lines only.
+  - They were added to the pin at about 15:46Z, and the harness tests then ran 58 OK
+    (15:46:41Z).
+  - A harness mutation run started at 15:39:37Z was stopped at about 15:46Z, unused. With that
+    test failing in every copy, every mutant would have counted as caught (the third review's R9).
+- **The final chain, on the final code** (15:46:54Z to 15:51:11Z):
+  - `python3 -m research.reproduce` (to 15:48:09Z) printed `40 cases: 32 match, 6 needs local
+    transcripts, 2 not reproducible`. Its `uncommitted inputs: 6` are this session's until the
+    runner commits them: the harness file, the EXP-0043 record and its four outputs.
+  - `python3 -m gates check` passed all 5 gates: evaluator_integrity, no_secrets, file_size,
+    unit_tests (**1163 tests, OK, 1 skipped**, 180.6 s; 1160 before, plus the drill's 3) and
+    benchmark_non_regression (F1 0.9388, equal to the champion).
+  - The frozen, pool and review checks gave `ok: 156 entries`, `ok: 7 candidates` and `ok: 7
+    records`, each with 0 problems.
+- **Harness mutation check** (`python3 -m research.experiments.exp_0037_mutations`, 15:46:50Z to
+  15:54:38Z) printed `32 mutations, 32 caught, 0 survived, 0 invalid`, on the final code.
+  - Each mutant failed the tests written for it.
+  - Only V3's broader mask fails the mask pin, which is what the pin is for.
+- **Earlier:**
+  - with `--local` (15:39:07Z), EXP-0043's and EXP-0031's local cases gave `9 cases: 7 match, 2
+    not reproducible`;
+  - the drill tests ran 15 OK (15:20:58Z), and the drill mutants 5 of 5 caught (15:21:04Z to
+    15:23:21Z).
+- **After the final chain** only markdown changed: two sentences and the status line of the
+  EXP-0043 record, a few lines of the EXP-0037 record, and this report's Checks and Cost
+  paragraphs.
+
+**Cost.**
+- No experiment model calls.
+- One subagent ran, the harness Reviewer: 264,990 tokens, which the ledger misses.
+- The session did not end its turn before its final reply, and every background job and timer had
+  finished before that reply. So its ledger row should be whole (owner item 7;
+  `python3 -m research.experiments.exp_0031_ledger_check` can confirm it).

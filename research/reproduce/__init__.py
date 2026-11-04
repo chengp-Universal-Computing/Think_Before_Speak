@@ -83,6 +83,7 @@ ITEM_SECONDS = (r'^(   "seconds": )[0-9.eE+-]+(,?)$', r"\1<seconds>\2")
 SOURCES_HEAD = (r'^(  "head": )"[0-9a-f]{40}"', r'\1"<head>"')
 SOURCES_LEDGER = (r'^(  "ledger": )"[0-9a-f]{64}"', r'\1"<ledger sha256>"')
 EXP31_ARGS = ("--cycle", "2", "--sessions", "25-35", "--out", OUT)  # the registered run's sessions
+EXP43_ARGS = ("--cycle", "3", "--sessions", "41-50", "--out", OUT)  # EXP-0043's, the same instrument
 
 
 @dataclasses.dataclass(frozen=True)
@@ -152,6 +153,7 @@ REC = {
     40: f"{E}/EXP-0040-values-0.2.md",
     41: f"{E}/EXP-0041-rev7-values-0.2.md",
     42: f"{E}/EXP-0042-values-receivers-preregistration.md",
+    43: f"{E}/EXP-0043-cycle3-handoff-comparison.md",
 }
 CONFORMANCE = "docs/protocol/conformance/packets-0.2.json"
 ADR5 = "research/decisions/ADR-0005-cycle3-plan.md"  # its Review (session 39) records the case writers' output
@@ -326,6 +328,23 @@ CASES: tuple[Case, ...] = (
          out=f"{E}/EXP-0042/analysis.json"),
     Case("EXP-0042/detail", REC[42], "research.experiments.exp_0042_detail", ("--json", OUT),
          out=f"{E}/EXP-0042/detail.json"),
+    # session 51: EXP-0031's instrument on Cycle 3, with the same masks and the same limits
+    Case("EXP-0043/results", REC[43], "research.experiments.exp_0022", EXP43_ARGS,
+         out=f"{E}/EXP-0043/results.json", needs_local=True,
+         unreproducible="the registered run read session 50's handoff.json and handoff.md from "
+                        "orchestrator/state/, which session 51 overwrote after the run, and its sources "
+                        "hash the run state, which every session changes; the two handoff files are "
+                        "committed, with their sha256, in research/experiments/EXP-0043/handoffs/"),
+    Case("EXP-0043/standing", REC[43], "research.experiments.exp_0031_standing", EXP43_ARGS,
+         out=f"{E}/EXP-0043/standing.json", out_masks=(SOURCES_HEAD, SOURCES_LEDGER), needs_local=True,
+         note="--sessions 41-50 is added: the registered run took every Cycle 3 session then in the "
+              "ledger, which were 41 to 50 (EXP-0043, Units)"),
+    Case("EXP-0043/stale-check", REC[43], "research.experiments.exp_0031_stale_check", EXP43_ARGS,
+         out=f"{E}/EXP-0043/stale_check.json", out_masks=(SOURCES_HEAD, SOURCES_LEDGER), needs_local=True,
+         note="--sessions 41-50 is added, as for EXP-0043/standing"),
+    Case("EXP-0043/ledger-check", REC[43], "research.experiments.exp_0031_ledger_check", EXP43_ARGS,
+         out=f"{E}/EXP-0043/ledger_check.json", out_masks=(SOURCES_HEAD, SOURCES_LEDGER), needs_local=True,
+         note="--sessions 41-50 is added, as for EXP-0043/standing"),
 )
 
 

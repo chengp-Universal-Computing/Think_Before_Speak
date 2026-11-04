@@ -6,7 +6,8 @@ Each mutant is applied to a temporary copy of the tree (research, tbs, docs, tes
 orchestrator code, without its state), and the drill's tests run there. Nothing in the working tree
 changes. E8: start() without ensure_branch (version 2's resume). E2: a drill that writes no stale
 lock. E10 (session 50): the gates kill moved from the gate call into commit_all, the second
-review's probe. A mutant is one or more (old, new) edits, each of whose old text occurs once."""
+review's probe. E7 and E6 (session 51): the drill misreads the two observations those pins rest on.
+A mutant is one or more (old, new) edits, each of whose old text occurs once."""
 import os
 import re
 import shutil
@@ -26,6 +27,11 @@ MUTANTS = (
      (("        lock_path.write_text(str(pid))\n", "        pass\n"),)),
     ("E10", "the gates kill moved from the gate call into commit_all",
      ((GATES_KILL, ""), (COMMIT_ALL, COMMIT_ALL + GATES_KILL))),  # both bodies are indented alike
+    # session 51: the observations behind the E7 and E6 pins
+    ("E7", "a session record without integrated is read as committed",
+     (('"state_integrated": {str(s["n"]): s.get("integrated") for s', '"state_integrated": {str(s["n"]): s.get("integrated", "committed") for s'),)),
+    ("E6", "the state's work commit is read from its checkpoint_commit",
+     (('("state", cyc.get("work_commit"))', '("state", cyc.get("checkpoint_commit"))'),)),
 )
 
 
