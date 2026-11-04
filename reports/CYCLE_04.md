@@ -34,11 +34,11 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
 | Independent experiments | ADR-0006 §3; EXP-0044 | `cross_context_v3` pre-registered (session 55). Its analysis plan was hashed before any author was launched, and a fresh Reviewer's 23 findings are answered as amendments. 8 held-out tasks were authored blind, frozen and merged by 19:18:24Z, and none has been read. Not run: linker v2, the driver and every model call |
 | Optimize demonstrated bottlenecks | ADR-0006 §3 (linker v2) | Not started |
 | Search for semantic fidelity failures | ADR-0006 §5 | Not started |
-| Fix regressions | ADR-0006 §7 | Start check (session 55): 41 cases, 33 match, 6 needs local transcripts, 2 not reproducible, uncommitted inputs 0; no regression |
+| Fix regressions | ADR-0006 §7 | Start checks (sessions 55 and 56): 41 cases, 33 match, 6 needs local transcripts, 2 not reproducible, uncommitted inputs 0; no regression |
 | Browser compatibility | ADR-0006 §6 | Cannot be verified by a session (no JavaScript engine); static checks only |
 | Verify installation and recovery | ADR-0006 §6 | `docs/INSTALL.md` and the installation check `research/install_check.py` (session 55). On a working-tree export, 10 of 10 commands match. The suite in the export fails only the git-history test. The recovery drill's rerun and the release checks come at the freeze |
 | Final benchmark comparison | ADR-0006 §4 | Not started |
-| Document negative results and limitations | ADR-0006 §8 | Not started |
+| Document negative results and limitations | ADR-0006 §8 | Cycles 1 to 3 written in `reports/FINAL_RESEARCH_REPORT.md` (session 56), with its cost figures checked by a script; Cycle 4's are added in self_improvement |
 
 ## Deliverables
 
@@ -46,7 +46,7 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
 |---|---|---|
 | Final verified candidate | ADR-0006 §2 | Not started |
 | `reports/CYCLE_04.md` | this file | In progress |
-| `reports/FINAL_RESEARCH_REPORT.md` | ADR-0006 §8 | Not started; full draft due 05:10:58Z |
+| `reports/FINAL_RESEARCH_REPORT.md` | ADR-0006 §8 | The Cycles 1 to 3 part is written (session 56). Its token and cost figures are checked by `research/experiments/final_report_numbers.py`, which the suite runs. Cycle 4's part is to come; the full draft is due 05:10:58Z |
 | Installation guide | `docs/INSTALL.md`, ADR-0006 §6 | Written and checked (session 55). Sections 5 and 6 (the extension, the drill) were not run by any session |
 | Release candidate | ADR-0006 §2 | HEAD at the code freeze (03:30:10Z), recorded with its SHA |
 
@@ -177,3 +177,129 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
   - it was one of the probes that tested the `.ignore` (Amendment 3). Two of those, with the
     globs `*.json` (before the move) and `*`, reached v3 files. They were count-only searches for
     the schema string, and printed file paths and match counts, no content.
+
+## Runner session 56 (research_planning into implementation, from 19:35:34Z)
+
+- **Start.** The tree was clean at `32b33a2`, session 55's commit. `git log --decorate` showed
+  the local remote-tracking ref `origin/dev/tbs-autonomous-research` at the same commit. The handoff
+  (session 55's prose; the packet says the same) matched `git log` and the clock: `date -u`
+  printed 19:35:34Z, in research_planning, which ends at 20:03:46Z.
+- **Owner input: none.** Line 3 of ADR-0004, ADR-0005 and ADR-0006 still says proposed, and no
+  file records an approval.
+- **The start check:** `python3 -m research.reproduce --require-committed`, 19:35:44Z to
+  19:36:58Z, exit 0. It printed 41 cases: 33 match, 6 needs local transcripts and 2 not
+  reproducible. Run-time inputs were 279 tree files opened by 33 runs, and uncommitted inputs 0.
+  No regression.
+- **The installation check on HEAD** (handoff step 3.1): `python3 -m research.install_check --ref
+  HEAD --suite`, 19:37:25Z to 19:40:30Z, on `git archive` of `32b33a2`. 10 of 10 commands match.
+  The suite in the export ran 1,212 tests, with 1 failure and 1 skipped. The failure is again
+  `tests.test_pool.RepositoryPoolTest.test_committed_pool_holds`, which needs git history. The
+  check exits 1 for that failure. It names the gates and steps it cannot check, as session 55's
+  run did. So on a committed export the result equals session 55's working-tree result.
+- **The task: the final report's Cycles 1 to 3 part, with a script that checks its figures**
+  (ADR-0006 §8; §11 ranks the final report second, after the release checks and the guide). It
+  was chosen over linker v2 (ranked sixth). But linker v2's path to the EXP-0044 addendum takes
+  several sessions, and the addendum is due by 02:30:00Z. So this session's handoff asks the next
+  session to start it.
+  - **`reports/FINAL_RESEARCH_REPORT.md`** (new): the question; what TBS is, as built; what was
+    verified; negative and null results; limitations; costs; owner decisions; how to reproduce;
+    and a Cycle 4 placeholder.
+    - Each statement comes from a cycle report's summary or the record it cites.
+    - **"What was verified" states ADR-0006 §1's yardstick and splits the evidence in two.** One
+      table lists the results with a harness case, each with its case names and its evaluator
+      and review history. A list gives Cycle 1's results, which have records but no harness case.
+    - No result is called verified that has no reproduction case.
+  - **`research/experiments/final_report_numbers.py`** (new), with 18 tests in
+    `tests/test_final_report_numbers.py`. It reads only the report's "## Costs" section, and
+    checks:
+    - each row of the sessions table (cycle, sessions, complete count, ledger tokens, the share
+      the ledger misses, dollars);
+    - each row of the experiment-calls table (records range, the experiments with calls, calls,
+      errors, input and output tokens, dollars);
+    - the total-recorded-use, ledger and smoke-run sentences.
+
+    A finished cycle's row must cover all of its sessions; the ledger's last cycle may be given in
+    part, so later ledger rows do not break the committed report. Single-cycle record ranges must
+    follow each other. The total must name the widest rows' sessions and records.
+    - **Its tests pin it to the cycle reports' own figures.** These are the complete counts and
+      ledger tokens of sessions 1 to 23, 25 to 37, 41 to 52, 1 to 37 and 1 to 52, and the call
+      totals of EXP-0001 to EXP-0022 and EXP-0001 to EXP-0043.
+    - **Each of the 75 checked groups, changed by one digit, is caught.**
+    - A dropped experiment, a gap between record ranges, and a session whose dollars differ from
+      its ledger row are each caught.
+    - Later sessions and experiments leave the committed report valid.
+  - **The usage audit was rebuilt** with sessions 53 to 55: `python3 -m
+    research.experiments.session_usage --out orchestrator/token_ledger/cost_state_audit.json`
+    (first to a scratch file). It wrote 55 sessions and printed `consistent`. The 52 earlier
+    entries are unchanged, compared entry by entry.
+  - **The figures, from `final_report_numbers`** (sessions 1 to 54 are Cycles 1 to 3 in the
+    ledger's `cycle` field). The complete count was 319,487,693, 647,732,580 and 1,137,499,442
+    tokens for Cycles 1, 2 and 3. The ledger misses 13.3%, 58.3% and 54.1% of them, and 49.2% in
+    all. The dollars were $992.57 in all. Experiment calls: 2,316, USD 29.26. Total recorded use:
+    2,120,969,836 tokens (35.3% of the 6B soft ceiling), $1021.84.
+    `python3 -m research.experiments.final_report_numbers` printed `11 claims checked` and
+    `consistent` at 19:44:45Z.
+  - **A test defect, found and fixed before the final run.** As first written, one test built its
+    Cycle 4 row from every Cycle 4 session in the ledger. When the runner adds session 56's row,
+    the audit will still lack that session, so the test would have errored in session 57's gates.
+    The test now uses explicit sessions. A new test covers exactly that state: a ledger row the
+    audit does not hold yet leaves the committed report valid.
+- **A fresh fact-check of everything except Costs** (one general-purpose subagent, launched at
+  about 19:49Z and reported at about 19:58Z: 566.5 s, 73 tool uses, 175,824 tokens; the ledger
+  misses them).
+  - Its brief, `orchestrator/state/s56/fc_brief.md` (git-ignored), gave it the report, the cycle
+    reports and the records to compare against. It was not told the Developer's own concerns.
+  - It forbade the v3 paths and every glob that matches folder names, and told it to start no
+    subagents and make no model calls. It reported that it opened nothing under those paths.
+  - It found 14 problems, K1 to K14, none in a figure of Costs, which it did not check. Session 56
+    applied all 14. It applied them to a git-ignored copy while the checker was still reading, and
+    copied the copy back after its reply. The session had already fixed K1 on its own
+    read-through, at about 19:52Z, after the checker had read the first version. It fixed three
+    other passages then: values 0.2's row (now "no loss", with the 16% for sender-built packets),
+    Cycle 1's ceiling sentence (now scoped to the experiments that compared forms), and a new
+    sentence saying that not every row meets all three conditions.
+
+  | Id | Finding | Applied |
+  |---|---|---|
+  | K1 | "covers EXP-0023 to EXP-0043": EXP-0037 and EXP-0038 have no harness case | Names both exceptions |
+  | K2 | "each cycle report's Plan and owner input": Cycle 1's report has no such section | Cites `CYCLE_02.md` to `CYCLE_04.md` |
+  | K3 | The yardstick is ADR-0005 §1 (session 38); ADR-0006 §1 added the harness-case clause, so it is not a restatement | Both named, with their sessions |
+  | K4 | Cycle 3's "median 2.8 times" is the ratio of two medians over pairs from different senders; the same-sender measure, comparable with 1.07 and 1.75, is 3.39 (n = 2) | Same-sender ratios for all three cycles; the 2.8 described as what it is |
+  | K5 | Values-only 0.1's batch failure and rejection are in EXP-0040, not EXP-0039 | Cites EXP-0040 |
+  | K6 | EXP-0034's Q4 is reproduced by EXP-0034/extra, not /heldout | Case corrected |
+  | K7 | The harness row sat in the table of results with a reproduction case, but the harness has no case | Moved beside the drill, under a heading saying neither has a case |
+  | K8 | Not every Cycle 1 experiment has a driver or per-call rows | Per-call rows for EXP-0003 to EXP-0021 only |
+  | K9 | "each fact-checked when it was written": Cycle 1's was checked by sessions 14 to 24, Cycle 2's by session 39 | Names who checked each |
+  | K10 | H-0005 was tested on elicitation, not handoffs | Six on handoffs, H-0005 on elicitation |
+  | K11 | "Nothing here is new evidence" overlooked session 56's start check and audit rebuild | Both named as exceptions |
+  | K12 | The status said the fact-check is in testing_verification; this one ran in research_planning | Says this session's check ran, and ADR-0006 §8's is still to come |
+  | K13 | "none occurs on the tested packets" read as REV-0007's batch; the source says EXP-0039's 62 packets | Scoped to the 62 packets, with the batch's coverage stated |
+  | K14 | "28 of 30 ... mislinks (8)" is the failure review's manual count, not a harness case, and is 8 values from one mislink | Marked as the failure review's; reworded. The EXP-0024 row's failure-review sentence is marked the same way |
+
+  After the copy-back, `final_report_numbers` printed `consistent` again (19:58:48Z), and the
+  checker's 18 tests passed.
+- **Final checks, on the final tree** (session 56's files uncommitted until the runner commits
+  them). An earlier gates run, before the fact-check's edits, passed too (19:53:40Z to 19:56:45Z).
+  - `python3 -m research.reproduce`, 19:59:38Z to 20:00:50Z, exit 0. It printed 41 cases: 33
+    match, 6 needs local transcripts and 2 not reproducible. Run-time inputs were 279 tree files
+    opened by 33 runs, and uncommitted inputs 0. So no case reads a file this session added or
+    changed, the rebuilt audit included.
+  - `python3 -m gates check`, to 20:03:54Z, exit 0, all 5 gates passed:
+    - `evaluator_integrity`: protected files match the pin;
+    - `no_secrets`: clean;
+    - `file_size`: ok;
+    - `unit_tests`: 1,230 tests OK (skipped=1), session 55's 1,212 plus this session's 18;
+    - `benchmark_non_regression`: F1 0.9388, equal to the champion.
+  - `python3 -m research.frozen check`: ok, 179 entries. `research.pool check`: ok, 7 candidates.
+    `research.review check --git`: ok, 7 records.
+  - `python3 -m research.install_check --worktree`: 10 of 10 commands match, on 741 files, exit 0.
+  - After these checks, only this report changed. No test reads it, and the harness run above
+    shows that no case does either.
+- **Cost.** No experiment model calls. One subagent, the fact-checker, which reported 175,824
+  tokens; the ledger misses them. The session did not end its turn before its final reply, so its
+  ledger row should be whole.
+- **Searches.** Every content search this session ran skipped
+  `research/benchmarks/cross_context_v3/`. Each used Grep with no glob, a glob that names files
+  (`*.py`, `*.md`, `EXP-0042-*.md`) or the negated glob `!**/cross_context_v3/**`, and no v3 file
+  appeared in any result. No v3 task, and no author's reply, was opened. The fact-checker's brief
+  forbade those paths, and it reports opening nothing there.
