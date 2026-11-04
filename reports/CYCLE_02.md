@@ -32,11 +32,12 @@ the runner appends its measured record between `runner:begin` and `runner:end` m
 | Recursive Inlining | **Built as a text function** (session 27), and **a packet rendering option**, off by default (session 28) | `tbs/inline.py`, `tests/test_inline.py`, spec §6 draft 3 (four choices). Cost on saved packets not measured: no Cycle 1 packet has an in-text reference. |
 | Portable Representation Packages | **Built** (session 27): `tbs.package/0.1`. The packet's self-contained and pinned modes were built in session 28. | `tbs/package.py`, `tests/test_package.py`, spec §8 draft 3 (five choices for the owner); `tbs/packet02.py` |
 | Chrome MV3 extension | **Both actions built.** Session 28: the manifest (`activeTab` and `scripting` only), the "ask the assistant to clarify first" action, data exported from Python, structural tests and an owner checklist. Session 29: the offline checker `det_v2p`, det_v2 ported with no regexes. In Python it equals det_v2 on 10,220 texts (EXP-0026), and the JavaScript is a line-by-line transcription. No JavaScript has been run: there is no `node`, and `jsc` needs an approval. | `extension/`, `tbs/extension_export.py`, `tbs/candidates/elicitation_det_v2p.py`, `tests/test_extension.py`, `tests/test_det_v2p.py`, `extension/INSTALL.md`; ADR-0004 §4 |
-| Comparison with natural-language baselines | **Pre-registered** (session 27): EXP-0024, arms 1 to 4 and 3L, crossed with the guess instruction. **Driver complete and the dev pipeline run** (session 28; 21 calls, USD 0.15, dev only). **Analysis assembly written and tested before any held-out call** (session 33: the gold check and its verdicts, rescoring without dropped checks, Q2's pairing, Q4's items and gold; it reproduces session 28's dev numbers). **Held-out runs and the registered analysis done** (session 34; 204 calls, USD 1.92, no errors; final). Q1 yes: arm 3 passes 108/110 against arm 2's 106/110 at 0.482 of its input tokens. Q2 no form effect. Q3a not a measured risk, and Q3b no signal: no arm fabricated a gap. Q4: linker v1 clears the model bar, but does not beat the surface rules on precision (0.890 against 0.950). Arm 3 mentions superseded values more often than arm 2 (forbidden values kept out in 60 against 71 of 84), as history notes, not values in use. A failure review of all 52 failed checks found no wrong value: 21 are checker misses, including every failure in arms 2 and 3, and 28 of arm 3L's 30 omissions trace to linker v1. | `research/experiments/EXP-0024-cross-context-preregistration.md`, `research/experiments/exp_0024_runs.py`, `research/experiments/exp_0024_report.py`, `research/experiments/EXP-0024/runs/`. D5 is still provisional; linker v1 is spec §3.4 |
+| Comparison with natural-language baselines | **Pre-registered** (session 27): EXP-0024, arms 1 to 4 and 3L, crossed with the guess instruction. **Driver complete and the dev pipeline run** (session 28; 21 calls, USD 0.15, dev only). **Analysis assembly written and tested before any held-out call** (session 33: the gold check and its verdicts, rescoring without dropped checks, Q2's pairing, Q4's items and gold; it reproduces session 28's dev numbers). **Held-out runs and the registered analysis done** (session 34; 204 calls, USD 1.92, no errors; final). Q1 yes: arm 3 passes 108/110 against arm 2's 106/110 at 0.482 of its input tokens. Q2 no form effect. Q3a not a measured risk, and Q3b no signal: no arm fabricated a gap. Q4: linker v1 clears the model bar, but does not beat the surface rules on precision (0.890 against 0.950). Arm 3 mentions superseded values more often than arm 2 (forbidden values kept out in 60 against 71 of 84), as history notes, not values in use. A failure review of all 52 failed checks found no wrong value: 21 are checker misses, including every failure in arms 2 and 3, and 28 of arm 3L's 30 omissions trace to linker v1. **Session 35:** all 97 forbidden failures at G1 are mentions too, none a use. A checker v2 candidate, built from the 21 misses, was audited on recorded artifacts and not applied (EXP-0030). | `research/experiments/EXP-0024-cross-context-preregistration.md`, `research/experiments/exp_0024_runs.py`, `research/experiments/exp_0024_report.py`, `research/experiments/EXP-0024/runs/`. D5 is still provisional; linker v1 is spec §3.4 |
 | Installable extension prototype | **Loadable unpacked, not yet verified.** Both actions are built (sessions 28 and 29). The owner checklist in `extension/INSTALL.md` (11 items, with expected outputs) has not been run, nor has the JavaScript parity runner `tests/js/det_v2p_parity.js`. | `extension/` |
 | Verified concept compilation | **Mostly built.** The parser, digest and resolver (session 26); the closure with 0.1 mode, packages and inlining (session 27); `tbs.packet/0.2` with its rendering, receiver parity, inlining as a rendering option, and the CLI's `compile`, `resolve`, `pack` and 0.2 `verify` (session 28). **Session 30:** shared packet cases (13 cases, 22 rejects, 2 accepts; EXP-0027). Writing them found that the intent's references were never read, so `[[ghost]]` compiled `ready`. That is fixed in spec draft 5, §9 choice 8. **Session 31 (EXP-0028):** `load` now checks that the closure is minimal, in breadth-first order and within budget (§9 packet choice 9), so ADR-0004 §3's closure condition is checked by the receiver too, not only in the sender's tests. 2 new cases and 28 rehashed rejects. A receiver that checks only digests passed all 22 of session 30's rejects, and fails 28 of the 50 now. `build` refuses a packet its receiver would misread (§9 choice 10), which keeps a known parity gap (§4.3, mismatched pins) away from receivers. An independent review found 5 more problems, all fixed. **Session 32 (EXP-0029):** the known gap is closed by a draft default (spec §5 closure choice 9, §9 packet choice 11), so `build` no longer refuses it and the receiver reads the block the workspace reads. 2 new cases and 4 rehashed rejects (17 cases, 54 rejects, 32 rehashed), each rejected first by the check it was written for. An independent review found an older intent case (a wrong pin to a budget-cut primary read as `left_out` in a `ready` packet), now refused by `build`, and spurious `cycle` flags, recorded for the owner. No JavaScript port of the packet yet. | The Cycle 1 reference is pinned by `tests/test_cycle1_packets.py`; EXP-0023, EXP-0025, EXP-0027, EXP-0028, EXP-0029; `tests/test_packet02.py`, `tests/test_cli02.py`, `tests/test_packet_conformance.py`; `docs/protocol/conformance/packets-0.2.json`; spec draft 7 |
 | Cross-context communication tests | **Tasks frozen and labelled** (session 28). The dev stage was done in session 27. In session 28 the 8 held-out tasks were authored blind, all accepted with no repair round, and frozen (`research/benchmarks/cross_context_v1/heldout.json`, sha256 `6cbd5e41…`). Section 9's validity checks pass on all 8. The second labeller matched all 55 author referents. **Run in session 34** (testing_verification): 160 receiver calls on 8 tasks, 5 arms and 2 instruction levels, with the gold check (55 of 56 checks confirmed, 1 dropped as a pattern miss) and the sender-side measure. | `research/benchmarks/cross_context.py`, `tbs/linker.py`, EXP-0024, `research/experiments/EXP-0024/analysis_heldout.json` |
-| This report | Sessions 25 to 34 | |
+| Checker v2 candidate (testing & verification, self-improvement prep) | **Built and audited, not adopted** (session 35, EXP-0030). It reads unit-in-key and snake_case forms. Version 0.1 recovers all 21 recorded EXP-0024 misses (in-sample) and 4 never recorded before, out of sample. An independent code review then found 8 ways it reads unstated values, including 4 misreadings in recorded artifacts. Version 0.2 fixes them, with the same audit results apart from those 4. 0.2 has no out-of-sample test. It never rescores; adoption needs a pre-registration and the owner. | `research/benchmarks/checker_v2.py`, `tests/test_checker_v2.py`, `research/experiments/exp_0030_checker_v2.py`, `research/experiments/EXP-0030/` |
+| This report | Sessions 25 to 35 | |
 
 ## Runner session 25 (2026-11-03): the reference parser (spec §3) and spec draft 1
 
@@ -1159,5 +1160,120 @@ shared bias.
 **Not done:**
 - the forbidden-check failures at G1;
 - any linker or checker change (both would be new versions for fresh data);
+- any JavaScript;
+- the owner choices listed in session 32.
+
+## Runner session 35 (2026-11-04): a checker v2 candidate, audited on recorded artifacts
+
+Session 35 started at 01:59:52Z in testing_verification. ADR-0004 is still **proposed** (line 3).
+The session found no owner input: the tree started clean at `f301247`, session 34's commit. It made
+no model calls. It used two subagents, whose tokens the ledger misses: a code reviewer (169,294
+tokens) and a blind second reader (67,562). The record is EXP-0030
+(`research/experiments/EXP-0030-checker-v2-candidate.md`).
+
+**Why.** Session 34's failure review found that 21 of EXP-0024's 52 failed checks are checker
+misses. The artifact stated the right value in a form the patterns reject, such as
+`threshold_percent: 3`, `"deadline_hours_after_delivery": 72` or `unpaid_more_than_45_days`.
+Every failure in arms 2 and 3 is one of them, including Q1's worst task.
+
+**The candidate.** `research/benchmarks/checker_v2.py` is a new module. The trusted checker
+(`work_order.check_artifact`, v1) is unchanged.
+- v2 keeps every pattern. It also runs them on views of the artifact:
+  - underscores become spaces;
+  - a numeric key-value line whose key holds one unit word becomes `<number> <unit>`;
+  - a `unit` field is paired with a number in the same mapping.
+- Ambiguous keys are left alone: `retries_per_day`, `window_30_days`, `min_replicas`,
+  `day_of_week`.
+- The same views apply to forbidden checks, flags and values.
+- It was frozen (sha256 `3a35d375…`, 02:07:44Z) before the audit read anything beyond the 21
+  misses.
+
+**Audit of version 0.1** (`python3 -m research.experiments.exp_0030_checker_v2`, descriptive;
+nothing is rescored).
+
+| Set | Result |
+|---|---|
+| The 21 recorded misses (in-sample) | v1 0/21, v2 21/21 |
+| The rest of EXP-0024 (194 rows, read after the freeze) | 9 more required flips, all the right value (H01:k7, the dropped check, 6; gold runs 2 more; dev 1). Arm 1: none. 4 forbidden flips, all mentions of a rejected or non-applying value, not uses |
+| Reference artifacts (14), null, messages and work orders | All pass, no pass, no match |
+| 28 mutations (right value → superseded, distractor or other value) | v2 fails all 28; the same-item forbidden check fires in all 24 that have one |
+| Out of sample: EXP-0013/15/16/17 (312 rows, 6,580 results) | 4 flips, all the right value (UTC inside a key, W04:k9), never recorded before |
+| Cross-task (19,803 artifact × foreign-check pairs) | v2 adds 22 passes, 0 of them on the work-order runs. The session first called all 22 faithful; **4 are misreadings** (below) |
+
+**An independent code review then found 8 defects in 0.1.** This session reproduced every one.
+Each makes v2 read a value the artifact does not state:
+- the rendered value kept the line's comment, so `grace_period_days: 60   # reduced from 90` read
+  as 90 days. These are the 4 cross-task misreadings, in recorded artifacts. The session's own
+  reading had missed them: it checked that "60 days" was stated, not what the foreign check's
+  value was;
+- `unit` fields paired across headings, list items and tabs, and overrode a key's own unit;
+- `45_000` was joined into `45 000`;
+- glued digits (`samplesLast30Days`), unit words inside compound nouns (`business_hours_start`)
+  and loose unit values (`unit: Day Surgery`) were read as units;
+- `_KV_UNIT` backtracked cubically (3.5 s on a 612-character line);
+- CRLF lines lost their reading;
+- inline text inside strings (`"unit: hours"`) paired.
+
+**Version 0.2** (sha256 `d07b3355…`) fixes all 8, with a regression test for each. 0.1 is kept
+byte-identical as `research/benchmarks/checker_v2_0_1.py`, and its audit reproduces byte for byte.
+The audit of 0.2 equals 0.1's on every set except the cross-task one, where 17 extra passes
+remain. Each of the 17 was checked against the exact matched text and the foreign check's value,
+and all are faithful. Because the fixes came after the out-of-sample artifacts had been read,
+**0.2 has no out-of-sample test**; its real test is fresh data.
+
+A **blind second reader** classed 0.2's 55 flips from the exact match and the original lines,
+without this session's classes (`research/experiments/EXP-0030/blind_review.json`). It agreed on
+all 55: 34 the current value, 4 mentions and 17 stated values. None was a misreading. Both
+readers are Claude models.
+
+**Reading.**
+- All 34 required flips are the current value (both versions).
+- The out-of-sample evidence is thin: 4 flips of one form, and none for 0.2.
+- v2 does not touch the larger checker error. Every forbidden failure any review has read is a
+  mention, not a use:
+  - 103 recorded in EXP-0013, 0015 and 0017;
+  - EXP-0024's 90 at G0;
+  - EXP-0024's 97 at G1 (below);
+  - v2's 4 new forbidden flips, which follow the same rule.
+
+  A forbidden-use rule would be a separate candidate.
+- No EXP-0024 verdict was recomputed under v2 (rule 6).
+- 0.2 can be pre-registered as a second scorer on fresh data, with v1 as the control. Its flips
+  should be read against the exact match, ideally by a blind second reader. Its adoption is the
+  owner's call.
+
+**Limits.**
+- This session's first reading missed 4 misreadings that the independent review found.
+- For 0.2, a blind second reader agreed on all 55 flips, but both readers are Claude models.
+- The design set is in-sample.
+
+**EXP-0024's forbidden failures at G1** (session 34 read G0 only; descriptive). Session 34's cue
+script is now committed as `research/experiments/exp_0024_forbidden_cues.py`, with output identical
+to the original.
+- Of 97 failures in arms 2 to 4 (25, 27, 24, 21), 73 carry a set-aside cue on every matching line.
+- The other 24 were read, and all are mentions:
+  - a "Superseded value" table column;
+  - items under `do_not_use:`;
+  - "Do **not** ship";
+  - "reduced from 90";
+  - `"changed_from_hours": 48`;
+  - load-test rationale.
+- So, as at G0, **no forbidden failure uses an old value as current**.
+- Arm 2's forbidden failures rise from 13 at G0 to 25 at G1, and arm 4's fall from 32 to 21.
+- The record is in EXP-0024 ("Forbidden-check failures at G1 …") and
+  `research/experiments/EXP-0024/review_forbidden_g1.json`.
+
+**Checks.**
+- On the final code, `python3 -m unittest discover -s tests -t .` ran 616 tests, OK, with 1
+  skipped (the opt-in JavaScript test, as before). The new tests are 29 in
+  `tests/test_checker_v2.py` and 5 in `tests/test_exp_0030.py`.
+- `python3 -m gates check` passed all 5 gates with F1 0.9388, equal to the champion: at 02:15:02Z
+  on version 0.1, at 02:24:19Z with the first records, by 02:46:14Z on the final code, and by
+  02:52:20Z on the final tree, with the blind reading's files.
+
+**Not done:**
+- the EXP-0022 rerun, which is self_improvement's job from 03:30:10Z;
+- a forbidden-use rule;
+- linker v2;
 - any JavaScript;
 - the owner choices listed in session 32.

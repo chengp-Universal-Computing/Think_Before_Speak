@@ -1576,3 +1576,39 @@ and it changes no registered score, verdict or check (directive rule 6).
     wrong. G1 was not examined.
 - **Not done:** any linker or checker change. Section 10 makes a linker v2 a new candidate for fresh
   data, and a checker change would be a new version, never applied to these runs.
+
+## Forbidden-check failures at G1, and a checker candidate (runner session 35)
+
+This section is descriptive and written after the analysis was final. No score, verdict, check or
+registered file changed (directive rule 6).
+
+- **Method.** Session 34's cue script, committed unchanged in logic as
+  `research/experiments/exp_0024_forbidden_cues.py` (sha256 `0e40879e…`).
+  - For G1 and G0, its listing and totals equal those of the git-ignored original.
+  - Command: `python3 -m research.experiments.exp_0024_forbidden_cues 2,3,3L,4 G1 --json …`.
+  - Output: `forbidden failures 97 every matching line cued 73`.
+  - By arm: failures 2: 25, 3: 27, 3L: 24, 4: 21; cued 18, 22, 18, 15.
+  - Every uncued failure was read: 7, 5, 6 and 6 by arm.
+- **Result.** All 24 read failures are mentions, not uses
+  (`research/experiments/EXP-0024/review_forbidden_g1.json`, sha256 `a244aa96…`). By form:
+  - 5 are in the "Superseded value" column of a table under "Superseded values (do not use)";
+  - 6 are list items under `do_not_use:` or `not_to_use:`;
+  - 4 are "Do **not** ship …" or "must not be used" notes;
+  - 6 are history: "reduced from 90", `"changed_from_hours": 48`, "7 days until the 4 March
+    review", "Plan v3 specified 2x … changed this";
+  - 3 are the load-test rationale for 3x ("at 2x, p95 … 41 seconds").
+
+  So, as at G0, **no forbidden failure at G1 uses an old value as the current one.** The cue
+  pattern misses `do_not_use`, `changed_from`, "reduced from", "must not be used" and bold "**not**".
+  Arm 2's forbidden failures rise from 13 at G0 to 25 at G1, and arm 4's fall from 32 to 21. The
+  stronger instruction changes how often receivers write history down, not whether they use it.
+  Whether such notes cost a reader anything was not measured.
+- **A checker candidate.** EXP-0030 builds `research/benchmarks/checker_v2.py`. It is a new module
+  that reads unit-in-key and snake_case forms, and it is audited on recorded artifacts. It passes
+  all 21 of this review's checker misses (in-sample), and the 9 further such forms read after its
+  freeze (H01:k7, gold and dev). It newly passes nothing in arm 1.
+  - An independent code review found that version 0.1 could read values the artifacts do not
+    state, 4 times in these artifacts (a comment's old value read next to the unit).
+  - Version 0.2 fixes this and gives the same results on this experiment's rows.
+  - It is a candidate for fresh data only: none of this experiment's results is recomputed with
+    it.
