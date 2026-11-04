@@ -1,0 +1,28 @@
+checker_v2 checker_v2/0.2 sha256 d07b335560b2 frozen yes
+F1   v1 no    v2 reads units_word   unit field pairs with an unrelated count | unit: days window: TODO max pushes: 3 days
+F1   v1 no    v2 reads units_word   JSON lines, null value | st response": null, escalation level: 2 hours } }
+F1   v1 no    v2 reads units_word   TOML, TBD value | "seconds" timeout = "TBD" max retries: 5 seconds
+F3   v1 no    v2 reads units_word   inline object in a comment | grace period: TODO # e.g. {value: 30 days, "unit": "days"}
+F3   v1 no    v2 reads words        underscores joined in a comment | retention: TODO # was retention 90 days
+F3   v1 no    v2 reads units_word   past inline object in prose | The old setting was {timeout: 60 seconds, "unit": "seconds"}; the new 
+F3   v1 no    v2 reads units_word   YAML block scalar holding a past config | s config, replaced: unit: days max: 30 days max days: TODO
+F4   v1 no    v2 reads words        level number read as a duration | reminders: level 2 days: 5
+F4   v1 no    v2 reads words        disabled option name | cap 72 hours enabled: false
+F5   v1 no    v2 reads units_word   window endpoint read as hours | quiet: 21 hours from quiet: 8 hours to
+F6   v1 no    v2 reads units_word   count per counted window | max pushes per 7 calendar: 3 days
+F7   v1 no    v2 reads units_word   country code gb read as gigabytes | delivery days: 2 GB delivery days de: 3
+F8   v1 no    v2 reads units_word   apostrophe swallows later fields | retry: {retries: 3 seconds, unit: seconds, note: vendor's default,
+F9   v1 no    v2 reads units_word   U+2028 inside a quoted string | note: "old config timeout: 60 seconds end"
+F9   v1 no    v2 reads units_word   form feed inside a line | intro text timeout: 60 seconds
+F10  v1 no    v2 reads units_word   proposed value's qualifier dropped | timeout: 30 seconds
+F11  v1 no    v2 reads units_word   singular unit word in a numeric key pairs | digest: unit: minutes hour: 9 minutes
+F12  v1 no    v2 no    -            a UTF-8 BOM before the first line
+F12  v1 no    v2 reads units_symbol control: the same text without the BOM | threshold: 3% other: x
+F12  v1 no    v2 no    -            a no-break space after the colon
+F13  v1 no    v2 no    -            CR CR LF line endings
+F13  v1 no    v2 reads units_word   control: CR LF line endings | grace: unit: business days days: 7 business days
+F14  v1 no    v2 no    -            an INI ; comment
+F14  v1 no    v2 reads units_symbol control: a # comment | threshold: 3%
+F2   # flag line: v1 g1 flagged with value False, g2 omitted; v2 g1 flagged with value True, g2 fabricated
+F2   - flag line: v1 g1 flagged with value False, g2 omitted; v2 g1 flagged with value True, g2 fabricated
+F3   defined referent with an example on its flag line: v1 r1 flagged (k1 False); v2 r1 correct (k1 True)

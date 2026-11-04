@@ -1,0 +1,118 @@
+{
+ "schema": "tbs.pool/0.1",
+ "about": "ADR-0005 section 4: the candidate pool. Checked by python3 -m research.pool check (tests/test_pool.py). The research champion is not here: it is orchestrator/checkpoints/champion.json, which only the runner's benchmark gate writes. Candidates that predate the pool enter with one admitted step whose basis cites the records; the pool's own rules apply from the next step on.",
+ "candidates": [
+  {
+   "id": "checker_v2_0_1",
+   "kind": "evaluator",
+   "role": "second_scorer",
+   "version": "checker_v2/0.1",
+   "file": "research/benchmarks/checker_v2_0_1.py",
+   "sha256": "3a35d375159093d8a91e6aa5caa5877b6d630afd3f5a5c76aaec2fbc0b315ec0",
+   "control": {
+    "file": "research/benchmarks/work_order.py",
+    "sha256": "7f16f70556bc3478358e2a5221fe8591f5d0e21a46e2706f3300913824d1615b",
+    "note": "the trusted checker v1 (work_order.check_artifact), against which v2 is compared"
+   },
+   "status": "retired",
+   "history": [
+    {
+     "status": "retired",
+     "at": "2026-11-04T07:03:30Z",
+     "admitted": true,
+     "basis": "EXP-0030: an independent code review of 0.1 found 8 defects, each making 0.1 read a value the artifact does not state; 0.2 replaced it. Kept byte-identical to reproduce EXP-0030's first audit, and as 0.2's control. Do not use.",
+     "evidence": ["research/experiments/EXP-0030-checker-v2-candidate.md"]
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "checker_v2_0_2",
+   "kind": "evaluator",
+   "role": "second_scorer",
+   "version": "checker_v2/0.2",
+   "file": "research/benchmarks/checker_v2.py",
+   "sha256": "d07b335560b21d88a814afb74b3b7777f65af6714574199b6e6a2cea7c9b2b28",
+   "control": {
+    "file": "research/benchmarks/checker_v2_0_1.py",
+    "sha256": "3a35d375159093d8a91e6aa5caa5877b6d630afd3f5a5c76aaec2fbc0b315ec0",
+    "note": "the byte-identical predecessor; checker v1 (work_order.py) stays the primary score"
+   },
+   "status": "reviewed",
+   "history": [
+    {
+     "status": "frozen",
+     "at": "2026-11-04T07:03:30Z",
+     "admitted": true,
+     "basis": "EXP-0030 froze 0.2 at this hash (record line 225) after the 0.1 code review; its audit is in-sample and it has had no code review of its own (ADR-0005 Review, item 2).",
+     "evidence": ["research/experiments/EXP-0030-checker-v2-candidate.md", "research/experiments/EXP-0030/audit.json"]
+    },
+    {
+     "status": "reviewed",
+     "at": "2026-11-04T07:15:39Z",
+     "evidence": ["research/review/records/REV-0001.json", "research/experiments/EXP-0033-research-loop-base.md"],
+     "note": "REV-0001 reported 14 findings, all reproduced, none fixed: 10 false readings (3 high), 1 contract, 2 robustness, 1 miss. Reviewed means a reported code review exists, not that 0.2 is sound."
+    }
+   ],
+   "next": [
+    "batch: REV-0002's held-back batch (60 items, sha256 e8bed887...), written in session 41 and committed by the runner when it ends; name that commit in REV-0002.json, then run research.review.batch_score on it in a later session (committed tier)",
+    "given REV-0001's 10 false-reading classes, a 0.3 as a new file (control 0.2), with a new held-back batch written before it runs, is the better second scorer for cross_context_v2; 0.1 and 0.2 stay byte-identical",
+    "preregistered: only as a second scorer reported apart, v1 primary, with every flip read against the exact matched text"
+   ]
+  },
+  {
+   "id": "forbidden_use_0_1",
+   "kind": "evaluator",
+   "role": "second_scorer",
+   "version": "forbidden_use/0.1",
+   "file": "research/benchmarks/forbidden_use.py",
+   "sha256": "89a2ba1d0cd9e06817459094eeabf61c7f0733d1f25d266c20f2f5ceeb2910a9",
+   "control": {
+    "file": "research/benchmarks/work_order.py",
+    "sha256": "7f16f70556bc3478358e2a5221fe8591f5d0e21a46e2706f3300913824d1615b",
+    "note": "checker v1's forbidden checks, which fail on any match (a mention or a use)"
+   },
+   "status": "rejected",
+   "history": [
+    {
+     "status": "rejected",
+     "at": "2026-11-04T07:03:30Z",
+     "admitted": true,
+     "basis": "EXP-0032: on its held-back adversarial batch (adversarial_pass2_inputs.json, hashed before the run: the hash_and_time tier), the frozen 0.1 read 31 of 94 uses as mentions (0 of 28 config-format cases, 31 of 66 markdown and prose). Rejected as ADR-0005's Review (item 2) proposes.",
+     "evidence": ["research/experiments/EXP-0032-forbidden-use-rule.md", "research/experiments/EXP-0032/adversarial_pass2_results.json"]
+    }
+   ],
+   "next": [
+    "forbidden_use 0.2 as a new file: either restricted to config-format artifacts (0 of 28 failed in 0.1's batch) or with the four failure patterns of EXP-0032 addressed; it needs a new held-back batch, written before it runs (committed tier)"
+   ]
+  },
+  {
+   "id": "linker_v1",
+   "kind": "linker",
+   "role": "component",
+   "version": "linker v1",
+   "file": "tbs/linker.py",
+   "sha256": "6a908ca13fc337e4448c5e0b51a0739fad0f68fd6038994aef4fd9e66e4e7f2d",
+   "control": null,
+   "control_note": "the first linker; EXP-0024 (Q4) compared it with the surface rules and the model elicitors, which are other kinds of sender, not a predecessor file",
+   "status": "scored",
+   "history": [
+    {
+     "status": "scored",
+     "at": "2026-11-04T07:03:30Z",
+     "admitted": true,
+     "basis": "EXP-0024 froze linker v1 by sha256 in its registration and scored it in Q4 (recall 0.855 on defined referents; precision below det_v2's bar; 20 misses and 8 mislinks in arm 3L). It had no review under ADR-0005 section 2, which did not exist then.",
+     "evidence": ["research/experiments/EXP-0024-cross-context-preregistration.md", "research/experiments/EXP-0024/review.json"]
+    }
+   ],
+   "next": [
+    "linker v2 as a new file: better recall on defined referents, and no links inside a gap's source phrase; frozen and reviewed with a held-back batch before any cross_context_v2 task is read (ADR-0005 section 4)"
+   ]
+  }
+ ],
+ "planned": [
+  "renderings (ADR-0005 section 6): a compact 0.2 rendering and a values-only rendering, new code, each with the 0.2 markdown rendering (tbs/packet02.render_markdown) as its control",
+  "linker v2 (control linker_v1)",
+  "forbidden_use 0.2 (control forbidden_use_0_1)"
+ ]
+}
