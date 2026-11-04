@@ -4,7 +4,9 @@ The five drills run once for the class (about 25 s). What every resume must keep
 five points. The runner defects the drill found (R1 to R5 in
 research/experiments/EXP-0038-recovery-drill.md) are pinned as observed: fixing them is a runner
 change, the owner's, and a fix will flip these assertions. The review that widened the drill is
-research/experiments/EXP-0038/review.md (D1 to D9).
+research/experiments/EXP-0038/review.md (D1 to D9); the second review's E8 (R3 came from the drill,
+which skipped the real restart's ensure_branch) and E2 (assert the lock the runner saw) are answered
+by the drill's version 3 (runner session 49).
 """
 
 from __future__ import annotations
@@ -33,6 +35,7 @@ class RecoveryDrillTest(unittest.TestCase):
                 # a stale lock of a dead process was written, and the resume took it over (D8)
                 self.assertGreater(r["stale_lock_pid"], 0)
                 self.assertFalse(r["stale_lock_pid_alive"])
+                self.assertEqual(r["lock_seen_at_resume"], r["stale_lock_pid"])  # what the runner found (E2)
                 self.assertFalse(r["lock_left"])
                 self.assertEqual(r["uncommitted"], [])
                 self.assertEqual(r["checkpoints"], ["cycle_01.json", "cycle_02.json"])
@@ -41,8 +44,8 @@ class RecoveryDrillTest(unittest.TestCase):
                 self.assertEqual(len(r["work_files_committed"]), r["agent_calls"])
                 self.assertEqual(r["ledger_not_in_state"], [])
 
-    def test_the_dev_branch_is_whole_after_the_four_original_points(self):
-        for p in GOOD:
+    def test_the_dev_branch_is_whole_after_every_point(self):  # the candidate point too, since E8
+        for p in d.POINTS:
             r = self.res[p]
             with self.subTest(point=p):
                 self.assertEqual(r["branch_at_end"], d.BRANCH)
@@ -87,13 +90,16 @@ class RecoveryDrillTest(unittest.TestCase):
             for t in self.res[p]["tags"].values():
                 self.assertTrue(t["local"] and t["remote"] and t["points_at_state_checkpoint"], p)
 
-    def test_r3_candidate_kill_leaves_the_runner_on_the_candidate_branch(self):  # D1
+    def test_r3_candidate_kill_under_the_real_restart_loses_only_the_verdict(self):  # D1, E8
         r = self.res["candidate"]
-        self.assertTrue(r["branch_at_end"].startswith("candidate/"))
-        self.assertFalse(r["local_dev_is_head"])
-        self.assertFalse(r["remote_branch_is_head"])
-        self.assertTrue(r["remote_branch_is_local_dev"])  # each push "verifies" the stale dev ref
-        self.assertEqual(r["work_files_on_remote_dev"], ["work/call001.txt"])
+        self.assertTrue(r["branch_at_kill"].startswith("candidate/"))
+        # the restart's ensure_branch puts git back on dev: version 2's R3 was the drill's
+        self.assertEqual(r["branch_at_end"], d.BRANCH)
+        self.assertTrue(r["local_dev_is_head"] and r["remote_branch_is_head"])
+        self.assertEqual(len(r["work_files_on_remote_dev"]), r["agent_calls"])
+        # what remains: the killed session's failed-gates verdict is never recorded (no state
+        # record for its call), and its session number is used again in the ledger, as in R1
+        self.assertEqual(len(r["state_sessions"]), r["agent_calls"] - 1)
         self.assertEqual(r["ledger_duplicates"], [d.KILL_AT])
 
     def test_r5_the_resume_pause_starts_at_a_stale_heartbeat(self):  # D3, D4

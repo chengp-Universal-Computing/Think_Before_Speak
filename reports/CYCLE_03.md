@@ -1188,3 +1188,118 @@ subagent runs, none of them in the ledger:
 The session did not end its turn before its final reply. It waited for the Reviewers with
 background timers of 45 to 240 s while it kept working, so its ledger row should be whole (owner
 item 7; `python3 -m research.experiments.exp_0031_ledger_check` can confirm it).
+
+## Runner session 49 (testing_verification, from 13:46:44Z)
+
+**Start.** The tree was clean at `08bedcc`, session 48's commit, which holds the EXP-0042 record
+and its driver. The handoff (session 48's packet) matched `git log`. There was no owner input:
+ADR-0004 and ADR-0005 line 3 still say proposed. The handoff's step-0 harness run was moved to
+after the EXP-0042 run, so as not to run drivers beside it; it ran at 13:58:22Z on this session's
+changes (below), so its start-of-session counts were not observed.
+
+**Handoff check (for self_improvement).** Session 48's packet was accurate on what it stated:
+- the start as a bound ("at the latest about 14:28Z"; session 49 started at 13:46:44Z) and the
+  phase times;
+- the driver's sha256, `check`'s expected `ok: 0 problems`, the 192 jobs and the cap.
+Its estimates were high: the run took 4 min 13 s ("about 10 minutes") and cost USD 1.74 ("about
+USD 2.1").
+
+**Task 1: EXP-0042, values 0.2 to receivers, run by its pre-registration** (the handoff's step 1;
+results in section 10 of `research/experiments/EXP-0042-values-receivers-preregistration.md`).
+- The driver's sha256 equalled the frozen one (13:46:59Z); `check` gave `ok: 0 problems`
+  (13:47:04Z).
+- **The run,** 13:47:10Z to 13:51:23Z, in the background while the session worked: 192 rows, 0
+  errors, 0 retries, 0 skipped, every reply from its job's model; **USD 1.735729** (cap 5).
+- **The analysis is final** (13:51:46Z; `EXP-0042/analysis.json`):
+
+  | | values vs control | pooled diff | lowest task diff | input tokens ratio (predicted) | answer |
+  |---|---|---|---|---|---|
+  | **Q7** haiku | 3V 0.9756 vs 3 0.9634 | +0.0122 | 0 | **0.7773** (0.79) | **yes, decides** |
+  | **Q7s** sonnet | 3V 0.9878 vs 3 0.9573 | +0.0305 | 0 | **0.7756** (0.79) | **yes, decides** |
+  | Q8 haiku | 3SV 0.3780 vs 3S 0.3780 | 0 | 0 | 0.8374 (0.85) | yes, decides |
+  | Q8s sonnet | 3SV 0.3780 vs 3S 0.3720 | +0.0061 | 0 | 0.8360 (0.85) | yes, decides |
+
+- **Reading.** On no task did a values arm fail a counted check more often than its control
+  (`python3 -m research.experiments.exp_0042_detail`, written after the run, decides nothing; its
+  test checks it against `analysis.json`). The advantages are the controls' few failures, and they
+  are the size of the controls' drift against EXP-0034 (arm 3: -0.012 haiku, -0.024 sonnet; arm
+  3S: 0 and 0). So the result reads as **no loss at about 22% fewer input tokens** for the
+  author's packets (16% for the sender-built ones), not as a gain. With haiku the values arms wrote
+  more output tokens (2,325 vs 2,207 per call), so dollars were about equal; with sonnet, arm 3V
+  cost 9% less than arm 3.
+- **By the registration's rule, values 0.2 is proposed for promotion** as the rendering that
+  receivers get. **The owner's approval is needed.** REV-0006's ten findings stand (F1 high: a
+  line separator inside a marked key or a JSON value forges a line). None of them occurs on
+  these packets. The owner may prefer to wait for values 0.3.
+- Pool `render02_values_0_2` is now `scored` (13:51:46Z; `python3 -m research.pool check`: `ok: 7
+  candidates, 0 problems`). Its `next` holds the proposal. New harness cases: EXP-0042/analysis
+  and EXP-0042/detail (both match).
+
+**Task 2: the reproduction harness's second-review fixes** (the handoff's step 2;
+`research/experiments/EXP-0037/review.md`, Response to the second review, continued). Fixed in
+place, each with tests, and with no capture re-captured:
+- **W5:** each case hashes the whole tree (tracked files and untracked files git does not ignore)
+  before and after its driver. Any other change makes it differ. The cost is about 0.07 s per
+  hash of 677 files.
+- **W9:** a missing committed file fails before `not reproducible`.
+- **W10:** `capture` no longer raises on a deleted committed file.
+- **W2:** the note is corrected. `research/experiments/EXP-0037/w2_history.py` reruns
+  `exp_0027_mutations` on committed trees:
+  - At dc39ecb it gives the record's 2 and 5.
+  - Row 129 became 4 when session 31 added cases.
+  - Row 132 became a crash with session 31's code. HEAD's code on dc39ecb's cases crashes too.
+- **W11** (three of four probes): a new `counts` link pins EXP-0031/mutations' 46 killed rows.
+  Four derived facts pin EXP-0027/conformance's counts.
+- **W1:** EXP-0042's row made call-costs differ at 13:59Z, as predicted. `call_costs --through
+  EXP-0034` reproduces the record's table byte for byte, and the case now runs that.
+- **Mutation check:** `exp_0037_mutations` now holds 18 mutants, 8 of them new. It gave **18
+  caught, 0 survived** (14:06:25Z).
+- **Not fixed:** W3, W4, W7, W8 and W12 to W15. These fixes have had no review.
+
+**Task 3: the recovery drill's E8 and E2** (the handoff's next item;
+`research/experiments/EXP-0038/review.md`, Response to the second review, continued).
+- **E8 (high):** the drill's version 3 starts each run as `python -m orchestrator run` does,
+  with `ensure_branch` and then `run()`. A probe of version 2 with that one call (14:08Z) and
+  version 3 itself agree.
+  - Every point, the candidate point included, now ends on dev with all 8 work files on remote
+    dev. So version 2's R3 was the drill's.
+  - What remains, now pinned: the killed session's failed-gates verdict is never recorded, and
+    its session number is used again in the ledger.
+- **E2:** the test checks the lock the resumed runner found.
+- **E1:** a record correction.
+- 11 tests OK (24.9 s). Both mutants are caught by the new tests:
+  `research/experiments/EXP-0038/drill_mutations.py` restores version 2's resume, or drops the
+  stale lock (14:16:04Z).
+- **Not changed:** E3 to E7 and E10, and the kill after the candidate commit.
+
+**Checks.**
+- On the tree before the drill change (14:06:43Z to 14:13:44Z): the full suite gave 1149 tests,
+  OK (1 skipped), 172.9 s. `python3 -m gates check` passed all 5 gates: evaluator_integrity,
+  no_secrets, file_size, unit_tests (1149 tests) and benchmark_non_regression (F1 0.9388, equal
+  to the champion).
+- `python3 -m research.reproduce` gave `36 cases: 32 match, 3 needs local transcripts, 1 not
+  reproducible`. Its 5 uncommitted inputs are this session's, until the runner commits them.
+- The registries: `python3 -m research.frozen check` gave `ok: 156 entries, 0 problems`,
+  `research.pool check` gave `ok: 7 candidates, 0 problems`, and `research.review check --git`
+  gave `ok: 7 records, 0 problems`.
+- **On the final tree,** after the drill change (14:16:33Z to 14:24:26Z):
+  - the full suite: **1149 tests, OK (1 skipped)**, 172.9 s;
+  - all 5 gates passed, with unit_tests at 1149 tests (173.3 s) and F1 0.9388, equal to the
+    champion;
+  - the harness gave the same `36 cases: 32 match, 3 needs local transcripts, 1 not
+    reproducible`, and the three registry checks gave the same `ok` lines;
+  - `python3 research/experiments/EXP-0038/drill_mutations.py` caught both mutants.
+- One sentence of `EXP-0038/review.md` was reworded after these checks. No code changed.
+
+**Cost.** EXP-0042's 192 receiver calls through `claude -p` cost USD 1.735729 (haiku 0.136508,
+sonnet 1.599221). They are in `call_costs` (EXP-0042: 192 calls, 461,013 input and 311,762
+output tokens), not in the ledger. The session ran no subagent. It did not end its turn before
+its final reply, and every background timer fired before that reply, so its ledger row should be
+whole (owner item 7).
+
+**Owner items added by session 49:**
+- **Values 0.2 is proposed for promotion** as the rendering that receivers get (EXP-0042: Q7 and
+  Q7s yes and deciding, in a final analysis). A `promoted` pool step needs your approval
+  reference.
+- The earlier owner items stand: E9, what remains of R3, and `packet02.load` accepting a
+  non-object `attributes` value.

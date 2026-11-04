@@ -12,6 +12,12 @@ After 30 minutes of fake downtime (more than the runner's 600 s heartbeat gap), 
 resumes from the state file and runs the window to its end. The drill reports what it finds and
 changes no runner code: runner changes are the owner's (ADR-0005 section 8).
 
+Version 3 (runner session 49, after the second review, ``EXP-0038/review.md``): each run starts as
+``python -m orchestrator run`` starts it (``orchestrator/runner.py``, ``main``): ``ensure_branch``
+on the run's branch, then ``run()`` (E8; version 2 called ``run()`` alone, so its candidate resume
+stayed on the candidate branch, R3, which the real restart does not do). The result also records
+the pid the resumed runner's lock found in the lock file (``lock_seen_at_resume``, E2).
+
 Kill points (ADR-0005 section 8, and the review's D1):
 - ``session``: the stand-in agent has written its file and used its time, but the runner never gets
   the result (a real agent would have exited; see the record on orphaned agents);
@@ -46,7 +52,7 @@ from orchestrator.agent import SessionResult
 from orchestrator.clock import FakeClock
 from orchestrator.gitops import Git
 from orchestrator.runner import Runner
-from orchestrator.state import _alive
+from orchestrator.state import RunLock, _alive
 
 CONFIG = {"cycles": 2, "cycle_hours": 4, "session_timeout_minutes": 60, "poll_seconds": 300}
 BRANCH = "dev/tbs-autonomous-research"
@@ -185,12 +191,17 @@ def drill(point: str) -> dict[str, Any]:
             return Runner(repo, config=dict(CONFIG), clock=clock, session_fn=agent, gates_fn=gates_fn,
                           log=lambda m: None)
 
+        def start(r: Runner) -> str:
+            """What ``python -m orchestrator run`` does: git on the run's branch, then run (E8)."""
+            r.git.ensure_branch(r.cfg["branch"])
+            return r.run()
+
         first = make()
         first.init()
         with mock.patch.object(Git, "push", push), mock.patch.object(Git, "run", run), \
                 mock.patch.object(Git, "commit_all", commit_all):
             try:
-                first_outcome = first.run()
+                first_outcome = start(first)
             except Kill:
                 first_outcome = "killed"
         if first_outcome != "killed":
@@ -203,15 +214,24 @@ def drill(point: str) -> dict[str, Any]:
         pid = dead_pid()
         lock_path.write_text(str(pid))
         clock.advance(DOWNTIME)
+        seen: dict[str, Any] = {}
+        original_acquire = RunLock.acquire
+
+        def acquire(lock: RunLock) -> None:  # the lock file the resumed runner finds (E2)
+            if "pid" not in seen:
+                seen["pid"] = int(lock.path.read_text().strip() or 0) if lock.path.exists() else None
+            return original_acquire(lock)
+
         second = make()
-        try:
-            outcome = second.run()
-        except Exception as ex:  # noqa: BLE001 - the drill reports any failure to resume
-            outcome = f"error: {type(ex).__name__}: {ex}"
+        with mock.patch.object(RunLock, "acquire", acquire):
+            try:
+                outcome = start(second)
+            except Exception as ex:  # noqa: BLE001 - the drill reports any failure to resume
+                outcome = f"error: {type(ex).__name__}: {ex}"
         return {"point": point, "killed": True, "killed_at_s": snap["at"] - START,
                 "branch_at_kill": snap["branch"], "head_pushed_at_kill": snap["head_pushed"],
-                "stale_lock_pid": pid, "stale_lock_pid_alive": _alive(pid), "agent_calls": agent.calls,
-                "outcome": outcome, **observe(repo, second, snap)}
+                "stale_lock_pid": pid, "stale_lock_pid_alive": _alive(pid), "lock_seen_at_resume": seen.get("pid"),
+                "agent_calls": agent.calls, "outcome": outcome, **observe(repo, second, snap)}
 
 
 def _remote_ref(repo: Path, ref: str) -> str | None:

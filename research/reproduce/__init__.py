@@ -16,12 +16,17 @@ subprocess from the repository root. A driver that writes its result to a file i
 temporary path in place of the committed one (the ``OUT`` placeholder), and that file is compared
 byte for byte (or after the case's ``out_masks``). A driver that rewrites a tracked file runs in a
 temporary copy of the tree, and the file it rewrote must still equal the tree's. The committed
-files are read before the driver runs, and a case whose driver changed one of them differs.
+files are read before the driver runs, and a case whose driver changed one of them differs. Every
+other file of the tree (each file git tracks, and each untracked file it does not ignore; without
+git, every file outside ``.git``) is hashed before and after the driver runs, and a case during
+which one was changed, added or deleted differs too (EXP-0037 second review, W5). So do not edit
+the tree while the harness runs: an edit makes the cases that were running differ.
 
 Expected outputs are files in the working tree: the record's own output file where the record
 kept one, and otherwise a capture under ``research/reproduce/expected/``. Each capture is checked
-against the lines its record quotes (``Case.quotes``) or the figures its record states
-(``Case.facts``) by ``tests/test_reproduce.py``. The CLI prints the git HEAD and lists every
+against the lines its record quotes (``Case.quotes``), the figures its record states
+(``Case.facts``) or the number of times a stated thing occurs (``Case.counts``) by
+``tests/test_reproduce.py``. The CLI prints the git HEAD and lists every
 compared file or driver that is not committed unchanged at HEAD; ``--require-committed`` makes
 that a failure. ``--capture`` writes a missing capture, only from a run whose other checks pass,
 and never overwrites one unless ``--force`` is given; a re-capture is a recorded change, never a
@@ -31,6 +36,7 @@ way to make a case pass.
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import os
 import re
 import shutil
@@ -91,6 +97,9 @@ class Case:
     # (record, line, witness, regex): the witness is text on that record line, every number in it
     # appears in the regex's match, and the regex must match the stdout
     facts: tuple[tuple[str, int, str, str], ...] = ()
+    # (record, line, witness, regex, n): the witness is text on that record line and states the
+    # number n, and the regex matches exactly n times in the stdout (EXP-0037 second review, W11)
+    counts: tuple[tuple[str, int, str, str, int], ...] = ()
     note: str = ""  # how the command differs from the record's, or what is not linked
     timeout: float = 900.0
 
@@ -132,12 +141,18 @@ REC = {
     39: f"{E}/EXP-0039-renderings-candidates.md",
     40: f"{E}/EXP-0040-values-0.2.md",
     41: f"{E}/EXP-0041-rev7-values-0.2.md",
+    42: f"{E}/EXP-0042-values-receivers-preregistration.md",
 }
 CONFORMANCE = "docs/protocol/conformance/packets-0.2.json"
 ADR5 = "research/decisions/ADR-0005-cycle3-plan.md"  # its Review (session 39) records the case writers' output
 # EXP-0029's line 312 states the conformance counts that the case writers also print
 COUNTS_312 = ((REC[29], 312, "17 cases", r'"cases": 17\b'), (REC[29], 312, "54 rejects", r'"rejects": 54\b'),
               (REC[29], 312, "2 accepts", r'"accepts": 2\b'))
+# exp_0027_packet_conformance.check counts a case in expect_equal and round_trips, and a reject or
+# an accept in rejected or accepted, unless it records a mismatch; so line 312's counts with line
+# 313's "no mismatches" state these too (W11: a capture with "rejected": 50 passed the links)
+DERIVED_312 = ((REC[29], 312, "17 cases", r'"expect_equal": 17\b'), (REC[29], 312, "17 cases", r'"round_trips": 17\b'),
+               (REC[29], 312, "54 rejects", r'"rejected": 54\b'), (REC[29], 312, "2 accepts", r'"accepted": 2\b'))
 # the five rows of EXP-0027's planted-fault table that today's output still agrees with
 EXP27_TABLE = ((REC[27], 126, "one resolution class flipped in `expect` | 1 |",
                 r"expect: one resolution class flipped: 1 mismatches"),
@@ -167,11 +182,16 @@ CASES: tuple[Case, ...] = (
          out=f"{E}/EXP-0026/results.json", stdout=f"{E}/EXP-0026/stdout.txt", masks=(WROTE_PATH,)),
     Case("EXP-0027/conformance", REC[27], "research.experiments.exp_0027_packet_conformance",
          stdout=_x("EXP-0027/conformance"),
-         facts=COUNTS_312 + ((REC[29], 313, "no mismatches", r'"mismatches": \[\]'),)),
+         facts=COUNTS_312 + DERIVED_312 + ((REC[29], 313, "no mismatches", r'"mismatches": \[\]'),)),
     Case("EXP-0027/mutations", REC[27], "research.experiments.exp_0027_mutations",
          stdout=_x("EXP-0027/mutations"), facts=EXP27_TABLE,
-         note="EXP-0027's table rows at lines 129 ('2 cases') and 132 ('5') differ from today's output "
-              "(4 and 1 mismatches): later sessions added cases; no later record restates them"),
+         note="EXP-0027's table rows at lines 129 ('2 cases') and 132 ('5') were right at dc39ecb (rerun "
+              "there: 2 and 5 mismatches) and differ from today's output (4, and 1: a crash). Line 129's row "
+              "changed because session 31 (3c32f4b) added cases: today's code on dc39ecb's cases still gives 2. "
+              "Line 132's row changed with session 31's code, which refuses a packet the receiver would read "
+              "differently (named packet choice 10 in f222b04): today's code on dc39ecb's cases gives the "
+              "crash too. No later record restates either row (research/experiments/EXP-0037/w2_history.py, "
+              "EXP-0037 review, session 49)"),
     Case("EXP-0027/fingerprint", REC[27], "research.experiments.exp_0024_packet_fingerprint",
          stdout=_x("EXP-0027/fingerprint"), quotes=((REC[27], 146, 151, False),)),
     # EXP-0029's account of the final rerun of EXP-0028's checks (its lines 91 to 108)
@@ -209,7 +229,8 @@ CASES: tuple[Case, ...] = (
     Case("EXP-0031/mutations", REC[31], "research.experiments.exp_0031_mutations",
          stdout=_x("EXP-0031/mutations"),
          facts=((REC[31], 248, "runs 36 standing and 10 stale-check", r'"killed": "36/36"[\s\S]*"killed": "10/10"'),
-                (REC[31], 250, "none of them by a load error", r'\A(?![\s\S]*"load_error": (?!null))'))),
+                (REC[31], 250, "none of them by a load error", r'\A(?![\s\S]*"load_error": (?!null))')),
+         counts=((REC[31], 249, "It kills all 46", r'"killed": true\b', 46),)),
     Case("EXP-0031/results", REC[31], "research.experiments.exp_0022", EXP31_ARGS,
          out=f"{E}/EXP-0031/results.json", needs_local=True,
          unreproducible="the registered run (EXP-0031 line 256) read session 35's handoff.json and "
@@ -229,7 +250,7 @@ CASES: tuple[Case, ...] = (
     Case("EXP-0032", REC[32], "research.experiments.exp_0032_forbidden_use",
          ("--part", "all", "--out", OUT), out=f"{E}/EXP-0032/audit.json",
          stdout=f"{E}/EXP-0032/audit_stdout.txt"),
-    Case("call-costs", REC[34], "research.experiments.call_costs", stdout=_x("call-costs"),
+    Case("call-costs", REC[34], "research.experiments.call_costs", ("--through", "EXP-0034"), stdout=_x("call-costs"),
          facts=((REC[24], 1274, "225 calls, 622,785 input and 505,264 output tokens and USD 2.07",
                  r"\nEXP-0024 +225 +0 +622,785 +505,264 +2\.07\n"),
                 (REC[34], 906, "reports EXP-0034 as 393", r"\nEXP-0034 +393 +0 +1,176,160 +790,315 +8\.91\n"),
@@ -237,8 +258,9 @@ CASES: tuple[Case, ...] = (
                 (REC[34], 908, "790,315 output tokens, and USD 8.91",
                  r"\nEXP-0034 +393 +0 +1,176,160 +790,315 +8\.91\n"),
                 (REC[34], 908, "its audit is clean", r"\naudit: clean\n")),
-         note="the table grows with every experiment whose runs are committed; then re-capture with "
-              "--force and a recorded reason (the facts keep holding)"),
+         note="--through EXP-0034 is added (session 49, EXP-0037 W1): the record's table covered EXP-0034 "
+              "and earlier; without it the table grows with every later experiment (EXP-0042's row made "
+              "the case differ), and a re-capture would be needed each time"),
     # Cycle 3
     Case("EXP-0033", REC[33], "research.experiments.exp_0033_rev1_repro",
          stdout=f"{E}/EXP-0033/rev1_repro.txt"),
@@ -276,6 +298,12 @@ CASES: tuple[Case, ...] = (
     # tests/test_exp_0041_rev7.py)
     Case("EXP-0041/rev7", REC[41], "research.experiments.exp_0041_rev7", ("--json", OUT),
          out=f"{E}/EXP-0041/rev7.json"),
+    # added by session 49: EXP-0042's analysis by the frozen driver (it rescores the committed
+    # chunks and reruns the input checks; no call), and the detail written after the run
+    Case("EXP-0042/analysis", REC[42], "research.experiments.exp_0042", ("analyse", "--json", OUT),
+         out=f"{E}/EXP-0042/analysis.json"),
+    Case("EXP-0042/detail", REC[42], "research.experiments.exp_0042_detail", ("--json", OUT),
+         out=f"{E}/EXP-0042/detail.json"),
 )
 
 
@@ -334,6 +362,51 @@ def _copy_tree(root: Path, dest: Path) -> None:
             shutil.copytree(root / d, dest / d, ignore=shutil.ignore_patterns("__pycache__"))
 
 
+def tree_files(root: Path = ROOT) -> list[str]:
+    """The tree a run must leave as it was (W5): every file git tracks under ``root`` and every
+    untracked file git does not ignore; without git, every file outside ``.git`` and
+    ``__pycache__``."""
+    try:
+        cp = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                            cwd=root, capture_output=True, timeout=60)
+        if cp.returncode == 0:
+            return sorted({os.fsdecode(f) for f in cp.stdout.split(b"\0") if f})
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    found = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in (".git", "__pycache__")]
+        found += [Path(dirpath, f).relative_to(root).as_posix() for f in filenames]
+    return sorted(found)
+
+
+def tree_state(root: Path = ROOT) -> dict[str, str]:
+    """Each file of ``tree_files`` with its sha256 ("missing" for a tracked file that is gone)."""
+    state = {}
+    for rel in tree_files(root):
+        p = root / rel
+        try:
+            state[rel] = hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else "missing"
+        except OSError as e:
+            state[rel] = f"unreadable ({type(e).__name__})"
+    return state
+
+
+def tree_changes(before: dict[str, str], after: dict[str, str], skip: tuple[str, ...] | list[str] = ()
+                 ) -> list[str]:
+    """The files that differ between two tree states, as problems; ``skip`` names files whose
+    change is reported elsewhere (the case's committed files)."""
+    changed = []
+    for rel in sorted(set(before) | set(after)):
+        a, b = before.get(rel, "missing"), after.get(rel, "missing")
+        if a != b and rel not in skip:
+            changed.append(f"{rel} ({'added' if a == 'missing' else 'deleted' if b == 'missing' else 'changed'})")
+    if not changed:
+        return []
+    more = f" and {len(changed) - 5} more" if len(changed) > 5 else ""
+    return [f"the tree changed while the driver ran: {', '.join(changed[:5])}{more}"]
+
+
 @dataclasses.dataclass
 class _Run:
     error: str = ""  # an unexpected exit status or a timeout
@@ -374,22 +447,28 @@ def _execute(case: Case, root: Path, before: dict[str, bytes]) -> _Run:
 
 
 def run_case(case: Case, root: Path = ROOT, local: bool = False) -> Result:
-    """Run one case's driver and compare its output with the committed files under ``root``."""
-    if case.unreproducible:
-        return Result(case, UNREPRODUCIBLE, case.unreproducible)
+    """Run one case's driver and compare its output with the committed files under ``root``.
+
+    A missing committed file is reported first, also for a case that is not reproducible or needs
+    local transcripts (V5, W9). The tree is hashed before and after the run (W5)."""
     missing = [rel for rel in case.committed() if not (root / rel).is_file()]
     if missing:
         return Result(case, MISSING, ", ".join(missing))
+    if case.unreproducible:
+        return Result(case, UNREPRODUCIBLE, case.unreproducible)
     if case.needs_local and not local:
         return Result(case, LOCAL)
+    tree = tree_state(root)
     before = {rel: (root / rel).read_bytes() for rel in case.committed()}  # read before the driver runs
     run = _execute(case, root, before)
+    changes = tree_changes(tree, tree_state(root), case.committed())
     if run.error:
-        return Result(case, ERROR, run.error, run.seconds, run.stdout)
+        return Result(case, ERROR, "; ".join([run.error, *changes]), run.seconds, run.stdout)
     problems = []
     for rel, data in before.items():
         if not (root / rel).is_file() or (root / rel).read_bytes() != data:
             problems.append(f"the driver changed the committed file {rel}")
+    problems += changes
     if case.stdout:
         diff = compare(run.stdout, before[case.stdout], case.masks)
         if diff:
@@ -432,11 +511,15 @@ def capture(case: Case, root: Path = ROOT, force: bool = False) -> str:
     if missing:
         return f"{case.name}: missing {', '.join(missing)}; not captured"
     before = {rel: (root / rel).read_bytes() for rel in others}
+    tree = tree_state(root)
     run = _execute(case, root, before)
+    changes = tree_changes(tree, tree_state(root), others)
     if run.error:
-        return f"{case.name}: {run.error}; not captured"
+        return f"{case.name}: {'; '.join([run.error, *changes])}; not captured"
     problems = [f"rewrote {rel}" for rel in run.sandbox_changed]
-    problems += [f"changed {rel}" for rel in others if (root / rel).read_bytes() != before[rel]]
+    problems += [f"changed {rel}" for rel in others
+                 if not (root / rel).is_file() or (root / rel).read_bytes() != before[rel]]  # W10
+    problems += changes
     if case.out:
         if run.out is None:
             problems.append(f"wrote no {case.out}")

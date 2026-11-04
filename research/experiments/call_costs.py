@@ -23,12 +23,18 @@ Input tokens are as the drivers recorded them: input plus cache creation plus ca
 
     python3 -m research.experiments.call_costs          # table by experiment
     python3 -m research.experiments.call_costs --json   # the same numbers as JSON
+    python3 -m research.experiments.call_costs --through EXP-0034   # only EXP-0034 and earlier
+
+``--through`` (runner session 49) reads only the experiment folders up to the named one, so a
+table a record reported can be reproduced after later experiments add rows (EXP-0037 second
+review, W1).
 """
 from __future__ import annotations
 
 import argparse
 import fnmatch
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -138,18 +144,20 @@ def add(acc: dict[str, Any], rows: list[Any]) -> None:
         acc["output_tokens"] += out or 0
 
 
-def _files(root: Path):
+def _files(root: Path, through: str | None = None):
     for path in sorted(root.glob("EXP-*/**/*.json")):
         rel = path.relative_to(root).as_posix()
+        if through is not None and rel.split("/")[0] > through:
+            continue
         data = json.loads(path.read_text(encoding="utf-8"))
         if costed_dicts(data):
             yield rel, data
 
 
-def audit(root: Path = ROOT) -> list[str]:
+def audit(root: Path = ROOT, through: str | None = None) -> list[str]:
     """Problems that would make the tally incomplete or inconsistent. Empty means none."""
     problems = []
-    for rel, data in _files(root):
+    for rel, data in _files(root, through):
         rule = rule_for(rel)
         if rule is None:
             problems.append(f"{rel}: no rule matches")
@@ -175,10 +183,10 @@ def audit(root: Path = ROOT) -> list[str]:
     return problems
 
 
-def tally(root: Path = ROOT) -> dict[str, Any]:
+def tally(root: Path = ROOT, through: str | None = None) -> dict[str, Any]:
     by_exp: dict[str, dict[str, Any]] = {}
     smoke = blank()
-    for rel, data in _files(root):
+    for rel, data in _files(root, through):
         rule = rule_for(rel)
         if rule is None or rule[1] == EXCLUDED:
             continue
@@ -199,9 +207,13 @@ def _line(name: str, acc: dict[str, Any]) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--json", action="store_true", help="print JSON instead of a table")
+    ap.add_argument("--through", metavar="EXP-NNNN",
+                    help="read only the experiment folders up to this one (by name, e.g. EXP-0034)")
     args = ap.parse_args(argv)
-    problems = audit()
-    result = tally()
+    if args.through is not None and not re.fullmatch(r"EXP-\d{4}", args.through):
+        ap.error("--through takes an experiment name such as EXP-0034")
+    problems = audit(through=args.through)
+    result = tally(through=args.through)
     if args.json:
         print(json.dumps({**result, "audit": problems}, indent=2, sort_keys=True))
         return 1 if problems else 0

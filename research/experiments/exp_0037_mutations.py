@@ -32,10 +32,12 @@ MUTATIONS = (
     ("V5", "check needs_local before a missing committed file",
      "    missing = [rel for rel in case.committed() if not (root / rel).is_file()]\n"
      "    if missing:\n        return Result(case, MISSING, \", \".join(missing))\n"
+     "    if case.unreproducible:\n        return Result(case, UNREPRODUCIBLE, case.unreproducible)\n"
      "    if case.needs_local and not local:\n        return Result(case, LOCAL)\n",
      "    if case.needs_local and not local:\n        return Result(case, LOCAL)\n"
      "    missing = [rel for rel in case.committed() if not (root / rel).is_file()]\n"
-     "    if missing:\n        return Result(case, MISSING, \", \".join(missing))\n"),
+     "    if missing:\n        return Result(case, MISSING, \", \".join(missing))\n"
+     "    if case.unreproducible:\n        return Result(case, UNREPRODUCIBLE, case.unreproducible)\n"),
     ("V3", "a GENERATOR_TIME mask that also hides the entries count",
      'GENERATOR_TIME = (r"(entries, )\\d+\\.\\d+ s$", r"\\1<seconds> s")',
      'GENERATOR_TIME = (r"\\d+ (entries, )\\d+\\.\\d+ s$", r"\\1<seconds> s")'),
@@ -61,6 +63,29 @@ MUTATIONS = (
      "        out_path = tmp / \"out\" if OUT in case.args else None\n        try:"),
     ("V10", "the EXP-0036/h02-k6 quote read with '...' as a wildcard",
      "quotes=((REC[36], 49, 55, False),)", "quotes=((REC[36], 49, 55, True),)"),
+    # session 49: the second review's W5, W9 and W10
+    ("W5", "run_case does not report a change elsewhere in the tree",
+     "    problems += changes\n    if case.stdout:", "    if case.stdout:"),
+    ("W5", "capture does not check the rest of the tree",
+     "    problems += changes\n    if case.out:", "    if case.out:"),
+    ("W5", "the tree leaves out untracked files git does not ignore",
+     '["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"]', '["git", "ls-files", "-z", "--cached"]'),
+    ("W9", "check unreproducible before a missing committed file",
+     "    missing = [rel for rel in case.committed() if not (root / rel).is_file()]\n"
+     "    if missing:\n        return Result(case, MISSING, \", \".join(missing))\n"
+     "    if case.unreproducible:\n        return Result(case, UNREPRODUCIBLE, case.unreproducible)\n",
+     "    if case.unreproducible:\n        return Result(case, UNREPRODUCIBLE, case.unreproducible)\n"
+     "    missing = [rel for rel in case.committed() if not (root / rel).is_file()]\n"
+     "    if missing:\n        return Result(case, MISSING, \", \".join(missing))\n"),
+    ("W10", "capture reads a committed file the driver deleted",
+     "                 if not (root / rel).is_file() or (root / rel).read_bytes() != before[rel]]  # W10\n",
+     "                 if (root / rel).read_bytes() != before[rel]]  # W10\n"),
+    ("W11", "EXP-0031/mutations without its count of killed mutants",
+     "counts=((REC[31], 249, \"It kills all 46\", r'\"killed\": true\\b', 46),)),", "counts=()),"),
+    ("W11", "EXP-0027/conformance without the counts that line 313's 'no mismatches' implies",
+     "facts=COUNTS_312 + DERIVED_312 + (", "facts=COUNTS_312 + ("),
+    ("W1", "call-costs over every experiment, not EXP-0034 and earlier",
+     '("--through", "EXP-0034"), stdout=_x("call-costs"),', 'stdout=_x("call-costs"),'),
 )
 
 

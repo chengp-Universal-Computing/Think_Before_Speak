@@ -1,8 +1,10 @@
 # EXP-0042: values 0.2 to receivers (ADR-0005 §6's receiver add-on), pre-registration
 
-- Status: **registered, not run.** No EXP-0042 model call has been made. Written by runner
-  session 48 (Cycle 3, 2026-11-04) from 13:12Z, in the implementation phase, for a run in the
-  testing_verification phase by a later session, after the runner commits this record.
+- Status: **run by runner session 49 (13:47:10Z to 13:51:23Z); analysis final; Q7, Q7s, Q8 and
+  Q8s all yes and deciding (section 10).** Sections 1 to 9 are the registration as committed in
+  08bedcc, unchanged. Written by runner session 48 (Cycle 3, 2026-11-04) from 13:12Z, in the
+  implementation phase, for a run in the testing_verification phase by a later session, after
+  the runner commits this record.
 - Candidate: values 0.2, `tbs/candidates/render02_values_0_2.py`, sha256
   `03492bb4d79f38ac3abb11dee69e6e8099e77bb4d24e11dde3a90b94654d71a6` (frozen in session 47).
   Its pool entry `render02_values_0_2` became `batch_passed` at 13:04:44Z, when REV-0007's
@@ -207,3 +209,85 @@ REV-0006's conditions occurs on the packets of this experiment.**
 - The sender workspaces and the gold account are EXP-0034's, reused, not rebuilt.
 - Values 0.2 has REV-0006's ten known false readings; none occurs here (section 6), so this
   experiment says nothing about packets where they do.
+
+## 10. Results (runner session 49, 2026-11-04, testing_verification)
+
+Run by section 8, steps 1 to 4. Nothing was rerun, and the driver was not edited.
+
+**Before the run.** The tree was clean at 08bedcc (session 48's commit, which holds this record
+and the driver). `python3 orchestrator/state/hashes.py research/experiments/exp_0042.py
+tbs/candidates/render02_values_0_2.py` at 13:46:59Z gave `16f0b59d0265fa1d7b320cec2e53bd13e0f4df1d5b3a7402d80506d6dfb0bc3e`
+(section 9's sha256) and `03492bb4d79f38ac3abb11dee69e6e8099e77bb4d24e11dde3a90b94654d71a6` (the
+candidate's). `research/experiments/EXP-0042/` held no `runs/` folder.
+
+**Step 1.** `python3 -m research.experiments.exp_0042 check` at 13:47:04Z: `ok: 0 problems`.
+
+**Step 2.** `python3 -m research.experiments.exp_0042 run`, in the background, from 13:47:10Z to
+13:51:23Z (4 min 13 s; the session kept working). Its summary:
+`heldout/haiku` 96 rows, 0 missing, 0 skipped, 0 errors; `heldout/sonnet` 96 rows, 0 missing, 0
+skipped, 0 errors; `usd` 1.735729. Both chunks carry `experiment` EXP-0042, `driver_sha256`
+16f0b59d0265... and `cli_version` `2.1.317 (Claude Code)`; 96 calls each, no retry, no
+interrupted call; every reply reported its job's model (`claude-haiku-5-5`, `claude-sonnet-5-5`).
+`runs/spend.json`: cap 5.0, haiku USD 0.136508, sonnet USD 1.599221, total **USD 1.735729**
+(section 7 expected about 2.1). Files: `runs/heldout/haiku.json` (sha256 `3ef3ce696222...`),
+`runs/heldout/sonnet.json` (`41d8c8e9dc3c...`), `runs/spend.json` (`a8c6af53dbc9...`).
+
+**Step 3.** `python3 -m research.experiments.exp_0042 analyse --json research/experiments/EXP-0042/analysis.json`
+at 13:51:46Z (`analysis.json`, sha256 `43b8af807eef...`): **`final`: true**, `pending` [], 192
+rows, 0 model mismatches, 0 jobs stopped by the cost cap. The input refusal checks passed again at
+analysis time (review F11), and no stored row differs from a fresh scoring.
+
+| Question | receiver | values arm | control | pooled diff | lowest task diff | input tokens (values / control) | ratio (predicted) | answer |
+|---|---|---|---|---|---|---|---|---|
+| **Q7** (primary) | haiku | 3V 0.9756 | 3 0.9634 | +0.0122 | 0.000 | 2,055.8 / 2,644.7 | **0.7773** (0.79) | **yes, decides** (12 tasks) |
+| **Q7s** | sonnet | 3V 0.9878 | 3 0.9573 | +0.0305 | 0.000 | 2,034.6 / 2,623.2 | **0.7756** (0.79) | **yes, decides** (12 tasks) |
+| Q8 | haiku | 3SV 0.3780 | 3S 0.3780 | 0.0000 | 0.000 | 2,254.4 / 2,692.0 | 0.8374 (0.85) | yes, decides (12 tasks) |
+| Q8s | sonnet | 3SV 0.3780 | 3S 0.3720 | +0.0061 | 0.000 | 2,233.1 / 2,671.1 | 0.8360 (0.85) | yes, decides (12 tasks) |
+
+Success is the micro-pooled counted required-check pass rate; the bars were pooled >= -0.05,
+every task >= -0.20, ratio <= 0.90. The paired-only comparisons equal these (no task left out),
+and every per-task difference is 0 or positive: Q7 +0.05 on H17 and +0.083 on H22; Q7s +0.083 on
+H11, +0.3 on H13 and +0.05 on H17; Q8s +0.0625 on H20.
+
+**Where the arms differ** (`python3 -m research.experiments.exp_0042_detail --json
+research/experiments/EXP-0042/detail.json` at 13:53:02Z, a script written after the run that
+decides nothing; `tests/test_exp_0042_detail.py` checks that its pooled successes, token means
+and per-task differences equal `analysis.json`'s). On no task did a values arm fail a counted
+check more often than its control. The positive differences are the controls' failures: with
+haiku, arm 3 failed `req-excl-new` once on H17 and `k5` once on H22; with sonnet, arm 3 failed
+`k8` once on H11, `k1`, `k5` and `k11` once each on H13, `req-excl-new` twice on H17 (3V once),
+and `k5` once on H22 (3V once too); arm 3S failed `k1` once on H20 more than 3SV. Otherwise 3S and
+3SV fail the same checks the same number of times on all 12 tasks with both receivers: the low
+success of the sender-built arms (0.372 to 0.378) comes from what the sender workspaces leave out,
+as in EXP-0034, not from the rendering.
+
+**Reported, deciding nothing.**
+- Drift of the concurrent controls against EXP-0034's own run of the same arm: arm 3 haiku 0.9634
+  now against 0.9756 (-0.0122), arm 3 sonnet 0.9573 against 0.9817 (-0.0244); arm 3S haiku 0.3780
+  against 0.3780 (0.0), arm 3S sonnet 0.3720 against 0.3720 (0.0). The values arms' advantages
+  (+0.012 and +0.031) are of the same size as the controls' drift, so the result reads as "no
+  loss", not as a gain.
+- Token ratios came in slightly under section 5's predictions (0.777 and 0.776 against about
+  0.79; 0.837 and 0.836 against about 0.85), and under the 0.90 bar with a margin of 0.06 to 0.12.
+- Output tokens (means per call): haiku 3V 2,325.0 against 3 2,207.0, 3SV 2,302.6 against 3S
+  2,050.2; sonnet 3V 1,067.9 against 1,093.4, 3SV 977.0 against 967.0. Dollars per arm (24 jobs):
+  haiku 3 0.034424, 3V 0.034243, 3S 0.033042, 3SV 0.034799; sonnet 3 0.416646, 3V 0.379259, 3S
+  0.406514, 3SV 0.396803. So with haiku the values arms wrote more and cost about the same; with
+  sonnet 3V cost 9% less than 3.
+- Seconds summed over 24 jobs: haiku 3 244.9, 3V 256.9, 3S 232.6, 3SV 256.6; sonnet 3 246.6, 3V
+  227.6, 3S 241.7, 3SV 237.7 (up to 8 calls ran at once).
+- Errors 0, retries 0, model mismatches 0, missing material 0.
+
+**What the answers mean (section 4's rule).** Q7 and Q7s are both yes and both decide, in a final
+analysis, so **values 0.2 is proposed for promotion as the rendering that receivers get; the
+owner's approval is needed** (pool `render02_values_0_2`, step `scored`; a `promoted` step needs
+an owner approval reference). Q8 and Q8s say the result carries over to the sender-built
+workspaces; they do not change the proposal. What the proposal carries with it: REV-0006's ten
+findings stand (F1 high: a line separator inside a marked key or a JSON value forges a line),
+none occurs on these packets (section 6), and the pool's `next` keeps values 0.3 with their fixes.
+The owner may prefer to promote 0.3 once it passes the same batch rule; this record does not
+decide that.
+
+**Harness cases.** `research/reproduce` has two new cases, EXP-0042/analysis
+(`exp_0042 analyse --json`, compared byte for byte with `analysis.json`) and EXP-0042/detail
+(`exp_0042_detail --json`, against `detail.json`).

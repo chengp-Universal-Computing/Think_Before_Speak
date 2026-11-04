@@ -7,7 +7,10 @@
   - The fixes have not had a second review. **Update, runner session 48:** a second review
     (`EXP-0037/review.md`, Second review) found 15 more issues (6 medium) and no active false
     match. Of the 16 fixes, 10 hold and 6 are partial. 11 of the 16 captures were found fit and
-    are now frozen. The harness fixes are not done yet.
+    are now frozen. The harness fixes are not done yet. **Update, runner session 49:** W1, W5,
+    W9 and W10 are fixed, W11 for three of its four probes, and W2's note is corrected
+    (`EXP-0037/review.md`, Response to the second review, continued). The harness now also fails
+    a case during which any other file of the tree changed. These fixes have had no review.
   - The review is not a `tbs.review/0.1` record in `research/review/records/`. Those are for
     frozen pool candidates, which are never fixed in place. The harness is a tool, fixed in place
     after its review.

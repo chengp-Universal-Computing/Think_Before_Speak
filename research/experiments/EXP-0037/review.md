@@ -265,3 +265,29 @@ V16 holds.
   session 48 gave its time to EXP-0042's freeze. The order of use: W5 (compare the tracked tree
   before and after each case), W11 and W2 (tighter links, and a corrected note for
   EXP-0027/mutations), W9 and W10, then the low ones.
+
+## Response to the second review, continued (runner session 49)
+
+Fixed in place, from about 13:49Z, after EXP-0042's run. No capture was re-captured, and no
+frozen file was edited. Each fix has a test, and `research/experiments/exp_0037_mutations.py`
+undoes each fix in a temporary copy (the mutants are listed by finding id there).
+
+| Finding | Disposition |
+|---|---|
+| W5 | **Fixed.** `run_case` and `capture` hash the whole tree before and after the driver runs (`tree_files`: every file git tracks and every untracked file it does not ignore; without git, every file outside `.git` and `__pycache__`). A file changed, added or deleted while the driver ran makes the case differ (or, in `capture`, stops it), named in the detail; an error's detail names it too. Measured cost: 677 tracked files, 15.7 MB, hashed in about 0.07 s. Consequence, stated in the docstring: do not edit the tree while the harness runs, or the running cases differ (a false differs, never a false match). Tests: `test_a_driver_that_changes_another_file_differs` (without git), `..._with_git` (tracked, untracked and ignored files), `test_tree_changes`, `test_capture_checks_the_tree`. |
+| W9 | **Fixed.** A missing committed file is reported before `not reproducible` (and before `needs local transcripts`, as V5 did), so a lost file fails. `not reproducible` itself stays non-failing: EXP-0031/results is a recorded, explained status. Test: `test_unreproducible_with_a_missing_file_is_missing` (the old test now gives the case an existing file). |
+| W10 | **Fixed.** `capture` checks that each committed file still exists before reading it, so a driver that deletes one is reported (`changed ...; not captured`) instead of raising `FileNotFoundError`. Test: `test_capture_checks_the_tree`. |
+| W2 | **Note corrected** (the links are unchanged). `python3 research/experiments/EXP-0037/w2_history.py` (written this session; it extracts committed trees with `git archive` into temporary folders and runs `exp_0027_mutations` there, whose file has not changed since dc39ecb) printed, at 13:57Z: at dc39ecb, 2 and 5 mismatches, as the record's table says; at 3c32f4b (session 31), 4 and "1 mismatches; first: crash PacketError ... a known gap"; at f222b04 (session 32) and HEAD, 4 and 1 with the message naming packet choice 10; HEAD's code with dc39ecb's cases file, 2 and the crash. So the record was right at its commit; line 129's row changed because session 31 added cases, and line 132's row changed with session 31's code, which refuses a packet the receiver would read differently. The reviewer was right that adding cases cannot explain row 132. The case's `note` now says this. EXP-0027/mutations' rows at 4 and 1 stay unlinked (no record states them), so the capture stays unfrozen. |
+| W11 | **Fixed for three of the four probes.** A new link kind, `Case.counts` (record, line, witness, regex, n: the regex must match exactly n times, and n is a number on the cited line): EXP-0031/mutations must hold exactly 46 `"killed": true` rows (EXP-0031 line 249, "It kills all 46"). EXP-0027/conformance gains four facts on EXP-0029 line 312 (`expect_equal` 17, `round_trips` 17, `rejected` 54, `accepted` 2): `exp_0027_packet_conformance.check` counts each of them unless it records a mismatch, and line 313 says there were none. `test_wrong_captures_fail_the_links` checks that the reviewer's wrong captures now fail (P5a, a mutant set to `killed: false`; P5b, only the two summary strings; P5d's two changes, `rejected` 54 to 50 and `round_trips` 17 to 0, each alone), and one more (`accepted` 2 to 1), and that every real capture passes. Not fixed: EXP-0027/mutations' row at 4 (W2). |
+| W1 | **Fixed without a re-capture.** EXP-0042's 192 calls added a row to `call_costs`' table, and the harness run at 13:58:22Z to 13:59:34Z gave call-costs `differs` (line 20: the new EXP-0042 row), as W1 and W15 predicted. `call_costs` gained `--through EXP-NNNN` (only the folders up to that one), the case runs it with `--through EXP-0034`, the horizon of the table its record reported, and its output is byte-identical to the committed capture (`git diff --no-index`: no difference). Test: `tests/test_call_costs.py`'s `test_through_reads_only_the_folders_up_to_the_named_one`, and call-costs is now one of the fast real cases. The capture could now be frozen; it is not frozen in this session. |
+
+**Mutation check.** `python3 -m research.experiments.exp_0037_mutations` now holds 18 mutants:
+the first review's 10 (V5's old text was updated to the reordered checks) and 8 for this
+session's fixes (W5 three, W9, W10, W11 two, W1). Run at 14:02Z to 14:06:25Z: `18 mutations, 18
+caught, 0 survived`, each caught by the tests named above (an earlier run at 13:57:59Z, before
+the W11 and W1 mutants, gave 15 of 15). `tests/test_exp_0037_mutations.py` now accepts W ids.
+Tests: `python3 -m unittest tests.test_reproduce tests.test_reproduce_cli tests.test_exp_0037_mutations`
+ran 48 tests OK at 14:02:00Z; `tests.test_call_costs` 11 OK.
+
+Not fixed in session 49: W3, W4, W7, W8 and W12 to W15 (all low except W7, medium), and the
+loosely linked captures' freeze.

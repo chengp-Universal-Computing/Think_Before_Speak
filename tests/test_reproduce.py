@@ -61,6 +61,24 @@ def captures() -> list[rp.Case]:
     return [c for c in rp.CASES if c.stdout.startswith(rp.EXPECTED_DIR + "/")]
 
 
+def links_hold(case: rp.Case, output: str) -> bool:
+    """Whether a capture text passes every quote, fact and count of its case (as the tests check)."""
+    for record, first, last, elide in case.quotes:
+        quoted = rp.mask("\n".join(_record_lines(record, first, last)), case.masks).split("\n")
+        if not quote_found(quoted, rp.mask(output, case.masks).split("\n"), elide):
+            return False
+    for record, line, witness, pattern in case.facts:
+        text = (ROOT / record).read_text(encoding="utf-8").split("\n")[line - 1]
+        m = re.search(pattern, output)
+        if witness not in text or m is None or any(n not in m.group(0) for n in NUMBER.findall(witness)):
+            return False
+    for record, line, witness, pattern, count in case.counts:
+        text = (ROOT / record).read_text(encoding="utf-8").split("\n")[line - 1]
+        if witness not in text or len(re.findall(pattern, output)) != count:
+            return False
+    return True
+
+
 class RegistryTest(unittest.TestCase):
     def test_names_unique_and_records_exist(self):
         names = [c.name for c in rp.CASES]
@@ -85,7 +103,7 @@ class RegistryTest(unittest.TestCase):
 
     def test_every_capture_is_linked_to_its_record(self):  # V1
         for c in captures():
-            self.assertTrue(c.quotes or c.facts, f"{c.name} has no quote or fact")
+            self.assertTrue(c.quotes or c.facts or c.counts, f"{c.name} has no quote, fact or count")
 
     def test_output_files_go_to_a_temporary_path(self):
         """A file-writing flag always takes OUT, so no case can overwrite a committed file."""
@@ -152,6 +170,37 @@ class CaptureLinkTest(unittest.TestCase):
                     self.assertIn(number, m.group(0), f"{c.name}: {witness!r} vs {m.group(0)[:80]!r}")
                 n += 1
         self.assertGreaterEqual(n, 30)
+
+    def test_counts(self):  # W11
+        n = 0
+        for c in rp.CASES:
+            if not c.counts:
+                continue
+            output = (ROOT / c.stdout).read_text(encoding="utf-8")
+            for record, line, witness, pattern, count in c.counts:
+                text = (ROOT / record).read_text(encoding="utf-8").split("\n")[line - 1]
+                self.assertIn(witness, text, f"{c.name}: {record} line {line} does not state {witness!r}")
+                self.assertIn(str(count), NUMBER.findall(witness), f"{c.name}: {witness!r} does not state {count}")
+                self.assertEqual(len(re.findall(pattern, output)), count, f"{c.name}: {pattern!r}")
+                n += 1
+        self.assertGreaterEqual(n, 1)
+
+    def test_wrong_captures_fail_the_links(self):  # W11: the second review's probe P5, made to fail
+        def changed(name, old, new, count=1):
+            (case,) = rp.select([name])
+            text = (ROOT / case.stdout).read_text(encoding="utf-8")
+            self.assertIn(old, text)
+            return case, text.replace(old, new, count)
+        wrong = [changed("EXP-0031/mutations", '"killed": true', '"killed": false'),
+                 changed("EXP-0027/conformance", '"rejected": 54', '"rejected": 50'),
+                 changed("EXP-0027/conformance", '"round_trips": 17', '"round_trips": 0'),
+                 changed("EXP-0027/conformance", '"accepted": 2', '"accepted": 1')]
+        (c31,) = rp.select(["EXP-0031/mutations"])
+        wrong.append((c31, '"killed": "36/36" "killed": "10/10"'))  # only the two summary strings
+        for case, text in wrong:
+            self.assertFalse(links_hold(case, text), f"{case.name}: a wrong capture passes its links")
+        for case in captures():
+            self.assertTrue(links_hold(case, (ROOT / case.stdout).read_text(encoding="utf-8")), case.name)
 
     def test_elision_only_where_the_record_elides(self):  # V10
         elided = {(c.name, rec, a, b) for c in rp.CASES for rec, a, b, elide in c.quotes if elide}
@@ -224,6 +273,7 @@ ap.add_argument("--sleep", type=float, default=0)
 ap.add_argument("--rewrite")
 ap.add_argument("--rewrite-with", default="same")
 ap.add_argument("--bytes", action="store_true")
+ap.add_argument("--delete")
 a = ap.parse_args()
 time.sleep(a.sleep)
 if a.bytes:
@@ -238,6 +288,8 @@ if a.rewrite:
         p.write_text(a.rewrite_with, encoding="utf-8")
     else:
         p.write_text(p.read_text(encoding="utf-8"), encoding="utf-8")
+if a.delete:
+    pathlib.Path(a.delete).unlink()
 sys.exit(a.exit)
 '''
 
@@ -295,6 +347,51 @@ class RunCaseTest(unittest.TestCase):
         self.assertEqual(r.status, rp.DIFFERS)
         self.assertIn("changed the committed file want.txt", r.detail)
 
+    def _tree_checks(self):
+        tracked = self.root / "docs" / "tracked.txt"
+        r = self.run_(self.case("--rewrite", "docs/tracked.txt", "--rewrite-with", "changed\n"))
+        self.assertEqual(r.status, rp.DIFFERS)
+        self.assertIn("the tree changed while the driver ran: docs/tracked.txt (changed)", r.detail)
+        tracked.write_text("tracked\n", encoding="utf-8")
+        r = self.run_(self.case("--rewrite", "docs/new.txt", "--rewrite-with", "new\n"))
+        self.assertEqual(r.status, rp.DIFFERS)
+        self.assertIn("docs/new.txt (added)", r.detail)
+        (self.root / "docs" / "new.txt").unlink()
+        r = self.run_(self.case("--delete", "docs/tracked.txt"))
+        self.assertEqual(r.status, rp.DIFFERS)
+        self.assertIn("docs/tracked.txt (deleted)", r.detail)
+        tracked.write_text("tracked\n", encoding="utf-8")
+        r = self.run_(self.case("--exit", "3", "--rewrite", "docs/tracked.txt", "--rewrite-with", "x"))
+        self.assertEqual(r.status, rp.ERROR)
+        self.assertIn("docs/tracked.txt (changed)", r.detail)
+        tracked.write_text("tracked\n", encoding="utf-8")
+        self.assertEqual(self.run_(self.case("--rewrite", "docs/tracked.txt")).status, rp.MATCH)  # same bytes
+        self.assertEqual(self.run_(self.case()).status, rp.MATCH)
+
+    def test_a_driver_that_changes_another_file_differs(self):  # W5, without git: every file is checked
+        self._tree_checks()
+
+    def test_a_driver_that_changes_another_file_differs_with_git(self):  # W5: tracked and unignored files
+        import subprocess
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        (self.root / ".gitignore").write_text("scratch/\n", encoding="utf-8")
+        subprocess.run(["git", "add", "-A"], cwd=self.root, check=True)
+        self.assertIn("docs/tracked.txt", rp.tree_files(self.root))
+        self._tree_checks()
+        (self.root / "scratch").mkdir()
+        r = self.run_(self.case("--rewrite", "scratch/x.txt", "--rewrite-with", "ignored\n"))
+        self.assertEqual(r.status, rp.MATCH)  # git ignores scratch/, as it ignores orchestrator/state/
+        self.assertNotIn("scratch/x.txt", rp.tree_files(self.root))
+
+    def test_tree_changes(self):
+        self.assertEqual(rp.tree_changes({"a": "1"}, {"a": "1"}), [])
+        self.assertEqual(rp.tree_changes({"a": "1"}, {"a": "2"}, skip=("a",)), [])
+        many = rp.tree_changes({}, {f"f{i}": "1" for i in range(7)})
+        self.assertEqual(many, ["the tree changed while the driver ran: f0 (added), f1 (added), f2 (added), "
+                                "f3 (added), f4 (added) and 2 more"])
+        self.assertEqual(rp.tree_changes({"a": "1"}, {"a": "missing"}),
+                         ["the tree changed while the driver ran: a (deleted)"])
+
     def test_exit_status_and_timeout(self):
         r = self.run_(self.case("--exit", "3"))
         self.assertEqual(r.status, rp.ERROR)
@@ -318,9 +415,15 @@ class RunCaseTest(unittest.TestCase):
         self.assertIn(rp.MISSING, rp.FAILING)
 
     def test_unreproducible_is_not_run(self):
-        c = rp.Case("fake", "want.txt", "research.no_such_module", stdout="nope.txt", unreproducible="lost")
+        c = rp.Case("fake", "want.txt", "research.no_such_module", stdout="want.txt", unreproducible="lost")
         self.assertEqual((self.run_(c).status, self.run_(c).detail), (rp.UNREPRODUCIBLE, "lost"))
         self.assertNotIn(rp.UNREPRODUCIBLE, rp.FAILING)
+
+    def test_unreproducible_with_a_missing_file_is_missing(self):  # W9
+        c = rp.Case("fake", "want.txt", "research.no_such_module", stdout="nope.txt", unreproducible="lost",
+                    needs_local=True)
+        self.assertEqual((self.run_(c).status, self.run_(c).detail), (rp.MISSING, "nope.txt"))
+        self.assertEqual(self.run_(c, local=True).status, rp.MISSING)
 
     def test_invalid_utf8_is_not_replaced(self):  # V14
         (self.root / "bin.txt").write_bytes(b"\xfe\n")
@@ -369,6 +472,16 @@ class RunCaseTest(unittest.TestCase):
         self.assertIn("not captured", rp.capture(self.case("--exit", "2", stdout=cap), root=self.root))
         self.assertFalse(path.exists())
 
+    def test_capture_checks_the_tree(self):  # W5 and W10
+        cap = f"{rp.EXPECTED_DIR}/fake.txt"
+        msg = rp.capture(self.case("--rewrite", "docs/tracked.txt", "--rewrite-with", "x", stdout=cap), root=self.root)
+        self.assertIn("docs/tracked.txt (changed)", msg)
+        self.assertIn("not captured", msg)
+        msg = rp.capture(self.case("--delete", "want_out.txt", stdout=cap, out="want_out.txt"), root=self.root)
+        self.assertIn("changed want_out.txt", msg)  # W10: a deleted committed file, not FileNotFoundError
+        self.assertIn("not captured", msg)
+        self.assertFalse((self.root / cap).exists())
+
     def test_first_difference(self):
         self.assertEqual(rp.first_difference("a\nb", "a\nb"), "")
         self.assertIn("line 2", rp.first_difference("a\nb", "a\nc"))
@@ -386,7 +499,8 @@ class RealCasesTest(unittest.TestCase):
     """A few fast real cases, one of them in a sandbox (the full set: python3 -m research.reproduce)."""
 
     def test_fast_cases_match(self):
-        for name in ("EXP-0025", "EXP-0027/fingerprint", "EXP-0029/cases", "EXP-0034/dev", "EXP-0035/batch"):
+        for name in ("EXP-0025", "EXP-0027/fingerprint", "EXP-0029/cases", "EXP-0034/dev", "EXP-0035/batch",
+                     "call-costs"):  # call-costs: EXP-0042's later rows must not change it (W1)
             (case,) = rp.select([name])
             res = rp.run_case(case)
             self.assertEqual(res.status, rp.MATCH, f"{name}: {res.detail}")

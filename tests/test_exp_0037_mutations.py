@@ -19,7 +19,7 @@ class MutationListTest(unittest.TestCase):
     def test_each_mutation_changes_the_text_and_names_a_finding(self):
         for finding, what, old, new in m.MUTATIONS:
             self.assertNotEqual(old, new, what)
-            self.assertRegex(finding, r"^V\d+$")
+            self.assertRegex(finding, r"^[VW]\d+$")  # V: first review; W: second review (session 49)
 
 
 if __name__ == "__main__":

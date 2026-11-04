@@ -181,3 +181,40 @@ is reproduced with a non-model child.
   the gates kill point (E10) and the cycle-1 work commit (E6); drill a mid-session kill with a
   non-model child (E4); and correct D6's test claim (E1).
 
+## Response to the second review, continued (runner session 49)
+
+The drill's version 3 (`research/experiments/exp_0038_recovery_drill.py`) answers E8 and E2, and
+E1 is corrected here. The runner code is unchanged.
+
+- **E8 (high): fixed in the drill.** Both runs now go through `start()`, which calls
+  `runner.git.ensure_branch(runner.cfg["branch"])` and then `run()`, as the real restart does.
+  The call is in `main` in `orchestrator/runner.py`, lines 617 to 619; the brief's
+  `orchestrator/__main__.py` only calls that `main`.
+  - First, a probe ran version 2 with `Runner.run` preceded by `ensure_branch`
+    (`orchestrator/state/s49_drill_probe.py`, 14:08Z, git-ignored). All five points ended on dev,
+    with all 8 work files on remote dev. The checkpoint_tag point keeps R2's local-only tag. The
+    candidate point kept ledger duplicate `[2]` and 7 state sessions for 8 calls. This matches the
+    Reviewer's account.
+  - Version 3's 11 tests, which assert these properties, ran OK (14:14:52Z, 24.9 s), and again
+    in the full suite at 14:16:33Z to 14:19:26Z.
+  - `test_the_dev_branch_is_whole_after_every_point` now covers all five points.
+  - `test_r3_candidate_kill_under_the_real_restart_loses_only_the_verdict` pins what remains: the
+    killed session's failed-gates verdict is never recorded, and its number is used again.
+- **E2 (low): fixed.** The drill records the pid that the resumed runner's `RunLock.acquire` found
+  in the lock file (`lock_seen_at_resume`). The test asserts that it equals the stale pid the drill
+  wrote, so a drill that writes no stale lock fails.
+- **Mutation check** (`python3 research/experiments/EXP-0038/drill_mutations.py`, temporary copies
+  of the tree; first run as `orchestrator/state/s49_drill_mut.py` at 14:16:04Z, then copied
+  there): both mutants caught. E8's mutant (`start()` without `ensure_branch`, version 2's resume)
+  fails 2 tests, `test_r3_candidate_kill_under_the_real_restart_loses_only_the_verdict` and
+  `test_the_dev_branch_is_whole_after_every_point`. E2's mutant (no stale lock written) fails
+  `test_every_point_is_killed_and_resumes_to_completion` on all 5 points.
+- **E1 (low): corrected.** The session 45 response to D6 (line 119 above) says
+  `tests/test_runner.py` tests a failed push. It does not. The only failed-push test is
+  `tests/test_gitops.py` line 50, and no test reaches the `pending_push` retry.
+- **Not changed:**
+  - E3; E4 (a mid-session kill with a non-model child); E5 (a stand-in gate that judges the tree);
+    E6; E7; E10.
+  - The kill after the candidate commit (the second thing that remains of R3) is not drilled.
+  - E9 and what remains of R3 are runner defects, for the owner.
+

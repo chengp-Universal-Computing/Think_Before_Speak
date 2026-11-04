@@ -25,6 +25,14 @@
     - D2's stated reason not to drill an orphaned agent was also wrong (E4): a non-model child
       started by the real `run_session` outlives a runner that dies mid-session.
     - `test_r3_...` therefore pins a drill artifact. The drill is not changed in session 48.
+  - **Update, runner session 49: version 3 of the drill** (`EXP-0038/review.md`, Response to the
+    second review, continued). Each run now starts as `python -m orchestrator run` does:
+    `ensure_branch`, then `run()` (E8). Every point, the candidate point included, now ends on
+    the dev branch with all 8 work files on the remote dev branch. The candidate point shows what
+    remains of R3 under the real restart: the killed session's failed-gates verdict is never
+    recorded (7 state sessions for 8 agent calls), and its session number is used again in the
+    ledger (`[2]`, as in R1). The test now pins that. The resume's lock is checked as the
+    resumed runner saw it (E2). The kill after the candidate commit is still not drilled.
 - Plan: `research/decisions/ADR-0005-cycle3-plan.md` §8 and its Review, item 4 (session 39).
 - Code: `research/experiments/exp_0038_recovery_drill.py` (version 2). Tests:
   `tests/test_exp_0038_recovery_drill.py` (11 tests, about 25 s).
@@ -210,6 +218,9 @@ observation was added, gave the same values in every other column.
      does not run, and `Runner.run` never checks the branch on resume.
    - **A fix to consider:** on resume, `ensure_branch(cfg["branch"])` before anything else, keeping
      any uncommitted work. The window is short (one add and commit), but the loss is silent.
+   - **Version 3 (runner session 49):** the real restart already makes that call
+     (`orchestrator/runner.py` lines 617 to 619), and the drill now does too. This observation is
+     no longer produced (see the update at the top of this record).
 4. **R4 (new, review D2; from the code, not drilled): a kill during a session leaves an orphaned
    agent.**
    - **How.** The agent runs with `start_new_session=True` (`orchestrator/agent.py` line 104), and
