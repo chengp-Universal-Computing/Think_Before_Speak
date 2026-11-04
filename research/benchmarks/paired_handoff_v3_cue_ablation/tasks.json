@@ -1,0 +1,758 @@
+{
+ "schema": "tbs.paired-handoff-tasks/0.2",
+ "provenance": "EXP-0010 combine-heavy pilot (dev data, never held-out). C01 by author A, C02 by author B: two fresh general-purpose subagents (default model) working blind. Source sha256: C01.json b133c075dfc66a18a3b01c83bdd86b2f1497fa0ce46ca90e941b7cc68401212b, C02.json 66de5c27750e5978a5eb56d69ab853b0016c792c3c91c033ef0ea333246434e8 | EXP-0011 cue ablation: combine question texts rewritten blind with input cues removed.",
+ "tasks": [
+  {
+   "id": "C01-thumbr-capacity",
+   "intent": "Hand off the agreed capacity plan and rollout decisions for thumbr, the new image-thumbnail service: autoscaling limits, per-worker throughput, regions, formats, sizes, storage, cost and launch dates.",
+   "prose": "Dana: Morning all! Kicking off the capacity plan thread for thumbr, the new image-thumbnail service that replaces the old resizer. I'd like numbers we all agree on by Friday so I can take them to the planning review.\nLena: Morning! Coffee in hand. Is this the thread where I finally get to complain about avatar sizes again?\nDana: Ha, yes, but wait your turn.\nTomas: I'm here mostly for the spreadsheet, so ping me when there are numbers to multiply.\nMarcus: Same, minus the spreadsheet. I'll be the one saying no to anything that pages me at night.\nPriya: Quick scope recap so we're all reading from the same page. Workers pull jobs off the thumb-jobs queue, fetch the original from the upload bucket, generate one thumbnail per configured size, and write them back next to the original. Input formats for v1: JPEG, PNG and WebP.\nPriya: Sizes for v1 are 128, 256 and 512 px on the long edge. Output is always WebP, no matter what format came in.\nMarcus: I'll own the autoscaling side. Starting proposal: min 4 workers per region, max 40 workers per region, scaling on queue depth.\nMarcus: Regions to start with: us-east-1 and eu-west-1. Those two cover almost all of our upload traffic today.\nTomas: I'll take cost and storage. Can someone give me a daily upload number I should plan against?\nDana: Plan on 20 million uploads a day across all regions. That's the October average with some growth baked in.\nTomas: Got it. For the record, the old finance dashboard still shows 16 million a day, but that's last quarter, so I'll ignore it.\nDana: Yes, ignore it. That dashboard is due for retirement anyway.\nMarcus: Peak numbers from the load balancer logs: us-east-1 peaks at 240 uploads/sec and eu-west-1 peaks at 160 uploads/sec.\nLena: Is that peak upload rate or peak request rate? The web client retries quite a lot when the connection is flaky.\nMarcus: Uploads, deduped. Retries are already filtered out of those numbers, and it's the worst one-minute bucket of the last month.\nDana: Perfect. Priya, do we have a per-worker number yet?\nPriya: Ran the benchmark last night. Each worker does 26 thumbnails/sec.\nMarcus: That seems high for a c7g.large. Prod originals average something like 4 MB, and your fixtures looked tiny.\nPriya: Ugh, you're right. I meant 18, not 26. The 26 was from the staging box with the small test fixtures. Prod-sized originals give 18 thumbnails/sec per worker.\nDana: Okay, so 18 is the real number for now.\nPriya: For now, yes. I think there's headroom in the resize kernel, I just haven't had time to dig in.\nDana: No pressure, but a faster kernel would make the cost conversation a lot easier.\nPriya: Noted, I'll try to find an afternoon for it.\nMarcus: Workers run on c7g.large, by the way, same instance family as the API tier. Staging is a single autoscaling group in eu-central-1 with a max of 8 workers, so please don't read the staging graphs as prod.\nLena: Noted. Staging max is 8, prod is the real deal.\nTomas: Can I get read access to the staging dashboards anyway? I want to sanity check the CPU curves before I price anything.\nMarcus: Sent you an invite.\nTomas: Thanks. The staging CPU curves look spiky though, is that the benchmark or something else?\nMarcus: That's the nightly integration suite. Ignore anything in the early morning hours.\nLena: Okay, my turn. Avatars render at 64 px in the app, and right now we downscale the 128 on the client, which looks mushy on cheap Android screens. Can we add 64?\nPriya: Fine by me, it's a cheap size. Adding 64 to the size list.\nLena: Also, the Android team wants AVIF input support. A bunch of newer phones save AVIF by default now.\nPriya: Sure, add AVIF to the input formats. libvips handles it out of the box.\nLena: And while I'm asking for things: could we accept HEIC too? iPhones, you know.\nPriya: Not for launch. The iOS client already converts HEIC to JPEG before upload, so it buys us nothing.\nLena: Fair enough.\nPriya: If the iOS team ever stops converting on the client we can talk again, but I doubt they will.\nDana: What about GIFs? Broken GIF previews are the number one complaint in the help center right now.\nPriya: We can add GIF, but first frame only. No animated thumbnails in v1.\nDana: First frame is fine. Add GIF.\nMarcus: And TIFF? Someone uploaded a 300 MB TIFF last week and the old resizer fell over for twenty minutes.\nPriya: TIFF gets a 415. Not in scope, and honestly not something I ever want to support.\nLena: Can the error body say that clearly? Right now the web client just shows a spinner forever when the resizer chokes.\nPriya: Yes, we'll return a proper error body. I'll send you the schema this week.\nLena: Perfect. If it has a machine-readable reason code I can map it to a friendly message in all our languages.\nPriya: It will. Something like unsupported_format, too_large and decode_failed. Final names go in the schema doc.\nMarcus: Queue settings for thumb-jobs: visibility timeout of 90 seconds, and a job goes to the dead-letter queue after 5 receives.\nLena: The old resizer used 3 retries, right? I still remember the DLQ alarms going off in the middle of the night.\nMarcus: Yes, legacy was 3 and it was way too trigger-happy. thumbr is 5.\nDana: SLO target: p95 under 3 seconds from upload to all thumbnails ready.\nLena: For comparison, the avatar service promises 1 second, but that's a single size, so it's not apples to apples.\nMarcus: And the old resizer's p95 was 9 seconds on a good day, so this is a big step up.\nDana: Which is exactly why we're doing this. The support team will throw us a party.\nLena: I'll bring cake.\nLena: Region question. Our APAC mobile traffic has doubled since spring. Can we add ap-southeast-1 for launch?\nMarcus: ap-southeast-1 peaks at 80 uploads/sec, so it's small, but sure, adding it to the launch list.\nDana: Then let's also add us-west-2. The upload API already runs there and west coast users keep asking why their thumbnails are slow.\nMarcus: us-west-2 peaks at 100 uploads/sec. Added.\nDana: Dates: let's target GA on March 3. Internal beta starts February 17.\nPriya: March 3 is tight but doable if the security review goes smoothly.\nTomas: Unrelated, but whoever left the lemon cake in the kitchen: thank you, truly.\nLena: That was me! My grandma's recipe. There's a second one in the fridge.\nMarcus: Dangerous information to share with this team.\nTomas: Already on my way.\nDana: Okay, focus, people. We still have autoscaling and cost to settle before Friday.\nPriya: Back to work. With 18 thumbnails/sec per worker I'm nervous about a ceiling of 40 in us-east-1. Can we raise the max to 60 per region?\nMarcus: I can live with 60 for now. Updating the max to 60 workers per region.\nDana: Great, thanks.\nPriya: Good news while we're on throughput. I switched the resize kernel to shrink-on-load and re-ran with prod-sized originals: 20 thumbnails/sec per worker now.\nMarcus: Nice, that's a real improvement. I'll redo the scaling math with the new number.\nTomas: Every extra thumbnail per second per worker is real money at this scale, so thank you.\nLena: Quick sanity check from the client side: none of this changes the URLs we request, right?\nPriya: Correct, the URL scheme stays exactly the same. It's just a different backend behind it.\nLena: Great, then the mobile release train doesn't need to care at all. That makes my life a lot easier.\nDana: Love it when a change is invisible to the clients.\nTomas: Cost numbers. A reserved c7g.large comes to $50 per worker per month. On-demand it'd be $72 per worker per month.\nTomas: Proposal: buy reserved for the floor and let anything above the floor run on-demand.\nMarcus: Agreed, that's what we do for the API tier too.\nDana: For context, my monthly compute budget for thumbr is $9,000. Please keep the worst case under that.\nTomas: For comparison, the old resizer fleet ran at $38 per box per month, but those were tiny instances doing a fraction of the work.\nTomas: Storage: average stored size per thumbnail is 3 KB for 64 px, 9 KB for 128 px, 28 KB for 256 px and 70 KB for 512 px. All WebP.\nTomas: Correction: I meant 22 KB for 256 px, not 28. I copied the wrong column from the spreadsheet.\nTomas: Thumbnails are stored only in the region where the upload landed. No cross-region replication.\nTomas: Hot storage keeps thumbnails for 30 days, then they move to the infrequent-access tier.\nLena: Could we put a CDN cache TTL of 7 days on them? The app re-fetches avatars constantly.\nMarcus: Depends on how we handle invalidation when a user replaces an image. Could be 7 days, could be 30. Let's figure it out once the purge API exists.\nLena: Fine, but I'm going to keep bringing it up.\nDana: Please do.\nMarcus: For what it's worth, the purge API is on the platform team's roadmap, but nobody has given me a date for it yet.\nPriya: Security review is booked for the week of March 2, so GA on March 3 is off. Moving GA to March 17.\nDana: Ugh. Okay, March 17. I'll tell marketing.\nMarcus: Separate thing: cold starts. Workers take around 45 seconds to boot and pull the libvips layer, so a floor of 4 will hurt during the morning ramp. Raising the floor to 6 workers per region.\nDana: Fine, 6 it is.\nTomas: That's a bit more reserved spend, but nothing dramatic.\nDana: Fine by me as long as the worst case still fits the budget. Tomas, can you keep a running total in the sheet?\nTomas: Already doing it. The sheet gets updated whenever someone changes a number in this thread, which is often.\nPriya: More load test results, less good news: AVIF decode is three times slower than JPEG and it blew up p95. I'm pulling AVIF from the launch formats. We can revisit after GA.\nLena: Sad, but okay. Android can transcode on device for now.\nPriya: I'll leave the AVIF code path behind a flag so we can flip it on once decode gets faster.\nMarcus: As long as the flag stays off in prod, sure.\nDana: Also, analytics says basically nobody requests the 512. The product page zoom uses the original anyway. Let's drop 512.\nPriya: Dropping 512. Saves us storage too.\nLena: Since 512 is gone, could we add a 1024 for retina tablets instead?\nDana: Let's not decide that now. Parking 1024 until after launch.\nMarcus: Problem. Every worker holds a connection to the metadata Postgres, and the pool caps out around 130 connections per region. 60 workers per region plus the API tier would blow through it. Going back to max 40 workers per region.\nPriya: Annoying, but with the new per-worker rate, 40 should be enough. Agreed.\nTomas: On regions: storage in ap-southeast-1 is pricier and legal hasn't signed off on data residency. I'd like to defer ap-southeast-1 to Q3.\nDana: Agreed, ap-southeast-1 is deferred to Q3. Launch is the other three regions.\nLena: Boo. But fair.\nLena: Can we at least put ap-southeast-1 on the Q3 roadmap officially, so the APAC folks stop asking me every week?\nDana: Yes, I'll add it to the Q3 planning doc.\nMarcus: I'll update the Terraform for the three launch regions this week.\nPriya: Please put the autoscaling limits in variables this time instead of hardcoding them. We've changed them enough already.\nMarcus: Ha. Fair point, will do.\nPriya: Update from security: they had a cancellation and can take us the week of February 23 instead. So we could go earlier than March 17.\nDana: Let's pull GA in to March 10 then. Not March 3, I don't want to squeeze QA.\nMarcus: For the rollout: the canary goes to whichever launch region has the lowest peak upload rate, and it runs for one week before the other regions.\nLena: Who carries the pager for thumbr? Media platform or SRE?\nMarcus: Good question. I'd argue media platform since they own the code, but I need to talk to my manager first.\nPriya: Media platform is already stretched thin. Let's sort it out in the ops review.\nDana: Adding it to the ops review agenda.\nLena: Whoever ends up with the pager, please make sure the runbook covers the DLQ alarm. That's the one that bit us last time.\nMarcus: Agreed, the runbook is on my list either way.\nTomas: One more cost note: the storage numbers I gave assume WebP quality 80. Somebody asked about going to 85, which is noticeably bigger, so we're staying at 80.\nDana: Cool. I'll write up the summary doc tonight. Thanks all, this was productive.\nMarcus: Thanks Dana. I'll review the doc tomorrow morning.\nPriya: Same. Great thread, everyone.\nLena: Thanks! And if anyone wants the lemon cake recipe, DM me.",
+   "concepts": [],
+   "questions": [
+    {
+     "id": "q1",
+     "kind": "combine",
+     "type": "options",
+     "text": "Which AWS regions will thumbr launch in? Any of: us_east_1, us_west_2, eu_west_1, eu_central_1, ap_southeast_1.",
+     "gold": [
+      "us_east_1",
+      "us_west_2",
+      "eu_west_1"
+     ],
+     "evidence": [
+      "Regions to start with: us-east-1 and eu-west-1",
+      "let's also add us-west-2",
+      "ap-southeast-1 is deferred to Q3",
+      "Launch is the other three regions"
+     ],
+     "trap_evidence": [
+      "Can we add ap-southeast-1 for launch?",
+      "Staging is a single autoscaling group in eu-central-1"
+     ],
+     "derivation": "Start with us-east-1 and eu-west-1, add ap-southeast-1 and us-west-2, then ap-southeast-1 is deferred to Q3; eu-central-1 is staging only."
+    },
+    {
+     "id": "q2",
+     "kind": "direct",
+     "type": "number",
+     "text": "What visibility timeout is configured on the thumb-jobs queue, in seconds? Answer with a number.",
+     "gold": 90,
+     "evidence": [
+      "visibility timeout of 90 seconds"
+     ],
+     "trap_evidence": []
+    },
+    {
+     "id": "q3",
+     "kind": "combine",
+     "type": "number",
+     "text": "How many workers does eu-west-1 need at peak? Answer with a number of workers.",
+     "gold": 24,
+     "evidence": [
+      "eu-west-1 peaks at 160 uploads/sec",
+      "generate one thumbnail per configured size",
+      "Sizes for v1 are 128, 256 and 512 px",
+      "Adding 64 to the size list",
+      "Dropping 512",
+      "20 thumbnails/sec per worker now"
+     ],
+     "trap_evidence": [
+      "Each worker does 26 thumbnails/sec",
+      "18 thumbnails/sec per worker",
+      "could we add a 1024 for retina tablets"
+     ],
+     "derivation": "Launch sizes are 64, 128 and 256 (512 dropped, 1024 parked), so 160 uploads/sec x 3 = 480 thumbnails/sec; 480 / 20 per worker = 24 workers."
+    },
+    {
+     "id": "q4",
+     "kind": "superseded",
+     "type": "option",
+     "text": "What is the current GA date for thumbr? One of: feb_17, mar_3, mar_10, mar_17.",
+     "gold": "mar_10",
+     "evidence": [
+      "pull GA in to March 10"
+     ],
+     "trap_evidence": [
+      "let's target GA on March 3",
+      "Moving GA to March 17",
+      "Internal beta starts February 17"
+     ]
+    },
+    {
+     "id": "q5",
+     "kind": "combine",
+     "type": "options",
+     "text": "Which input formats will thumbr accept at launch? Any of: jpeg, png, webp, gif, avif, heic.",
+     "gold": [
+      "jpeg",
+      "png",
+      "webp",
+      "gif"
+     ],
+     "evidence": [
+      "Input formats for v1: JPEG, PNG and WebP",
+      "Not for launch. The iOS client already converts HEIC to JPEG",
+      "First frame is fine. Add GIF.",
+      "I'm pulling AVIF from the launch formats"
+     ],
+     "trap_evidence": [
+      "add AVIF to the input formats",
+      "could we accept HEIC too"
+     ],
+     "derivation": "Start with JPEG, PNG and WebP; AVIF added then pulled; HEIC turned down; GIF added (first frame only)."
+    },
+    {
+     "id": "q6",
+     "kind": "unknown",
+     "type": "number",
+     "text": "What CDN cache TTL was agreed for thumbnails, in days? Answer with a number.",
+     "gold": "UNKNOWN",
+     "evidence": [],
+     "trap_evidence": []
+    },
+    {
+     "id": "q7",
+     "kind": "combine",
+     "type": "number",
+     "text": "What is the maximum total number of thumbr workers that can run across all launch regions at once? Answer with a number of workers.",
+     "gold": 120,
+     "evidence": [
+      "Regions to start with: us-east-1 and eu-west-1",
+      "let's also add us-west-2",
+      "Going back to max 40 workers per region",
+      "ap-southeast-1 is deferred to Q3"
+     ],
+     "trap_evidence": [
+      "Updating the max to 60 workers per region",
+      "Can we add ap-southeast-1 for launch?",
+      "a max of 8 workers"
+     ],
+     "derivation": "Max is back to 40 per region; launch regions are us-east-1, eu-west-1 and us-west-2 (ap-southeast-1 deferred): 40 x 3 = 120."
+    },
+    {
+     "id": "q8",
+     "kind": "distractor",
+     "type": "number",
+     "text": "After how many receives does a thumbr job go to the dead-letter queue? Answer with a number of receives.",
+     "gold": 5,
+     "evidence": [
+      "goes to the dead-letter queue after 5 receives",
+      "thumbr is 5"
+     ],
+     "trap_evidence": [
+      "The old resizer used 3 retries",
+      "legacy was 3"
+     ]
+    },
+    {
+     "id": "q9",
+     "kind": "combine",
+     "type": "option",
+     "text": "Which region gets the canary? One of: us_east_1, us_west_2, eu_west_1, ap_southeast_1.",
+     "gold": "us_west_2",
+     "evidence": [
+      "us-east-1 peaks at 240 uploads/sec",
+      "eu-west-1 peaks at 160 uploads/sec",
+      "us-west-2 peaks at 100 uploads/sec",
+      "ap-southeast-1 is deferred to Q3",
+      "the canary goes to whichever launch region has the lowest peak upload rate"
+     ],
+     "trap_evidence": [
+      "ap-southeast-1 peaks at 80 uploads/sec"
+     ],
+     "derivation": "Launch-region peaks are 240 (us-east-1), 160 (eu-west-1) and 100 (us-west-2); ap-southeast-1 (80) is deferred, so us-west-2 is the lowest."
+    },
+    {
+     "id": "q10",
+     "kind": "combine",
+     "type": "number",
+     "text": "How many GB of new thumbnails are written per day across all regions (1 GB = 1,000,000 KB)? Answer with a number of GB.",
+     "gold": 680,
+     "evidence": [
+      "Plan on 20 million uploads a day across all regions",
+      "Sizes for v1 are 128, 256 and 512 px",
+      "Adding 64 to the size list",
+      "3 KB for 64 px, 9 KB for 128 px",
+      "I meant 22 KB for 256 px, not 28",
+      "No cross-region replication",
+      "Dropping 512"
+     ],
+     "trap_evidence": [
+      "16 million a day",
+      "28 KB for 256 px",
+      "70 KB for 512 px"
+     ],
+     "derivation": "Launch sizes 64, 128, 256 store 3 + 9 + 22 = 34 KB per upload; 20,000,000 x 34 KB = 680,000,000 KB = 680 GB."
+    },
+    {
+     "id": "q11",
+     "kind": "superseded",
+     "type": "number",
+     "text": "What is the current autoscaling minimum (floor) per region for thumbr, in workers? Answer with a number.",
+     "gold": 6,
+     "evidence": [
+      "Raising the floor to 6 workers per region"
+     ],
+     "trap_evidence": [
+      "min 4 workers per region"
+     ]
+    },
+    {
+     "id": "q12",
+     "kind": "combine",
+     "type": "option",
+     "text": "If every launch region ran at its autoscaling maximum, would thumbr's monthly compute cost fit within the monthly compute budget? One of: within_budget, over_budget.",
+     "gold": "within_budget",
+     "evidence": [
+      "Regions to start with: us-east-1 and eu-west-1",
+      "let's also add us-west-2",
+      "$50 per worker per month",
+      "On-demand it'd be $72 per worker per month",
+      "my monthly compute budget for thumbr is $9,000",
+      "Raising the floor to 6 workers per region",
+      "Going back to max 40 workers per region",
+      "ap-southeast-1 is deferred to Q3"
+     ],
+     "trap_evidence": [
+      "Updating the max to 60 workers per region",
+      "Can we add ap-southeast-1 for launch?",
+      "min 4 workers per region"
+     ],
+     "derivation": "3 launch regions x (6 x $50 + 34 x $72) = 3 x $2,748 = $8,244, which is under $9,000 (max 60 or a fourth region would push it over)."
+    },
+    {
+     "id": "q13",
+     "kind": "direct",
+     "type": "option",
+     "text": "Which instance type do the thumbr workers run on? One of: c7g_large, c6g_large, m7g_large, c6i_large.",
+     "gold": "c7g_large",
+     "evidence": [
+      "Workers run on c7g.large"
+     ],
+     "trap_evidence": []
+    },
+    {
+     "id": "q14",
+     "kind": "combine",
+     "type": "options",
+     "text": "Which thumbnail sizes (long edge, in px) will thumbr generate at launch? Any of: px_64, px_128, px_256, px_512, px_1024.",
+     "gold": [
+      "px_64",
+      "px_128",
+      "px_256"
+     ],
+     "evidence": [
+      "Sizes for v1 are 128, 256 and 512 px",
+      "Adding 64 to the size list",
+      "Dropping 512",
+      "Parking 1024 until after launch"
+     ],
+     "trap_evidence": [
+      "could we add a 1024 for retina tablets"
+     ],
+     "derivation": "Start with 128, 256, 512; 64 added; 512 dropped; 1024 proposed but parked until after launch."
+    },
+    {
+     "id": "q15",
+     "kind": "combine",
+     "type": "number",
+     "text": "What is the highest thumbnail throughput a single region can sustain, in thumbnails per second? Answer with a number.",
+     "gold": 800,
+     "evidence": [
+      "max 40 workers per region",
+      "I switched the resize kernel to shrink-on-load",
+      "20 thumbnails/sec per worker now",
+      "Going back to max 40 workers per region"
+     ],
+     "trap_evidence": [
+      "Updating the max to 60 workers per region",
+      "18 thumbnails/sec per worker",
+      "Each worker does 26 thumbnails/sec"
+     ],
+     "derivation": "Max went 40 -> 60 -> back to 40 per region, and the current rate is 20 thumbnails/sec per worker: 40 x 20 = 800."
+    },
+    {
+     "id": "q16",
+     "kind": "unknown",
+     "type": "option",
+     "text": "Which team carries the pager for thumbr at launch? One of: media_platform, sre, frontend.",
+     "gold": "UNKNOWN",
+     "evidence": [],
+     "trap_evidence": []
+    },
+    {
+     "id": "q17",
+     "kind": "combine",
+     "type": "number",
+     "text": "What is the monthly cost of thumbr's always-on floor, in dollars? Answer with a number.",
+     "gold": 900,
+     "evidence": [
+      "Regions to start with: us-east-1 and eu-west-1",
+      "let's also add us-west-2",
+      "$50 per worker per month",
+      "buy reserved for the floor",
+      "Raising the floor to 6 workers per region",
+      "ap-southeast-1 is deferred to Q3"
+     ],
+     "trap_evidence": [
+      "min 4 workers per region",
+      "On-demand it'd be $72 per worker per month",
+      "Can we add ap-southeast-1 for launch?",
+      "$38 per box per month"
+     ],
+     "derivation": "Floor is 6 workers per region x 3 launch regions = 18 reserved workers x $50 = $900 per month."
+    },
+    {
+     "id": "q18",
+     "kind": "distractor",
+     "type": "number",
+     "text": "What p95 target does thumbr's SLO set from upload to all thumbnails ready, in seconds? Answer with a number.",
+     "gold": 3,
+     "evidence": [
+      "p95 under 3 seconds from upload to all thumbnails ready"
+     ],
+     "trap_evidence": [
+      "the avatar service promises 1 second",
+      "the old resizer's p95 was 9 seconds"
+     ]
+    },
+    {
+     "id": "q19",
+     "kind": "combine",
+     "type": "number",
+     "text": "What is the combined peak upload rate across all launch regions, in uploads per second? Answer with a number.",
+     "gold": 500,
+     "evidence": [
+      "us-east-1 peaks at 240 uploads/sec",
+      "eu-west-1 peaks at 160 uploads/sec",
+      "us-west-2 peaks at 100 uploads/sec",
+      "ap-southeast-1 is deferred to Q3"
+     ],
+     "trap_evidence": [
+      "ap-southeast-1 peaks at 80 uploads/sec"
+     ],
+     "derivation": "240 + 160 + 100 = 500; ap-southeast-1's 80 is excluded because it was deferred to Q3."
+    },
+    {
+     "id": "q20",
+     "kind": "combine",
+     "type": "number",
+     "text": "How many workers does thumbr need in total at peak across all launch regions? Answer with a number of workers.",
+     "gold": 75,
+     "evidence": [
+      "us-east-1 peaks at 240 uploads/sec",
+      "eu-west-1 peaks at 160 uploads/sec",
+      "generate one thumbnail per configured size",
+      "Adding 64 to the size list",
+      "us-west-2 peaks at 100 uploads/sec",
+      "20 thumbnails/sec per worker now",
+      "Dropping 512",
+      "ap-southeast-1 is deferred to Q3"
+     ],
+     "trap_evidence": [
+      "ap-southeast-1 peaks at 80 uploads/sec",
+      "18 thumbnails/sec per worker",
+      "could we add a 1024 for retina tablets"
+     ],
+     "derivation": "(240 + 160 + 100) uploads/sec x 3 sizes = 1,500 thumbnails/sec; 1,500 / 20 per worker = 75 workers (36 + 24 + 15)."
+    }
+   ],
+   "clarifications": [
+    {
+     "id": "c1",
+     "text": "Do existing images in the catalog need to be backfilled with thumbr thumbnails before GA, and if so at what rate?",
+     "required": true,
+     "evidence": []
+    },
+    {
+     "id": "c2",
+     "text": "When is the old resizer switched off, and how is traffic cut over from it to thumbr?",
+     "required": true,
+     "evidence": []
+    },
+    {
+     "id": "c3",
+     "text": "Are thumbnails replicated to other regions after they are written?",
+     "required": false,
+     "evidence": [
+      "No cross-region replication"
+     ]
+    },
+    {
+     "id": "c4",
+     "text": "What output format are the thumbnails written in?",
+     "required": false,
+     "evidence": [
+      "Output is always WebP"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C02-kestrel-7-4-release-train",
+   "intent": "Hand-off of the Kestrel 7.4 mobile release train: freeze and branch dates, QA device matrix and staffing, crash gates, the staged store rollout plan and which features ship behind flags.",
+   "prose": "Priya: Morning all, kicking off the Kestrel 7.4 release train thread. Everything train-related goes here so we stop losing decisions in DMs.\nPriya: Proposed dates: code freeze is Thursday Oct 16, and we cut the release/7.4 branch the morning after code freeze, same as every train.\nTomasz: Thursday works for iOS. Do we know the feature list yet or are we still arguing about it?\nRafael: Mostly settled. Four things: offline maps, the new onboarding, trail sharing and elevation charts. Plus the widget redesign, which is basically a reskin.\nRafael: Flags: offline maps behind offline_maps_v2, new onboarding behind onboarding_flow_b, elevation charts behind elevation_v1. Trail sharing can ship unflagged, it's tiny.\nDele: And the widget redesign ships unflagged? Widgets can't really be remote-flagged on Android without shipping both layouts.\nRafael: Correct, widget redesign ships unflagged on both platforms.\nTomasz: Good, the widget team would riot if we asked for two layouts again.\nMei: QA side: I have 6 testers for the 7.4 cycle. Full regression is 1,200 cases. All 7.4 runs are tracked in TestRail under project KST.\nMei: For reference 7.3's regression was 1,140 cases, so we grew a bit even before the new features land.\nPriya: What's our planning throughput per tester?\nMei: Planning number is 30 cases per tester per day. Some people do more on the easy suites, but 30 is what I schedule against.\nTomasz: iOS matrix proposal: iPhone SE (2nd gen), iPhone 13, iPhone 14, iPhone 15 Pro and the iPad mini. Five devices, same as last time.\nTomasz: Also 7.4 raises the minimum to iOS 16, so nothing older in the lab.\nMei: Do we still keep one device per OS major on iOS, or is that rule gone?\nTomasz: Gone since 7.2. We test on whatever the latest iOS is on every device, plus a spot check on the floor version.\nDele: Android matrix: Pixel 6, Pixel 8, Galaxy S22, Galaxy A14, Moto G Power and OnePlus 11. That's six.\nMei: Smoke suite per device stays as is: 25 cases on each Android device, 20 on each iOS device.\nRafael: For rollout sizing: Android MAU is 1,500,000 and iOS is 1,100,000 as of last month's dashboard.\nHannah: Nice, Android growing faster than I expected. Who's driving the crash gates this time?\nPriya: You are, Hannah. Hannah owns the widen/halt calls for 7.4, I just run the calendar.\nHannah: Fair. Proposed gate: we only widen if crash-free users is at or above 99.5% on the current stage, same gate on both stores.\nHannah: For comparison, 7.3 on iOS finished at 99.58% crash-free users, Android was a bit worse.\nDele: Android 7.3 finished at 99.49%, if anyone is curious. The Samsung keyboard crash dragged us down.\nPriya: Go/no-go meeting will be Monday 10am in the release room.\nRafael: Risk-wise for the flag ramps: onboarding is low risk, offline maps is high risk, sharing is medium.\nDele: Sharing being medium is generous, the Android share sheet has been flaky on Samsung, but ok.\nTomasz: Unrelated, but whose turn is it to bring donuts to the go/no-go? I did 7.3.\nMei: Dele's turn. He owes us from the 7.1 retro too.\nDele: Slander. Fine, donuts are on me.\nRafael: Release notes draft is in the usual doc. Store screenshots need redoing for the widget redesign, design says end of next week.\nMei: Can design also send the offline maps screenshots? Testers need reference images for the visual checks.\nRafael: Will ask. They're swamped with the Watch launch art, so no promises on timing.\nHannah: Quick ask for both mobile leads: please make sure the crash reporter is symbolicating RC builds before we start the beta, 7.3 had a day of garbage stack traces.\nTomasz: dSYM upload is in the release lane now, should be fine on iOS.\nDele: Same on Android, mapping files upload automatically since the Gradle change in 7.2.\nPriya: Rollout plan for Android, Play staged rollout: 2% for 48h, then 10% for 48h, then 50% for 48h, then 100%. Staged rollout starts Monday Nov 3.\nTomasz: iOS just uses the standard phased release, so nothing to decide on our side except the submission date.\nHannah: I want stage 1 at 1% and 72h. The 7.3 ANR spike only showed up on day three, after we had already widened.\nPriya: Agreed, stage 1 is now 1% for 72h.\nMei: Bad news on staffing: two of my testers are pulled onto the Kestrel Watch launch, so I'm down to 4 testers until further notice.\nPriya: Is that permanent? The Watch launch was supposed to be self-staffed.\nMei: Supposed to be. I'll fight for them back but don't count on it this week.\nRafael: Ouch. Can we skip regression on the widget redesign? It's purely visual.\nMei: No. Last time something was 'purely visual' we shipped a widget that drained batteries. It stays in.\nMei: Also offline maps adds 120 new cases to regression, the tile cache and download manager need their own suites.\nMei: Sorry, I meant 210 new cases, not 120. Fat fingers.\nPriya: So with the corrected number, is regression still doable in the QA window?\nMei: Tight but doable, as long as nobody else gets borrowed. I'll run the riskiest suites first.\nTomasz: Speaking of offline maps, it won't be done by the 16th. Can we push freeze?\nPriya: OK, freeze moves to Tuesday Oct 21. Branch cut follows the usual rule.\nDele: Android matrix update: adding two foldables, the Galaxy Z Fold5 and the Pixel Fold.\nDele: I meant the Z Flip5, not the Z Fold5. We don't have a Fold5 in the lab.\nMei: Two foldables is great, we got three hinge bugs from reviews last release.\nTomasz: On iOS I'm dropping the iPad mini from the matrix. iPad is under two percent of sessions.\nMei: Should we add an iPad Air instead so we have at least one tablet?\nTomasz: No iPad Air, we don't have budget for another device this quarter.\nHannah: Halt conditions for the Android rollout: we auto-halt if crash-free users drops below the gate, or if user-perceived ANR rate goes above 0.47%.\nRafael: Add a one-star review spike too, say twice the 7.3 baseline.\nHannah: Fine, one-star spike at 2x baseline is a halt condition.\nPriya: Noting it in the runbook. Hannah, can you share the ANR dashboard link here?\nHannah: Posted in the channel topic, same as always.\nDele: What about battery drain reports? We could halt on those too.\nHannah: Not as a halt condition, too slow and too anecdotal. I'll watch them by hand.\nDele: Fair. I'll set up a dashboard tile for battery complaints anyway so we can eyeball them.\nPriya: After the 7.3 retro I'd like the gate stricter: crash-free users gate raised to 99.7% for 7.4.\nHannah: I can live with 99.7 for now, but I'll want to look at the beta numbers before we lock it.\nRafael: Can we add a 25% stage between 10% and 50%? Feels like a big jump.\nPriya: Let's not add more stages, every stage is another sign-off. I'll think about it but don't plan on it.\nHannah: Process note: widen/halt calls are made by whichever SRE is on call that day, not by me specifically. Pager rotation is in the usual sheet.\nPriya: Got it, I'll fix the runbook.\nMei: Is Kofi in that rotation now? He wasn't for 7.3.\nHannah: Yes, Kofi joined the SRE rotation last month. He shadowed me on the 7.3 hotfix.\nDele: Stage 1 at 1% on Android is too few sessions to read the crash rate with any confidence. Can we go 2%?\nHannah: Fair point. Back to 2% for stage 1, but keep my 72h.\nRafael: How many people are in the external TestFlight group these days? Marketing wants to quote it.\nTomasz: No idea, it was 4,000 back at 7.2 but it's grown since. I'll check and report back.\nRafael: OK, whenever you get a chance. No rush, it's for the 7.4 blog post.\nRafael: Go/no-go Monday 10am is rough for me, I'm flying back from the partner summit. Can we do Monday 3pm?\nPriya: Sure, go/no-go moves to Monday 3pm.\nMei: Lunch poll for Thursday: ramen or the salad place? I'm not doing the salad place again.\nTomasz: Ramen, obviously.\nDele: Ramen. The salad place gave Tomasz food poisoning during the 7.2 train, we don't talk about it.\nTomasz: We really don't.\nRafael: Flag ramp process: flags ramp one at a time once both stores are at 100%, lowest-risk flag first, a week apart.\nDele: Risk update: onboarding is medium now, not low. It got rewired to the new auth flow last sprint.\nRafael: Elevation charts is out of 7.4. Design wants another pass, it moves to the 7.5 beta channel instead.\nTomasz: Sad, I liked elevation charts. Next train then.\nMei: Does that mean the elevation cases come out of regression too?\nMei: Never mind, the elevation suite was never part of the 1,200, so the regression count doesn't change from that.\nTomasz: Update on offline maps: we can land it dark behind its flag before the 16th, the unfinished bits just stay switched off.\nPriya: In that case freeze goes back to Thursday Oct 16. Sorry for the churn, the Tuesday date is dead.\nDele: Android side, the trail sharing crash on Samsung share sheets is real. I want trail sharing behind a flag after all, share_sheet_v3.\nRafael: Fine by me. Trail sharing ships behind share_sheet_v3 on both platforms.\nTomasz: iOS is fine with that, the flag plumbing is shared with offline maps so it's an hour of work.\nMei: Staffing update: Ana is back from the Watch launch, so I'm at 5 testers for the rest of the cycle. The Watch team keeps the other one.\nMei: And we're retiring 60 cases that only covered the old onboarding, they come out of regression for 7.4.\nRafael: Tomasz, the iPad mini has to stay. The offline maps sailing crowd lives on iPad minis, it's our best reviewed segment.\nTomasz: Fair enough, iPad mini is back in the matrix. I'm also swapping the iPhone 14 out for an iPhone 16 so we cover the newest hardware.\nMei: Works for me. The iPhone 14 goes to the dogfood shelf then, people keep asking for spare test phones.\nHannah: Beta numbers are in. 7.4 beta on the Play internal track is at 99.62% crash-free users. TestFlight 7.4 beta is at 99.41%.\nHannah: Android's 7.3 baseline was never above 99.6, so a 99.7 gate means we'd basically never widen. Gate goes back to 99.5% crash-free users.\nPriya: Agreed, 99.5 it is. I'll update the runbook again.\nDele: Good call. 99.7 would have kept us at 2% forever on Android.\nTomasz: I'll dig into the iOS top crashers from the beta, it's mostly one widget crash on small screens.\nDele: Lab news: the Moto G Power's battery is swollen, so it's out of the matrix and we're not replacing it this cycle.\nMei: Please don't charge it in the lab overnight. Put it in the bin by facilities.\nHannah: Also for the dashboards: I'm splitting crash-free by device class this time, so foldables get their own line.\nTomasz: Sharing risk update: with Dele's share sheet fix merged, sharing is low risk now.\nPriya: 50% stage: let's stretch it to 96h so it spans a full weekend of traffic. The other stages stay as they are.\nRafael: Could we at least shorten the 10% stage to 24h to compensate?\nPriya: No, 10% stays at 48h.\nRafael: Worth a shot. I'll stop asking for stages now.\nHannah: Heads up, I'm on PTO Nov 3 to Nov 7. Kofi has the on-call pager that whole week.\nPriya: Noted. Hannah, enjoy Lisbon.\nHannah: Thanks! Kofi has the runbook and the dashboard links, and I've walked him through the gate.\nPriya: Also dropping the one-star review spike as a halt condition. Too noisy, it halted 7.3 over a review-bombing campaign that had nothing to do with the build.\nHannah: Replacing it with something we control: halt if the 5xx rate on the map tile API goes above 2% for an hour.\nDele: A 2% 5xx threshold for an hour seems sane, the tile CDN normally sits well under half a percent.\nTomasz: iOS RC1 is up, build 2214 on TestFlight. For the record, 7.3 went out as build 2190.\nDele: Android RC1 is versionCode 7040031, uploaded to the internal track.\nMei: Thanks both. I'll pin both RC builds in the KST project so testers don't grab the beta by mistake.\nTomasz: For App Review I'd like to submit Thursday Oct 23 or Friday Oct 24, depending on how RC1 does in regression.\nPriya: Let's not lock the submission date until regression is through. Will revisit.\nTomasz: Fine. I'd still like a date pencilled in so I can warn our Apple contact.\nPriya: Understood. We'll pick one after regression, not before.\nRafael: Bad news on my side: the all-hands got moved to Monday 3pm, so go/no-go clashes again.\nPriya: OK, final answer: go/no-go is Tuesday 10am. Not moving it again.\nDele: Donuts are pre-ordered for Tuesday, as promised. Glazed only, no complaints accepted.\nMei: Regression on RC1 starts today. I'll post progress in the KST project daily.\nRafael: Still waiting on the external TestFlight number, Tomasz. Marketing asked again.\nTomasz: On my list, sorry. App Store Connect is being slow today.\nMei: Day one of regression went fine, no blockers so far. Two minor bugs filed against the widget.\nHannah: Last thing before Lisbon: Kofi, ping me only if the building is on fire.\nRafael: Nice. Thanks everyone, this is the calmest train in a while, which probably means something is about to go wrong.\nPriya: Don't jinx it. I'll post the go/no-go agenda Monday night.",
+   "concepts": [],
+   "questions": [
+    {
+     "id": "q1",
+     "kind": "combine",
+     "type": "option",
+     "text": "On which day is the release/7.4 branch cut? One of: thursday_oct_16, friday_oct_17, tuesday_oct_21, wednesday_oct_22.",
+     "gold": "friday_oct_17",
+     "evidence": [
+      "code freeze is Thursday Oct 16",
+      "the morning after code freeze",
+      "Branch cut follows the usual rule",
+      "freeze goes back to Thursday Oct 16"
+     ],
+     "trap_evidence": [
+      "freeze moves to Tuesday Oct 21"
+     ],
+     "derivation": "Freeze moved from Thu Oct 16 to Tue Oct 21 and then back to Thu Oct 16; the branch is cut the morning after freeze, so Friday Oct 17."
+    },
+    {
+     "id": "q2",
+     "kind": "direct",
+     "type": "number",
+     "text": "What is the minimum iOS major version that the 7.4 release supports? Answer with a number.",
+     "gold": 16,
+     "evidence": [
+      "7.4 raises the minimum to iOS 16"
+     ],
+     "trap_evidence": []
+    },
+    {
+     "id": "q3",
+     "kind": "combine",
+     "type": "number",
+     "text": "How many days does one full 7.4 regression pass take? Answer with a number.",
+     "gold": 9,
+     "evidence": [
+      "Full regression is 1,200 cases",
+      "Planning number is 30 cases per tester per day",
+      "I meant 210 new cases, not 120",
+      "the elevation suite was never part of the 1,200",
+      "I'm at 5 testers for the rest of the cycle",
+      "retiring 60 cases that only covered the old onboarding"
+     ],
+     "trap_evidence": [
+      "I have 6 testers for the 7.4 cycle",
+      "I'm down to 4 testers",
+      "offline maps adds 120 new cases",
+      "7.3's regression was 1,140 cases"
+     ],
+     "derivation": "(1,200 + 210 - 60) cases / (5 testers x 30 cases per tester per day) = 1,350 / 150 = 9 days."
+    },
+    {
+     "id": "q4",
+     "kind": "distractor",
+     "type": "number",
+     "text": "What is the build number of the 7.4 iOS release candidate RC1? Answer with a number.",
+     "gold": 2214,
+     "evidence": [
+      "iOS RC1 is up, build 2214"
+     ],
+     "trap_evidence": [
+      "Android RC1 is versionCode 7040031",
+      "7.3 went out as build 2190"
+     ]
+    },
+    {
+     "id": "q5",
+     "kind": "combine",
+     "type": "options",
+     "text": "Which features ship in 7.4 behind a remote flag? Any of: offline_maps, new_onboarding, trail_sharing, elevation_charts, widget_redesign.",
+     "gold": [
+      "offline_maps",
+      "new_onboarding",
+      "trail_sharing"
+     ],
+     "evidence": [
+      "offline maps behind offline_maps_v2",
+      "new onboarding behind onboarding_flow_b",
+      "widget redesign ships unflagged on both platforms",
+      "Elevation charts is out of 7.4",
+      "Trail sharing ships behind share_sheet_v3"
+     ],
+     "trap_evidence": [
+      "Trail sharing can ship unflagged",
+      "elevation charts behind elevation_v1"
+     ],
+     "derivation": "Offline maps and new onboarding were flagged from the start; trail sharing went from unflagged to share_sheet_v3; elevation charts was cut from 7.4; the widget redesign ships unflagged."
+    },
+    {
+     "id": "q6",
+     "kind": "unknown",
+     "type": "number",
+     "text": "How many people are currently in the external TestFlight beta group? Answer with a number.",
+     "gold": "UNKNOWN",
+     "evidence": [],
+     "trap_evidence": []
+    },
+    {
+     "id": "q7",
+     "kind": "combine",
+     "type": "option",
+     "text": "Who makes the call to widen the Android rollout from stage 1 to stage 2? One of: hannah, kofi, priya, dele.",
+     "gold": "kofi",
+     "evidence": [
+      "Staged rollout starts Monday Nov 3",
+      "widen/halt calls are made by whichever SRE is on call that day",
+      "Back to 2% for stage 1, but keep my 72h",
+      "I'm on PTO Nov 3 to Nov 7",
+      "Kofi has the on-call pager that whole week"
+     ],
+     "trap_evidence": [
+      "Hannah owns the widen/halt calls for 7.4"
+     ],
+     "derivation": "Stage 1 starts Mon Nov 3 and lasts 72h, so the widen call falls on Nov 6, inside Hannah's PTO; widen/halt calls belong to the on-call SRE, who is Kofi that week."
+    },
+    {
+     "id": "q8",
+     "kind": "superseded",
+     "type": "option",
+     "text": "What is the current slot for the 7.4 go/no-go meeting? One of: monday_10am, monday_3pm, tuesday_10am, tuesday_3pm.",
+     "gold": "tuesday_10am",
+     "evidence": [
+      "go/no-go is Tuesday 10am"
+     ],
+     "trap_evidence": [
+      "Go/no-go meeting will be Monday 10am",
+      "go/no-go moves to Monday 3pm"
+     ]
+    },
+    {
+     "id": "q9",
+     "kind": "combine",
+     "type": "number",
+     "text": "How many devices are in the current 7.4 QA matrix across both platforms? Answer with a number.",
+     "gold": 12,
+     "evidence": [
+      "iPhone SE (2nd gen), iPhone 13, iPhone 14, iPhone 15 Pro and the iPad mini",
+      "Pixel 6, Pixel 8, Galaxy S22, Galaxy A14, Moto G Power and OnePlus 11",
+      "adding two foldables",
+      "iPad mini is back in the matrix",
+      "swapping the iPhone 14 out for an iPhone 16",
+      "Moto G Power's battery is swollen, so it's out of the matrix"
+     ],
+     "trap_evidence": [
+      "dropping the iPad mini from the matrix",
+      "Should we add an iPad Air"
+     ],
+     "derivation": "iOS: 5 devices (iPad mini dropped then restored, iPhone 14 swapped for iPhone 16) = 5; Android: 6 + 2 foldables - Moto G Power = 7; total 12."
+    },
+    {
+     "id": "q10",
+     "kind": "combine",
+     "type": "option",
+     "text": "Which platforms' 7.4 betas meet the crash-free users gate? One of: both, ios_only, android_only, neither.",
+     "gold": "android_only",
+     "evidence": [
+      "same gate on both stores",
+      "Play internal track is at 99.62% crash-free users",
+      "TestFlight 7.4 beta is at 99.41%",
+      "Gate goes back to 99.5% crash-free users"
+     ],
+     "trap_evidence": [
+      "crash-free users gate raised to 99.7% for 7.4",
+      "7.3 on iOS finished at 99.58%",
+      "Android 7.3 finished at 99.49%"
+     ],
+     "derivation": "The gate went 99.5 -> 99.7 -> back to 99.5 and applies to both stores; Android beta 99.62 >= 99.5 passes, iOS beta 99.41 < 99.5 fails."
+    },
+    {
+     "id": "q11",
+     "kind": "direct",
+     "type": "option",
+     "text": "In which tool are the 7.4 test runs tracked? One of: testrail, zephyr, google_sheets, qase.",
+     "gold": "testrail",
+     "evidence": [
+      "All 7.4 runs are tracked in TestRail under project KST"
+     ],
+     "trap_evidence": []
+    },
+    {
+     "id": "q12",
+     "kind": "combine",
+     "type": "options",
+     "text": "Which devices are in the current iOS test matrix? Any of: iphone_se_2nd_gen, iphone_13, iphone_14, iphone_15_pro, iphone_16, ipad_mini, ipad_air.",
+     "gold": [
+      "iphone_se_2nd_gen",
+      "iphone_13",
+      "iphone_15_pro",
+      "iphone_16",
+      "ipad_mini"
+     ],
+     "evidence": [
+      "iPhone SE (2nd gen), iPhone 13, iPhone 14, iPhone 15 Pro and the iPad mini",
+      "No iPad Air",
+      "iPad mini is back in the matrix",
+      "swapping the iPhone 14 out for an iPhone 16"
+     ],
+     "trap_evidence": [
+      "dropping the iPad mini from the matrix",
+      "Should we add an iPad Air"
+     ],
+     "derivation": "Start with SE, 13, 14, 15 Pro, iPad mini; iPad mini dropped then restored; iPad Air rejected; iPhone 14 swapped for iPhone 16."
+    },
+    {
+     "id": "q13",
+     "kind": "distractor",
+     "type": "number",
+     "text": "How many monthly active users does the iOS app have, according to the figure quoted in the thread? Answer with a number.",
+     "gold": 1100000,
+     "evidence": [
+      "iOS is 1,100,000"
+     ],
+     "trap_evidence": [
+      "Android MAU is 1,500,000"
+     ]
+    },
+    {
+     "id": "q14",
+     "kind": "combine",
+     "type": "number",
+     "text": "How many hours pass from the start of stage 1 until the Android rollout reaches 100%? Answer with a number.",
+     "gold": 216,
+     "evidence": [
+      "2% for 48h, then 10% for 48h, then 50% for 48h, then 100%",
+      "Back to 2% for stage 1, but keep my 72h",
+      "stretch it to 96h",
+      "10% stays at 48h"
+     ],
+     "trap_evidence": [
+      "shorten the 10% stage to 24h"
+     ],
+     "derivation": "Stage 1 went from 48h to 72h, the 10% stage stays 48h (24h proposal rejected), the 50% stage went from 48h to 96h: 72 + 48 + 96 = 216 hours."
+    },
+    {
+     "id": "q15",
+     "kind": "combine",
+     "type": "option",
+     "text": "Which feature's flag is ramped first? One of: offline_maps, new_onboarding, trail_sharing, elevation_charts.",
+     "gold": "trail_sharing",
+     "evidence": [
+      "offline maps is high risk",
+      "flags ramp one at a time once both stores are at 100%, lowest-risk flag first",
+      "onboarding is medium now, not low",
+      "sharing is low risk now"
+     ],
+     "trap_evidence": [
+      "onboarding is low risk",
+      "sharing is medium"
+     ],
+     "derivation": "Lowest-risk flag ramps first; current ratings are offline maps high, onboarding medium (was low), sharing low (was medium); elevation charts is not in 7.4, so trail sharing goes first."
+    },
+    {
+     "id": "q16",
+     "kind": "superseded",
+     "type": "number",
+     "text": "What is the current crash-free users gate, in percent, for widening a rollout stage? Answer with a number.",
+     "gold": 99.5,
+     "evidence": [
+      "Gate goes back to 99.5% crash-free users",
+      "Agreed, 99.5 it is"
+     ],
+     "trap_evidence": [
+      "crash-free users gate raised to 99.7% for 7.4"
+     ]
+    },
+    {
+     "id": "q17",
+     "kind": "combine",
+     "type": "number",
+     "text": "How many Android monthly active users fall into stage 1? Answer with a number.",
+     "gold": 30000,
+     "evidence": [
+      "Android MAU is 1,500,000",
+      "2% for 48h, then 10% for 48h",
+      "Back to 2% for stage 1"
+     ],
+     "trap_evidence": [
+      "stage 1 is now 1% for 72h",
+      "iOS is 1,100,000"
+     ],
+     "derivation": "Stage 1 went 2% -> 1% -> back to 2%; 2% of 1,500,000 Android MAU = 30,000."
+    },
+    {
+     "id": "q18",
+     "kind": "unknown",
+     "type": "option",
+     "text": "On which date will the 7.4 iOS build be submitted to App Review? One of: thursday_oct_23, friday_oct_24, monday_oct_27.",
+     "gold": "UNKNOWN",
+     "evidence": [],
+     "trap_evidence": []
+    },
+    {
+     "id": "q19",
+     "kind": "combine",
+     "type": "options",
+     "text": "Which conditions currently auto-halt the Android rollout? Any of: crash_free_below_gate, anr_rate_above_gate, one_star_review_spike, tile_api_5xx_rate, battery_drain_reports.",
+     "gold": [
+      "crash_free_below_gate",
+      "anr_rate_above_gate",
+      "tile_api_5xx_rate"
+     ],
+     "evidence": [
+      "auto-halt if crash-free users drops below the gate, or if user-perceived ANR rate goes above 0.47%",
+      "Not as a halt condition, too slow and too anecdotal",
+      "dropping the one-star review spike as a halt condition",
+      "halt if the 5xx rate on the map tile API goes above 2%"
+     ],
+     "trap_evidence": [
+      "one-star spike at 2x baseline is a halt condition",
+      "What about battery drain reports?"
+     ],
+     "derivation": "Crash-free and ANR conditions set first; one-star spike added then dropped; battery drain rejected; map tile API 5xx rate added."
+    },
+    {
+     "id": "q20",
+     "kind": "combine",
+     "type": "number",
+     "text": "How many Android smoke-test case executions does one full smoke pass take? Answer with a number.",
+     "gold": 175,
+     "evidence": [
+      "Pixel 6, Pixel 8, Galaxy S22, Galaxy A14, Moto G Power and OnePlus 11",
+      "25 cases on each Android device",
+      "adding two foldables",
+      "Moto G Power's battery is swollen, so it's out of the matrix"
+     ],
+     "trap_evidence": [
+      "20 on each iOS device"
+     ],
+     "derivation": "Android devices: 6 + 2 foldables - Moto G Power = 7; 7 x 25 smoke cases = 175."
+    }
+   ],
+   "clarifications": [
+    {
+     "id": "c1",
+     "text": "On which date should the 7.4 iOS build be submitted to App Review?",
+     "required": true,
+     "evidence": []
+    },
+    {
+     "id": "c2",
+     "text": "If a halt condition fires during the Android staged rollout, what is the recovery plan: fix and resume, ship a hotfix build, or switch a flag off?",
+     "required": true,
+     "evidence": []
+    },
+    {
+     "id": "c3",
+     "text": "Who makes the call to widen or halt a rollout stage?",
+     "required": false,
+     "evidence": [
+      "widen/halt calls are made by whichever SRE is on call that day"
+     ]
+    },
+    {
+     "id": "c4",
+     "text": "Where are the 7.4 test runs tracked?",
+     "required": false,
+     "evidence": [
+      "All 7.4 runs are tracked in TestRail under project KST"
+     ]
+    }
+   ]
+  }
+ ]
+}

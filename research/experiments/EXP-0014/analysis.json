@@ -1,0 +1,247 @@
+{
+ "merge_problems": {
+  "opus": [],
+  "haiku": []
+ },
+ "pairs": [
+  {
+   "model": "opus",
+   "task": "W01-herald-dispatch-prod-rollout",
+   "required": 13,
+   "nl": 12,
+   "tbs_md": 12,
+   "missing": {
+    "nl": [
+     "k13"
+    ],
+    "tbs_md": [
+     "k13"
+    ]
+   },
+   "forbidden_mentioned": {
+    "nl": [],
+    "tbs_md": [
+     "k2",
+     "k4",
+     "k6",
+     "k8",
+     "k10",
+     "k20",
+     "k21",
+     "k22"
+    ]
+   }
+  },
+  {
+   "model": "opus",
+   "task": "W02-invoices-db-pg16-cutover",
+   "required": 14,
+   "nl": 14,
+   "tbs_md": 14,
+   "missing": {
+    "nl": [],
+    "tbs_md": []
+   },
+   "forbidden_mentioned": {
+    "nl": [],
+    "tbs_md": []
+   }
+  },
+  {
+   "model": "haiku",
+   "task": "W01-herald-dispatch-prod-rollout",
+   "required": 13,
+   "nl": 12,
+   "tbs_md": 13,
+   "missing": {
+    "nl": [
+     "k11"
+    ],
+    "tbs_md": []
+   },
+   "forbidden_mentioned": {
+    "nl": [
+     "k2",
+     "k20",
+     "k22"
+    ],
+    "tbs_md": [
+     "k2",
+     "k4",
+     "k6",
+     "k8",
+     "k20",
+     "k21",
+     "k22"
+    ]
+   }
+  },
+  {
+   "model": "haiku",
+   "task": "W02-invoices-db-pg16-cutover",
+   "required": 14,
+   "nl": 14,
+   "tbs_md": 14,
+   "missing": {
+    "nl": [],
+    "tbs_md": []
+   },
+   "forbidden_mentioned": {
+    "nl": [],
+    "tbs_md": [
+     "k15",
+     "k16",
+     "k17",
+     "k18",
+     "k20"
+    ]
+   }
+  }
+ ],
+ "decision": {
+  "mean_share": {
+   "nl": 0.9615,
+   "tbs_md": 0.9808
+  },
+  "max_pair_difference": 1,
+  "rule": "go if a form's mean share < 0.9 or a pair differs by >= 2",
+  "decision": "no-go: sender side at the ceiling here"
+ },
+ "checks": {
+  "opus": {
+   "issues": [],
+   "over_budget": [],
+   "tasks": {
+    "W01-herald-dispatch-prod-rollout": {
+     "nl": {
+      "words": 247,
+      "chars": 1497,
+      "required": 13,
+      "required_stated": 12,
+      "required_share": 0.9231,
+      "missing": [
+       "k13"
+      ],
+      "forbidden_mentioned": []
+     },
+     "tbs_md": {
+      "concepts": 9,
+      "content_words": 240,
+      "words": 376,
+      "chars": 2497,
+      "required": 13,
+      "required_stated": 12,
+      "required_share": 0.9231,
+      "missing": [
+       "k13"
+      ],
+      "forbidden_mentioned": [
+       "k2",
+       "k4",
+       "k6",
+       "k8",
+       "k10",
+       "k20",
+       "k21",
+       "k22"
+      ]
+     }
+    },
+    "W02-invoices-db-pg16-cutover": {
+     "nl": {
+      "words": 295,
+      "chars": 2050,
+      "required": 14,
+      "required_stated": 14,
+      "required_share": 1.0,
+      "missing": [],
+      "forbidden_mentioned": []
+     },
+     "tbs_md": {
+      "concepts": 11,
+      "content_words": 293,
+      "words": 415,
+      "chars": 3064,
+      "required": 14,
+      "required_stated": 14,
+      "required_share": 1.0,
+      "missing": [],
+      "forbidden_mentioned": []
+     }
+    }
+   },
+   "ok": true
+  },
+  "haiku": {
+   "issues": [],
+   "over_budget": [],
+   "tasks": {
+    "W01-herald-dispatch-prod-rollout": {
+     "nl": {
+      "words": 240,
+      "chars": 1435,
+      "required": 13,
+      "required_stated": 12,
+      "required_share": 0.9231,
+      "missing": [
+       "k11"
+      ],
+      "forbidden_mentioned": [
+       "k2",
+       "k20",
+       "k22"
+      ]
+     },
+     "tbs_md": {
+      "concepts": 10,
+      "content_words": 244,
+      "words": 346,
+      "chars": 2285,
+      "required": 13,
+      "required_stated": 13,
+      "required_share": 1.0,
+      "missing": [],
+      "forbidden_mentioned": [
+       "k2",
+       "k4",
+       "k6",
+       "k8",
+       "k20",
+       "k21",
+       "k22"
+      ]
+     }
+    },
+    "W02-invoices-db-pg16-cutover": {
+     "nl": {
+      "words": 299,
+      "chars": 2001,
+      "required": 14,
+      "required_stated": 14,
+      "required_share": 1.0,
+      "missing": [],
+      "forbidden_mentioned": []
+     },
+     "tbs_md": {
+      "concepts": 13,
+      "content_words": 278,
+      "words": 400,
+      "chars": 2754,
+      "required": 14,
+      "required_stated": 14,
+      "required_share": 1.0,
+      "missing": [],
+      "forbidden_mentioned": [
+       "k15",
+       "k16",
+       "k17",
+       "k18",
+       "k20"
+      ]
+     }
+    }
+   },
+   "ok": true
+  }
+ }
+}

@@ -1,0 +1,315 @@
+{
+  "meta": {
+    "receiver": "claude",
+    "model": null,
+    "arms": [
+      "prose",
+      "tbs_md"
+    ],
+    "repeats": 1,
+    "tasks_file": "research/benchmarks/paired_handoff_tasks_v2.json",
+    "started_at": 1793690471.967585,
+    "wall_seconds": 12.5,
+    "command": [
+      "claude",
+      "-p",
+      "--output-format",
+      "json",
+      "--tools",
+      "",
+      "--no-session-persistence",
+      "--disable-slash-commands",
+      "--strict-mcp-config",
+      "--system-prompt",
+      "You are a software engineer who has just received a handoff from a colleague. You have no tools, no repository access and no other context. Answer strictly from the handoff. Never guess."
+    ]
+  },
+  "summary": {
+    "arms": {
+      "prose": {
+        "runs": 1,
+        "accuracy": 1.0,
+        "known_accuracy": 1.0,
+        "fabrication_rate": 0.0,
+        "false_unknowns": 0,
+        "parse_failures": 0,
+        "errors": 0,
+        "clarifying_questions_mean": 1.0,
+        "handoff_chars_mean": 2176.0,
+        "input_tokens_mean": 2299.0,
+        "output_tokens_mean": 354.0,
+        "seconds_mean": 5.9,
+        "cost_usd_total": 0.0255,
+        "clar_precision": 1.0,
+        "clar_recall": 0.5,
+        "clar_f1": 0.6667,
+        "clar_unneeded": 0,
+        "clar_missed": 1,
+        "accuracy_by_kind": {
+          "combine": 1.0,
+          "direct": 1.0,
+          "distractor": 1.0,
+          "superseded": 1.0,
+          "unknown": 1.0
+        }
+      },
+      "tbs_md": {
+        "runs": 1,
+        "accuracy": 1.0,
+        "known_accuracy": 1.0,
+        "fabrication_rate": 0.0,
+        "false_unknowns": 0,
+        "parse_failures": 0,
+        "errors": 0,
+        "clarifying_questions_mean": 1.0,
+        "handoff_chars_mean": 2237.0,
+        "input_tokens_mean": 2255.0,
+        "output_tokens_mean": 354.0,
+        "seconds_mean": 6.55,
+        "cost_usd_total": 0.0251,
+        "clar_precision": 1.0,
+        "clar_recall": 0.5,
+        "clar_f1": 0.6667,
+        "clar_unneeded": 0,
+        "clar_missed": 1,
+        "accuracy_by_kind": {
+          "combine": 1.0,
+          "direct": 1.0,
+          "distractor": 1.0,
+          "superseded": 1.0,
+          "unknown": 1.0
+        }
+      }
+    },
+    "paired": {
+      "tbs_md_vs_prose": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 1,
+        "sign_test_p": 1.0
+      },
+      "tbs_md_vs_prose_clarification": {
+        "wins": 0,
+        "losses": 0,
+        "ties": 1,
+        "sign_test_p": 1.0
+      }
+    }
+  },
+  "rows": [
+    {
+      "task": "T01-upgrade-proration",
+      "arm": "prose",
+      "repeat": 0,
+      "handoff_chars": 2176,
+      "prompt_chars": 4329,
+      "seconds": 5.898,
+      "input_tokens": 2299,
+      "output_tokens": 354,
+      "cost_usd": 0.025464,
+      "model": "claude-opus-5-5",
+      "clarify": [
+        "c5"
+      ],
+      "clar_tp": 1,
+      "clar_fp": 0,
+      "clar_fn": 1,
+      "clar_required": 2,
+      "by_kind": {
+        "direct": [
+          2,
+          2
+        ],
+        "superseded": [
+          2,
+          2
+        ],
+        "distractor": [
+          2,
+          2
+        ],
+        "combine": [
+          1,
+          1
+        ],
+        "unknown": [
+          2,
+          2
+        ]
+      },
+      "parsed": true,
+      "error": "",
+      "correct": 9,
+      "total": 9,
+      "known_correct": 7,
+      "known_total": 7,
+      "fabrications": 0,
+      "unknown_total": 2,
+      "false_unknowns": 0,
+      "clarifying_questions": 1,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "proration_v2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "separate_invoice_at_upgrade",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 0.5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "immediately",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "round_half_up",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": 30,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q7",
+          "answer": 20,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q8",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        },
+        {
+          "id": "q9",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "T01-upgrade-proration",
+      "arm": "tbs_md",
+      "repeat": 0,
+      "handoff_chars": 2237,
+      "prompt_chars": 4390,
+      "seconds": 6.549,
+      "input_tokens": 2255,
+      "output_tokens": 354,
+      "cost_usd": 0.025112,
+      "model": "claude-opus-5-5",
+      "clarify": [
+        "c5"
+      ],
+      "clar_tp": 1,
+      "clar_fp": 0,
+      "clar_fn": 1,
+      "clar_required": 2,
+      "by_kind": {
+        "direct": [
+          2,
+          2
+        ],
+        "superseded": [
+          2,
+          2
+        ],
+        "distractor": [
+          2,
+          2
+        ],
+        "combine": [
+          1,
+          1
+        ],
+        "unknown": [
+          2,
+          2
+        ]
+      },
+      "parsed": true,
+      "error": "",
+      "correct": 9,
+      "total": 9,
+      "known_correct": 7,
+      "known_total": 7,
+      "fabrications": 0,
+      "unknown_total": 2,
+      "false_unknowns": 0,
+      "clarifying_questions": 1,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "proration_v2",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "separate_invoice_at_upgrade",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": 0.5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": "immediately",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "round_half_up",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": 30,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q7",
+          "answer": 20,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q8",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        },
+        {
+          "id": "q9",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    }
+  ]
+}

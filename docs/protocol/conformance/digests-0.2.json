@@ -1,0 +1,73 @@
+{
+  "about": "TBS 0.2 concept digest cases (docs/protocol/tbs-0.2.md section 7.2). For each case, canonical is the exact canonical JSON of the hashed fields, written by hand from the spec (runner session 26); digest is 'sha256:' and the SHA-256 hex of canonical encoded as UTF-8. Every implementation, the extension's included, must reproduce both from concept, and must reject each entry of rejects.",
+  "cases": [
+    {
+      "name": "sparse-concept-takes-the-0.1-defaults",
+      "digest": "sha256:1f3eac5ee0e400fa1a7be062d9fd720863027304b70e7ba637a993a4057ac1c1",
+      "concept": {"id": "x", "name": "X"},
+      "canonical": "{\"aliases\":[],\"attributes\":{},\"constraints\":[],\"counterexamples\":[],\"definition\":\"\",\"examples\":[],\"id\":\"x\",\"kind\":\"term\",\"name\":\"X\",\"open_questions\":[],\"relations\":[],\"scope\":[]}"
+    },
+    {
+      "name": "0.1-document-upgrades-and-drops-unhashed-fields",
+      "digest": "sha256:1f3eac5ee0e400fa1a7be062d9fd720863027304b70e7ba637a993a4057ac1c1",
+      "concept": {"schema": "tbs.concept/0.1", "id": "x", "name": "X", "kind": "term", "definition": "", "attributes": {}, "constraints": [], "examples": [], "counterexamples": [], "relations": [], "open_questions": [], "confidence": 0.9, "source": "elicited", "version": 3, "hash": "sha256:0123456789abcdef"},
+      "canonical": "{\"aliases\":[],\"attributes\":{},\"constraints\":[],\"counterexamples\":[],\"definition\":\"\",\"examples\":[],\"id\":\"x\",\"kind\":\"term\",\"name\":\"X\",\"open_questions\":[],\"relations\":[],\"scope\":[]}"
+    },
+    {
+      "name": "scope-is-hashed",
+      "digest": "sha256:13f104d20f98ef76bae0de0416685292e8b77b07091ed6d370667d773e2f4356",
+      "concept": {"schema": "tbs.concept/0.2", "id": "x", "name": "X", "scope": ["a"]},
+      "canonical": "{\"aliases\":[],\"attributes\":{},\"constraints\":[],\"counterexamples\":[],\"definition\":\"\",\"examples\":[],\"id\":\"x\",\"kind\":\"term\",\"name\":\"X\",\"open_questions\":[],\"relations\":[],\"scope\":[\"a\"]}"
+    },
+    {
+      "name": "scope-and-aliases-keep-the-written-order",
+      "digest": "sha256:6a1a8e33ac3b1aca612c648f2c5d388dacf5ea16347426f6086d1a09bee30a66",
+      "concept": {"id": "x", "name": "X", "scope": ["w03", "b"], "aliases": ["Zeta", "alpha"]},
+      "canonical": "{\"aliases\":[\"Zeta\",\"alpha\"],\"attributes\":{},\"constraints\":[],\"counterexamples\":[],\"definition\":\"\",\"examples\":[],\"id\":\"x\",\"kind\":\"term\",\"name\":\"X\",\"open_questions\":[],\"relations\":[],\"scope\":[\"w03\",\"b\"]}"
+    },
+    {
+      "name": "non-ascii-is-raw-utf8",
+      "digest": "sha256:84fa7daef822a5a9a3ec5238147a21e15f693bc93d681d9f5ac0ca5e4a009b0f",
+      "concept": {"id": "retention-rule", "name": "Retention rule", "definition": "Keep logs 30 days — “strict”, café."},
+      "canonical": "{\"aliases\":[],\"attributes\":{},\"constraints\":[],\"counterexamples\":[],\"definition\":\"Keep logs 30 days — “strict”, café.\",\"examples\":[],\"id\":\"retention-rule\",\"kind\":\"term\",\"name\":\"Retention rule\",\"open_questions\":[],\"relations\":[],\"scope\":[]}"
+    },
+    {
+      "name": "relations-sort-as-triples-with-empty-notes",
+      "digest": "sha256:9a4f7563bf372916b239363a77e63c0b0d8bf55fc07622882582060d95c0d0b4",
+      "concept": {"id": "x", "name": "X", "relations": [{"type": "refines", "target": "a"}, {"type": "depends_on", "target": "b", "note": "n"}, {"type": "depends_on", "target": "b"}]},
+      "canonical": "{\"aliases\":[],\"attributes\":{},\"constraints\":[],\"counterexamples\":[],\"definition\":\"\",\"examples\":[],\"id\":\"x\",\"kind\":\"term\",\"name\":\"X\",\"open_questions\":[],\"relations\":[[\"depends_on\",\"b\",\"\"],[\"depends_on\",\"b\",\"n\"],[\"refines\",\"a\",\"\"]],\"scope\":[]}"
+    },
+    {
+      "name": "keys-and-triples-sort-by-code-point-not-utf16",
+      "digest": "sha256:8cbacc9d67e66976351d0133911196d8bbb4e51e0f5c2fff8666617029605f66",
+      "concept": {"id": "x", "name": "X", "attributes": {"😀": "astral", "￿": "bmp", "a": 1}, "relations": [{"type": "related_to", "target": "y", "note": "😀"}, {"type": "related_to", "target": "y", "note": "￿"}]},
+      "canonical": "{\"aliases\":[],\"attributes\":{\"a\":1,\"￿\":\"bmp\",\"😀\":\"astral\"},\"constraints\":[],\"counterexamples\":[],\"definition\":\"\",\"examples\":[],\"id\":\"x\",\"kind\":\"term\",\"name\":\"X\",\"open_questions\":[],\"relations\":[[\"related_to\",\"y\",\"￿\"],[\"related_to\",\"y\",\"😀\"]],\"scope\":[]}"
+    },
+    {
+      "name": "string-escapes",
+      "digest": "sha256:b7f7a8130af1e14d5ba9834c1cc0b2a12ecf2e50931ae0ae5431618f28f130d6",
+      "concept": {"id": "x", "name": "X", "definition": "q\" b\\ n\n t\t c\u0001 d\u007f l  s/"},
+      "canonical": "{\"aliases\":[],\"attributes\":{},\"constraints\":[],\"counterexamples\":[],\"definition\":\"q\\\" b\\\\ n\\n t\\t c\\u0001 d\u007f l  s/\",\"examples\":[],\"id\":\"x\",\"kind\":\"term\",\"name\":\"X\",\"open_questions\":[],\"relations\":[],\"scope\":[]}"
+    },
+    {
+      "name": "integers-booleans-null-and-nesting",
+      "digest": "sha256:a4dd2bf1769caa5b5c3de25f11bc05d9dffc92b455262707ffe82a1a5dc212e5",
+      "concept": {"id": "x", "name": "X", "attributes": {"n": 3, "flag": true, "none": null, "list": [1, "two", {"b": false, "a": []}]}},
+      "canonical": "{\"aliases\":[],\"attributes\":{\"flag\":true,\"list\":[1,\"two\",{\"a\":[],\"b\":false}],\"n\":3,\"none\":null},\"constraints\":[],\"counterexamples\":[],\"definition\":\"\",\"examples\":[],\"id\":\"x\",\"kind\":\"term\",\"name\":\"X\",\"open_questions\":[],\"relations\":[],\"scope\":[]}"
+    },
+    {
+      "name": "a-concept-with-a-relation",
+      "digest": "sha256:cc23fdcdb75eae9c88b931a67f3b9a47d9df085671139e7d42f5bb5eb2e6b1d5",
+      "concept": {"id": "b", "name": "B", "relations": [{"type": "depends_on", "target": "a"}]},
+      "canonical": "{\"aliases\":[],\"attributes\":{},\"constraints\":[],\"counterexamples\":[],\"definition\":\"\",\"examples\":[],\"id\":\"b\",\"kind\":\"term\",\"name\":\"B\",\"open_questions\":[],\"relations\":[[\"depends_on\",\"a\",\"\"]],\"scope\":[]}"
+    }
+  ],
+  "rejects": [
+    {"name": "lone-surrogate", "concept": {"id": "x", "name": "X", "definition": "\ud800"}},
+    {"name": "unknown-field", "concept": {"id": "x", "name": "X", "colour": "red"}},
+    {"name": "0.1-document-with-scope", "concept": {"schema": "tbs.concept/0.1", "id": "x", "name": "X", "scope": []}},
+    {"name": "id-not-a-slug", "concept": {"id": "Bad Id", "name": "X"}},
+    {"name": "scope-not-slugs", "concept": {"id": "x", "name": "X", "scope": ["A b"]}},
+    {"name": "unknown-relation-field", "concept": {"id": "x", "name": "X", "relations": [{"type": "refines", "target": "y", "weight": 1}]}}
+  ]
+}

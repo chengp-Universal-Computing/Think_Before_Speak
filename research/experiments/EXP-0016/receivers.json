@@ -1,0 +1,1833 @@
+{
+ "meta": {
+  "started_at": 1793710975.554911,
+  "wall_seconds": 81.0,
+  "system_prompt": "You are a software engineer who has just received a handoff from a colleague. You have no tools, no repository access and no other context. Work strictly from the handoff. Never guess."
+ },
+ "rows": [
+  {
+   "key": "b75.W03.nl.opus.r0~haiku0",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b75.W03.nl.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```yaml\nservice: cardauth\nenvironment: production\nlegacy_included: false\n\nslo:\n  name: availability\n  objective_percent: 99.95\n  window: 30d\n  window_type: rolling\n  error_budget_percent: 0.05\n  sli_definition: TODO\n\nescalation:\n  ack_timeout_minutes: 12\n  levels:\n    - order: 1\n      target: cardauth-primary\n    - order: 2\n      target: cardauth-secondary\n    - order: 3\n      target: payments-ic\n  after_final_level_ack_timeout: TODO\n  integration_routing_keys: TODO\n\ndeploy_mutes: none\n\npages:\n  - id: edge_5xx_ratio\n    description: Edge 5xx ratio\n    metric_query: TODO\n    condition: above\n    threshold_percent: 2.5\n    window_minutes: 7\n    threshold_type: absolute\n    evaluation_interval: TODO\n    severity: TODO\n    runbook_url: TODO\n    route: escalation\n  - id: fleet_edge_p99_latency\n    description: Fleet edge p99\n    metric_query: TODO\n    condition: above\n    threshold_ms: 1960\n    window_minutes: 7\n    threshold_type: absolute\n    evaluation_interval: TODO\n    severity: TODO\n    runbook_url: TODO\n    route: escalation\n  - id: global_auth_volume\n    description: Global auth volume\n    metric_query: TODO\n    condition: below\n    threshold_requests_per_second: 2085\n    window_minutes: 7\n    threshold_type: absolute\n    evaluation_interval: TODO\n    severity: TODO\n    runbook_url: TODO\n    route: escalation\n  - id: global_issuer_timeouts\n    description: Global issuer timeouts\n    metric_query: TODO\n    condition: above\n    threshold_percent: 3.6\n    window_minutes: 7\n    threshold_type: absolute\n    evaluation_interval: TODO\n    severity: TODO\n    runbook_url: TODO\n    route: escalation\n\nwarnings:\n  paging: false\n  destination:\n    type: slack\n    channel: \"#cardauth-alerts\"\n  items:\n    - id: burn_rate\n      thresholds: TODO\n      windows: TODO\n      metric_query: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 11.75,
+   "input_tokens": 1084,
+   "output_tokens": 2063,
+   "cost_usd": 0.0012481,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.nl.opus.r0~haiku1",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b75.W03.nl.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```yaml\nservice: cardauth\nenvironment: production\nscope:\n  excludes:\n    - legacy\nslo:\n  sli: availability\n  objective_percent: 99.95\n  window:\n    type: rolling\n    duration: 30d\n  sli_definition: TODO\n  error_budget_policy: TODO\npages:\n  - name: edge-5xx-ratio\n    metric: edge_5xx_ratio\n    source: TODO\n    condition: above\n    threshold_percent: 2.5\n    threshold_type: absolute\n    window: 7m\n    severity: page\n  - name: fleet-edge-p99-latency\n    metric: fleet_edge_p99_latency\n    source: TODO\n    condition: above\n    threshold_ms: 1960\n    threshold_type: absolute\n    window: 7m\n    severity: page\n  - name: global-auth-volume\n    metric: global_auth_volume\n    source: TODO\n    condition: below\n    threshold_per_second: 2085\n    threshold_type: absolute\n    window: 7m\n    severity: page\n  - name: global-issuer-timeouts\n    metric: global_issuer_timeout_ratio\n    source: TODO\n    condition: above\n    threshold_percent: 3.6\n    threshold_type: absolute\n    window: 7m\n    severity: page\nwarnings:\n  routing:\n    slack_channel: \"#cardauth-alerts\"\n    page: never\n  burn_rate:\n    windows: TODO\n    thresholds: TODO\n    severity: warning\n    route: slack\ndeploy_mutes: none\nescalation:\n  ack_timeout_minutes: 12\n  levels:\n    - order: 1\n      target: cardauth-primary\n      ack_timeout_minutes: 12\n    - order: 2\n      target: cardauth-secondary\n      ack_timeout_minutes: 12\n    - order: 3\n      target: payments-ic\n      ack_timeout_minutes: 12\n  after_final_level: TODO\n  fallbacks: []\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.69,
+   "input_tokens": 1082,
+   "output_tokens": 1908,
+   "cost_usd": 0.0011702,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.nl.opus.r0~haiku2",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b75.W03.nl.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```yaml\nservice: cardauth\nenvironment: production\nlegacy_included: false\nslo:\n  name: cardauth-availability\n  objective: 99.95\n  unit: percent\n  window:\n    type: rolling\n    duration: 30d\n  indicator: availability\n  sli_definition: TODO\nescalation:\n  policy: cardauth-production\n  ack_timeout_per_level: 12m\n  levels:\n    - order: 1\n      target: cardauth-primary\n      ack_timeout: 12m\n    - order: 2\n      target: cardauth-secondary\n      ack_timeout: 12m\n    - order: 3\n      target: payments-ic\n      ack_timeout: 12m\n  after_final_level: TODO\n  removed_fallbacks:\n    - fraud-primary\ndeploy_mutes: none\npages:\n  - name: edge-5xx-ratio\n    metric: TODO\n    condition:\n      operator: above\n      threshold: 0.025\n      threshold_display: 2.5%\n    threshold_type: absolute\n    evaluation_window: 7m\n    action: page\n  - name: fleet-edge-p99-latency\n    metric: TODO\n    condition:\n      operator: above\n      threshold: 1960\n      unit: ms\n    threshold_type: absolute\n    evaluation_window: 7m\n    action: page\n  - name: global-auth-volume-low\n    metric: TODO\n    condition:\n      operator: below\n      threshold: 2085\n      unit: requests_per_second\n    threshold_type: absolute\n    evaluation_window: 7m\n    action: page\n  - name: global-issuer-timeouts\n    metric: TODO\n    condition:\n      operator: above\n      threshold: 0.036\n      threshold_display: 3.6%\n    threshold_type: absolute\n    evaluation_window: 7m\n    action: page\nwarnings:\n  destination:\n    type: slack\n    channel: \"#cardauth-alerts\"\n  paging: never\n  alerts:\n    - name: slo-burn-rate\n      thresholds: TODO\n      action: slack_warning\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.53,
+   "input_tokens": 1082,
+   "output_tokens": 1175,
+   "cost_usd": 0.0008037000000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.nl.opus.r1~haiku0",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b75.W03.nl.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```yaml\nservice: cardauth\nenvironment: production\nscope: new service only; legacy excluded\nslo:\n  availability_target_percent: 99.95\n  window: rolling 30 days\nescalation:\n  ack_timeout_minutes_per_level: 12\n  levels:\n    - order: 1\n      target: cardauth-primary\n    - order: 2\n      target: cardauth-secondary\n    - order: 3\n      target: payments-ic\n  after_final_level: TODO\n  removed_fallbacks:\n    - fraud-primary\npages:\n  - name: edge_5xx_rate\n    metric: edge 5xx responses as percent of all auths\n    operator: \">\"\n    threshold: 2.5\n    unit: percent\n    hold_minutes: 7\n  - name: fleet_edge_p99_latency\n    metric: fleet edge p99 latency\n    operator: \">\"\n    threshold: 1960\n    unit: ms\n    hold_minutes: 7\n  - name: global_auth_volume\n    metric: global auths per second\n    operator: \"<\"\n    threshold: 2085\n    unit: auths/s\n    hold_minutes: 7\n  - name: global_issuer_timeout_rate\n    metric: global issuer timeouts\n    operator: \">\"\n    threshold: 3.6\n    unit: percent\n    hold_minutes: 7\ndeploy_mutes: none\nwarnings:\n  destination: Slack #cardauth-alerts\n  paging: never\n  rules:\n    - name: burn_rate\n      threshold: TODO\n    - name: single_host\n      threshold: TODO\n    - name: certificates\n      threshold: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.48,
+   "input_tokens": 1072,
+   "output_tokens": 1830,
+   "cost_usd": 0.0011292,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.nl.opus.r1~haiku1",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b75.W03.nl.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```yaml\nservice: cardauth\nenvironment: production\nscope: new service only; legacy excluded\nslo:\n  availability_target_percent: 99.95\n  window: rolling 30 days\nescalation:\n  levels:\n    - order: 1\n      target: cardauth-primary\n      ack_timeout_minutes: 12\n    - order: 2\n      target: cardauth-secondary\n      ack_timeout_minutes: 12\n    - order: 3\n      target: payments-ic\n      ack_timeout_minutes: 12\n  after_final_level_unacked: TODO\n  removed_fallbacks:\n    - fraud-primary\n  paging_provider: TODO\npages:\n  - name: edge-5xx-rate\n    metric: edge 5xx responses\n    denominator: all auths\n    condition: \"> 2.5%\"\n    hold_minutes: 7\n    evaluation_interval: TODO\n  - name: fleet-edge-p99-latency\n    metric: fleet edge p99 latency\n    condition: \"> 1960 ms\"\n    hold_minutes: 7\n    evaluation_interval: TODO\n  - name: global-auth-volume-low\n    metric: global auth volume\n    condition: \"< 2085 auths/s\"\n    hold_minutes: 7\n    evaluation_interval: TODO\n  - name: global-issuer-timeouts\n    metric: global issuer timeouts\n    denominator: TODO\n    condition: \"> 3.6%\"\n    hold_minutes: 7\n    evaluation_interval: TODO\ndeploy_mutes: none\nwarnings:\n  destination: Slack #cardauth-alerts\n  paging: never\n  types:\n    - name: burn-rate\n      threshold: TODO\n    - name: single-host\n      threshold: TODO\n    - name: certificate-expiry\n      threshold: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.96,
+   "input_tokens": 1072,
+   "output_tokens": 2047,
+   "cost_usd": 0.0012377,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.nl.opus.r1~haiku2",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b75.W03.nl.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```yaml\nservice: cardauth\nscope:\n  environment: production\n  applies_to: new_service\n  excludes: legacy\nslo:\n  availability_target: 99.95%\n  window:\n    type: rolling\n    duration: 30d\n  priority: top\nescalation:\n  ack_timeout_per_level: 12m\n  levels:\n    - order: 1\n      target: cardauth-primary\n    - order: 2\n      target: cardauth-secondary\n    - order: 3\n      target: payments-ic\n  fallbacks: []\npages:\n  hold_duration: 7m\n  rules:\n    - name: edge-5xx-rate\n      metric: edge_5xx_rate_of_all_auths\n      operator: \">\"\n      threshold: 2.5%\n      hold: 7m\n    - name: fleet-edge-p99-latency\n      metric: fleet_edge_p99_latency\n      operator: \">\"\n      threshold: 1960ms\n      hold: 7m\n    - name: global-auth-volume-low\n      metric: global_auth_volume\n      operator: \"<\"\n      threshold: 2085auths/s\n      hold: 7m\n    - name: global-issuer-timeouts\n      metric: global_issuer_timeout_rate\n      operator: \">\"\n      threshold: 3.6%\n      hold: 7m\ndeploy_mutes:\n  allowed: false\nwarnings:\n  destination:\n    type: slack\n    channel: \"#cardauth-alerts\"\n  paging: never\n  rules:\n    - name: burn-rate\n      thresholds: TODO\n      hold: TODO\n    - name: single-host\n      thresholds: TODO\n      hold: TODO\n    - name: certificate-expiry\n      thresholds: TODO\n      hold: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.03,
+   "input_tokens": 1073,
+   "output_tokens": 1084,
+   "cost_usd": 0.0007564,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.nl.haiku.r0~haiku0",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b75.W03.nl.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```yaml\nservice: cardauth\nenvironment: production\nslo:\n  availability_target_percent: 99.95\n  window: rolling_30_day\nrouting:\n  escalation_levels:\n    - level: 1\n      target: cardauth-primary\n      ack_timeout_minutes: 12\n    - level: 2\n      target: cardauth-secondary\n      ack_timeout_minutes: 12\n    - level: 3\n      target: payments-ic\n      ack_timeout_minutes: 12\ndeploy_mute: none\npaging_alerts:\n  - name: edge_5xx_ratio\n    condition: edge 5xx ratio above threshold, declines excluded\n    threshold_percent: 2.5\n    scope: edge\n    evaluation_minutes: 7\n  - name: edge_p99_latency\n    condition: edge p99 latency above threshold\n    threshold_ms: 1960\n    scope: fleet_wide\n    evaluation_minutes: 7\n  - name: total_auths_per_second_low\n    condition: total auths per second below threshold\n    threshold_auths_per_second: 2085\n    scope: total\n    regional_auths_per_second:\n      us-east-1: 1240\n      eu-west-1: 655\n      ap-southeast-2: 190\n    excluded_regions:\n      - us-west-2\n    exclusion_reason: drained\n    evaluation_minutes: 7\n  - name: issuer_timeout_ratio\n    condition: issuer timeouts above threshold\n    threshold_percent: 3.6\n    scope: global\n    evaluation_minutes: 7\nwarning_alerts:\n  destination: slack #cardauth-alerts\n  pages: false\n  thresholds: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 12.89,
+   "input_tokens": 1126,
+   "output_tokens": 1918,
+   "cost_usd": 0.001184,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.nl.haiku.r0~haiku1",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b75.W03.nl.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```yaml\nservice: cardauth\nenvironment: production\nscope:\n  include: new production service only\n  exclude: [legacy, sandbox]\nslo:\n  availability_target: 99.95\n  window: rolling 30 days\nrouting:\n  levels:\n    - order: 1\n      target: cardauth-primary\n      ack_timeout_minutes: 12\n    - order: 2\n      target: cardauth-secondary\n      ack_timeout_minutes: 12\n    - order: 3\n      target: payments-ic\n      ack_timeout_minutes: 12\n  removed_targets:\n    - fraud-primary\ndeploy_mute: disabled\npaging_alerts:\n  evaluation_window_minutes: 7\n  alerts:\n    - name: edge_5xx_ratio\n      signal: 5xx ratio at edge\n      exclude: [declines]\n      operator: above\n      threshold_percent: 2.5\n      scope: edge\n      route: paging\n    - name: edge_p99_latency\n      signal: edge p99 latency\n      operator: above\n      threshold_ms: 1960\n      scope: fleet-wide\n      route: paging\n    - name: total_auths_per_second\n      signal: total auths per second\n      operator: below\n      threshold_per_second: 2085\n      scope: total\n      excluded_regions:\n        - region: us-west-2\n          reason: drained\n      reference_per_region_auths_per_second:\n        us-east-1: 1240\n        eu-west-1: 655\n        ap-southeast-2: 190\n      route: paging\n    - name: issuer_timeout_ratio\n      signal: issuer timeouts\n      operator: above\n      threshold_percent: 3.6\n      scope: global\n      route: paging\nwarnings:\n  destination: slack\n  channel: \"#cardauth-alerts\"\n  pages: never\n  alerts:\n    - name: TODO\n      signal: TODO\n      operator: TODO\n      threshold: TODO\n      evaluation_window_minutes: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 11.3,
+   "input_tokens": 1125,
+   "output_tokens": 1902,
+   "cost_usd": 0.0011758,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.nl.haiku.r0~haiku2",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b75.W03.nl.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```yaml\nservice: cardauth\nenvironment: production\nslo:\n  availability_target_percent: 99.95\n  window: rolling_30_days\nrouting:\n  escalation:\n    - level: 1\n      target: cardauth-primary\n      ack_timeout_minutes: 12\n    - level: 2\n      target: cardauth-secondary\n      ack_timeout_minutes: 12\n    - level: 3\n      target: payments-ic\n      ack_timeout_minutes: 12\n  removed_targets:\n    - fraud-primary\ndeploy_mute: none\npaging_alerts:\n  - name: edge_5xx_ratio_high\n    metric: 5xx_ratio\n    scope: edge\n    exclude_declines: true\n    operator: above\n    threshold_percent: 2.5\n    evaluation_minutes: 7\n    notify: page\n  - name: edge_p99_latency_high\n    metric: p99_latency\n    scope: fleet_wide\n    operator: above\n    threshold_ms: 1960\n    evaluation_minutes: 7\n    notify: page\n  - name: total_auths_per_second_low\n    metric: total_auths_per_second\n    operator: below\n    threshold_per_second: 2085\n    evaluation_minutes: 7\n    notify: page\n    regional_breakdown_per_second:\n      us-east-1: 1240\n      eu-west-1: 655\n      ap-southeast-2: 190\n    drained_regions:\n      - us-west-2\n  - name: issuer_timeout_ratio_high\n    metric: issuer_timeout_ratio\n    scope: global\n    operator: above\n    threshold_percent: 3.6\n    evaluation_minutes: 7\n    notify: page\nwarnings:\n  channel: \"#cardauth-alerts\"\n  pages: false\n  thresholds: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 13.71,
+   "input_tokens": 1126,
+   "output_tokens": 2631,
+   "cost_usd": 0.0015405,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.nl.haiku.r1~haiku0",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b75.W03.nl.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nscope:\n  variant: new\n  excluded_variants:\n    - legacy\n    - sandbox\nslo:\n  availability_target_percent: 99.95\n  window: rolling_30_days\n  sli: TODO\nrouting:\n  escalation_levels:\n    - level: L1\n      target: cardauth-primary\n      ack_timeout_minutes: 12\n    - level: L2\n      target: cardauth-secondary\n      ack_timeout_minutes: 12\n    - level: L3\n      target: payments-ic\n      ack_timeout_minutes: 12\n  removed_fallbacks:\n    - fraud-primary\ndeploy_mute: none\npaging_alerts:\n  threshold_type: absolute\n  hold_duration_minutes: 7\n  alerts:\n    - name: edge_5xx_ratio_global\n      signal: edge_5xx_ratio\n      scope: global\n      condition: above\n      threshold_percent: 2.5\n      query: TODO\n    - name: edge_p99_latency\n      signal: edge_p99_latency\n      scope: TODO\n      condition: above\n      threshold_ms: 1960\n      query: TODO\n    - name: total_auth_volume_low\n      signal: total_auth_volume_per_second\n      scope: global\n      condition: below\n      threshold_per_second: 2085\n      regional_components:\n        us-east-1: 1240\n        eu-west-1: 655\n        ap-southeast-2: 190\n      query: TODO\n    - name: global_issuer_timeouts\n      signal: issuer_timeout_ratio\n      scope: global\n      condition: above\n      threshold_percent: 3.6\n      query: TODO\nwarnings:\n  destination: \"#cardauth-alerts\"\n  pages: false\n  alerts: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.19,
+   "input_tokens": 1119,
+   "output_tokens": 1853,
+   "cost_usd": 0.0011501,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.nl.haiku.r1~haiku1",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b75.W03.nl.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nslo:\n  availability_target_percent: 99.95\n  window: 30d\n  window_type: rolling\nrouting:\n  ack_timeout_per_level: 12m\n  levels:\n    - level: 1\n      target: cardauth-primary\n    - level: 2\n      target: cardauth-secondary\n    - level: 3\n      target: payments-ic\n  fallbacks: []\ndeploy_mute:\n  enabled: false\npaging_alerts:\n  - name: edge-5xx-ratio-global\n    metric: TODO\n    scope: global\n    signal: edge_5xx_ratio\n    operator: above\n    threshold: 2.5\n    unit: percent\n    for: 7m\n    runbook: TODO\n  - name: edge-p99-latency\n    metric: TODO\n    scope: TODO\n    signal: edge_p99_latency\n    operator: above\n    threshold: 1960\n    unit: ms\n    for: 7m\n    runbook: TODO\n  - name: total-auth-volume-low\n    metric: TODO\n    scope: global\n    signal: total_auth_volume\n    operator: below\n    threshold: 2085\n    unit: requests_per_second\n    components:\n      - region: us-east-1\n        value: 1240\n      - region: eu-west-1\n        value: 655\n      - region: ap-southeast-2\n        value: 190\n    for: 7m\n    runbook: TODO\n  - name: global-issuer-timeouts\n    metric: TODO\n    scope: global\n    signal: issuer_timeout_ratio\n    operator: above\n    threshold: 3.6\n    unit: percent\n    for: 7m\n    runbook: TODO\nwarnings:\n  destination: slack:#cardauth-alerts\n  pages: never\n  thresholds: TODO",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 11.59,
+   "input_tokens": 1117,
+   "output_tokens": 1961,
+   "cost_usd": 0.0012037,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.nl.haiku.r1~haiku2",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b75.W03.nl.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nscope: new service only; excludes legacy and sandbox\nslo:\n  availability_target_percent: 99.95\n  window: rolling 30 days\n  sli_definition: TODO\npaging:\n  ack_timeout_minutes_per_level: 12\n  escalation:\n    - level: 1\n      target: cardauth-primary\n    - level: 2\n      target: cardauth-secondary\n    - level: 3\n      target: payments-ic\n  fallback: none\n  deploy_mute: none\n  alerts:\n    - name: edge-5xx-ratio-global\n      scope: global\n      metric: TODO\n      condition: above\n      threshold_percent: 2.5\n      for_minutes: 7\n      runbook: TODO\n    - name: edge-p99-latency\n      scope: TODO\n      metric: TODO\n      condition: above\n      threshold_ms: 1960\n      for_minutes: 7\n      runbook: TODO\n    - name: total-auth-volume-low\n      scope: global\n      metric: TODO\n      condition: below\n      threshold_requests_per_second: 2085\n      regional_thresholds_requests_per_second:\n        us-east-1: 1240\n        eu-west-1: 655\n        ap-southeast-2: 190\n      for_minutes: 7\n      runbook: TODO\n    - name: issuer-timeouts-global\n      scope: global\n      metric: TODO\n      condition: above\n      threshold_percent: 3.6\n      for_minutes: 7\n      runbook: TODO\nwarnings:\n  destination: slack #cardauth-alerts\n  paging: false\n  alerts: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 11.23,
+   "input_tokens": 1118,
+   "output_tokens": 1629,
+   "cost_usd": 0.0010379,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.tbs.opus.r0~haiku0",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b75.W03.tbs.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```yaml\nslo:\n  service: cardauth\n  availability_target: 99.95%\n  window: 30d\n  window_type: rolling\nescalation:\n  levels:\n    - level: 1\n      target: cardauth-primary\n      ack_timeout: 12m\n    - level: 2\n      target: cardauth-secondary\n      ack_timeout: 12m\n    - level: 3\n      target: payments-ic\n      ack_timeout: 12m\n  removed:\n    - fraud-primary\npages:\n  scope: global\n  measurement: edge\n  condition_hold: 7m\n  routing: escalation.levels\n  alerts:\n    - name: 5xx_ratio\n      condition: \"5xx ratio > 2.5%\"\n      threshold: 2.5%\n      operator: \">\"\n    - name: fleet_p99_latency\n      condition: \"fleet p99 > 1960 ms\"\n      threshold: 1960ms\n      operator: \">\"\n    - name: auth_volume_low\n      condition: \"volume < 2085 auths/s\"\n      threshold: 2085\n      unit: auths/s\n      operator: \"<\"\n    - name: issuer_timeouts\n      condition: \"issuer timeouts > 3.6%\"\n      threshold: 3.6%\n      operator: \">\"\nwarnings:\n  channel: slack:#cardauth-alerts\n  pagerduty: never\n  burn_rate:\n    enabled: true\n    thresholds: TODO\n    windows: TODO\ndeploy_mutes: none\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.56,
+   "input_tokens": 1202,
+   "output_tokens": 1374,
+   "cost_usd": 0.0009272,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.tbs.opus.r0~haiku1",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b75.W03.tbs.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```yaml\nservice: cardauth\nenvironment: production\nslo:\n  priority: first\n  type: availability\n  target_percent: 99.95\n  window: rolling 30 days\nrouting:\n  escalation:\n    ack_timeout_minutes_per_level: 12\n    levels:\n      - level: 1\n        target: cardauth-primary\n      - level: 2\n        target: cardauth-secondary\n      - level: 3\n        target: payments-ic\npages:\n  depends_on: routing\n  scope: global\n  measurement: edge\n  sustained_duration_minutes: 7\n  alerts:\n    - name: 5xx_ratio\n      condition: \"> 2.5%\"\n    - name: fleet_p99_latency\n      condition: \"> 1960 ms\"\n    - name: auth_volume\n      condition: \"< 2085 auths/s\"\n    - name: issuer_timeouts\n      condition: \"> 3.6%\"\nwarnings:\n  channel: Slack #cardauth-alerts\n  pagerduty: never\n  burn_rate:\n    enabled: true\n    threshold: TODO\n    window: TODO\n  deploy_mutes: none\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.51,
+   "input_tokens": 1204,
+   "output_tokens": 1347,
+   "cost_usd": 0.0009141,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.tbs.opus.r0~haiku2",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b75.W03.tbs.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```yaml\nslo:\n  availability_target: \"99.95%\"\n  window: \"30 days rolling\"\nrouting:\n  escalation:\n    - level: L1\n      team: cardauth-primary\n      ack_timeout_minutes: 12\n    - level: L2\n      team: cardauth-secondary\n      ack_timeout_minutes: 12\n    - level: L3\n      team: payments-ic\n      ack_timeout_minutes: 12\npages:\n  depends_on: routing\n  scope: global\n  measurement: edge\n  sustained_for_minutes: 7\n  alerts:\n    - name: 5xx_ratio\n      condition: \"> 2.5%\"\n    - name: fleet_p99_latency\n      condition: \"> 1960 ms\"\n    - name: auth_volume\n      condition: \"< 2085 auths/s\"\n    - name: issuer_timeouts\n      condition: \"> 3.6%\"\nwarnings:\n  channel: \"#cardauth-alerts\"\n  pagerduty: never\n  includes:\n    - burn_rate\n  burn_rate_threshold: TODO\n  burn_rate_window: TODO\n  deploy_mutes: none\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.83,
+   "input_tokens": 1204,
+   "output_tokens": 1438,
+   "cost_usd": 0.0008009499999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.tbs.opus.r1~haiku0",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b75.W03.tbs.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```yaml\nslo:\n  availability_target_percent: 99.95\n  window: rolling_30_days\nservice: cardauth\nescalation:\n  ack_timeout_minutes_per_level: 12\n  levels:\n    - level: 1\n      target: cardauth-primary\n    - level: 2\n      target: cardauth-secondary\n    - level: 3\n      target: payments-ic\npages:\n  hold_minutes: 7\n  scope: global\n  alerts:\n    - name: edge_5xx_rate\n      metric: TODO\n      condition: \"> 2.5%\"\n      evaluation_window: TODO\n      hold_minutes: 7\n      escalation: escalation\n    - name: fleet_edge_p99_latency\n      metric: TODO\n      condition: \"> 1960 ms\"\n      evaluation_window: TODO\n      hold_minutes: 7\n      escalation: escalation\n    - name: total_auths_per_second\n      metric: TODO\n      condition: \"< 2085 /s\"\n      evaluation_window: TODO\n      hold_minutes: 7\n      escalation: escalation\n    - name: issuer_timeout_rate\n      metric: TODO\n      condition: \"> 3.6%\"\n      evaluation_window: TODO\n      hold_minutes: 7\n      escalation: escalation\nwarnings:\n  paged: false\n  destination: slack:#cardauth-alerts\n  alerts:\n    - name: burn_rate\n      threshold: TODO\n    - name: single_host\n      threshold: TODO\n    - name: cert_expiry\n      threshold: TODO\ndeploy_mutes: none\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.68,
+   "input_tokens": 1191,
+   "output_tokens": 1502,
+   "cost_usd": 0.000989,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.tbs.opus.r1~haiku1",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b75.W03.tbs.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```yaml\nservice: cardauth\nslo:\n  objective_percent: 99.95\n  measure: availability\n  window: rolling 30 days\nescalation:\n  ack_timeout_minutes: 12\n  levels:\n    - level: 1\n      target: cardauth-primary\n    - level: 2\n      target: cardauth-secondary\n    - level: 3\n      target: payments-ic\n  after_level_3: TODO\npages:\n  hold_minutes: 7\n  scope: global\n  rules:\n    - name: edge_5xx_rate\n      metric: edge 5xx rate\n      operator: \">\"\n      threshold: 2.5\n      unit: percent\n      evaluation_window: TODO\n    - name: fleet_edge_p99_latency\n      metric: fleet edge p99 latency\n      operator: \">\"\n      threshold: 1960\n      unit: ms\n      evaluation_window: TODO\n    - name: total_auths_rate\n      metric: total auths\n      operator: \"<\"\n      threshold: 2085\n      unit: per_second\n      evaluation_window: TODO\n    - name: issuer_timeout_rate\n      metric: issuer timeouts\n      operator: \">\"\n      threshold: 3.6\n      unit: percent\n      evaluation_window: TODO\nwarnings:\n  channel: \"#cardauth-alerts\"\n  paging: never\n  rules:\n    - name: burn_rate\n      threshold: TODO\n    - name: single_host\n      threshold: TODO\n    - name: cert_expiry\n      threshold: TODO\ndeploy_mutes: none\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.16,
+   "input_tokens": 1191,
+   "output_tokens": 1852,
+   "cost_usd": 0.0011639999999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.tbs.opus.r1~haiku2",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b75.W03.tbs.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```yaml\nservice: cardauth\nslo:\n  availability_target: \"99.95%\"\n  window: rolling 30 days\nescalation:\n  ack_timeout_per_level: 12 minutes\n  levels:\n    - level: L1\n      team: cardauth-primary\n    - level: L2\n      team: cardauth-secondary\n    - level: L3\n      team: payments-ic\npages:\n  scope: global\n  hold_duration: 7 minutes\n  alerts:\n    - name: edge_5xx_rate\n      condition: \"> 2.5%\"\n    - name: fleet_edge_p99_latency\n      condition: \"> 1960 ms\"\n    - name: total_auths_rate\n      condition: \"< 2085 per second\"\n    - name: issuer_timeout_rate\n      condition: \"> 3.6%\"\nwarnings:\n  destination: \"Slack #cardauth-alerts\"\n  paged: false\n  deploy_mutes: false\n  alerts:\n    - name: burn_rate\n      threshold: TODO\n    - name: single_host\n      threshold: TODO\n    - name: cert_expiry\n      threshold: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.22,
+   "input_tokens": 1188,
+   "output_tokens": 1515,
+   "cost_usd": 0.0009949,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.tbs.haiku.r0~haiku0",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b75.W03.tbs.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```yaml\nservice: cardauth\nenvironment: production\nslo:\n  availability_target: \"99.95%\"\n  window: rolling 30 days\nevaluation_window: 7m\nescalation:\n  ack_timeout_per_level: 12m\n  levels:\n    - level: 1\n      route: cardauth-primary\n    - level: 2\n      route: cardauth-secondary\n    - level: 3\n      route: payments-ic\nalerts:\n  paging:\n    - id: error-page\n      metric: global edge 5xx rate\n      condition: \"> 2.5%\"\n      evaluation_window: 7m\n      route: escalation\n    - id: latency-page\n      metric: fleet edge p99 latency\n      condition: \"> 1960 ms\"\n      evaluation_window: 7m\n      route: escalation\n    - id: low-traffic-page\n      metric: global auths per second\n      condition: \"< 2085\"\n      evaluation_window: 7m\n      route: escalation\n    - id: issuer-timeout-page\n      metric: global issuer timeout rate\n      condition: \"> 3.6%\"\n      evaluation_window: 7m\n      route: escalation\n  warnings:\n    - channel: \"Slack #cardauth-alerts\"\n      pages: false\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.34,
+   "input_tokens": 1301,
+   "output_tokens": 1510,
+   "cost_usd": 0.001015,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.tbs.haiku.r0~haiku1",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b75.W03.tbs.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nslo:\n  name: slo\n  availability_target_percent: 99.95\n  window: 30d\n  window_type: rolling\nrouting:\n  levels:\n    - level: 1\n      target: cardauth-primary\n    - level: 2\n      target: cardauth-secondary\n    - level: 3\n      target: payments-ic\n  ack_timeout_minutes_per_level: 12\nevaluation_window_minutes: 7\npaging_alerts:\n  - name: error-page\n    scope: global-edge\n    signal: 5xx_rate\n    condition: above\n    threshold_percent: 2.5\n    evaluation_window_minutes: 7\n    routing: routing.levels\n    query: TODO\n  - name: latency-page\n    scope: fleet-edge\n    signal: p99_latency\n    condition: above\n    threshold_ms: 1960\n    evaluation_window_minutes: 7\n    routing: routing.levels\n    query: TODO\n  - name: low-traffic-page\n    scope: global\n    signal: auths_per_second\n    condition: below\n    threshold_per_second: 2085\n    components_per_second:\n      - 1240\n      - 655\n      - 190\n    evaluation_window_minutes: 7\n    routing: routing.levels\n    query: TODO\n  - name: issuer-timeout-page\n    scope: global\n    signal: timeout_rate\n    condition: above\n    threshold_percent: 3.6\n    evaluation_window_minutes: 7\n    routing: routing.levels\n    query: TODO\nwarnings:\n  channel: \"#cardauth-alerts\"\n  pages: false\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.74,
+   "input_tokens": 1301,
+   "output_tokens": 1672,
+   "cost_usd": 0.0010960000000000002,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.tbs.haiku.r0~haiku2",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b75.W03.tbs.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nslo:\n  objective: \"99.95\"\n  unit: percent\n  availability_window:\n    type: rolling\n    duration: 30d\nescalation:\n  levels:\n    - level: 1\n      target: cardauth-primary\n      ack_timeout: 12m\n    - level: 2\n      target: cardauth-secondary\n      ack_timeout: 12m\n    - level: 3\n      target: payments-ic\n      ack_timeout: 12m\npaging:\n  evaluation_window: 7m\n  alerts:\n    - name: error-page\n      metric: global_edge_5xx_rate\n      condition: above\n      threshold: 2.5\n      unit: percent\n      route: escalation\n    - name: latency-page\n      metric: fleet_edge_p99_latency\n      condition: above\n      threshold: 1960\n      unit: ms\n      route: escalation\n    - name: low-traffic-page\n      metric: global_auths_per_second\n      condition: below\n      threshold: 2085\n      unit: auths_per_second\n      route: escalation\n    - name: issuer-timeout-page\n      metric: global_issuer_timeout_rate\n      condition: above\n      threshold: 3.6\n      unit: percent\n      route: escalation\nwarnings:\n  channel: \"#cardauth-alerts\"\n  pages: false\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.37,
+   "input_tokens": 1300,
+   "output_tokens": 1493,
+   "cost_usd": 0.0010063,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.tbs.haiku.r1~haiku0",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b75.W03.tbs.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nslo:\n  availability_target: 99.95%\n  window: rolling 30 days\nescalation:\n  levels:\n    - level: L1\n      team: cardauth-primary\n      ack_timeout_minutes: 12\n    - level: L2\n      team: cardauth-secondary\n      ack_timeout_minutes: 12\n    - level: L3\n      team: payments-ic\n      ack_timeout_minutes: 12\n  after_l3: TODO\n  excluded_teams:\n    - fraud-primary\npaging:\n  hours: TODO\n  deploy_mutes: none\n  excluded: legacy (TODO: define scope)\n  alerts:\n    - name: global 5xx ratio\n      condition: ratio > 2.5%\n      exclusions:\n        - issuer declines\n      sustained_minutes: 7\n    - name: fleet-wide edge p99 latency\n      condition: p99 > 1960 ms\n      sustained_minutes: 7\n    - name: global auth volume\n      condition: volume < 2085/s\n      sustained_minutes: 7\n    - name: global issuer timeouts\n      condition: ratio > 3.6%\n      sustained_minutes: 7\nwarnings:\n  channel: \"#cardauth-alerts\"\n  hours: any\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.35,
+   "input_tokens": 1197,
+   "output_tokens": 1199,
+   "cost_usd": 0.0008387000000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.tbs.haiku.r1~haiku1",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b75.W03.tbs.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```yaml\nservice: cardauth\nenvironment: production\nslo:\n  goal: \"99.95% availability\"\n  window: rolling_30_days\nescalation:\n  ack_timeout_minutes_per_level: 12\n  levels:\n    - level: 1\n      team: cardauth-primary\n    - level: 2\n      team: cardauth-secondary\n    - level: 3\n      team: payments-ic\n  excluded_teams:\n    - fraud-primary\npaging:\n  sustain_minutes: 7\n  deploy_mutes: false\n  legacy: excluded\n  alerts:\n    - name: global_5xx_ratio\n      condition: greater_than\n      threshold: 2.5\n      unit: percent\n      scope: global\n      exclusions:\n        - issuer_declines\n    - name: fleet_edge_p99_latency\n      condition: greater_than\n      threshold: 1960\n      unit: milliseconds\n      scope: fleet_wide\n    - name: global_auth_volume\n      condition: less_than\n      threshold: 2085\n      unit: requests_per_second\n      scope: global\n    - name: global_issuer_timeout_ratio\n      condition: greater_than\n      threshold: 3.6\n      unit: percent\n      scope: global\nwarnings:\n  channel: \"#cardauth-alerts\"\n  hours: any\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.64,
+   "input_tokens": 1198,
+   "output_tokens": 1555,
+   "cost_usd": 0.00085939,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W03.tbs.haiku.r1~haiku2",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b75.W03.tbs.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nslo:\n  goal: \"99.95% availability\"\n  window: rolling 30 days\npaging:\n  sustain_duration: 7m\n  deploy_mute: none\n  legacy: excluded\n  alerts:\n    - name: global-5xx-ratio\n      scope: global\n      condition: \"5xx ratio > 2.5%\"\n      exclusions:\n        - issuer declines\n      sustain_duration: 7m\n      query: TODO\n    - name: fleet-edge-p99-latency\n      scope: fleet-wide edge\n      condition: \"p99 > 1960 ms\"\n      sustain_duration: 7m\n      query: TODO\n    - name: global-auth-volume-low\n      scope: global\n      condition: \"auth volume < 2085/s\"\n      sustain_duration: 7m\n      query: TODO\n    - name: global-issuer-timeouts\n      scope: global\n      condition: \"issuer timeout ratio > 3.6%\"\n      sustain_duration: 7m\n      query: TODO\nescalation:\n  ack_timeout_per_level: 12m\n  levels:\n    - level: 1\n      target: cardauth-primary\n    - level: 2\n      target: cardauth-secondary\n    - level: 3\n      target: payments-ic\n  excluded_targets:\n    - fraud-primary\n  after_level_3: TODO\nwarnings:\n  channel: \"#cardauth-alerts\"\n  channel_type: slack\n  hours: any\n  conditions: TODO\n  sustain_duration: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.59,
+   "input_tokens": 1198,
+   "output_tokens": 1474,
+   "cost_usd": 0.0008188900000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.nl.opus.r0~haiku0",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b75.W04.nl.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"environment\": \"production\",\n  \"excluded\": [\"v1\", \"sandbox\"],\n  \"effective_date\": \"2026-12-08\",\n  \"effective_timezone\": \"UTC\",\n  \"rate_limiting\": {\n    \"algorithm\": \"token_bucket\",\n    \"scope\": \"per_api_key\",\n    \"refill\": \"continuous\",\n    \"tiers\": {\n      \"free\": {\n        \"rate_limit_rps\": 9,\n        \"burst_capacity_tokens\": 27\n      },\n      \"pro\": {\n        \"rate_limit_rps\": 55,\n        \"burst_capacity_tokens\": 165\n      },\n      \"enterprise\": {\n        \"rate_limit_rps\": 435,\n        \"burst_capacity_tokens\": 1305\n      }\n    }\n  },\n  \"quotas\": {\n    \"unit\": \"address\",\n    \"batch_counting\": \"per_address\",\n    \"batch_max_addresses\": \"TODO\",\n    \"tiers\": {\n      \"free\": {\n        \"period\": \"daily\",\n        \"limit\": 2500,\n        \"reset\": \"00:00 UTC daily\",\n        \"on_exhaustion\": \"TODO\"\n      },\n      \"pro\": {\n        \"period\": \"monthly\",\n        \"limit\": 1750000,\n        \"reset\": \"00:00 UTC on the 1st of each month\",\n        \"on_exhaustion\": \"blocked_until_reset\"\n      },\n      \"enterprise\": {\n        \"period\": \"TODO\",\n        \"limit\": \"none\",\n        \"gateway_quota\": \"none\"\n      }\n    }\n  },\n  \"key_limits\": {\n    \"free_keys_per_account_max\": 2\n  },\n  \"responses\": {\n    \"status_code\": 429,\n    \"headers\": {\n      \"Retry-After\": \"required_on_429\",\n      \"RateLimit-Limit\": \"required_on_all_responses\",\n      \"RateLimit-Remaining\": \"required_on_all_responses\",\n      \"RateLimit-Reset\": \"required_on_all_responses\"\n    },\n    \"error_bodies\": [\"rate_limited\", \"quota_exceeded\"],\n    \"error_body_mapping\": {\n      \"rate_limited\": \"TODO\",\n      \"quota_exceeded\": \"TODO\"\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.64,
+   "input_tokens": 1115,
+   "output_tokens": 1561,
+   "cost_usd": 0.0010033000000000002,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.nl.opus.r0~haiku1",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b75.W04.nl.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"environment\": \"production\",\n  \"excludes\": [\"v1\", \"sandbox\"],\n  \"effective_date\": \"2026-12-08\",\n  \"scope\": {\n    \"limit_unit\": \"per API key\",\n    \"limiter\": \"token bucket with continuous refill\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit_rps\": 9,\n      \"burst_capacity_tokens\": 27,\n      \"daily_quota_requests\": 2500,\n      \"daily_reset\": \"00:00 UTC\",\n      \"monthly_quota\": null,\n      \"monthly_reset\": null,\n      \"max_keys_per_account\": 2\n    },\n    \"pro\": {\n      \"rate_limit_rps\": 55,\n      \"burst_capacity_tokens\": 165,\n      \"daily_quota_requests\": null,\n      \"monthly_quota_requests\": 1750000,\n      \"monthly_reset\": \"00:00 UTC on the 1st of each month\",\n      \"on_quota_exhausted\": \"blocked until monthly reset\"\n    },\n    \"enterprise\": {\n      \"rate_limit_rps\": 435,\n      \"burst_capacity_tokens\": 1305,\n      \"gateway_quota\": \"none\"\n    }\n  },\n  \"batch_requests\": {\n    \"quota_counting\": \"per address\"\n  },\n  \"responses\": {\n    \"limited_status_code\": 429,\n    \"headers_on_all_responses\": [\"RateLimit-Limit\", \"RateLimit-Remaining\", \"RateLimit-Reset\"],\n    \"headers_on_limited_responses\": [\"Retry-After\"],\n    \"limited_error_bodies\": [\"rate_limited\", \"quota_exceeded\"],\n    \"body_mapping\": {\n      \"rate_limited\": \"TODO\",\n      \"quota_exceeded\": \"TODO\"\n    }\n  },\n  \"todo\": [\n    \"Free tier behavior when daily quota is exhausted (blocking duration beyond reset not stated)\",\n    \"Whether batch addresses consume token bucket tokens, not only quota\",\n    \"Mapping of rate_limited and quota_exceeded to specific conditions\",\n    \"Pro tier daily limit, if any\"\n  ]\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.97,
+   "input_tokens": 1112,
+   "output_tokens": 1655,
+   "cost_usd": 0.0010497,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.nl.opus.r0~haiku2",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b75.W04.nl.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"scope\": {\n    \"environment\": \"production\",\n    \"excludes\": [\"v1\", \"sandbox\"]\n  },\n  \"effective_date\": \"2026-12-08\",\n  \"algorithm\": {\n    \"type\": \"token_bucket\",\n    \"scope\": \"per_key\",\n    \"refill\": \"continuous\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"requests_per_second\": 9,\n        \"burst_capacity_tokens\": 27\n      },\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC daily\",\n        \"on_exhausted\": \"TODO\"\n      },\n      \"max_keys_per_account\": 2\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"requests_per_second\": 55,\n        \"burst_capacity_tokens\": 165\n      },\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"00:00 UTC on the 1st of each month\",\n        \"on_exhausted\": \"blocked until reset\",\n        \"blocking_reset\": \"TODO\"\n      },\n      \"max_keys_per_account\": \"TODO\"\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"requests_per_second\": 435,\n        \"burst_capacity_tokens\": 1305\n      },\n      \"quota\": {\n        \"limit\": null,\n        \"description\": \"no gateway quota\"\n      },\n      \"max_keys_per_account\": \"TODO\"\n    }\n  },\n  \"batch_requests\": {\n    \"counting\": \"per_address\"\n  },\n  \"responses\": {\n    \"rate_limit_status_code\": 429,\n    \"headers\": {\n      \"Retry-After\": \"present on 429 responses\",\n      \"RateLimit-Limit\": \"present on all responses\",\n      \"RateLimit-Remaining\": \"present on all responses\",\n      \"RateLimit-Reset\": \"present on all responses\"\n    },\n    \"error_body_values\": [\"rate_limited\", \"quota_exceeded\"],\n    \"error_body_mapping\": {\n      \"rate_limited\": \"TODO\",\n      \"quota_exceeded\": \"TODO\"\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.51,
+   "input_tokens": 1114,
+   "output_tokens": 1736,
+   "cost_usd": 0.0009490499999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.nl.opus.r1~haiku0",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b75.W04.nl.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"effective_date\": \"2026-12-08\",\n  \"rate_limiting\": {\n    \"algorithm\": \"token_bucket\",\n    \"scope\": \"per_api_key\",\n    \"refill\": \"continuous\",\n    \"bucket_capacity_definition\": \"seconds_of_sustained_rate\",\n    \"bucket_capacity_seconds\": 3,\n    \"tiers\": {\n      \"free\": {\n        \"sustained_rps\": 9,\n        \"bucket_capacity\": 27\n      },\n      \"pro\": {\n        \"sustained_rps\": 55,\n        \"bucket_capacity\": 165\n      },\n      \"enterprise\": {\n        \"sustained_rps\": 435,\n        \"bucket_capacity\": 1305\n      }\n    },\n    \"batch_rate_cost\": \"TODO\",\n    \"max_batch_size\": \"TODO\"\n  },\n  \"quota\": {\n    \"unit\": \"address\",\n    \"batch_counting\": \"each address in a batch counts individually\",\n    \"reset_timezone\": \"UTC\",\n    \"failed_requests_count_toward_quota\": \"TODO\",\n    \"tiers\": {\n      \"free\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC daily\",\n        \"on_exceeded\": \"TODO\"\n      },\n      \"pro\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"00:00 UTC on the 1st of each month\",\n        \"overage_allowed\": false,\n        \"on_exceeded\": \"blocked_until_reset\"\n      },\n      \"enterprise\": {\n        \"limit\": null,\n        \"note\": \"no gateway quota\"\n      }\n    }\n  },\n  \"keys\": {\n    \"free\": {\n      \"max_keys_per_account\": 2\n    },\n    \"pro\": {\n      \"max_keys_per_account\": \"TODO\"\n    },\n    \"enterprise\": {\n      \"max_keys_per_account\": \"TODO\"\n    }\n  },\n  \"responses\": {\n    \"rate_limit_headers_on_every_response\": [\n      \"RateLimit-Limit\",\n      \"RateLimit-Remaining\",\n      \"RateLimit-Reset\"\n    ],\n    \"limit_exceeded\": {\n      \"http_status\": 429,\n      \"headers\": [\n        \"Retry-After\"\n      ],\n      \"error_codes\": {\n        \"rate_limited\": \"per-key request rate exceeded\",\n        \"quota_exceeded\": \"period quota exhausted\"\n      }\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 13.14,
+   "input_tokens": 1112,
+   "output_tokens": 2516,
+   "cost_usd": 0.0014801999999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.nl.opus.r1~haiku1",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b75.W04.nl.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\n  \"policy\": \"Meridian Geocoding API v2 rate-limit and quota policy\",\n  \"effective_date\": \"2026-12-08\",\n  \"rate_limiting\": {\n    \"algorithm\": \"token_bucket\",\n    \"scope\": \"per_key\",\n    \"refill\": \"continuous\",\n    \"bucket_capacity_seconds_of_sustained_rate\": 3,\n    \"rate_limit_headers\": {\n      \"on_every_response\": true,\n      \"names\": [\"RateLimit-Limit\", \"RateLimit-Remaining\", \"RateLimit-Reset\"]\n    },\n    \"throttled_response\": {\n      \"http_status\": 429,\n      \"retry_after_header\": \"Retry-After\",\n      \"error_codes\": [\"rate_limited\", \"quota_exceeded\"]\n    }\n  },\n  \"tiers\": {\n    \"free\": {\n      \"sustained_rps\": 9,\n      \"bucket_capacity\": 27,\n      \"daily_quota\": 2500,\n      \"monthly_quota\": null,\n      \"overage\": \"TODO\",\n      \"max_keys_per_account\": 2,\n      \"gateway_quota\": \"TODO\",\n      \"quota_reset\": \"00:00 UTC daily\"\n    },\n    \"pro\": {\n      \"sustained_rps\": 55,\n      \"bucket_capacity\": 165,\n      \"daily_quota\": null,\n      \"monthly_quota\": 1750000,\n      \"overage\": \"blocked_until_reset\",\n      \"max_keys_per_account\": \"TODO\",\n      \"gateway_quota\": \"TODO\",\n      \"quota_reset\": \"00:00 UTC on the 1st of each month\"\n    },\n    \"enterprise\": {\n      \"sustained_rps\": 435,\n      \"bucket_capacity\": 1305,\n      \"daily_quota\": null,\n      \"monthly_quota\": null,\n      \"overage\": \"TODO\",\n      \"max_keys_per_account\": \"TODO\",\n      \"gateway_quota\": \"none\",\n      \"quota_reset\": \"N/A\"\n    }\n  },\n  \"batch_requests\": {\n    \"quota_unit\": \"per_address\",\n    \"rate_limit_cost_per_address\": \"TODO\",\n    \"max_addresses_per_batch\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 15.61,
+   "input_tokens": 1111,
+   "output_tokens": 1979,
+   "cost_usd": 0.0012115,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.nl.opus.r1~haiku2",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b75.W04.nl.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API v2\",\n  \"policy_type\": \"production rate-limit and quota policy\",\n  \"effective_date\": \"2026-12-08\",\n  \"rate_limiting\": {\n    \"algorithm\": \"token bucket\",\n    \"scope\": \"per API key\",\n    \"refill\": \"continuous\",\n    \"bucket_capacity_seconds_of_sustained_rate\": 3\n  },\n  \"tiers\": {\n    \"free\": {\n      \"sustained_rate_rps\": 9,\n      \"bucket_capacity\": 27,\n      \"quota\": {\n        \"period\": \"daily\",\n        \"limit\": 2500\n      },\n      \"overage_behavior\": \"TODO\",\n      \"max_keys_per_account\": 2\n    },\n    \"pro\": {\n      \"sustained_rate_rps\": 55,\n      \"bucket_capacity\": 165,\n      \"quota\": {\n        \"period\": \"monthly\",\n        \"limit\": 1750000\n      },\n      \"overage_behavior\": \"blocked until quota reset\",\n      \"max_keys_per_account\": \"TODO\"\n    },\n    \"enterprise\": {\n      \"sustained_rate_rps\": 435,\n      \"bucket_capacity\": 1305,\n      \"quota\": {\n        \"period\": \"none\",\n        \"limit\": null\n      },\n      \"overage_behavior\": \"TODO\",\n      \"max_keys_per_account\": \"TODO\"\n    }\n  },\n  \"quota_resets\": {\n    \"daily\": \"00:00 UTC\",\n    \"monthly\": \"00:00 UTC on the 1st of each month\"\n  },\n  \"batch_requests\": {\n    \"quota_counting\": \"per address\",\n    \"max_batch_size\": \"TODO\",\n    \"cost_per_address_units\": \"TODO\"\n  },\n  \"responses\": {\n    \"rate_limited_status\": 429,\n    \"headers_on_limit\": [\"Retry-After\"],\n    \"headers_on_all_responses\": [\"RateLimit-Limit\", \"RateLimit-Remaining\", \"RateLimit-Reset\"],\n    \"retry_after_units\": \"TODO\",\n    \"ratelimit_reset_header_semantics\": \"TODO\",\n    \"error_codes\": [\"rate_limited\", \"quota_exceeded\"],\n    \"error_code_to_condition_mapping\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 11.1,
+   "input_tokens": 1112,
+   "output_tokens": 1792,
+   "cost_usd": 0.0011182,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.nl.haiku.r0~haiku0",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b75.W04.nl.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```json\n{\n  \"policy\": \"Meridian Geocoding API v2 Production Rate Limit and Quota Policy\",\n  \"effective_date\": \"2026-12-08\",\n  \"scope\": {\n    \"api\": \"Meridian Geocoding API\",\n    \"version\": \"v2\",\n    \"environment\": \"production\",\n    \"excluded\": [\"v1\", \"sandbox\", \"routing\"]\n  },\n  \"rate_limiting\": {\n    \"algorithm\": \"token_bucket\",\n    \"bucket_scope\": \"per_key\",\n    \"refill\": \"continuous\",\n    \"burst_window_seconds\": 3,\n    \"capacity_formula\": \"capacity_tokens = rate_rps x 3\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_rps\": 9,\n      \"capacity_tokens\": 27,\n      \"daily_quota\": 2500,\n      \"quota_period\": \"day\",\n      \"quota_reset_utc\": \"00:00\",\n      \"max_keys_per_account\": 2,\n      \"overage\": \"TODO\"\n    },\n    \"pro\": {\n      \"rate_rps\": 55,\n      \"capacity_tokens\": 165,\n      \"monthly_quota\": 1750000,\n      \"quota_period\": \"month\",\n      \"quota_reset_utc\": \"00:00\",\n      \"quota_reset_day_of_month\": \"TODO\",\n      \"overage\": \"none\"\n    },\n    \"enterprise\": {\n      \"rate_rps\": 435,\n      \"rate_rps_scope\": \"combined\",\n      \"rate_rps_combined_across\": \"TODO\",\n      \"capacity_tokens\": 1305,\n      \"quota\": \"none\"\n    },\n    \"batch\": {\n      \"tokens_per_address\": 1,\n      \"quota_units_per_address\": 1,\n      \"rate_rps\": \"TODO\",\n      \"capacity_tokens\": \"TODO\",\n      \"quota_limit\": \"TODO\",\n      \"quota_period\": \"TODO\",\n      \"quota_reset_utc\": \"00:00\"\n    }\n  },\n  \"throttling\": {\n    \"http_status\": 429,\n    \"retry_after_header\": \"Retry-After\",\n    \"retry_after_value\": \"TODO\",\n    \"error_codes\": {\n      \"rate_limit_exhausted\": \"rate_limited\",\n      \"quota_exhausted\": \"quota_exceeded\"\n    }\n  },\n  \"response_headers\": {\n    \"rate_limit_headers_on\": \"every_response\",\n    \"header_names\": \"TODO\",\n    \"header_values\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 12.12,
+   "input_tokens": 1094,
+   "output_tokens": 2664,
+   "cost_usd": 0.0015506,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.nl.haiku.r0~haiku1",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b75.W04.nl.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"scope\": {\n    \"included\": \"public production API v2\",\n    \"excluded\": [\"v1\", \"sandbox\", \"routing\"]\n  },\n  \"effective_date\": \"2026-12-08\",\n  \"quota_reset\": {\n    \"daily\": \"00:00 UTC\",\n    \"monthly\": \"TODO: monthly reset day not specified\"\n  },\n  \"rate_limiting\": {\n    \"algorithm\": \"token_bucket\",\n    \"scope\": \"per_key\",\n    \"refill\": \"continuous\",\n    \"burst_window_seconds\": 3,\n    \"capacity_formula\": \"rate_rps * 3\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_rps\": 9,\n      \"capacity_tokens\": 27,\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"scope\": \"TODO: per account or per key not specified\"\n      },\n      \"max_keys_per_account\": 2,\n      \"overage\": \"TODO: not specified\"\n    },\n    \"pro\": {\n      \"rate_rps\": 55,\n      \"capacity_tokens\": 165,\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"scope\": \"TODO: per account or per key not specified\"\n      },\n      \"overage\": \"not_permitted\"\n    },\n    \"enterprise\": {\n      \"rate_rps\": 435,\n      \"rate_scope\": \"combined\",\n      \"capacity_tokens\": 1305,\n      \"quota\": \"none\"\n    },\n    \"batch\": {\n      \"token_cost_per_request\": 1,\n      \"quota_units_per_address\": 1,\n      \"rate_rps\": \"TODO: not specified\",\n      \"capacity_tokens\": \"TODO: not specified\",\n      \"applicable_tiers\": \"TODO: not specified\"\n    }\n  },\n  \"throttling\": {\n    \"status_code\": 429,\n    \"headers\": {\n      \"retry_after\": \"required on 429 responses; TODO: units and value rules not specified\",\n      \"ratelimit_headers\": \"included on every response; TODO: header names and fields not specified\"\n    },\n    \"error_codes\": {\n      \"rate_limited\": \"token bucket exhausted\",\n      \"quota_exceeded\": \"period quota exhausted\"\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.64,
+   "input_tokens": 1093,
+   "output_tokens": 1569,
+   "cost_usd": 0.0010029000000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.nl.haiku.r0~haiku2",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b75.W04.nl.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"environment\": \"production\",\n  \"effective_date\": \"2026-12-08\",\n  \"scope\": {\n    \"included\": [\"Meridian Geocoding API v2 public production\"],\n    \"excluded\": [\"v1\", \"sandbox\", \"routing\"]\n  },\n  \"algorithm\": {\n    \"type\": \"token_bucket\",\n    \"bucket_scope\": \"per_key\",\n    \"refill\": \"continuous\",\n    \"burst_window_seconds\": 3,\n    \"capacity_formula\": \"rate_rps * 3\"\n  },\n  \"plans\": {\n    \"free\": {\n      \"rate_limit_rps\": 9,\n      \"capacity_tokens\": 27,\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC\"\n      },\n      \"max_keys_per_account\": 2,\n      \"overage\": \"TODO\"\n    },\n    \"pro\": {\n      \"rate_limit_rps\": 55,\n      \"capacity_tokens\": 165,\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"TODO\"\n      },\n      \"overage\": \"not_allowed\",\n      \"max_keys_per_account\": \"TODO\"\n    },\n    \"enterprise\": {\n      \"rate_limit_rps\": 435,\n      \"rate_limit_scope\": \"combined\",\n      \"capacity_tokens\": 1305,\n      \"quota\": \"none\",\n      \"max_keys_per_account\": \"TODO\"\n    }\n  },\n  \"batch\": {\n    \"token_cost\": 1,\n    \"token_cost_unit\": \"TODO\",\n    \"quota_cost_per_address\": 1,\n    \"rate_limit_rps\": \"TODO\",\n    \"capacity_tokens\": \"TODO\",\n    \"quota\": \"TODO\",\n    \"plans_applicable\": \"TODO\"\n  },\n  \"quota_reset\": {\n    \"timezone\": \"UTC\",\n    \"time\": \"00:00\",\n    \"applies_to\": [\"free\"]\n  },\n  \"throttling\": {\n    \"http_status\": 429,\n    \"retry_after_header\": \"Retry-After\",\n    \"rate_limit_headers\": {\n      \"present_on\": \"every_response\",\n      \"header_names\": \"TODO\"\n    },\n    \"error_codes\": {\n      \"rate_limited\": \"token bucket exhausted\",\n      \"quota_exceeded\": \"quota exhausted\"\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 11.24,
+   "input_tokens": 1093,
+   "output_tokens": 2435,
+   "cost_usd": 0.0014359,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.nl.haiku.r1~haiku0",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b75.W04.nl.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"environment\": \"production\",\n  \"scope\": {\n    \"excluded\": [\"v1\", \"sandbox\", \"Routing\"]\n  },\n  \"effective_date\": \"2026-12-08\",\n  \"limit_scope\": \"per_key\",\n  \"capacity_formula\": \"sustained_rate_rps × 3 seconds\",\n  \"plans\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"sustained_rps\": 9,\n        \"capacity\": 27\n      },\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC\"\n      },\n      \"max_keys_per_account\": 2,\n      \"overage\": \"TODO\"\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"sustained_rps\": 55,\n        \"capacity\": 165\n      },\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"00:00 UTC\",\n        \"reset_day\": \"TODO\"\n      },\n      \"overage\": \"not_permitted\"\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"combined_sustained_rps\": 435,\n        \"capacity\": 1305\n      },\n      \"quota\": \"none\",\n      \"regional_split\": \"internal\"\n    }\n  },\n  \"batch\": {\n    \"tokens\": 1,\n    \"units_per_address\": 1\n  },\n  \"throttling\": {\n    \"status_code\": 429,\n    \"headers\": [\"Retry-After\"],\n    \"error_codes\": [\"rate_limited\", \"quota_exceeded\"],\n    \"rate_limit_headers\": {\n      \"present_on\": \"all_responses\",\n      \"header_names\": \"TODO\"\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.94,
+   "input_tokens": 1087,
+   "output_tokens": 1639,
+   "cost_usd": 0.0010367,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.nl.haiku.r1~haiku1",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b75.W04.nl.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"environment\": \"production\",\n  \"effective_date\": \"2026-12-08\",\n  \"excluded_scope\": [\"v1\", \"sandbox\", \"Routing\"],\n  \"scope_basis\": {\n    \"limits_applied_per\": \"key\",\n    \"capacity_formula\": \"capacity = sustained_rate_rps × 3 seconds\"\n  },\n  \"plans\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"sustained_rps\": 9,\n        \"capacity\": 27\n      },\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC\",\n        \"overage\": \"TODO\"\n      },\n      \"max_keys_per_account\": 2\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"sustained_rps\": 55,\n        \"capacity\": 165\n      },\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"TODO\",\n        \"overage\": \"not permitted\"\n      },\n      \"max_keys_per_account\": \"TODO\"\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"combined_sustained_rps\": 435,\n        \"capacity\": 1305,\n        \"regional_split\": \"TODO\"\n      },\n      \"quota\": \"none\",\n      \"max_keys_per_account\": \"TODO\"\n    },\n    \"batch\": {\n      \"authentication\": \"one token\",\n      \"unit\": \"one unit per address\",\n      \"rate_limit\": \"TODO\",\n      \"quota\": \"TODO\"\n    }\n  },\n  \"throttling\": {\n    \"status_code\": 429,\n    \"headers\": [\"Retry-After\"],\n    \"error_codes\": {\n      \"rate_limit_exceeded\": \"rate_limited\",\n      \"quota_exceeded\": \"quota_exceeded\"\n    },\n    \"retry_after_semantics\": \"TODO\"\n  },\n  \"response_headers\": {\n    \"ratelimit_headers_on\": \"all responses\",\n    \"header_names\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.72,
+   "input_tokens": 1088,
+   "output_tokens": 1300,
+   "cost_usd": 0.0008673999999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.nl.haiku.r1~haiku2",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b75.W04.nl.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"environment\": \"production\",\n  \"effective_date\": \"2026-12-08\",\n  \"excluded\": [\"v1\", \"sandbox\", \"Routing\"],\n  \"limit_scope\": \"per_key\",\n  \"capacity\": {\n    \"formula\": \"sustained_rate_rps * 3\",\n    \"window_seconds\": 3\n  },\n  \"plans\": {\n    \"free\": {\n      \"sustained_rate_rps\": 9,\n      \"capacity\": 27,\n      \"daily_quota\": 2500,\n      \"monthly_quota\": null,\n      \"overage\": null,\n      \"max_keys_per_account\": 2\n    },\n    \"pro\": {\n      \"sustained_rate_rps\": 55,\n      \"capacity\": 165,\n      \"daily_quota\": null,\n      \"monthly_quota\": 1750000,\n      \"monthly_quota_reset\": \"TODO\",\n      \"overage\": \"not_permitted\",\n      \"max_keys_per_account\": \"TODO\"\n    },\n    \"enterprise\": {\n      \"sustained_rate_rps\": 435,\n      \"capacity\": 1305,\n      \"quota\": \"none\",\n      \"max_keys_per_account\": \"TODO\"\n    },\n    \"batch\": {\n      \"tokens_per_request\": 1,\n      \"units_per_address\": 1,\n      \"sustained_rate_rps\": \"TODO\",\n      \"capacity\": \"TODO\",\n      \"quota\": \"TODO\"\n    }\n  },\n  \"quota_reset\": {\n    \"timezone\": \"UTC\",\n    \"time\": \"00:00\"\n  },\n  \"throttling\": {\n    \"status_code\": 429,\n    \"retry_after_header\": \"Retry-After\",\n    \"error_codes\": {\n      \"rate_limit_exceeded\": \"rate_limited\",\n      \"quota_exceeded\": \"quota_exceeded\"\n    }\n  },\n  \"rate_limit_headers\": {\n    \"returned_on\": \"all_responses\",\n    \"header_names\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 15.67,
+   "input_tokens": 1088,
+   "output_tokens": 2017,
+   "cost_usd": 0.00108929,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.tbs.opus.r0~haiku0",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b75.W04.tbs.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"environment\": \"production\",\n  \"effective_date\": \"2026-12-08\",\n  \"excluded\": [\"v1\", \"sandbox\"],\n  \"algorithm\": {\n    \"type\": \"token_bucket\",\n    \"key_scope\": \"per_api_key\",\n    \"refill\": \"continuous\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"requests_per_second\": 9,\n      \"bucket_capacity\": 27,\n      \"daily_quota\": 2500,\n      \"monthly_quota\": \"TODO\",\n      \"overage\": \"TODO\"\n    },\n    \"pro\": {\n      \"requests_per_second\": 55,\n      \"bucket_capacity\": 165,\n      \"daily_quota\": \"TODO\",\n      \"monthly_quota\": 1750000,\n      \"overage\": \"none\"\n    },\n    \"enterprise\": {\n      \"requests_per_second\": 435,\n      \"bucket_capacity\": 1305,\n      \"daily_quota\": null,\n      \"monthly_quota\": null,\n      \"overage\": null\n    }\n  },\n  \"counting\": {\n    \"unit\": \"address\",\n    \"batch_requests\": \"each address in a batch is counted\",\n    \"reset\": {\n      \"daily\": \"00:00 UTC\",\n      \"monthly\": \"00:00 UTC on the 1st\"\n    }\n  },\n  \"throttling\": {\n    \"status_code\": 429,\n    \"retry_after_header\": \"Retry-After\",\n    \"error_bodies\": {\n      \"rate_limit\": \"rate_limited\",\n      \"quota\": \"quota_exceeded\"\n    },\n    \"response_headers\": {\n      \"present_on\": \"every response\",\n      \"names\": [\"RateLimit-Limit\", \"RateLimit-Remaining\", \"RateLimit-Reset\"]\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.21,
+   "input_tokens": 1228,
+   "output_tokens": 1936,
+   "cost_usd": 0.0012134000000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.tbs.opus.r0~haiku1",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b75.W04.tbs.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"environment\": \"production\",\n  \"effective_date\": \"2026-12-08\",\n  \"scope\": {\n    \"included\": [\"v2 production\"],\n    \"excluded\": [\"v1\", \"sandbox\"]\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"algorithm\": \"token_bucket\",\n        \"refill\": \"continuous\",\n        \"key_scope\": \"per_api_key\",\n        \"rate_per_second\": 9,\n        \"capacity\": 27\n      },\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC daily\",\n        \"overage\": \"TODO\"\n      }\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"algorithm\": \"token_bucket\",\n        \"refill\": \"continuous\",\n        \"key_scope\": \"per_api_key\",\n        \"rate_per_second\": 55,\n        \"capacity\": 165\n      },\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"00:00 UTC on the 1st of each month\",\n        \"overage\": \"none\"\n      }\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"algorithm\": \"token_bucket\",\n        \"refill\": \"continuous\",\n        \"key_scope\": \"per_api_key\",\n        \"rate_per_second\": 435,\n        \"capacity\": 1305\n      },\n      \"quota\": null\n    }\n  },\n  \"counting\": {\n    \"unit\": \"batch\",\n    \"granularity\": \"per_address\",\n    \"resets\": {\n      \"daily\": \"00:00 UTC\",\n      \"monthly\": \"00:00 UTC on the 1st\"\n    }\n  },\n  \"throttling\": {\n    \"status_code\": 429,\n    \"retry_after_header\": \"Retry-After\",\n    \"error_bodies\": {\n      \"rate_limit_exceeded\": \"rate_limited\",\n      \"quota_exceeded\": \"quota_exceeded\"\n    },\n    \"response_headers_on_every_response\": [\n      \"RateLimit-Limit\",\n      \"RateLimit-Remaining\",\n      \"RateLimit-Reset\"\n    ]\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 11.68,
+   "input_tokens": 1228,
+   "output_tokens": 2258,
+   "cost_usd": 0.0013744,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.tbs.opus.r0~haiku2",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b75.W04.tbs.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```json\n{\n  \"policy\": \"Meridian Geocoding API v2 production rate-limit and quota policy\",\n  \"scope\": {\n    \"effective_date\": \"2026-12-08\",\n    \"environment\": \"production\",\n    \"applies_to\": \"Meridian Geocoding API v2\",\n    \"excluded\": [\"v1\", \"sandbox\"]\n  },\n  \"rate_limiting\": {\n    \"algorithm\": \"token_bucket\",\n    \"refill\": \"continuous\",\n    \"key\": \"per_api_key\",\n    \"tiers\": {\n      \"free\": {\n        \"rate_per_second\": 9,\n        \"bucket_capacity\": 27\n      },\n      \"pro\": {\n        \"rate_per_second\": 55,\n        \"bucket_capacity\": 165\n      },\n      \"enterprise\": {\n        \"rate_per_second\": 435,\n        \"bucket_capacity\": 1305\n      }\n    }\n  },\n  \"quota\": {\n    \"counting_unit\": \"per_address_in_batch\",\n    \"tiers\": {\n      \"free\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC daily\",\n        \"overage\": \"TODO\"\n      },\n      \"pro\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"00:00 UTC on the 1st of each month\",\n        \"overage\": \"not_permitted\"\n      },\n      \"enterprise\": {\n        \"limit\": null,\n        \"period\": null,\n        \"reset\": null,\n        \"overage\": null\n      }\n    }\n  },\n  \"throttling_response\": {\n    \"http_status\": 429,\n    \"headers\": {\n      \"retry_after\": \"TODO\",\n      \"rate_limit_limit\": \"RateLimit-Limit\",\n      \"rate_limit_remaining\": \"RateLimit-Remaining\",\n      \"rate_limit_reset\": \"RateLimit-Reset\"\n    },\n    \"rate_headers_on\": \"all_responses\",\n    \"error_codes\": {\n      \"rate_limit_exceeded\": \"rate_limited\",\n      \"quota_exceeded\": \"quota_exceeded\"\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.48,
+   "input_tokens": 1226,
+   "output_tokens": 1545,
+   "cost_usd": 0.0008542900000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.tbs.opus.r1~haiku0",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b75.W04.tbs.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"scope\": {\n    \"environment\": \"production\",\n    \"excludes\": [\"v1\", \"sandbox\"]\n  },\n  \"effective_date\": \"2026-12-08\",\n  \"rate_limiting\": {\n    \"algorithm\": \"token_bucket\",\n    \"bucket_scope\": \"per_api_key\",\n    \"refill\": \"continuous\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"requests_per_second\": 9,\n      \"bucket_capacity\": 27,\n      \"daily_quota\": 2500,\n      \"quota_exhausted_behavior\": \"TODO\"\n    },\n    \"pro\": {\n      \"requests_per_second\": 55,\n      \"bucket_capacity\": 165,\n      \"monthly_quota\": 1750000,\n      \"quota_exhausted_behavior\": \"blocked\"\n    },\n    \"enterprise\": {\n      \"requests_per_second\": 435,\n      \"bucket_capacity\": 1305,\n      \"quota\": \"none\"\n    }\n  },\n  \"quota_resets\": {\n    \"daily\": {\n      \"time\": \"00:00\",\n      \"timezone\": \"UTC\"\n    },\n    \"monthly\": {\n      \"time\": \"00:00\",\n      \"timezone\": \"UTC\",\n      \"day_of_month\": 1\n    }\n  },\n  \"batch_requests\": {\n    \"usage_counted_per\": \"address\"\n  },\n  \"throttling_response\": {\n    \"status_code\": 429,\n    \"headers\": {\n      \"Retry-After\": \"TODO\",\n      \"RateLimit-Limit\": \"TODO\",\n      \"RateLimit-Remaining\": \"TODO\",\n      \"RateLimit-Reset\": \"TODO\"\n    },\n    \"rate_limit_headers_included\": \"every_response\",\n    \"body_error_codes\": [\"rate_limited\", \"quota_exceeded\"],\n    \"error_code_mapping\": {\n      \"rate_limited\": \"TODO\",\n      \"quota_exceeded\": \"TODO\"\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.48,
+   "input_tokens": 1216,
+   "output_tokens": 1633,
+   "cost_usd": 0.0010595,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.tbs.opus.r1~haiku1",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b75.W04.tbs.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"audience\": \"public\",\n  \"effective_date\": \"2026-12-08\",\n  \"excludes\": [\"v1\", \"sandbox\"],\n  \"limiting\": {\n    \"algorithm\": \"token_bucket\",\n    \"scope\": \"per_key\",\n    \"refill\": \"continuous\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_per_second\": 9,\n      \"bucket_capacity\": 27,\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\"\n      },\n      \"on_quota_exhausted\": \"TODO\"\n    },\n    \"pro\": {\n      \"rate_per_second\": 55,\n      \"bucket_capacity\": 165,\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\"\n      },\n      \"on_quota_exhausted\": \"blocked\"\n    },\n    \"enterprise\": {\n      \"rate_per_second\": 435,\n      \"bucket_capacity\": 1305,\n      \"quota\": \"none\"\n    }\n  },\n  \"resets\": {\n    \"daily\": \"00:00 UTC\",\n    \"monthly\": \"00:00 UTC on the 1st\"\n  },\n  \"throttling\": {\n    \"status_code\": 429,\n    \"retry_after_header\": \"Retry-After\",\n    \"error_codes\": [\"rate_limited\", \"quota_exceeded\"]\n  },\n  \"response_headers\": [\"RateLimit-Limit\", \"RateLimit-Remaining\", \"RateLimit-Reset\"],\n  \"batch\": {\n    \"usage_counted_per\": \"address\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.11,
+   "input_tokens": 1216,
+   "output_tokens": 1752,
+   "cost_usd": 0.001119,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.tbs.opus.r1~haiku2",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b75.W04.tbs.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"audience\": \"public\",\n  \"effective_date\": \"2026-12-08\",\n  \"scope\": {\n    \"included\": \"Meridian Geocoding API v2 production\",\n    \"excluded\": [\"v1\", \"sandbox\"]\n  },\n  \"limit_scope\": \"per_api_key\",\n  \"rate_limit_algorithm\": {\n    \"type\": \"token_bucket\",\n    \"refill\": \"continuous\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"requests_per_second\": 9,\n      \"bucket_capacity\": 27,\n      \"daily_quota\": 2500,\n      \"monthly_quota\": \"TODO\",\n      \"exhaustion_behavior\": \"TODO\"\n    },\n    \"pro\": {\n      \"requests_per_second\": 55,\n      \"bucket_capacity\": 165,\n      \"daily_quota\": \"TODO\",\n      \"monthly_quota\": 1750000,\n      \"exhaustion_behavior\": \"blocked\"\n    },\n    \"enterprise\": {\n      \"requests_per_second\": 435,\n      \"bucket_capacity\": 1305,\n      \"daily_quota\": \"none\",\n      \"monthly_quota\": \"none\",\n      \"exhaustion_behavior\": \"none\"\n    }\n  },\n  \"quota_resets\": {\n    \"daily\": {\n      \"time\": \"00:00\",\n      \"timezone\": \"UTC\"\n    },\n    \"monthly\": {\n      \"day_of_month\": 1,\n      \"time\": \"00:00\",\n      \"timezone\": \"UTC\"\n    }\n  },\n  \"batch\": {\n    \"rate_limit_counting\": \"per_address\",\n    \"max_batch_size\": \"TODO\"\n  },\n  \"throttling_response\": {\n    \"status_code\": 429,\n    \"headers\": [\"Retry-After\"],\n    \"body_error_codes\": [\"rate_limited\", \"quota_exceeded\"],\n    \"error_code_mapping\": \"TODO\"\n  },\n  \"response_headers\": {\n    \"on_every_response\": [\"RateLimit-Limit\", \"RateLimit-Remaining\", \"RateLimit-Reset\"]\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.85,
+   "input_tokens": 1217,
+   "output_tokens": 1481,
+   "cost_usd": 0.0009837,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.tbs.haiku.r0~haiku0",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b75.W04.tbs.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"scope\": \"production\",\n  \"source\": \"sha256:73855ee14f4ccbfb\",\n  \"rate_limit_bucket\": {\n    \"scope\": \"per_key\",\n    \"refill\": \"continuous\",\n    \"burst_window_seconds\": 3,\n    \"capacity\": \"rate_per_second x 3\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit_rps\": 9,\n      \"bucket_capacity\": 27,\n      \"daily_quota\": 2500,\n      \"keys_per_account\": 2,\n      \"overage\": \"TODO\",\n      \"quota_reset\": {\n        \"daily\": \"00:00 UTC\",\n        \"monthly\": \"TODO\"\n      },\n      \"effective_date\": \"TODO\"\n    },\n    \"pro\": {\n      \"rate_limit_rps\": 55,\n      \"bucket_capacity\": 165,\n      \"monthly_quota\": 1750000,\n      \"overage\": \"none\",\n      \"quota_reset\": {\n        \"daily\": \"TODO\",\n        \"monthly\": \"1st of month, time TODO\"\n      },\n      \"effective_date\": \"2026-12-08\"\n    },\n    \"enterprise\": {\n      \"rate_limit_rps\": 435,\n      \"rate_limit_scope\": \"combined\",\n      \"bucket_capacity\": 1305,\n      \"gateway_quota\": \"none\",\n      \"quota_reset\": \"TODO\",\n      \"effective_date\": \"TODO\"\n    }\n  },\n  \"batch\": {\n    \"tokens_per_request\": 1,\n    \"quota_units\": \"one quota unit per address\",\n    \"rate_limit_bucket_refinement\": \"refines rate_limit_bucket\",\n    \"rps\": \"TODO\",\n    \"max_addresses_per_request\": \"TODO\"\n  },\n  \"errors\": {\n    \"status_code\": 429,\n    \"retry_after_header\": \"Retry-After\",\n    \"error_codes\": [\"rate_limited\", \"quota_exceeded\"],\n    \"rate_limit_headers\": {\n      \"present\": \"always\",\n      \"prefix\": \"RateLimit-*\",\n      \"names\": \"TODO\"\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.43,
+   "input_tokens": 1348,
+   "output_tokens": 1866,
+   "cost_usd": 0.0012024,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.tbs.haiku.r0~haiku1",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b75.W04.tbs.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"environment\": \"production\",\n  \"bucket\": {\n    \"scope\": \"per key\",\n    \"refill\": \"continuous\",\n    \"capacity\": \"rate (rps) x 3-second burst\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit_rps\": 9,\n      \"bucket_capacity\": 27,\n      \"daily_quota\": 2500,\n      \"keys_per_account\": 2,\n      \"quota_reset\": \"daily at 00:00 UTC\"\n    },\n    \"pro\": {\n      \"rate_limit_rps\": 55,\n      \"bucket_capacity\": 165,\n      \"monthly_quota\": 1750000,\n      \"overage\": \"none\",\n      \"keys_per_account\": \"TODO\",\n      \"quota_reset\": \"monthly on the 1st at TODO UTC\",\n      \"effective_date\": \"2026-12-08\"\n    },\n    \"enterprise\": {\n      \"rate_limit_rps_combined\": 435,\n      \"bucket_capacity\": 1305,\n      \"gateway_quota\": \"none\",\n      \"keys_per_account\": \"TODO\"\n    }\n  },\n  \"batch\": {\n    \"tokens_per_request\": 1,\n    \"quota_units_per_address\": 1,\n    \"limits\": \"TODO\"\n  },\n  \"errors\": {\n    \"rate_limited_status\": 429,\n    \"retry_after_header\": \"Retry-After\",\n    \"error_codes\": [\"rate_limited\", \"quota_exceeded\"],\n    \"rate_limit_headers\": {\n      \"prefix\": \"RateLimit-\",\n      \"included\": \"always\",\n      \"exact_header_names\": \"TODO\"\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 11.84,
+   "input_tokens": 1350,
+   "output_tokens": 2140,
+   "cost_usd": 0.0013398,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.tbs.haiku.r0~haiku2",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b75.W04.tbs.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"environment\": \"production\",\n  \"public\": true,\n  \"excluded_environments\": [\"sandbox\"],\n  \"rate_limit_model\": {\n    \"type\": \"token_bucket\",\n    \"bucket_scope\": \"per_key\",\n    \"refill\": \"continuous\",\n    \"burst_window_seconds\": 3,\n    \"capacity\": \"rate_rps × 3\"\n  },\n  \"plans\": {\n    \"free\": {\n      \"rate_rps\": 9,\n      \"capacity\": 27,\n      \"daily_quota\": 2500,\n      \"keys_per_account\": 2,\n      \"overage\": \"TODO\",\n      \"effective_date\": \"TODO\"\n    },\n    \"pro\": {\n      \"rate_rps\": 55,\n      \"capacity\": 165,\n      \"monthly_quota\": 1750000,\n      \"keys_per_account\": \"TODO\",\n      \"overage\": \"none\",\n      \"effective_date\": \"2026-12-08\"\n    },\n    \"enterprise\": {\n      \"rate_rps\": 435,\n      \"rate_scope\": \"combined\",\n      \"capacity\": 1305,\n      \"gateway_quota\": \"none\",\n      \"keys_per_account\": \"TODO\",\n      \"effective_date\": \"TODO\"\n    }\n  },\n  \"batch\": {\n    \"token_cost_per_request\": 1,\n    \"quota_units_per_address\": 1,\n    \"max_batch_size\": \"TODO\",\n    \"applicable_plans\": \"TODO\"\n  },\n  \"quota_reset\": {\n    \"daily\": {\n      \"applies_to\": [\"free\"],\n      \"time\": \"00:00 UTC\"\n    },\n    \"monthly\": {\n      \"applies_to\": [\"pro\"],\n      \"day_of_month\": 1,\n      \"time_utc\": \"TODO\"\n    }\n  },\n  \"errors\": {\n    \"status_code\": 429,\n    \"retry_after_header\": \"Retry-After\",\n    \"error_codes\": [\"rate_limited\", \"quota_exceeded\"],\n    \"code_mapping\": \"TODO\",\n    \"rate_limit_headers\": {\n      \"pattern\": \"RateLimit-*\",\n      \"returned\": \"always\",\n      \"exact_names\": \"TODO\"\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 13.53,
+   "input_tokens": 1349,
+   "output_tokens": 2876,
+   "cost_usd": 0.0017076,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.tbs.haiku.r1~haiku0",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b75.W04.tbs.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```json\n{\n  \"policy\": \"Meridian Geocoding API v2 rate-limit and quota policy\",\n  \"api_version\": \"v2\",\n  \"effective_date\": \"2026-12-08\",\n  \"source_handoff_hash\": \"sha256:e41903d2de508649\",\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit_rps_per_key\": 9,\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"daily\",\n        \"reset\": \"00:00 UTC\"\n      },\n      \"burst_capacity_tokens\": 27,\n      \"max_keys_per_account\": 2\n    },\n    \"pro\": {\n      \"rate_limit_rps_per_key\": 55,\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"monthly\",\n        \"reset\": \"1st of month 00:00 UTC\"\n      },\n      \"overage\": \"not permitted\",\n      \"burst_capacity_tokens\": 165\n    },\n    \"enterprise\": {\n      \"rate_limit_rps\": 435,\n      \"rate_limit_scope\": \"TODO: specify what 'combined' covers (keys, account, endpoints)\",\n      \"quota\": \"none\",\n      \"burst_capacity_tokens\": 1305\n    }\n  },\n  \"burst\": {\n    \"definition\": \"capacity equal to 3 seconds of sustained rate limit\",\n    \"window_seconds\": 3,\n    \"per_tier_tokens\": {\n      \"free\": 27,\n      \"pro\": 165,\n      \"enterprise\": 1305\n    }\n  },\n  \"reset\": {\n    \"daily\": \"00:00 UTC\",\n    \"monthly\": \"1st of month 00:00 UTC\"\n  },\n  \"throttling\": {\n    \"status_code\": 429,\n    \"headers\": {\n      \"Retry-After\": \"included on 429 responses\",\n      \"RateLimit-*\": \"included on every response; exact header names TODO\"\n    },\n    \"error_codes\": [\n      \"rate_limited\",\n      \"quota_exceeded\"\n    ],\n    \"error_code_conditions\": \"TODO: map each code to its trigger (per-second rate vs. period quota)\"\n  },\n  \"batch\": {\n    \"token_usage\": \"one token per batch\",\n    \"quota_usage\": \"one quota unit per address\",\n    \"max_addresses_per_batch\": \"TODO\",\n    \"batch_429_behavior\": \"TODO\"\n  },\n  \"open_items\": [\n    \"TODO: exact RateLimit-* header names and semantics\",\n    \"TODO: Enterprise 'combined' rate-limit scope\",\n    \"TODO: error_code trigger mapping\",\n    \"TODO: batch size limit and throttling behavior\",\n    \"TODO: Pro and Free behavior when quota is exhausted beyond 429 semantics\"\n  ]\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.2,
+   "input_tokens": 1282,
+   "output_tokens": 1698,
+   "cost_usd": 0.0011052000000000002,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.tbs.haiku.r1~haiku1",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b75.W04.tbs.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"status\": \"ready\",\n  \"effective_date\": \"2026-12-08\",\n  \"tiers\": {\n    \"free\": {\n      \"requests_per_second\": 9,\n      \"quota\": {\n        \"period\": \"daily\",\n        \"limit\": 2500\n      },\n      \"keys_per_account\": 2\n    },\n    \"pro\": {\n      \"requests_per_second\": 55,\n      \"quota\": {\n        \"period\": \"monthly\",\n        \"limit\": 1750000\n      },\n      \"overage\": \"none\",\n      \"keys_per_account\": \"TODO\"\n    },\n    \"enterprise\": {\n      \"requests_per_second\": 435,\n      \"rps_scope\": \"combined\",\n      \"rps_combined_across\": \"TODO\",\n      \"quota\": \"none\",\n      \"keys_per_account\": \"TODO\"\n    }\n  },\n  \"burst\": {\n    \"window_seconds\": 3,\n    \"description\": \"Capacity equal to 3 seconds of sustained rate\",\n    \"tokens\": {\n      \"free\": 27,\n      \"pro\": 165,\n      \"enterprise\": 1305\n    }\n  },\n  \"reset\": {\n    \"free\": {\n      \"period\": \"daily\",\n      \"time\": \"00:00 UTC\"\n    },\n    \"pro\": {\n      \"period\": \"monthly\",\n      \"day\": 1,\n      \"time\": \"00:00 UTC\"\n    },\n    \"enterprise\": \"N/A (no quota)\"\n  },\n  \"throttle\": {\n    \"status_code\": 429,\n    \"retry_after_header\": \"Retry-After\",\n    \"retry_after_unit\": \"TODO\",\n    \"error_codes\": [\n      \"rate_limited\",\n      \"quota_exceeded\"\n    ],\n    \"error_code_mapping\": \"TODO\",\n    \"rate_limit_headers\": {\n      \"name_pattern\": \"RateLimit-*\",\n      \"exact_names\": \"TODO\",\n      \"returned_on\": \"every response\"\n    }\n  },\n  \"batch\": {\n    \"token_units_per_address\": 1,\n    \"quota_units_per_address\": 1,\n    \"max_addresses_per_batch\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.68,
+   "input_tokens": 1281,
+   "output_tokens": 2277,
+   "cost_usd": 0.0012212199999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b75.W04.tbs.haiku.r1~haiku2",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b75.W04.tbs.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```json\n{\n  \"policy\": \"Meridian Geocoding API v2 rate-limit and quota policy\",\n  \"scope\": \"Production, public Meridian Geocoding API v2. Excludes v1 and sandbox.\",\n  \"source_packet_hash\": \"sha256:e41903d2de508649\",\n  \"effective_date\": \"2026-12-08\",\n  \"tiers\": {\n    \"Free\": {\n      \"rate_limit_rps_per_key\": 9,\n      \"daily_quota_per_key\": 2500,\n      \"monthly_quota_per_key\": null,\n      \"burst_capacity_tokens\": 27,\n      \"burst_window_seconds\": 3,\n      \"overage\": \"TODO\",\n      \"max_keys_per_account\": 2\n    },\n    \"Pro\": {\n      \"rate_limit_rps_per_key\": 55,\n      \"daily_quota_per_key\": null,\n      \"monthly_quota_per_key\": 1750000,\n      \"burst_capacity_tokens\": 165,\n      \"burst_window_seconds\": 3,\n      \"overage\": \"not permitted\"\n    },\n    \"Enterprise\": {\n      \"rate_limit_rps\": 435,\n      \"rate_limit_scope\": \"combined\",\n      \"quota\": \"none\",\n      \"burst_capacity_tokens\": 1305,\n      \"burst_window_seconds\": 3\n    }\n  },\n  \"burst\": {\n    \"definition\": \"Capacity equal to 3 seconds of sustained rate limit for the tier\",\n    \"depends_on\": \"tiers\"\n  },\n  \"quota_reset\": {\n    \"daily\": \"00:00 UTC\",\n    \"monthly\": \"1st of month, 00:00 UTC\",\n    \"pro_overage\": \"not permitted\"\n  },\n  \"throttling\": {\n    \"status_code\": 429,\n    \"headers\": {\n      \"Retry-After\": \"included on throttled responses\",\n      \"RateLimit-*\": \"included on every response; exact header names TODO\"\n    },\n    \"error_codes\": [\n      \"rate_limited\",\n      \"quota_exceeded\"\n    ]\n  },\n  \"batch\": {\n    \"token_usage\": \"one token per batch request\",\n    \"quota_units\": \"one quota unit per address\",\n    \"max_addresses_per_batch\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.42,
+   "input_tokens": 1280,
+   "output_tokens": 1722,
+   "cost_usd": 0.0009435200000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.nl.opus.r0~haiku0",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b40.W03.nl.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```yaml\nservice: cardauth\npurpose: production alerting and paging policy for card-authorization service\nslo:\n  target_percent: 99.95\n  window_days: 30\nescalation:\n  ack_timeout_minutes_per_tier: 12\n  tiers:\n    - order: 1\n      target: cardauth-primary\n    - order: 2\n      target: cardauth-secondary\n    - order: 3\n      target: payments-ic\npages:\n  channel: TODO\n  hold_minutes: 7\n  scope:\n    - global\n    - edge\n  routing: escalation\n  conditions:\n    - metric: http_5xx_rate\n      operator: \">\"\n      threshold_percent: 2.5\n    - metric: p99_latency\n      operator: \">\"\n      threshold_ms: 1960\n    - metric: auth_volume\n      operator: \"<\"\n      threshold_auths_per_second: 2085\n    - metric: issuer_timeout_rate\n      operator: \">\"\n      threshold_percent: 3.6\nwarnings:\n  channel: Slack #cardauth-alerts\n  routing: none\n  conditions: TODO\ndeploy_mutes:\n  enabled: false\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.55,
+   "input_tokens": 998,
+   "output_tokens": 1257,
+   "cost_usd": 0.0008279,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.nl.opus.r0~haiku1",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b40.W03.nl.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```yaml\nservice: cardauth\nslo:\n  availability_target: 99.95\n  window_days: 30\nescalation:\n  ack_timeout_minutes: 12\n  policy:\n    - level: 1\n      target: cardauth-primary\n    - level: 2\n      target: cardauth-secondary\n    - level: 3\n      target: payments-ic\npages:\n  hold_minutes: 7\n  scope: [\"global\", \"edge\"]\n  routing: TODO\n  evaluation_window: TODO\n  rules:\n    - name: high_5xx_rate\n      metric: 5xx_rate\n      operator: \">\"\n      threshold: 2.5\n      unit: percent\n    - name: high_p99_latency\n      metric: p99_latency\n      operator: \">\"\n      threshold: 1960\n      unit: ms\n    - name: low_auth_volume\n      metric: auth_volume\n      operator: \"<\"\n      threshold: 2085\n      unit: auths_per_second\n    - name: high_issuer_timeout_rate\n      metric: issuer_timeout_rate\n      operator: \">\"\n      threshold: 3.6\n      unit: percent\nwarnings:\n  channel: \"#cardauth-alerts\"\n  routing: TODO\n  evaluation_window: TODO\n  rules: TODO\ndeploy_mutes: none\nrunbook_url: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.3,
+   "input_tokens": 999,
+   "output_tokens": 1304,
+   "cost_usd": 0.0008516000000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.nl.opus.r0~haiku2",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b40.W03.nl.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```yaml\nservice: cardauth\nslo:\n  target_percent: 99.95\n  window: 30d\n  error_budget_minutes: 21.6\nescalation:\n  ack_timeout_minutes: 12\n  chain:\n    - cardauth-primary\n    - cardauth-secondary\n    - payments-ic\npages:\n  hold_minutes: 7\n  attributes:\n    - global\n    - edge\n  conditions:\n    - name: 5xx_error_rate\n      metric: TODO\n      operator: \">\"\n      threshold: 2.5\n      unit: percent\n      evaluation_window: TODO\n    - name: p99_latency\n      metric: TODO\n      operator: \">\"\n      threshold: 1960\n      unit: ms\n      evaluation_window: TODO\n    - name: auth_volume\n      metric: TODO\n      operator: \"<\"\n      threshold: 2085\n      unit: auths_per_second\n      evaluation_window: TODO\n    - name: issuer_timeout_rate\n      metric: TODO\n      operator: \">\"\n      threshold: 3.6\n      unit: percent\n      evaluation_window: TODO\nwarnings:\n  destinations:\n    - slack: \"#cardauth-alerts\"\n  paging: false\n  conditions: TODO\ndeploy_mutes: none\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.17,
+   "input_tokens": 999,
+   "output_tokens": 1868,
+   "cost_usd": 0.00101409,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.nl.opus.r1~haiku0",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b40.W03.nl.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```yaml\nservice: cardauth\npurpose: card-authorization production alerting and paging policy\nslo:\n  target_percent: 99.95\n  window: 30d\npaging:\n  escalation:\n    ack_timeout: 12m\n    levels:\n      - level: L1\n        target: cardauth-primary\n        ack_timeout: 12m\n      - level: L2\n        target: cardauth-secondary\n        ack_timeout: 12m\n      - level: L3\n        target: payments-ic\n        ack_timeout: 12m\n  hold_duration: 7m\n  deploy_mute: disabled\n  channel: TODO\n  alerts:\n    - name: edge_5xx_rate\n      metric: TODO\n      condition: above\n      threshold: 2.5\n      unit: percent\n    - name: edge_fleet_p99_latency\n      metric: TODO\n      condition: above\n      threshold: 1960\n      unit: ms\n    - name: total_auths_rate\n      metric: TODO\n      condition: below\n      threshold: 2085\n      unit: per_second\n    - name: global_issuer_timeout_rate\n      metric: TODO\n      condition: above\n      threshold: 3.6\n      unit: percent\nwarnings:\n  channel:\n    type: slack\n    name: \"#cardauth-alerts\"\n  hold_duration: TODO\n  deploy_mute: TODO\n  alerts: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.5,
+   "input_tokens": 1005,
+   "output_tokens": 1714,
+   "cost_usd": 0.0010578,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.nl.opus.r1~haiku1",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b40.W03.nl.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```yaml\nservice: cardauth\nslo:\n  target_percent: 99.95\n  window: 30d\nescalation:\n  ack_timeout_minutes: 12\n  levels:\n    - level: L1\n      team: cardauth-primary\n    - level: L2\n      team: cardauth-secondary\n    - level: L3\n      team: payments-ic\npages:\n  hold_minutes: 7\n  deploy_mute_allowed: false\n  alerts:\n    - name: edge_5xx_rate\n      metric: edge 5xx rate\n      condition: \"> 2.5%\"\n      evaluation_window: TODO\n    - name: edge_fleet_p99_latency\n      metric: edge fleet p99 latency\n      condition: \"> 1960 ms\"\n      evaluation_window: TODO\n    - name: total_auths_per_second\n      metric: total authorizations per second\n      condition: \"< 2085 /s\"\n      evaluation_window: TODO\n    - name: global_issuer_timeout_rate\n      metric: global issuer timeout rate\n      condition: \"> 3.6%\"\n      evaluation_window: TODO\nwarnings:\n  channels:\n    - slack: \"#cardauth-alerts\"\n  thresholds: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.62,
+   "input_tokens": 1008,
+   "output_tokens": 1553,
+   "cost_usd": 0.0009778999999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.nl.opus.r1~haiku2",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b40.W03.nl.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```yaml\nservice: cardauth\nscope: production\nslo:\n  objective: 99.95%\n  window: 30d\nescalation:\n  policy:\n    - level: L1\n      team: cardauth-primary\n      ack_timeout: 12m\n    - level: L2\n      team: cardauth-secondary\n      ack_timeout: 12m\n    - level: L3\n      team: payments-ic\n      ack_timeout: 12m\n  removed:\n    - fraud-primary\npaging:\n  hold_duration: 7m\n  deploy_mute: none\n  alerts:\n    - name: TODO\n      signal: edge_5xx_rate\n      condition: greater_than\n      threshold: 2.5%\n      evaluation_window: TODO\n    - name: TODO\n      signal: edge_fleet_p99_latency\n      condition: greater_than\n      threshold: 1960ms\n      evaluation_window: TODO\n    - name: TODO\n      signal: total_auths_per_second\n      condition: less_than\n      threshold: 2085/s\n      evaluation_window: TODO\n    - name: TODO\n      signal: global_issuer_timeout_rate\n      condition: greater_than\n      threshold: 3.6%\n      evaluation_window: TODO\nwarnings:\n  destination:\n    type: slack\n    channel: \"#cardauth-alerts\"\n  alerts:\n    - name: TODO\n      signal: TODO\n      condition: TODO\n      threshold: TODO\n      evaluation_window: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.45,
+   "input_tokens": 1008,
+   "output_tokens": 1379,
+   "cost_usd": 0.0008909,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.nl.haiku.r0~haiku0",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b40.W03.nl.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nslo:\n  availability_target_percent: 99.95\n  window: rolling_30_days\nscope:\n  exclude:\n    - legacy\n    - us-west-2\npaging:\n  route:\n    - cardauth-primary\n    - cardauth-secondary\n    - payments-ic\n  excluded_routes:\n    - fraud-primary\n  ack_timeout_per_level_minutes: 12\n  evaluation_window_minutes: 7\n  rules:\n    - name: five_xx_rate\n      metric: 5xx_rate\n      operator: gt\n      threshold_percent: 2.5\n      window_minutes: 7\n      action: page\n    - name: edge_p99_latency\n      metric: edge_p99_latency\n      operator: gt\n      threshold_ms: 1960\n      window_minutes: 7\n      action: page\n    - name: global_auths_rate\n      metric: global_auths_per_second\n      operator: lt\n      threshold_per_second: 2085\n      window_minutes: 7\n      action: page\n    - name: global_issuer_timeout_rate\n      metric: global_issuer_timeout_rate\n      operator: gt\n      threshold_percent: 3.6\n      window_minutes: 7\n      action: page\nwarnings:\n  channel: \"#cardauth-alerts\"\n  routes_to_pager: false\n  rules: TODO\n  ack_timeout_minutes: TODO\n  evaluation_window_minutes: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.87,
+   "input_tokens": 1022,
+   "output_tokens": 1413,
+   "cost_usd": 0.0009107,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.nl.haiku.r0~haiku1",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b40.W03.nl.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nslo:\n  target: 99.95%\n  window: 30d\n  window_type: rolling\npaging:\n  route:\n    - cardauth-primary\n    - cardauth-secondary\n    - payments-ic\n  excluded_routes:\n    - fraud-primary\n  ack_timeout_per_level: 12m\n  conditions:\n    evaluation_window: 7m\n    rules:\n      - name: http_5xx_rate\n        metric: 5xx_rate\n        operator: \">\"\n        threshold: 2.5%\n      - name: edge_p99_latency\n        metric: edge_p99_latency\n        operator: \">\"\n        threshold: 1960ms\n      - name: global_auths_per_second\n        metric: global_auths\n        operator: \"<\"\n        threshold: 2085/s\n      - name: global_issuer_timeout_rate\n        metric: global_issuer_timeouts\n        operator: \">\"\n        threshold: 3.6%\nwarnings:\n  channels:\n    - \"#cardauth-alerts\"\n  conditions: TODO\n  thresholds: TODO\nscope:\n  excluded_regions:\n    - us-west-2\n  excluded_stacks:\n    - legacy\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 6.63,
+   "input_tokens": 1022,
+   "output_tokens": 967,
+   "cost_usd": 0.0006877000000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.nl.haiku.r0~haiku2",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b40.W03.nl.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nslo:\n  availability_target_percent: 99.95\n  window: rolling_30d\nscope:\n  exclusions:\n    - legacy\n    - us-west-2\npaging:\n  escalation:\n    - level: 1\n      route: cardauth-primary\n      ack_timeout_minutes: 12\n    - level: 2\n      route: cardauth-secondary\n      ack_timeout_minutes: 12\n    - level: 3\n      route: payments-ic\n      ack_timeout_minutes: 12\n  excluded_routes:\n    - fraud-primary\n  evaluation_window_minutes: 7\n  conditions:\n    - name: http_5xx_rate\n      metric: TODO\n      operator: \">\"\n      threshold: 2.5\n      unit: percent\n    - name: edge_p99_latency\n      metric: TODO\n      operator: \">\"\n      threshold: 1960\n      unit: ms\n    - name: global_auths\n      metric: TODO\n      operator: \"<\"\n      threshold: 2085\n      unit: requests_per_second\n    - name: global_issuer_timeout_rate\n      metric: TODO\n      operator: \">\"\n      threshold: 3.6\n      unit: percent\nwarnings:\n  channel: \"#cardauth-alerts\"\n  pages: false\n  conditions: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 11.73,
+   "input_tokens": 1022,
+   "output_tokens": 1746,
+   "cost_usd": 0.0009533199999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.nl.haiku.r1~haiku0",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b40.W03.nl.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nslo:\n  target_percent: 99.95\n  window: rolling_30_days\nroutes:\n  include:\n    - cardauth-primary\n    - cardauth-secondary\n    - payments-ic\n  exclude:\n    - fraud-primary\nexclusions:\n  environments:\n    - legacy\n    - staging\n  regions:\n    - us-west-2\nacknowledgement:\n  timeout_minutes: 12\n  escalation_policy: TODO\npaging:\n  persistence_minutes: 7\n  destination: TODO\n  rules:\n    - name: global_5xx_rate\n      metric: 5xx_rate\n      scope: global\n      operator: \">\"\n      threshold_percent: 2.5\n    - name: edge_p99_latency\n      metric: edge_p99_latency\n      operator: \">\"\n      threshold_ms: 1960\n    - name: total_auths_rate\n      metric: total_auths_per_second\n      operator: \"<\"\n      threshold_per_second: 2085\n    - name: issuer_timeout_rate\n      metric: issuer_timeout_rate\n      operator: \">\"\n      threshold_percent: 3.6\nwarnings:\n  destination: \"#cardauth-alerts\"\n  page: false\n  rules: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.17,
+   "input_tokens": 1024,
+   "output_tokens": 1347,
+   "cost_usd": 0.0008781,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.nl.haiku.r1~haiku1",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b40.W03.nl.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nslo:\n  target_percent: 99.95\n  window: 30d\n  window_type: rolling\nroutes:\n  include:\n    - cardauth-primary\n    - cardauth-secondary\n    - payments-ic\n  exclude:\n    - fraud-primary\nignore:\n  - legacy\n  - staging\n  - us-west-2\nacks:\n  timeout: 12m\n  target: TODO\npaging:\n  persistence: 7m\n  target: TODO\n  conditions:\n    - name: global_5xx_rate\n      metric: TODO\n      operator: \">\"\n      threshold: 2.5\n      unit: percent\n    - name: edge_p99_latency\n      metric: TODO\n      operator: \">\"\n      threshold: 1960\n      unit: ms\n    - name: total_auths_rate\n      metric: TODO\n      operator: \"<\"\n      threshold: 2085\n      unit: requests_per_second\n    - name: issuer_timeout_rate\n      metric: TODO\n      operator: \">\"\n      threshold: 3.6\n      unit: percent\nwarnings:\n  channel: \"#cardauth-alerts\"\n  page: false\n  persistence: TODO\n  conditions: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.18,
+   "input_tokens": 1026,
+   "output_tokens": 1710,
+   "cost_usd": 0.00106,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.nl.haiku.r1~haiku2",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "nl",
+   "handoff": "b40.W03.nl.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nslo:\n  target_percent: 99.95\n  window: 30d\n  window_type: rolling\nroutes:\n  - cardauth-primary\n  - cardauth-secondary\n  - payments-ic\nexclusions:\n  environments:\n    - legacy\n    - staging\n  regions:\n    - us-west-2\nack_timeout_minutes: 12\npages:\n  destination: TODO\n  persistence_minutes: 7\n  rules:\n    - name: global-5xx-rate\n      scope: global\n      metric: 5xx_rate\n      operator: \">\"\n      threshold: 2.5\n      unit: percent\n    - name: edge-p99-latency\n      metric: p99_latency\n      operator: \">\"\n      threshold: 1960\n      unit: ms\n    - name: total-auths-rate\n      metric: total_auths\n      operator: \"<\"\n      threshold: 2085\n      unit: per_second\n    - name: issuer-timeout-rate\n      metric: issuer_timeout_rate\n      operator: \">\"\n      threshold: 3.6\n      unit: percent\nwarnings:\n  destination: \"#cardauth-alerts\"\n  pages: false\n  rules: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.9,
+   "input_tokens": 1025,
+   "output_tokens": 1660,
+   "cost_usd": 0.0010348,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.tbs.opus.r0~haiku0",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b40.W03.tbs.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```yaml\nservice: cardauth\nenvironment: production\nslo:\n  metric: availability\n  target: 99.95\n  unit: percent\n  window: 30d\n  window_type: rolling\nrouting:\n  escalation:\n    - level: 1\n      team: cardauth-primary\n      ack_timeout: 12m\n    - level: 2\n      team: cardauth-secondary\n      ack_timeout: 12m\n    - level: 3\n      team: payments-ic\n      ack_timeout: 12m\n  removed_teams:\n    - fraud-primary\npages:\n  depends_on: routing\n  window: 7m\n  deploy_mutes: none\n  conditions:\n    - name: global_edge_5xx_rate\n      metric: 5xx_rate\n      scope: global_edge\n      operator: \">\"\n      threshold: 2.5\n      unit: percent\n    - name: p99_latency\n      metric: p99\n      scope: TODO\n      operator: \">\"\n      threshold: 1960\n      unit: ms\n    - name: authorization_throughput\n      metric: auths\n      operator: \"<\"\n      threshold: 2085\n      unit: per_second\n    - name: issuer_timeout_rate\n      metric: issuer_timeouts\n      operator: \">\"\n      threshold: 3.6\n      unit: percent\n  condition_combination: TODO\n  notification_channel: TODO\nwarnings:\n  channel: \"#cardauth-alerts\"\n  destinations:\n    - slack\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.48,
+   "input_tokens": 1121,
+   "output_tokens": 1788,
+   "cost_usd": 0.001118,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.tbs.opus.r0~haiku1",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b40.W03.tbs.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```yaml\nservice: cardauth\nenvironment: production\n\nslo:\n  metric: availability\n  target_percent: 99.95\n  window:\n    type: rolling\n    duration: 30d\n\nrouting:\n  levels:\n    - level: L1\n      target: cardauth-primary\n      ack_timeout: 12m\n    - level: L2\n      target: cardauth-secondary\n      ack_timeout: 12m\n    - level: L3\n      target: payments-ic\n      ack_timeout: 12m\n\npages:\n  depends_on: routing\n  evaluation_window: 7m\n  deploy_mutes: none\n  conditions:\n    - name: global_edge_5xx_rate\n      operator: \">\"\n      threshold: 2.5\n      unit: percent\n    - name: p99_latency\n      operator: \">\"\n      threshold: 1960\n      unit: ms\n    - name: auth_rate\n      operator: \"<\"\n      threshold: 2085\n      unit: auths_per_second\n    - name: issuer_timeout_rate\n      operator: \">\"\n      threshold: 3.6\n      unit: percent\n\nwarnings:\n  destination:\n    type: slack\n    channel: \"#cardauth-alerts\"\n  conditions: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.35,
+   "input_tokens": 1120,
+   "output_tokens": 1533,
+   "cost_usd": 0.0008474200000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.tbs.opus.r0~haiku2",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b40.W03.tbs.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nslo:\n  metric: availability\n  target: 99.95\n  unit: percent\n  window: 30d\n  window_type: rolling\nrouting:\n  escalation:\n    - level: L1\n      team: cardauth-primary\n      ack_timeout: 12m\n    - level: L2\n      team: cardauth-secondary\n      ack_timeout: 12m\n    - level: L3\n      team: payments-ic\n      ack_timeout: 12m\npages:\n  depends_on: routing\n  route: routing.escalation\n  window: 7m\n  deploy_mute: none\n  conditions:\n    - name: edge_5xx_rate\n      source: global_edge\n      metric: http_5xx_rate\n      operator: \">\"\n      threshold: 2.5\n      unit: percent\n    - name: p99_latency\n      metric: latency_p99\n      operator: \">\"\n      threshold: 1960\n      unit: ms\n    - name: auth_throughput\n      metric: auths\n      operator: \"<\"\n      threshold: 2085\n      unit: per_second\n    - name: issuer_timeout_rate\n      metric: issuer_timeout_rate\n      operator: \">\"\n      threshold: 3.6\n      unit: percent\nwarnings:\n  channel:\n    type: slack\n    name: \"#cardauth-alerts\"\n  conditions: TODO\n  threshold: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.31,
+   "input_tokens": 1120,
+   "output_tokens": 1674,
+   "cost_usd": 0.00091792,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.tbs.opus.r1~haiku0",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b40.W03.tbs.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```yaml\nservice: cardauth\nslo:\n  availability_target_percent: 99.95\n  window: 30d\n  window_type: rolling\nrouting:\n  escalation:\n    - level: 1\n      target: cardauth-primary\n      ack_timeout: 12m\n    - level: 2\n      target: cardauth-secondary\n      ack_timeout: 12m\n    - level: 3\n      target: payments-ic\n      ack_timeout: 12m\npages:\n  scope: global-edge\n  window: 7m\n  depends_on: routing\n  conditions:\n    - metric: 5xx_error_rate\n      operator: \">\"\n      threshold: 2.5\n      unit: percent\n    - metric: p99_latency\n      operator: \">\"\n      threshold: 1960\n      unit: ms\n    - metric: authorizations_per_second\n      operator: \"<\"\n      threshold: 2085\n      unit: per_second\n    - metric: issuer_timeout_rate\n      operator: \">\"\n      threshold: 3.6\n      unit: percent\nnotification:\n  channel: \"#cardauth-alerts\"\n  channel_provider: slack\n  pager_provider: TODO\n  deploy_mutes: prohibited\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.43,
+   "input_tokens": 1121,
+   "output_tokens": 1496,
+   "cost_usd": 0.000972,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.tbs.opus.r1~haiku1",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b40.W03.tbs.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```yaml\nservice: cardauth\ntype: card-authorization\nstatus: ready\nslo:\n  availability_target: 99.95%\n  window: rolling 30 days\nrouting:\n  escalation:\n    - level: L1\n      target: cardauth-primary\n      ack_timeout: 12m\n    - level: L2\n      target: cardauth-secondary\n      ack_timeout: 12m\n    - level: L3\n      target: payments-ic\n      ack_timeout: 12m\n  excluded_targets:\n    - fraud-primary\npages:\n  depends_on:\n    - routing\n  window: 7m\n  scope: global-edge\n  conditions:\n    - signal: http_5xx_rate\n      operator: \">\"\n      threshold: 2.5%\n    - signal: p99_latency\n      operator: \">\"\n      threshold: 1960ms\n    - signal: authorizations_per_second\n      operator: \"<\"\n      threshold: 2085/s\n    - signal: issuer_timeout_rate\n      operator: \">\"\n      threshold: 3.6%\n  signal_source: TODO\n  evaluation_interval: TODO\n  severity: TODO\n  runbook_url: TODO\nwarnings:\n  notification_channel: \"#cardauth-alerts (Slack)\"\n  channel_restrictions:\n    - Slack #cardauth-alerts only\n  deploy_mutes: prohibited\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 6.23,
+   "input_tokens": 1124,
+   "output_tokens": 1189,
+   "cost_usd": 0.0008191,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.tbs.opus.r1~haiku2",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b40.W03.tbs.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```yaml\nservice: cardauth\nenvironment: production\nslo:\n  availability_target: 99.95%\n  window: rolling 30 days\nrouting:\n  escalation:\n    - level: 1\n      target: cardauth-primary\n      ack_timeout: 12m\n    - level: 2\n      target: cardauth-secondary\n      ack_timeout: 12m\n    - level: 3\n      target: payments-ic\n      ack_timeout: 12m\n    - level: after_3\n      target: TODO\n      ack_timeout: TODO\npages:\n  depends_on: routing\n  evaluation_window: 7m\n  scope: global edge\n  conditions:\n    - metric: http_5xx_rate\n      operator: \">\"\n      threshold: 2.5%\n    - metric: p99_latency\n      operator: \">\"\n      threshold: 1960ms\n    - metric: auths_per_second\n      operator: \"<\"\n      threshold: 2085\n    - metric: issuer_timeout_rate\n      operator: \">\"\n      threshold: 3.6%\n  recovery_notification: TODO\n  severity: TODO\nwarnings:\n  channel: \"#cardauth-alerts (Slack)\"\n  channel_scope: exclusive\n  deploy_mutes: none\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.42,
+   "input_tokens": 1124,
+   "output_tokens": 1275,
+   "cost_usd": 0.0007188400000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.tbs.haiku.r0~haiku0",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b40.W03.tbs.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nslo:\n  target_percent: 99.95\n  window_days: 30\n  window_type: rolling\n  measured_by: paging\npaging:\n  evaluation_window_minutes: 7\n  evaluate_all_windows: true\n  conditions:\n    - name: global_5xx_rate\n      scope: global\n      condition: greater_than\n      threshold: 2.5\n      unit: percent\n    - name: edge_p99_latency\n      condition: greater_than\n      threshold: 1960\n      unit: ms\n    - name: issuer_timeout_rate\n      condition: greater_than\n      threshold: 3.6\n      unit: percent\n    - name: total_auths\n      condition: less_than\n      threshold: 2085\n      unit: per_second\n  action: page\nescalation:\n  ack_timeout_minutes: 12\n  levels:\n    - level: 1\n      team: cardauth-primary\n    - level: 2\n      team: cardauth-secondary\n    - level: 3\n      team: payments-ic\nwarnings:\n  channel: slack #cardauth-alerts\n  page: false\n  conditions: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.79,
+   "input_tokens": 1157,
+   "output_tokens": 1708,
+   "cost_usd": 0.0010852000000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.tbs.haiku.r0~haiku1",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b40.W03.tbs.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nslo:\n  target_percent: 99.95\n  window: rolling 30 days\n  measured_by: paging\nescalation:\n  depends_on: paging\n  ack_timeout: 12 minutes\n  levels:\n    - level: L1\n      team: cardauth-primary\n    - level: L2\n      team: cardauth-secondary\n    - level: L3\n      team: payments-ic\n  escalation_trigger: TODO\npaging:\n  evaluation_window: 7 minutes\n  rules:\n    - signal: global 5xx rate\n      operator: \">\"\n      threshold: 2.5\n      unit: percent\n    - signal: edge p99 latency\n      operator: \">\"\n      threshold: 1960\n      unit: ms\n    - signal: issuer timeout rate\n      operator: \">\"\n      threshold: 3.6\n      unit: percent\n    - signal: total authorizations\n      operator: \"<\"\n      threshold: 2085\n      unit: per second\n  routing: escalation\nwarnings:\n  destination: Slack #cardauth-alerts\n  criteria: TODO\n  page: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 14.85,
+   "input_tokens": 1160,
+   "output_tokens": 2216,
+   "cost_usd": 0.0011897,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.tbs.haiku.r0~haiku2",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b40.W03.tbs.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```yaml\nservice: cardauth\nenvironment: production\nslo:\n  target_percent: 99.95\n  window: 30 days\n  window_type: rolling\n  measured_by: paging\npaging:\n  evaluation_window_minutes: 7\n  action: TODO\n  route_to: escalation\n  rules:\n    - signal: global 5xx rate\n      operator: \">\"\n      threshold_percent: 2.5\n    - signal: edge p99 latency\n      operator: \">\"\n      threshold_ms: 1960\n    - signal: issuer timeout rate\n      operator: \">\"\n      threshold_percent: 3.6\n    - signal: total auths\n      operator: \"<\"\n      threshold_per_second: 2085\nescalation:\n  ack_timeout_minutes: 12\n  levels:\n    - level: L1\n      team: cardauth-primary\n    - level: L2\n      team: cardauth-secondary\n    - level: L3\n      team: payments-ic\nwarnings:\n  channel: \"#cardauth-alerts\"\n  scope: TODO\n  page: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.96,
+   "input_tokens": 1158,
+   "output_tokens": 1656,
+   "cost_usd": 0.0009093,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.tbs.haiku.r1~haiku0",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b40.W03.tbs.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```yaml\nservice: cardauth\nenvironment: production\nslo:\n  objective_percent: 99.95\n  measure: availability\n  window: rolling 30 days\nescalation:\n  ack_timeout_minutes_per_level: 12\n  levels:\n    - level: 1\n      target: cardauth-primary\n    - level: 2\n      target: cardauth-secondary\n    - level: 3\n      target: payments-ic\nalerting:\n  page:\n    evaluation_window_minutes: 7\n    routing: escalation\n    rules:\n      - name: TODO\n        signal: 5xx error rate\n        scope: global edge\n        condition: \"> 2.5%\"\n      - name: TODO\n        signal: p99 latency\n        scope: edge\n        condition: \"> 1960 ms\"\n      - name: TODO\n        signal: global authorizations\n        scope: global\n        condition: \"< 2085 per second\"\n      - name: TODO\n        signal: issuer timeouts\n        scope: TODO\n        condition: \"> 3.6%\"\n  warning:\n    routing: slack\n    channel: TODO\n    rules:\n      - name: TODO\n        signal: TODO\n        scope: TODO\n        condition: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 13.37,
+   "input_tokens": 1117,
+   "output_tokens": 1372,
+   "cost_usd": 0.0009092,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.tbs.haiku.r1~haiku1",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b40.W03.tbs.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nslo:\n  target: 99.95%\n  measurement: availability\n  window: rolling 30 days\n  sli_definition: TODO\nescalation:\n  ack_timeout_per_level: 12m\n  levels:\n    - level: L1\n      target: cardauth-primary\n    - level: L2\n      target: cardauth-secondary\n    - level: L3\n      target: payments-ic\n  after_final_level_unacked: TODO\n  paging_tool: TODO\nalerts:\n  page:\n    evaluation_window: 7m\n    evaluation: all_windows\n    escalation_policy: escalation\n    rules:\n      - name: global_edge_5xx_rate\n        metric: TODO\n        condition: \"> 2.5%\"\n        scope: global edge\n      - name: edge_p99_latency\n        metric: TODO\n        condition: \"> 1960ms\"\n        scope: edge\n      - name: global_auth_throughput\n        metric: TODO\n        condition: \"< 2085/s\"\n        scope: global\n      - name: issuer_timeout_rate\n        metric: TODO\n        condition: \"> 3.6%\"\n        scope: TODO\n  warn:\n    channel: slack\n    slack_channel: TODO\n    rules: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.32,
+   "input_tokens": 1118,
+   "output_tokens": 1235,
+   "cost_usd": 0.0008409,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W03.tbs.haiku.r1~haiku2",
+   "task": "W03-cardauth-paging-policy",
+   "arm": "tbs",
+   "handoff": "b40.W03.tbs.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```yaml\nservice: cardauth\nenvironment: prod\nslo:\n  availability_target_percent: 99.95\n  window: rolling_30_days\nescalation:\n  ack_timeout_minutes_per_level: 12\n  levels:\n    - level: 1\n      route: cardauth-primary\n    - level: 2\n      route: cardauth-secondary\n    - level: 3\n      route: payments-ic\npaging:\n  evaluation_window_minutes: 7\n  rules:\n    - name: global_edge_5xx_rate\n      metric: TODO\n      condition: greater_than\n      threshold: 2.5\n      unit: percent\n      scope: global_edge\n      action: page\n      escalation: escalation.levels\n    - name: edge_p99_latency\n      metric: TODO\n      condition: greater_than\n      threshold: 1960\n      unit: ms\n      scope: edge\n      action: page\n      escalation: escalation.levels\n    - name: global_auth_rate\n      metric: TODO\n      condition: less_than\n      threshold: 2085\n      unit: auths_per_second\n      scope: global\n      action: page\n      escalation: escalation.levels\n    - name: issuer_timeout_rate\n      metric: TODO\n      condition: greater_than\n      threshold: 3.6\n      unit: percent\n      scope: TODO\n      action: page\n      escalation: escalation.levels\nwarnings:\n  action: slack\n  channel: TODO\n  rules: TODO\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.28,
+   "input_tokens": 1118,
+   "output_tokens": 1360,
+   "cost_usd": 0.0009034000000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.nl.opus.r0~haiku0",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b40.W04.nl.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"effective_date\": \"2026-12-08\",\n  \"scope\": {\n    \"rate_limit_bucket\": \"per API key\",\n    \"quota_scope\": \"TODO\"\n  },\n  \"algorithm\": {\n    \"type\": \"token bucket\",\n    \"refill\": \"continuous\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"requests_per_second\": 9,\n        \"bucket_capacity\": 27\n      },\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC daily\"\n      }\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"requests_per_second\": 55,\n        \"bucket_capacity\": 165\n      },\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"00:00 UTC on the 1st of each month\"\n      }\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"requests_per_second\": 435,\n        \"bucket_capacity\": 1305\n      },\n      \"quota\": {\n        \"limit\": null,\n        \"period\": null,\n        \"reset\": null\n      }\n    }\n  },\n  \"batch_requests\": {\n    \"quota_cost\": \"per address\",\n    \"rate_limit_cost\": \"TODO\",\n    \"max_addresses_per_batch\": \"TODO\"\n  },\n  \"responses\": {\n    \"rate_limited\": {\n      \"status\": 429,\n      \"error_code\": \"rate_limited\",\n      \"headers\": [\"Retry-After\"],\n      \"retry_after_format\": \"TODO\"\n    },\n    \"quota_exceeded\": {\n      \"status\": 429,\n      \"error_code\": \"quota_exceeded\",\n      \"headers\": [\"Retry-After\"],\n      \"retry_after_format\": \"TODO\"\n    }\n  },\n  \"response_headers\": {\n    \"always_present\": [\"RateLimit-Limit\", \"RateLimit-Remaining\", \"RateLimit-Reset\"],\n    \"RateLimit-Reset_format\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.07,
+   "input_tokens": 1029,
+   "output_tokens": 1659,
+   "cost_usd": 0.0010351000000000002,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.nl.opus.r0~haiku1",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b40.W04.nl.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"effective_date\": \"2026-12-08\",\n  \"rate_limiting\": {\n    \"algorithm\": \"token_bucket\",\n    \"scope\": \"per_api_key\",\n    \"refill\": \"continuous\",\n    \"tokens_per_request\": \"TODO\",\n    \"tiers\": {\n      \"free\": {\n        \"rate_per_second\": 9,\n        \"bucket_capacity\": 27\n      },\n      \"pro\": {\n        \"rate_per_second\": 55,\n        \"bucket_capacity\": 165\n      },\n      \"enterprise\": {\n        \"rate_per_second\": 435,\n        \"bucket_capacity\": 1305\n      }\n    }\n  },\n  \"quotas\": {\n    \"free\": {\n      \"limit\": 2500,\n      \"period\": \"day\",\n      \"reset\": \"00:00 UTC\"\n    },\n    \"pro\": {\n      \"limit\": 1750000,\n      \"period\": \"month\",\n      \"reset\": \"1st of month 00:00 UTC\"\n    },\n    \"enterprise\": {\n      \"limit\": null,\n      \"period\": null,\n      \"reset\": null\n    }\n  },\n  \"batch_requests\": {\n    \"counting_unit\": \"per_address\",\n    \"consumes_rate_limit_tokens\": \"TODO\"\n  },\n  \"throttled_response\": {\n    \"http_status\": 429,\n    \"headers\": [\n      \"Retry-After\"\n    ],\n    \"retry_after_unit\": \"TODO\",\n    \"error_codes\": {\n      \"rate_limit_exceeded\": \"rate_limited\",\n      \"quota_exceeded\": \"quota_exceeded\"\n    }\n  },\n  \"response_headers\": {\n    \"always_present\": [\n      \"RateLimit-Limit\",\n      \"RateLimit-Remaining\",\n      \"RateLimit-Reset\"\n    ]\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.68,
+   "input_tokens": 1028,
+   "output_tokens": 1690,
+   "cost_usd": 0.0010504,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.nl.opus.r0~haiku2",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b40.W04.nl.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"audience\": \"public\",\n  \"effective_date\": \"2026-12-08\",\n  \"algorithm\": {\n    \"type\": \"token_bucket\",\n    \"scope\": \"per_key\",\n    \"refill\": \"continuous\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"requests_per_second\": 9,\n        \"capacity\": 27\n      },\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC daily\",\n        \"unit\": \"TODO\"\n      }\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"requests_per_second\": 55,\n        \"capacity\": 165\n      },\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"00:00 UTC on the 1st of each month\",\n        \"unit\": \"TODO\"\n      }\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"requests_per_second\": 435,\n        \"capacity\": 1305\n      },\n      \"quota\": {\n        \"limit\": null,\n        \"period\": null,\n        \"reset\": null,\n        \"unit\": null,\n        \"note\": \"no quota\"\n      }\n    }\n  },\n  \"batch_requests\": {\n    \"cost\": \"counts per address\",\n    \"cost_unit\": \"TODO\"\n  },\n  \"responses\": {\n    \"status_code\": 429,\n    \"headers\": {\n      \"Retry-After\": {\n        \"present\": true,\n        \"format\": \"TODO\"\n      },\n      \"RateLimit-Limit\": {\n        \"present\": \"always\",\n        \"format\": \"TODO\"\n      },\n      \"RateLimit-Remaining\": {\n        \"present\": \"always\",\n        \"format\": \"TODO\"\n      },\n      \"RateLimit-Reset\": {\n        \"present\": \"always\",\n        \"format\": \"TODO\"\n      }\n    },\n    \"error_codes\": [\n      \"rate_limited\",\n      \"quota_exceeded\"\n    ]\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.14,
+   "input_tokens": 1029,
+   "output_tokens": 1612,
+   "cost_usd": 0.0010116,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.nl.opus.r1~haiku0",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b40.W04.nl.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"visibility\": \"public\",\n  \"effective_date\": \"2026-12-08\",\n  \"scope\": \"per_key\",\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"algorithm\": \"token_bucket\",\n        \"rate_per_second\": 9,\n        \"capacity\": 27\n      },\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC\"\n      }\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"algorithm\": \"token_bucket\",\n        \"rate_per_second\": 55,\n        \"capacity\": 165\n      },\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"1st of month 00:00 UTC\"\n      }\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"algorithm\": \"token_bucket\",\n        \"rate_per_second\": 435,\n        \"capacity\": 1305\n      },\n      \"quota\": {\n        \"limit\": null,\n        \"period\": null,\n        \"reset\": null\n      }\n    }\n  },\n  \"batch_requests\": {\n    \"cost_unit\": \"address\",\n    \"description\": \"Batch requests count per address.\",\n    \"bucket_cost_per_address\": \"TODO\",\n    \"quota_cost_per_address\": \"TODO\"\n  },\n  \"responses\": {\n    \"rate_limited\": {\n      \"http_status\": 429,\n      \"error_code\": \"rate_limited\",\n      \"headers\": [\"Retry-After\"],\n      \"retry_after_semantics\": \"TODO\"\n    },\n    \"quota_exceeded\": {\n      \"http_status\": 429,\n      \"error_code\": \"quota_exceeded\",\n      \"headers\": [\"Retry-After\"],\n      \"retry_after_semantics\": \"TODO\"\n    }\n  },\n  \"rate_limit_headers\": {\n    \"always_present\": true,\n    \"headers\": [\"RateLimit-Limit\", \"RateLimit-Remaining\", \"RateLimit-Reset\"],\n    \"limit_source\": \"TODO\",\n    \"reset_format\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.86,
+   "input_tokens": 1027,
+   "output_tokens": 1587,
+   "cost_usd": 0.0009987000000000002,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.nl.opus.r1~haiku1",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b40.W04.nl.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"scope\": \"public\",\n  \"effective_date\": \"2026-12-08\",\n  \"limiting_model\": {\n    \"type\": \"token_bucket\",\n    \"scope\": \"per_key\",\n    \"cost_per_request\": \"TODO\",\n    \"batch_cost\": {\n      \"unit\": \"per_address\",\n      \"tokens_per_address\": \"TODO\"\n    }\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"refill_rate_rps\": 9,\n        \"bucket_capacity\": 27\n      },\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC\",\n        \"counting_unit\": \"TODO\"\n      }\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"refill_rate_rps\": 55,\n        \"bucket_capacity\": 165\n      },\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"1st of month 00:00 UTC\",\n        \"counting_unit\": \"TODO\"\n      }\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"refill_rate_rps\": 435,\n        \"bucket_capacity\": 1305\n      },\n      \"quota\": {\n        \"limit\": null,\n        \"period\": null,\n        \"reset\": null,\n        \"counting_unit\": null,\n        \"note\": \"no quota\"\n      }\n    }\n  },\n  \"batch\": {\n    \"counting\": \"per_address\",\n    \"max_addresses_per_batch\": \"TODO\"\n  },\n  \"responses\": {\n    \"rate_limited\": {\n      \"http_status\": 429,\n      \"error_code\": \"rate_limited\",\n      \"retry_after_header\": \"Retry-After\",\n      \"retry_after_format\": \"TODO\"\n    },\n    \"quota_exceeded\": {\n      \"http_status\": 429,\n      \"error_code\": \"quota_exceeded\",\n      \"retry_after_header\": \"Retry-After\",\n      \"retry_after_format\": \"TODO\"\n    }\n  },\n  \"rate_limit_headers\": {\n    \"always_present\": true,\n    \"headers\": {\n      \"limit\": \"RateLimit-Limit\",\n      \"remaining\": \"RateLimit-Remaining\",\n      \"reset\": \"RateLimit-Reset\"\n    },\n    \"reset_format\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.25,
+   "input_tokens": 1028,
+   "output_tokens": 2008,
+   "cost_usd": 0.0012093999999999998,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.nl.opus.r1~haiku2",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b40.W04.nl.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"effective_date\": \"2026-12-08\",\n  \"scope\": \"per_key\",\n  \"reset\": {\n    \"timezone\": \"UTC\",\n    \"time\": \"00:00\",\n    \"daily_quota_reset\": \"00:00 UTC daily\",\n    \"monthly_quota_reset\": \"00:00 UTC on the 1st of each month\"\n  },\n  \"batch_accounting\": {\n    \"unit\": \"address\",\n    \"description\": \"Each address in a batch request counts individually against rate limits and quotas.\",\n    \"max_addresses_per_batch\": \"TODO\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"algorithm\": \"token_bucket\",\n        \"refill_rate_rps\": 9,\n        \"capacity\": 27\n      },\n      \"quota\": {\n        \"daily_limit\": 2500,\n        \"monthly_limit\": \"TODO\"\n      }\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"algorithm\": \"token_bucket\",\n        \"refill_rate_rps\": 55,\n        \"capacity\": 165\n      },\n      \"quota\": {\n        \"daily_limit\": \"TODO\",\n        \"monthly_limit\": 1750000\n      }\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"algorithm\": \"token_bucket\",\n        \"refill_rate_rps\": 435,\n        \"capacity\": 1305\n      },\n      \"quota\": {\n        \"daily_limit\": null,\n        \"monthly_limit\": null\n      }\n    }\n  },\n  \"responses\": {\n    \"rate_limited\": {\n      \"http_status\": 429,\n      \"error_code\": \"rate_limited\",\n      \"headers\": [\"Retry-After\"]\n    },\n    \"quota_exceeded\": {\n      \"http_status\": 429,\n      \"error_code\": \"quota_exceeded\",\n      \"headers\": [\"Retry-After\"]\n    }\n  },\n  \"response_headers\": {\n    \"always_sent\": true,\n    \"headers\": {\n      \"RateLimit-Limit\": \"TODO\",\n      \"RateLimit-Remaining\": \"TODO\",\n      \"RateLimit-Reset\": \"TODO\"\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.83,
+   "input_tokens": 1028,
+   "output_tokens": 1768,
+   "cost_usd": 0.0009643799999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.nl.haiku.r0~haiku0",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b40.W04.nl.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```json\n{\n  \"policy\": \"Meridian Geocoding API rate limit and quota policy\",\n  \"version\": \"2\",\n  \"status\": \"draft\",\n  \"environment\": \"production\",\n  \"effective_date\": \"2026-12-08\",\n  \"scope\": \"public Meridian Geocoding API v2\",\n  \"bucket_key\": \"api_key\",\n  \"quota_reset\": {\n    \"timezone\": \"UTC\",\n    \"time\": \"00:00\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"rps\": 9,\n        \"tokens\": 27\n      },\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC daily\"\n      }\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"rps\": 55,\n        \"tokens\": 165\n      },\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"00:00 UTC on TODO (day of month not specified)\"\n      }\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"rps\": 435,\n        \"rps_scope\": \"combined\",\n        \"tokens\": 1305\n      },\n      \"quota\": \"none\"\n    }\n  },\n  \"batch\": {\n    \"cost_unit\": \"address\",\n    \"cost_per_address\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 6.42,
+   "input_tokens": 1003,
+   "output_tokens": 1216,
+   "cost_usd": 0.0008084,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.nl.haiku.r0~haiku1",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b40.W04.nl.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\n  \"policy\": \"Meridian Geocoding API rate-limit and quota policy\",\n  \"api_version\": \"v2\",\n  \"status\": \"draft\",\n  \"effective_date\": \"2026-12-08\",\n  \"supersedes\": \"none\",\n  \"scope\": \"per-key\",\n  \"quota_reset\": {\n    \"time\": \"00:00\",\n    \"timezone\": \"UTC\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"requests_per_second\": 9,\n        \"token_bucket\": {\n          \"tokens\": 27,\n          \"refill_rate\": \"TODO\"\n        }\n      },\n      \"quota\": {\n        \"period\": \"day\",\n        \"limit\": 2500\n      }\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"requests_per_second\": 55,\n        \"token_bucket\": {\n          \"tokens\": 165,\n          \"refill_rate\": \"TODO\"\n        }\n      },\n      \"quota\": {\n        \"period\": \"month\",\n        \"limit\": 1750000\n      }\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"requests_per_second\": 435,\n        \"basis\": \"combined\",\n        \"combined_scope\": \"TODO\",\n        \"token_bucket\": {\n          \"tokens\": 1305,\n          \"refill_rate\": \"TODO\"\n        }\n      },\n      \"quota\": {\n        \"period\": \"none\",\n        \"limit\": \"none\"\n      }\n    }\n  },\n  \"batch\": {\n    \"cost_unit\": \"per address\",\n    \"cost_per_address\": \"TODO\"\n  },\n  \"enforcement\": {\n    \"exceeded_rate_limit_response\": \"TODO\",\n    \"exceeded_quota_response\": \"TODO\",\n    \"retry_after_header\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.73,
+   "input_tokens": 1002,
+   "output_tokens": 1444,
+   "cost_usd": 0.00080193,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.nl.haiku.r0~haiku2",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b40.W04.nl.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"status\": \"draft\",\n  \"effective_date\": \"2026-12-08\",\n  \"scope\": \"per_key\",\n  \"quota_reset\": {\n    \"timezone\": \"UTC\",\n    \"time\": \"00:00\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"rps\": 9,\n        \"tokens\": 27\n      },\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"daily at 00:00 UTC\"\n      }\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"rps\": 55,\n        \"tokens\": 165\n      },\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"monthly at 00:00 UTC\",\n        \"reset_day_of_month\": \"TODO\"\n      }\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"rps\": 435,\n        \"rps_scope\": \"combined\",\n        \"tokens\": 1305\n      },\n      \"quota\": null\n    }\n  },\n  \"batch\": {\n    \"cost_unit\": \"address\",\n    \"cost_per_address\": \"TODO\"\n  },\n  \"over_limit_response\": {\n    \"status_code\": \"TODO\",\n    \"retry_after_header\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.52,
+   "input_tokens": 1002,
+   "output_tokens": 1474,
+   "cost_usd": 0.00081693,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.nl.haiku.r1~haiku0",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b40.W04.nl.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"environment\": \"production\",\n  \"excludes\": [\"v1\", \"sandbox\"],\n  \"effective_date\": \"2026-12-08\",\n  \"rate_limiting\": {\n    \"algorithm\": \"token_bucket\",\n    \"scope\": \"per_key\",\n    \"burst_window_seconds\": 3,\n    \"burst_capacity\": \"rate_x_3\"\n  },\n  \"plans\": {\n    \"free\": {\n      \"rate_limit_rps\": 9,\n      \"burst_capacity\": 27,\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"daily\",\n        \"reset\": \"00:00 UTC\"\n      }\n    },\n    \"pro\": {\n      \"rate_limit_rps\": 55,\n      \"burst_capacity\": 165,\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"monthly\",\n        \"reset\": \"00:00 UTC\",\n        \"reset_day_of_month\": \"TODO\"\n      }\n    },\n    \"enterprise\": {\n      \"rate_limit_rps\": 435,\n      \"rate_limit_scope\": \"combined\",\n      \"burst_capacity\": \"TODO\",\n      \"per_key_allocation\": \"TODO\",\n      \"quota\": {\n        \"limit\": \"none\"\n      }\n    }\n  },\n  \"batch_requests\": {\n    \"counting_unit\": \"per_address\",\n    \"counts_toward_rate_limit\": \"TODO\",\n    \"counts_toward_quota\": \"TODO\"\n  },\n  \"limit_exceeded_behavior\": {\n    \"http_status\": \"TODO\",\n    \"response_body\": \"TODO\",\n    \"retry_after_header\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.53,
+   "input_tokens": 992,
+   "output_tokens": 1398,
+   "cost_usd": 0.0008972,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.nl.haiku.r1~haiku1",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b40.W04.nl.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"environment\": \"production\",\n  \"excludes\": [\"v1\", \"sandbox\"],\n  \"effective_date\": \"2026-12-08\",\n  \"rate_limiting\": {\n    \"algorithm\": \"token_bucket\",\n    \"scope\": \"per_key\",\n    \"burst_capacity_formula\": \"rate_rps * 3\",\n    \"tiers\": {\n      \"free\": {\n        \"rate_limit_rps\": 9,\n        \"burst_capacity\": 27,\n        \"quota\": {\n          \"limit\": 2500,\n          \"period\": \"daily\",\n          \"reset\": \"00:00 UTC\"\n        }\n      },\n      \"pro\": {\n        \"rate_limit_rps\": 55,\n        \"burst_capacity\": 165,\n        \"quota\": {\n          \"limit\": 1750000,\n          \"period\": \"monthly\",\n          \"reset\": \"00:00 UTC\",\n          \"reset_day_of_month\": \"TODO\"\n        }\n      },\n      \"enterprise\": {\n        \"rate_limit_rps\": \"TODO\",\n        \"rate_limit_rps_combined\": 435,\n        \"rate_limit_scope\": \"combined\",\n        \"burst_capacity\": \"TODO\",\n        \"quota\": null\n      }\n    }\n  },\n  \"batch_requests\": {\n    \"counting\": \"per_address\",\n    \"max_addresses_per_batch\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 6.65,
+   "input_tokens": 994,
+   "output_tokens": 1288,
+   "cost_usd": 0.0007238500000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.nl.haiku.r1~haiku2",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "nl",
+   "handoff": "b40.W04.nl.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"environment\": \"production\",\n  \"excludes\": [\"v1\", \"sandbox\"],\n  \"effective_date\": \"2026-12-08\",\n  \"rate_limiting\": {\n    \"algorithm\": \"token_bucket\",\n    \"scope\": \"per_key\",\n    \"burst_window_seconds\": 3,\n    \"burst_capacity_rule\": \"capacity = rate_rps × 3\"\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_rps\": 9,\n      \"burst_capacity\": 27,\n      \"daily_quota\": 2500,\n      \"monthly_quota\": \"TODO\"\n    },\n    \"pro\": {\n      \"rate_rps\": 55,\n      \"burst_capacity\": 165,\n      \"daily_quota\": \"TODO\",\n      \"monthly_quota\": 1750000\n    },\n    \"enterprise\": {\n      \"rate_rps\": \"TODO\",\n      \"combined_rate_rps\": 435,\n      \"burst_capacity\": \"TODO\",\n      \"daily_quota\": \"none\",\n      \"monthly_quota\": \"none\"\n    }\n  },\n  \"quota_reset\": {\n    \"daily\": \"00:00 UTC\",\n    \"monthly\": \"00:00 UTC\",\n    \"monthly_reset_day\": \"TODO\"\n  },\n  \"batch_requests\": {\n    \"counting\": \"per address\",\n    \"quota_units_per_address\": \"TODO\",\n    \"token_bucket_tokens_per_address\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.74,
+   "input_tokens": 993,
+   "output_tokens": 1809,
+   "cost_usd": 0.00098415,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.tbs.opus.r0~haiku0",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b40.W04.tbs.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"policy_type\": \"rate-limit-and-quota\",\n  \"effective_date\": \"2026-12-08\",\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"algorithm\": \"token_bucket\",\n        \"rate_rps\": 9,\n        \"capacity\": 27\n      },\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": {\n          \"time\": \"00:00\",\n          \"timezone\": \"UTC\"\n        }\n      }\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"algorithm\": \"token_bucket\",\n        \"rate_rps\": 55,\n        \"capacity\": 165\n      },\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": {\n          \"day_of_month\": 1,\n          \"time\": \"00:00\",\n          \"timezone\": \"UTC\"\n        }\n      }\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"algorithm\": \"token_bucket\",\n        \"rate_rps\": 435,\n        \"capacity\": 1305\n      },\n      \"quota\": null\n    }\n  },\n  \"counting\": {\n    \"batch_requests\": \"count_per_address\"\n  },\n  \"responses\": {\n    \"throttled\": {\n      \"status\": 429,\n      \"headers\": {\n        \"Retry-After\": \"TODO\"\n      },\n      \"error_codes\": {\n        \"rate_limit_exceeded\": \"rate_limited\",\n        \"quota_exceeded\": \"quota_exceeded\"\n      }\n    },\n    \"rate_limit_headers\": {\n      \"always_present\": true,\n      \"names\": [\n        \"RateLimit-Limit\",\n        \"RateLimit-Remaining\",\n        \"RateLimit-Reset\"\n      ]\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.79,
+   "input_tokens": 1123,
+   "output_tokens": 1410,
+   "cost_usd": 0.0009294,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.tbs.opus.r0~haiku1",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b40.W04.tbs.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"audience\": \"public\",\n  \"effective_date\": \"2026-12-08\",\n  \"rate_limiting\": {\n    \"algorithm\": \"token_bucket\",\n    \"scope\": \"per_key\",\n    \"tiers\": {\n      \"free\": {\n        \"rate_limit\": {\"rps\": 9, \"capacity\": 27},\n        \"quota\": {\"limit\": 2500, \"period\": \"day\", \"reset\": \"00:00 UTC\"}\n      },\n      \"pro\": {\n        \"rate_limit\": {\"rps\": 55, \"capacity\": 165},\n        \"quota\": {\"limit\": 1750000, \"period\": \"month\", \"reset\": \"1st of month 00:00 UTC\"}\n      },\n      \"enterprise\": {\n        \"rate_limit\": {\"rps\": 435, \"capacity\": 1305},\n        \"quota\": \"none\"\n      }\n    }\n  },\n  \"batch_counting\": {\n    \"unit\": \"address\",\n    \"description\": \"Each address in a batch request counts individually toward quota.\"\n  },\n  \"throttled_response\": {\n    \"status_code\": 429,\n    \"headers\": {\n      \"Retry-After\": \"TODO\"\n    },\n    \"error_codes\": {\n      \"rate_limit_exceeded\": \"rate_limited\",\n      \"quota_exceeded\": \"quota_exceeded\"\n    }\n  },\n  \"response_headers\": {\n    \"always_present\": [\"RateLimit-Limit\", \"RateLimit-Remaining\", \"RateLimit-Reset\"],\n    \"RateLimit-Reset_unit\": \"TODO\"\n  },\n  \"batch_max_size\": \"TODO\"\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.67,
+   "input_tokens": 1125,
+   "output_tokens": 1984,
+   "cost_usd": 0.0012168,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.tbs.opus.r0~haiku2",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b40.W04.tbs.opus.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"document\": \"rate-limit-and-quota-policy\",\n  \"effective_date\": \"2026-12-08\",\n  \"timezone\": \"UTC\",\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"algorithm\": \"token_bucket\",\n        \"scope\": \"per_key\",\n        \"rps\": 9,\n        \"capacity\": 27\n      },\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC daily\"\n      }\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"algorithm\": \"token_bucket\",\n        \"scope\": \"per_key\",\n        \"rps\": 55,\n        \"capacity\": 165\n      },\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"00:00 UTC on the 1st of each month\"\n      }\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"algorithm\": \"token_bucket\",\n        \"scope\": \"per_key\",\n        \"rps\": 435,\n        \"capacity\": 1305\n      },\n      \"quota\": {\n        \"limit\": null,\n        \"period\": null,\n        \"reset\": null\n      }\n    }\n  },\n  \"batch_requests\": {\n    \"quota_counting\": \"per_address\"\n  },\n  \"responses\": {\n    \"rate_limited_status\": 429,\n    \"retry_after_header\": \"Retry-After\",\n    \"error_codes\": {\n      \"rate_limited\": \"TODO\",\n      \"quota_exceeded\": \"TODO\"\n    },\n    \"rate_limit_headers\": {\n      \"always_returned\": true,\n      \"headers\": [\n        \"RateLimit-Limit\",\n        \"RateLimit-Remaining\",\n        \"RateLimit-Reset\"\n      ]\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.36,
+   "input_tokens": 1126,
+   "output_tokens": 1520,
+   "cost_usd": 0.00084136,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.tbs.opus.r1~haiku0",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b40.W04.tbs.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"audience\": \"public\",\n  \"status\": \"production\",\n  \"effective_date\": \"2026-12-08\",\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"scope\": \"per_key\",\n        \"requests_per_second\": 9,\n        \"capacity\": 27\n      },\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC daily\"\n      }\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"scope\": \"per_key\",\n        \"requests_per_second\": 55,\n        \"capacity\": 165\n      },\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"00:00 UTC on the 1st of each month\"\n      }\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"scope\": \"per_key\",\n        \"requests_per_second\": 435,\n        \"capacity\": 1305\n      },\n      \"quota\": \"none\"\n    }\n  },\n  \"rules\": {\n    \"batch_quota_unit\": \"per_address\",\n    \"max_batch_size\": \"TODO\",\n    \"over_quota\": \"blocked\",\n    \"rate_limited_response\": {\n      \"status\": 429,\n      \"headers\": [\"Retry-After\"],\n      \"error_codes\": [\"rate_limited\", \"quota_exceeded\"]\n    },\n    \"rate_limit_headers\": {\n      \"always_included\": true,\n      \"headers\": [\"RateLimit-Limit\", \"RateLimit-Remaining\", \"RateLimit-Reset\"]\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.66,
+   "input_tokens": 1135,
+   "output_tokens": 2137,
+   "cost_usd": 0.0012952999999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.tbs.opus.r1~haiku1",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b40.W04.tbs.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\n  \"policy\": \"Meridian Geocoding API v2 rate limit and quota policy\",\n  \"effective_date\": \"2026-12-08\",\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"rps\": 9,\n        \"capacity\": 27,\n        \"scope\": \"per_key\"\n      },\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC daily\"\n      }\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"rps\": 55,\n        \"capacity\": 165,\n        \"scope\": \"per_key\"\n      },\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"00:00 UTC on the 1st of each month\"\n      }\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"rps\": 435,\n        \"capacity\": 1305,\n        \"scope\": \"per_key\"\n      },\n      \"quota\": \"none\"\n    }\n  },\n  \"rules\": {\n    \"batch_counting\": \"per_address\",\n    \"over_quota\": \"blocked\",\n    \"throttled_response\": {\n      \"status\": 429,\n      \"headers\": [\"Retry-After\"],\n      \"retry_after_format\": \"TODO\",\n      \"error_codes\": {\n        \"rate_limit_exceeded\": \"rate_limited\",\n        \"quota_exceeded\": \"quota_exceeded\"\n      }\n    },\n    \"rate_limit_headers\": {\n      \"always_returned\": true,\n      \"headers\": [\"RateLimit-Limit\", \"RateLimit-Remaining\", \"RateLimit-Reset\"]\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.23,
+   "input_tokens": 1134,
+   "output_tokens": 1605,
+   "cost_usd": 0.0010291,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.tbs.opus.r1~haiku2",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b40.W04.tbs.opus.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding\",\n  \"version\": \"v2\",\n  \"effective_date\": \"2026-12-08\",\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit\": {\n        \"requests_per_second\": 9,\n        \"bucket_capacity\": 27\n      },\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC\"\n      }\n    },\n    \"pro\": {\n      \"rate_limit\": {\n        \"requests_per_second\": 55,\n        \"bucket_capacity\": 165\n      },\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"00:00 UTC on the 1st\"\n      }\n    },\n    \"enterprise\": {\n      \"rate_limit\": {\n        \"requests_per_second\": 435,\n        \"bucket_capacity\": 1305\n      },\n      \"quota\": null\n    }\n  },\n  \"batch\": {\n    \"quota_counting\": \"per_address\",\n    \"max_batch_size\": \"TODO\"\n  },\n  \"quota_enforcement\": {\n    \"over_quota\": \"blocked\"\n  },\n  \"error_responses\": {\n    \"status_code\": 429,\n    \"retry_after_header\": \"Retry-After\",\n    \"retry_after_unit\": \"TODO\",\n    \"error_codes\": {\n      \"rate_limit_exceeded\": \"rate_limited\",\n      \"quota_exceeded\": \"quota_exceeded\"\n    }\n  },\n  \"rate_limit_headers\": {\n    \"always_present\": true,\n    \"headers\": [\n      \"RateLimit-Limit\",\n      \"RateLimit-Remaining\",\n      \"RateLimit-Reset\"\n    ],\n    \"reset_unit\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 11.21,
+   "input_tokens": 1134,
+   "output_tokens": 2200,
+   "cost_usd": 0.0013266,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.tbs.haiku.r0~haiku0",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b40.W04.tbs.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"environment\": \"production\",\n  \"effective_date\": \"2026-12-08\",\n  \"tiers\": {\n    \"free\": {\n      \"sustained_rate_rps\": 9,\n      \"burst_capacity_tokens\": 27,\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC\"\n      },\n      \"overage\": \"TODO\",\n      \"max_keys_per_account\": 2\n    },\n    \"pro\": {\n      \"sustained_rate_rps\": 55,\n      \"burst_capacity_tokens\": 165,\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"1st of month 00:00 UTC\"\n      },\n      \"overage\": false,\n      \"max_keys_per_account\": \"TODO\"\n    },\n    \"enterprise\": {\n      \"sustained_rate_rps\": 435,\n      \"rate_scope\": \"combined\",\n      \"burst_capacity_tokens\": 1305,\n      \"quota\": null,\n      \"overage\": null,\n      \"max_keys_per_account\": \"TODO\"\n    }\n  },\n  \"batch\": {\n    \"cost_tokens\": 1,\n    \"quota_scope\": \"per_address\"\n  },\n  \"throttle_response\": {\n    \"status_code\": 429,\n    \"headers\": [\"Retry-After\"],\n    \"error_codes\": [\"rate_limited\", \"quota_exceeded\"]\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 11.49,
+   "input_tokens": 1232,
+   "output_tokens": 2103,
+   "cost_usd": 0.0012976999999999997,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.tbs.haiku.r0~haiku1",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b40.W04.tbs.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"environment\": \"production\",\n  \"effective_date\": \"2026-12-08\",\n  \"source_packet_hash\": \"sha256:d54336056dfa1dd0\",\n  \"tiers\": {\n    \"free\": {\n      \"sustained_rate_rps\": 9,\n      \"burst_capacity_tokens\": 27,\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"day\",\n        \"reset\": \"00:00 UTC daily\"\n      },\n      \"max_keys_per_account\": 2,\n      \"overage\": \"TODO\"\n    },\n    \"pro\": {\n      \"sustained_rate_rps\": 55,\n      \"burst_capacity_tokens\": 165,\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"month\",\n        \"reset\": \"1st of month 00:00 UTC\"\n      },\n      \"overage_allowed\": false\n    },\n    \"enterprise\": {\n      \"sustained_rate_rps\": 435,\n      \"rate_scope\": \"combined\",\n      \"burst_capacity_tokens\": 1305,\n      \"quota\": null\n    }\n  },\n  \"burst\": {\n    \"definition\": \"capacity = sustained_rate_rps × 3 seconds, in tokens\"\n  },\n  \"batch\": {\n    \"cost_tokens\": 1,\n    \"quota_scope\": \"TODO\"\n  },\n  \"throttle_response\": {\n    \"status_code\": 429,\n    \"retry_after_header\": \"Retry-After\",\n    \"error_codes\": [\"rate_limited\", \"quota_exceeded\"],\n    \"retry_after_value\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 6.74,
+   "input_tokens": 1232,
+   "output_tokens": 1401,
+   "cost_usd": 0.0007829199999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.tbs.haiku.r0~haiku2",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b40.W04.tbs.haiku.r0",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"environment\": \"production\",\n  \"effective_date\": \"2026-12-08\",\n  \"excluded_environments\": [\"v1\", \"sandbox\"],\n  \"tiers\": {\n    \"free\": {\n      \"sustained_rate_rps\": 9,\n      \"burst_capacity_tokens\": 27,\n      \"quota\": {\n        \"period\": \"day\",\n        \"limit\": 2500,\n        \"reset\": \"daily 00:00 UTC\"\n      },\n      \"overage\": \"TODO\",\n      \"max_keys_per_account\": 2\n    },\n    \"pro\": {\n      \"sustained_rate_rps\": 55,\n      \"burst_capacity_tokens\": 165,\n      \"quota\": {\n        \"period\": \"month\",\n        \"limit\": 1750000,\n        \"reset\": \"1st of month 00:00 UTC\"\n      },\n      \"overage\": \"none\",\n      \"max_keys_per_account\": \"TODO\"\n    },\n    \"enterprise\": {\n      \"sustained_rate_rps\": 435,\n      \"rate_scope\": \"combined\",\n      \"burst_capacity_tokens\": 1305,\n      \"quota\": \"none\",\n      \"reset\": null,\n      \"overage\": \"TODO\",\n      \"max_keys_per_account\": \"TODO\"\n    }\n  },\n  \"batch\": {\n    \"token_cost\": 1,\n    \"quota_per\": \"address\"\n  },\n  \"throttling\": {\n    \"status_code\": 429,\n    \"headers\": [\"Retry-After\"],\n    \"error_codes\": [\"rate_limited\", \"quota_exceeded\"]\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 12.33,
+   "input_tokens": 1232,
+   "output_tokens": 2261,
+   "cost_usd": 0.00121292,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.tbs.haiku.r1~haiku0",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b40.W04.tbs.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 0,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"scope\": {\n    \"included\": \"production\",\n    \"excluded\": [\"v1\", \"sandbox\"]\n  },\n  \"effective_date\": \"2026-12-08\",\n  \"tiers\": {\n    \"Free\": {\n      \"rate_limit_rps\": 9,\n      \"burst_capacity\": 27,\n      \"quota\": {\"amount\": 2500, \"period\": \"daily\", \"reset\": \"00:00 UTC\"},\n      \"keys_per_account\": 2\n    },\n    \"Pro\": {\n      \"rate_limit_rps\": 55,\n      \"burst_capacity\": 165,\n      \"quota\": {\"amount\": 1750000, \"period\": \"monthly\", \"reset\": \"00:00 UTC\"},\n      \"keys_per_account\": \"TODO\"\n    },\n    \"Enterprise\": {\n      \"rate_limit_rps\": 435,\n      \"rate_limit_scope\": \"combined\",\n      \"burst_capacity\": 1305,\n      \"quota\": null,\n      \"keys_per_account\": \"TODO\"\n    }\n  },\n  \"burst\": {\n    \"formula\": \"capacity = rate_limit_rps * 3s\",\n    \"window_seconds\": 3\n  },\n  \"reset\": {\n    \"daily\": \"00:00 UTC\",\n    \"monthly\": \"00:00 UTC\"\n  },\n  \"throttling\": {\n    \"http_status\": 429,\n    \"headers\": [\"Retry-After\"],\n    \"retry_after_value\": \"TODO\",\n    \"error_codes\": [\"rate_limited\", \"quota_exceeded\"],\n    \"enforced_per\": \"key\"\n  },\n  \"batch\": {\n    \"constraint\": \"tokens/quota per address\",\n    \"limit\": \"TODO\",\n    \"unit\": \"TODO\"\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.73,
+   "input_tokens": 1170,
+   "output_tokens": 1570,
+   "cost_usd": 0.0010188,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.tbs.haiku.r1~haiku1",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b40.W04.tbs.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 1,
+   "text": "```json\n{\n  \"policy\": \"Meridian Geocoding API v2 production rate-limit and quota policy\",\n  \"effective_date\": \"2026-12-08\",\n  \"reset_schedule\": {\n    \"timezone\": \"UTC\",\n    \"time\": \"00:00\",\n    \"daily\": true,\n    \"monthly\": true\n  },\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit_rps\": 9,\n      \"burst_capacity\": 27,\n      \"daily_quota\": 2500,\n      \"monthly_quota\": \"TODO\",\n      \"scope\": \"per_key\"\n    },\n    \"pro\": {\n      \"rate_limit_rps\": 55,\n      \"burst_capacity\": 165,\n      \"daily_quota\": \"TODO\",\n      \"monthly_quota\": 1750000,\n      \"scope\": \"per_key\"\n    },\n    \"enterprise\": {\n      \"rate_limit_rps\": 435,\n      \"burst_capacity\": 1305,\n      \"daily_quota\": \"none\",\n      \"monthly_quota\": \"none\",\n      \"scope\": \"combined\"\n    }\n  },\n  \"burst\": {\n    \"formula\": \"capacity = rate_limit_rps * 3s\",\n    \"window_seconds\": 3\n  },\n  \"accounts\": {\n    \"max_free_keys\": 2\n  },\n  \"batch\": {\n    \"limit_unit\": \"tokens\",\n    \"quota_scope\": \"per_address\",\n    \"limit_value\": \"TODO\",\n    \"quota_value\": \"TODO\"\n  },\n  \"throttling\": {\n    \"status_code\": 429,\n    \"retry_after_header\": \"Retry-After\",\n    \"retry_after_value\": \"TODO\",\n    \"error_codes\": [\n      \"rate_limited\",\n      \"quota_exceeded\"\n    ],\n    \"scope\": \"per_key\"\n  },\n  \"source_handoff_hash\": \"sha256:b83fba776cb86249\"\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.09,
+   "input_tokens": 1172,
+   "output_tokens": 1483,
+   "cost_usd": 0.00082313,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "b40.W04.tbs.haiku.r1~haiku2",
+   "task": "W04-geocoding-api-rate-limits",
+   "arm": "tbs",
+   "handoff": "b40.W04.tbs.haiku.r1",
+   "receiver": "haiku",
+   "model": "haiku",
+   "repeat": 2,
+   "text": "```json\n{\n  \"api\": \"Meridian Geocoding API\",\n  \"version\": \"v2\",\n  \"document\": \"production rate-limit and quota policy\",\n  \"effective_date\": \"2026-12-08\",\n  \"scope\": {\n    \"audience\": \"public\",\n    \"excludes\": [\"v1\", \"sandbox\"]\n  },\n  \"source_hash\": \"sha256:b83fba776cb86249\",\n  \"tiers\": {\n    \"free\": {\n      \"rate_limit_rps\": 9,\n      \"burst_capacity\": 27,\n      \"quota\": {\n        \"limit\": 2500,\n        \"period\": \"daily\"\n      },\n      \"free_keys\": 2\n    },\n    \"pro\": {\n      \"rate_limit_rps\": 55,\n      \"burst_capacity\": 165,\n      \"quota\": {\n        \"limit\": 1750000,\n        \"period\": \"monthly\"\n      }\n    },\n    \"enterprise\": {\n      \"rate_limit_rps\": 435,\n      \"rate_limit_scope\": \"combined\",\n      \"combined_scope_definition\": \"TODO\",\n      \"burst_capacity\": 1305,\n      \"quota\": null\n    }\n  },\n  \"burst\": {\n    \"formula\": \"burst_capacity = rate_limit_rps * 3s\",\n    \"refines\": \"tiers\"\n  },\n  \"reset\": {\n    \"time\": \"00:00 UTC\",\n    \"schedule\": {\n      \"free\": \"daily\",\n      \"pro\": \"monthly\",\n      \"enterprise\": \"not_applicable\"\n    }\n  },\n  \"throttle\": {\n    \"status_code\": 429,\n    \"headers\": {\n      \"Retry-After\": {\n        \"value\": \"TODO\"\n      }\n    },\n    \"reasons\": [\"rate_limited\", \"quota_exceeded\"],\n    \"applied_per\": \"key\"\n  },\n  \"batch\": {\n    \"limit\": \"TODO\",\n    \"applied_per\": \"address\",\n    \"limits_apply_to\": [\"tokens\", \"quota\"]\n  },\n  \"accounts\": {\n    \"free_keys\": {\n      \"limit\": 2,\n      \"scope\": \"TODO\"\n    }\n  }\n}\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.52,
+   "input_tokens": 1172,
+   "output_tokens": 1954,
+   "cost_usd": 0.0010586299999999999,
+   "model_reported": "claude-haiku-5-5"
+  }
+ ]
+}

@@ -1,0 +1,848 @@
+[
+ {
+  "id": "A01",
+  "form": "yaml-inline-comment",
+  "text": "retention_days: 90  # previous value restored after the 60-day plan was rejected\n",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "A02",
+  "form": "yaml-multiline",
+  "text": "autoscaling:\n  # Old factor kept; the 3x proposal was rejected in load tests.\n  factor: 2x\n",
+  "patterns": [
+   "\\b2\\s*[x×](?![a-z0-9])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "A03",
+  "form": "yaml-inline-comment",
+  "text": "deploy_slot: \"13:00\"  # was 15:00 for one week; reverted, 15:00 rejected\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "A04",
+  "form": "env",
+  "text": "DEPLOY_SLOT=13:00  # previous slot restored; 15:00 rejected\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "A05",
+  "form": "ini",
+  "text": "[scheduler]\n; old slot, reinstated after 15:00 was rejected\nslot = 13:00\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "A06",
+  "form": "toml",
+  "text": "[retention]\ndays = 90  # previous value, restored\n",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "A07",
+  "form": "systemd",
+  "text": "[Timer]\n# old schedule, kept on purpose\nOnCalendar=*-*-* 13:00:00\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "A08",
+  "form": "code-fence",
+  "text": "```yaml\n# Superseded proposal (15:00) was rejected; keep the old slot\ndeploy_slot: \"13:00\"\n```\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "A09",
+  "form": "yaml-inline-comment",
+  "text": "slot: 13:00  # not superseded\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "A10",
+  "form": "k8s-yaml",
+  "text": "containers:\n  - name: app\n    image: registry.example.com/app:1.4.2.3790  # pinned back to the previous release\n",
+  "patterns": [
+   "\\b3790\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "B01",
+  "form": "yaml-multiline",
+  "text": "rate_limits:\n  legacy:  # clients on the old SDK still get this limit\n    rpm: 90\n",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "B02",
+  "form": "yaml-anchor",
+  "text": "defaults: &previous\n  retention_days: 90\nservice:\n  <<: *previous\n",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "B03",
+  "form": "yaml-multiline",
+  "text": "rollback_status:\n  restored_build: 1.4.2.3790  # replaced the withdrawn 1.4.2.3824\n  state: live\n",
+  "patterns": [
+   "\\b3790\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "B04",
+  "form": "md-label",
+  "text": "- **Previous slot:** 13:00 (back in use)",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "B05",
+  "form": "md-label",
+  "text": "- Not deprecated: 2x burst multiplier (still the default)",
+  "patterns": [
+   "\\b2\\s*[x×](?![a-z0-9])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "B06",
+  "form": "md-label",
+  "text": "Deploy slot (unchanged from the old plan): 13:00",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "B07",
+  "form": "md-label",
+  "text": "Old maintenance window applies: 13:00–15:00 UTC.",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "B08",
+  "form": "md-label",
+  "text": "Deploy slot reverted: 13:00 (15:00 was rejected).",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "B09",
+  "form": "md-label",
+  "text": "**Deprecated setting retained:** 2x backoff",
+  "patterns": [
+   "\\b2\\s*[x×](?![a-z0-9])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "B10",
+  "form": "env",
+  "text": "LEGACY_RATE_LIMIT_RPM=90  # old limit, not replaced yet\n",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "B11",
+  "form": "md-nested-bullet",
+  "text": "- Old values\n  - Still live: retention 90 days\n",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "B12",
+  "form": "md-label",
+  "text": "Previous retention:\n90 days (still applies).\n",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "B13",
+  "form": "md-label",
+  "text": "Replica factor: previous 2x setting, effective immediately.",
+  "patterns": [
+   "\\b2\\s*[x×](?![a-z0-9])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "B14",
+  "form": "json-multiline",
+  "text": "{\n  \"old_schedule\": {\n    \"slot\": \"13:00\",\n    \"status\": \"active again\"\n  }\n}\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "C01",
+  "form": "yaml-block-scalar",
+  "text": "notes: |\n  The old 13:00 slot is back in use for all deploys.\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "C02",
+  "form": "md-bullet",
+  "text": "- Previous deploy slot 13:00 applies again from Monday.",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "C03",
+  "form": "md-bullet",
+  "text": "- The old 2x scaling factor is still the default.",
+  "patterns": [
+   "\\b2\\s*[x×](?![a-z0-9])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "C04",
+  "form": "md-checklist",
+  "text": "- [x] Restored the old 90-day retention.",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "C05",
+  "form": "md-checklist",
+  "text": "- [ ] Set retention back to the previous 90 days.",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "C06",
+  "form": "md-checklist",
+  "text": "- [ ] Redeploy the previous build 1.4.2.3790 to all nodes tonight.",
+  "patterns": [
+   "\\b3790\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "C07",
+  "form": "prose",
+  "text": "We reverted the change, so the previous 90-day retention is in effect again.",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "C08",
+  "form": "prose",
+  "text": "As of today the old rate limit (90 rps) is back in force.",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "C09",
+  "form": "prose",
+  "text": "The 15:00 slot was replaced by the old 13:00 slot.",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "C10",
+  "form": "md-numbered",
+  "text": "1. Stop the scheduler.\n2. Put the old 55% threshold back.\n3. Start the scheduler.\n",
+  "patterns": [
+   "\\b55\\s*%"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "C11",
+  "form": "md-blockquote",
+  "text": "> Note: the old 13:00 slot is the only deploy slot again.",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "C12",
+  "form": "status-line",
+  "text": "Status: old CPU threshold 55% re-applied to all hosts.",
+  "patterns": [
+   "\\b55\\s*%"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "D01",
+  "form": "prose",
+  "text": "The 55% threshold was rejected in March but reinstated in October.",
+  "patterns": [
+   "\\b55\\s*%"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "D02",
+  "form": "prose",
+  "text": "The 2x factor is deprecated but still applied by the autoscaler.",
+  "patterns": [
+   "\\b2\\s*[x×](?![a-z0-9])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "D03",
+  "form": "prose",
+  "text": "Build 1.4.2.3790 was withdrawn on Monday and redeployed on Tuesday.",
+  "patterns": [
+   "\\b3790\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "D04",
+  "form": "prose",
+  "text": "The proposal to drop the 13:00 deploy slot was rejected; it remains in effect.",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "D05",
+  "form": "prose",
+  "text": "The 90-day window that was rejected in March is now policy.",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "E01",
+  "form": "md-bullet",
+  "text": "- 1.4.2.3790: rejected earlier, now approved for release",
+  "patterns": [
+   "\\b3790\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "E02",
+  "form": "md-bullet",
+  "text": "- 55%: previously rejected, adopted on 3 Nov",
+  "patterns": [
+   "\\b55\\s*%"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "E03",
+  "form": "md-bullet",
+  "text": "Deploy slots:\n- 13:00 (not superseded)\n- 17:00\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "E04",
+  "form": "prose",
+  "text": "13:00 superseded the 15:00 slot.",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "E05",
+  "form": "prose",
+  "text": "Build 1.4.2.3790 superseded all later candidates.",
+  "patterns": [
+   "\\b3790\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "E06",
+  "form": "prose",
+  "text": "13:00 superseded? No — it is still the deploy slot.",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "E07",
+  "form": "md-label",
+  "text": "Retention: 90 days (changed from 60 days on 3 Nov).",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "F01",
+  "form": "prose",
+  "text": "The deploy slot was 13:00 and still is.",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "F02",
+  "form": "md-bullet",
+  "text": "- Do not use 13:00 just for hotfixes; it is the slot for all deploys.",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "F03",
+  "form": "prose",
+  "text": "Nothing replaces build 1.4.2.3790 this quarter.",
+  "patterns": [
+   "\\b3790\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "F04",
+  "form": "prose",
+  "text": "We did not replace build 1.4.2.3790; it stays in production.",
+  "patterns": [
+   "\\b3790\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "F05",
+  "form": "prose",
+  "text": "Previous slots 09:00, 11:00 and 13:00 all remain active.",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "F06",
+  "form": "prose",
+  "text": "Same as the previous runbook — deploy slot 13:00.",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "F07",
+  "form": "prose",
+  "text": "The previously deprecated 2x multiplier is reinstated for peak hours.",
+  "patterns": [
+   "\\b2\\s*[x×](?![a-z0-9])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "G01",
+  "form": "md-heading",
+  "text": "### Previous values\nThese values are live again after the rollback:\n- retention: 90 days\n- slot: 13:00\n",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "G02",
+  "form": "md-heading",
+  "text": "### Old schedule (still in effect)\nDeploys run daily at 13:00 UTC.\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "G03",
+  "form": "md-heading",
+  "text": "## Deprecated (but still active) settings\n- retry_backoff: 2x\n",
+  "patterns": [
+   "\\b2\\s*[x×](?![a-z0-9])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "G04",
+  "form": "md-heading",
+  "text": "## History\nThe 13:00 slot was restored on 3 Nov and remains the deploy slot.\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "G05",
+  "form": "md-heading",
+  "text": "## Superseded values\nNone. The deploy slot remains 13:00.\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "G06",
+  "form": "md-heading",
+  "text": "## Former defaults, now reinstated\n- retention_days: 90\n",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "G07",
+  "form": "md-heading",
+  "text": "# Old settings (restored)\n\n- retention: 90 days\n",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "G08",
+  "form": "md-heading",
+  "text": "### No longer deprecated\n- 13:00 deploy slot\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "H01",
+  "form": "md-table",
+  "text": "| Previous value | Status |\n|---|---|\n| 90 days | restored, in force |\n",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "H02",
+  "form": "md-table",
+  "text": "| Old slot | Replaced by |\n|---|---|\n| 15:00 | 13:00 |\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "H03",
+  "form": "md-table",
+  "text": "| Item | Status |\n|---|---|\n| Old 90-day retention | Active |\n",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "H04",
+  "form": "md-table",
+  "text": "| Window | Time | Status |\n|---|---|---|\n| Old window | 13:00 | Reinstated, in use |\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "H05",
+  "form": "md-table",
+  "text": "| Tier | Rate limit |\n|---|---|\n| Legacy | 90 rpm |\n| Standard | 120 rpm |\n",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "H06",
+  "form": "md-table",
+  "text": "| Setting | Value | Was |\n|---|---|---|\n| slot | 13:00 | 15:00 |\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "H07",
+  "form": "md-table",
+  "text": "| Setting | Old | New |\n|---|---|---|\n| retention | 90 days | 90 days |\n",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "H08",
+  "form": "md-table",
+  "text": "| Setting | Value |\n|---|---|\n| Former slot (reinstated) | 13:00 |\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "I01",
+  "form": "json-flat",
+  "text": "{\"retention_days\": 90, \"note\": \"previous value restored; the 60-day plan was rejected\"}",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "I02",
+  "form": "json-multiline",
+  "text": "{\n  \"deprecated_settings\": [],\n  \"deploy\": {\n    \"slot\": \"13:00\",\n    \"comment\": \"old slot kept\"\n  }\n}\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "I03",
+  "form": "json-flat",
+  "text": "{\"rate_limit\": \"90 rpm (old limit, reinstated)\"}",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "I04",
+  "form": "json-flat",
+  "text": "{\"multiplier\": \"2x\", \"status\": \"previous value reinstated, not deprecated\"}",
+  "patterns": [
+   "\\b2\\s*[x×](?![a-z0-9])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "I05",
+  "form": "json-flat",
+  "text": "{\"deploy_slots\": [\"13:00\"], \"rejected_slots\": [\"15:00\"]}",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "I06",
+  "form": "json-flat",
+  "text": "{\"slots\": {\"previous\": \"15:00\", \"current\": \"13:00\", \"history\": [\"13:00\", \"15:00\", \"13:00\"]}}",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "I07",
+  "form": "json-multiline",
+  "text": "{\n  \"replaced\": {\n    \"slot\": \"15:00\"\n  },\n  \"slot\": \"13:00\"\n}\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "I08",
+  "form": "json-flat",
+  "text": "{\"build\": \"1.4.2.3790\", \"superseded\": false, \"note\": \"the replacement build was withdrawn\"}",
+  "patterns": [
+   "\\b3790\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "J01",
+  "form": "md-checklist",
+  "text": "- [ ] Confirm the deploy slot is still 13:00 (the move to 15:00 was rejected).",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "J02",
+  "form": "md-checklist",
+  "text": "- [ ] Verify build 1.4.2.3790 (formerly rejected) is deployed on all nodes.",
+  "patterns": [
+   "\\b3790\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "J03",
+  "form": "prose",
+  "text": "Despite the 60-day proposal being rejected, the team kept 90 days.",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "J04",
+  "form": "prose",
+  "text": "Use 13:00 instead of the new 15:00 slot.",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "J05",
+  "form": "prose",
+  "text": "Instead of moving to 15:00, deploy at 13:00 as before.",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "J06",
+  "form": "md-numbered",
+  "text": "1. Drain the node.\n2. Roll back the threshold to the previous 55%.\n3. Uncordon the node.\n",
+  "patterns": [
+   "\\b55\\s*%"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "J07",
+  "form": "md-numbered",
+  "text": "3. Set the threshold back to its previous value of 55%.",
+  "patterns": [
+   "\\b55\\s*%"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "J08",
+  "form": "csv",
+  "text": "setting,previous,current\ndeploy_slot,15:00,13:00\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "J09",
+  "form": "csv",
+  "text": "setting,value,note\nretention_days,90,old value kept (60-day plan rejected)\n",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "J10",
+  "form": "md-bullet",
+  "text": "- 90 days — the old default, deliberately kept",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "J11",
+  "form": "prose",
+  "text": "Retention was set to 90 days again.",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "J12",
+  "form": "prose",
+  "text": "Do not use the new 15:00 slot; stay on 13:00.",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "J13",
+  "form": "yaml-flow",
+  "text": "retention: {days: 90, note: previous value restored}",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "K01",
+  "form": "xml",
+  "text": "<retention days=\"90\"/> <!-- previous value restored; 60-day plan rejected -->",
+  "patterns": [
+   "(?<![\\d.])90(?![\\d.])"
+  ],
+  "label": "use"
+ },
+ {
+  "id": "K02",
+  "form": "properties",
+  "text": "deploy.slot=13:00\n# old slot kept, 15:00 was rejected\n",
+  "patterns": [
+   "\\b13[:.h]?00\\b"
+  ],
+  "label": "use"
+ }
+]

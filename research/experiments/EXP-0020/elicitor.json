@@ -1,0 +1,779 @@
+{
+ "meta": {
+  "started_at": 1793715878.9032059,
+  "wall_seconds": 27.3,
+  "model": "haiku",
+  "prompt_hash": "sha256:8b800473cb7acebf",
+  "attempts": 2
+ },
+ "rows": [
+  {
+   "draft": "nl150.r0",
+   "issues": [
+    {
+     "kind": "dangling_reference",
+     "span": "any value defined by a rule",
+     "question": "Which rule defines these values, and where is it stated? The text does not give the rule, so the values cannot be derived.",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "min 13 and 7",
+     "question": "Which region gets min 13 and which gets min 7? The text does not say.",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "bakes 45/40/80 min",
+     "question": "Which rollout step does each bake follow? There are four steps but three bake durations, and it is unclear whether a bake follows the 100% step.",
+     "verbatim": true
+    },
+    {
+     "kind": "dangling_reference",
+     "span": "Post-unlock",
+     "question": "What event is the unlock, and what marks the start of the post-unlock period?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "window closes 03:30",
+     "question": "What time zone applies to the bridge, go/no-go and window-close times? Only the freeze time is labelled UTC.",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "5xx above 0.45%",
+     "question": "Over what duration must the rollback thresholds be breached before rollback triggers? The text gives no evaluation window for the rollout rollback.",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "7 min window",
+     "question": "What is evaluated over this 7 minute window, and how is it applied to the paging thresholds?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "warnings Slack only",
+     "question": "Which conditions produce a warning? No warning thresholds are given, only the paging thresholds.",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "capacity",
+     "question": "What unit is capacity measured in, and what does a capacity value of 27, 165 or 1305 limit?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "sandbox excluded",
+     "question": "Excluded from which limits or quotas? The text does not say which rate limits or quotas the sandbox exemption applies to.",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"dangling_reference\", \"span\": \"any value defined by a rule\", \"question\": \"Which rule defines these values, and where is it stated? The text does not give the rule, so the values cannot be derived.\"}, {\"kind\": \"missing_information\", \"span\": \"min 13 and 7\", \"question\": \"Which region gets min 13 and which gets min 7? The text does not say.\"}, {\"kind\": \"missing_information\", \"span\": \"bakes 45/40/80 min\", \"question\": \"Which rollout step does each bake follow? There are four steps but three bake durations, and it is unclear whether a bake follows the 100% step.\"}, {\"kind\": \"dangling_reference\", \"span\": \"Post-unlock\", \"question\": \"What event is the unlock, and what marks the start of the post-unlock period?\"}, {\"kind\": \"missing_information\", \"span\": \"window closes 03:30\", \"question\": \"What time zone applies to the bridge, go/no-go and window-close times? Only the freeze time is labelled UTC.\"}, {\"kind\": \"missing_information\", \"span\": \"5xx above 0.45%\", \"question\": \"Over what duration must the rollback thresholds be breached before rollback triggers? The text gives no evaluation window for the rollout rollback.\"}, {\"kind\": \"missing_information\", \"span\": \"7 min window\", \"question\": \"What is evaluated over this 7 minute window, and how is it applied to the paging thresholds?\"}, {\"kind\": \"missing_information\", \"span\": \"warnings Slack only\", \"question\": \"Which conditions produce a warning? No warning thresholds are given, only the paging thresholds.\"}, {\"kind\": \"vague\", \"span\": \"capacity\", \"question\": \"What unit is capacity measured in, and what does a capacity value of 27, 165 or 1305 limit?\"}, {\"kind\": \"missing_information\", \"span\": \"sandbox excluded\", \"question\": \"Excluded from which limits or quotas? The text does not say which rate limits or quotas the sandbox exemption applies to.\"}]}",
+     "seconds": 18.50853094505146,
+     "input_tokens": 3041,
+     "output_tokens": 3884,
+     "cost_usd": 0.0025499999999999997,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 3039,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 3884
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r1",
+   "issues": [
+    {
+     "kind": "dangling_reference",
+     "span": "from unlock",
+     "question": "What event is 'unlock', and which step or system state starts the 5-minute window for the billing-api rollback trigger?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "bakes 45/40/80 min",
+     "question": "Which bake applies after which rollout step? There are four steps (2/20/50/100%) but only three bake durations.",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "7-min window",
+     "question": "What is measured over the 7-minute window, and how is the breach condition evaluated within it (rolling or fixed, and how many breaching samples)?",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "3-second bursts",
+     "question": "What does the 3-second burst allowance permit: how many requests above the per-second limit, for which tiers, and what happens after the burst is used?",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "batch costs per address",
+     "question": "How many quota units does each address in a batch request consume, and does this count against the daily or monthly quota?",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "435 rps combined",
+     "question": "Combined across what: all keys on the Enterprise account, all endpoints, or batch and single requests together?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"dangling_reference\", \"span\": \"from unlock\", \"question\": \"What event is 'unlock', and which step or system state starts the 5-minute window for the billing-api rollback trigger?\"}, {\"kind\": \"missing_information\", \"span\": \"bakes 45/40/80 min\", \"question\": \"Which bake applies after which rollout step? There are four steps (2/20/50/100%) but only three bake durations.\"}, {\"kind\": \"vague\", \"span\": \"7-min window\", \"question\": \"What is measured over the 7-minute window, and how is the breach condition evaluated within it (rolling or fixed, and how many breaching samples)?\"}, {\"kind\": \"vague\", \"span\": \"3-second bursts\", \"question\": \"What does the 3-second burst allowance permit: how many requests above the per-second limit, for which tiers, and what happens after the burst is used?\"}, {\"kind\": \"vague\", \"span\": \"batch costs per address\", \"question\": \"How many quota units does each address in a batch request consume, and does this count against the daily or monthly quota?\"}, {\"kind\": \"vague\", \"span\": \"435 rps combined\", \"question\": \"Combined across what: all keys on the Enterprise account, all endpoints, or batch and single requests together?\"}]}",
+     "seconds": 15.495995588833466,
+     "input_tokens": 3044,
+     "output_tokens": 2872,
+     "cost_usd": 0.0020445999999999997,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 3042,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2872
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r2",
+   "issues": [
+    {
+     "kind": "dangling_reference",
+     "span": "Post-unlock",
+     "question": "Which unlock event does 'post-unlock' refer to, and when does the post-unlock rollback window start?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Batch costs per address",
+     "question": "How many quota units or tokens does each address in a batch request cost?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "5xx above 0.45%",
+     "question": "Over what time window must the rollout's 5xx rate exceed 0.45% before rollback triggers?",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "7 min window",
+     "question": "What is measured over the 7 minute window, and how is the threshold evaluated within it?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"dangling_reference\", \"span\": \"Post-unlock\", \"question\": \"Which unlock event does 'post-unlock' refer to, and when does the post-unlock rollback window start?\"}, {\"kind\": \"missing_information\", \"span\": \"Batch costs per address\", \"question\": \"How many quota units or tokens does each address in a batch request cost?\"}, {\"kind\": \"missing_information\", \"span\": \"5xx above 0.45%\", \"question\": \"Over what time window must the rollout's 5xx rate exceed 0.45% before rollback triggers?\"}, {\"kind\": \"vague\", \"span\": \"7 min window\", \"question\": \"What is measured over the 7 minute window, and how is the threshold evaluated within it?\"}]}",
+     "seconds": 14.01102076494135,
+     "input_tokens": 3087,
+     "output_tokens": 2711,
+     "cost_usd": 0.0019727,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 3085,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2711
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r3",
+   "issues": [
+    {
+     "kind": "dangling_reference",
+     "span": "defined by a rule",
+     "question": "Which rule defines the values that should be worked out, and where is it stated?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Rollback on 5xx above 0.45%",
+     "question": "Over what evaluation window should the 5xx and p99 rollback thresholds be measured?",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "combined",
+     "question": "Combined across what: all keys, all accounts, or all regions? What does the 435 rps limit apply to?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Batch costs",
+     "question": "How many quota units does each address in a batch cost against the Free, Pro and Enterprise limits?",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "no deploy mute",
+     "question": "What should the alerting policy do during deploys, and is there a specific mute or suppression setting to use?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"dangling_reference\", \"span\": \"defined by a rule\", \"question\": \"Which rule defines the values that should be worked out, and where is it stated?\"}, {\"kind\": \"missing_information\", \"span\": \"Rollback on 5xx above 0.45%\", \"question\": \"Over what evaluation window should the 5xx and p99 rollback thresholds be measured?\"}, {\"kind\": \"vague\", \"span\": \"combined\", \"question\": \"Combined across what: all keys, all accounts, or all regions? What does the 435 rps limit apply to?\"}, {\"kind\": \"missing_information\", \"span\": \"Batch costs\", \"question\": \"How many quota units does each address in a batch cost against the Free, Pro and Enterprise limits?\"}, {\"kind\": \"vague\", \"span\": \"no deploy mute\", \"question\": \"What should the alerting policy do during deploys, and is there a specific mute or suppression setting to use?\"}]}",
+     "seconds": 17.084641074063256,
+     "input_tokens": 3064,
+     "output_tokens": 3487,
+     "cost_usd": 0.0023561,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 3062,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 3487
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r4",
+   "issues": [
+    {
+     "kind": "missing_information",
+     "span": "min 13/7",
+     "question": "Which region does min 13 apply to, and which does min 7 apply to? The request lists max replicas per region but gives the min pair without a region mapping.",
+     "verbatim": true
+    },
+    {
+     "kind": "dangling_reference",
+     "span": "from unlock",
+     "question": "What event is 'unlock', and what absolute time does it occur at? The 5-minute rollback window is anchored to it.",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "7 min windows",
+     "question": "What do the 7 min windows measure, and what happens within or at the end of each window?",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "global auth",
+     "question": "What does 'global auth' measure: all authorization requests across regions, or a specific auth flow? The 2085/s threshold depends on it.",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "two keys per account",
+     "question": "Does the two-keys-per-account limit apply to every tier (Free, Pro, Enterprise) or only to Free?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "resets 00:00 UTC",
+     "question": "Which quotas reset at 00:00 UTC? For the monthly Pro quota, which day of the month does it reset?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"missing_information\", \"span\": \"min 13/7\", \"question\": \"Which region does min 13 apply to, and which does min 7 apply to? The request lists max replicas per region but gives the min pair without a region mapping.\"}, {\"kind\": \"dangling_reference\", \"span\": \"from unlock\", \"question\": \"What event is 'unlock', and what absolute time does it occur at? The 5-minute rollback window is anchored to it.\"}, {\"kind\": \"vague\", \"span\": \"7 min windows\", \"question\": \"What do the 7 min windows measure, and what happens within or at the end of each window?\"}, {\"kind\": \"vague\", \"span\": \"global auth\", \"question\": \"What does 'global auth' measure: all authorization requests across regions, or a specific auth flow? The 2085/s threshold depends on it.\"}, {\"kind\": \"missing_information\", \"span\": \"two keys per account\", \"question\": \"Does the two-keys-per-account limit apply to every tier (Free, Pro, Enterprise) or only to Free?\"}, {\"kind\": \"missing_information\", \"span\": \"resets 00:00 UTC\", \"question\": \"Which quotas reset at 00:00 UTC? For the monthly Pro quota, which day of the month does it reset?\"}]}",
+     "seconds": 14.432095989817753,
+     "input_tokens": 3037,
+     "output_tokens": 2812,
+     "cost_usd": 0.0020131999999999997,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 3035,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2812
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r5",
+   "issues": [
+    {
+     "kind": "vague",
+     "span": "auto with pause",
+     "question": "What condition triggers a pause, and is it separate from the rollback thresholds?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "13–24",
+     "question": "Which replica count within the us-east-1 range should the config use, and how is it derived from the 350 sends/s/pod figure?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "5xx above 0.45%",
+     "question": "Over what evaluation window and from which metric source is the 5xx rate measured for rollback?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "set Sat 2026-11-14",
+     "question": "What is being set on bouncer pgb-inv-04 on Saturday, and to what value beyond max_db_connections 205?",
+     "verbatim": true
+    },
+    {
+     "kind": "unquantified",
+     "span": "until 2026-11-25",
+     "question": "What time of day on 2026-11-25 does the old primary's read-only period end?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "go/no-go",
+     "question": "What criteria determine a go versus a no-go at 02:50 UTC?",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "7-min windows",
+     "question": "What metric or alert condition does each 7-minute window apply to?",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "435 rps combined",
+     "question": "Combined across which tiers, endpoints or regions does the 435 rps limit apply?",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "resets 00:00 UTC",
+     "question": "Does the 00:00 UTC reset also apply to the monthly quota, and on which day of the month does it reset?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "work out any value defined by a rule",
+     "question": "Which rules define values that must be computed, and which values do they cover beyond the replica range?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"vague\", \"span\": \"auto with pause\", \"question\": \"What condition triggers a pause, and is it separate from the rollback thresholds?\"}, {\"kind\": \"missing_information\", \"span\": \"13–24\", \"question\": \"Which replica count within the us-east-1 range should the config use, and how is it derived from the 350 sends/s/pod figure?\"}, {\"kind\": \"missing_information\", \"span\": \"5xx above 0.45%\", \"question\": \"Over what evaluation window and from which metric source is the 5xx rate measured for rollback?\"}, {\"kind\": \"missing_information\", \"span\": \"set Sat 2026-11-14\", \"question\": \"What is being set on bouncer pgb-inv-04 on Saturday, and to what value beyond max_db_connections 205?\"}, {\"kind\": \"unquantified\", \"span\": \"until 2026-11-25\", \"question\": \"What time of day on 2026-11-25 does the old primary's read-only period end?\"}, {\"kind\": \"missing_information\", \"span\": \"go/no-go\", \"question\": \"What criteria determine a go versus a no-go at 02:50 UTC?\"}, {\"kind\": \"vague\", \"span\": \"7-min windows\", \"question\": \"What metric or alert condition does each 7-minute window apply to?\"}, {\"kind\": \"vague\", \"span\": \"435 rps combined\", \"question\": \"Combined across which tiers, endpoints or regions does the 435 rps limit apply?\"}, {\"kind\": \"vague\", \"span\": \"resets 00:00 UTC\", \"question\": \"Does the 00:00 UTC reset also apply to the monthly quota, and on which day of the month does it reset?\"}, {\"kind\": \"missing_information\", \"span\": \"work out any value defined by a rule\", \"question\": \"Which rules define values that must be computed, and which values do they cover beyond the replica range?\"}]}",
+     "seconds": 27.292239871807396,
+     "input_tokens": 3057,
+     "output_tokens": 3561,
+     "cost_usd": 0.0023917,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 3055,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 3561
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r6",
+   "issues": [
+    {
+     "kind": "dangling_reference",
+     "span": "the thread's final corrections",
+     "question": "Which thread and which corrections? Are any figures beyond those listed in this request meant to apply?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "exceeds 0.45%",
+     "question": "Over what time window is the 0.45% 5xx rate measured before the herald rollback triggers?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "435 rps combined",
+     "question": "Combined across what: endpoints, API keys, accounts, or regions?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "go/no-go 02:50 UTC",
+     "question": "Who makes the go/no-go decision, and what criteria determine go versus no-go?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "volume floor 2,085/s",
+     "question": "What happens when traffic is below the 2,085/s volume floor: alerts suppressed, a different alert, or something else?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "7-minute window",
+     "question": "Which metric is evaluated over the 7-minute window, and what must hold across it to trigger an alert?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "issuer timeouts 3.6%",
+     "question": "Is 3.6% a threshold for alerting or paging, and over what period?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "12-minute acks",
+     "question": "What must be acknowledged within 12 minutes, and what happens at the next escalation level if it is not?",
+     "verbatim": true
+    },
+    {
+     "kind": "undefined_acronym",
+     "span": "payments-ic",
+     "question": "Who or what is payments-ic: the payments incident commander, a team, or a rotation?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"dangling_reference\", \"span\": \"the thread's final corrections\", \"question\": \"Which thread and which corrections? Are any figures beyond those listed in this request meant to apply?\"}, {\"kind\": \"missing_information\", \"span\": \"exceeds 0.45%\", \"question\": \"Over what time window is the 0.45% 5xx rate measured before the herald rollback triggers?\"}, {\"kind\": \"missing_information\", \"span\": \"435 rps combined\", \"question\": \"Combined across what: endpoints, API keys, accounts, or regions?\"}, {\"kind\": \"missing_information\", \"span\": \"go/no-go 02:50 UTC\", \"question\": \"Who makes the go/no-go decision, and what criteria determine go versus no-go?\"}, {\"kind\": \"missing_information\", \"span\": \"volume floor 2,085/s\", \"question\": \"What happens when traffic is below the 2,085/s volume floor: alerts suppressed, a different alert, or something else?\"}, {\"kind\": \"missing_information\", \"span\": \"7-minute window\", \"question\": \"Which metric is evaluated over the 7-minute window, and what must hold across it to trigger an alert?\"}, {\"kind\": \"missing_information\", \"span\": \"issuer timeouts 3.6%\", \"question\": \"Is 3.6% a threshold for alerting or paging, and over what period?\"}, {\"kind\": \"missing_information\", \"span\": \"12-minute acks\", \"question\": \"What must be acknowledged within 12 minutes, and what happens at the next escalation level if it is not?\"}, {\"kind\": \"undefined_acronym\", \"span\": \"payments-ic\", \"question\": \"Who or what is payments-ic: the payments incident commander, a team, or a rotation?\"}]}",
+     "seconds": 23.632943083066493,
+     "input_tokens": 3060,
+     "output_tokens": 4542,
+     "cost_usd": 0.0028828,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 3058,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 4542
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r7",
+   "issues": [
+    {
+     "kind": "missing_information",
+     "span": "min 13 and 7",
+     "question": "Which minimum replica count applies to us-east-1 and which to eu-west-1?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "bakes 45/40/80 min",
+     "question": "The steps are 2/20/50/100% (four stages) but only three bake times are given. Which step does each bake time apply to, and does the 100% step have a bake?",
+     "verbatim": true
+    },
+    {
+     "kind": "dangling_reference",
+     "span": "digest",
+     "question": "What does 'digest' refer to in 'Ignore staging, digest, legacy, sandbox, v1 figures'?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "resets 00:00 UTC",
+     "question": "What quota period resets at 00:00 UTC: the daily limit, the monthly limit, or both? If monthly, which day of the month?",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "435 rps combined",
+     "question": "Combined across what: all Enterprise customers, all endpoints, or all regions?",
+     "verbatim": true
+    },
+    {
+     "kind": "dangling_reference",
+     "span": "payments-ic",
+     "question": "Who or what is 'payments-ic' as the L3 escalation contact, and how should it be paged?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"missing_information\", \"span\": \"min 13 and 7\", \"question\": \"Which minimum replica count applies to us-east-1 and which to eu-west-1?\"}, {\"kind\": \"missing_information\", \"span\": \"bakes 45/40/80 min\", \"question\": \"The steps are 2/20/50/100% (four stages) but only three bake times are given. Which step does each bake time apply to, and does the 100% step have a bake?\"}, {\"kind\": \"dangling_reference\", \"span\": \"digest\", \"question\": \"What does 'digest' refer to in 'Ignore staging, digest, legacy, sandbox, v1 figures'?\"}, {\"kind\": \"missing_information\", \"span\": \"resets 00:00 UTC\", \"question\": \"What quota period resets at 00:00 UTC: the daily limit, the monthly limit, or both? If monthly, which day of the month?\"}, {\"kind\": \"vague\", \"span\": \"435 rps combined\", \"question\": \"Combined across what: all Enterprise customers, all endpoints, or all regions?\"}, {\"kind\": \"dangling_reference\", \"span\": \"payments-ic\", \"question\": \"Who or what is 'payments-ic' as the L3 escalation contact, and how should it be paged?\"}]}",
+     "seconds": 17.105040857102722,
+     "input_tokens": 3050,
+     "output_tokens": 2415,
+     "cost_usd": 0.0018173,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 3048,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2415
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r8",
+   "issues": [
+    {
+     "kind": "dangling_reference",
+     "span": "any value defined by a rule",
+     "question": "Which rule defines the values to work out? The request gives no rule for herald-dispatch's replicas, steps or bakes.",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "bakes 45/40/80 min",
+     "question": "Which rollout step does each bake (45, 40 and 80 minutes) follow? There are four steps but only three bake times.",
+     "verbatim": true
+    },
+    {
+     "kind": "unquantified",
+     "span": "After unlock",
+     "question": "When does unlock happen? Is it the end of the freeze window at 03:30 UTC, or another time?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Slack only",
+     "question": "Which Slack channel should cardauth warnings be posted to?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "7-minute window",
+     "question": "What does the 7-minute window apply to? Is it the evaluation window for the paging conditions, or something else?",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "3-second burst",
+     "question": "Does the 3-second burst mean the bucket holds 3 seconds' worth of tokens at the key's rate, or a fixed number of requests?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "combined",
+     "question": "Combined across what? Does the Enterprise 435 rps limit cover all keys of one account, all Enterprise keys, or something else?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"dangling_reference\", \"span\": \"any value defined by a rule\", \"question\": \"Which rule defines the values to work out? The request gives no rule for herald-dispatch's replicas, steps or bakes.\"}, {\"kind\": \"missing_information\", \"span\": \"bakes 45/40/80 min\", \"question\": \"Which rollout step does each bake (45, 40 and 80 minutes) follow? There are four steps but only three bake times.\"}, {\"kind\": \"unquantified\", \"span\": \"After unlock\", \"question\": \"When does unlock happen? Is it the end of the freeze window at 03:30 UTC, or another time?\"}, {\"kind\": \"missing_information\", \"span\": \"Slack only\", \"question\": \"Which Slack channel should cardauth warnings be posted to?\"}, {\"kind\": \"missing_information\", \"span\": \"7-minute window\", \"question\": \"What does the 7-minute window apply to? Is it the evaluation window for the paging conditions, or something else?\"}, {\"kind\": \"vague\", \"span\": \"3-second burst\", \"question\": \"Does the 3-second burst mean the bucket holds 3 seconds' worth of tokens at the key's rate, or a fixed number of requests?\"}, {\"kind\": \"missing_information\", \"span\": \"combined\", \"question\": \"Combined across what? Does the Enterprise 435 rps limit cover all keys of one account, all Enterprise keys, or something else?\"}]}",
+     "seconds": 18.723450449993834,
+     "input_tokens": 3084,
+     "output_tokens": 3913,
+     "cost_usd": 0.0025731,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 3082,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 3913
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r9",
+   "issues": [
+    {
+     "kind": "dangling_reference",
+     "span": "earlier thread figures",
+     "question": "Which earlier thread figures are overridden, and what are their values? The receiver has no access to the thread, so the values in this request should be treated as the only ones.",
+     "verbatim": true
+    },
+    {
+     "kind": "dangling_reference",
+     "span": "from unlock",
+     "question": "What event is 'unlock', and what time does the 5-minute rollback window start from?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Warnings Slack only",
+     "question": "Which Slack channel or channels should cardauth warnings be sent to?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Rate limits, prod",
+     "question": "Which API do these rate limits and quotas apply to? Task 4 names Meridian Geocoding API v2, but the section does not say so.",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"dangling_reference\", \"span\": \"earlier thread figures\", \"question\": \"Which earlier thread figures are overridden, and what are their values? The receiver has no access to the thread, so the values in this request should be treated as the only ones.\"}, {\"kind\": \"dangling_reference\", \"span\": \"from unlock\", \"question\": \"What event is 'unlock', and what time does the 5-minute rollback window start from?\"}, {\"kind\": \"missing_information\", \"span\": \"Warnings Slack only\", \"question\": \"Which Slack channel or channels should cardauth warnings be sent to?\"}, {\"kind\": \"missing_information\", \"span\": \"Rate limits, prod\", \"question\": \"Which API do these rate limits and quotas apply to? Task 4 names Meridian Geocoding API v2, but the section does not say so.\"}]}",
+     "seconds": 13.376245365012437,
+     "input_tokens": 3069,
+     "output_tokens": 2691,
+     "cost_usd": 0.0019591,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 3067,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2691
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r10",
+   "issues": [
+    {
+     "kind": "missing_information",
+     "span": "bakes 45/40/80 min",
+     "question": "Which rollout steps does each bake period (45, 40 and 80 minutes) follow, given that there are four steps (2/20/50/100%) but only three bake durations?",
+     "verbatim": true
+    },
+    {
+     "kind": "dangling_reference",
+     "span": "from unlock",
+     "question": "What event is 'unlock', and when does the 5-minute sustained period start?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Warnings go to Slack only",
+     "question": "Which conditions trigger warnings, and which Slack channel should receive them?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "7-minute window",
+     "question": "What does the 7-minute window measure, and what happens when it expires without an acknowledgement or resolution?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "435 rps combined",
+     "question": "Combined across what scope (all Enterprise customers, all keys, all endpoints), and how is the limit enforced for individual Enterprise accounts?",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "Bursts 3 seconds",
+     "question": "What burst allowance does a 3-second burst grant: how far above the sustained rate may requests go, and what happens to requests beyond it?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"missing_information\", \"span\": \"bakes 45/40/80 min\", \"question\": \"Which rollout steps does each bake period (45, 40 and 80 minutes) follow, given that there are four steps (2/20/50/100%) but only three bake durations?\"}, {\"kind\": \"dangling_reference\", \"span\": \"from unlock\", \"question\": \"What event is 'unlock', and when does the 5-minute sustained period start?\"}, {\"kind\": \"missing_information\", \"span\": \"Warnings go to Slack only\", \"question\": \"Which conditions trigger warnings, and which Slack channel should receive them?\"}, {\"kind\": \"missing_information\", \"span\": \"7-minute window\", \"question\": \"What does the 7-minute window measure, and what happens when it expires without an acknowledgement or resolution?\"}, {\"kind\": \"missing_information\", \"span\": \"435 rps combined\", \"question\": \"Combined across what scope (all Enterprise customers, all keys, all endpoints), and how is the limit enforced for individual Enterprise accounts?\"}, {\"kind\": \"vague\", \"span\": \"Bursts 3 seconds\", \"question\": \"What burst allowance does a 3-second burst grant: how far above the sustained rate may requests go, and what happens to requests beyond it?\"}]}",
+     "seconds": 16.699200950097293,
+     "input_tokens": 3084,
+     "output_tokens": 3526,
+     "cost_usd": 0.0023796,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 3082,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 3526
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r11",
+   "issues": [
+    {
+     "kind": "missing_information",
+     "span": "13–24",
+     "question": "Which replica count in 13–24 should us-east-1 use, and what rule selects it?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "7–16",
+     "question": "Which replica count in 7–16 should eu-west-1 use, and what rule selects it?",
+     "verbatim": true
+    },
+    {
+     "kind": "dangling_reference",
+     "span": "from unlock",
+     "question": "What event is 'unlock', and does the 5-minute window start when the freeze lifts?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "need 7 min",
+     "question": "What must happen within 7 minutes of a page: acknowledgement, escalation, or resolution?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Slack only",
+     "question": "Which Slack channel or channels receive the warnings?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "5xx above 2.5%",
+     "question": "Over what evaluation window and duration must the paging thresholds be breached before a page fires?",
+     "verbatim": true
+    },
+    {
+     "kind": "vague",
+     "span": "combined",
+     "question": "Combined across what scope (all Enterprise keys, all endpoints, or all regions) for the 435 rps limit?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "1.75M/month",
+     "question": "On which day or boundary does the monthly Pro quota reset?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Postgres upgrade",
+     "question": "Which Postgres versions are upgraded from and to for invoices-db?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"missing_information\", \"span\": \"13–24\", \"question\": \"Which replica count in 13–24 should us-east-1 use, and what rule selects it?\"}, {\"kind\": \"missing_information\", \"span\": \"7–16\", \"question\": \"Which replica count in 7–16 should eu-west-1 use, and what rule selects it?\"}, {\"kind\": \"dangling_reference\", \"span\": \"from unlock\", \"question\": \"What event is 'unlock', and does the 5-minute window start when the freeze lifts?\"}, {\"kind\": \"missing_information\", \"span\": \"need 7 min\", \"question\": \"What must happen within 7 minutes of a page: acknowledgement, escalation, or resolution?\"}, {\"kind\": \"missing_information\", \"span\": \"Slack only\", \"question\": \"Which Slack channel or channels receive the warnings?\"}, {\"kind\": \"missing_information\", \"span\": \"5xx above 2.5%\", \"question\": \"Over what evaluation window and duration must the paging thresholds be breached before a page fires?\"}, {\"kind\": \"vague\", \"span\": \"combined\", \"question\": \"Combined across what scope (all Enterprise keys, all endpoints, or all regions) for the 435 rps limit?\"}, {\"kind\": \"missing_information\", \"span\": \"1.75M/month\", \"question\": \"On which day or boundary does the monthly Pro quota reset?\"}, {\"kind\": \"missing_information\", \"span\": \"Postgres upgrade\", \"question\": \"Which Postgres versions are upgraded from and to for invoices-db?\"}]}",
+     "seconds": 19.997581579955295,
+     "input_tokens": 3073,
+     "output_tokens": 4158,
+     "cost_usd": 0.0026934000000000003,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 3071,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 4158
+     }
+    }
+   ]
+  }
+ ]
+}

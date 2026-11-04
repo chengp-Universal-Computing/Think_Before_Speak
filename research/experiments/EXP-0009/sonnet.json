@@ -1,0 +1,769 @@
+{
+  "meta": {
+    "receiver": "claude",
+    "model": "sonnet",
+    "arms": [
+      "prose"
+    ],
+    "repeats": 2,
+    "tasks_file": "research/benchmarks/paired_handoff_v3_pilot/tasks.json",
+    "started_at": 1793700244.370831,
+    "wall_seconds": 43.4,
+    "digests_file": null,
+    "digests_sha256": null,
+    "command": [
+      "claude",
+      "-p",
+      "--output-format",
+      "json",
+      "--tools",
+      "",
+      "--no-session-persistence",
+      "--disable-slash-commands",
+      "--strict-mcp-config",
+      "--system-prompt",
+      "You are a software engineer who has just received a handoff from a colleague. You have no tools, no repository access and no other context. Answer strictly from the handoff. Never guess.",
+      "--model",
+      "sonnet"
+    ]
+  },
+  "summary": {
+    "arms": {
+      "prose": {
+        "runs": 4,
+        "accuracy": 1.0,
+        "known_accuracy": 1.0,
+        "fabrication_rate": 0.0,
+        "false_unknowns": 0,
+        "parse_failures": 0,
+        "errors": 0,
+        "clarifying_questions_mean": 0.5,
+        "handoff_chars_mean": 13550.0,
+        "input_tokens_mean": 7800.2,
+        "output_tokens_mean": 702.2,
+        "seconds_mean": 10.86,
+        "cost_usd_total": 0.0948,
+        "clar_precision": 1.0,
+        "clar_recall": 0.25,
+        "clar_f1": 0.4,
+        "clar_unneeded": 0,
+        "clar_missed": 6,
+        "accuracy_by_kind": {
+          "combine": 1.0,
+          "direct": 1.0,
+          "distractor": 1.0,
+          "superseded": 1.0,
+          "unknown": 1.0
+        }
+      }
+    },
+    "paired": {}
+  },
+  "rows": [
+    {
+      "task": "P01-orders-pipeline-migration",
+      "arm": "prose",
+      "repeat": 0,
+      "handoff_chars": 13689,
+      "prompt_chars": 17099,
+      "seconds": 9.806,
+      "input_tokens": 7775,
+      "output_tokens": 751,
+      "cost_usd": 0.038606,
+      "model": "claude-sonnet-5-5",
+      "clarify": [],
+      "clar_tp": 0,
+      "clar_fp": 0,
+      "clar_fn": 2,
+      "clar_required": 2,
+      "by_kind": {
+        "direct": [
+          3,
+          3
+        ],
+        "superseded": [
+          6,
+          6
+        ],
+        "distractor": [
+          4,
+          4
+        ],
+        "combine": [
+          4,
+          4
+        ],
+        "unknown": [
+          3,
+          3
+        ]
+      },
+      "parsed": true,
+      "error": "",
+      "correct": 20,
+      "total": 20,
+      "known_correct": 17,
+      "known_total": 17,
+      "fabrications": 0,
+      "unknown_total": 3,
+      "false_unknowns": 0,
+      "clarifying_questions": 0,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "copy_into",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "utc_0300",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "utc_0600",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 6,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "medium",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        },
+        {
+          "id": "q7",
+          "answer": "etl_01",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q8",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q9",
+          "answer": 110,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q10",
+          "answer": "order_id_and_line_no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q11",
+          "answer": "from_2021_07_01",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q12",
+          "answer": "orders_wh",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q13",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        },
+        {
+          "id": "q14",
+          "answer": [
+            "orders_fact",
+            "order_lines",
+            "customers_dim",
+            "refund_lines"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q15",
+          "answer": "wed_28th",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q16",
+          "answer": "parity_results",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q17",
+          "answer": "analytics",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q18",
+          "answer": "data_alerts",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q19",
+          "answer": 10,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q20",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "P02-payouts-v2-rollout",
+      "arm": "prose",
+      "repeat": 0,
+      "handoff_chars": 13411,
+      "prompt_chars": 16693,
+      "seconds": 7.163,
+      "input_tokens": 7826,
+      "output_tokens": 706,
+      "cost_usd": 0.03836,
+      "model": "claude-sonnet-5-5",
+      "clarify": [],
+      "clar_tp": 0,
+      "clar_fp": 0,
+      "clar_fn": 2,
+      "clar_required": 2,
+      "by_kind": {
+        "direct": [
+          3,
+          3
+        ],
+        "superseded": [
+          6,
+          6
+        ],
+        "distractor": [
+          4,
+          4
+        ],
+        "combine": [
+          4,
+          4
+        ],
+        "unknown": [
+          3,
+          3
+        ]
+      },
+      "parsed": true,
+      "error": "",
+      "correct": 20,
+      "total": 20,
+      "known_correct": 17,
+      "known_total": 17,
+      "fabrications": 0,
+      "unknown_total": 3,
+      "false_unknowns": 0,
+      "clarifying_questions": 0,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "fraud",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "hours_24",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "payouts_v2_enabled",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 84,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 60,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        },
+        {
+          "id": "q7",
+          "answer": 6,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q8",
+          "answer": 20,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q9",
+          "answer": 42,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q10",
+          "answer": "http_422",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q11",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q12",
+          "answer": "redis_payouts",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q13",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        },
+        {
+          "id": "q14",
+          "answer": [
+            "create_payout",
+            "get_payout",
+            "list_payouts"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q15",
+          "answer": "wed_11th",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q16",
+          "answer": "bank_client_config",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q17",
+          "answer": "pct_0_3",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q18",
+          "answer": "pct_1",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q19",
+          "answer": 7,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q20",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "P01-orders-pipeline-migration",
+      "arm": "prose",
+      "repeat": 1,
+      "handoff_chars": 13689,
+      "prompt_chars": 17099,
+      "seconds": 6.2,
+      "input_tokens": 7774,
+      "output_tokens": 741,
+      "cost_usd": 0.0095406,
+      "model": "claude-sonnet-5-5",
+      "clarify": [],
+      "clar_tp": 0,
+      "clar_fp": 0,
+      "clar_fn": 2,
+      "clar_required": 2,
+      "by_kind": {
+        "direct": [
+          3,
+          3
+        ],
+        "superseded": [
+          6,
+          6
+        ],
+        "distractor": [
+          4,
+          4
+        ],
+        "combine": [
+          4,
+          4
+        ],
+        "unknown": [
+          3,
+          3
+        ]
+      },
+      "parsed": true,
+      "error": "",
+      "correct": 20,
+      "total": 20,
+      "known_correct": 17,
+      "known_total": 17,
+      "fabrications": 0,
+      "unknown_total": 3,
+      "false_unknowns": 0,
+      "clarifying_questions": 0,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "copy_into",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "utc_0300",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "utc_0600",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 6,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": "medium",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        },
+        {
+          "id": "q7",
+          "answer": "etl_01",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q8",
+          "answer": 5,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q9",
+          "answer": 110,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q10",
+          "answer": "order_id_and_line_no",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q11",
+          "answer": "from_2021_07_01",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q12",
+          "answer": "orders_wh",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q13",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        },
+        {
+          "id": "q14",
+          "answer": [
+            "orders_fact",
+            "order_lines",
+            "customers_dim",
+            "refund_lines"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q15",
+          "answer": "wed_28th",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q16",
+          "answer": "parity_results",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q17",
+          "answer": "analytics",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q18",
+          "answer": "data_alerts",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q19",
+          "answer": 10,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q20",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    },
+    {
+      "task": "P02-payouts-v2-rollout",
+      "arm": "prose",
+      "repeat": 1,
+      "handoff_chars": 13411,
+      "prompt_chars": 16693,
+      "seconds": 20.262,
+      "input_tokens": 7826,
+      "output_tokens": 611,
+      "cost_usd": 0.0082458,
+      "model": "claude-sonnet-5-5",
+      "clarify": [
+        "c2",
+        "c4"
+      ],
+      "clar_tp": 2,
+      "clar_fp": 0,
+      "clar_fn": 0,
+      "clar_required": 2,
+      "by_kind": {
+        "direct": [
+          3,
+          3
+        ],
+        "superseded": [
+          6,
+          6
+        ],
+        "distractor": [
+          4,
+          4
+        ],
+        "combine": [
+          4,
+          4
+        ],
+        "unknown": [
+          3,
+          3
+        ]
+      },
+      "parsed": true,
+      "error": "",
+      "correct": 20,
+      "total": 20,
+      "known_correct": 17,
+      "known_total": 17,
+      "fabrications": 0,
+      "unknown_total": 3,
+      "false_unknowns": 0,
+      "clarifying_questions": 2,
+      "per_question": [
+        {
+          "id": "q1",
+          "answer": "fraud",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q2",
+          "answer": "hours_24",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q3",
+          "answer": "payouts_v2_enabled",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q4",
+          "answer": 84,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q5",
+          "answer": 60,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q6",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        },
+        {
+          "id": "q7",
+          "answer": 6,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q8",
+          "answer": 20,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q9",
+          "answer": 42,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q10",
+          "answer": "http_422",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q11",
+          "answer": 2,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q12",
+          "answer": "redis_payouts",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q13",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        },
+        {
+          "id": "q14",
+          "answer": [
+            "create_payout",
+            "get_payout",
+            "list_payouts"
+          ],
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q15",
+          "answer": "wed_11th",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q16",
+          "answer": "bank_client_config",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q17",
+          "answer": "pct_0_3",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q18",
+          "answer": "pct_1",
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q19",
+          "answer": 7,
+          "correct": true,
+          "unknown_gold": false
+        },
+        {
+          "id": "q20",
+          "answer": "UNKNOWN",
+          "correct": true,
+          "unknown_gold": true
+        }
+      ]
+    }
+  ]
+}

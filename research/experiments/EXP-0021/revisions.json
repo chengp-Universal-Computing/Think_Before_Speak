@@ -1,0 +1,1451 @@
+{
+ "meta": {
+  "started_at": 1793716848.66029,
+  "wall_seconds": 280.4,
+  "model": "haiku",
+  "system_prompt": "You are a software engineer handing work over to a colleague. You have no tools, no repository access and no other context. Work strictly from the material given.",
+  "repeats": 3
+ },
+ "rows": [
+  {
+   "key": "elicitor.nl150.r0.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r0",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Herald 4.12.2, c6i.xlarge, both regions. Max replicas us-east-1 24, eu-west-1 16; min us-east-1 13, eu-west-1 7. eu-west-1 first; steps 2/20/50/100%; bakes 45/40/80 min at 2/20/50%, none at 100%. Rollback: 5xx above 0.45% or p99 above 650 ms. Window 2026-11-12 15:00 UTC.\n\nInvoices-db: Postgres 12 to 16; target inv-pg16-b3 (pgb-inv-04), max_db_connections 205. Sunday 2026-11-15 UTC: bridge 01:45, freeze 02:00, go/no-go 02:50, close 03:30. Unlock untimed, after flip, before 02:50. Post-unlock rollback: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 min. CHG-73214.\n\nCardauth: SLO 99.95%. cardauth-primary, cardauth-secondary, payments-ic; 12 min per level. Each paging alert holds 7 min: 5xx above 2.5%; edge p99 above 1960 ms; auths below 2085/s; issuer timeouts above 3.6%. Warnings: Slack only.\n\nEffective 2026-12-08: Free 9 rps, 2500/day; Pro 55 rps, 1750000/month; Enterprise 435 rps, no quota. Capacity (rate × 3 s): 27, 165, 1305. Quotas reset 00:00 UTC; monthly on the 1st.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 99.32,
+   "input_tokens": 20095,
+   "output_tokens": 17984,
+   "cost_usd": 0.0130108,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r0.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r0",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Final values; they supersede earlier figures. Herald: build 4.12.2 (not 4.13.0-rc1), queue hd-prod-outbound, c6i.xlarge both regions, max replicas us-east-1 24, eu-west-1 16, min 13 and 7. eu-west-1 first; steps 2/20/50/100%, bakes 45/40/80 min. Roll back on 5xx above 0.45% or p99 above 650 ms. Window Thu 2026-11-12 15:00 UTC. Cutover Sun 2026-11-15: freeze 02:00 UTC, bridge 01:45, go/no-go 02:50, window closes 03:30. Target inv-pg16-b3 via pgb-inv-04, max_db_connections 205. Post-unlock rollback if billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms for 5 min. CHG-73214. Paging: SLO 99.95%; cardauth-primary, then cardauth-secondary, then payments-ic; 12 min per level; 7 min window; 5xx above 2.5%; edge p99 above 1960 ms; traffic below 2085/s; issuer timeouts above 3.6%; warnings Slack only. Rate limits effective 2026-12-08: Free 9 rps, 2500/day, capacity 27; Pro 55 rps, 1750000/month, capacity 165; Enterprise 435 rps, capacity 1305, no quota; sandbox excluded; resets 00:00 UTC.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 36.91,
+   "input_tokens": 19784,
+   "output_tokens": 6663,
+   "cost_usd": 0.00359925,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r0.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r0",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Herald 4.12.2, c6i.xlarge, eu-west-1 first. Max replicas: us-east-1 24, eu-west-1 16. Min: us-east-1 13, eu-west-1 7. Steps 2/20/50/100%; bakes 45/40/80 min at 2/20/50%; no 100% bake stated, so flag. Roll back on 5xx above 0.45% or p99 above 650 ms.\n\ninvoices-db Sun 2026-11-15: PG12 inv-pg12-a1 to PG16 inv-pg16-b3 via pgb-inv-04 (max_db_connections 205). Freeze 02:00, go/no-go 02:50, closes 03:30 UTC. Unlock time unset; triggers run from unlock to 02:50. Rollback if billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 min. CHG-73214.\n\nCardauth SLO 99.95%. Route cardauth-primary, cardauth-secondary, payments-ic; 12 min/level. 7 min window: four paging alerts only, not warnings. 5xx above 2.5%, edge p99 above 1960 ms, traffic below 2085/s, issuer timeouts above 3.6%.\n\nMeridian v2 from 2026-12-08: Free 9 rps, 2500/day; Pro 55 rps, 1750000/month; Enterprise 435 rps, no quota. Capacity = rate × 3 s: 27, 165, 1305. Quotas reset 00:00 UTC; Pro monthly on 1st.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 89.64,
+   "input_tokens": 20094,
+   "output_tokens": 24142,
+   "cost_usd": 0.016089600000000003,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r0.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r0",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Final values only.\n\nHerald: build 4.12.2 (not 4.13 RC), c6i.xlarge both regions. Max replicas us-east-1 24, eu-west-1 16; min 13 and 7. eu-west-1 first; steps 2/20/50/100%, bakes 45/40/80 min. Roll back on 5xx above 0.45% or p99 above 650 ms. Window Thu 2026-11-12 15:00 UTC.\n\nCutover Sun 2026-11-15: bridge 01:45, freeze 02:00, go/no-go 02:50, window closes 03:30 UTC. Target inv-pg16-b3 via pgb-inv-04, max_db_connections 205. Post-unlock rollback if billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 min each. CHG-73214.\n\nPaging: SLO 99.95%; cardauth-primary, cardauth-secondary, payments-ic; 12 min per level; 7 min window; 5xx above 2.5%; edge p99 above 1960 ms; traffic below 2085/s; issuer timeouts above 3.6%; warnings Slack only.\n\nRate limits effective 2026-12-08, resets 00:00 UTC: Free 9 rps, 2500/day, capacity 27; Pro 55 rps, 1750000/month, capacity 165; Enterprise 435 rps combined, capacity 1305, no quota. Sandbox and v1 excluded.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 26.3,
+   "input_tokens": 19783,
+   "output_tokens": 6399,
+   "cost_usd": 0.00346705,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r0.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r0",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Herald build 4.12.2, c6i.xlarge; eu-west-1 then us-east-1; steps 2/20/50/100%, bakes 45/40/80 min, none after 100%. Max replicas us-east-1 24, eu-west-1 16; min us-east-1 13, eu-west-1 7. Rollback: 5xx above 0.45% or p99 above 650 ms.\n\nCutover Sun 2026-11-15, PostgreSQL 12 to 16.6 (inv-pg16-b3 via pgb-inv-04, max_db_connections 205): bridge 01:45, freeze 02:00, go/no-go 02:50, window closes 03:30 UTC. Unlock untimed; triggers run unlock to 02:50: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 min. CHG-73214.\n\nPaging: SLO 99.95%; cardauth-primary, cardauth-secondary, payments-ic, 12 min each. Paging alerts, 7 min window: 5xx above 2.5%; edge p99 above 1960 ms; auth below 2085/s; issuer timeouts above 3.6%. Warnings never page.\n\nRate limits from 2026-12-08: Free 9 rps, 2500/day, capacity 27; Pro 55 rps, 1750000/month, capacity 165; Enterprise 435 rps, capacity 1305, no quota. Capacity = rate × 3 seconds. Daily quotas reset 00:00 UTC; monthly, on the 1st.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 35.61,
+   "input_tokens": 20095,
+   "output_tokens": 9236,
+   "cost_usd": 0.0086368,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r0.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r0",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Artifact 1: build 4.12.2 (not 4.13), c6i.xlarge in both regions, max replicas us-east-1 24 and eu-west-1 16, min 13 and 7. eu-west-1 first. Steps 2/20/50/100%, bakes 45/40/80 min. Roll back on 5xx above 0.45% or p99 above 650 ms. Window Thu 2026-11-12 15:00 UTC.\n\nArtifact 2: Sun 2026-11-15. Bridge 01:45 UTC, freeze 02:00, go/no-go 02:50, window closes 03:30 UTC. Target inv-pg16-b3 via pgb-inv-04, max_db_connections 205. From unlock until go/no-go, roll back if billing-api 5xx is above 1% or POST /v2/invoices p99 is above 750 ms for 5 min. CHG-73214.\n\nArtifact 3: SLO 99.95%. Route cardauth-primary, then cardauth-secondary, then payments-ic. 12 min per level, 7 min window. Page on 5xx above 2.5%, edge p99 above 1960 ms, total auth below 2085/s, issuer timeouts above 3.6%. Warnings go to Slack only.\n\nArtifact 4: effective 2026-12-08. Free 9 rps, 2500/day, capacity 27. Pro 55 rps, 1750000/month, capacity 165. Enterprise 435 rps combined, capacity 1305, no quota. Sandbox and v1 excluded. Quotas reset 00:00 UTC.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 24.72,
+   "input_tokens": 19784,
+   "output_tokens": 5960,
+   "cost_usd": 0.00324775,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r1.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r1",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Rollout: herald-dispatch 4.12.2 on c6i.xlarge, queue hd-prod-outbound, start 2026-11-12 15:00 UTC, eu-west-1 then us-east-1. Steps 2/20/50/100%; bakes: 2% 45 min, 20% 40 min, 50% 80 min, 100% none. Min/max replicas eu 7/16, us 13/24. Roll back on 5xx above 0.45% or p99 above 650 ms.\n\nCutover CHG-73214, Sun 2026-11-15: freeze 02:00 UTC, bridge 01:45, go/no-go 02:50, window closes 03:30. Primary inv-pg16-b3 (Postgres 16.6); pgb-inv-04 max_db_connections 205. Rollback: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms for 5 minutes after unlock.\n\nPaging: 99.95% SLO over 30 days; L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic; 12 min per level; 7-min window. Page on 5xx above 2.5%, edge p99 above 1960 ms, global auths below 2085/s, issuer timeouts above 3.6%. The thread sets no warning thresholds; warnings are Slack only (#cardauth-alerts).\n\nRate limits from 2026-12-08 00:00 UTC, quotas reset midnight UTC: Free 9 rps, burst 27, 2,500/day, two keys per account; Pro 55 rps, burst 165, 1.75M/month; Enterprise 435 rps combined, burst 1,305, no quota. Batch costs one token and one quota unit per address. 429 with Retry-After.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 33.5,
+   "input_tokens": 20031,
+   "output_tokens": 8336,
+   "cost_usd": 0.008174,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r1.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r1",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Rollout: herald-dispatch 4.12.2 on c6i.xlarge (not Graviton); eu-west-1 then us-east-1; steps 2/20/50/100%; bakes 45/40/80 min; max replicas eu 16, us 24; min eu 7, us 13; queue hd-prod-outbound; roll back on 5xx >0.45% or p99 >650 ms; start 2026-11-12 15:00 UTC.\n\nCutover: CHG-73214: 2026-11-15, freeze 02:00 UTC, bridge 01:45, go/no-go 02:50, window closes 03:30; primary inv-pg16-b3; pgb-inv-04 max_db_connections 205; restart invoice-worker before unlock; roll back if billing-api 5xx >1% or POST /v2/invoices p99 >750 ms for 5 minutes from unlock.\n\nPaging: 99.95% SLO over 30 days; L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic; 12 min per level; 7-min window; page at 2.5% 5xx, 1960 ms edge p99, global volume below 2085/s, issuer timeouts above 3.6%; warnings Slack-only.\n\nLimits effective 2026-12-08: Free 9 rps, 27-token bucket, 2500/day, two keys/account; Pro 55 rps, 165 bucket, 1.75M/month; Enterprise 435 rps combined, 1305 bucket, no quota; quotas reset 00:00 UTC; batch per address; 429 with Retry-After.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 39.44,
+   "input_tokens": 19785,
+   "output_tokens": 9819,
+   "cost_usd": 0.0051772599999999995,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r1.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r1",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Rollout: herald 4.12.2 on c6i.xlarge; eu-west-1 then us-east-1; steps 2/20/50/100%; bakes 45, 40, 80 min at 2/20/50%, none at 100%; max replicas eu 16, us 24; min eu 7, us 13; queue hd-prod-outbound; roll back on 5xx above 0.45% or p99 above 650 ms; start 2026-11-12 15:00 UTC.\n\nCutover 2026-11-15, Postgres 16.6, primary inv-pg16-b3: bridge 01:45, freeze 02:00, go/no-go 02:50, window closes 03:30 UTC; pgb-inv-04 max_db_connections 205; roll back on billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms for 5 minutes after unlock; CHG-73214.\n\nPaging: 99.95% SLO over 30 days; L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic; 12 min per level; 7-min window; page at 2.5% 5xx, 1960 ms edge p99, global volume below 2085/s, issuer timeouts above 3.6%. Warnings Slack-only, no thresholds.\n\nRate limits from 2026-12-08: Free 9 rps, 2500/day; Pro 55 rps, 1.75M/month; Enterprise 435 rps combined, no quota. Burst: Free 27, Pro 165, Enterprise 1305 tokens. Quotas reset 00:00 UTC. Batch: each address costs one token and one quota unit. 429 with Retry-After.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 38.16,
+   "input_tokens": 20031,
+   "output_tokens": 9185,
+   "cost_usd": 0.0085985,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r1.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r1",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Rollout: herald-dispatch 4.12.2 on c6i.xlarge; eu-west-1 then us-east-1; steps 2/20/50/100%, bakes 45/40/80 min; max replicas eu 16, us 24; min eu 7, us 13; queue hd-prod-outbound; roll back on 5xx above 0.45% or p99 above 650 ms; start 2026-11-12 15:00 UTC. Cutover CHG-73214 on 2026-11-15: bridge 01:45 UTC, freeze 02:00, go/no-go 02:50, window closes 03:30; primary inv-pg16-b3; pgb-inv-04 max_db_connections 205; roll back if billing-api 5xx above 1% or POST p99 above 750 ms for 5 min after unlock. 99.95% SLO over 30 days; L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic; 12 min per level; 7-min window; page at 5xx above 2.5%, edge p99 above 1960 ms, global volume below 2085/s, issuer timeouts above 3.6%; warnings Slack only. Rate limits 2026-12-08: Free 9 rps, 2500/day, capacity 27; Pro 55 rps, 1.75M/month, capacity 165; Enterprise 435 rps combined, capacity 1305, no quota; daily/monthly reset 00:00 UTC; batch costs per address; 429 with Retry-After.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 30.06,
+   "input_tokens": 19784,
+   "output_tokens": 7476,
+   "cost_usd": 0.00400556,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r1.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r1",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Herald: 4.12.2 on c6i.xlarge; queue hd-prod-outbound; start 2026-11-12 15:00 UTC; eu-west-1 then us-east-1; steps 2/20/50/100%; bakes 45/40/80 min, 100% unspecified; max replicas eu 16, us 24; min eu 7, us 13; roll back on 5xx above 0.45% or p99 above 650 ms. Cutover (CHG-73214): 2026-11-15; freeze 02:00 UTC, bridge 01:45, go/no-go 02:50, window closes 03:30; primary inv-pg16-b3 (Postgres 16); pgb-inv-04 max_db_connections 205; roll back on billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms for 5 minutes from unlock. Paging: 99.95% over 30 days; L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic; 12 min per level; 7-min window; page on 5xx above 2.5%, edge p99 above 1960 ms, global volume below 2085/s, issuer timeouts above 3.6%. Warnings have no numeric thresholds in the thread; Slack only. Rate limits, effective 2026-12-08 00:00 UTC: Free 9 rps, 2500/day, two keys per account, bucket 27; Pro 55 rps, 1.75M/month, bucket 165; Enterprise 435 rps combined, no quota, bucket 1305. Batches cost one token per request and one quota unit per address. 429 with Retry-After.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 24.21,
+   "input_tokens": 20032,
+   "output_tokens": 5639,
+   "cost_usd": 0.0068257000000000005,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r1.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r1",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Rollout: herald-dispatch 4.12.2 on c6i.xlarge; eu-west-1 then us-east-1; steps 2/20/50/100%; bakes 45/40/80 min; max replicas eu 16, us 24; min eu 7, us 13; queue hd-prod-outbound; roll back on 5xx above 0.45% or p99 above 650 ms; start 2026-11-12 15:00 UTC. Cutover (CHG-73214): Sunday 2026-11-15; bridge 01:45, freeze 02:00, go/no-go 02:50, window closes 03:30 UTC; primary inv-pg16-b3; pgb-inv-04 max_db_connections 205; rollback if billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms for 5 minutes from unlock. Paging: 99.95% SLO over 30 days; L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic; 12 min per level; 7-min window; page at 2.5% 5xx, 1960 ms edge p99, global volume below 2085/s, issuer timeouts above 3.6%; warnings Slack only. Rate limits effective 2026-12-08 00:00 UTC: Free 9 rps, 2500/day, two keys per account; Pro 55 rps, 1.75M/month; Enterprise 435 rps combined, no quota; 3-second bursts; batch costs per address; 429 with Retry-After.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 25.4,
+   "input_tokens": 19784,
+   "output_tokens": 6194,
+   "cost_usd": 0.00336456,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r2.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r2",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Rollout: 4.12.2 (not 4.13); c6i.xlarge; 350 sends/s/pod; max 24 us-east-1, 16 eu-west-1; min 13, 7. eu-west-1 first; steps 2/20/50/100%; bakes 45/40/80 min, 100% unspecified. Rollback 5xx above 0.45% or p99 above 650ms, window unspecified. Thu 12 Nov 2026 15:00 UTC.\n\nCutover: Sun 15 Nov 2026: inv-pg12-a1 (Postgres 12) to inv-pg16-b3 via pgb-inv-04; max_db_connections 205. Bridge 01:45, freeze 02:00, go/no-go 02:50, close 03:30 UTC. Unlock time not fixed; from unlock to go/no-go: billing-api 5xx above 1% or POST /v2/invoices p99 above 750ms, 5 min each. CHG-73214.\n\nPaging: SLO 99.95%. Order: cardauth-primary, cardauth-secondary, payments-ic; 12 min each; 7 min window. Pages: 5xx above 2.5%, edge p99 above 1960ms, auth below 2085/s, issuer timeouts above 3.6%. Warnings unspecified; #cardauth-alerts.\n\nRate: Per key, effective Tue 8 Dec 2026; burst 3 s of rate. Free 9 rps, 2,500/day. Pro 55 rps, 1,750,000/month. Enterprise 435 rps combined, no quota. Resets 00:00 UTC; monthly on 1st. Batch: one quota unit per address. 429 with Retry-After.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 61.49,
+   "input_tokens": 20239,
+   "output_tokens": 16600,
+   "cost_usd": 0.0123476,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r2.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r2",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Rollout (herald-dispatch 4.12.2, not 4.13): c6i.xlarge, 350 sends/s/pod. Max replicas us-east-1 24, eu-west-1 16; min 13, 7. eu-west-1 first. Whole-fleet steps 2/20/50/100%, bakes 45/40/80 min, auto-progress. Rollback: 5xx above 0.45% or p99 above 650ms. Thu 12 Nov 2026 from 15:00 UTC.\n\nCutover (CHG-73214, Sun 15 Nov 2026): freeze 02:00 UTC, bridge 01:45, go/no-go 02:50, window closes 03:30. Target inv-pg16-b3 via pgb-inv-04, max_db_connections 205. From unlock until go/no-go, roll back on billing-api 5xx above 1% or POST /v2/invoices p99 above 750ms (5 min each).\n\nPaging (cardauth): SLO 99.95%. Route cardauth-primary, cardauth-secondary, payments-ic; 12 min per level; 7 min hold. Page: 5xx above 2.5%; edge p99 above 1960ms; total auth below 2085/s; issuer timeouts above 3.6%. Warnings: #cardauth-alerts.\n\nRate limits (v2, from 8 Dec 2026): per-key token bucket, capacity = rate × 3. Free 9 rps, 2,500/day, 2 keys/account. Pro 55 rps, 1,750,000/month, no overage. Enterprise 435 rps combined, no quota. Resets 00:00 UTC. Batch costs per address. 429 with Retry-After; RateLimit headers always.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 58.42,
+   "input_tokens": 19830,
+   "output_tokens": 15670,
+   "cost_usd": 0.0081034,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r2.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r2",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Rollout: 4.12.2, c6i.xlarge, 350 sends/s/pod; max 24 us-east-1, 16 eu-west-1; min 13, 7. 12 Nov 2026 15:00 UTC, eu-west-1 first. Steps 2/20/50/100%: 45/40/80 min, 100% unstated. Rollback: 5xx above 0.45% or p99 above 650ms; window unstated.\n\nCutover: Sun 15 Nov. inv-pg12-a1 (PG12) to inv-pg16-b3 via pgb-inv-04. Freeze 02:00 UTC, go/no-go 02:50, window closes 03:30. max_db_connections 205. Unlock time unstated; post-unlock triggers to 02:50: billing-api 5xx above 1% or POST /v2/invoices p99 above 750ms, 5 min each. CHG-73214.\n\nPaging: 99.95% SLO. cardauth-primary, cardauth-secondary, payments-ic; 12-minute levels, 7-minute window. Page: 5xx above 2.5%; edge p99 above 1960ms; total auth below 2085/s; issuer timeouts above 3.6%. Warnings: #cardauth-alerts, no thresholds.\n\nLimits from 8 Dec 2026. Per-key bucket, capacity = rate × 3. Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps per key, no quota. Resets 00:00 UTC, monthly on 1st. Batch: one token and quota unit per address. 429 with Retry-After.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 103.03,
+   "input_tokens": 20236,
+   "output_tokens": 28674,
+   "cost_usd": 0.014608890000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r2.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r2",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Rollout (Thu 12 Nov 2026 15:00 UTC): image 4.12.2; c6i.xlarge, 350 sends/s/pod; max 24 us-east-1, 16 eu-west-1; min 13, 7. eu-west-1 first. Steps 2/20/50/100%, bakes 45/40/80 min, auto-progress. Rollback: 5xx above 0.45% or p99 above 650ms.\n\nCutover (Sun 15 Nov 2026, CHG-73214): bridge 01:45, freeze 02:00, go/no-go 02:50, window closes 03:30 UTC. Target inv-pg16-b3 via pgb-inv-04, max_db_connections 205. Post-unlock rollback: billing-api 5xx above 1% or POST /v2/invoices p99 above 750ms, 5 min each.\n\nPaging: 99.95% SLO. Route cardauth-primary, cardauth-secondary, payments-ic; 12 min per level; 7 min window, all alerts. Pages: 5xx above 2.5%; edge p99 above 1960ms; total auth below 2085/s; issuer timeouts above 3.6%. Warnings: #cardauth-alerts, never paged.\n\nRate limits (effective 8 Dec 2026): per key, capacity = rate × 3. Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps combined, no quota. Reset 00:00 UTC. Batch costs per address. 429 with Retry-After; RateLimit headers always.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 27.42,
+   "input_tokens": 19827,
+   "output_tokens": 7798,
+   "cost_usd": 0.0041668,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r2.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r2",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Rollout: image 4.12.2 (not 4.13); c6i.xlarge, 350 sends/s/pod; max 24 us-east-1, 16 eu-west-1; min 13, 7. Thu 12 Nov 2026 15:00 UTC; eu-west-1 first. Steps 2/20/50/100%; bakes 45/40/80 min; 100% bake and rollback window unstated. Rollback: 5xx above 0.45%, p99 above 650ms.\n\nCutover Sun 15 Nov 2026: inv-pg12-a1 (PG 12) to inv-pg16-b3 via pgb-inv-04. Freeze 02:00, go/no-go 02:50, close 03:30 UTC. Unlock time unfixed; triggers run unlock to go/no-go. max_db_connections 205. Rollback: billing-api 5xx above 1% or POST /v2/invoices p99 above 750ms, 5 min each. CHG-73214.\n\nPaging: 99.95% SLO; cardauth-primary, then cardauth-secondary, then payments-ic; 12 min per level; 7 min window. Page: 5xx above 2.5%, edge p99 above 1960ms, total auth below 2085/s, issuer timeouts above 3.6%. Warning thresholds unstated.\n\nRate limits from 8 Dec 2026: per-key token bucket, capacity = rate × 3 s. Free 9 rps, 2,500/day, two keys per account. Pro 55 rps, 1,750,000/month. Enterprise 435 rps combined per key, no quota. Daily reset 00:00 UTC; monthly on the 1st. Batch: one token and one quota unit per address. 429 plus Retry-After; RateLimit headers always.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 36.46,
+   "input_tokens": 20236,
+   "output_tokens": 9389,
+   "cost_usd": 0.004966389999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r2.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r2",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Rollout: image 4.12.2 (not 4.13), c6i.xlarge, 350 sends/s per pod. Max us-east-1 24, eu-west-1 16; min 13, 7. eu-west-1 first. Steps 2/20/50/100%, bakes 45/40/80 min, auto-progress. Rollback: 5xx above 0.45%, p99 above 650ms. Start Thu 12 Nov 2026 15:00 UTC.\n\nCutover: Sun 15 Nov 2026. Bridge 01:45 UTC, freeze 02:00, go/no-go 02:50, window closes 03:30. Target inv-pg16-b3 via pgb-inv-04, max_db_connections 205. Post-unlock rollback: billing-api 5xx above 1% or POST /v2/invoices p99 above 750ms, each 5 min. CHG-73214.\n\nPaging: SLO 99.95%. Route cardauth-primary, cardauth-secondary, payments-ic; 12 min per level; drop fraud-primary. 7 min window. Edge 5xx above 2.5%; edge p99 above 1960ms; total auth below 2085/s; issuer timeouts above 3.6%. Warnings: #cardauth-alerts.\n\nRate limits: effective 8 Dec 2026. Per-key bucket, capacity = 3 × rate: Free 9 rps (27), 2,500/day; Pro 55 rps (165), 1,750,000/month; Enterprise 435 rps combined (1305), no quota. Resets 00:00 UTC. Batch costs per address. 429 with Retry-After.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 26.71,
+   "input_tokens": 19830,
+   "output_tokens": 7175,
+   "cost_usd": 0.0038559,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r3.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r3",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Herald: build 4.12.2 on c6i.xlarge, 350 sends/s per pod. Max replicas 24 us-east-1, 16 eu-west-1; min 13, 7. Start Thu 12 Nov 2026 15:00 UTC, eu-west-1 first. Bakes 45/40/80 min at 2/20/50%. Rollback: 5xx above 0.45% or p99 above 650 ms; no evaluation window given.\n\nInvoices-db, CHG-73214, Sun 15 Nov 2026: source inv-pg12-a1 (Postgres 12) to inv-pg16-b3 via pgb-inv-04, max_db_connections 205. Freeze 02:00, go/no-go 02:50, close 03:30 UTC. Rollback: 5xx above 1% or POST p99 above 750 ms for 5 minutes.\n\nCardauth, 99.95% SLO: 12 minutes unacked at each level through cardauth-primary, cardauth-secondary, payments-ic. Evaluation 7 minutes. Pages: 5xx above 2.5%, edge p99 above 1,960 ms, issuer timeouts above 3.6%, auth below 2,085/s.\n\nGeocoding v2, effective 8 Dec 2026: Free 9 rps, 2,500/day. Pro 55 rps, 1,750,000/month, reset on the 1st. Enterprise 435 rps combined, no quota. Burst 3 seconds of rate. Daily resets 00:00 UTC. Batch: one token per request, one quota unit per address.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 31.12,
+   "input_tokens": 20035,
+   "output_tokens": 8135,
+   "cost_usd": 0.0080743,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r3.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r3",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Build 4.12.2 on c6i.xlarge, 350 sends/s per pod. Max replicas 24 us-east-1, 16 eu-west-1; min 13 and 7. Thu 12 Nov 2026 15:00 UTC, eu-west-1 first. Steps 2/20/50%; bakes 45/40/80 min. Rollback: 5xx above 0.45% or p99 above 650 ms.\n\nCHG-73214, Sun 15 Nov 2026: bridge 01:45 UTC, freeze 02:00, go/no-go 02:50, close 03:30. Target inv-pg16-b3 via pgb-inv-04, max_db_connections 205. Rollback until go/no-go: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 minutes.\n\nCardauth prod, 99.95% SLO: cardauth-primary, cardauth-secondary, payments-ic; 12 min per level, 7 min evaluation, no deploy mute or fraud-primary. Global 5xx above 2.5%, edge p99 above 1,960 ms, issuer timeouts above 3.6%, global auth below 2,085/s.\n\nGeocoding v2 (production, per key, effective 8 Dec 2026): Free 9 rps, 2,500/day, bucket 27; Pro 55 rps, 1,750,000/month, bucket 165; Enterprise 435 rps combined, no quota, bucket 1,305. Resets 00:00 UTC. Batch costs per address. Two free keys per account.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 55.32,
+   "input_tokens": 19801,
+   "output_tokens": 14475,
+   "cost_usd": 0.0075048499999999995,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r3.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r3",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Herald: build 4.12.2, c6i.xlarge, max replicas 24 us-east-1 and 16 eu-west-1, min 13 and 7. 12 Nov 2026 15:00 UTC, eu-west-1 first. Bakes 45/40/80 min at 2/20/50%. Rollback: 5xx above 0.45% or p99 above 650 ms; evaluation window unset, ask Marco.\n\nCutover 15 Nov 2026, CHG-73214: source inv-pg12-a1 (PostgreSQL 12) to inv-pg16-b3 via pgb-inv-04, max_db_connections 205. Freeze 02:00, go/no-go 02:50, close 03:30 UTC. Rollback 5 min after unlock: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms.\n\nCardauth: production, 99.95% SLO. Escalation: cardauth-primary, cardauth-secondary (12 min), payments-ic (12 min); no fraud-primary. 7-minute evaluation, all pages. Global 5xx above 2.5%, edge p99 above 1,960 ms, issuer timeouts above 3.6%, global auth below 2,085/s.\n\nGeocoding v2: per-key, production, from 8 Dec 2026. Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps combined, no quota. Burst 3 s. Daily reset 00:00 UTC; monthly on 1st. Batch: one quota unit per address. Two free keys per account.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 154.13,
+   "input_tokens": 20036,
+   "output_tokens": 28527,
+   "cost_usd": 0.01453396,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r3.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r3",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Herald: build 4.12.2, c6i.xlarge, 350 sends/s per pod; max replicas 24 us-east-1, 16 eu-west-1; min 13, 7; start Thu 12 Nov 2026 15:00 UTC, eu-west-1 first; bakes 45/40/80 min at 2/20/50%; rollback 5xx above 0.45% or p99 above 650 ms. Invoices: Sun 15 Nov 2026, CHG-73214; bridge 01:45, freeze 02:00, go/no-go 02:50, close 03:30 UTC; target inv-pg16-b3 via pgb-inv-04, max_db_connections 205; rollback 5xx above 1% or POST p99 above 750 ms for 5 minutes. Cardauth: production, 99.95%; cardauth-primary, cardauth-secondary, payments-ic; 12-minute acks, 7-minute evaluation; pages: global 5xx above 2.5%, edge p99 above 1,960 ms, issuer timeouts above 3.6%, global auth below 2,085/s. Geocoding: production, effective 8 Dec 2026, per key, resets 00:00 UTC; Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps, no quota; burst 3 seconds (capacity 27, 165, 1,305); two free keys per account; batch per address.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 28.46,
+   "input_tokens": 19804,
+   "output_tokens": 7606,
+   "cost_usd": 0.00407095,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r3.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r3",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Herald: 4.12.2, c6i.xlarge, 350 sends/s/pod; max 24 us-east-1, 16 eu-west-1; min 13/7; Thu 12 Nov 2026 15:00 UTC, eu-west-1 first; bakes 45/40/80 min at 2/20/50%; rollback at 5xx above 0.45% or p99 above 650 ms; no evaluation window set, ask Marco. Invoices: PostgreSQL 12 to inv-pg16-b3 via pgb-inv-04; CHG-73214, 15 Nov 2026; freeze 02:00, go/no-go 02:50, close 03:30 UTC; max_db_connections 205; rollback at billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 minutes from unlock. Cardauth: 99.95% SLO; cardauth-primary, cardauth-secondary, payments-ic, 12 unacked minutes per level; 7-minute evaluation; pages: global 5xx above 2.5%, edge p99 above 1,960 ms, issuer timeouts above 3.6%, global auth below 2,085/s. Geocoding, effective 8 Dec 2026, per key, burst 3 seconds of rate: Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps combined, no quota. Resets 00:00 UTC, monthly on 1st. Batch: one quota unit per address. Two free keys per account.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 64.25,
+   "input_tokens": 20034,
+   "output_tokens": 16952,
+   "cost_usd": 0.00874606,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r3.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r3",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Herald: build 4.12.2, c6i.xlarge, 350 sends/s per pod, queue hd-prod-outbound. Replicas, us-east-1/eu-west-1: max 24/16, min 13/7. Thu 12 Nov 2026 15:00 UTC, eu-west-1 first. Bakes 45/40/80 min at 2/20/50%. Rollback on 5xx above 0.45% or p99 above 650 ms.\n\nSun 15 Nov 2026, CHG-73214. Freeze 02:00 UTC, bridge 01:45, go/no-go 02:50, close 03:30 UTC. Target inv-pg16-b3 via pgb-inv-04, max_db_connections 205. Rollback: 5xx above 1% or POST p99 above 750 ms, 5 minutes.\n\nCardauth: production-only, 99.95% SLO. Escalation: cardauth-primary, cardauth-secondary, payments-ic, no fraud-primary. 12-minute acks, 7-minute evaluation, no deploy mute. Pages: global 5xx above 2.5%, edge p99 above 1,960 ms, issuer timeouts above 3.6%, global auth below 2,085/s.\n\nGeocoding v2: production, effective 8 Dec 2026, per key. Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps combined, no quota. Burst: Free 27, Pro 165, Enterprise 1,305 tokens. Resets 00:00 UTC. Batch per address. Two free keys per account.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 34.22,
+   "input_tokens": 19804,
+   "output_tokens": 9264,
+   "cost_usd": 0.00489995,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r4.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r4",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Use final values only; the thread superseded earlier ones.\n\nRollout: herald-dispatch 4.12.2, c6i.xlarge. Max replicas us-east-1 24, eu-west-1 16; min 13 and 7. eu-west-1 first. Steps 2/20/50/100%, baking 45/40/80 min. Roll back on 5xx above 0.45% or p99 above 650 ms. Start Thu 2026-11-12 15:00 UTC; queue hd-prod-outbound.\n\nCutover CHG-73214, Sun 2026-11-15: bridge 01:45, freeze 02:00, go/no-go 02:50, close 03:30 UTC. Target inv-pg16-b3; pgb-inv-04 max_db_connections 205. Triggers run from unlock (not in thread) until 02:50: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, sustained 5 min.\n\nCardauth: SLO 99.95%. L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic; 12-min acks. Each paging alert holds 7 min: 5xx above 2.5%; edge p99 above 1960 ms; global auth below 2085/s; global issuer timeouts above 3.6%.\n\nGeocoding, effective 2026-12-08: Free 9 rps, burst 27, 2,500/day, two keys per account (Free only). Pro 55 rps, burst 165, 1.75M/month. Enterprise 435 rps, burst 1305, no quota. All resets 00:00 UTC; Pro monthly on the 1st.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 34.48,
+   "input_tokens": 20033,
+   "output_tokens": 9144,
+   "cost_usd": 0.0085784,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r4.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r4",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Final values only. Rollout: herald-dispatch 4.12.2 on c6i.xlarge, queue hd-prod-outbound, starting Thu 2026-11-12 15:00 UTC. eu-west-1 goes first. Steps 2/20/50/100% bake 45/40/80 min. Max replicas us-east-1 24, eu-west-1 16; min 13 and 7. Roll back on 5xx above 0.45% or p99 above 650 ms. Cutover: Sun 2026-11-15, bridge 01:45, freeze 02:00, go/no-go 02:50, window closes 03:30 UTC. Target inv-pg16-b3; pgb-inv-04 max_db_connections 205; roll back on 1% 5xx or p99 above 750 ms for 5 min after unlock; CHG-73214. Cardauth: SLO 99.95%; L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic; 12-min acks; 7-min windows; 5xx above 2.5%; edge p99 above 1960 ms; global auth below 2085/s; issuer timeouts above 3.6%. Geocoding (v1 and sandbox excluded): effective 2026-12-08, resets 00:00 UTC; Free 9 rps, burst 27, 2,500/day, two keys per account; Pro 55 rps, burst 165, 1.75M/month; Enterprise 435 rps, burst 1305, no quota.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 34.35,
+   "input_tokens": 19778,
+   "output_tokens": 5735,
+   "cost_usd": 0.00313519,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r4.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r4",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Rollout: herald-dispatch 4.12.2, c6i.xlarge; max replicas us-east-1 24, eu-west-1 16; min us-east-1 13, eu-west-1 7; eu-west-1 first; steps 2/20/50/100% baking 45/40/80 min; rollback if 5xx above 0.45% or p99 above 650 ms; Thu 2026-11-12 15:00 UTC; queue hd-prod-outbound. Cutover: Sun 2026-11-15; bridge 01:45, freeze 02:00, go/no-go 02:50, closes 03:30 UTC; target inv-pg16-b3; pgb-inv-04 max_db_connections 205; rollback if billing-api 5xx above 1% or p99 POST /v2/invoices above 750 ms, 5 min; triggers unlock to 02:50 (unlock untimed); CHG-73214. Cardauth: SLO 99.95%; L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic; 12 min per level; 7 min window on all four paging alerts; 5xx above 2.5%; p99 above 1960 ms; global auth below 2085/s; issuer timeouts above 3.6%. Geocoding 2026-12-08: Free 9 rps, burst 27, 2,500/day, two keys/account (Free only); Pro 55 rps, burst 165, 1,750,000/month; Enterprise 435 rps, burst 1305, no quota; daily resets 00:00 UTC, monthly on 1st.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 46.72,
+   "input_tokens": 20033,
+   "output_tokens": 11948,
+   "cost_usd": 0.00624424,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r4.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r4",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Final values only. Rollout: herald-dispatch 4.12.2, c6i.xlarge; max replicas us-east-1 24, eu-west-1 16; min 13 and 7; eu-west-1 first; steps 2/20/50/100% bake 45/40/80 min; rollback on 5xx above 0.45% or p99 above 650 ms; Thu 2026-11-12 15:00 UTC; queue hd-prod-outbound. Cutover: Sun 2026-11-15; bridge 01:45, freeze 02:00, go/no-go 02:50, window closes 03:30 UTC; target inv-pg16-b3, not b1; pgb-inv-04 max_db_connections 205; rollback on billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 min from unlock; CHG-73214. Cardauth: SLO 99.95%; L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic; 12 min per level; 7 min windows; 5xx above 2.5%; p99 above 1960 ms; global auth below 2085/s; issuer timeouts above 3.6%. Geocoding: effective Tue 2026-12-08; Free 9 rps, 27 burst, 2,500/day, two keys/account; Pro 55 rps, 165 burst, 1.75M/month; Enterprise 435 rps, 1305 burst, no quota; resets 00:00 UTC. Exclude v1, sandbox, cardauth-legacy.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 25.46,
+   "input_tokens": 19779,
+   "output_tokens": 6624,
+   "cost_usd": 0.00357989,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r4.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r4",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Final values only. Rollout: herald-dispatch 4.12.2 on c6i.xlarge. Replicas: us-east-1 min 13, max 24; eu-west-1 min 7, max 16. eu-west-1 first, Thu 2026-11-12 15:00 UTC, then us-east-1. Steps 2/20/50/100% baking 45/40/80 min. Roll back on 5xx above 0.45% or p99 above 650 ms. Queue hd-prod-outbound. Cutover: Sun 2026-11-15; bridge 01:45, freeze 02:00, go/no-go 02:50, window closes 03:30 UTC. Target inv-pg16-b3 (not b1). pgb-inv-04 max_db_connections 205. Roll back if billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms for 5 min, from unlock until 02:50; unlock time unset in thread; confirm. CHG-73214. Cardauth: SLO 99.95%. Levels cardauth-primary, cardauth-secondary, payments-ic, 12 min each. Paging alerts, each sustained 7 min: 5xx above 2.5%; edge p99 above 1960 ms; global auth below 2085/s; issuer timeouts above 3.6%. Geocoding: effective Tue 2026-12-08; resets 00:00 UTC (monthly on the 1st). Free 9 rps, burst 27, 2,500/day, two keys per account (Free only). Pro 55 rps, burst 165, 1.75M/month. Enterprise 435 rps combined, burst 1305, no quota.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 34.68,
+   "input_tokens": 20034,
+   "output_tokens": 9349,
+   "cost_usd": 0.004944939999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r4.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r4",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Final values; these supersede earlier ones. Rollout: herald-dispatch 4.12.2 on c6i.xlarge, queue hd-prod-outbound, Thu 2026-11-12 15:00 UTC; eu-west-1 then us-east-1; steps 2/20/50/100%, baking 45/40/80 min; max replicas us-east-1 24, eu-west-1 16; min 13/7; roll back if 5xx above 0.45% or p99 above 650ms. Cutover: Sun 2026-11-15; bridge 01:45, freeze 02:00, go/no-go 02:50, window closes 03:30 UTC; target inv-pg16-b3, not b1; pgb-inv-04 max_db_connections 205; roll back if 1% 5xx or p99 above 750ms for 5 min from unlock until go/no-go; CHG-73214. Cardauth: SLO 99.95%; L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic; 12-minute acks; 7-minute windows; 5xx above 2.5%; edge p99 above 1960 ms; global auth below 2085/s; issuer timeouts above 3.6%; fraud-primary removed. Geocoding: effective 2026-12-08; Free 9 rps, bucket 27, 2,500/day, two keys per account; Pro 55 rps, bucket 165, 1.75M/month; Enterprise 435 rps combined, bucket 1305, no quota; quotas reset 00:00 UTC; sandbox and v1 excluded.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 18.7,
+   "input_tokens": 19779,
+   "output_tokens": 5008,
+   "cost_usd": 0.0027718900000000004,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r5.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r5",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Rollout: herald-dispatch 4.12.2 on c6i.xlarge, Thu 2026-11-12 15:00 UTC, eu-west-1 then us-east-1; steps 2/20/50/100% baking 45/40/80 min, auto with pause. Replicas (350 sends/s/pod): us-east-1 13–24, eu-west-1 7–16. Rollback: 5xx above 0.45% or p99 above 650 ms.\n\nCutover (CHG-73214): Sun 2026-11-15, freeze 02:00, go/no-go 02:50, close 03:30 UTC. New primary inv-pg16-b3. Set pgb-inv-04 max_db_connections 205 on Sat 2026-11-14; old primary read-only until 2026-11-25. Neither hour is in thread. Post-unlock rollback: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 minutes.\n\nCardauth: 99.95%/30 days, 12-minute acks, 7-minute windows. Pages: cardauth-primary, then cardauth-secondary, then payments-ic, for 5xx above 2.5%, edge p99 above 1960 ms, total auth below 2085/s, or issuer timeouts above 3.6%. Warnings: #cardauth-alerts only, no thresholds given.\n\nRate limits (production, effective Tue 2026-12-08, no hour given): Free 9 rps, 2,500/day, bucket 27; Pro 55 rps, 1,750,000/month, bucket 165; Enterprise 435 rps combined, bucket 1,305, no quota. Daily quotas reset 00:00 UTC; monthly on the 1st.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 50.04,
+   "input_tokens": 20150,
+   "output_tokens": 13341,
+   "cost_usd": 0.0107003,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r5.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r5",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Use only these values; they supersede the thread. Rollout: herald-dispatch 4.12.2 on c6i.xlarge (Graviton postponed), Thu 2026-11-12 15:00 UTC, eu-west-1 then us-east-1. Steps 2/20/50/100%, baking 45/40/80 min, automatic with pause. Replicas at 350 sends/s/pod: us-east-1 13–24, eu-west-1 7–16. Rollback: 5xx above 0.45% or p99 above 650 ms. Cutover: Sun 2026-11-15, freeze 02:00 UTC, go/no-go 02:50, close 03:30. Unlock triggers, each over 5 minutes: billing-api 5xx above 1%, or POST /v2/invoices p99 above 750 ms, read from Grafana. New primary inv-pg16-b3; pgb-inv-04 max_db_connections 205, set Sat 2026-11-14; old primary read-only until 2026-11-25; header CHG-73214. Cardauth: 99.95% SLO over 30 days; cardauth-primary, cardauth-secondary, payments-ic; remove fraud-primary; 12-min acks; 7-min windows; pages on 5xx above 2.5%, edge p99 above 1960 ms, total auth below 2085/s, issuer timeouts above 3.6%; warnings to #cardauth-alerts; exclude cardauth-legacy. Rate limits, effective 2026-12-08, reset 00:00 UTC: Free 9 rps, 2,500/day, bucket 27, two keys per account; Pro 55 rps, 1,750,000/month, bucket 165; Enterprise 435 rps combined, bucket 1,305, no quota.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 17.58,
+   "input_tokens": 19798,
+   "output_tokens": 4286,
+   "cost_usd": 0.0024107,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r5.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r5",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Current values only. Rollout: herald-dispatch 4.12.2 on c6i.xlarge, Thu 2026-11-12 15:00 UTC, eu-west-1 first; steps 2/20/50/100%, bakes 45/40/80 min, auto, pausable; replicas us-east-1 13–24, eu-west-1 7–16 (peaks 8,400/5,600 sends/s, 350/pod); rollback 5xx above 0.45% or p99 above 650 ms; queue hd-prod-outbound.\n\nCutover: Sun 2026-11-15 freeze 02:00, go/no-go 02:50, close 03:30 UTC; primary inv-pg16-b3; pgb-inv-04 max_db_connections 205, set Sat 2026-11-14 afternoon (exact hour unset); triggers from unlock: 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 min; old primary read-only to 2026-11-25 (hour unset); header CHG-73214, date, window.\n\nCardauth: 99.95% SLO, 30-day. Pages: cardauth-primary, cardauth-secondary, payments-ic. 7-minute windows: 5xx above 2.5%, edge p99 above 1960 ms, total auth below 2085/s, issuer timeouts above 3.6%. Warnings: #cardauth-alerts only, thresholds unset.\n\nRate limits effective 2026-12-08 (hour unset). Free 9 rps, 2,500/day, bucket 27; Pro 55 rps, 1,750,000/month, bucket 165; Enterprise 435 rps, bucket 1,305, no quota. Resets 00:00 UTC; monthly on the 1st.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 44.95,
+   "input_tokens": 20152,
+   "output_tokens": 11630,
+   "cost_usd": 0.006086619999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r5.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r5",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Rollout: herald-dispatch 4.12.2 on c6i.xlarge, Thu 2026-11-12 15:00 UTC, eu-west-1 then us-east-1; steps 2/20/50/100% bake 45/40/80 min, automatic with on-call pause. Replicas (350 sends/s/pod): us-east-1 13–24, eu-west-1 7–16. Rollback: 5xx above 0.45% or p99 above 650 ms.\n\nCutover: Sun 2026-11-15, freeze 02:00, go/no-go 02:50, close 03:30 UTC. New primary inv-pg16-b3; bouncer pgb-inv-04, max_db_connections 205, set Sat 2026-11-14; old primary read-only until 2026-11-25; header CHG-73214. Rollback from unlock to go/no-go: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, each for 5 minutes.\n\nCardauth: 99.95% SLO over 30 days; routing cardauth-primary, cardauth-secondary, payments-ic; 12-min acks; 7-min windows; pages on 5xx above 2.5%, edge p99 above 1960 ms, total auth below 2085/s, issuer timeouts above 3.6%; warnings to #cardauth-alerts; not cardauth-legacy.\n\nRate limits: effective 2026-12-08; Free 9 rps, 2,500/day, bucket 27; Pro 55 rps, 1,750,000/month, bucket 165; Enterprise 435 rps combined, bucket 1,305, no quota; resets 00:00 UTC.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 29.58,
+   "input_tokens": 19799,
+   "output_tokens": 8316,
+   "cost_usd": 0.0044259,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r5.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r5",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Unset in the thread, so confirm before writing: the Sat 2026-11-14 bouncer change time, the old-primary read-only end (10 days after cutover), the warning thresholds, and the rate-limit effective time (Tue 2026-12-08).\n\nRollout: herald-dispatch 4.12.2 on c6i.xlarge, Thu 2026-11-12 15:00 UTC, eu-west-1 then us-east-1. Steps 2/20/50/100%, bake 45/40/80 min, automatic. Replicas from peak sends/s ÷ 350 (8,400 and 5,600): max 24 us-east-1, 16 eu-west-1; min 13 and 7. Rollback: 5xx above 0.45% or p99 above 650 ms.\n\nCutover: Sun 2026-11-15; freeze 02:00, go/no-go 02:50, close 03:30 UTC. Primary inv-pg16-b3; pgb-inv-04 max_db_connections 205; header CHG-73214.\n\nCardauth: 99.95% 30-day SLO. Pages: cardauth-primary, then cardauth-secondary and payments-ic (12 min each), 7-min condition window. Thresholds: 5xx above 2.5%, edge p99 above 1,960 ms, total auth below 2,085/s, issuer timeouts above 3.6%. Warnings: #cardauth-alerts.\n\nRate limits: Free 9 rps, 2,500/day, bucket 27; Pro 55 rps, 1,750,000/month, bucket 165; Enterprise 435 rps combined, bucket 1,305, no quota. Resets 00:00 UTC; monthly on the 1st.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 41.18,
+   "input_tokens": 20150,
+   "output_tokens": 10644,
+   "cost_usd": 0.00559322,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r5.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r5",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Current values only; thread numbers are superseded. Rollout: herald-dispatch 4.12.2 on c6i.xlarge, Thu 2026-11-12 15:00 UTC, eu-west-1 then us-east-1, steps 2/20/50/100%, baking 45/40/80 min, auto with pause. Replicas (350 sends/s/pod): us-east-1 13–24, eu-west-1 7–16. Rollback: 5xx above 0.45% or p99 above 650 ms. Cutover Sun 2026-11-15: freeze 02:00 UTC, go/no-go 02:50, close 03:30. Primary inv-pg16-b3; pgb-inv-04 max_db_connections 205, set Sat 2026-11-14; post-unlock rollback if 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 min each; old primary read-only until 2026-11-25; header CHG-73214. Cardauth: 99.95% 30-day SLO; routing cardauth-primary, cardauth-secondary, payments-ic; 12-min acks; 7-min windows; pages on 5xx above 2.5%, edge p99 above 1960 ms, total auth below 2085/s, issuer timeouts above 3.6%; warnings #cardauth-alerts; legacy excluded. Rate limits effective 2026-12-08, resets 00:00 UTC: Free 9 rps, 2,500/day, bucket 27; Pro 55 rps, 1,750,000/month, bucket 165; Enterprise 435 rps combined, bucket 1,305, no quota. Buckets are 3 seconds of rate.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 27.43,
+   "input_tokens": 19799,
+   "output_tokens": 7035,
+   "cost_usd": 0.0037854,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r6.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r6",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Sam, these supersede the earlier draft. Herald: build 4.12.2 on c6i.xlarge, 350 sends/s per pod. Max replicas 24 us-east-1, 16 eu-west-1; min 13 us-east-1, 7 eu-west-1. eu-west-1 starts Thu 12 Nov 2026 15:00 UTC; us-east-1 start is unset, so confirm with Dana. Canary 2/20/50/100%, bakes 45/40/80 min. Roll back at 0.45% 5xx or 650 ms p99; evaluation window unspecified, confirm with Marco.\n\nInvoices: Sun 15 Nov 2026, inv-pg12-a1 to inv-pg16-b3. Freeze 02:00 UTC, go/no-go 02:50 UTC, window closes 03:30 UTC. pgb-inv-04 max connections 205. Roll back on 1% 5xx or 750 ms p99, sustained 5 min.\n\nCardauth: 99.95% SLO. L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic; 12-min acks; 7-min window for all pages. Page at 2.5% 5xx, 1,960 ms edge p99, global volume below 2,085/s, global issuer timeouts above 3.6%.\n\nMeridian v2 effective Tue 8 Dec 2026: Free 9 rps, 2,500/day; Pro 55 rps, 1.75M/month; Enterprise 435 rps combined per key, no quota. Bucket capacity 27, 165, 1,305 tokens. Quotas reset 00:00 UTC; monthly on the 1st.\n\nIgnore v1, sandbox, legacy, staging.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 35.07,
+   "input_tokens": 20246,
+   "output_tokens": 9642,
+   "cost_usd": 0.00887,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r6.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r6",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Sam, I checked the draft against the thread and the figures hold, with some additions. Herald: build 4.12.2 on c6i.xlarge; 350 sends/s per pod; max replicas 24 us-east-1, 16 eu-west-1; min 13 and 7. eu-west-1 first, Thu 12 Nov 2026 from 15:00 UTC, then us-east-1. Canary 2/20/50/100%, bakes 45/40/80 min. Roll back if 5xx exceeds 0.45% or p99 exceeds 650 ms. Invoices: CHG-73214; Sun 15 Nov 2026; freeze 02:00 UTC; go/no-go 02:50 UTC; window ends 03:30 UTC; target inv-pg16-b3; pgb-inv-04 max_db_connections 205; rollback at 1% 5xx or 750 ms p99, sustained 5 min. Cardauth: SLO 99.95%; edge 5xx 2.5%; p99 1,960 ms; volume floor 2,085/s; issuer timeouts 3.6%; 7-minute window; 12-minute acks; L2 cardauth-secondary; L3 payments-ic. Meridian: effective 8 Dec 2026; Free 9 rps, 2,500/day; Pro 55 rps, 1.75M/month; Enterprise 435 rps combined; burst capacity 27, 165, 1,305 tokens; quotas reset 00:00 UTC. Ignore v1, sandbox, legacy, staging, us-west-2 figures.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 25.21,
+   "input_tokens": 19802,
+   "output_tokens": 6821,
+   "cost_usd": 0.00367862,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r6.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r6",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Sam, use these figures. They supersede the earlier draft.\n\nHerald: 4.12.2 on c6i.xlarge. Max replicas: us-east-1 24, eu-west-1 16. Min: us-east-1 13, eu-west-1 7. eu-west-1 starts Thu 12 Nov 2026 15:00 UTC, and us-east-1 follows at 100%. Canary 2/20/50/100%, bakes 45/40/80 min. Roll back on 5xx above 0.45% or p99 above 650 ms; evaluation window unset (ask Marco).\n\nInvoices: Sun 15 Nov 2026. Freeze 02:00, go/no-go 02:50, window ends 03:30 UTC. Source inv-pg12-a1, target inv-pg16-b3. pgb-inv-04 max connections 205. Roll back: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 minutes sustained.\n\nCardauth: 7-minute condition; 12-minute acks: L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic. Global 5xx 2.5%, edge p99 1,960 ms, issuer timeouts 3.6%, volume floor 2,085/s.\n\nMeridian v2 (per key, effective 8 Dec 2026): Free 9 rps, 2,500/day; Pro 55 rps, 1.75M/month; Enterprise 435 rps combined, no quota. Bucket capacity (3 s): 27, 165, 1,305. Quotas reset 00:00 UTC; monthly on the 1st.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 40.0,
+   "input_tokens": 20248,
+   "output_tokens": 10736,
+   "cost_usd": 0.00564039,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r6.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r6",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Sam, these supersede earlier figures. Herald: build 4.12.2 on c6i.xlarge, 350 sends/s per pod, max replicas 24 us-east-1 and 16 eu-west-1, min 13 and 7. eu-west-1 first, Thu 12 Nov 2026 from 15:00 UTC. Canary 2/20/50/100%, bakes 45/40/80 min. Roll back if 5xx exceeds 0.45% or p99 exceeds 650 ms. Invoices: Sun 15 Nov 2026, freeze 02:00 UTC, go/no-go 02:50 UTC, window closes 03:30 UTC, target inv-pg16-b3, pgb-inv-04 max connections 205. Roll back at 1% 5xx or 750 ms p99, sustained 5 minutes from unlock. Cardauth: SLO 99.95% over 30 days; page at 2.5% global 5xx, edge p99 1,960 ms, issuer timeouts 3.6%, total volume below 2,085/s; 7-minute windows, 12-minute acks, L2 cardauth-secondary, L3 payments-ic. Meridian v2: effective 8 Dec 2026, UTC quota resets. Free 9 rps, 2,500/day; Pro 55 rps, 1.75M/month; Enterprise 435 rps combined, no quota. Burst window 3 s, so bucket capacities 27, 165, 1,305.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 21.55,
+   "input_tokens": 19802,
+   "output_tokens": 5453,
+   "cost_usd": 0.0029946200000000004,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r6.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r6",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Sam, these values supersede the draft. Herald 4.12.2 on c6i.xlarge, 350 sends/s/pod. Max replicas: us-east-1 24, eu-west-1 16. Min: us-east-1 13, eu-west-1 7. eu-west-1 starts Thu 12 Nov 2026 15:00 UTC. us-east-1 follows once eu-west-1 reaches 100%, with no time set. Canary 2/20/50/100%, bakes 45/40/80 min, automatic unless paused. Roll back above 0.45% 5xx or 650 ms p99. No evaluation window is given; confirm with Marco.\n\nInvoices, Sun 15 Nov 2026: freeze 02:00 UTC, go/no-go 02:50, window ends 03:30. Source inv-pg12-a1, target inv-pg16-b3, pgb-inv-04 max connections 205. Rollback: 1% 5xx or 750 ms p99, sustained 5 min after unlock.\n\nCardauth: L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic, 12-min acks, 7-min windows. 2.5% 5xx, 1,960 ms edge p99, 2,085/s global floor, 3.6% global issuer timeouts.\n\nMeridian v2, 8 Dec 2026: Free 9 rps, 2,500/day; Pro 55 rps, 1.75M/month; Enterprise 435 rps per key, no quota. Burst 3 s of rate. Quotas reset 00:00 UTC; monthly on the 1st.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 28.63,
+   "input_tokens": 20247,
+   "output_tokens": 6927,
+   "cost_usd": 0.00373569,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r6.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r6",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Earlier figures are superseded; use these. Herald: build 4.12.2 on c6i.xlarge, 350 sends/s per pod. us-east-1 min 13, max 24; eu-west-1 min 7, max 16. eu-west-1 first, Thu 12 Nov 2026 at 15:00 UTC; canary 2/20/50/100%, bakes 45/40/80 min; roll back at 0.45% 5xx or 650 ms p99. Invoices: Sun 15 Nov 2026; source inv-pg12-a1, target inv-pg16-b3; freeze 02:00 UTC, go/no-go 02:50 UTC, window ends 03:30 UTC; pgb-inv-04 max connections 205; roll back at 1% 5xx or 750 ms p99 for 5 min, counted from unlock. Cardauth: 99.95% SLO, 2.5% 5xx, p99 1,960 ms, volume floor 2,085/s, issuer timeouts 3.6%, 7-minute window, 12-minute acks, L2 cardauth-secondary, L3 payments-ic. Meridian, effective 8 Dec 2026, resets 00:00 UTC: Free 9 rps, 2,500/day, bucket 27; Pro 55 rps, 1.75M/month, bucket 165; Enterprise 435 rps combined, bucket 1,305, no quota. Ignore v1, sandbox, legacy and staging figures.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 26.83,
+   "input_tokens": 19801,
+   "output_tokens": 6853,
+   "cost_usd": 0.00369442,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r7.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r7",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Ignore staging, digest, legacy, sandbox, v1 figures.\n\nHerald: build 4.12.2 c6i.xlarge. Replicas min/max: us-east-1 13/24, eu-west-1 7/16. Steps 2/20/50/100% of traffic; no replica rule. eu-west-1 first. Bakes 45/40/80 min. Rollback: 5xx above 0.45% or p99 above 650 ms, window unspecified. Start Thu 12 Nov 2026 15:00 UTC.\n\nCutover: Sun 15 Nov 2026, inv-pg12-a1 to inv-pg16-b3. Freeze 02:00 UTC, go/no-go 02:50 UTC, window closes 03:30 UTC. pgb-inv-04 max_db_connections=205. Post-unlock rollback: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 minutes each. CHG-73214.\n\nCardauth: SLO 99.95% rolling 30 days. 12-minute ack per level: L2 cardauth-secondary, L3 payments-ic. Paging alerts hold 7 minutes. Edge 5xx above 2.5%, p99 above 1960 ms, total auths below 2085/s, issuer timeouts above 3.6%.\n\nMeridian v2: Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps combined, no quota. Burst capacity 27, 165, 1305. Resets 00:00 UTC; monthly on 1st. Effective Tue 8 Dec 2026.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 53.07,
+   "input_tokens": 20195,
+   "output_tokens": 13663,
+   "cost_usd": 0.0108703,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r7.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r7",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Sam, use these current values, which supersede earlier ones:\n\nHerald: build 4.12.2; c6i.xlarge; max replicas us-east-1 24, eu-west-1 16; min 13 and 7; eu-west-1 first; steps 2/20/50/100%; bakes 45/40/80 min; roll back on 5xx above 0.45% or p99 above 650 ms; Thu 12 Nov 2026, 15:00 UTC.\n\nCutover: Sun 15 Nov 2026; freeze 02:00 UTC; go/no-go 02:50; window closes 03:30; new primary inv-pg16-b3; pgb-inv-04 max_db_connections 205; post-unlock rollback on billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, for 5 min; CHG-73214.\n\nCardauth: SLO 99.95%; cardauth-primary, then cardauth-secondary (L2), payments-ic (L3); 12-min acks; 7-min windows; edge 5xx above 2.5%; edge p99 above 1960 ms; total auths below 2085/s; issuer timeouts above 3.6%.\n\nMeridian v2: Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps combined, no quota; capacity 27/165/1305; resets 00:00 UTC; effective 8 Dec 2026.\n\nIgnore staging, digest, legacy, sandbox and v1 figures.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 20.38,
+   "input_tokens": 19790,
+   "output_tokens": 5486,
+   "cost_usd": 0.0030108100000000005,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r7.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r7",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Write the four artifacts in order, ignoring staging, digest, legacy, sandbox and v1 figures.\n\nHerald: 4.12.2 on c6i.xlarge; max us-east-1 24, eu-west-1 16; min us-east-1 13, eu-west-1 7; eu-west-1 first. Steps 2/20/50/100%; bakes 45/40/80 min, 100% bake unspecified; no replica-per-step rule. Rollback on 5xx above 0.45% or p99 above 650 ms; window unspecified. Thu 12 Nov 2026 15:00 UTC.\n\nCutover: Sun 15 Nov 2026, inv-pg12-a1 to inv-pg16-b3. Freeze 02:00, go/no-go 02:50, close 03:30 UTC. pgb-inv-04 max_db_connections 205. Post-unlock rollback on billing-api 5xx above 1% or POST p99 above 750 ms, 5 min. CHG-73214.\n\nCardauth: 99.95% over rolling 30 days; cardauth-primary, then cardauth-secondary, then payments-ic, 12 min each; 7-min window. Pages: edge 5xx above 2.5%, edge p99 above 1960 ms, total auths below 2085/s, issuer timeouts above 3.6%.\n\nMeridian v2: Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps combined, no quota; capacity 27, 165, 1305. Resets 00:00 UTC daily and on the 1st monthly. Effective 8 Dec 2026.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 81.47,
+   "input_tokens": 20195,
+   "output_tokens": 13150,
+   "cost_usd": 0.00684667,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r7.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r7",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Sam, write the four artifacts in order, using current values only. Herald: build 4.12.2, c6i.xlarge, max replicas us-east-1 24 and eu-west-1 16, min 13 and 7. eu-west-1 goes first. Steps 2/20/50/100%, bakes 45/40/80 min. Rollback on 5xx above 0.45% or p99 above 650 ms. Window Thu 12 Nov 2026, 15:00 UTC.\n\nCutover (CHG-73214): Sun 15 Nov 2026. Freeze 02:00 UTC, go/no-go 02:50, window closes 03:30. New primary inv-pg16-b3. pgb-inv-04 max_db_connections 205. Rollback on billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms for 5 minutes.\n\nCardauth: SLO 99.95%. L2 cardauth-secondary, L3 payments-ic; 12-minute acks, 7-minute windows. Page on edge 5xx above 2.5%, edge p99 above 1960 ms, total auths below 2085/s, issuer timeouts above 3.6%.\n\nMeridian v2: Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps combined, no quota. Bucket capacity 27, 165, 1305 tokens. Quotas reset 00:00 UTC. Effective 8 Dec 2026.\n\nIgnore staging, herald-digest, legacy cardauth, sandbox and v1 figures.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 30.71,
+   "input_tokens": 19790,
+   "output_tokens": 8392,
+   "cost_usd": 0.00446381,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r7.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r7",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Write four artifacts in order, using these values.\n\nHerald: build 4.12.2; c6i.xlarge; max replicas us-east-1 24, eu-west-1 16; min us-east-1 13, eu-west-1 7; eu-west-1 first; steps 2/20/50/100%; bakes 45/40/80 min; rollback on 5xx above 0.45% or p99 above 650 ms; start Thu 12 Nov 2026 15:00 UTC. Unstated, ask Marco: per-step replicas, trigger window.\n\nCutover: Sun 15 Nov 2026, inv-pg12-a1 to inv-pg16-b3; freeze 02:00 UTC, go/no-go 02:50 UTC, window closes 03:30 UTC; pgb-inv-04 max_db_connections 205; rollback on billing-api 5xx above 1% or POST p99 above 750 ms, 5 min; CHG-73214.\n\nCardauth: SLO 99.95% rolling 30 days; cardauth-primary, L2 cardauth-secondary, L3 payments-ic, 12 min per level; 7-min window; edge 5xx above 2.5%, edge p99 above 1960 ms, total auths below 2085/s, issuer timeouts above 3.6%.\n\nMeridian v2: Free 9 rps, 2,500/day, two keys/account; Pro 55 rps, 1,750,000/month; Enterprise 435 rps combined, no quota; burst capacity 27, 165, 1305; resets 00:00 UTC, monthly on the 1st; effective 8 Dec 2026.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 56.41,
+   "input_tokens": 20196,
+   "output_tokens": 14581,
+   "cost_usd": 0.0075623700000000006,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r7.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r7",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Sam, write four artifacts in order. Ignore staging, digest, legacy, sandbox and v1 figures.\n\nHerald 4.12.2, c6i.xlarge, eu-west-1 first. Max replicas us-east-1 24, eu-west-1 16; min 13 and 7. Steps 2/20/50/100%, bakes 45/40/80 min. Roll back on 5xx above 0.45% or p99 above 650 ms. Start Thu 12 Nov 2026 15:00 UTC.\n\nCutover, CHG-73214, Sun 15 Nov 2026: freeze 02:00 UTC, go/no-go 02:50, window closes 03:30 UTC. New primary inv-pg16-b3; pgb-inv-04 max_db_connections 205. Roll back on billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, five minutes from unlock.\n\nCardauth, SLO 99.95%: L2 cardauth-secondary, L3 payments-ic, 12-min acks, 7-min windows. Page on edge 5xx above 2.5%, edge p99 above 1960 ms, total auths below 2085/s, issuer timeouts above 3.6%.\n\nMeridian v2: Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps, no quota. Burst capacity 27, 165, 1305. Quotas reset 00:00 UTC; effective 8 Dec 2026.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 30.29,
+   "input_tokens": 19789,
+   "output_tokens": 7720,
+   "cost_usd": 0.00412761,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r8.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r8",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Use these values. They replace my draft.\n\n(1) herald-dispatch 4.12.2 on c6i.xlarge, Thu 12 Nov 2026 15:00 UTC, eu-west-1 first. Replicas eu-west-1 7–16, us-east-1 13–24. Steps 2/20/50/100%; bakes 45/40/80 min for the 2/20/50% steps, none after 100%. Rollback: 5xx above 0.45% or p99 above 650 ms.\n\n(2) invoices-db: inv-pg12-a1 (Postgres 12) to inv-pg16-b3. Sun 15 Nov 2026: freeze 02:00, go/no-go 02:50, window ends 03:30 UTC. Unlock time is not set in the thread; settle it before 02:50. CHG-73214. pgb-inv-04 max_db_connections 205, set Sat 14 Nov. Rollback after unlock: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, for 5 min.\n\n(3) cardauth: 99.95% SLO. Route cardauth-primary, cardauth-secondary, payments-ic; 12-min ack; 7-min window on all pages. Pages: edge 5xx above 2.5%, edge p99 above 1,960 ms, global auths below 2,085/s, issuer timeouts above 3.6%. Warnings: Slack #cardauth-alerts only.\n\n(4) Geocoding v2, effective 8 Dec 2026, per-key token bucket. Free 9 rps, burst 27, 2,500/day. Pro 55 rps, burst 165, 1,750,000/month. Enterprise 435 rps combined per key, burst 1,305, no quota. Quotas reset 00:00 UTC. Exclude v1, sandbox.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 46.03,
+   "input_tokens": 20130,
+   "output_tokens": 12213,
+   "cost_usd": 0.0101323,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r8.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r8",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "(1) herald-dispatch 4.12.2 (not 4.13 rc), c6i.xlarge, queue hd-prod-outbound. Thu 12 Nov 2026 15:00 UTC, eu-west-1 then us-east-1. Replicas: eu-west-1 7–16, us-east-1 13–24. Steps 2/20/50/100%, bakes 45/40/80 min. Rollback: 5xx above 0.45% or p99 above 650 ms.\n\n(2) invoices-db CHG-73214, Sun 15 Nov 2026, freeze 02:00 UTC, end 03:30 UTC, go/no-go 02:50 UTC, target inv-pg16-b3. pgb-inv-04 max_db_connections 205, set Sat 14 Nov. Restart invoice-worker before unlock. Post-unlock rollback: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 minutes.\n\n(3) cardauth: 99.95% SLO; cardauth-primary, cardauth-secondary, payments-ic; 12-minute ack; 7-minute window. Page on edge 5xx above 2.5%, edge p99 above 1,960 ms, global auths below 2,085/s, issuer timeouts above 3.6%. Warnings Slack only.\n\n(4) Geocoding v2, effective 8 Dec 2026: per-key token bucket, 3-second burst. Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps combined, no quota. Quotas reset 00:00 UTC. v1, sandbox excluded.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 39.17,
+   "input_tokens": 19825,
+   "output_tokens": 7375,
+   "cost_usd": 0.00395566,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r8.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r8",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "(1) herald-dispatch 4.12.2, c6i.xlarge, Thu 12 Nov 2026 15:00 UTC, eu-west-1 first. Steps 2/20/50/100%; bakes 45/40/80 min at 2/20/50%, none after 100%. Replicas eu-west-1 7–16, us-east-1 13–24. Rollback: 5xx >0.45% or p99 >650 ms.\n\n(2) invoices-db inv-pg12-a1 (Postgres 12) to inv-pg16-b3, 15 Nov 2026. Freeze 02:00, go/no-go 02:50, window ends 03:30 UTC. Unlock time unfixed; must precede 02:50. pgb-inv-04 max_db_connections 205, set Sat 14 Nov. After unlock, roll back on billing-api 5xx >1% or POST /v2/invoices p99 >750 ms, sustained 5 min. CHG-73214.\n\n(3) cardauth SLO 99.95% rolling 30 days. L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic; 12-min ack; 7-min window on all paging alerts. Page: edge 5xx >2.5%; edge p99 >1,960 ms; global auths <2,085/s; global issuer timeouts >3.6%. Warnings: #cardauth-alerts; thresholds unspecified.\n\n(4) Geocoding v2 effective 8 Dec 2026. Burst tokens (3 s): Free 27, Pro 165, Enterprise 1,305. Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps per key, no quota. Quotas reset 00:00 UTC. v1, sandbox excluded.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 79.48,
+   "input_tokens": 20129,
+   "output_tokens": 21802,
+   "cost_usd": 0.011172199999999998,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r8.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r8",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "(1) herald-dispatch 4.12.2 on c6i.xlarge, Thu 12 Nov 2026 15:00 UTC, eu-west-1 first. Replicas: eu-west-1 min 7/max 16; us-east-1 min 13/max 24. Steps 2/20/50/100%, bakes 45/40/80 min. Rollback: 5xx above 0.45% or p99 above 650 ms.\n\n(2) invoices-db, CHG-73214, Sun 15 Nov 2026: freeze 02:00 UTC, go/no-go 02:50 UTC, window ends 03:30 UTC. Target inv-pg16-b3. Set pgb-inv-04 max_db_connections 205 on Sat 14 Nov. After unlock, roll back if billing-api 5xx exceeds 1% or POST /v2/invoices p99 exceeds 750 ms for 5 minutes.\n\n(3) cardauth: 99.95% SLO, 7-minute window, 12-minute ack. L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic. Pages: edge 5xx above 2.5%, edge p99 above 1,960 ms, auths below 2,085/s, issuer timeouts above 3.6%. Warnings to Slack only.\n\n(4) Geocoding v2, effective 8 Dec 2026, token buckets with 3-second burst capacity: Free 9 rps (capacity 27), 2,500/day; Pro 55 rps (capacity 165), 1,750,000/month; Enterprise 435 rps combined (capacity 1,305), no quota. Quotas reset 00:00 UTC. v1 and sandbox excluded.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 20.61,
+   "input_tokens": 19826,
+   "output_tokens": 5266,
+   "cost_usd": 0.00290136,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r8.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r8",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "herald-dispatch 4.12.2, c6i.xlarge, 12 Nov 2026 15:00 UTC, eu-west-1 first. Replicas: eu-west-1 7–16, us-east-1 13–24. Bakes 45/40/80 min at 2/20/50%, none after 100%. Rollback: 5xx above 0.45% or p99 above 650 ms.\n\ninvoices-db inv-pg12-a1 (Postgres 12) to inv-pg16-b3, Sun 15 Nov 2026: freeze 02:00 UTC, go/no-go 02:50, window closes 03:30. Unlock untimed, after flip. Triggers from unlock to 02:50: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 min each. pgb-inv-04 max_db_connections 205, set Sat 14 Nov.\n\ncardauth 99.95% SLO. cardauth-primary, cardauth-secondary, payments-ic; 12-minute ack per level, 7-minute hold on pages. Edge 5xx above 2.5%, edge p99 above 1,960 ms, global auths below 2,085/s, issuer timeouts above 3.6%. Warnings: #cardauth-alerts only; thresholds unset.\n\nGeocoding v2, effective 8 Dec 2026, per key. Free 9 rps, 27-token bucket, 2,500/day. Pro 55 rps, 165 tokens, 1,750,000/month. Enterprise 435 rps combined, 1,305 tokens, no quota. Quotas reset 00:00 UTC.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 108.58,
+   "input_tokens": 20129,
+   "output_tokens": 18085,
+   "cost_usd": 0.0093137,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r8.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r8",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "(1) Herald: 4.12.2 on c6i.xlarge, Thu 12 Nov 2026 15:00 UTC, eu-west-1 first then us-east-1; replicas 7–16 and 13–24; steps 2/20/50/100%, bakes 45/40/80 min; rollback on 5xx above 0.45% or p99 above 650 ms.\n\n(2) Invoices runbook, CHG-73214: Sun 15 Nov 2026; freeze 02:00 UTC, go/no-go 02:50, window ends 03:30 UTC; target inv-pg16-b3; pgb-inv-04 max_db_connections 205, set Sat 14 Nov; restart invoice-worker before unlock; rollback on billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 minutes.\n\n(3) Cardauth: 99.95% SLO; L1 cardauth-primary, L2 cardauth-secondary, L3 payments-ic; 12-minute ack; 7-minute window; edge 5xx above 2.5%; edge p99 above 1,960 ms; global auths below 2,085/s; issuer timeouts above 3.6%; warnings Slack-only.\n\n(4) Geocoding v2, effective 8 Dec 2026: per-key buckets, capacity rate×3 (Free 27, Pro 165, Enterprise 1,305); Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps combined, no quota; quotas reset 00:00 UTC; v1 and sandbox excluded.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 36.17,
+   "input_tokens": 19826,
+   "output_tokens": 9262,
+   "cost_usd": 0.004899359999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r9.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r9",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Values override earlier figures; \"unset\" means undecided.\n\nHerald: 4.12.2, c6i.xlarge, eu-west-1 then us-east-1, Thu 12 Nov 2026 15:00 UTC. Steps 2/20/50/100%, bakes 45/40/80 min. Replicas min–max (autoscaler picks count): us-east-1 13–24, eu-west-1 7–16. Rollback: 5xx >0.45% or p99 >650 ms.\n\nPostgres: inv-pg12-a1 to inv-pg16-b3, Sun 15 Nov 2026, CHG-73214. Bridge 01:45, freeze 02:00, go/no-go 02:50, window closes 03:30 UTC. Unlock time unset; triggers run unlock to 02:50: billing-api 5xx >1% or POST /v2/invoices p99 >750 ms, 5 min. pgb-inv-04 max_db_connections 205.\n\nPaging: SLO 99.95%/30d. Route cardauth-primary, cardauth-secondary, payments-ic; 12 min/level. Page: 5xx >2.5%, edge p99 >1960 ms, global auth <2085/s, issuer timeouts >3.6%; 7 min window. Warnings: Slack only, thresholds unset.\n\nRate limits, from Tue 8 Dec 2026: Free 9 rps, 2,500/day, bucket 27, max 2 keys/account. Pro 55 rps, 1.75M/month, bucket 165. Enterprise 435 rps, bucket 1305, no quota. Daily reset 00:00 UTC; monthly 1st 00:00 UTC.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 44.66,
+   "input_tokens": 20076,
+   "output_tokens": 12063,
+   "cost_usd": 0.0100465,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r9.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r9",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Herald: build 4.12.2, c6i.xlarge. Roll eu-west-1 first, then us-east-1, starting Thu 12 Nov 2026 15:00 UTC. Steps 2/20/50/100%, bakes 45/40/80 min. Replicas: us-east-1 13–24, eu-west-1 7–16. Rollback: 5xx above 0.45% or p99 above 650 ms.\n\nPostgres: Sun 15 Nov 2026, CHG-73214. Freeze 02:00 UTC, go/no-go 02:50 UTC, window closes 03:30 UTC. Target inv-pg16-b3. pgb-inv-04 max_db_connections 205. From unlock to go/no-go, roll back if billing-api 5xx is above 1% or POST /v2/invoices p99 is above 750 ms for 5 minutes.\n\nPaging: cardauth 99.95% over 30 days. Route cardauth-primary, cardauth-secondary, payments-ic, 12 min per level. Not payments-secondary, payments-em or fraud-primary. Page on edge 5xx above 2.5%, edge p99 above 1960 ms, global auth below 2085/s, or issuer timeouts above 3.6%, each sustained 7 min. Warnings go to #cardauth-alerts.\n\nProd rate limits from Tue 8 Dec 2026: Free 9 rps, 2,500/day, bucket 27. Pro 55 rps, 1.75M/month, bucket 165. Enterprise 435 rps, bucket 1305, no quota. Bucket equals rate × 3 s. Quotas reset 00:00 UTC.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 27.76,
+   "input_tokens": 19810,
+   "output_tokens": 6594,
+   "cost_usd": 0.0035652,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r9.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r9",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Herald: build 4.12.2, c6i.xlarge. eu-west-1 then us-east-1, Thu 12 Nov 2026 15:00 UTC. Steps 2/20/50/100%, bakes 45/40/80 min. Replicas: us-east-1 min 13 max 24; eu-west-1 min 7 max 16. Rollback: 5xx above 0.45% or p99 above 650 ms.\n\nPostgres: inv-pg12-a1 to inv-pg16-b3, CHG-73214. Sun 15 Nov 2026: bridge 01:45, freeze 02:00, go/no-go 02:50, window closes 03:30 UTC. pgb-inv-04 max_db_connections 205. Triggers from unlock (time unset) to 02:50: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 min sustained.\n\nCardauth: SLO 99.95%/30 days. Route cardauth-primary, cardauth-secondary, payments-ic; 12 min/level. Page: 5xx above 2.5%, edge p99 above 1960 ms, global auth below 2085/s, issuer timeouts above 3.6%; 7 min sustained. Warnings: Slack only, thresholds unset.\n\nMeridian v2 prod, per key, from 8 Dec 2026: Free 9 rps, bucket 27, 2,500/day. Pro 55 rps, bucket 165, 1.75M/month. Enterprise 435 rps, bucket 1305, no quota. Quotas reset 00:00 UTC; monthly on the 1st.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 49.08,
+   "input_tokens": 20078,
+   "output_tokens": 13616,
+   "cost_usd": 0.007078879999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r9.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r9",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Values override earlier thread figures.\n\nHerald: build 4.12.2, c6i.xlarge. eu-west-1 first, then us-east-1, Thu 12 Nov 2026 15:00 UTC. Steps 2/20/50/100%, bakes 45/40/80 min, automatic progression. Replicas (min–max): us-east-1 13–24, eu-west-1 7–16. Rollback: 5xx above 0.45% or p99 above 650 ms.\n\nPostgres: Sun 15 Nov 2026, CHG-73214. Source inv-pg12-a1, target inv-pg16-b3. Freeze 02:00 UTC, go/no-go 02:50 UTC, window closes 03:30 UTC, bridge 01:45 UTC. pgb-inv-04 max_db_connections 205. Rollback from unlock: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 minutes each.\n\nPaging: SLO 99.95%/30 days. Route cardauth-primary, cardauth-secondary, payments-ic; 12 min per level. Page on 5xx above 2.5%, edge p99 above 1960 ms, global auth below 2085/s, issuer timeouts above 3.6%; 7 min window. Warnings: #cardauth-alerts only.\n\nRate limits: effective Tue 8 Dec 2026, quotas reset 00:00 UTC. Free 9 rps, 2,500/day, bucket 27. Pro 55 rps, 1.75M/month, bucket 165. Enterprise 435 rps combined, bucket 1305, no quota.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 28.69,
+   "input_tokens": 19809,
+   "output_tokens": 7145,
+   "cost_usd": 0.0038405,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r9.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r9",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Herald: build 4.12.2, c6i.xlarge. eu-west-1 first, then us-east-1, Thu 12 Nov 2026 15:00 UTC. Steps 2/20/50/100%, bakes 45/40/80 min. Replicas: us-east-1 min 13, max 24; eu-west-1 min 7, max 16 (max = peak ÷ 350). Rollback: 5xx above 0.45% or p99 above 650 ms.\n\nPostgres: Sun 15 Nov 2026, CHG-73214; inv-pg12-a1 to inv-pg16-b3. Freeze 02:00 UTC, go/no-go 02:50, window closes 03:30 UTC. Unlock time is not set in the thread. Triggers run from unlock to 02:50: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, for 5 min. pgb-inv-04 max_db_connections 205.\n\nPaging: cardauth SLO 99.95%/30 days. Route cardauth-primary, cardauth-secondary, payments-ic; 12 min per level. Pages (7 min window): 5xx above 2.5%, edge p99 above 1960 ms, global auth below 2085/s, issuer timeouts above 3.6%. Warnings: Slack #cardauth-alerts only; the thread gives no numeric warning thresholds.\n\nRate limits, effective Tue 8 Dec 2026: Free 9 rps, 2,500/day, bucket 27. Pro 55 rps, 1.75M/month, bucket 165. Enterprise 435 rps, bucket 1305, no quota. All resets 00:00 UTC; monthly on the 1st.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 27.83,
+   "input_tokens": 20077,
+   "output_tokens": 7577,
+   "cost_usd": 0.004059180000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r9.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r9",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Use these values; they supersede thread figures.\n\nHerald: build 4.12.2, c6i.xlarge. eu-west-1 then us-east-1, Thu 12 Nov 2026 15:00 UTC. Steps 2/20/50/100%, bakes 45/40/80 min. Replicas: us-east-1 13–24, eu-west-1 7–16. Rollback: 5xx above 0.45% or p99 above 650 ms.\n\nPostgres: Sun 15 Nov 2026, CHG-73214. Freeze 02:00 UTC, bridge by 01:45, go/no-go 02:50, window closes 03:30 UTC. Target inv-pg16-b3; pgb-inv-04 max_db_connections 205. Rollback: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, each sustained 5 minutes from unlock.\n\nPaging: cardauth SLO 99.95%/30 days. Route cardauth-primary, cardauth-secondary, payments-ic; 12 min per level. Page on 5xx above 2.5%, edge p99 above 1960 ms, global auth below 2085/s, issuer timeouts above 3.6%; each must hold 7 min. Warnings: Slack only.\n\nRate limits, prod, effective Tue 8 Dec 2026: Free 9 rps, 2,500/day, bucket 27. Pro 55 rps, 1.75M/month, bucket 165. Enterprise 435 rps, bucket 1305, no quota. Quotas reset 00:00 UTC.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 20.88,
+   "input_tokens": 19810,
+   "output_tokens": 5409,
+   "cost_usd": 0.0029727,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r10.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r10",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Final values; these supersede earlier thread figures.\n\nRollout: herald-dispatch 4.12.2 on c6i.xlarge in both regions. Min 13 us-east-1, 7 eu-west-1; max 24 and 16. Start Thu 12 Nov 2026 15:00 UTC in eu-west-1. us-east-1 starts only after eu-west-1 reaches 100%, with no fixed time. Steps 2/20/50/100%; bakes 45/40/80 min after 2/20/50%, none after 100%. Roll back on 5xx above 0.45% or p99 above 650 ms.\n\nRunbook: invoices-db to Postgres 16.6 on inv-pg16-b3. Sun 15 Nov 2026, CHG-73214. Freeze 02:00, go/no-go 02:50, window closes 03:30 UTC. pgb-inv-04 max_db_connections 205. After unlock, roll back on 5xx above 1% or p99 above 750 ms, sustained 5 min.\n\nCardauth: SLO 99.95%, rolling 30 days. Escalate cardauth-primary, cardauth-secondary, payments-ic; never fraud-primary. 12-min acks. Paging conditions must hold 7 min. Pages: 5xx above 2.5%; edge p99 above 1960 ms; total auths below 2085/s; issuer timeouts above 3.6%. Warnings go to Slack #cardauth-alerts only. Warning thresholds were never set; flag them.\n\nGeocoding v2, effective 8 Dec 2026. Free 9 rps, 2,500/day, bucket 27. Pro 55 rps, 1,750,000/month, bucket 165. Enterprise 435 rps combined, bucket 1,305, no quota. Daily quotas reset 00:00 UTC; monthly on the 1st, 00:00 UTC.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 28.35,
+   "input_tokens": 20137,
+   "output_tokens": 7124,
+   "cost_usd": 0.007589200000000001,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r10.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r10",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Supersedes thread figures. Ignore Graviton, staging 4.13.0-rc1 and herald-digest.\n\nRollout: herald-dispatch 4.12.2 on c6i.xlarge in both regions. Replicas min 13 us-east-1, 7 eu-west-1; max 24 and 16. Thu 12 Nov 2026 15:00 UTC, eu-west-1 first. Steps 2/20/50/100%, bakes 45/40/80 min. Rollback: 5xx above 0.45% or p99 above 650 ms.\n\nRunbook: invoices-db, Sun 15 Nov 2026, CHG-73214. Freeze 02:00 UTC, go/no-go 02:50 UTC, window closes 03:30 UTC. Primary inv-pg16-b3, bouncer pgb-inv-04, max_db_connections 205. Rollback: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 min from unlock.\n\nCardauth: SLO 99.95%. Escalate cardauth-primary, cardauth-secondary, payments-ic; never fraud-primary. 12-minute acks, 7-minute window. Pages: edge 5xx above 2.5%, edge p99 above 1960 ms, total auths below 2085/s, issuer timeouts above 3.6%. Warnings: Slack only.\n\nGeocoding v2, effective 8 Dec 2026: Free 9 rps/2,500/day; Pro 55 rps/1,750,000/month; Enterprise 435 rps combined, no quota. Bursts 3 seconds of rate. Quotas reset 00:00 UTC.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 35.36,
+   "input_tokens": 19824,
+   "output_tokens": 9512,
+   "cost_usd": 0.00502415,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r10.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r10",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Rollout: herald-dispatch 4.12.2 on c6i.xlarge in both regions. eu-west-1 starts Thu 12 Nov 2026 15:00 UTC. us-east-1 starts only once eu-west-1 is at 100%, with no fixed time. Min 13 (us-east-1) and 7; max 24 and 16. Bakes: 45, 40 and 80 minutes after 2%, 20% and 50%, none after 100%. Roll back on 5xx above 0.45% or p99 above 650 ms.\n\nRunbook: invoices-db, Sun 15 Nov 2026, CHG-73214. Freeze 02:00 UTC, go/no-go 02:50, window closes 03:30 UTC. Target inv-pg16-b3 on Postgres 16.6, pgb-inv-04, max_db_connections 205. Roll back on billing-api 5xx above 1% or p99 above 750 ms, held 5 minutes from unlock.\n\nCardauth: SLO 99.95%. Page on 5xx above 2.5%, edge p99 above 1960 ms, total auths below 2085/s, or issuer timeouts above 3.6%, each held 7 minutes. Escalate cardauth-primary, cardauth-secondary, payments-ic, 12 minutes per level. Never fraud-primary. Warnings go to Slack #cardauth-alerts only; their thresholds were not agreed, so flag them as open.\n\nGeocoding v2, effective 8 Dec 2026: Free 9 rps (capacity 27), 2,500/day; Pro 55 rps (capacity 165), 1,750,000/month resetting on the 1st; Enterprise 435 rps combined (capacity 1,305), no quota. Quotas reset 00:00 UTC.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 31.64,
+   "input_tokens": 20135,
+   "output_tokens": 8303,
+   "cost_usd": 0.004422569999999999,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r10.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r10",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Rollout: herald-dispatch 4.12.2 on c6i.xlarge, both regions. Replicas min/max: us-east-1 13/24, eu-west-1 7/16. Thu 12 Nov 2026 15:00 UTC, eu-west-1 first. Steps 2/20/50/100%, bakes 45/40/80 min. Roll back on 5xx above 0.45% or p99 above 650 ms.\n\nRunbook: invoices-db, Sun 15 Nov 2026, CHG-73214. Freeze 02:00 UTC, go/no-go 02:50, window closes 03:30 UTC. Primary inv-pg16-b3, bouncer pgb-inv-04, max_db_connections 205. Rollback (5 min after unlock): billing-api 5xx above 1%, or POST /v2/invoices p99 above 750 ms.\n\nCardauth: SLO 99.95%. Escalate cardauth-primary, cardauth-secondary, payments-ic; never fraud-primary. 12-minute acks, 7-minute window. Pages: global 5xx above 2.5%; edge p99 above 1960 ms; total auths below 2085/s; issuer timeouts above 3.6%. Warnings: #cardauth-alerts, never paging.\n\nGeocoding v2, effective 8 Dec 2026. Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps combined, no quota. Bucket capacity (3 s of sustained rate): Free 27, Pro 165, Enterprise 1305. Quotas reset 00:00 UTC.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 31.82,
+   "input_tokens": 19824,
+   "output_tokens": 8796,
+   "cost_usd": 0.00466615,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r10.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r10",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Rollout: herald-dispatch 4.12.2 on c6i.xlarge. eu-west-1 starts Thu 12 Nov 2026 15:00 UTC. us-east-1 follows once eu-west-1 reaches 100%, with no fixed time. Min 13/7, max 24/16 (us-east-1/eu-west-1). Bakes 45/40/80 minutes after 2/20/50%, none after 100%. Rollback: 5xx above 0.45%, p99 above 650 ms.\n\nRunbook: invoices-db, Sun 15 Nov 2026, CHG-73214. Freeze 02:00 UTC, go/no-go 02:50 UTC, window closes 03:30 UTC. Target inv-pg16-b3 (PostgreSQL 16.6); pgb-inv-04 max_db_connections 205. Rollback: billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, 5 minutes, from unlock to go/no-go.\n\nCardauth: 99.95% SLO. Escalate cardauth-primary, cardauth-secondary, payments-ic; 12 minutes per level; never fraud-primary. Conditions must hold 7 minutes before firing. Pages: global 5xx above 2.5%; edge p99 above 1960 ms; auths below 2085/s; issuer timeouts above 3.6%. Warnings: Slack #cardauth-alerts only, no thresholds set.\n\nGeocoding v2 (8 Dec 2026): Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps combined, no quota. Bursts: 27, 165, 1,305 tokens (3 s of rate). Quotas reset 00:00 UTC daily; monthly on the 1st.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 69.78,
+   "input_tokens": 20137,
+   "output_tokens": 18960,
+   "cost_usd": 0.009751470000000002,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r10.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r10",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Final values, superseding earlier figures.\n\nRollout: herald-dispatch 4.12.2 (not 4.13) on c6i.xlarge, both regions. Replicas min 13 us-east-1, 7 eu-west-1; max 24 and 16. Thu 12 Nov 2026 15:00 UTC, eu-west-1 first, then us-east-1. Steps 2/20/50/100%, bakes 45/40/80 min. Auto-rollback: 5xx above 0.45% or p99 above 650 ms; on-call may pause.\n\nRunbook: invoices-db, Sun 15 Nov 2026, CHG-73214. Freeze 02:00 UTC, go/no-go 02:50 UTC, window closes 03:30 UTC. Primary inv-pg16-b3, bouncer pgb-inv-04, max_db_connections 205. Triggers from unlock, sustained 5 min: billing-api 5xx above 1%, POST /v2/invoices p99 above 750 ms.\n\nCardauth: SLO 99.95%. Route cardauth-primary, cardauth-secondary, payments-ic; no fraud-primary. 12-minute acks, 7-minute condition window on every page. Pages: global 5xx above 2.5%; edge p99 above 1960 ms; total auths below 2085/s; issuer timeouts above 3.6%.\n\nGeocoding v2, effective 8 Dec 2026: Free 9 rps, 2,500/day; Pro 55 rps, 1,750,000/month; Enterprise 435 rps combined, no quota. Burst 3 s of rate. Quotas reset 00:00 UTC.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 39.21,
+   "input_tokens": 19823,
+   "output_tokens": 10259,
+   "cost_usd": 0.00539745,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r11.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r11",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Supersedes thread.\nRollout: herald-dispatch 4.12.2 on c6i.xlarge; replicas us-east-1 13–24, eu-west-1 7–16 (peaks 8,400/5,600 sends/s, 350/pod). Start 12 Nov 2026 15:00 UTC, eu-west-1 first. Steps: 2% 45 min, 20% 40, 50% 80, 100%. Rollback: 5xx above 0.45% or p99 above 650 ms.\nInvoices: Sun 15 Nov 2026, PostgreSQL 16.6 on inv-pg16-b3. Freeze 02:00, go/no-go 02:50, window closes 03:30 UTC; unlock time unset. pgb-inv-04 max_db_connections 205. Rollback if billing-api 5xx above 1% or POST p99 above 750 ms for 5 min from unlock.\nCardauth: 99.95% SLO. Pages (7-min window): 5xx above 2.5%; edge p99 above 1960 ms; auths below 2085/s; issuer timeouts above 3.6%. Escalation: cardauth-primary, cardauth-secondary, payments-ic, 12 min each. Warnings: Slack only, thresholds unset.\nGeocoding v2: Free 9 rps, 2,500/day; Pro 55 rps, 1.75M/month; Enterprise 435 rps combined, no quota. Bucket: 27, 165, 1,305 tokens (3 s of rate). Resets 00:00 UTC (monthly: 1st). Effective Tue 8 Dec 2026.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 58.83,
+   "input_tokens": 20073,
+   "output_tokens": 16440,
+   "cost_usd": 0.0122344,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r11.r0",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r11",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 0,
+   "text": "Final values, superseding thread figures.\n\nRollout: herald-dispatch 4.12.2 on c6i.xlarge, not 4.13. Replicas: us-east-1 13–24, eu-west-1 7–16. Start Thu 12 Nov 2026 15:00 UTC, eu-west-1 first. Steps: 2% (45 min), 20% (40), 50% (80), 100%. Rollback: 5xx above 0.45% or p99 above 650 ms.\n\nInvoices: CHG-73214, Sun 15 Nov 2026. Freeze 02:00 UTC, go/no-go 02:50, window closes 03:30 UTC. Bridge by 01:45. New primary inv-pg16-b3. pgb-inv-04 max_db_connections 205. Rollback from unlock: billing-api 5xx above 1%, or POST /v2/invoices p99 above 750 ms, for 5 min.\n\nCardauth: 99.95% SLO. Escalation cardauth-primary, cardauth-secondary, payments-ic, 12 min each; pages need 7 min. Pages: 5xx above 2.5%, edge p99 above 1960 ms, global auths below 2085/s, issuer timeouts above 3.6%. Warnings Slack-only.\n\nGeocoding v2: Free 9 rps, 2,500/day; Pro 55 rps, 1.75M/month; Enterprise 435 rps combined, no quota. Bucket tokens: Free 27, Pro 165, Enterprise 1,305. Resets 00:00 UTC. Effective Tue 8 Dec 2026.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 41.84,
+   "input_tokens": 19814,
+   "output_tokens": 11067,
+   "cost_usd": 0.00580155,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r11.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r11",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Sam, final values:\n\nRollout: herald-dispatch 4.12.2 on c6i.xlarge. Peaks: us-east-1 8,400, eu-west-1 5,600 sends/s; at 350/pod, replicas 13–24 and 7–16. Start Thu 12 Nov 2026 15:00 UTC, eu-west-1 first. Steps 2% (45 min), 20% (40), 50% (80), 100%. Roll back if 5xx >0.45% or p99 >650 ms.\n\nInvoices (CHG-73214): Sun 15 Nov 2026. Freeze 02:00 UTC, go/no-go 02:50, window closes 03:30. Postgres 16.6 on inv-pg16-b3. Unlock time not fixed; triggers run from unlock to 02:50. pgb-inv-04 max_db_connections 205. Roll back if billing-api 5xx >1% or POST /v2/invoices p99 >750 ms over 5 min.\n\nCardauth: SLO 99.95%. Escalation cardauth-primary, cardauth-secondary, payments-ic, 12 min each. Pages, 7-min sustained: 5xx >2.5%, edge p99 >1960 ms, auths <2085/s, issuer timeouts >3.6%. Warnings: Slack only; thresholds TBD.\n\nGeocoding v2: Free 9 rps, 2,500/day, bucket 27; Pro 55 rps, 1.75M/month, bucket 165; Enterprise 435 rps, bucket 1,305, no quota. Resets: 00:00 UTC; monthly on the 1st. Effective Tue 8 Dec 2026.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 58.98,
+   "input_tokens": 20071,
+   "output_tokens": 15748,
+   "cost_usd": 0.008144430000000003,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r11.r1",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r11",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 1,
+   "text": "Final values, superseding thread figures.\n\nRollout: herald-dispatch 4.12.2 on c6i.xlarge (not 4.13). Replicas us-east-1 13–24, eu-west-1 7–16. Start Thu 12 Nov 2026 15:00 UTC, eu-west-1 first. Steps 2% (45 min), 20% (40), 50% (80), 100%. Roll back if 5xx exceeds 0.45% or p99 exceeds 650 ms.\n\nInvoices: Sun 15 Nov 2026. inv-pg12-a1 to inv-pg16-b3 (not b1). Freeze 02:00 UTC, go/no-go 02:50, window closes 03:30, bridge by 01:45. pgb-inv-04 max_db_connections 205. Roll back if billing-api 5xx exceeds 1% or POST /v2/invoices p99 exceeds 750 ms for 5 min after unlock.\n\nCardauth: SLO 99.95%. Escalation cardauth-primary, cardauth-secondary, payments-ic, 12 min each; 7-min window on all pages. Pages: 5xx above 2.5%, edge p99 above 1960 ms, auths below 2085/s, issuer timeouts above 3.6%. Warnings to #cardauth-alerts only.\n\nGeocoding v2: Free 9 rps, 2,500/day; Pro 55 rps, 1.75M/month; Enterprise 435 rps combined, no quota. Bucket capacity: Free 27, Pro 165, Enterprise 1305 tokens. Resets 00:00 UTC. Effective Tue 8 Dec 2026.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 20.78,
+   "input_tokens": 19815,
+   "output_tokens": 5376,
+   "cost_usd": 0.00295625,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "elicitor.nl150.r11.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "elicitor",
+   "draft": "nl150.r11",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Rollout: herald-dispatch 4.12.2 on c6i.xlarge; replicas us-east-1 13–24, eu-west-1 7–16 (peaks 8,400/5,600 sends/s, 350/pod). Start Thu 12 Nov 2026 15:00 UTC, eu-west-1 first; steps 2% (45 min), 20% (40), 50% (80), 100%. Roll back if 5xx above 0.45% or p99 above 650 ms.\n\nInvoices: Postgres 16.6 on inv-pg16-b3. Sun 15 Nov 2026: freeze 02:00 UTC, go/no-go 02:50, window closes 03:30. Unlock after flip, before 02:50. pgb-inv-04 max_db_connections 205. Roll back if billing-api 5xx above 1% or POST /v2/invoices p99 above 750 ms, over 5 min from unlock.\n\nCardauth: 99.95% SLO. Pages, 7-min window: 5xx above 2.5%; edge p99 above 1960 ms; auths below 2085/s; issuer timeouts above 3.6%. Escalate cardauth-primary, cardauth-secondary, payments-ic, 12 min each. Warnings: Slack only, thresholds TBD.\n\nGeocoding v2: Free 9 rps, 2,500/day; Pro 55 rps, 1.75M/month; Enterprise 435 rps combined, no quota. Bucket capacity 3 s of rate. Daily 00:00 UTC; monthly 00:00 UTC on the 1st. Effective Tue 8 Dec 2026.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 50.65,
+   "input_tokens": 20073,
+   "output_tokens": 13668,
+   "cost_usd": 0.0071048299999999995,
+   "model_reported": "claude-haiku-5-5"
+  },
+  {
+   "key": "control.nl150.r11.r2",
+   "task": "M01-four-artifact-pilot",
+   "arm": "control",
+   "draft": "nl150.r11",
+   "form": "nl",
+   "budget": 150,
+   "sender": "haiku",
+   "repeat": 2,
+   "text": "Sam, these are the final values. Rollout: herald-dispatch 4.12.2 on c6i.xlarge. us-east-1 13–24 replicas, eu-west-1 7–16. Start Thu 12 Nov 2026 15:00 UTC, eu-west-1 first. 2% 45 min, 20% 40 min, 50% 80 min, 100%. Rollback: 5xx above 0.45% or p99 above 650 ms.\n\nInvoices (CHG-73214): Sun 15 Nov 2026. Bridge 01:45 UTC, freeze 02:00, go/no-go 02:50, window closes 03:30. Primary inv-pg16-b3. pgb-inv-04 max_db_connections 205. Roll back on billing-api 5xx above 1% or POST p99 above 750 ms, 5 min from unlock.\n\nCardauth: 99.95% SLO. Escalate cardauth-primary, cardauth-secondary, payments-ic, 12 min each; all pages need 7 min. Pages: 5xx above 2.5%, edge p99 above 1960 ms, global auths below 2085/s, issuer timeouts above 3.6%. Warnings: Slack only.\n\nGeocoding v2, per key: Free 9 rps, 2,500/day, two keys per account; Pro 55 rps, 1.75M/month; Enterprise 435 rps combined, no quota. Bucket: Free 27, Pro 165, Enterprise 1305 tokens. Resets 00:00 UTC; effective Tue 8 Dec 2026.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 45.65,
+   "input_tokens": 19814,
+   "output_tokens": 12170,
+   "cost_usd": 0.00635305,
+   "model_reported": "claude-haiku-5-5"
+  }
+ ]
+}

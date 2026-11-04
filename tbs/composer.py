@@ -146,6 +146,62 @@ class ConceptPacket:
             lines.append("")
         return "\n".join(lines).rstrip() + "\n"
 
+    def render_compact(self) -> str:
+        """Plain-text rendering with the meaning of ``render_markdown`` and none of its structure.
+
+        One line per concept (``Name (kind): definition`` then labelled fields); relations named
+        by the target's name; no hash, sender, receiver, ids or headings (the JSON form stays
+        authoritative and carries the hashes). The status line and questions appear only when
+        the packet is not ready. Every example and counterexample has its own label, so no item
+        is read outside its label's scope.
+
+        EXP-0017 (24 condensed packets, haiku receivers, concurrent markdown control): 7.2% fewer
+        receiver input tokens, required failures 6/792 vs 7/792 (non-inferior at a 1-point
+        margin), no real forbidden-value use in either form. Costs: receivers copied
+        counterexamples into "excluded" lists far more often (51 set-aside matches vs 13), and
+        (exploratory) wrote about 6% more output tokens, so input plus output was flat (+0.6%)
+        and cost per call rose. Opt-in only: ``render_markdown`` stays the default.
+        """
+        names = {c.id: c.name for c in self.concepts}
+        lines = [f"Handoff: {self.intent}"]
+        if self.status != "ready":
+            lines.append("Not ready. Clarify before acting:")
+            lines += [f"- {names.get(cid, cid)}: {q}" for cid, q in self.open_questions]
+            lines += [f"- {names.get(cid, cid)} needs a definition" for cid in self.missing_definitions]
+        for c in self.concepts:
+            kind = c.kind if c.id in self.primary else f"{c.kind}, context"
+            parts = [f"{c.name} ({kind}):" + (f" {c.definition}" if c.definition else "")]
+            cons = [k for k in c.constraints if k != c.definition]
+            if cons:
+                parts.append("Must: " + " ".join(_end(k) for k in cons))
+            for k, v in c.attributes.items():
+                if k == "answers" and isinstance(v, dict):
+                    parts.append("Clarified: " + " ".join(_end(f"{q} -> {a}") for q, a in v.items()))
+                else:
+                    parts.append(f"{_label(k)}: {v}")
+            parts += [f"Example: {e}" for e in c.examples]
+            parts += [f"Not: {e}" for e in c.counterexamples]
+            by_type: dict[str, list[str]] = {}
+            for r in c.relations:
+                by_type.setdefault(r.type, []).append(names.get(r.target, r.target)
+                                                      + (f" ({r.note})" if r.note else ""))
+            for t, targets in by_type.items():
+                parts.append(f"{_label(t)}: " + "; ".join(targets))
+            lines.append(" ".join(_end(p) for p in parts))
+        if self.notes:
+            lines.append("Notes: " + " ".join(self.notes))
+        return "\n".join(lines) + "\n"
+
+
+def _label(key: str) -> str:
+    text = key.replace("_", " ").strip()
+    return text[:1].upper() + text[1:]
+
+
+def _end(part: str) -> str:
+    part = part.rstrip()
+    return part if part.endswith((".", "!", "?", ":")) else part + "."
+
 
 class Composer:
     def __init__(self, workspace: Workspace):

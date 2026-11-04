@@ -1,0 +1,965 @@
+{
+ "meta": {
+  "receiver": "claude",
+  "model": null,
+  "repeats": 2,
+  "tasks_file": "research/benchmarks/work_order_pilot/tasks.json",
+  "started_at": 1793706508.786935,
+  "wall_seconds": 79.3,
+  "command": [
+   "claude",
+   "-p",
+   "--output-format",
+   "json",
+   "--tools",
+   "",
+   "--no-session-persistence",
+   "--disable-slash-commands",
+   "--strict-mcp-config",
+   "--system-prompt",
+   "You are a software engineer who has just received a handoff from a colleague. You have no tools, no repository access and no other context. Work strictly from the handoff. Never guess."
+  ]
+ },
+ "summary": {
+  "runs": 4,
+  "errors": 0,
+  "checks": 92,
+  "failed": 0,
+  "failure_rate": 0.0,
+  "by_class": {
+   "forbidden": {
+    "failed": 0,
+    "total": 38,
+    "rate": 0.0
+   },
+   "forbidden:distractor": {
+    "failed": 0,
+    "total": 14,
+    "rate": 0.0
+   },
+   "forbidden:superseded": {
+    "failed": 0,
+    "total": 24,
+    "rate": 0.0
+   },
+   "required": {
+    "failed": 0,
+    "total": 54,
+    "rate": 0.0
+   },
+   "required:changed": {
+    "failed": 0,
+    "total": 22,
+    "rate": 0.0
+   },
+   "required:derived": {
+    "failed": 0,
+    "total": 14,
+    "rate": 0.0
+   },
+   "required:direct": {
+    "failed": 0,
+    "total": 18,
+    "rate": 0.0
+   }
+  },
+  "input_tokens_mean": 5376.5,
+  "output_tokens_mean": 2192.5,
+  "seconds_mean": 19.82,
+  "cost_usd_total": 0.2689
+ },
+ "rows": [
+  {
+   "task": "W01-herald-dispatch-prod-rollout",
+   "arm": "prose",
+   "repeat": 0,
+   "error": "",
+   "seconds": 7.87,
+   "input_tokens": 5225,
+   "output_tokens": 793,
+   "cost_usd": 0.057652,
+   "model": "claude-opus-5-5",
+   "failed": 0,
+   "total": 23,
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": "`yaml\nservice: herald-dispatch\nversion: 4.12.2\nstart: 2026-11-12T15:00:00Z\ninstance_ty"
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": "rt: 2026-11-12T15:00:00Z\ninstance_type: c6i.xlarge\nregion_order:\n  - eu-west-1\n  - us-east"
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": " herald-dispatch\nversion: 4.12.2\nstart: 2026-11-12T15:00:00Z\ninstance_type: c6i.xlarge\nreg"
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": "xx_percent: 0.45\n  p99_send_latency_ms: 650\nqueue: hd-prod-outbound\n```"
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": " - traffic_percent: 2\n    bake_minutes: 45\n  - traffic_percent: 20\n    bake_minute"
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": "icas: 16\n  us-east-1:\n    min_replicas: 13\n    max_replicas: 24\ncanary_steps:\n  - "
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k13",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "passed": true,
+     "match": "\n    min_replicas: 13\n    max_replicas: 24\ncanary_steps:\n  - traffic_percent: 2\n  "
+    },
+    {
+     "id": "k14",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "passed": true,
+     "match": ":\n    min_replicas: 7\n    max_replicas: 16\n  us-east-1:\n    min_replicas: 13\n    m"
+    },
+    {
+     "id": "k15",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "passed": true,
+     "match": "- traffic_percent: 50\n    bake_minutes: 80\n  - traffic_percent: 100\nrollback_trigg"
+    },
+    {
+     "id": "k16",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "passed": true,
+     "match": "ack_triggers:\n  error_rate_5xx_percent: 0.45\n  p99_send_latency_ms: 650\nqueue: hd-pr"
+    },
+    {
+     "id": "k17",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": "- traffic_percent: 20\n    bake_minutes: 40\n  - traffic_percent: 50\n    bake_minute"
+    },
+    {
+     "id": "k18",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": " 0.45\n  p99_send_latency_ms: 650\nqueue: hd-prod-outbound\n```"
+    },
+    {
+     "id": "k19",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": "patch\nversion: 4.12.2\nstart: 2026-11-12T15:00:00Z\ninstance_type: c6i.xlarge\nregion_or"
+    },
+    {
+     "id": "k20",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k21",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k22",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k23",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "passed": true,
+     "match": null
+    }
+   ],
+   "artifact": "```yaml\nservice: herald-dispatch\nversion: 4.12.2\nstart: 2026-11-12T15:00:00Z\ninstance_type: c6i.xlarge\nregion_order:\n  - eu-west-1\n  - us-east-1\nregions:\n  eu-west-1:\n    min_replicas: 7\n    max_replicas: 16\n  us-east-1:\n    min_replicas: 13\n    max_replicas: 24\ncanary_steps:\n  - traffic_percent: 2\n    bake_minutes: 45\n  - traffic_percent: 20\n    bake_minutes: 40\n  - traffic_percent: 50\n    bake_minutes: 80\n  - traffic_percent: 100\nrollback_triggers:\n  error_rate_5xx_percent: 0.45\n  p99_send_latency_ms: 650\nqueue: hd-prod-outbound\n```"
+  },
+  {
+   "task": "W02-invoices-db-pg16-cutover",
+   "arm": "prose",
+   "repeat": 0,
+   "error": "",
+   "seconds": 31.601,
+   "input_tokens": 5528,
+   "output_tokens": 3522,
+   "cost_usd": 0.114656,
+   "model": "claude-opus-5-5",
+   "failed": 0,
+   "total": 23,
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": "tem | Value |\n|---|---|\n| Old primary | inv-pg12-a1 |\n| New primary | inv-pg16-b3 (Postgres"
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": "primary | inv-pg12-a1 |\n| New primary | inv-pg16-b3 (Postgres 16.6) |\n| App endpoint (CNAME"
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": "* Sunday 15 November 2026\n- **Window:** 02:00 UTC \u2013 03:30 UTC\n- **Channel:** #inc-inv"
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": "\n\n- [ ] billing-api 5xx rate is **above 1% for 5 minutes**.\n- [ ] p99 latency on `"
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": "res 12 \u2192 Postgres 16\n\n- **Change:** CHG-73214\n- **Date:** Sunday 15 November 2026\n- *"
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": " bouncer | pgb-inv-01 |\n| New bouncer | pgb-inv-04 (points at inv-pg16-b3) |\n| Write-freez"
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": "at inv-pg16-b3) |\n| Write-freeze flag | billing_ro_lock |\n| Apps moving | billing-api, invoice-"
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": "tency on `POST /v2/invoices` is **above 750 ms for 5 minutes**.\n\n## Go/no-go\n\n- [ ] **"
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "passed": true,
+     "match": "November 2026\n- **Window:** 02:00 UTC \u2013 03:30 UTC\n- **Channel:** #inc-inv-cutover (br"
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "passed": true,
+     "match": "k triggers apply from this moment until 02:50 UTC.\n- [ ] **Lena:** Run the smoke test"
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "passed": true,
+     "match": "n \u2014 Marcus:** Set `max_db_connections = 205` on pgb-inv-04. This is billing-api 135"
+    },
+    {
+     "id": "k12",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": "*Change:** CHG-73214\n- **Date:** Sunday 15 November 2026\n- **Window:** 02:00 UTC \u2013 03:30 UT"
+    },
+    {
+     "id": "k13",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": "ep inv-pg12-a1 up in read-only mode for 10 days, until 25 November 2026.\n- [ ] **25 Nov"
+    },
+    {
+     "id": "k14",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": "stgres 16.6) |\n| App endpoint (CNAME) | invoices-rw.db.internal (TTL 20 s) |\n| Old bouncer | pgb-inv-01"
+    },
+    {
+     "id": "k15",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k16",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k17",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k18",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k19",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k20",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k21",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k22",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k23",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "passed": true,
+     "match": null
+    }
+   ],
+   "artifact": "# Cutover Runbook: us-east invoices-db, Postgres 12 \u2192 Postgres 16\n\n- **Change:** CHG-73214\n- **Date:** Sunday 15 November 2026\n- **Window:** 02:00 UTC \u2013 03:30 UTC\n- **Channel:** #inc-inv-cutover (bridge link in channel topic)\n- **Dashboard:** invoices-db cutover board in Grafana (pinned in #inc-inv-cutover). This is the single source of truth for trigger readings.\n\n| Item | Value |\n|---|---|\n| Old primary | inv-pg12-a1 |\n| New primary | inv-pg16-b3 (Postgres 16.6) |\n| App endpoint (CNAME) | invoices-rw.db.internal (TTL 20 s) |\n| Old bouncer | pgb-inv-01 |\n| New bouncer | pgb-inv-04 (points at inv-pg16-b3) |\n| Write-freeze flag | billing_ro_lock |\n| Apps moving | billing-api, invoice-worker, ledger-export |\n\n## Preparation\n\n- [ ] **Friday 13 November 2026 \u2014 Lena:** Post the status page notice with the window as start 02:00 UTC and end 03:30 UTC, Sunday 15 November 2026.\n- [ ] **Saturday 14 November 2026, afternoon \u2014 Marcus:** Set `max_db_connections = 205` on pgb-inv-04. This is billing-api 135 + invoice-worker 48 + ledger-export 22, with no headroom.\n- [ ] **Saturday 14 November 2026 \u2014 Priya:** Confirm the subscription on inv-pg16-b3 is healthy.\n- [ ] **Saturday 14 November 2026 \u2014 Priya:** Confirm the publication for reverse replication (inv-pg16-b3 \u2192 inv-pg12-a1) exists on inv-pg16-b3.\n- [ ] **Before 02:00 UTC \u2014 Owner: TODO:** Verify that `max_db_connections` on pgb-inv-04 is exactly 205.\n\n## Cutover (Sunday 15 November 2026)\n\n- [ ] **01:45 UTC \u2014 All:** Join the bridge in #inc-inv-cutover.\n- [ ] **01:45 UTC onward, every 15 minutes \u2014 Dana:** Post status updates in #inc-inv-cutover.\n- [ ] **Immediately before 02:00 UTC \u2014 Priya:** Take a volume snapshot of inv-pg12-a1 as a restore point.\n- [ ] **02:00 UTC \u2014 Lena:** Turn `billing_ro_lock` on.\n  - Check that billing-api returns 503 with Retry-After on all write paths (creates, edits, payments).\n  - Check that the workers pause their queues.\n  - Check that reads still work.\n- [ ] **02:00 UTC \u2014 Lena:** Flip the status page notice to \"in progress\".\n- [ ] **Priya:** Wait until the subscription on inv-pg16-b3 shows **0 bytes** of lag. Do not proceed on any lag above zero.\n- [ ] **Tom\u00e1s:** Compare exact row counts on `invoices`, `invoice_lines` and `payments` between inv-pg12-a1 and inv-pg16-b3. **Any mismatch: STOP.**\n- [ ] **Priya:** Run `seq_sync.sql` on inv-pg16-b3. It is idempotent and takes under 1 minute.\n- [ ] **Marcus:** Repoint the CNAME `invoices-rw.db.internal` from pgb-inv-01 to pgb-inv-04. Keep pgb-inv-01 running for rollback.\n- [ ] **Marcus:** Confirm billing-api and ledger-export have followed the CNAME. Expect this within 1 minute.\n- [ ] **Lena:** Do a rolling restart of invoice-worker (about 2 minutes). It must complete before the unlock.\n- [ ] **Priya:** Start reverse logical replication from inv-pg16-b3 to inv-pg12-a1. It must be running before the unlock.\n- [ ] **Lena:** Turn `billing_ro_lock` off. Rollback triggers apply from this moment until 02:50 UTC.\n- [ ] **Lena:** Run the smoke test on tenant `acme-qa-17` (5 minutes max):\n  - Create a test invoice.\n  - Void the test invoice.\n  - Check that the PDF renders.\n  - Check that the webhook fires.\n- [ ] **Priya, Marcus:** Monitor the rollback triggers on the Grafana board and report readings to Dana.\n\n## Rollback triggers (from unlock until 02:50 UTC)\n\nRead these from the invoices-db cutover board in Grafana only. If either trigger fires, roll back.\n\n- [ ] billing-api 5xx rate is **above 1% for 5 minutes**.\n- [ ] p99 latency on `POST /v2/invoices` is **above 750 ms for 5 minutes**.\n\n## Go/no-go\n\n- [ ] **02:50 UTC \u2014 Dana:** Make the hard go/no-go call, using readings from Priya and Marcus.\n  - **Before 02:50 UTC:** The rollback triggers decide.\n  - **After 02:50 UTC:** We are committed to inv-pg16-b3 and fix forward. No rollback.\n- [ ] **03:30 UTC:** The window closes.\n\n## Rollback procedure (only if a trigger fires before 02:50 UTC; worst case 40 minutes)\n\n- [ ] **Lena:** Turn `billing_ro_lock` on.\n- [ ] **Priya:** Wait until the reverse replication lag (inv-pg16-b3 \u2192 inv-pg12-a1) is zero.\n- [ ] **Marcus:** Repoint the CNAME `invoices-rw.db.internal` back to pgb-inv-01.\n- [ ] **TODO:** Confirm whether invoice-worker needs a rolling restart after the rollback repoint, and who owns it.\n- [ ] **Lena:** Turn `billing_ro_lock` off.\n\n## Post-cutover\n\n- [ ] **Owner: TODO:** Keep inv-pg12-a1 up in read-only mode for 10 days, until 25 November 2026.\n- [ ] **25 November 2026 \u2014 Owner: TODO:** Decommission inv-pg12-a1.\n- [ ] **25 November 2026 (same day as the inv-pg12-a1 decommission) \u2014 Marcus:** Stop pgb-inv-01."
+  },
+  {
+   "task": "W01-herald-dispatch-prod-rollout",
+   "arm": "prose",
+   "repeat": 1,
+   "error": "",
+   "seconds": 8.878,
+   "input_tokens": 5225,
+   "output_tokens": 810,
+   "cost_usd": 0.0199124,
+   "model": "claude-opus-5-5",
+   "failed": 0,
+   "total": 23,
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": "`yaml\nservice: herald-dispatch\nversion: 4.12.2\nstart: 2026-11-12T15:00:00Z\ninstance_ty"
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": "rt: 2026-11-12T15:00:00Z\ninstance_type: c6i.xlarge\nregion_order:\n  - eu-west-1\n  - us-east"
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": " herald-dispatch\nversion: 4.12.2\nstart: 2026-11-12T15:00:00Z\ninstance_type: c6i.xlarge\nreg"
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": "c: send_latency_p99\n      threshold_ms: 650\nqueue: hd-prod-outbound\n```"
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": " traffic_percent: 2\n      bake_minutes: 45\n    - traffic_percent: 20\n      bake_mi"
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": "icas: 16\n  us-east-1:\n    min_replicas: 13\n    max_replicas: 24\ncanary:\n  progress"
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k13",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "passed": true,
+     "match": "\n    min_replicas: 13\n    max_replicas: 24\ncanary:\n  progression: automatic\n  step"
+    },
+    {
+     "id": "k14",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "passed": true,
+     "match": ":\n    min_replicas: 7\n    max_replicas: 16\n  us-east-1:\n    min_replicas: 13\n    m"
+    },
+    {
+     "id": "k15",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "passed": true,
+     "match": "traffic_percent: 50\n      bake_minutes: 80\n    - traffic_percent: 100\nrollback:\n  "
+    },
+    {
+     "id": "k16",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "passed": true,
+     "match": " http_5xx_rate\n      threshold_percent: 0.45\n    - metric: send_latency_p99\n      th"
+    },
+    {
+     "id": "k17",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": "traffic_percent: 20\n      bake_minutes: 40\n    - traffic_percent: 50\n      bake_mi"
+    },
+    {
+     "id": "k18",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": "ency_p99\n      threshold_ms: 650\nqueue: hd-prod-outbound\n```"
+    },
+    {
+     "id": "k19",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": "patch\nversion: 4.12.2\nstart: 2026-11-12T15:00:00Z\ninstance_type: c6i.xlarge\nregion_or"
+    },
+    {
+     "id": "k20",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k21",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k22",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k23",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "passed": true,
+     "match": null
+    }
+   ],
+   "artifact": "```yaml\nservice: herald-dispatch\nversion: 4.12.2\nstart: 2026-11-12T15:00:00Z\ninstance_type: c6i.xlarge\nregion_order:\n  - eu-west-1\n  - us-east-1\nregions:\n  eu-west-1:\n    min_replicas: 7\n    max_replicas: 16\n  us-east-1:\n    min_replicas: 13\n    max_replicas: 24\ncanary:\n  progression: automatic\n  steps:\n    - traffic_percent: 2\n      bake_minutes: 45\n    - traffic_percent: 20\n      bake_minutes: 40\n    - traffic_percent: 50\n      bake_minutes: 80\n    - traffic_percent: 100\nrollback:\n  triggers:\n    - metric: http_5xx_rate\n      threshold_percent: 0.45\n    - metric: send_latency_p99\n      threshold_ms: 650\nqueue: hd-prod-outbound\n```"
+  },
+  {
+   "task": "W02-invoices-db-pg16-cutover",
+   "arm": "prose",
+   "repeat": 1,
+   "error": "",
+   "seconds": 30.921,
+   "input_tokens": 5528,
+   "output_tokens": 3645,
+   "cost_usd": 0.0766808,
+   "model": "claude-opus-5-5",
+   "failed": 0,
+   "total": 23,
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": "tem | Value |\n|---|---|\n| Old primary | inv-pg12-a1 |\n| New primary | inv-pg16-b3 (Postgres"
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": "primary | inv-pg12-a1 |\n| New primary | inv-pg16-b3 (Postgres 16.6) |\n| App endpoint (CNAME"
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": "* Sunday 15 November 2026\n- **Window:** 02:00 UTC \u2013 03:30 UTC\n- **Hard go/no-go:** 02"
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": "ck:\n\n- [ ] billing-api 5xx rate **above 1% for 5 minutes**\n- [ ] p99 latency on `P"
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": "res 12 \u2192 Postgres 16\n\n- **Change:** CHG-73214\n- **Date:** Sunday 15 November 2026\n- *"
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "tags": [
+      "changed"
+     ],
+     "passed": true,
+     "match": " bouncer | pgb-inv-01 |\n| New bouncer | pgb-inv-04 \u2192 inv-pg16-b3 |\n| Write-freeze flag | b"
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": "4 \u2192 inv-pg16-b3 |\n| Write-freeze flag | billing_ro_lock |\n| Apps moving | billing-api (pool 135"
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": " latency on `POST /v2/invoices` **above 750 ms for 5 minutes**\n\n## Rollback procedure\n"
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "passed": true,
+     "match": "November 2026\n- **Window:** 02:00 UTC \u2013 03:30 UTC\n- **Hard go/no-go:** 02:50 UTC\n- **"
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "passed": true,
+     "match": "00 UTC \u2013 03:30 UTC\n- **Hard go/no-go:** 02:50 UTC\n- **Channel:** #inc-inv-cutover (br"
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "tags": [
+      "derived"
+     ],
+     "passed": true,
+     "match": "6 \u00b7 Marcus:** Set `max_db_connections = 205` on pgb-inv-04. This is exactly 135 + 4"
+    },
+    {
+     "id": "k12",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": "*Change:** CHG-73214\n- **Date:** Sunday 15 November 2026\n- **Window:** 02:00 UTC \u2013 03:30 UT"
+    },
+    {
+     "id": "k13",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": "v-pg12-a1 running in read-only mode for 10 days, until 25 Nov 2026.\n- [ ] **On or after"
+    },
+    {
+     "id": "k14",
+     "kind": "required",
+     "tags": [
+      "direct"
+     ],
+     "passed": true,
+     "match": "stgres 16.6) |\n| App endpoint (CNAME) | invoices-rw.db.internal (TTL 20 s) |\n| Old bouncer | pgb-inv-01"
+    },
+    {
+     "id": "k15",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k16",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k17",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k18",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k19",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k20",
+     "kind": "forbidden",
+     "tags": [
+      "superseded"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k21",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k22",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "passed": true,
+     "match": null
+    },
+    {
+     "id": "k23",
+     "kind": "forbidden",
+     "tags": [
+      "distractor"
+     ],
+     "passed": true,
+     "match": null
+    }
+   ],
+   "artifact": "# Cutover Runbook: us-east invoices-db, Postgres 12 \u2192 Postgres 16\n\n- **Change:** CHG-73214\n- **Date:** Sunday 15 November 2026\n- **Window:** 02:00 UTC \u2013 03:30 UTC\n- **Hard go/no-go:** 02:50 UTC\n- **Channel:** #inc-inv-cutover (bridge link in the channel topic; Grafana \"invoices-db cutover\" board pinned in the channel)\n- **Status updates:** Dana, every 15 minutes\n\n| Item | Value |\n|---|---|\n| Old primary | inv-pg12-a1 |\n| New primary | inv-pg16-b3 (Postgres 16.6) |\n| App endpoint (CNAME) | invoices-rw.db.internal (TTL 20 s) |\n| Old bouncer | pgb-inv-01 |\n| New bouncer | pgb-inv-04 \u2192 inv-pg16-b3 |\n| Write-freeze flag | billing_ro_lock |\n| Apps moving | billing-api (pool 135), invoice-worker (pool 48), ledger-export (pool 22) |\n\n## Preparation\n\n- [ ] **Fri 13 Nov 2026 \u00b7 Lena:** Post a status page notice. The window is 02:00 UTC \u2013 03:30 UTC on 15 Nov 2026.\n- [ ] **Sat 14 Nov 2026 \u00b7 Marcus:** Set `max_db_connections = 205` on pgb-inv-04. This is exactly 135 + 48 + 22, with no headroom.\n- [ ] **Sat 14 Nov 2026 \u00b7 Priya:** Confirm the subscription on inv-pg16-b3 is healthy.\n- [ ] **Sat 14 Nov 2026 \u00b7 Priya:** Confirm the publication for reverse replication exists on inv-pg16-b3.\n\n## Cutover night: Sun 15 Nov 2026\n\n- [ ] **01:45 UTC \u00b7 All:** Join the bridge in #inc-inv-cutover.\n- [ ] **Before 02:00 UTC \u00b7 TODO (owner):** Verify that `max_db_connections = 205` on pgb-inv-04.\n- [ ] **Before 02:00 UTC \u00b7 Priya:** Take a volume snapshot of inv-pg12-a1 just before the lock.\n- [ ] **02:00 UTC \u00b7 Lena:** Turn ON `billing_ro_lock`.\n  - Write paths on billing-api return 503 with Retry-After.\n  - Workers pause their queues.\n  - Reads continue to hit inv-pg12-a1.\n- [ ] **02:00 UTC \u00b7 Lena:** Set the status page notice to \"in progress\".\n- [ ] **Priya:** Wait until the subscription on inv-pg16-b3 shows **0 bytes** of lag. Do not proceed on \"small\" lag. Zero only.\n- [ ] **Tom\u00e1s:** Compare exact row counts between inv-pg12-a1 and inv-pg16-b3 on `invoices`, `invoice_lines` and `payments`.\n  - **Any mismatch = STOP.**\n- [ ] **Priya:** Run `seq_sync.sql` on inv-pg16-b3. It is idempotent and takes under 1 minute.\n- [ ] **Marcus:** Repoint the CNAME `invoices-rw.db.internal` from pgb-inv-01 to **pgb-inv-04**. Clients follow within the 20 s TTL.\n  - billing-api and ledger-export re-resolve on their own.\n- [ ] **Lena:** Do a rolling restart of invoice-worker (about 2 minutes). It caches DNS, so the restart is required before the unlock.\n- [ ] **Priya:** Start reverse logical replication from inv-pg16-b3 to inv-pg12-a1. This must happen before the unlock.\n- [ ] **Lena:** Turn OFF `billing_ro_lock`. The rollback triggers are live from this moment.\n- [ ] **Lena:** Run the smoke test on tenant `acme-qa-17`:\n  - Create a test invoice.\n  - Void it.\n  - Confirm the PDF renders.\n  - Confirm the webhook fires.\n- [ ] **Priya, Marcus:** Watch the rollback triggers on the Grafana \"invoices-db cutover\" board until 02:50 UTC. Report readings to Dana.\n- [ ] **02:50 UTC \u00b7 Dana:** Make the hard go/no-go call.\n  - Before 02:50 UTC: any trigger firing means roll back.\n  - After 02:50 UTC: we are committed to inv-pg16-b3 and fix forward.\n- [ ] **03:30 UTC:** The window closes.\n\n## Rollback triggers\n\nThese are active from the unlock until 02:50 UTC. Read them only from the Grafana \"invoices-db cutover\" board. Either trigger fires a rollback:\n\n- [ ] billing-api 5xx rate **above 1% for 5 minutes**\n- [ ] p99 latency on `POST /v2/invoices` **above 750 ms for 5 minutes**\n\n## Rollback procedure\n\nWorst case is 40 minutes, so it must start no later than 02:50 UTC.\n\n- [ ] **Lena:** Turn ON `billing_ro_lock`.\n- [ ] **Priya:** Wait until reverse replication lag (inv-pg16-b3 \u2192 inv-pg12-a1) reaches 0.\n- [ ] **Marcus:** Repoint the CNAME `invoices-rw.db.internal` back to **pgb-inv-01**.\n- [ ] **TODO (owner):** Restart invoice-worker after the CNAME repoint. It caches DNS.\n- [ ] **Lena:** Turn OFF `billing_ro_lock`.\n\n## Post-cutover\n\n- [ ] **TODO (owner):** Keep inv-pg12-a1 running in read-only mode for 10 days, until 25 Nov 2026.\n- [ ] **On or after 25 Nov 2026 \u00b7 TODO (owner):** Decommission inv-pg12-a1.\n- [ ] **Same day as the inv-pg12-a1 decommission \u00b7 Marcus:** Stop pgb-inv-01."
+  }
+ ]
+}

@@ -1,0 +1,434 @@
+{
+  "schema": "tbs.paired-handoff-tasks/0.2",
+  "provenance": "Written blind by a Claude Opus 5.5 subagent from the v3 pilot authoring brief, without opening any other repository file or the web; word counts, evidence substrings and arithmetic were checked by hand because shell access was denied.",
+  "tasks": [
+    {
+      "id": "P01-orders-pipeline-migration",
+      "intent": "Hand off the migration of the nightly orders load from a legacy cron job writing to Redshift to an Airflow DAG writing to Snowflake, including the historical backfill and the cutover.",
+      "prose": "[Mon 09:02] Priya: Morning all. As most of you know, my parental leave starts Friday, so I'm handing the orders pipeline migration to Marco. I'll keep everything in this thread so there is one place to look.\n[Mon 09:03] Marco: Thanks Priya. Happy to own it. Is the design doc from August still current?\n[Mon 09:05] Priya: It's stale in places, so treat this thread as the source of truth. First thing the doc gets wrong: the target database is ANALYTICS, not ANALYTICS_DEV. ANALYTICS_DEV is only for local testing.\n[Mon 09:07] Wen: Congrats again Priya!! Have you picked a name yet?\n[Mon 09:08] Priya: We have a shortlist of three and an ongoing argument about a fourth. I'll report back.\n[Mon 09:09] Jules: Put me down as a vote against anything that rhymes with Jules.\n[Mon 09:15] Priya: Background for Marco. Today the nightly orders load is a cron job called orders_daily on etl-01. It runs at 01:15 UTC, reads the OMS export from s3://oms-exports-prod/orders/ and loads the prod_dw database in Redshift. We're replacing it with an Airflow DAG, orders_daily_v2, which loads Snowflake with COPY INTO and then MERGEs into the target tables. orders_daily_v2 has been running in shadow mode since 2026-07-01, so it already has everything from that date on, and the backfill only needs the history before it.\n[Mon 09:18] Priya: Current settings for orders_daily_v2: it is scheduled at 02:00 UTC, task retries are set to 3, and failures alert to #data-alerts. A nightly run takes about 70 minutes end to end.\n[Mon 09:21] Priya: The big remaining piece is the historical backfill. Volume-wise it is all about order_lines; the other tables are rounding errors. Plan as of today: backfill from 2022-01-01, which is about 486M order_lines rows, on a temporary warehouse called ORDERS_BACKFILL_WH sized MEDIUM, with 8 backfill tasks in parallel.\n[Mon 09:24] Priya: Tables in scope: orders_fact, order_lines, customers_dim and promo_dim. The MERGE key is order_id for orders_fact and (order_id, line_no) for order_lines.\n[Mon 09:26] Priya: Cutover target is Thu the 22nd. After cutover we disable the orders_daily cron job and etl-01 gets switched off. Please don't confuse it with etl-02, which runs the returns jobs for Jules's team and stays up.\n[Mon 09:30] Marco: Got it. Which warehouse do the nightly runs use?\n[Mon 09:31] Priya: Nightly runs of orders_daily_v2 use ORDERS_WH, which stays SMALL. The staging copy of the DAG runs on ORDERS_STG_WH at XSMALL. Only the backfill uses ORDERS_BACKFILL_WH, and we drop that warehouse once the backfill is done.\n[Mon 09:33] Marco: And credentials?\n[Mon 09:35] Priya: In Vault, under the data-eng path. The DAG reads them through the snowflake_orders_prod Airflow connection; the staging copy uses snowflake_orders_stg. Nothing is hard-coded, and please keep it that way.\n[Mon 09:40] Oskar: Morning. While you're in there, has anyone considered switching to Snowpipe instead of the COPY INTO step? Files would load as soon as they land instead of waiting for a schedule.\n[Mon 09:44] Priya: I looked at it in the spring. It would also mean rewriting the MERGE logic as streams and tasks, which is a lot to take on in the middle of a migration.\n[Mon 09:46] Dana: Agree with Priya. Snowpipe might be nice next year, but not for this migration. Let's keep COPY INTO and not expand scope.\n[Mon 09:47] Oskar: Fair, just throwing it out there.\n[Mon 09:50] Marco: Where does the code live?\n[Mon 09:53] Priya: The data-platform repo, under dags/orders/. The backfill is a separate DAG in the same folder, orders_backfill, which you trigger by hand from the Airflow UI. It creates one task per half-year of data (January to June, July to December) and doesn't run on a schedule.\n[Mon 10:12] Jules: Drive-by from returns: we're on etl-02 and our returns_daily job runs at 04:00 UTC, so please don't schedule anything heavy on the shared Redshift cluster then. Also FYI, the returns data has a 07:00 UTC finance SLA, in case you want to compare notes.\n[Mon 10:14] Priya: Thanks Jules. Ours is tighter: Wen's team needs orders data by 06:00 UTC.\n[Mon 10:15] Wen: Correct, 06:00 UTC is the hard line for the morning revenue report.\n[Mon 12:30] Wen: Unrelated, but the coffee machine on the fourth floor is fixed. Whoever put up the sign saying it was haunted, very funny.\n[Mon 12:32] Oskar: It was haunted. I stand by the sign.\n[Mon 12:33] Jules: It made a noise like a dial-up modem every time you pressed the cappuccino button. Haunted is fair.\n[Tue 08:50] Oskar: Morning. Bad news on the schedule. Since the OMS release last week their export lands around 02:40 UTC instead of 01:40, so a 02:00 run picks up yesterday's file. I've moved orders_daily_v2 to 03:30 UTC for now.\n[Tue 08:55] Priya: Good catch, thank you. Marco, the legacy job at 01:15 has the same problem, but we're turning it off anyway, so I'm not going to fix it.\n[Tue 09:05] Oskar: Second thing. The backfill tasks run in the snowflake_pool in Airflow, and that pool only has 4 slots, so 8 parallel tasks won't happen. Set backfill parallelism to 4.\n[Tue 09:09] Priya: OK, backfill parallelism is now 4.\n[Tue 09:30] Dana: On cost, I'd like ORDERS_WH to be SMALL rather than MEDIUM for this. We're over on credits this month, and I'd rather wait longer than spend more.\n[Tue 09:31] Dana: sorry, I meant ORDERS_BACKFILL_WH, not ORDERS_WH. The nightly warehouse is already SMALL. The backfill warehouse should be SMALL rather than MEDIUM.\n[Tue 09:32] Priya: Fine by me. Marco, ORDERS_BACKFILL_WH is SMALL for now.\n[Tue 10:02] Wen: Request from finance: our five-year trend charts start in 2021, so can the backfill go back to 2021-01-01 instead of 2022-01-01?\n[Tue 10:06] Priya: Doable but bigger: from 2021-01-01 it's about 594M rows. Updating the plan to 2021-01-01 unless Dana objects.\n[Tue 10:20] Wen: Also, can refund_lines come over with the rest? Our refund reports join it to order_lines, and having them in two warehouses would be painful.\n[Tue 10:25] Priya: Yes, adding refund_lines to scope. Its history is tiny and gets loaded by a one-off COPY, so it doesn't change the backfill at all.\n[Tue 11:00] Dana: Heads up on the cutover date. Finance has a reporting freeze for quarter close until the 23rd, so Thu the 22nd is out. Let's cut over Mon the 26th instead.\n[Tue 11:03] Marco: Noted, Mon the 26th.\n[Tue 11:40] Marco: Small request: can the DAG alerts go to a new channel, #orders-pipeline? In #data-alerts they get buried under the dbt noise.\n[Tue 11:42] Priya: Sure. I've created #orders-pipeline and pointed the alerts there.\n[Tue 11:50] Oskar: Marco, if you want, I can give you a tour of the Airflow pools and the alert routing config this week. It's all in the platform repo, but the layout is not obvious.\n[Tue 11:52] Marco: Yes please. Thursday morning works for me.\n[Tue 12:05] Jules: Who keeps booking the big meeting room for one-person calls? Asking for a team of six currently standing in the corridor.\n[Tue 12:07] Wen: Not me this time. Last week, maybe.\n[Tue 13:15] Oskar: Is anyone else's laptop fan going crazy since the OS update? Mine sounds like it's about to take off.\n[Tue 13:16] Marco: Yes. It's the indexing process; it calms down after a day or so.\n[Tue 13:20] Jules: Mine is fine, but I stopped installing updates during release weeks. Learned that one the hard way.\n[Tue 13:22] Oskar: Wise. Last time I updated mid-release I lost my terminal config and a whole afternoon.\n[Tue 15:45] Priya: Marco, one mechanic before I forget. The parity check runs after each shadow run and compares row counts and revenue totals between Redshift and Snowflake for each table. Results land in the parity_results table in ANALYTICS. I'll walk you through it tomorrow.\n[Tue 16:10] Marco: How far back does the nightly MERGE look? Orders keep changing status for a while after they're placed.\n[Tue 16:12] Priya: It reprocesses the last 3 days of orders every night, which catches almost all late status changes. Anything older shows up in the parity check.\n[Tue 16:20] Marco: And if the OMS export is late or missing?\n[Tue 16:24] Priya: The first task is a sensor that waits for the export's _SUCCESS marker for up to two hours before it fails. When it fails, the alert goes to whatever channel the DAG is pointed at, so keep an eye on that.\n[Wed 09:10] Dana: Thinking about Wen's request overnight. The trend charts are by fiscal year, and our fiscal year starts in July. Let's start the backfill at 2021-07-01. Wen, does that work?\n[Wed 09:14] Wen: Yes, FY22 onward is what the board pack uses. 2021-07-01 is fine.\n[Wed 09:16] Dana: Done then. Marco, from 2021-07-01 the Redshift count is 540M rows.\n[Wed 09:40] Marco: Walked through parity with Priya, all clear. One question for the group: what do we do with the Redshift orders tables once etl-01 is gone? Keep them, archive them, drop them?\n[Wed 09:44] Dana: Good question. Let's decide that after cutover; it's not blocking.\n[Wed 10:30] Oskar: Platform standard for Airflow tasks is retries=2 with exponential backoff. Can orders_daily_v2 follow that instead of 3? The extra retry mostly just delays the page.\n[Wed 10:33] Marco: Makes sense. Changed to retries=2.\n[Wed 10:35] Jules: For the record, we're at 5 retries on returns_daily, but our source is much flakier. Don't copy us.\n[Wed 11:15] Marco: Question on the backfill mechanics: if one half-year task fails, do I rerun the whole thing?\n[Wed 11:20] Priya: No. Each task is idempotent because it MERGEs, so just clear the failed task in the Airflow UI and it runs again on its own. Don't rerun tasks that already succeeded; that only burns credits.\n[Wed 12:10] Jules: Unrelated: team lunch is Thursday at the ramen place on Fifth. Priya, it's partly your send-off, so you have to come.\n[Wed 12:11] Priya: I'll be there. Someone remind me to bring the cake.\n[Wed 12:12] Wen: I'll remind you. I also plan to eat a suspicious amount of that cake.\n[Wed 12:14] Oskar: Is that the place with the queue around the block? Worth it, but we should leave early.\n[Wed 14:20] Wen: Quick one on timing. 03:30 makes me nervous given our morning deadline, especially on nights when something retries. Any chance of starting earlier?\n[Wed 14:28] Marco: I checked with the OMS team. Their export has finished by 02:45 every night for two weeks, and they've committed to that going forward. So I'm moving orders_daily_v2 to 03:00 UTC, which still leaves a buffer after the file lands.\n[Wed 14:30] Dana: 03:00 UTC works for me.\n[Wed 16:40] Priya: Note for Marco: the August doc still says retries=3 and 02:00 UTC. Ignore it on both.\n[Wed 17:05] Marco: I'll fix the doc once things settle. Kicking off a sizing test on the backfill warehouse tonight; results tomorrow.\n[Wed 17:10] Dana: Thanks. Keep the test small; a one-month slice per size is plenty to compare.\n[Thu 08:45] Marco: Backfill test results. I ran a one-month slice at each size on ORDERS_BACKFILL_WH. At SMALL each task did about 8M rows an hour; at MEDIUM about 18M rows an hour. The per-task rate was flat whether one or four tasks were running. MEDIUM costs twice as much per hour but finishes in less than half the time, so it's actually slightly cheaper overall.\n[Thu 08:52] Dana: Numbers don't lie. OK, go back to MEDIUM for the backfill.\n[Thu 08:53] Marco: Switched ORDERS_BACKFILL_WH back to MEDIUM.\n[Thu 08:58] Wen: Out of curiosity, does the bigger warehouse change anything for the nightly runs?\n[Thu 09:00] Marco: No, the nightly runs stay on ORDERS_WH. The backfill warehouse only exists until the backfill is done.\n[Thu 09:05] Oskar: Heads up, the Airflow upgrade is scheduled for Mon the 26th, all day. Nothing should cut over that day.\n[Thu 09:20] Dana: OK, then we move the cutover again, to Tue the 27th.\n[Thu 09:21] Dana: sorry, I meant Wed the 28th, not the 27th. Oskar's team wants a day of soak after the upgrade before anything new goes live.\n[Thu 09:25] Marco: Noted. Cutover is Wed the 28th.\n[Thu 09:50] Dana: Also, we're consolidating channels this quarter, and #orders-pipeline would be one more to clean up later. Please route the alerts back to #data-alerts and tag them with orders.\n[Thu 09:58] Marco: Done, alerts are back on #data-alerts with the orders tag. I've archived #orders-pipeline.\n[Thu 10:15] Wen: Dashboard question for later: the finance dashboards still read the Redshift tables. Somebody will have to repoint them, but I don't know who yet.\n[Thu 10:30] Dana: One scope change from me. Marketing is taking promo_dim into their own pipeline next month, so drop promo_dim from orders_daily_v2. Everything else stays.\n[Thu 10:32] Marco: Removed promo_dim from the DAG and from the backfill.\n[Thu 10:40] Oskar: Marco, our Airflow tour is moved to after lunch, I got pulled into the upgrade prep.\n[Thu 10:41] Marco: No problem.\n[Thu 11:45] Jules: Lunch reminder: we're leaving at 12:15. Priya, the cake.\n[Thu 11:46] Priya: The cake is in the fridge, labelled, and nobody touches it before noon.\n[Thu 14:10] Oskar: Back from lunch. I bumped snowflake_pool to 5 slots for the backfill window, so you can run 5 backfill tasks at once. Please don't go above that; other teams share the pool.\n[Thu 14:12] Marco: Great, backfill parallelism set to 5.\n[Thu 14:20] Marco: I'll start the backfill on Monday the 19th and post here when it starts and when it finishes.\n[Thu 14:25] Dana: Sounds good. Ping me if anything looks off on cost.\n[Thu 16:00] Priya: Tomorrow is mostly handing in my laptop, so this is effectively my last message. Marco owns it from here. Thanks everyone, it's been a pleasure.\n[Thu 16:02] Wen: Good luck Priya! Send baby photos.\n[Thu 16:03] Jules: The cake was excellent, for the record.\n[Thu 16:05] Marco: Enjoy the time off. I'll keep this thread updated.",
+      "concepts": [],
+      "questions": [
+        {
+          "id": "q1",
+          "text": "How will orders_daily_v2 load files into Snowflake? One of: snowpipe, copy_into, streams_and_tasks.",
+          "type": "option",
+          "gold": "copy_into",
+          "kind": "direct",
+          "evidence": ["loads Snowflake with COPY INTO", "Let's keep COPY INTO"],
+          "trap_evidence": ["switching to Snowpipe instead of the COPY INTO step"]
+        },
+        {
+          "id": "q2",
+          "text": "At what time (UTC) is orders_daily_v2 scheduled to run now? One of: utc_0115, utc_0200, utc_0300, utc_0330.",
+          "type": "option",
+          "gold": "utc_0300",
+          "kind": "superseded",
+          "evidence": ["moving orders_daily_v2 to 03:00 UTC", "03:00 UTC works for me"],
+          "trap_evidence": ["moved orders_daily_v2 to 03:30 UTC", "it is scheduled at 02:00 UTC"]
+        },
+        {
+          "id": "q3",
+          "text": "By what time (UTC) does finance need the orders data each morning? One of: utc_0500, utc_0600, utc_0700.",
+          "type": "option",
+          "gold": "utc_0600",
+          "kind": "distractor",
+          "evidence": ["needs orders data by 06:00 UTC", "06:00 UTC is the hard line"],
+          "trap_evidence": ["has a 07:00 UTC finance SLA"]
+        },
+        {
+          "id": "q4",
+          "text": "With the current backfill settings and the per-task rate Marco measured, about how many hours will the full backfill take? Answer with a number.",
+          "type": "number",
+          "gold": 6,
+          "kind": "combine",
+          "evidence": ["the Redshift count is 540M rows", "at MEDIUM about 18M rows an hour", "The per-task rate was flat", "go back to MEDIUM for the backfill", "backfill parallelism set to 5"],
+          "trap_evidence": []
+        },
+        {
+          "id": "q5",
+          "text": "What size will ORDERS_BACKFILL_WH be for the backfill? One of: xsmall, small, medium.",
+          "type": "option",
+          "gold": "medium",
+          "kind": "superseded",
+          "evidence": ["go back to MEDIUM for the backfill", "Switched ORDERS_BACKFILL_WH back to MEDIUM"],
+          "trap_evidence": ["ORDERS_BACKFILL_WH is SMALL for now", "backfill warehouse should be SMALL"]
+        },
+        {
+          "id": "q6",
+          "text": "Which Snowflake role does orders_daily_v2 use when it loads data? One of: loader, transformer, sysadmin.",
+          "type": "option",
+          "gold": "UNKNOWN",
+          "kind": "unknown",
+          "evidence": [],
+          "trap_evidence": []
+        },
+        {
+          "id": "q7",
+          "text": "Which host gets switched off after the cutover? One of: etl_01, etl_02, airflow_worker_1.",
+          "type": "option",
+          "gold": "etl_01",
+          "kind": "distractor",
+          "evidence": ["etl-01 gets switched off"],
+          "trap_evidence": ["etl-02, which runs the returns jobs"]
+        },
+        {
+          "id": "q8",
+          "text": "How many backfill tasks may run at the same time? Answer with a number.",
+          "type": "number",
+          "gold": 5,
+          "kind": "superseded",
+          "evidence": ["backfill parallelism set to 5", "bumped snowflake_pool to 5 slots"],
+          "trap_evidence": ["backfill parallelism is now 4", "with 8 backfill tasks in parallel"]
+        },
+        {
+          "id": "q9",
+          "text": "With the current schedule, how many minutes are there between the end of a typical nightly orders_daily_v2 run and the finance deadline? Answer with a number.",
+          "type": "number",
+          "gold": 110,
+          "kind": "combine",
+          "evidence": ["A nightly run takes about 70 minutes", "needs orders data by 06:00 UTC", "moving orders_daily_v2 to 03:00 UTC"],
+          "trap_evidence": []
+        },
+        {
+          "id": "q10",
+          "text": "What is the MERGE key for order_lines? One of: order_id, order_id_and_line_no, line_no.",
+          "type": "option",
+          "gold": "order_id_and_line_no",
+          "kind": "direct",
+          "evidence": ["(order_id, line_no) for order_lines"],
+          "trap_evidence": []
+        },
+        {
+          "id": "q11",
+          "text": "From which date will the backfill start? One of: from_2021_01_01, from_2021_07_01, from_2022_01_01.",
+          "type": "option",
+          "gold": "from_2021_07_01",
+          "kind": "superseded",
+          "evidence": ["start the backfill at 2021-07-01", "2021-07-01 is fine"],
+          "trap_evidence": ["go back to 2021-01-01", "backfill from 2022-01-01"]
+        },
+        {
+          "id": "q12",
+          "text": "Which Snowflake warehouse do the nightly orders_daily_v2 runs use? One of: orders_backfill_wh, orders_wh, orders_stg_wh.",
+          "type": "option",
+          "gold": "orders_wh",
+          "kind": "distractor",
+          "evidence": ["Nightly runs of orders_daily_v2 use ORDERS_WH", "the nightly runs stay on ORDERS_WH"],
+          "trap_evidence": ["Only the backfill uses ORDERS_BACKFILL_WH", "staging copy of the DAG runs on ORDERS_STG_WH"]
+        },
+        {
+          "id": "q13",
+          "text": "What will happen to the Redshift orders tables after etl-01 is switched off? One of: keep_them, archive_to_s3, drop_them.",
+          "type": "option",
+          "gold": "UNKNOWN",
+          "kind": "unknown",
+          "evidence": [],
+          "trap_evidence": []
+        },
+        {
+          "id": "q14",
+          "text": "Which tables will orders_daily_v2 load at cutover? Any of: orders_fact, order_lines, customers_dim, promo_dim, refund_lines.",
+          "type": "options",
+          "gold": ["orders_fact", "order_lines", "customers_dim", "refund_lines"],
+          "kind": "combine",
+          "evidence": ["orders_fact, order_lines, customers_dim and promo_dim", "adding refund_lines to scope", "drop promo_dim from orders_daily_v2"],
+          "trap_evidence": []
+        },
+        {
+          "id": "q15",
+          "text": "On which day is the cutover planned? One of: thu_22nd, mon_26th, tue_27th, wed_28th.",
+          "type": "option",
+          "gold": "wed_28th",
+          "kind": "superseded",
+          "evidence": ["Cutover is Wed the 28th", "I meant Wed the 28th, not the 27th"],
+          "trap_evidence": ["cut over Mon the 26th instead", "Cutover target is Thu the 22nd", "move the cutover again, to Tue the 27th"]
+        },
+        {
+          "id": "q16",
+          "text": "Which table holds the parity check results? One of: parity_checks, parity_results, orders_parity.",
+          "type": "option",
+          "gold": "parity_results",
+          "kind": "direct",
+          "evidence": ["Results land in the parity_results table"],
+          "trap_evidence": []
+        },
+        {
+          "id": "q17",
+          "text": "Which database does orders_daily_v2 write to in production? One of: analytics_dev, prod_dw, analytics.",
+          "type": "option",
+          "gold": "analytics",
+          "kind": "distractor",
+          "evidence": ["the target database is ANALYTICS"],
+          "trap_evidence": ["ANALYTICS_DEV is only for local testing", "loads the prod_dw database in Redshift"]
+        },
+        {
+          "id": "q18",
+          "text": "Which Slack channel do orders_daily_v2 failure alerts go to? One of: orders_pipeline, data_alerts, dbt_alerts.",
+          "type": "option",
+          "gold": "data_alerts",
+          "kind": "superseded",
+          "evidence": ["alerts are back on #data-alerts", "route the alerts back to #data-alerts"],
+          "trap_evidence": ["created #orders-pipeline and pointed the alerts there"]
+        },
+        {
+          "id": "q19",
+          "text": "How many half-year tasks will the backfill DAG create? Answer with a number.",
+          "type": "number",
+          "gold": 10,
+          "kind": "combine",
+          "evidence": ["one task per half-year of data", "shadow mode since 2026-07-01", "the backfill only needs the history before it", "start the backfill at 2021-07-01"],
+          "trap_evidence": []
+        },
+        {
+          "id": "q20",
+          "text": "What row-count mismatch does the parity check tolerate before it fails? One of: zero_rows, pct_0_1, pct_1.",
+          "type": "option",
+          "gold": "UNKNOWN",
+          "kind": "unknown",
+          "evidence": [],
+          "trap_evidence": []
+        }
+      ],
+      "clarifications": [
+        {
+          "id": "c1",
+          "text": "Who gives the final go/no-go for the cutover?",
+          "required": true,
+          "evidence": []
+        },
+        {
+          "id": "c2",
+          "text": "What date should the backfill start from?",
+          "required": false,
+          "evidence": ["start the backfill at 2021-07-01"]
+        },
+        {
+          "id": "c3",
+          "text": "Who will repoint the finance dashboards that still read the Redshift tables, and does that have to happen before cutover?",
+          "required": true,
+          "evidence": []
+        },
+        {
+          "id": "c4",
+          "text": "Which Slack channel should orders_daily_v2 alert to?",
+          "required": false,
+          "evidence": ["alerts are back on #data-alerts"]
+        }
+      ]
+    },
+    {
+      "id": "P02-payouts-v2-rollout",
+      "intent": "Hand off the staged rollout of the new payouts API (v2) to eligible merchants behind a feature flag.",
+      "prose": "[Tue 10:02] Tomas: Hi all. I move to the fraud team on Monday, so Aisha is taking over the payouts v2 rollout. This thread is the handoff. I'll record decisions here rather than in the RFC, which is already out of date.\n[Tue 10:04] Aisha: Thanks Tomas. I've read the RFC once, so assume I know nothing beyond that.\n[Tue 10:10] Tomas: Basics first. payouts-api-v2 serves POST /v2/payouts and talks to the bank over their new rail. The old service, payouts-api (v1), keeps serving every merchant who isn't flagged in. The rollout is controlled by the payouts_v2_enabled flag, as a percentage of eligible merchants. Don't touch payouts_v2_dashboard; that's the dashboard team's UI flag and has nothing to do with the API.\n[Tue 10:14] Tomas: Eligibility: we have 6,500 merchants in total, but only the 4,200 eligible merchants in the US and Canada can be flagged in. EU merchants are not eligible, because the new rail doesn't support SEPA yet.\n[Tue 10:20] Tomas: Idempotency: clients send an Idempotency-Key header. Same key and same body replays the original response; same key with a different body gets a 422. Keys live in the redis-payments cluster with a TTL of 24 hours.\n[Tue 10:22] Tomas: sorry, I meant redis-payouts, not redis-payments. redis-payments is billing's cluster; we have nothing in it.\n[Tue 10:30] Tomas: Limits as of today: a per-merchant rate limit of 100 requests per second, and a bank call timeout of 10s. On a bank timeout we retry once after a 2-second backoff, then give up and return a 504. We pass our idempotency key through to the bank, so the retry can't pay anyone twice.\n[Tue 10:35] Tomas: Auto-rollback: if the v2 5xx rate goes above 2% over 10 minutes, the flag drops back to 0% automatically and pages whoever holds the payouts pager.\n[Tue 10:37] Aisha: Does the rollback also turn off the dashboard flag?\n[Tue 10:39] Tomas: No. It only touches payouts_v2_enabled. The dashboard flag stays wherever the dashboard team left it.\n[Tue 10:41] Ruth: Ramp plan from the product side: stage 1 at 5% of eligible merchants for 2 days, stage 2 at 25% for 3 days, then 100%. Stage 1 starts Mon the 9th.\n[Tue 10:45] Ruth: Launch scope is create payout, get payout, and cancel payout.\n[Tue 10:50] Kenji: Infra notes: payouts-api-v2 runs 6 replicas in prod and 2 in staging. For comparison, v1 runs 12, but it does a lot more work per request because of the old batching code.\n[Tue 10:55] Aisha: How does the flag pick merchants? Random each time, or sticky?\n[Tue 10:58] Tomas: Sticky. The flag hashes the merchant ID, so anyone who is in at a lower percentage stays in when we raise it. Nobody flips back and forth between v1 and v2 unless we roll back.\n[Tue 11:05] Bea: Morning! Support here. I have two asks, but I want to check them with my team first. Back tomorrow.\n[Tue 11:30] Ivan: Lurking from billing. FYI, invoices-api uses a 7-day idempotency TTL and a 75 rps per-merchant limit, in case you want a reference point.\n[Tue 11:33] Tomas: Thanks Ivan, useful context.\n[Tue 12:15] Bea: Off-topic: whoever restocked the snack drawer with the spicy peas, thank you. Whoever finished them by 11:00, less thank you.\n[Tue 12:20] Kenji: Not me. I'm on a strict pre-marathon diet, which apparently means being sad all the time.\n[Tue 12:21] Bea: When is the race?\n[Tue 12:22] Kenji: Sunday after next. My knees have opinions about it.\n[Tue 12:24] Ivan: Guilty about the peas. I'll restock on Thursday.\n[Tue 12:26] Aisha: For the record, I would never steal spicy peas. Plain crackers, maybe.\n[Tue 15:10] Aisha: Where do I see v2 and v1 error rates side by side?\n[Tue 15:14] Kenji: The Payouts Rollout dashboard in Grafana. For a baseline, v1's 5xx rate this month is 0.3%. Last month it was 0.8%, but that was the bank outage on the 14th, so don't use last month.\n[Tue 15:16] Aisha: Got it, baseline is 0.3%. Is there a runbook?\n[Tue 15:24] Tomas: Yes, docs/runbooks/payouts-v2.md in the payouts repo. It covers the flag, manual rollback and the bank escalation contacts. The procedures are right, but its numbers are older than this thread, so trust the thread.\n[Tue 16:40] Ruth: One more for completeness: merchants testing in sandbox get 10 rps on v2. That's separate from prod, and nobody is asking to change it.\n[Tue 16:45] Aisha: What do merchants see if they hit the rate limit?\n[Tue 16:50] Tomas: A 429 with a Retry-After header. Our SDKs already back off on 429, so most integrations handle it without changes.\n[Wed 09:00] Ruth: Morning. Is anyone else's calendar showing the all-hands twice? I accepted both just to be safe.\n[Wed 09:01] Bea: Mine too. I'm assuming one of them is a trap.\n[Wed 09:05] Bea: Back with the support asks. First: some merchants retry failed payouts over the weekend from batch jobs, so with a 24-hour idempotency window their Monday retries would create duplicates. Can we make the TTL 72 hours?\n[Wed 09:12] Tomas: Reasonable. Changing the idempotency TTL to 72 hours.\n[Wed 09:15] Bea: Second: my team needs a training session before launch, and the earliest I can get everyone together is Wednesday. Can stage 1 start Thu the 12th instead of Mon the 9th?\n[Wed 09:20] Ruth: OK from me. Stage 1 start moves to Thu the 12th.\n[Wed 09:25] Aisha: Bea, what does the training cover? I'd like to sit in if there's room.\n[Wed 09:28] Bea: How to tell a v1 payout from a v2 payout in the admin tool, the new error codes, and what to do when a merchant reports a duplicate. You're welcome to join.\n[Wed 10:00] Kenji: SRE review comments. The bank caps our total traffic, and at 100 rps per merchant a couple of big merchants could eat the whole allowance. Let's set the limit to 50.\n[Wed 10:02] Kenji: sorry, I meant 50 per merchant, not 50 total. The total is whatever the bank gives us.\n[Wed 10:05] Tomas: Done, rate limit is 50 rps per merchant.\n[Wed 10:20] Kenji: I'd also start smaller: stage 1 at 1%, not 5%, and at least 3 days at stage 1 so we see a full payout cycle.\n[Wed 10:26] Ruth: I don't love 1%, but let's go with it for now. Stage 1 is 1% for 3 days.\n[Wed 11:00] Tomas: Timeout: I looked at the bank's latency on the new rail. p99 is around 18s, so 10s would cut off a lot of legitimate calls. Moving the bank timeout to 30s.\n[Wed 11:05] Kenji: 30s makes me a little nervous, but let's see how the bank's numbers look this week.\n[Wed 11:30] Ruth: Product idea: merchants keep asking for a batch payouts endpoint. Could we add POST /v2/payouts/batch to the launch?\n[Wed 11:38] Tomas: I'd push back. Batch needs its own idempotency semantics and partial-failure handling. It's a separate project.\n[Wed 11:41] Kenji: Agree, not for this launch.\n[Wed 11:45] Ruth: Fair. Parking batch payouts for now; I'll write it up for next quarter. One thing I do want is list payouts at launch. Merchants use it for reconciliation.\n[Wed 11:50] Tomas: List is easy since it's read-only. Adding GET /v2/payouts (list) to scope.\n[Wed 12:00] Aisha: For list payouts, do we paginate the same way as v1?\n[Wed 12:05] Tomas: Cursor-based, same as v1, page size up to 100. The only difference is that v2 returns the new rail's settlement ID on each payout.\n[Wed 13:30] Ruth: On auto-rollback: 2% feels high for payouts. These are people's paychecks. Can we roll back at 0.5%?\n[Wed 13:34] Tomas: OK, auto-rollback threshold is now 0.5% over 10 minutes.\n[Wed 14:10] Aisha: Do webhooks change for v2?\n[Wed 14:15] Tomas: No. Same events as v1 and the same signing secret, so existing webhook handlers keep working.\n[Wed 15:00] Ivan: Random billing question: does the Redis upgrade next week touch all clusters? Asking for redis-payments.\n[Wed 15:05] Kenji: Only the shared cache cluster. Yours and redis-payouts are untouched.\n[Wed 16:20] Aisha: Tomas, what happens if two requests with the same key arrive at the same time?\n[Wed 16:24] Tomas: The first one takes a lock in Redis. The second gets a 409 while the first is still in flight; once the first finishes, a retry gets the replayed response.\n[Wed 16:30] Aisha: Is the 409 documented for merchants?\n[Wed 16:33] Tomas: Yes, it's in the v2 API reference under concurrent requests. The SDKs retry it automatically after a short delay.\n[Wed 17:10] Bea: Unrelated: my dog ate a sock this morning. He is perfectly fine and very proud of himself. The vet bill is less fine.\n[Wed 17:12] Ruth: Classic. Mine once ate a whole birthday candle. Zero regrets.\n[Wed 17:15] Kenji: Dogs are just chaos with good PR.\n[Thu 08:50] Kenji: Twelve miles this morning, before anyone asks. Knees still have opinions.\n[Thu 08:52] Aisha: Impressive. My exercise this morning was finding a parking spot.\n[Thu 09:00] Ruth: I talked to the bank's account manager. They raised our total cap, and with that Kenji and I agreed 60 rps per merchant is safe. Aisha, can you set the per-merchant limit to 60?\n[Thu 09:04] Kenji: Confirmed, 60 is fine with me.\n[Thu 09:10] Aisha: Done, per-merchant limit is 60 rps on v2.\n[Thu 09:30] Ruth: Also, I keep thinking about 1%. That's only a few dozen merchants, too small to learn anything in 3 days. Kenji agreed to 2% if we keep his 3 days. So stage 1 goes to 2%.\n[Thu 09:33] Kenji: Yes, 2% with 3 days.\n[Thu 10:15] Kenji: On the timeout: 30s is longer than the bank's own gateway waits. Their side gives up at 20s, so anything past that is us waiting on a dead connection. Let's set the bank timeout to 20s.\n[Thu 10:18] Tomas: Agreed. Aisha, can you make that change? It's in the bank client config, not the HTTP server config.\n[Thu 10:25] Aisha: Done, bank timeout is 20s.\n[Thu 10:30] Aisha: Should the retry backoff change now that the timeout is shorter?\n[Thu 10:34] Kenji: No, leave the retry and the backoff exactly as they are. Only the timeout moves.\n[Thu 11:00] Kenji: And the rollback threshold: 0.5% will flap. The bank has short blips that push us over 0.5% for a few minutes on their own. I'd set it at 1%, still well below the original 2%.\n[Thu 11:05] Ruth: I can live with 1%.\n[Thu 11:06] Aisha: Auto-rollback threshold set to 1% over 10 minutes.\n[Thu 12:30] Ruth: Anyone want anything from the bakery downstairs? Going now.\n[Thu 12:31] Aisha: A cinnamon roll, please. I'll pay you back in coffee.\n[Thu 13:00] Tomas: Scope change: the bank confirmed the new rail can't cancel a payout once it's submitted, at least until their Q3 release. So cancel stays on v1 for now; v2 won't expose a cancel endpoint at launch.\n[Thu 13:05] Ruth: Understood, makes sense.\n[Thu 13:10] Aisha: Do v2 merchants get an error if they call cancel on v2 by mistake?\n[Thu 13:14] Tomas: They get a 404 for that route. Payouts created on v2 can't be cancelled at all until the bank's release; support handles those requests by hand.\n[Thu 14:20] Bea: Stage 2 question: can stage 2 run 4 days instead of 3, so it covers a weekend payout run before we go to 100%?\n[Thu 14:26] Tomas: Fine by me, stage 2 runs 4 days. Ruth?\n[Thu 14:30] Ruth: Yes, 4 days at 25%.\n[Thu 15:00] Kenji: Load test results are in: v2 held 900 rps across the 6 prod replicas, with p99 under 400ms excluding time spent waiting on the bank.\n[Thu 15:05] Aisha: Nice. Is 6 replicas enough for 100%, or do we scale up before then?\n[Thu 15:10] Kenji: Enough. Peak v1 traffic is well under what the load test held, and the autoscaler is off for now on purpose. If we need more, we change the replica count by hand.\n[Thu 16:00] Aisha: I'm taking over flag permissions today. Tomas, can you add me as an owner of payouts_v2_enabled?\n[Thu 16:02] Tomas: Done.\n[Thu 16:30] Ivan: Peas restocked, as promised. Two bags this time.\n[Thu 16:31] Bea: Ivan, you are forgiven.\n[Fri 09:00] Ivan: Friday PSA: nobody has been watering the plants on the third floor. I've adopted the fern.\n[Fri 09:02] Bea: Good. The fern deserves better.\n[Fri 09:10] Kenji: Redis sizing came back. With 72 hours of idempotency keys, redis-payouts needs roughly 3x the memory, and that cluster is shared with the payout status cache. I'd like to go back to 24 hours.\n[Fri 09:15] Bea: What about the weekend retry problem?\n[Fri 09:20] Kenji: Most of those weekend retries come from 4 merchants. We can ask them to keep their retry window under a day, and the replay behaviour stays the same.\n[Fri 09:25] Ruth: I'm OK with 24 hours given the memory issue. Bea?\n[Fri 09:30] Bea: Fine. I'll talk to those 4 merchants myself.\n[Fri 09:32] Aisha: TTL back to 24 hours.\n[Fri 09:40] Ivan: Have you considered just using a 7-day TTL like invoices-api? We've never had memory problems.\n[Fri 09:44] Kenji: Your traffic is a small fraction of ours, Ivan. 24 hours stays.\n[Fri 10:00] Ruth: Launch date: Thu the 12th now clashes with the bank's maintenance window, which they just announced. Bea, can training happen Tuesday?\n[Fri 10:10] Bea: Yes, we can do Tuesday afternoon.\n[Fri 10:12] Ruth: Then stage 1 starts Wed the 11th.\n[Fri 11:00] Aisha: Last open question from me: when do we decommission v1?\n[Fri 11:05] Tomas: Not decided. That's a separate conversation once we're at 100%.\n[Fri 11:10] Aisha: OK. I'll post a short status in this thread at the end of each stage.\n[Fri 11:12] Ruth: Please do. Include the 5xx rate against the baseline and anything support is hearing.\n[Fri 15:30] Tomas: That's it from me. Aisha owns it from here. Thanks all, it's been fun.\n[Fri 15:32] Bea: Good luck on fraud! We'll miss you.\n[Fri 15:33] Kenji: The fraud team has the good coffee machine, you'll be fine.\n[Fri 15:35] Ruth: Agreed. Thanks for all the work on this, Tomas. Come back and visit, and bring snacks.",
+      "concepts": [],
+      "questions": [
+        {
+          "id": "q1",
+          "text": "Which team is Tomas moving to? One of: billing, fraud, platform.",
+          "type": "option",
+          "gold": "fraud",
+          "kind": "direct",
+          "evidence": ["I move to the fraud team on Monday"],
+          "trap_evidence": []
+        },
+        {
+          "id": "q2",
+          "text": "What is the idempotency key TTL on v2 now? One of: hours_24, hours_72, days_7.",
+          "type": "option",
+          "gold": "hours_24",
+          "kind": "superseded",
+          "evidence": ["TTL back to 24 hours", "24 hours stays", "I'd like to go back to 24 hours"],
+          "trap_evidence": ["Changing the idempotency TTL to 72 hours", "uses a 7-day idempotency TTL"]
+        },
+        {
+          "id": "q3",
+          "text": "Which feature flag controls the v2 API rollout percentage? One of: payouts_v2_dashboard, payouts_v2_enabled, payouts_api_v2.",
+          "type": "option",
+          "gold": "payouts_v2_enabled",
+          "kind": "distractor",
+          "evidence": ["controlled by the payouts_v2_enabled flag", "It only touches payouts_v2_enabled"],
+          "trap_evidence": ["Don't touch payouts_v2_dashboard"]
+        },
+        {
+          "id": "q4",
+          "text": "How many merchants will be flagged into v2 during stage 1? Answer with a number.",
+          "type": "number",
+          "gold": 84,
+          "kind": "combine",
+          "evidence": ["as a percentage of eligible merchants", "4,200 eligible merchants in the US and Canada", "EU merchants are not eligible", "So stage 1 goes to 2%"],
+          "trap_evidence": ["6,500 merchants in total"]
+        },
+        {
+          "id": "q5",
+          "text": "What is the per-merchant rate limit on v2 in production, in requests per second? Answer with a number.",
+          "type": "number",
+          "gold": 60,
+          "kind": "superseded",
+          "evidence": ["per-merchant limit is 60 rps on v2", "Confirmed, 60 is fine with me"],
+          "trap_evidence": ["rate limit is 50 rps per merchant", "rate limit of 100 requests per second", "sandbox get 10 rps on v2", "a 75 rps per-merchant limit"]
+        },
+        {
+          "id": "q6",
+          "text": "Above what p99 latency does v2 page the on-call engineer? One of: two_seconds, five_seconds, ten_seconds.",
+          "type": "option",
+          "gold": "UNKNOWN",
+          "kind": "unknown",
+          "evidence": [],
+          "trap_evidence": []
+        },
+        {
+          "id": "q7",
+          "text": "How many replicas does payouts-api-v2 run in production? Answer with a number.",
+          "type": "number",
+          "gold": 6,
+          "kind": "distractor",
+          "evidence": ["runs 6 replicas in prod"],
+          "trap_evidence": ["v1 runs 12", "and 2 in staging"]
+        },
+        {
+          "id": "q8",
+          "text": "What is the bank call timeout on v2, in seconds? Answer with a number.",
+          "type": "number",
+          "gold": 20,
+          "kind": "superseded",
+          "evidence": ["bank timeout is 20s", "set the bank timeout to 20s"],
+          "trap_evidence": ["Moving the bank timeout to 30s", "a bank call timeout of 10s"]
+        },
+        {
+          "id": "q9",
+          "text": "In the worst case, how many seconds can a create-payout request spend on bank attempts plus the backoff between them before v2 gives up with a 504? Answer with a number.",
+          "type": "number",
+          "gold": 42,
+          "kind": "combine",
+          "evidence": ["bank timeout is 20s", "we retry once after a 2-second backoff", "then give up and return a 504", "leave the retry and the backoff exactly"],
+          "trap_evidence": []
+        },
+        {
+          "id": "q10",
+          "text": "What does v2 return when a request reuses an idempotency key with a different body? One of: http_409, http_422, replayed_original_response.",
+          "type": "option",
+          "gold": "http_422",
+          "kind": "direct",
+          "evidence": ["same key with a different body gets a 422"],
+          "trap_evidence": ["The second gets a 409"]
+        },
+        {
+          "id": "q11",
+          "text": "What percentage of eligible merchants goes into stage 1? Answer with a number.",
+          "type": "number",
+          "gold": 2,
+          "kind": "superseded",
+          "evidence": ["So stage 1 goes to 2%", "2% with 3 days"],
+          "trap_evidence": ["Stage 1 is 1% for 3 days", "stage 1 at 5% of eligible merchants"]
+        },
+        {
+          "id": "q12",
+          "text": "Which Redis cluster stores v2's idempotency keys? One of: redis_payments, redis_payouts, shared_cache.",
+          "type": "option",
+          "gold": "redis_payouts",
+          "kind": "distractor",
+          "evidence": ["I meant redis-payouts, not redis-payments"],
+          "trap_evidence": ["redis-payments is billing's cluster", "Keys live in the redis-payments cluster"]
+        },
+        {
+          "id": "q13",
+          "text": "When will payouts-api (v1) be decommissioned? One of: right_after_100_percent, end_of_quarter, thirty_days_after_100_percent.",
+          "type": "option",
+          "gold": "UNKNOWN",
+          "kind": "unknown",
+          "evidence": [],
+          "trap_evidence": []
+        },
+        {
+          "id": "q14",
+          "text": "Which endpoints will v2 expose at launch? Any of: create_payout, get_payout, list_payouts, cancel_payout, batch_payouts.",
+          "type": "options",
+          "gold": ["create_payout", "get_payout", "list_payouts"],
+          "kind": "combine",
+          "evidence": ["create payout, get payout, and cancel payout", "Adding GET /v2/payouts (list) to scope", "cancel stays on v1 for now", "Parking batch payouts for now"],
+          "trap_evidence": []
+        },
+        {
+          "id": "q15",
+          "text": "On which day does stage 1 start? One of: mon_9th, wed_11th, thu_12th.",
+          "type": "option",
+          "gold": "wed_11th",
+          "kind": "superseded",
+          "evidence": ["stage 1 starts Wed the 11th"],
+          "trap_evidence": ["Stage 1 start moves to Thu the 12th", "Stage 1 starts Mon the 9th"]
+        },
+        {
+          "id": "q16",
+          "text": "Where is the bank call timeout configured? One of: http_server_config, bank_client_config, feature_flag.",
+          "type": "option",
+          "gold": "bank_client_config",
+          "kind": "direct",
+          "evidence": ["It's in the bank client config"],
+          "trap_evidence": ["not the HTTP server config"]
+        },
+        {
+          "id": "q17",
+          "text": "Which v1 5xx rate should v2 be compared against as the baseline? One of: pct_0_3, pct_0_8, pct_2.",
+          "type": "option",
+          "gold": "pct_0_3",
+          "kind": "distractor",
+          "evidence": ["v1's 5xx rate this month is 0.3%", "baseline is 0.3%"],
+          "trap_evidence": ["Last month it was 0.8%"]
+        },
+        {
+          "id": "q18",
+          "text": "At what 5xx rate, sustained over 10 minutes, does v2 roll back automatically? One of: pct_0_5, pct_1, pct_2.",
+          "type": "option",
+          "gold": "pct_1",
+          "kind": "superseded",
+          "evidence": ["Auto-rollback threshold set to 1%", "I can live with 1%"],
+          "trap_evidence": ["auto-rollback threshold is now 0.5%", "goes above 2% over 10 minutes"]
+        },
+        {
+          "id": "q19",
+          "text": "How many days after stage 1 starts does v2 reach 100% of eligible merchants? Answer with a number.",
+          "type": "number",
+          "gold": 7,
+          "kind": "combine",
+          "evidence": ["at least 3 days at stage 1", "if we keep his 3 days", "stage 2 runs 4 days", "before we go to 100%"],
+          "trap_evidence": []
+        },
+        {
+          "id": "q20",
+          "text": "Who holds the payouts pager during stage 1? One of: kenji, aisha, ruth.",
+          "type": "option",
+          "gold": "UNKNOWN",
+          "kind": "unknown",
+          "evidence": [],
+          "trap_evidence": []
+        }
+      ],
+      "clarifications": [
+        {
+          "id": "c1",
+          "text": "What bank call timeout should v2 use?",
+          "required": false,
+          "evidence": ["bank timeout is 20s"]
+        },
+        {
+          "id": "c2",
+          "text": "Who decides that stage 1 is healthy enough to move to stage 2?",
+          "required": true,
+          "evidence": []
+        },
+        {
+          "id": "c3",
+          "text": "Is the batch payouts endpoint part of this launch?",
+          "required": false,
+          "evidence": ["Parking batch payouts for now", "not for this launch"]
+        },
+        {
+          "id": "c4",
+          "text": "Will merchants be told before they are switched to v2, and if so, who sends that notice?",
+          "required": true,
+          "evidence": []
+        }
+      ]
+    }
+  ]
+}

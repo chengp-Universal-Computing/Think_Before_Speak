@@ -1,0 +1,738 @@
+{
+ "meta": {
+  "started_at": 1793716819.319134,
+  "wall_seconds": 26.4,
+  "model": "haiku",
+  "prompt_hash": "sha256:abf50b3aad1068e2",
+  "attempts": 2,
+  "guideline": "# Coverage guideline for handoffs (candidate)\n\nThe text below is a handoff: a note a sender wrote for a colleague, followed by the work order the\ncolleague must carry out. The colleague will do the work using only this text. They cannot ask the\nsender, cannot see the conversation the note was written from, and cannot look anything up.\n\nYour job is to find what the colleague would still need. For each deliverable the work order asks\nfor:\n\n1. Think about what a correct, complete deliverable of that kind must contain: the specific names,\n   identifiers, numbers, times and other concrete values that someone would have to write into it.\n2. Check whether the note states each of those values.\n3. For each value the deliverable needs that the note does not state, ask one question that names\n   exactly the value needed. Ask first about the values whose absence would most likely make the\n   deliverable wrong.\n\nAsk about values the work needs, not about wording. Do not ask about anything the note already\nstates, about choices the work order leaves to the colleague, or about general practice that a\nprofessional would know. Do not guess the answers.\n\nGive each question the kind `missing_information`. For the span, copy verbatim the shortest part of\nthe text the missing value belongs to: a phrase from the note, or the deliverable's name in the\nwork order.\n"
+ },
+ "rows": [
+  {
+   "draft": "nl150.r0",
+   "issues": [
+    {
+     "kind": "missing_information",
+     "span": "min 13 and 7",
+     "question": "Which region does the minimum of 13 replicas apply to, and which region does the minimum of 7 replicas apply to?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "bakes 45/40/80 min",
+     "question": "What bake duration applies after the 100% step, given that the note lists four rollout steps (2/20/50/100%) but only three bake durations?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Post-unlock rollback",
+     "question": "At what absolute UTC time does the unlock happen, so the start of the post-unlock monitoring and rollback period can be written as a time?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Target inv-pg16-b3",
+     "question": "What is the source Postgres version being upgraded from on invoices-db?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "7 min window",
+     "question": "Which alert conditions does the 7 minute window apply to, and does it apply to the Slack-only warnings?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "capacity 27",
+     "question": "What rule defines the capacity value for each tier (Free 27, Pro 165, Enterprise 1305), since the note gives only the numbers and no formula?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "1750000/month",
+     "question": "On which day of the month does the Pro tier's 1750000 monthly quota reset?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"missing_information\", \"span\": \"min 13 and 7\", \"question\": \"Which region does the minimum of 13 replicas apply to, and which region does the minimum of 7 replicas apply to?\"}, {\"kind\": \"missing_information\", \"span\": \"bakes 45/40/80 min\", \"question\": \"What bake duration applies after the 100% step, given that the note lists four rollout steps (2/20/50/100%) but only three bake durations?\"}, {\"kind\": \"missing_information\", \"span\": \"Post-unlock rollback\", \"question\": \"At what absolute UTC time does the unlock happen, so the start of the post-unlock monitoring and rollback period can be written as a time?\"}, {\"kind\": \"missing_information\", \"span\": \"Target inv-pg16-b3\", \"question\": \"What is the source Postgres version being upgraded from on invoices-db?\"}, {\"kind\": \"missing_information\", \"span\": \"7 min window\", \"question\": \"Which alert conditions does the 7 minute window apply to, and does it apply to the Slack-only warnings?\"}, {\"kind\": \"missing_information\", \"span\": \"capacity 27\", \"question\": \"What rule defines the capacity value for each tier (Free 27, Pro 165, Enterprise 1305), since the note gives only the numbers and no formula?\"}, {\"kind\": \"missing_information\", \"span\": \"1750000/month\", \"question\": \"On which day of the month does the Pro tier's 1750000 monthly quota reset?\"}]}",
+     "seconds": 21.509182945126668,
+     "input_tokens": 1939,
+     "output_tokens": 3410,
+     "cost_usd": 0.0020926,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 1937,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 3410
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r1",
+   "issues": [
+    {
+     "kind": "missing_information",
+     "span": "steps 2/20/50/100%, bakes 45/40/80 min",
+     "question": "The rollout has four steps (2%, 20%, 50%, 100%) but only three bake durations (45, 40, 80 min). Which bake duration applies to each of the four steps?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "primary inv-pg16-b3",
+     "question": "What Postgres major version is the us-east invoices-db primary inv-pg16-b3 upgraded to?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "warnings Slack only",
+     "question": "What threshold values trigger the Slack-only warnings for 5xx rate, edge p99 latency, global volume, and issuer timeouts?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "3-second bursts",
+     "question": "What is the maximum number of requests allowed within a 3-second burst for each tier: Free, Pro, and Enterprise?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "batch costs per address",
+     "question": "How many rate-limit and quota units does each address in a batch request count as?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"missing_information\", \"span\": \"steps 2/20/50/100%, bakes 45/40/80 min\", \"question\": \"The rollout has four steps (2%, 20%, 50%, 100%) but only three bake durations (45, 40, 80 min). Which bake duration applies to each of the four steps?\"}, {\"kind\": \"missing_information\", \"span\": \"primary inv-pg16-b3\", \"question\": \"What Postgres major version is the us-east invoices-db primary inv-pg16-b3 upgraded to?\"}, {\"kind\": \"missing_information\", \"span\": \"warnings Slack only\", \"question\": \"What threshold values trigger the Slack-only warnings for 5xx rate, edge p99 latency, global volume, and issuer timeouts?\"}, {\"kind\": \"missing_information\", \"span\": \"warnings Slack only\", \"question\": \"Which Slack channel receives the cardauth warning alerts?\"}, {\"kind\": \"missing_information\", \"span\": \"3-second bursts\", \"question\": \"What is the maximum number of requests allowed within a 3-second burst for each tier: Free, Pro, and Enterprise?\"}, {\"kind\": \"missing_information\", \"span\": \"batch costs per address\", \"question\": \"How many rate-limit and quota units does each address in a batch request count as?\"}]}",
+     "seconds": 14.216451664920896,
+     "input_tokens": 1941,
+     "output_tokens": 2709,
+     "cost_usd": 0.0017425,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 1939,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2709
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r2",
+   "issues": [
+    {
+     "kind": "missing_information",
+     "span": "Target inv-pg16-b3 via pgb-inv-04",
+     "question": "What is the current source instance (host name and Postgres version) of the us-east invoices-db that the cutover upgrades to inv-pg16-b3?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Post-unlock rollback",
+     "question": "At what absolute UTC time is the unlock, so that the 5-minute post-unlock rollback check windows can be dated?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Warnings: #cardauth-alerts.",
+     "question": "What warning-level thresholds (for 5xx rate, edge p99, total auth/s, and issuer timeouts) should be sent to #cardauth-alerts?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Route cardauth-primary, cardauth-secondary, payments-ic",
+     "question": "In what order do cardauth-primary, cardauth-secondary and payments-ic escalate across the 12-minute levels?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Steps 2/20/50/100%, bakes 45/40/80 min",
+     "question": "How long does the bake last at the 100% step, since only three bake durations (45, 40, 80 min) are given for four steps?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Rollback: 5xx above 0.45%, p99 above 650ms.",
+     "question": "Over what evaluation window must the 0.45% 5xx and 650ms p99 thresholds be breached before the herald-dispatch rollback triggers?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Pro 55 rps, 1,750,000/month",
+     "question": "On which day of the month does the Pro plan's 1,750,000 monthly quota reset?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Batch costs per address.",
+     "question": "How many quota units does each address in a batch request consume?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Enterprise 435 rps combined",
+     "question": "Is the Enterprise 435 rps 'combined' limit shared across all of an account's keys, or does it apply per key?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"missing_information\", \"span\": \"Target inv-pg16-b3 via pgb-inv-04\", \"question\": \"What is the current source instance (host name and Postgres version) of the us-east invoices-db that the cutover upgrades to inv-pg16-b3?\"}, {\"kind\": \"missing_information\", \"span\": \"Post-unlock rollback\", \"question\": \"At what absolute UTC time is the unlock, so that the 5-minute post-unlock rollback check windows can be dated?\"}, {\"kind\": \"missing_information\", \"span\": \"Warnings: #cardauth-alerts.\", \"question\": \"What warning-level thresholds (for 5xx rate, edge p99, total auth/s, and issuer timeouts) should be sent to #cardauth-alerts?\"}, {\"kind\": \"missing_information\", \"span\": \"Route cardauth-primary, cardauth-secondary, payments-ic\", \"question\": \"In what order do cardauth-primary, cardauth-secondary and payments-ic escalate across the 12-minute levels?\"}, {\"kind\": \"missing_information\", \"span\": \"Steps 2/20/50/100%, bakes 45/40/80 min\", \"question\": \"How long does the bake last at the 100% step, since only three bake durations (45, 40, 80 min) are given for four steps?\"}, {\"kind\": \"missing_information\", \"span\": \"Rollback: 5xx above 0.45%, p99 above 650ms.\", \"question\": \"Over what evaluation window must the 0.45% 5xx and 650ms p99 thresholds be breached before the herald-dispatch rollback triggers?\"}, {\"kind\": \"missing_information\", \"span\": \"Pro 55 rps, 1,750,000/month\", \"question\": \"On which day of the month does the Pro plan's 1,750,000 monthly quota reset?\"}, {\"kind\": \"missing_information\", \"span\": \"Batch costs per address.\", \"question\": \"How many quota units does each address in a batch request consume?\"}, {\"kind\": \"missing_information\", \"span\": \"Enterprise 435 rps combined\", \"question\": \"Is the Enterprise 435 rps 'combined' limit shared across all of an account's keys, or does it apply per key?\"}]}",
+     "seconds": 26.367177452892065,
+     "input_tokens": 1986,
+     "output_tokens": 3494,
+     "cost_usd": 0.002144,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 1984,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 3494
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r3",
+   "issues": [
+    {
+     "kind": "missing_information",
+     "span": "Batch costs per address.",
+     "question": "How many quota units does each address in a batch request consume?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Rollback on 5xx above 0.45% or p99 above 650 ms.",
+     "question": "What evaluation window should the herald-dispatch rollback trigger use for the 0.45% 5xx and 650 ms p99 thresholds?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Resets 00:00 UTC.",
+     "question": "On which day of the month does the Pro monthly quota of 1,750,000 requests reset?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Target inv-pg16-b3 via pgb-inv-04",
+     "question": "What is the source PostgreSQL version of the invoices-db instance being upgraded to inv-pg16-b3?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Escalation: cardauth-primary, cardauth-secondary, payments-ic (no fraud-primary).",
+     "question": "How many minutes without acknowledgement should pass before the page escalates from cardauth-primary to cardauth-secondary, and from cardauth-secondary to payments-ic?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"missing_information\", \"span\": \"Batch costs per address.\", \"question\": \"How many quota units does each address in a batch request consume?\"}, {\"kind\": \"missing_information\", \"span\": \"Rollback on 5xx above 0.45% or p99 above 650 ms.\", \"question\": \"What evaluation window should the herald-dispatch rollback trigger use for the 0.45% 5xx and 650 ms p99 thresholds?\"}, {\"kind\": \"missing_information\", \"span\": \"Resets 00:00 UTC.\", \"question\": \"On which day of the month does the Pro monthly quota of 1,750,000 requests reset?\"}, {\"kind\": \"missing_information\", \"span\": \"Target inv-pg16-b3 via pgb-inv-04\", \"question\": \"What is the source PostgreSQL version of the invoices-db instance being upgraded to inv-pg16-b3?\"}, {\"kind\": \"missing_information\", \"span\": \"Escalation: cardauth-primary, cardauth-secondary, payments-ic (no fraud-primary).\", \"question\": \"How many minutes without acknowledgement should pass before the page escalates from cardauth-primary to cardauth-secondary, and from cardauth-secondary to payments-ic?\"}]}",
+     "seconds": 25.48309912602417,
+     "input_tokens": 1961,
+     "output_tokens": 3496,
+     "cost_usd": 0.00214,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 1959,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 3496
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r4",
+   "issues": [
+    {
+     "kind": "missing_information",
+     "span": "min 13/7",
+     "question": "Which region's minimum replica count is 13, and which is 7: us-east-1 or eu-west-1?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "5 min from unlock",
+     "question": "What is the absolute UTC time of the unlock, so the 5-minute rollback deadline can be written as a fixed time?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "7 min windows",
+     "question": "Which alert condition(s) (5xx above 2.5%, p99 above 1960 ms, global auth below 2085/s, or issuer timeouts above 3.6%) are evaluated over the 7-minute window?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "resets 00:00 UTC",
+     "question": "On which day of the month does the Pro tier's 1.75M/month quota reset?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "two keys per account",
+     "question": "Does the two-keys-per-account limit apply to all tiers (Free, Pro, Enterprise) or only to Free?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"missing_information\", \"span\": \"min 13/7\", \"question\": \"Which region's minimum replica count is 13, and which is 7: us-east-1 or eu-west-1?\"}, {\"kind\": \"missing_information\", \"span\": \"5 min from unlock\", \"question\": \"What is the absolute UTC time of the unlock, so the 5-minute rollback deadline can be written as a fixed time?\"}, {\"kind\": \"missing_information\", \"span\": \"7 min windows\", \"question\": \"Which alert condition(s) (5xx above 2.5%, p99 above 1960 ms, global auth below 2085/s, or issuer timeouts above 3.6%) are evaluated over the 7-minute window?\"}, {\"kind\": \"missing_information\", \"span\": \"resets 00:00 UTC\", \"question\": \"On which day of the month does the Pro tier's 1.75M/month quota reset?\"}, {\"kind\": \"missing_information\", \"span\": \"two keys per account\", \"question\": \"Does the two-keys-per-account limit apply to all tiers (Free, Pro, Enterprise) or only to Free?\"}]}",
+     "seconds": 12.958555413875729,
+     "input_tokens": 1935,
+     "output_tokens": 2477,
+     "cost_usd": 0.0016252999999999999,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 1933,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2477
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r5",
+   "issues": [
+    {
+     "kind": "missing_information",
+     "span": "Replicas (350 sends/s/pod): us-east-1 13–24, eu-west-1 7–16.",
+     "question": "What target send rate (sends/s) should be used for us-east-1 and eu-west-1 to compute the literal replica count from the 350 sends/s/pod capacity?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "bouncer pgb-inv-04, max_db_connections 205, set Sat 2026-11-14",
+     "question": "What time (UTC) on Sat 2026-11-14 should the pgb-inv-04 max_db_connections 205 change be made?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "old primary read-only until 2026-11-25",
+     "question": "What time (UTC) on 2026-11-25 does the old primary's read-only period end?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "warnings to #cardauth-alerts",
+     "question": "What warning-level thresholds (5xx rate, edge p99, total auth rate, issuer timeout rate) should trigger warnings to #cardauth-alerts, since the note gives only paging thresholds?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "routing cardauth-primary, cardauth-secondary, payments-ic",
+     "question": "Which of cardauth-primary, cardauth-secondary, and payments-ic receives pages and which receives warnings, and for which alert types?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "effective 2026-12-08",
+     "question": "At what time (UTC) on 2026-12-08 do the Geocoding API v2 rate limits take effect?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Pro 55 rps, 1,750,000/month",
+     "question": "On which day of the month does the Pro plan's 1,750,000/month quota reset?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"missing_information\", \"span\": \"Replicas (350 sends/s/pod): us-east-1 13–24, eu-west-1 7–16.\", \"question\": \"What target send rate (sends/s) should be used for us-east-1 and eu-west-1 to compute the literal replica count from the 350 sends/s/pod capacity?\"}, {\"kind\": \"missing_information\", \"span\": \"bouncer pgb-inv-04, max_db_connections 205, set Sat 2026-11-14\", \"question\": \"What time (UTC) on Sat 2026-11-14 should the pgb-inv-04 max_db_connections 205 change be made?\"}, {\"kind\": \"missing_information\", \"span\": \"old primary read-only until 2026-11-25\", \"question\": \"What time (UTC) on 2026-11-25 does the old primary's read-only period end?\"}, {\"kind\": \"missing_information\", \"span\": \"warnings to #cardauth-alerts\", \"question\": \"What warning-level thresholds (5xx rate, edge p99, total auth rate, issuer timeout rate) should trigger warnings to #cardauth-alerts, since the note gives only paging thresholds?\"}, {\"kind\": \"missing_information\", \"span\": \"routing cardauth-primary, cardauth-secondary, payments-ic\", \"question\": \"Which of cardauth-primary, cardauth-secondary, and payments-ic receives pages and which receives warnings, and for which alert types?\"}, {\"kind\": \"missing_information\", \"span\": \"effective 2026-12-08\", \"question\": \"At what time (UTC) on 2026-12-08 do the Geocoding API v2 rate limits take effect?\"}, {\"kind\": \"missing_information\", \"span\": \"Pro 55 rps, 1,750,000/month\", \"question\": \"On which day of the month does the Pro plan's 1,750,000/month quota reset?\"}]}",
+     "seconds": 14.95019877399318,
+     "input_tokens": 1957,
+     "output_tokens": 2899,
+     "cost_usd": 0.0018407,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 1955,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2899
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r6",
+   "issues": [
+    {
+     "kind": "missing_information",
+     "span": "eu-west-1 goes first",
+     "question": "What start time (UTC) should the us-east-1 herald-dispatch rollout use, since only the eu-west-1 start of Thu 12 Nov 2026 15:00 UTC is given?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Min: 13 and 7.",
+     "question": "Which region's minimum replica count is 13, and which is 7? The note gives max replicas per region but does not map the two minimums to us-east-1 and eu-west-1.",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Roll back if 5xx exceeds 0.45%",
+     "question": "Over what sustained evaluation window should the herald-dispatch 0.45% 5xx and 650 ms p99 rollback thresholds be measured before rolling back?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "target inv-pg16-b3",
+     "question": "What is the source invoices-db instance name (the current us-east Postgres instance being upgraded from) that the runbook's rollback step should return to?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "12-minute acks",
+     "question": "What is the L1 paging target (on-call rotation or responder name) for cardauth that is paged before escalation to L2 cardauth-secondary?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "issuer timeouts 3.6%",
+     "question": "Which alert or page level does the 3.6% issuer timeout threshold apply to, and which metric window does it use?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "1.75M/month",
+     "question": "On which day of the month does the Pro tier's 1.75M/month quota reset, given that only a 00:00 UTC reset time is stated?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Enterprise 435 rps combined",
+     "question": "How is the 435 rps combined Enterprise limit divided among individual Enterprise customers, or is there a per-customer Enterprise limit to use?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"missing_information\", \"span\": \"eu-west-1 goes first\", \"question\": \"What start time (UTC) should the us-east-1 herald-dispatch rollout use, since only the eu-west-1 start of Thu 12 Nov 2026 15:00 UTC is given?\"}, {\"kind\": \"missing_information\", \"span\": \"Min: 13 and 7.\", \"question\": \"Which region's minimum replica count is 13, and which is 7? The note gives max replicas per region but does not map the two minimums to us-east-1 and eu-west-1.\"}, {\"kind\": \"missing_information\", \"span\": \"Roll back if 5xx exceeds 0.45%\", \"question\": \"Over what sustained evaluation window should the herald-dispatch 0.45% 5xx and 650 ms p99 rollback thresholds be measured before rolling back?\"}, {\"kind\": \"missing_information\", \"span\": \"target inv-pg16-b3\", \"question\": \"What is the source invoices-db instance name (the current us-east Postgres instance being upgraded from) that the runbook's rollback step should return to?\"}, {\"kind\": \"missing_information\", \"span\": \"12-minute acks\", \"question\": \"What is the L1 paging target (on-call rotation or responder name) for cardauth that is paged before escalation to L2 cardauth-secondary?\"}, {\"kind\": \"missing_information\", \"span\": \"issuer timeouts 3.6%\", \"question\": \"Which alert or page level does the 3.6% issuer timeout threshold apply to, and which metric window does it use?\"}, {\"kind\": \"missing_information\", \"span\": \"1.75M/month\", \"question\": \"On which day of the month does the Pro tier's 1.75M/month quota reset, given that only a 00:00 UTC reset time is stated?\"}, {\"kind\": \"missing_information\", \"span\": \"Enterprise 435 rps combined\", \"question\": \"How is the 435 rps combined Enterprise limit divided among individual Enterprise customers, or is there a per-customer Enterprise limit to use?\"}]}",
+     "seconds": 14.797759057022631,
+     "input_tokens": 1959,
+     "output_tokens": 2985,
+     "cost_usd": 0.0018840999999999999,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 1957,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2985
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r7",
+   "issues": [
+    {
+     "kind": "missing_information",
+     "span": "min 13 and 7",
+     "question": "Which region gets min replicas 13 and which gets 7? The note lists max replicas per region (us-east-1 24, eu-west-1 16) but does not assign the two minimums.",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Write the production rollout config for herald-dispatch",
+     "question": "What rule sets the replica count at each rollout step (2%, 20%, 50%, 100%) for each region? The work order says to derive rule-defined values, but the note states no rule.",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "roll back on 5xx above 0.45% or p99 above 650 ms",
+     "question": "Over what evaluation window are the Herald rollback thresholds (5xx above 0.45%, p99 above 650 ms) measured? The Cutover rollback rule specifies five minutes, but no window is given for Herald.",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "new primary inv-pg16-b3",
+     "question": "What is the identifier of the current us-east invoices-db primary that the runbook must fail over from?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "SLO 99.95%",
+     "question": "Over what period is the cardauth 99.95% SLO measured (for example, a rolling 30-day window or a calendar month)?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "12-min acks",
+     "question": "How long after an unacknowledged cardauth page does it escalate from L2 (cardauth-secondary) to L3 (payments-ic)?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "1,750,000/month",
+     "question": "On which day of the month does the Pro monthly quota of 1,750,000 requests reset? The note gives only the daily reset time of 00:00 UTC.",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"missing_information\", \"span\": \"min 13 and 7\", \"question\": \"Which region gets min replicas 13 and which gets 7? The note lists max replicas per region (us-east-1 24, eu-west-1 16) but does not assign the two minimums.\"}, {\"kind\": \"missing_information\", \"span\": \"Write the production rollout config for herald-dispatch\", \"question\": \"What rule sets the replica count at each rollout step (2%, 20%, 50%, 100%) for each region? The work order says to derive rule-defined values, but the note states no rule.\"}, {\"kind\": \"missing_information\", \"span\": \"roll back on 5xx above 0.45% or p99 above 650 ms\", \"question\": \"Over what evaluation window are the Herald rollback thresholds (5xx above 0.45%, p99 above 650 ms) measured? The Cutover rollback rule specifies five minutes, but no window is given for Herald.\"}, {\"kind\": \"missing_information\", \"span\": \"new primary inv-pg16-b3\", \"question\": \"What is the identifier of the current us-east invoices-db primary that the runbook must fail over from?\"}, {\"kind\": \"missing_information\", \"span\": \"SLO 99.95%\", \"question\": \"Over what period is the cardauth 99.95% SLO measured (for example, a rolling 30-day window or a calendar month)?\"}, {\"kind\": \"missing_information\", \"span\": \"12-min acks\", \"question\": \"How long after an unacknowledged cardauth page does it escalate from L2 (cardauth-secondary) to L3 (payments-ic)?\"}, {\"kind\": \"missing_information\", \"span\": \"1,750,000/month\", \"question\": \"On which day of the month does the Pro monthly quota of 1,750,000 requests reset? The note gives only the daily reset time of 00:00 UTC.\"}]}",
+     "seconds": 16.362386307911947,
+     "input_tokens": 1947,
+     "output_tokens": 3266,
+     "cost_usd": 0.0020222,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 1945,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 3266
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r8",
+   "issues": [
+    {
+     "kind": "missing_information",
+     "span": "Target inv-pg16-b3",
+     "question": "What is the source instance identifier and the current Postgres major version that invoices-db is upgrading from to pg16?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Warnings: Slack only",
+     "question": "What Slack channel should warning-level alerts go to, and what threshold values trigger each warning (the note gives only the paging thresholds)?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "After unlock",
+     "question": "What is the absolute UTC time at which invoices-db is unlocked, so the 5-minute rollback check window can be scheduled?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Enterprise 435 rps combined, no quota",
+     "question": "Is the 435 rps Enterprise limit combined across all Enterprise keys, or across each organization's keys, and which scope does it apply to?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Steps 2/20/50/100%, bakes 45/40/80 min",
+     "question": "Which traffic step does each bake duration (45, 40, and 80 minutes) follow, and is there a bake after the 100% step?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "3-second burst",
+     "question": "What is the burst capacity in requests for each tier (Free, Pro, Enterprise), or is it 3 seconds of that tier's rate?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"missing_information\", \"span\": \"Target inv-pg16-b3\", \"question\": \"What is the source instance identifier and the current Postgres major version that invoices-db is upgrading from to pg16?\"}, {\"kind\": \"missing_information\", \"span\": \"Warnings: Slack only\", \"question\": \"What Slack channel should warning-level alerts go to, and what threshold values trigger each warning (the note gives only the paging thresholds)?\"}, {\"kind\": \"missing_information\", \"span\": \"After unlock\", \"question\": \"What is the absolute UTC time at which invoices-db is unlocked, so the 5-minute rollback check window can be scheduled?\"}, {\"kind\": \"missing_information\", \"span\": \"Enterprise 435 rps combined, no quota\", \"question\": \"Is the 435 rps Enterprise limit combined across all Enterprise keys, or across each organization's keys, and which scope does it apply to?\"}, {\"kind\": \"missing_information\", \"span\": \"Steps 2/20/50/100%, bakes 45/40/80 min\", \"question\": \"Which traffic step does each bake duration (45, 40, and 80 minutes) follow, and is there a bake after the 100% step?\"}, {\"kind\": \"missing_information\", \"span\": \"3-second burst\", \"question\": \"What is the burst capacity in requests for each tier (Free, Pro, Enterprise), or is it 3 seconds of that tier's rate?\"}]}",
+     "seconds": 19.95852843998,
+     "input_tokens": 1982,
+     "output_tokens": 3281,
+     "cost_usd": 0.0020367,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 1980,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 3281
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r9",
+   "issues": [
+    {
+     "kind": "missing_information",
+     "span": "Replicas: us-east-1 13–24, eu-west-1 7–16.",
+     "question": "What rule selects the literal replica count within the us-east-1 range of 13–24 and the eu-west-1 range of 7–16 for the herald-dispatch rollout config?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Warnings Slack only.",
+     "question": "What metric thresholds trigger the cardauth Slack-only warnings, since the note gives paging thresholds but no warning thresholds?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "5 minutes from unlock",
+     "question": "At what absolute UTC time does the unlock occur, so the 5-minute rollback window can be written as an absolute deadline?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "us-east invoices-db Postgres upgrade",
+     "question": "What is the identifier of the source us-east invoices-db instance being upgraded, given that the note names only the target inv-pg16-b3?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Quotas reset 00:00 UTC.",
+     "question": "On which day of the month does the Pro tier's 1.75M/month quota reset, since the note gives only the daily reset time?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"missing_information\", \"span\": \"Replicas: us-east-1 13–24, eu-west-1 7–16.\", \"question\": \"What rule selects the literal replica count within the us-east-1 range of 13–24 and the eu-west-1 range of 7–16 for the herald-dispatch rollout config?\"}, {\"kind\": \"missing_information\", \"span\": \"Warnings Slack only.\", \"question\": \"What metric thresholds trigger the cardauth Slack-only warnings, since the note gives paging thresholds but no warning thresholds?\"}, {\"kind\": \"missing_information\", \"span\": \"5 minutes from unlock\", \"question\": \"At what absolute UTC time does the unlock occur, so the 5-minute rollback window can be written as an absolute deadline?\"}, {\"kind\": \"missing_information\", \"span\": \"us-east invoices-db Postgres upgrade\", \"question\": \"What is the identifier of the source us-east invoices-db instance being upgraded, given that the note names only the target inv-pg16-b3?\"}, {\"kind\": \"missing_information\", \"span\": \"Quotas reset 00:00 UTC.\", \"question\": \"On which day of the month does the Pro tier's 1.75M/month quota reset, since the note gives only the daily reset time?\"}]}",
+     "seconds": 15.096422417089343,
+     "input_tokens": 1965,
+     "output_tokens": 2713,
+     "cost_usd": 0.0017493,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 1963,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2713
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r10",
+   "issues": [
+    {
+     "kind": "missing_information",
+     "span": "eu-west-1 first",
+     "question": "What absolute start time should the us-east-1 rollout begin, and is it tied to eu-west-1 completing or to a fixed UTC time?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Steps 2/20/50/100%, bakes 45/40/80 min.",
+     "question": "Which step does each bake belong to: is the 45-minute bake after 2%, the 40-minute after 20%, and the 80-minute after 50%, with no bake after 100%, or is there a different mapping?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Write the cutover runbook for the us-east invoices-db Postgres upgrade",
+     "question": "What is the target Postgres major and minor version for the invoices-db upgrade on primary inv-pg16-b3?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Warnings go to Slack only.",
+     "question": "What warning thresholds, evaluation windows, and Slack channel should the cardauth warnings use?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "12-minute acks, 7-minute window",
+     "question": "What does the 7-minute window measure, and in what order should cardauth-primary, cardauth-secondary, and payments-ic be escalated to?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Pro 55 rps, 1,750,000/month",
+     "question": "On which day of the month does the Pro monthly quota of 1,750,000 reset at 00:00 UTC?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"missing_information\", \"span\": \"eu-west-1 first\", \"question\": \"What absolute start time should the us-east-1 rollout begin, and is it tied to eu-west-1 completing or to a fixed UTC time?\"}, {\"kind\": \"missing_information\", \"span\": \"Steps 2/20/50/100%, bakes 45/40/80 min.\", \"question\": \"Which step does each bake belong to: is the 45-minute bake after 2%, the 40-minute after 20%, and the 80-minute after 50%, with no bake after 100%, or is there a different mapping?\"}, {\"kind\": \"missing_information\", \"span\": \"Write the cutover runbook for the us-east invoices-db Postgres upgrade\", \"question\": \"What is the target Postgres major and minor version for the invoices-db upgrade on primary inv-pg16-b3?\"}, {\"kind\": \"missing_information\", \"span\": \"Warnings go to Slack only.\", \"question\": \"What warning thresholds, evaluation windows, and Slack channel should the cardauth warnings use?\"}, {\"kind\": \"missing_information\", \"span\": \"12-minute acks, 7-minute window\", \"question\": \"What does the 7-minute window measure, and in what order should cardauth-primary, cardauth-secondary, and payments-ic be escalated to?\"}, {\"kind\": \"missing_information\", \"span\": \"Pro 55 rps, 1,750,000/month\", \"question\": \"On which day of the month does the Pro monthly quota of 1,750,000 reset at 00:00 UTC?\"}]}",
+     "seconds": 17.88585541700013,
+     "input_tokens": 1981,
+     "output_tokens": 2647,
+     "cost_usd": 0.0017194999999999999,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 1979,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2647
+     }
+    }
+   ]
+  },
+  {
+   "draft": "nl150.r11",
+   "issues": [
+    {
+     "kind": "missing_information",
+     "span": "Replicas: us-east-1 13–24, eu-west-1 7–16",
+     "question": "What peak sends/s target must each region be sized for, so the replica count can be chosen from the us-east-1 13–24 and eu-west-1 7–16 ranges at 350 sends/s per pod?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Write the cutover runbook for the us-east invoices-db Postgres upgrade",
+     "question": "What target PostgreSQL version (major and minor) should invoices-db be upgraded to?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "for 5 min from unlock",
+     "question": "At what absolute UTC time does the freeze unlock, which starts the 5-minute billing-api rollback check?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Warnings go to Slack only.",
+     "question": "What thresholds should trigger the Slack-only warnings for cardauth, since the note gives only the paging thresholds?",
+     "verbatim": true
+    },
+    {
+     "kind": "missing_information",
+     "span": "Pro 55 rps and 1.75M/month",
+     "question": "On which day of the month does the Pro 1.75M/month quota reset, since the note gives 00:00 UTC only for the daily reset?",
+     "verbatim": true
+    }
+   ],
+   "error": "",
+   "replies": [
+    {
+     "text": "{\"issues\": [{\"kind\": \"missing_information\", \"span\": \"Replicas: us-east-1 13–24, eu-west-1 7–16\", \"question\": \"What peak sends/s target must each region be sized for, so the replica count can be chosen from the us-east-1 13–24 and eu-west-1 7–16 ranges at 350 sends/s per pod?\"}, {\"kind\": \"missing_information\", \"span\": \"Write the cutover runbook for the us-east invoices-db Postgres upgrade\", \"question\": \"What target PostgreSQL version (major and minor) should invoices-db be upgraded to?\"}, {\"kind\": \"missing_information\", \"span\": \"for 5 min from unlock\", \"question\": \"At what absolute UTC time does the freeze unlock, which starts the 5-minute billing-api rollback check?\"}, {\"kind\": \"missing_information\", \"span\": \"Warnings go to Slack only.\", \"question\": \"What thresholds should trigger the Slack-only warnings for cardauth, since the note gives only the paging thresholds?\"}, {\"kind\": \"missing_information\", \"span\": \"Pro 55 rps and 1.75M/month\", \"question\": \"On which day of the month does the Pro 1.75M/month quota reset, since the note gives 00:00 UTC only for the daily reset?\"}]}",
+     "seconds": 17.574095546035096,
+     "input_tokens": 1971,
+     "output_tokens": 2841,
+     "cost_usd": 0.0018145,
+     "model": "claude-haiku-5-5",
+     "error": "",
+     "raw_usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 1969,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 2841
+     }
+    }
+   ]
+  }
+ ]
+}

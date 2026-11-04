@@ -1,0 +1,180 @@
+{
+  "control": "det_v2",
+  "candidate": "det_v2p",
+  "seed": 26,
+  "groups": {
+    "benchmark_texts": {
+      "texts": 168,
+      "equal": 168,
+      "different": 0,
+      "control_ambiguities": 63,
+      "control_question_forms": 13,
+      "first_differences": []
+    },
+    "shared_cases": {
+      "texts": 52,
+      "equal": 52,
+      "different": 0,
+      "control_ambiguities": 70,
+      "control_question_forms": 14,
+      "first_differences": []
+    },
+    "random_ascii": {
+      "texts": 5000,
+      "equal": 5000,
+      "different": 0,
+      "control_ambiguities": 7465,
+      "control_question_forms": 14,
+      "first_differences": []
+    },
+    "structured_random": {
+      "texts": 5000,
+      "equal": 5000,
+      "different": 0,
+      "control_ambiguities": 3873,
+      "control_question_forms": 10,
+      "first_differences": []
+    },
+    "non_ascii": {
+      "texts": 11,
+      "equal": 9,
+      "different": 2,
+      "control_ambiguities": 13,
+      "control_question_forms": 7,
+      "first_differences": [
+        {
+          "case": "non_ascii:0",
+          "text": "Make it faster please.",
+          "det_v2": {
+            "sentences": [
+              "Make it faster please."
+            ],
+            "ambiguities": [
+              {
+                "kind": "vague",
+                "span": "faster",
+                "sentence_index": 0,
+                "question": "\"faster\" has no target. How much, measured how?"
+              },
+              {
+                "kind": "dangling_reference",
+                "span": "it",
+                "sentence_index": 0,
+                "question": "\"it\" refers to something not stated. What does it refer to?"
+              }
+            ]
+          },
+          "det_v2p": {
+            "sentences": [
+              "Make it faster please."
+            ],
+            "ambiguities": [
+              {
+                "kind": "vague",
+                "span": "faster",
+                "sentence_index": 0,
+                "question": "\"faster\" has no target. How much, measured how?"
+              },
+              {
+                "kind": "dangling_reference",
+                "span": "it",
+                "sentence_index": 0,
+                "question": "\"it\" refers to something not stated. What does it refer to?"
+              }
+            ]
+          }
+        },
+        {
+          "case": "non_ascii:9",
+          "text": "İt is the TODO list.",
+          "det_v2": {
+            "sentences": [
+              "İt is the TODO list."
+            ],
+            "ambiguities": [
+              {
+                "kind": "placeholder",
+                "span": "TODO",
+                "sentence_index": 0,
+                "question": "\"TODO\" is a placeholder. What value should replace it?"
+              }
+            ]
+          },
+          "det_v2p": {
+            "sentences": [
+              "İt is the TODO list."
+            ],
+            "ambiguities": [
+              {
+                "kind": "placeholder",
+                "span": "TODO",
+                "sentence_index": 0,
+                "question": "\"TODO\" is a placeholder. What value should replace it?"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "split_sentences_equal": true,
+  "control_question_forms_all_groups": {
+    "dangling_reference: assumes shared history. What exactly does it refer to?": 2565,
+    "dangling_reference: points to a decision or source the receiver has not seen. What exactly is it?": 971,
+    "dangling_reference: refers to something not stated. What does it refer to?": 1393,
+    "placeholder: is a placeholder. What value should replace it?": 486,
+    "undefined_acronym: stand for here?": 1466,
+    "unquantified: has no value in the text. What is it exactly?": 897,
+    "vague: has no criterion. How often or to what standard?": 286,
+    "vague: has no success criterion. What result counts as done?": 567,
+    "vague: has no target. How much, measured how?": 812,
+    "vague: has no target. What would count as enough?": 92,
+    "vague: has no threshold. By how much?": 688,
+    "vague: has no threshold. What counts as enough?": 116,
+    "vague: is approximate. What exact value is meant?": 321,
+    "vague: is not checkable. What measurable criterion defines it?": 195,
+    "vague: is open-ended. What exactly is meant?": 616
+  },
+  "mutations": [
+    {
+      "mutation": "decision verbs without 'like'",
+      "texts_differing": 4,
+      "of": 3220
+    },
+    {
+      "mutation": "word boundary always true",
+      "texts_differing": 446,
+      "of": 3220
+    },
+    {
+      "mutation": "word characters ASCII only",
+      "texts_differing": 36,
+      "of": 3220
+    },
+    {
+      "mutation": "context phrases without 'the usual'",
+      "texts_differing": 15,
+      "of": 3220
+    },
+    {
+      "mutation": "no -ish rule",
+      "texts_differing": 86,
+      "of": 3220
+    },
+    {
+      "mutation": "no name actors",
+      "texts_differing": 50,
+      "of": 3220
+    },
+    {
+      "mutation": "limit fillers greedy (longest first)",
+      "texts_differing": 6,
+      "of": 3220
+    },
+    {
+      "mutation": "acronym run 3 to 7",
+      "texts_differing": 170,
+      "of": 3220
+    }
+  ]
+}

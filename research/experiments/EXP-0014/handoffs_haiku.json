@@ -1,0 +1,278 @@
+{
+ "W01-herald-dispatch-prod-rollout": {
+  "nl": "Please write the production rollout config for herald-dispatch as one YAML document using only literal values, since the rollout controller cannot evaluate rules. Everything below is already resolved.\n\nRelease: version 4.12.2. Not 4.12.1, which has a double-send bug, and not 4.13.0-rc1, which is staging only. Start: Thursday November 12, 2026 at 15:00 UTC. Instance type: c6i.xlarge in both regions. Graviton is postponed until the SMS vendor ships an arm64 build, so do not use c7g.\n\nRegion order: eu-west-1 first, then us-east-1, which starts only once eu-west-1 is at 100%.\n\nReplicas: sizing assumes 350 sends/s per pod with no extra headroom. us-east-1 peaks at 8,400 sends/s, so max is 24 and min is 13. eu-west-1 peaks at 5,600 sends/s, so max is 16 and min is 7. Scale-down stays on cluster defaults.\n\nCanary steps in each region are 2%, 20%, 50% and 100%, applied to the whole fleet at once, with no per-zone canaries. Bake times are 45 minutes at 2%, 40 minutes at 20%, and 80 minutes at 50%, because that step bakes twice as long as the 20% step. Progression is automatic when no trigger fires, and on-call can pause at any point.\n\nRollback triggers: roll back if the 5xx rate exceeds three times the trailing baseline. The prod baseline is 0.15%, so the threshold is 0.45%. Roll back if p99 send latency exceeds 650ms.\n\nQueue: consumers read hd-prod-outbound in both regions. Do not use the staging queue hd-stg-outbound.\n",
+  "tbs": {
+   "intent": "Write herald-dispatch prod rollout config as one literal-valued YAML document.",
+   "concepts": [
+    {
+     "id": "release-version",
+     "name": "Release version",
+     "kind": "decision",
+     "definition": "Deploy 4.12.2, which includes the APNs double-send fix.",
+     "counterexamples": [
+      "4.12.1 has the double-send bug; 4.13.0-rc1 is staging only."
+     ]
+    },
+    {
+     "id": "start-time",
+     "name": "Start time",
+     "kind": "decision",
+     "definition": "Thursday 2026-11-12 15:00 UTC.",
+     "counterexamples": [
+      "Tuesday Nov 10 is superseded because it clashes with the marketing campaign."
+     ]
+    },
+    {
+     "id": "instance-type",
+     "name": "Instance type",
+     "kind": "decision",
+     "definition": "c6i.xlarge in both regions.",
+     "counterexamples": [
+      "c7g.xlarge (Graviton) is blocked until next quarter; m6i.large is staging only."
+     ]
+    },
+    {
+     "id": "per-pod-throughput",
+     "name": "Per-pod throughput",
+     "kind": "metric",
+     "definition": "350 sends/s per pod on c6i.xlarge.",
+     "counterexamples": [
+      "400 sends/s is the c7g.xlarge figure; do not use."
+     ]
+    },
+    {
+     "id": "region-order",
+     "name": "Region order",
+     "kind": "decision",
+     "definition": "eu-west-1 first; us-east-1 starts only after eu-west-1 reaches 100%.",
+     "relations": [
+      [
+       "refines",
+       "canary-steps"
+      ]
+     ]
+    },
+    {
+     "id": "replica-bounds",
+     "name": "Replica bounds",
+     "kind": "constraint",
+     "definition": "Max equals region peak sends/s divided by 350, with no headroom added. eu-west-1: min 7, max 16 (peak 5,600). us-east-1: min 13, max 24 (peak 8,400). Scale-down uses cluster defaults.",
+     "counterexamples": [
+      "6,500 was a typo for the eu-west-1 peak.",
+      "The ap-southeast-2 preview send is excluded."
+     ],
+     "relations": [
+      [
+       "measured_by",
+       "per-pod-throughput"
+      ]
+     ]
+    },
+    {
+     "id": "canary-steps",
+     "name": "Canary steps",
+     "kind": "action",
+     "definition": "Per region, the whole fleet moves per step, with automatic progression: 2% (45 min bake), 20% (40 min), 50% (80 min), 100%.",
+     "constraints": [
+      "On-call may pause at any point.",
+      "No per-zone canaries; no manual approval between steps."
+     ],
+     "open_questions": [
+      "No bake time is given for the 100% step."
+     ],
+     "relations": [
+      [
+       "depends_on",
+       "error-rollback"
+      ],
+      [
+       "depends_on",
+       "latency-rollback"
+      ]
+     ]
+    },
+    {
+     "id": "error-rollback",
+     "name": "Error-rate rollback",
+     "kind": "constraint",
+     "definition": "Roll back if the 5xx rate exceeds 3x the trailing baseline; prod baseline is 0.15%, so the threshold is 0.45%.",
+     "counterexamples": [
+      "Staging error rate is noisy; ignore it."
+     ]
+    },
+    {
+     "id": "latency-rollback",
+     "name": "Latency rollback",
+     "kind": "constraint",
+     "definition": "Roll back if p99 send latency exceeds 650ms.",
+     "counterexamples": [
+      "500ms was the earlier value; raised because of SES latency."
+     ]
+    },
+    {
+     "id": "queue",
+     "name": "Queue",
+     "kind": "entity",
+     "definition": "hd-prod-outbound, same name in both regions.",
+     "counterexamples": [
+      "hd-stg-outbound is staging."
+     ]
+    }
+   ]
+  }
+ },
+ "W02-invoices-db-pg16-cutover": {
+  "nl": "Sam, the us-east invoices-db move from Postgres 12 to 16. Header: change CHG-73214 (approved), Sunday 15 November 2026, window 02:00 to 03:30 UTC. Source is inv-pg12-a1, target is inv-pg16-b3 (not b1, which is going back to the vendor). Prod runs Postgres 16.6 with pgcrypto and pg_stat_statements. Bridge: #inc-inv-cutover by 01:45 UTC.\n\nSteps, in order:\n1. Saturday 14 November afternoon, Marcus sets max_db_connections on pgb-inv-04 to exactly 205 (billing-api 135, invoice-worker 48, ledger-export 22). Keys-holder verifies it before the freeze. Priya confirms subscription health and reverse publication on inv-pg16-b3.\n2. Priya: volume snapshot of inv-pg12-a1 immediately before the lock.\n3. 02:00 UTC, Lena: billing_ro_lock on. Reads continue on the old primary; creates, edits and payments get 503.\n4. Priya: wait for subscription lag of exactly zero bytes.\n5. Tomás: exact row counts on invoices, invoice_lines and payments; any mismatch is a stop.\n6. Priya: run seq_sync.sql on inv-pg16-b3.\n7. Marcus: repoint CNAME invoices-rw.db.internal from pgb-inv-01 to pgb-inv-04.\n8. Lena: rolling restart of invoice-worker, about two minutes, before unlock.\n9. Priya: start reverse logical replication from inv-pg16-b3 to inv-pg12-a1.\n10. Lena: billing_ro_lock off. Rollback triggers start counting.\n11. Lena: smoke test on acme-qa-17, create and void a test invoice, confirm PDF renders and webhook fires.\n\nGo/no-go at 02:50 UTC, Dana decides; she reads the Grafana cutover board pinned in the channel. Until then the rollback triggers decide: billing-api 5xx rate above 1% for 5 minutes, or p99 on POST /v2/invoices above 750 ms for 5 minutes. Rollback: lock, wait for reverse lag to reach zero, repoint CNAME to pgb-inv-01, unlock; allow 40 minutes. After 02:50 UTC we fix forward.\n\nLast step: keep inv-pg12-a1 read-only until 25 November 2026, then decommission it, and pgb-inv-01 with it.\n\nNo reindex is needed. Out of scope: reporting (inv-pg12-r2), the Debezium connector and the EU database.\n",
+  "tbs": {
+   "intent": "Write the us-east invoices-db Postgres 12 to 16 cutover runbook as markdown checklist, excluding reporting and Debezium.",
+   "concepts": [
+    {
+     "id": "window",
+     "name": "Change window",
+     "kind": "constraint",
+     "definition": "Sunday 15 Nov 2026, freeze 02:00 UTC, close 03:30 UTC (CAB: 90 minutes from freeze). Header needs CHG-73214, date, window.",
+     "counterexamples": [
+      "01:30 UTC freeze (reverted)"
+     ],
+     "relations": [
+      [
+       "depends_on",
+       "freeze"
+      ]
+     ]
+    },
+    {
+     "id": "go-no-go",
+     "name": "Go/no-go",
+     "kind": "decision",
+     "definition": "Dana decides at 02:50 UTC, 40 minutes before close; then fix forward.",
+     "relations": [
+      [
+       "depends_on",
+       "rollback-triggers"
+      ],
+      [
+       "part_of",
+       "window"
+      ]
+     ]
+    },
+    {
+     "id": "rollback-triggers",
+     "name": "Rollback triggers",
+     "kind": "metric",
+     "definition": "From unlock to go/no-go: billing-api 5xx rate above 1% for 5 minutes, or POST /v2/invoices p99 above 750 ms for 5 minutes. Read pinned Grafana board.",
+     "counterexamples": [
+      "2%, 0.5%"
+     ],
+     "relations": [
+      [
+       "depends_on",
+       "go-no-go"
+      ]
+     ]
+    },
+    {
+     "id": "freeze",
+     "name": "Write freeze",
+     "kind": "action",
+     "definition": "Lena sets billing_ro_lock at 02:00 UTC, clears at unlock; writes get 503, workers pause, reads continue.",
+     "relations": [
+      [
+       "part_of",
+       "window"
+      ]
+     ]
+    },
+    {
+     "id": "pre-flip-checks",
+     "name": "Pre-flip checks",
+     "kind": "action",
+     "definition": "Tomás: exact counts of invoices, invoice_lines, payments, old vs new; any mismatch stops. Priya: seq_sync.sql on new primary, idempotent.",
+     "counterexamples": [
+      "invoice_items (analytics only)"
+     ],
+     "relations": [
+      [
+       "depends_on",
+       "freeze"
+      ]
+     ]
+    },
+    {
+     "id": "new-primary",
+     "name": "New primary",
+     "kind": "entity",
+     "definition": "inv-pg16-b3, Postgres 16.6; no reindex needed.",
+     "counterexamples": [
+      "inv-pg16-b1 (retired)"
+     ]
+    },
+    {
+     "id": "old-primary",
+     "name": "Old primary",
+     "kind": "entity",
+     "definition": "inv-pg12-a1, Postgres 12; volume snapshot just before freeze."
+    },
+    {
+     "id": "write-endpoint",
+     "name": "Write endpoint",
+     "kind": "entity",
+     "definition": "CNAME invoices-rw.db.internal (TTL 20 seconds) points to pgb-inv-04 after flip, pgb-inv-01 on rollback.",
+     "counterexamples": [
+      "pgb-inv-07 (does not exist)"
+     ]
+    },
+    {
+     "id": "pool-limit",
+     "name": "Pool limit",
+     "kind": "metric",
+     "definition": "pgb-inv-04 max_db_connections = 205: billing-api 135, invoice-worker 48, ledger-export 22. Marcus sets it Saturday 14 Nov, verified before freeze.",
+     "counterexamples": [
+      "180 (staging)"
+     ],
+     "open_questions": [
+      "Who sets it if Marcus is unavailable?"
+     ]
+    },
+    {
+     "id": "flip-restart",
+     "name": "Flip and restart",
+     "kind": "action",
+     "definition": "After lag is exactly zero and checks pass, Marcus repoints CNAME; Lena restarts invoice-worker (2 min, caches DNS) before unlock.",
+     "relations": [
+      [
+       "depends_on",
+       "pre-flip-checks"
+      ],
+      [
+       "depends_on",
+       "pool-limit"
+      ]
+     ]
+    },
+    {
+     "id": "reverse-replication",
+     "name": "Reverse replication",
+     "kind": "action",
+     "definition": "Before unlock, replicate new primary back to inv-pg12-a1. Rollback: lock, reverse lag zero, repoint CNAME to pgb-inv-01, unlock; up to 40 minutes.",
+     "open_questions": [
+      "Stop after go/no-go: not stated."
+     ]
+    },
+    {
+     "id": "smoke-test",
+     "name": "Smoke test",
+     "kind": "action",
+     "definition": "After unlock, Lena creates and voids a test invoice on acme-qa-17; PDF renders, webhook fires."
+    },
+    {
+     "id": "post-cutover",
+     "name": "Post-cutover retention",
+     "kind": "action",
+     "definition": "inv-pg12-a1 read-only 10 days, then decommissioned with pgb-inv-01. Last step."
+    }
+   ]
+  }
+ }
+}
