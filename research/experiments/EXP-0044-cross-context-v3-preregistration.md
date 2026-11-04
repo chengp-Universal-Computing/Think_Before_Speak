@@ -41,6 +41,11 @@
     "The driver and the analysis code" at the end). They are not registered yet.
   - **Not yet done:** the dev run, its pipeline review, the registration (step 5a), and every
     model call. No EXP-0044 model call has been made, and no session has read a v3 task's text.
+- **Status (session 59, 2026-11-04, from 21:37:30Z):**
+  - The dev run (step 5) on D11 and D12 ran from 21:39:51Z to 21:41:57Z: 32 calls, USD 0.814559,
+    no error (see "The dev run (step 5; session 59)" at the end).
+  - Its pipeline review: see that section.
+  - No held-out model call has been made, and no session has read a v3 task's text.
 
 ## What later sessions do (the plan as amended)
 
@@ -453,3 +458,137 @@ stand-ins. The only v3 file they touch is `heldout.json`, which is hashed, not l
   2. a pipeline review of that run;
   3. any fix;
   4. registration (step 5a): both sha256 written here, before step 6.
+
+## The dev run (step 5; session 59, 21:39:51Z to 21:41:57Z; dev tasks only)
+
+Runner session 59, Cycle 4 implementation. **Fresh dev material was made:** EXP-0034's committed
+dev senders and writers were not reused. The driver was at `26691773b317…` (session 58's version
+2, unchanged; the full sha256 is written here only at the registration). `claude --version`
+printed `2.1.317 (Claude Code)`. `tbs.__version__` was moved to `0.2.0rc1` before the run (by
+21:39:32Z), so the dev run and the held-out run import the same `tbs/__init__.py` (A10).
+
+**Before the run** (21:39:32Z): `python3 -m research.experiments.exp_0044 pins` printed
+`"problems": []` and the two registration problems (neither sha256 stated yet), as expected.
+
+**The commands, in this order** (one background chain, each step's output and an exit marker
+appended to a log, kept as `research/experiments/EXP-0044/runs/dev_run_log.txt`):
+
+    python3 -u -m research.experiments.exp_0044 run --phase senders --set dev     21:39:51Z, exit 0
+    python3 -u -m research.experiments.exp_0044 run --phase writers --set dev     21:40:43Z, exit 0
+    python3 -u -m research.experiments.exp_0044 run --phase dev                   21:41:00Z, exit 0
+    python3 -u -m research.experiments.exp_0044 material --set dev                21:41:57Z, exit 0
+    python3 -u -m research.experiments.exp_0044 validity --set dev                21:41:57Z, exit 0
+
+Then `python3 -m research.experiments.exp_0044_dev > research/experiments/EXP-0044/dev_summary.json`.
+That is a new deterministic summary, `research/experiments/exp_0044_dev.py`, tested by
+`tests/test_exp_0044_dev.py`, which also pins the numbers below. Like EXP-0034's summary, it
+runs the registered analysis functions on the dev rows, with every required check counted and
+the ids renamed `H…`. That is the plan's test of the analysis code on the dev run. **Dev is never
+pooled, and nothing below decides anything** (2 tasks, fewer than `MIN_TASKS`).
+
+**Calls and costs.** 32 calls, 0 errors, 0 reruns for another model, 0 missing material, 0
+skipped. Every call reported the model it was given. `runs/spend.json` has cap USD 10 and 6
+entries, totalling USD 0.814559; the rows of the records add up to USD 0.814558 (the entries are
+rounded to 6 places). `python3 -m research.experiments.call_costs` reports EXP-0044 as 32 calls, 0
+errors, 99,393 input and 63,125 output tokens, USD 0.81, and its audit is clean.
+
+| Call | D11 | D12 |
+|---|---|---|
+| Sender (opus) | accepted on the first call: 25 objects, 25 concepts, nothing dropped; 52.5 s; 5,051 in, 7,214 out; USD 0.1847 | accepted on the first call: 24 of 24; 47.9 s; 4,821 in, 6,402 out; USD 0.1666 |
+| Writer (opus) | accepted: 531 words, B = 520; 14.7 s; USD 0.0718 | accepted: 538 words, B = 485; 16.2 s; USD 0.0715 |
+| Arm 3S packet (linker v1) | 5 concepts, 6 mentions, 4,577 characters; carries 4 of 8 required values | 9 concepts, 2 mentions, 6,752 characters; 6 of 6 |
+| Arm 3S2 packet (linker v2, same workspace) | 7 concepts, 2 mentions, 5,162 characters; 8 of 8 | 12 concepts, 0 mentions, 8,553 characters; 6 of 6 |
+| Arms 3L and 3L2 (author's workspace) | 2,796 and 2,997 characters; 1 and 3 of 8 | 3,483 and 3,619; 4 and 4 of 6 |
+| Arm 5 digest | carries 8 of 8 | 6 of 6 |
+| Arms 2 and 3 carry | 7 and 7 of 8 | 4 and 4 of 6 |
+
+`validity --set dev`: on both tasks the task check has no issue, the oracle and null scores are
+as they must be, no required value is in the message or the work order, arm 2 holds every
+required value except the derived ones (D11 1, D12 2) and every derived input, and arm 3 carries
+7 of 8 and 4 of 6.
+
+Required checks passed, one run per cell (dev; for the pipeline only):
+
+| Task | Receiver | 2 | 3 | 3S2 | 3S | 5 | 3L2 | 3L |
+|---|---|---|---|---|---|---|---|---|
+| D11 | haiku | 8/8 | 8/8 | 8/8 | 3/8 | 8/8 | 4/8 | 2/8 |
+| D11 | sonnet | 8/8 | 8/8 | 8/8 | 3/8 | 8/8 | 4/8 | 2/8 |
+| D12 | haiku | 5/6 | 3/6 | 5/6 | 5/6 | 3/6 | 5/6 | 4/6 |
+| D12 | sonnet | 6/6 | 6/6 | 4/6 | 5/6 | 4/6 | 4/6 | 5/6 |
+
+Mean receiver input tokens (haiku): arm 2 4,770.5; arm 3 2,163; arm 3S2 3,539.5; arm 3S 3,061;
+arm 5 2,134.5; arm 3L2 2,240; arm 3L 2,161.
+
+**The analysis functions on the dev rows** (`dev_summary.json`, `analysis_check`) ran without
+error, with no missing job for any question. On dev only:
+- **Q9 (haiku):** 3S2 0.929 against 3S 0.571. Conditions 1 to 3 hold: the size ratio is 13,715
+  over 11,329 characters, 1.211, within 1.25. **Condition 4 fails:** 3S2's packets match 11
+  forbidden checks' patterns against 3S's 6. P18 stated this before any data: v2 links more
+  concepts, whose definitions state history. On haiku's artifacts, 3S2 kept out 11 of 14
+  forbidden values and 3S 14 of 14. All 3 of 3S2's forbidden failures are on rows where a
+  required check of the same item passed (P18's reported count).
+- **Q9L (haiku):** 3L2 0.643 against 3L 0.429; size ratio 1.054; condition 4 fails, 10 against 8.
+- Q1 (haiku): arm 3 0.786 against arm 2 0.929, token ratio 0.453. Q5r and Q5v2 fail the token
+  condition (with M = 10, arm 3S's cost is 4,235 tokens and arm 3S2's 4,714, against arm 2's
+  4,770.5). Q6r is not matched (3S 0.571, arm 5 0.786), and neither is Q6v2 (3S2 0.929).
+
+Sonnet's values are in the summary file.
+
+**The pipeline review** (step 5) is recorded in `research/experiments/EXP-0044/pipeline_review.md`.
+- A fresh Reviewer was launched at about 21:42:20Z from `EXP-0044/pipeline_review_brief.md`
+  (sha256 `a4ba36f6b503…`, hashed at 21:42:13Z), with a 22:08Z deadline and told to skip this
+  section. It reported at about 21:52Z: 575.9 s, 59 tool uses, 193,969 tokens. The ledger misses
+  these.
+- **It found nothing high:** no wrong material, prompt or arm, no cap breach, no wrong score, and
+  no held-out text in the counts files. It rebuilt all 28 prompts (keys and characters match),
+  found 0 rescore mismatches, and found that the spend file adds up.
+- **Six findings.**
+  - **V2 (medium) is fixed.** A call's error string can hold up to 300 characters of a reply
+    (`paired_handoff.py:317`), and `exp_0024_runs.py:226` logs it. In the gold run (step 8),
+    before the verdicts, the session could then have read held-out text in the log. The fix is
+    in driver version 3: held-out phases log the error by its length only (`quiet_errors`). It
+    has two regression tests; the driver's tests are now 41.
+  - **V1, V3, V5 and V6 (low) are stated, not changed:**
+    - V1: the reused analysis counts `H` tasks only, so the dev summary relabels the dev rows.
+    - V3: the held-out gate does not check which driver version made the dev chunks. The dev run
+      used version 2; version 3 changes only the held-out log.
+    - V5: the rows store the prompt's length, not its hash.
+    - V6: `attempts` allows up to 4 calls per sender or writer task, where plan §7 counts one
+      retry. The Reviewer projects about USD 6.58 for the whole run at dev prices, and about USD
+      8.56 with one retry per sender and writer.
+  - **V4 (low) is reported under P23.** Linker v2 makes visible mistakes on the dev tasks, which
+    raise D11's forbidden matches. It runs as frozen.
+
+## Registration (step 5a; session 59, 2026-11-04, 21:54:31Z)
+
+Registered at 2026-11-04T21:54:31Z by runner session 59, in Cycle 4 implementation. This is after
+the one dev run, its pipeline review and the V2 fix, and before step 6 and any held-out call. The
+sha256 were printed by `python3 orchestrator/state/hashes.py` at 21:54:31Z.
+
+| File | Version | sha256 |
+|---|---|---|
+| `research/experiments/exp_0044.py` (the driver) | 3: version 2 and the V2 fix | `90cfb5ab014ed8b9a3e62f9d091c2917c45025fe665d1e371a766a34fd172852` |
+| `research/experiments/exp_0044_analysis.py` (the analysis code) | 2, unchanged since session 58 | `ba0be90213840ec6ca6c806343f1f1c31b1d987515ca05192bd009e49392d46e` |
+
+- **Their tests, for reference** (not registered):
+  - `tests/test_exp_0044_driver.py`, 41 tests: `ecd3aee8759be3c28b3c64cc746d7b5bc36b7cf3cfe17bafe70e9458424308ad`;
+  - `tests/test_exp_0044_analysis.py`, 33 tests: `c0e789d137837755548394f6f10733af2ebd3bde01e7a61bc7959b2872bfa99d`.
+- **Both files are listed in `research/frozen.json`** with this record. From now on, neither may
+  change, and a change fails the unit_tests gate.
+- **The driver's version 3 against version 2,** which made the dev run, differs in two places,
+  both about the log:
+  - the function `quiet_errors`;
+  - two lines in `run_phase` that wrap the log on held-out phases;
+  - plus a paragraph in the docstring.
+
+  The dev chunks record version 2's hash (`26691773b317…`), as V3 notes.
+- **What this opens.** The driver's held-out commands now pass the registration check. The plan's
+  order still holds, and the driver enforces it:
+  - step 6, `validity --set heldout`, comes first;
+  - by ADR-0006 §11 and the handoffs, the held-out steps run in testing_verification, from
+    01:27:46Z on 2026-11-05;
+  - all held-out model calls must finish by 03:30:10Z (P14).
+- **Blindness.** In session 59 no code loaded a v3 task. The driver's `pins` command, the frozen
+  check and the tests hashed `merged/heldout.json` without loading it. Session 59 has read no v3
+  task, no author's reply and not `exp_0044_briefs.py`, and its searches skipped the v3 folder.
+  The pipeline Reviewer opened nothing on the held-out paths.

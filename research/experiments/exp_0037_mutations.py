@@ -158,6 +158,10 @@ MUTATIONS = (
      r'"failures": (?:[1-9]\d*,\n +"errors": \d+|\d+,\n +"errors": [1-9]\d*),', r'"failures": \d+,\n +"errors": \d+,'),
     ("Q6", "a tracked file the run tried to open after it was deleted is dropped, as before",
      "(os.path.lexists(path) and not os.path.isfile(path))", "not os.path.isfile(path)"),
+    # session 59: the third review's R4
+    ("R4", "a sandboxed driver's changes to other files of its copy are not checked, as before",
+     "            run.copy_changes = copy_changes(copy_before, copy_state(cwd), case.sandbox)  # R4\n",
+     "            pass\n"),
 )
 
 # the same for the rules in the tests themselves (session 50); each old text occurs once in TESTS

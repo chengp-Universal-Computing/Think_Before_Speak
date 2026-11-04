@@ -158,6 +158,12 @@ class PoolFaultTest(unittest.TestCase):
 
 
 class RepositoryPoolTest(unittest.TestCase):
+    # Runner session 59: research.pool check verifies committed batches against git history, which a
+    # git archive export (research.install_check) does not have. There the test is skipped with this
+    # reason, and the installation check names it among the skipped tests (ADR-0006 §6).
+    @unittest.skipUnless((pool.ROOT / ".git").exists(),
+                         "needs git history: research.pool check verifies committed batches with git, "
+                         "and this tree has no .git (an export)")
     def test_committed_pool_holds(self):
         buf = io.StringIO()
         with redirect_stdout(buf):

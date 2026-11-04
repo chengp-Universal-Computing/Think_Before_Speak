@@ -4,8 +4,9 @@
 the code freeze at 03:30:10Z on 2026-11-05 (ADR-0006 §2, still proposed). The release candidate is
 the commit that the first session of self_improvement finds at HEAD. That session runs the release
 checks on it and records its SHA in `reports/CYCLE_04.md`. Merging it into `main`, and any release
-tag, are the owner's decisions. `tbs.__version__` still reads `0.1.0` in this draft. It moves to
-`0.2.0rc1` before the freeze.
+tag, are the owner's decisions. `tbs.__version__` reads `0.2.0rc1` from runner session 59
+(2026-11-04, by 21:39:32Z), before EXP-0044's dev run, so the dev run and the held-out run import the
+same `tbs/__init__.py`.
 
 The evidence for every claim below is in `reports/FINAL_RESEARCH_REPORT.md` and the records it
 cites. These notes only point to it.
@@ -25,7 +26,9 @@ cites. These notes only point to it.
   (EXP-0042), and the owner has not decided.
 - **Linker v2** (`tbs/candidates/linker_v2.py`, EXP-0045) is a named candidate. Session 57
   froze it and had it reviewed (REV-0008: 11 findings, none fixed, two high). Its held-back
-  batch is still to run. Linker v1 stays what `tbs.packet02.compile_message` and the CLI use.
+  batch, REV-0009, passed on its first run in session 58 (38 of 38 items; wrong links 5 against
+  linker v1's 24), and EXP-0044's held-out run is to test it. Linker v1 stays what
+  `tbs.packet02.compile_message` and the CLI use.
 - **A Chrome MV3 extension** (`extension/`, version `0.1.0`; Chrome takes integer versions only):
   unverified (below).
 - **The research tooling:** the 48-hour runner, the Trusted Evaluation Gates, the reproduction
@@ -59,9 +62,13 @@ against a reviewed standard.
   marked key or a JSON value forges a line). None occurs on the 62 packets EXP-0042 measured.
 - Linker v1 misses descriptions that do not repeat a concept's name. Over a blind sender's
   workspace, EXP-0034's arm 3S packets carried 31 of 82 counted values.
-- The installation check (`python3 -m research.install_check`) on a `git archive` export fails
-  one test that needs git history, `tests.test_pool.RepositoryPoolTest.test_committed_pool_holds`.
-  An export also gives the secrets and file-size gates no files to check, and the check says so.
+- In a `git archive` export, one test cannot run: it needs git history.
+  - The test is `tests.test_pool.RepositoryPoolTest.test_committed_pool_holds`.
+  - Since session 59 it is skipped there, with that reason. The installation check
+    (`python3 -m research.install_check --suite`) names it among the skipped tests; before, the
+    test failed there.
+  - An export also gives the secrets and file-size gates no files to check, and the check says
+    so.
 - Every author, labeller, sender and receiver in the experiments was a Claude model, and the
   held-out pilots had 8 and 12 tasks (EXP-0024 and EXP-0034).
 

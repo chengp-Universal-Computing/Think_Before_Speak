@@ -88,7 +88,9 @@ EXPECTED = {
   | {"research/benchmarks/cross_context_v3/merged/heldout.json"} \
   | {"tbs/candidates/linker_v2.py", "tbs/candidates/packet02_linker_v2.py",     # session 57: linker v2, its
      "research/review/linker_batch.py",                                        # batch scorer and REV-0009's
-     "research/review/batches/REV-0009-linker-v2.json"}                        # batch (EXP-0045)
+     "research/review/batches/REV-0009-linker-v2.json"} \
+  | {"research/experiments/exp_0044.py",                                       # session 59: EXP-0044's driver and
+     "research/experiments/exp_0044_analysis.py"}                              # analysis code, registered (step 5a)
 
 # EXP-0027 (lines 146 to 151): the product modules EXP-0024 used are pinned by behaviour.
 FINGERPRINT = [
@@ -120,7 +122,7 @@ class TreeTest(unittest.TestCase):
         with redirect_stdout(buf):
             code = frozen.main(["check"])
         self.assertEqual(code, 0, buf.getvalue())
-        self.assertIn("ok: 183 entries, 0 problems", buf.getvalue())
+        self.assertIn("ok: 185 entries, 0 problems", buf.getvalue())
 
     def test_packet_fingerprint_is_unchanged(self):
         from research.experiments.exp_0024_packet_fingerprint import fingerprint

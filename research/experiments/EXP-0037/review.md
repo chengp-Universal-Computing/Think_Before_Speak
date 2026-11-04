@@ -645,3 +645,33 @@ and no frozen file was edited. The tree was clean at `cdebbad` when the session 
     and `reports/CYCLE_03.md`. No test reads them (a search of `tests/`).
 - The CLI's own mutants (`tests/test_reproduce_cli.py`, NotVacuous) include the new Q6 count
   mutant, and they ran in the 78 tests above.
+
+## R4 fixed (runner session 59, 2026-11-04)
+
+R4 (the third review: a sandboxed driver may change or delete any other file of its copy, and the
+case still matches) is fixed in place, with a test and a mutant. No capture was re-captured and no
+frozen file was edited. The tree was clean at `d8d98a7` when the session started.
+
+- **The fix.** `_execute` now hashes every file of the sandbox copy (`copy_state`: outside `.git`
+  and `__pycache__`) before the driver runs and after it, and `copy_changes` reports any other
+  file changed, added or deleted as "the driver changed other files of its copy: …". The
+  sandboxed files are still checked apart, as before. `run_case` reports it as `differs`, and
+  `capture` refuses to capture. The hook, the opened-files log and the output file are outside the
+  copy, so they never count.
+- **Test:** `test_a_sandboxed_driver_may_not_change_other_files_of_its_copy` (a driver that
+  changes, deletes or adds a file of its copy other than the sandboxed one: `differs` each time,
+  the real tree untouched, the unchanged run still `match`, and `capture` refuses).
+- **Mutant R4** sets `copy_changes` aside, as before.
+
+**Runs.**
+- The three harness test modules (`tests.test_reproduce`, `test_reproduce_cli` and
+  `test_exp_0037_mutations`) ran 75 tests OK by 22:07:02Z.
+- The R4 mutant and V9 (whose text sits next to the change) were run alone
+  (`orchestrator/state/s59/run_r4_mutant.py`, to 22:07:50Z). R4 failed only
+  `test_a_sandboxed_driver_may_not_change_other_files_of_its_copy`; V9 was still caught.
+- The two sandboxed real cases, `python3 -m research.reproduce --only EXP-0028/cases EXP-0029/cases`,
+  both still `match`: their drivers change nothing in their copy but the sandboxed conformance file.
+- **Not run:** the full mutation check (now 51 mutants). ADR-0006 §7 puts the one mutation run on
+  the final harness code in testing_verification.
+- **Still open:** the loose links of W1, W2 and W3, W11's last one, and the freeze of the captures
+  not yet frozen. Q2, Q4 and Q7 stay stated limits.

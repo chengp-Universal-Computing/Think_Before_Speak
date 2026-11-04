@@ -46,6 +46,11 @@ Version 2 (session 58, before registration and before any EXP-0044 model call) f
 review's findings D1 to D8 (``research/experiments/EXP-0044/driver_review.md``); D9 (one process
 per output folder) is stated above, not changed.
 
+Version 3 (session 59, after the one dev run and its pipeline review, before registration) changes
+only what a held-out phase logs: a call's error string, which can hold part of a reply, is shown
+by its length (``quiet_errors``; pipeline review V2, ``research/experiments/EXP-0044/pipeline_review.md``).
+The dev run was made with version 2; prompts, arms, material, records and scoring are unchanged.
+
     python3 -m research.experiments.exp_0044 pins
     python3 -m research.experiments.exp_0044 run --phase senders --set dev      (then writers)
     python3 -m research.experiments.exp_0044 run --phase dev
@@ -432,6 +437,19 @@ def _save_once(path: Path, data: Any) -> str:
 
 # ---- phases --------------------------------------------------------------------------------------
 
+def quiet_errors(log: Callable[[str], None]) -> Callable[[str], None]:
+    """Pipeline review V2: ``exp_0024_runs.run_jobs`` logs each call's error string, and a CLI error
+    can hold up to 300 characters of the call's stderr or stdout (``paired_handoff``), so of a
+    reply. On held-out phases the log shows only the error's length; the error itself stays in the
+    chunk record. Lines without an error (``err=-``) pass unchanged."""
+    def out(line: str) -> None:
+        i, j = line.find(" err="), line.rfind(" total=")
+        if i >= 0 and j > i and line[i + 5:j] != "-":
+            line = f"{line[:i]} err=<{j - i - 5} characters, in the chunk record>{line[j:]}"
+        log(line)
+    return out
+
+
 def _any_heldout(tasks: list[dict[str, Any]], set_name: str) -> bool:
     """A held-out set, or any held-out id among the tasks (a mixed list counts as held-out)."""
     return set_name == "heldout" or any(str(t["id"]).startswith(HELDOUT_PREFIX) for t in tasks)
@@ -524,6 +542,8 @@ def run_phase(phase: str, tasks: list[dict[str, Any]], out: Path = OUT, set_name
                 problems.append(f"dev chunk {c} ran the arms {got}, not {list(arms)}")
     if problems:
         raise RuntimeError(f"{phase}: not yet, in the registered order: " + "; ".join(problems))
+    if heldout:                                  # pipeline review V2: no reply text in the log
+        log = quiet_errors(log)
     out.mkdir(parents=True, exist_ok=True)
     ensure_spend_file(out)
     meta = {"driver_sha256": driver_sha256(), "cli_version": version()}

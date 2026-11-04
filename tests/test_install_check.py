@@ -127,6 +127,35 @@ class RunTest(unittest.TestCase):
         s = ic.summarize_suite("ERROR: test_b (m.C.test_b)\nRan 2 tests in 0.1s\n\nOK (skipped=1)\n", 0)
         self.assertEqual((s["ran"], s["passed"], s["last_line"]), (2, True, "OK (skipped=1)"))
         self.assertEqual(s["failed_or_errored"], ["m.C.test_b"])
+        self.assertEqual(s["skipped"], [])
+
+    def test_skipped_tests_are_named_with_their_reasons(self):   # session 59: the git-history test
+        err = ("test_a (tests.test_x.T.test_a) ... ok\n"
+               "test_git (tests.test_pool.R.test_git) ... skipped 'needs git history: no .git'\n"
+               "test_doc (tests.test_y.U.test_doc)\n"
+               "A docstring's first line ... skipped \"needs the owner's engine\"\n"
+               "test_c (tests.test_y.U.test_c) ... ok\n"
+               "\n----------------------------------------------------------------------\n"
+               "Ran 4 tests in 0.2s\n\nOK (skipped=2)\n")
+        s = ic.summarize_suite(err, 0)
+        self.assertEqual(s["skipped"], [{"test": "tests.test_pool.R.test_git", "reason": "needs git history: no .git"},
+                                        {"test": "tests.test_y.U.test_doc", "reason": "needs the owner's engine"}])
+        self.assertEqual((s["ran"], s["passed"], s["last_line"]), (4, True, "OK (skipped=2)"))
+
+    def test_the_suite_runs_verbosely(self):
+        seen = []
+
+        def stub(argv, **kw):
+            seen.append(argv)
+            return _cp("", 0, "Ran 0 tests in 0s\n\nOK\n")
+        ic.run_suite(self.root, stub)
+        self.assertEqual(seen[0][1:5], ["-m", "unittest", "discover", "-v"])
+
+    def test_the_git_history_test_skips_only_without_git(self):
+        from tests import test_pool
+        method = test_pool.RepositoryPoolTest.test_committed_pool_holds
+        self.assertTrue(getattr(method, "__unittest_skip__", False) is not (ic.ROOT / ".git").exists())
+        self.assertIn("needs git history", getattr(method, "__unittest_skip_why__", "needs git history"))
 
 
 class ExportTest(unittest.TestCase):

@@ -1,0 +1,32 @@
+{
+ "task": "D11",
+ "kind": "writer",
+ "model": "claude-opus-5-5",
+ "driver_sha256": "26691773b31762f0a70c78386d4ac9c04f8cd13fa2c4cd33c2265c0c97bfdcd4",
+ "cli_version": "2.1.317 (Claude Code)",
+ "prompt_sha256": "423c51ec7ee923d48751ff57066d82a5693bcc5a750e2282e82c326de32b1093",
+ "budget": 520,
+ "rows": [
+  {
+   "task": "D11",
+   "attempt": 0,
+   "model": "claude-opus-5-5",
+   "model_reported": "claude-opus-5-5",
+   "error": "",
+   "text": "**Briefing for the payments API paging escalation policy (production)**\n\nHere are the current values, based on the design note (accepted 9 Sept), the #payments-oncall thread, the INC-2291 review and the decision log up to 2 Nov. Where a value changed, the newest one is given.\n\n**Scope and ownership**\n- The policy covers production only. The OpsPager service key is payments-api-prod.\n- Alerts flow from Prometheus to Alertmanager to OpsPager.\n- Priya owns the policy and the OpsPager config. Changes are proposed in #payments-oncall, recorded in Dana's decision log, and applied by Priya, not by whoever is on call.\n\n**Severities**\n- **Sev1:** authorization error rate above 2% of requests over a 3-minute window (Priya's proposal, accepted). Marco's 1% was rejected and shouldn't be used. A Sev1 pages and automatically opens an incident bridge, which is now a Slack huddle in #inc-payments.\n- **Sev2:** error rate above 0.5% over the same 3 minutes, or a single region failing over. It pages but opens no bridge.\n- **Sev3:** never pages. It opens a ticket in the payments-triage queue for the next business day.\n\n**Ack windows**\n- **Sev1:** 5 minutes, effective 7 Oct (from the INC-2291 review). It used to be 10 minutes.\n- **Sev2:** Dana's rule applies. It is always three times the Sev1 window and is never set on its own, so it is 15 minutes today. Express it as derived from Sev1 if you can. Marco's flat 20 minutes was dropped.\n- Don't use the card issuing API's 7-minute window. That belongs to another team.\n\n**Escalation chain**\nEach tier gets the severity's ack window before the next tier is paged.\n1. Payments primary on-call\n2. Payments secondary on-call (always the previous week's primary)\n3. Payments engineering manager on duty. This replaced platform SRE on-call after INC-2291.\n\nIf tier 3 doesn't acknowledge, OpsPager restarts at tier 1 once. After that, the incident manager is called by phone.\n\nThe idea of paging tiers 1 and 2 at the same time for Sev1 is parked, so don't include it.\n\n**Rotation**\n- Six engineers, one-week shifts.\n- Handoff is now Monday 10:00 Europe/Berlin (D-08). It used to be Friday 16:00.\n- Swaps are made in OpsPager with at least 48 hours' notice, and the person swapping finds their own cover.\n\n**Not settled, so please leave these as open placeholders rather than inventing values:**\n- **Acquirer escalation.** Marco proposed escalating to the acquirer's support desk for Sev1s on their side. Dana said their support contract has a response-time clause and she'd dig it out. Neither the response time nor how it fits into the chain was ever recorded or decided.\n- **Re-page interval.** Kenji (ops) asked for re-paging the same person more often before escalating. Priya said to take it to the next review. No decision or interval exists. The next quarterly review is in January.\n\n**Other environments, so nobody copies their numbers into production**\n- Sandbox: its own Sev1 above 8%, paging only during business hours, 09:00–18:00 Europe/Berlin. Round-the-clock sandbox paging was declined.\n- Staging: never pages. Its alerts go to #payments-staging.\n\n**Pages**\nEach page carries the alert name, the region and a link to the authorization dashboard. Runbook links are generated from the service catalogue.",
+   "seconds": 14.74,
+   "input_tokens": 4879,
+   "output_tokens": 1639,
+   "cost_usd": 0.071804,
+   "issues": [],
+   "words": 531
+  }
+ ],
+ "accepted": true,
+ "accepted_call": 0,
+ "stopped": null,
+ "replayed_calls": 0,
+ "unreadable_journal_lines": 0,
+ "words": 531,
+ "text_sha256": "b7633bc793c04a7c82e565a958da585a65803678fda01d4087e7a34de4b46458"
+}

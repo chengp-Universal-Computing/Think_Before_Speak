@@ -15,7 +15,8 @@ The harness imports no driver and edits none. Each case runs ``python3 -m MODULE
 subprocess from the repository root. A driver that writes its result to a file is given a
 temporary path in place of the committed one (the ``OUT`` placeholder), and that file is compared
 byte for byte (or after the case's ``out_masks``). A driver that rewrites a tracked file runs in a
-temporary copy of the tree, and the file it rewrote must still equal the tree's. The committed
+temporary copy of the tree, and the file it rewrote must still equal the tree's; every other file
+of the copy is hashed before and after it runs, and must not change (R4, session 59). The committed
 files are read before the driver runs, and a case whose driver changed one of them differs. Every
 other file of the tree (each file git tracks, and each untracked file it does not ignore; without
 git, every file outside ``.git``) is hashed before and after the driver runs, and a case during
@@ -568,12 +569,31 @@ def tree_changes(before: dict[str, str], after: dict[str, str], skip: tuple[str,
     return [f"the tree changed while the driver ran: {', '.join(changed[:5])}{more}"]
 
 
+def copy_state(root: Path) -> dict[str, str]:
+    """R4: every file of a sandbox copy (outside ``.git`` and ``__pycache__``) with its sha256."""
+    state = {}
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in (".git", "__pycache__")]
+        for f in filenames:
+            p = Path(dirpath, f)
+            state[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return state
+
+
+def copy_changes(before: dict[str, str], after: dict[str, str], skip: tuple[str, ...] = ()) -> list[str]:
+    """R4: the files of a sandbox copy, other than the sandboxed ones (``skip``, checked apart),
+    that the driver changed, added or deleted, as problems."""
+    return [p.replace("the tree changed while the driver ran", "the driver changed other files of its copy", 1)
+            for p in tree_changes(before, after, skip)]
+
+
 @dataclasses.dataclass
 class _Run:
     error: str = ""  # an unexpected exit status or a timeout
     stdout: bytes = b""
     out: bytes | None = None  # the output file, when the case has one and it was written
     sandbox_changed: list[str] = dataclasses.field(default_factory=list)
+    copy_changes: list[str] = dataclasses.field(default_factory=list)  # R4
     seconds: float = 0.0
     opened: tuple[str, ...] | None = None  # R1
 
@@ -593,6 +613,7 @@ def _execute(case: Case, root: Path, before: dict[str, bytes]) -> _Run:
         hook_dir.mkdir()
         log_dir.mkdir()
         (hook_dir / "sitecustomize.py").write_text(OPEN_HOOK, encoding="utf-8")
+        copy_before = copy_state(cwd) if case.sandbox else None  # R4: the whole copy, not only the sandboxed files
         try:
             proc = subprocess.run(case.command(str(out_path) if out_path else None), cwd=cwd,
                                   capture_output=True, timeout=case.timeout, env=_env(hook_dir, log_dir))
@@ -610,6 +631,8 @@ def _execute(case: Case, root: Path, before: dict[str, bytes]) -> _Run:
             copy = cwd / rel
             if not copy.is_file() or copy.read_bytes() != before[rel]:
                 run.sandbox_changed.append(rel)
+        if copy_before is not None:
+            run.copy_changes = copy_changes(copy_before, copy_state(cwd), case.sandbox)  # R4
     return run
 
 
@@ -648,6 +671,7 @@ def run_case(case: Case, root: Path = ROOT, local: bool = False) -> Result:
             if diff:
                 problems.append(f"{case.out}: {diff}")
     problems += [f"the driver left {rel} different from the tree's" for rel in run.sandbox_changed]
+    problems += run.copy_changes  # R4
     if problems:
         return Result(case, DIFFERS, "; ".join(problems), run.seconds, run.stdout, run.opened)
     return Result(case, MATCH, "", run.seconds, run.stdout, run.opened)
@@ -683,7 +707,7 @@ def capture(case: Case, root: Path = ROOT, force: bool = False) -> str:
     changes = tree_changes(tree, tree_state(root), others)
     if run.error:
         return f"{case.name}: {'; '.join([run.error, *changes])}; not captured"
-    problems = [f"rewrote {rel}" for rel in run.sandbox_changed]
+    problems = [f"rewrote {rel}" for rel in run.sandbox_changed] + run.copy_changes  # R4
     problems += [f"changed {rel}" for rel in others
                  if not (root / rel).is_file() or (root / rel).read_bytes() != before[rel]]  # W10
     problems += changes

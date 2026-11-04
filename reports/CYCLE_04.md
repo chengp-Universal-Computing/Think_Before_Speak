@@ -474,3 +474,103 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
   no glob or on named files, and no v3 file appeared in any result. The session opened no v3
   task, no author reply and not `exp_0044_briefs.py`. It did read the EXP-0044 record's list of
   the 8 domains, which is not task text (P21). Both Reviewers opened nothing on the held-out paths.
+
+## Runner session 59 (implementation, from 21:37:30Z)
+
+- **Start.** Session 58's commit `d8d98a7` was on top, at the remote-tracking ref, and the tree was
+  clean. **Owner input: none.** Line 3 of ADR-0004, ADR-0005 and ADR-0006 still says proposed,
+  and there is no approval file.
+- **The start check:** `python3 -m research.reproduce --require-committed`, 21:37:50Z to
+  21:39:03Z, exit 0. It printed 41 cases: 33 match, 6 needs local transcripts and 2 not
+  reproducible. There were 279 run-time inputs and 0 uncommitted inputs.
+- **The version:** `tbs.__version__` is `0.2.0rc1`, by 21:39:32Z (ADR-0006 §2). It moved after the
+  start check and before EXP-0044's dev run, so the dev run and the held-out run import the same
+  `tbs/__init__.py`. `RELEASE_NOTES.md` was updated: the version, linker v2's passed batch, and the
+  installation check's skipped test.
+- **EXP-0044's dev run (step 5), 21:39:51Z to 21:41:57Z,** on D11 and D12, with fresh material:
+  - 32 calls, USD 0.814559 of the USD 10 cap, with no error, no missing material and no skipped
+    job;
+  - both senders and both writers were accepted on their first call;
+  - 28 receiver rows;
+  - `call_costs` reports EXP-0044 as 32 calls, and its audit is clean.
+  - A new summary, `research/experiments/exp_0044_dev.py` (4 tests), runs the registered analysis
+    functions on the dev rows; nothing on dev decides anything.
+  - On dev, haiku's arm 3S2 passed 13 of 14 required checks against arm 3S's 8 of 14. Q9's
+    condition 4 fails there: 3S2's packets match 11 forbidden patterns against 3S's 6, as P18
+    stated before any data.
+  - Record: the EXP-0044 record's section "The dev run (step 5; session 59 …)".
+- **The pipeline review** of the dev run (`research/experiments/EXP-0044/pipeline_review.md`):
+  - A fresh Reviewer was launched at about 21:42:20Z and reported at about 21:52Z (575.9 s, 59
+    tool uses, 193,969 tokens). It found nothing high.
+  - **V2 (medium):** a call's error string can hold part of a reply, and the driver logged it. On
+    held-out input before the gold verdicts, that would show held-out text. **Fixed in the
+    driver's version 3:** held-out phases log the error by its length only. Two regression tests
+    were added; the driver's tests are now 41.
+  - V1, V3, V5 and V6 (low) are stated, not changed. V4 (low), linker v2's visible mistakes on
+    dev, is reported under P23.
+- **Registration (step 5a) at 21:54:31Z,** before step 6 and any held-out call:
+  - `exp_0044.py` version 3: `90cfb5ab014e…`;
+  - `exp_0044_analysis.py` version 2: `ba0be9021384…`;
+  - both full sha256 are in the EXP-0044 record's section "Registration (step 5a …)", and both
+    files are in `research/frozen.json` (185 entries);
+  - `python3 -m research.experiments.exp_0044 pins` then printed `"problems": []` and
+    `"registration": []`.
+  - The held-out steps (validity, senders and writers, material, gold, worksheet and verdicts,
+    receivers, analysis) are for testing_verification, from 01:27:46Z on 2026-11-05. Every
+    held-out call must finish by 03:30:10Z.
+- **The installation check's git-history test** (ADR-0006 §6):
+  - `tests.test_pool.RepositoryPoolTest.test_committed_pool_holds` is now skipped where the tree
+    has no `.git`, with that reason.
+  - `research.install_check --suite` now runs the suite verbosely and names every skipped test
+    with its reason (3 new tests).
+  - `python3 -m research.install_check --worktree --suite`, 21:50:10Z to 21:53:53Z, exit 0: 10 of
+    10 commands match on 782 files, and the suite in the export ran 1,338 tests, `OK
+    (skipped=2)`, both skips named. Before this change, the same command exited 1 with one
+    failure.
+- **The records manifest** (ADR-0006 §10), `research/records_manifest.py` (6 tests):
+  - It lists the git-ignored files the records rest on, by path, size and sha256, with no
+    content: the runner's state, log and session records; the handoff files; EXP-0044's authors'
+    replies (hashed, never printed); and the Reviewers' and fact-checkers' working files.
+  - It refuses any held-out path.
+  - The first snapshot, `research/records_manifest.json`, lists 570 files. A test confirms with
+    git that every one is ignored and untracked.
+  - Live files change every session, so the final session rebuilds it.
+- **Harness defect R4 fixed** (ADR-0006 §7; `research/experiments/EXP-0037/review.md`, "R4 fixed").
+  - Before the fix, a sandboxed driver could change or delete other files of its copy, and the
+    case still matched.
+  - `_execute` now hashes the whole copy before and after the driver runs. Any other change
+    makes the case `differs`, and `capture` refuses.
+  - The fix has a test (`test_a_sandboxed_driver_may_not_change_other_files_of_its_copy`) and a
+    mutant (R4: 51 mutants now).
+  - Run alone, the mutant was caught by that test. Both sandboxed real cases still match.
+  - The full mutation run is for testing_verification (§7).
+  - Still open: the loose links of W1 to W3, W11's last one, and the freeze of the captures not
+    yet frozen.
+- **A first final-check chain** ran from 21:59:32Z to 22:04:27Z and passed. The unit_tests gate
+  ran 1,346 tests, OK. It was rerun because the R4 fix then changed the harness.
+- **Final checks, on the final tree** (this session's files uncommitted until the runner commits
+  them), 22:08:40Z to 22:13:35Z:
+  - `python3 -m research.reproduce`, to 22:09:52Z, exit 0. It printed 41 cases: 33 match, 6
+    needs local transcripts and 2 not reproducible. There were 279 run-time inputs.
+    - Uncommitted inputs were 2: `research/reproduce/__init__.py` and `tbs/__init__.py`, both
+      changed by this session. They clear when the runner commits.
+  - `python3 -m gates check`, to 22:13:32Z, exit 0. All 5 gates passed: `evaluator_integrity`,
+    `no_secrets`, `file_size`, `unit_tests` (1,347 tests OK, skipped=1) and
+    `benchmark_non_regression` (F1 0.9388, equal to the champion).
+  - The registry checks were all ok: `research.frozen check` (185 entries), `research.pool check`
+    (8 candidates) and `research.review check --git` (9 records).
+  - `python3 -m research.install_check --worktree`: 10 of 10 commands match, on 786 files.
+  - `python3 -m research.experiments.exp_0044 pins` printed `"problems": []` and
+    `"registration": []`.
+  - After these checks, only this report changed. No test reads it.
+- **Cost.**
+  - EXP-0044's dev run: 32 model calls, USD 0.814559.
+  - One subagent, the pipeline Reviewer, reported 193,969 tokens; the ledger misses them.
+  - The session never ended its turn before its final reply, so its ledger row should be whole.
+- **Searches.** Every content search skipped `research/benchmarks/cross_context_v3/`. Grep ran with
+  no glob, on named files, or with the negated glob `!**/cross_context_v3/**`. Glob and `ls`
+  listed file names only.
+  - The session opened no v3 task, no author reply, not `exp_0044_briefs.py` and no author
+    brief.
+  - The records manifest hashes `orchestrator/state/s55/author_replies.md` without printing it.
+  - The pipeline Reviewer opened nothing on the held-out paths.

@@ -619,6 +619,23 @@ class RunCaseTest(unittest.TestCase):
         self.assertIn("docs/tracked.txt", r.detail)
         self.assertEqual(tracked.read_text(encoding="utf-8"), "tracked\n")
 
+    def test_a_sandboxed_driver_may_not_change_other_files_of_its_copy(self):  # R4 (session 59)
+        (self.root / "docs" / "other.txt").write_text("other\n", encoding="utf-8")
+        for args, kind in ((("--rewrite", "docs/other.txt", "--rewrite-with", "changed\n"), "changed"),
+                           (("--delete", "docs/other.txt"), "deleted"),
+                           (("--rewrite", "docs/new.txt", "--rewrite-with", "new\n"), "added")):
+            r = self.run_(self.case(*args, sandbox=("docs/tracked.txt",)))
+            self.assertEqual(r.status, rp.DIFFERS, args)
+            self.assertIn("the driver changed other files of its copy", r.detail)
+            self.assertIn(f"({kind})", r.detail)
+        self.assertEqual((self.root / "docs" / "other.txt").read_text(encoding="utf-8"), "other\n")  # in a copy
+        self.assertFalse((self.root / "docs" / "new.txt").exists())
+        self.assertEqual(self.run_(self.case(sandbox=("docs/tracked.txt",))).status, rp.MATCH)
+        cap = f"{rp.EXPECTED_DIR}/fake.txt"
+        self.assertIn("not captured", rp.capture(self.case("--delete", "docs/other.txt", stdout=cap,
+                                                           sandbox=("docs/tracked.txt",)), root=self.root))
+        self.assertFalse((self.root / cap).exists())
+
     def test_capture_never_overwrites_without_force(self):
         c = self.case("--say", "captured", stdout=f"{rp.EXPECTED_DIR}/fake.txt")
         self.assertIn("wrote", rp.capture(c, root=self.root))

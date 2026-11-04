@@ -22,7 +22,10 @@ prototype, and a recovery drill for the runner.
 
   - It runs every `$ python3 -m tbs` line of this guide's `console` blocks, in order, in the
     export's root, and compares each output with the lines under it.
-  - With `--suite`, it also runs the unit tests in the export and names any that fail there.
+  - With `--suite`, it also runs the unit tests in the export. It names any that fail there, and
+    every skipped test with its reason. In an export,
+    `tests.test_pool.RepositoryPoolTest.test_committed_pool_holds` is skipped, because it needs git
+    history; the suite there ends with `OK (skipped=2)`.
   - It prints what it does not check: the `no_secrets` and `file_size` gates (they read git's file
     list, and an export has no `.git`), section 5 and section 6.
   - `tests/test_install_check.py` runs this guide's commands against the current `tbs/` package,

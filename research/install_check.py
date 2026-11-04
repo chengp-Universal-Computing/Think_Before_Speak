@@ -15,9 +15,10 @@
    final ``> FILE`` sends stdout to FILE inside the export.
 4. **The comparison:** each command's stdout must equal its expected output, ignoring whitespace
    at the end of the whole output.
-5. **With ``--suite``,** the unit-test suite also runs in the export. The check reports the
-   suite's last line and the tests that fail or error. Tests that need the repository's git
-   history fail in an export, and are named.
+5. **With ``--suite``,** the unit-test suite also runs in the export, verbosely. The check reports
+   the suite's last line, the tests that fail or error, and every skipped test with its reason.
+   A test that needs the repository's git history is skipped in an export, with a reason that
+   says so, and is named that way (runner session 59; before, it failed there).
 
 **Not checked,** and printed as such:
 - the ``no_secrets`` and ``file_size`` gates, which read git's list of changed files (an export
@@ -30,6 +31,7 @@ Exit 0 when every command ran and matched, and (with ``--suite``) the suite pass
 from __future__ import annotations
 
 import argparse
+import ast
 import difflib
 import io
 import json
@@ -186,6 +188,31 @@ def export_worktree(repo: Path, dest: Path) -> int:
 
 
 _FAILED = re.compile(r"^(FAIL|ERROR): (\S+) \(([^)]+)\)", re.M)
+_HEADER = re.compile(r"^(\S+) \(([^)]+)\)")          # a verbose run's "name (module.Class.name)"
+_SKIPPED = re.compile(r" \.\.\. skipped (.+)$")
+
+
+def _reason(text: str) -> str:
+    """The reason unittest prints with ``%r``, unquoted when it parses as a string literal."""
+    try:
+        value = ast.literal_eval(text)
+    except (ValueError, SyntaxError):
+        return text
+    return value if isinstance(value, str) else text
+
+
+def skipped_tests(stderr: str) -> list[dict[str, str]]:
+    """Every skipped test of a verbose run, with its reason. A test with a docstring prints the
+    docstring's first line after its name line, and the "... skipped" goes at the end of that."""
+    out, current = [], None
+    for line in stderr.splitlines():
+        h = _HEADER.match(line)
+        if h:
+            current = h.group(2)
+        s = _SKIPPED.search(line)
+        if s and current:
+            out.append({"test": current, "reason": _reason(s.group(1))})
+    return sorted(out, key=lambda d: d["test"])
 
 
 def summarize_suite(stderr: str, returncode: int) -> dict[str, Any]:
@@ -193,11 +220,11 @@ def summarize_suite(stderr: str, returncode: int) -> dict[str, Any]:
     last = [ln for ln in stderr.strip().splitlines() if ln.strip()][-1:] or [""]
     failed = sorted({f"{m.group(3)}" for m in _FAILED.finditer(stderr)})
     return {"ran": int(ran.group(1)) if ran else None, "last_line": last[0], "returncode": returncode,
-            "passed": returncode == 0, "failed_or_errored": failed}
+            "passed": returncode == 0, "failed_or_errored": failed, "skipped": skipped_tests(stderr)}
 
 
 def run_suite(root: Path, run: Runner = subprocess.run) -> dict[str, Any]:
-    cp = run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "."], cwd=str(root),
+    cp = run([sys.executable, "-m", "unittest", "discover", "-v", "-s", "tests", "-t", "."], cwd=str(root),
              env=clean_env(root), capture_output=True, text=True, timeout=3600)
     return summarize_suite(cp.stderr or "", cp.returncode)
 
@@ -248,6 +275,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"suite: ran {s['ran']}, last line {s['last_line']!r}, exit {s['returncode']}")
         for t in s["failed_or_errored"]:
             print(f"  failed or errored: {t}")
+        for t in s.get("skipped", []):
+            print(f"  skipped: {t['test']} ({t['reason']})")
     for n in report["not_checked"]:
         print(f"not checked: {n}")
     n_cmd = len(report.get("commands", []))

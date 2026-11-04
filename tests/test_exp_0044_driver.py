@@ -386,6 +386,43 @@ class Phases(unittest.TestCase):
         with self.assertRaises(RuntimeError):                # v2 material is not built while refused
             drv.material_report(self.tasks, self.out, check=lambda: ["refused"])
 
+    def test_held_out_logs_show_no_error_text(self):         # pipeline review V2 (session 59)
+        f = Fakes(self.tasks)
+        dev_chunks(self.out)
+        self.write_validity([{"task": t["id"], **GOOD_VALIDITY} for t in self.tasks])
+        for phase in ("senders", "writers"):
+            drv.run_phase(phase, self.tasks, self.out, make_call=f.make_call, **QUIET)
+        (self.out / "material_heldout.json").write_text(json.dumps(drv.material_report(self.tasks, self.out, check=ok)))
+        secret = "PART OF A REPLY 0123456789"
+
+        def failing(job):
+            inner = f.make_call(job)
+
+            def call(prompt):
+                inner(prompt)
+                raise RuntimeError(secret)
+            return call
+        lines: list[str] = []
+        drv.run_phase("gold", self.tasks, self.out, make_call=failing, **{**QUIET, "log": lines.append})
+        calls = [ln for ln in lines if " err=" in ln]
+        self.assertEqual(len(calls), 2 * len(self.tasks))
+        self.assertTrue(all(" err=<" in ln for ln in calls), calls)
+        self.assertFalse(any(secret in ln for ln in lines), lines)
+        rows = json.loads((self.out / "gold" / "opus.json").read_text())["rows"]
+        self.assertTrue(rows and all(secret in r["error"] for r in rows))      # the record keeps it
+
+    def test_quiet_errors_keeps_lines_without_an_error(self):   # pipeline review V2
+        got: list[str] = []
+        q = drv.quiet_errors(got.append)
+        err = "exit 1: some reply text"
+        for line in ("H80.2.G0.opus.r0     1.0s out=10     err=- total=$0.01",
+                     f"H80.2.G0.opus.r0     1.0s out=10     err={err} total=$0.01",
+                     "sender H80: calls=1 accepted=True stopped=None usd=0.0100 total=$0.01"):
+            q(line)
+        self.assertEqual(got[0], "H80.2.G0.opus.r0     1.0s out=10     err=- total=$0.01")
+        self.assertEqual(got[1], f"H80.2.G0.opus.r0     1.0s out=10     err=<{len(err)} characters, in the chunk record> total=$0.01")
+        self.assertEqual(got[2], "sender H80: calls=1 accepted=True stopped=None usd=0.0100 total=$0.01")
+
     def test_the_validity_counts_must_be_these_tasks(self):  # review D6 (R3)
         f = Fakes(self.tasks)
         dev_chunks(self.out)
