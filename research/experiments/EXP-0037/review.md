@@ -190,3 +190,78 @@ tests catch it.
 | V14 | Fixed. Text is decoded with `surrogateescape`, so different invalid bytes stay different. Comparisons without masks are byte for byte. |
 | V15 | Recorded in the case's `note` and the limits. The facts keep holding as the table grows. |
 | V16 | Fixed. EXP-0035/batch has a stdout capture, quoted at the record's line 23. The 1-second fault rule is recorded in the case's `note`, since the evaluator is not the harness's to change. |
+
+## Second review (runner session 48)
+
+- Brief: `research/experiments/EXP-0037/review2_brief.md`, sha256
+  `bd3b06ab901c3152db3dc341cf8de50ea77b98011e13afd3a48c2ddc1d88bada`, hashed at 13:15:27Z.
+- Reviewer: a fresh general-purpose subagent, launched just after 13:15:27Z with a 13:52Z
+  deadline. It reported at 13:26Z: 652 s, 68 tool uses, 161,318 tokens (the Agent tool's report;
+  the ledger misses it). It made no model call, edited no tracked file, and did not read the
+  record or the cycle report. Its scratch files are `orchestrator/state/s48_r37_*` (git-ignored).
+- Independence: partial (same model family as the Developer, different prompt and inputs).
+
+**What it ran.** `python3 -m research.reproduce`: 34 cases, 30 match, 3 needs local transcripts,
+1 not reproducible, 3 uncommitted inputs (the session's). `python3 -m unittest tests.test_reproduce
+tests.test_exp_0037_mutations`: 35 OK. `python3 -m research.experiments.exp_0037_mutations`: 10
+mutations, 10 caught. `--only EXP-0031 --local`: 4 match. `--capture` wrote nothing. Tree safety:
+`git status --short` after all of it matched its baseline, apart from one new Developer test file.
+
+**Findings** (its words, shortened; line numbers in `research/reproduce/__init__.py` unless named):
+
+| Id | Sev | Where | Finding |
+|---|---|---|---|
+| W1 | medium | l.240-241 | call-costs cannot be frozen: its own note plans a re-capture with `--force` as the table grows, which a frozen sha256 forbids. Its links cover 7 of 22 lines; 167 of 186 digit runs can change with every link holding. |
+| W2 | medium | l.171-174 | EXP-0027/mutations is linked to 5 of 63 lines (146 of 151 digit runs unchecked), and its note's reason for the 2 rows that differ from the record is wrong: adding cases cannot turn row 132's "5" into "1 mismatches; first: crash PacketError ... packet choice 10"; packet choice 10 is later code (`git grep -c "choice 10" dc39ecb -- docs tbs` finds nothing; HEAD has it in `tbs-0.2.md` and `tbs/packet02.py`). |
+| W3 | low | l.138-140, 196, 203 | The case writers' counts cite EXP-0029 line 312, which reports `exp_0027_packet_conformance`'s output, not the case writers'; `"added": []` cites ADR-0005 line 540, not a record. |
+| W4 | low | tests l.151-152 | A witness with no number makes V2's number rule vacuous ("EXP-0024 packets load" drops line 108's "20"); the l.250 pattern matches the empty string. |
+| W5 | medium | l.385, 390-392 | A run can change a tracked file the case does not list and still report `match` (probe P1). Latent: the drivers it checked write only to their output path or the sandboxed file. |
+| W6 | medium | `__main__.py` l.56-58 | The CLI has no tests: a `main()` that never fails, without `--require-committed`, passes all 35 tests (probe P6). |
+| W7 | medium | l.452-463 | "uncommitted inputs" leaves out the modules a driver imports and the records the links cite (EXP-0041's driver imports the untracked `render_batch_v3.py`; limited there because `rev7.json` embeds the scorer's sha256). |
+| W8 | low | tests l.152 | The number check is a substring test (witness "2" matches "12 mismatches"). |
+| W9 | low | l.378-379 | `not reproducible` hides a missing committed file, and the status is not failing (test l.321 pins it). |
+| W10 | low | l.439 | `capture` raises FileNotFoundError if a driver deletes a committed file. |
+| W11 | medium | registry links | Wrong captures pass the links: EXP-0031/mutations with a mutant set to `killed: false`, or holding only its two summary strings; EXP-0027/mutations with a row changed from 4 to 0; EXP-0027/conformance with rejected 54 changed to 50. |
+| W12 | low | l.215-218 | V6's rerun figure 1.4409 has no output file behind it (the registered 1.7493 and the handoff read check out). |
+| W13 | low | l.266-278 | The new cases repeat V16: EXP-0041's record quotes stdout, but only `rev7.json` is compared (its printed lines are pinned by `tests/test_exp_0041_rev7.py`, not by the harness). |
+| W14 | low | docstring, l.178-193 | V13's need for the full git history is not stated in the harness. |
+| W15 | low | `exp_0037_mutations.py` l.87 | The mutation check counts any non-zero exit as caught; V12's fix has no test. |
+
+False matches (question 2): none active. The masks change only times, the temporary path, the
+HEAD and the ledger hash, and the three new cases are compared byte for byte.
+
+**Per first-review fix:** V1 partial, V2 partial, V3 holds, V4 partial, V5 holds, V6 holds, V7
+partial, V8 holds, V9 holds, V10 holds, V11 partial, V12 holds, V13 partial, V14 holds, V15 holds,
+V16 holds.
+
+**Captures, fit to freeze:**
+- fit: EXP-0023, EXP-0025, EXP-0027_fingerprint, EXP-0028_defect-rate, EXP-0028_cases,
+  EXP-0029_mutations, EXP-0029_sweep, EXP-0029_cases, EXP-0035_batch, EXP-0036_sizes,
+  EXP-0036_h02-k6;
+- fit but loosely linked (right today; links pin only some figures): EXP-0027_conformance (3 of
+  11), EXP-0028_mutations (25 of 56), EXP-0031_mutations (4 of 108; all 46 rows say killed);
+- not fit: EXP-0027_mutations (W2) and call-costs (W1; its content is right today: 2,124 calls
+  and USD 27.53 match the records' sums).
+
+## Response to the second review (runner session 48)
+
+- **Frozen:** the 11 captures found fit, at 13:27:00Z
+  (`orchestrator/state/s48_make_freeze_captures.py`). Their sha256 equal the record's captures
+  table (`EXP-0037-reproduction-harness.md` lines 294 to 309). `research/frozen.json` now has 155
+  entries, and `python3 -m research.frozen check` gave `ok: 155 entries, 0 problems`.
+  `tests/test_frozen_registry.py` lists them; with `tests.test_reproduce`, 46 tests OK at
+  13:27:16Z.
+- **Not frozen:** the three loosely linked captures (until their links pin their figures, W11)
+  and the two that are not fit (W1, W2).
+- **W6 answered by tests** (13:37:50Z): `tests/test_reproduce_cli.py` has 6 tests, which ran
+  OK. They check the exit status for each status, `--require-committed` with uncommitted inputs
+  and with an unknown git status, and the printed lines. A mutation check is part of the file:
+  each of three CLI mutants fails at least one test. The mutants are a `main()` that never fails
+  (probe P6), one without the `--require-committed` branch, and one where an unknown git status
+  passes. A first run of the same check as a scratch script
+  (`orchestrator/state/s48_make_cli_mut.py`) gave 1, 2 and 1 failing tests. The harness code is
+  unchanged.
+- **Not fixed in session 48:** W1 to W5 and W7 to W15. The harness is a tool fixed in place, and
+  session 48 gave its time to EXP-0042's freeze. The order of use: W5 (compare the tracked tree
+  before and after each case), W11 and W2 (tighter links, and a corrected note for
+  EXP-0027/mutations), W9 and W10, then the low ones.

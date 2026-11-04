@@ -9,6 +9,22 @@
     pauses, accounting, checkpoint commits and branches.
   - The Reviewer's independence was partial: the brief withheld this record, but the drill's test
     names (R1, R2) were part of the code under review.
+  - **Correction after the second review (runner session 48; `EXP-0038/review.md`, Second
+    review).** R3 below comes from the drill, not from the runner as the owner launches it.
+    - The drill resumes by calling `Runner.run()` directly. The real restart,
+      `python -m orchestrator run`, first calls `runner.git.ensure_branch(cfg["branch"])`
+      (`orchestrator/runner.py` lines 617 to 619).
+    - With that call added, the candidate resume ends on the dev branch with all 8 work files on
+      the remote dev branch (the Reviewer's E8, high).
+    - **What remains of R3 under the real restart:** the killed session's failed-gates verdict is
+      never recorded. A kill after the candidate commit leaves that work only on a local candidate
+      branch, unrecorded and never pushed.
+    - **The second review adds one runner defect, E9 (medium):** a push that fails at the end of
+      the run is never retried. A second `run()` returns "completed" at once with `pending_push`
+      still true, although the runner logs "will retry".
+    - D2's stated reason not to drill an orphaned agent was also wrong (E4): a non-model child
+      started by the real `run_session` outlives a runner that dies mid-session.
+    - `test_r3_...` therefore pins a drill artifact. The drill is not changed in session 48.
 - Plan: `research/decisions/ADR-0005-cycle3-plan.md` §8 and its Review, item 4 (session 39).
 - Code: `research/experiments/exp_0038_recovery_drill.py` (version 2). Tests:
   `tests/test_exp_0038_recovery_drill.py` (11 tests, about 25 s).

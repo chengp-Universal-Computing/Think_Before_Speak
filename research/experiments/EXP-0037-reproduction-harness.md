@@ -4,7 +4,10 @@
   2026-11-04). No model calls.
   - A fresh Reviewer found 16 issues (6 medium, 10 low; `EXP-0037/review.md`), and the
     Developer's response is appended there.
-  - The fixes have not had a second review.
+  - The fixes have not had a second review. **Update, runner session 48:** a second review
+    (`EXP-0037/review.md`, Second review) found 15 more issues (6 medium) and no active false
+    match. Of the 16 fixes, 10 hold and 6 are partial. 11 of the 16 captures were found fit and
+    are now frozen. The harness fixes are not done yet.
   - The review is not a `tbs.review/0.1` record in `research/review/records/`. Those are for
     frozen pool candidates, which are never fixed in place. The harness is a tool, fixed in place
     after its review.
@@ -314,6 +317,14 @@ EXP-0028's and EXP-0029's case-writer captures are identical: each prints `{"add
 **Not frozen yet.** `research/frozen.json` takes a file only with a hash its record states and the
 line it is on. The proposal is to add these 16 captures once a second Reviewer has checked the
 fixed links, so that a later re-capture shows in `python3 -m research.frozen check`.
+
+**Frozen in session 48 (13:27:00Z), after the second review:** the 11 captures it found fit:
+EXP-0023, EXP-0025, EXP-0027_fingerprint, EXP-0028_defect-rate, EXP-0028_cases,
+EXP-0029_mutations, EXP-0029_sweep, EXP-0029_cases, EXP-0035_batch, EXP-0036_sizes and
+EXP-0036_h02-k6, each by the sha256 in the table above. Three captures are right today but only
+loosely linked, so they are not frozen: EXP-0027_conformance, EXP-0028_mutations and
+EXP-0031_mutations. Two are not fit to freeze: EXP-0027_mutations (W2) and call-costs, which is
+re-captured by design (W1).
 
 ## Limits
 

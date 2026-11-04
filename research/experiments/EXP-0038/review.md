@@ -121,3 +121,63 @@ and its 11 tests. The runner code is unchanged.
 | D8 | Fixed. The result has the stale lock's pid and whether it was alive. The tests assert a positive pid of a dead process, plus the pauses, the accounting and the checkpoint-commit counts. |
 | D9 | Fixed. The drill saves and restores the SIGINT and SIGTERM handlers. `test_signal_handlers_are_restored` compares the handlers before and after the five drills. |
 
+## Second review (runner session 48)
+
+- Brief: `research/experiments/EXP-0038/review2_brief.md`, sha256
+  `71738095650793b29c46a04da261a56fc6c6b334dd9cc9131c8c796214e58aa4`, hashed at 13:15:27Z.
+- Reviewer: a fresh general-purpose subagent, launched just after 13:15:27Z with a 13:52Z
+  deadline. Its reply arrived between 13:29:42Z and 13:30:15Z, two times the Developer's commands
+  printed. It took 857.7 s, 68 tool uses and 169,208 tokens, by the Agent tool's report; the ledger
+  misses it. It made no model call, started no real runner, and edited no
+  tracked file. Its scratch files are `orchestrator/state/s48_r38_*` (git-ignored).
+- **Disclosed rule slip:** one Grep did not exclude `research/experiments/EXP-0038-recovery-drill.md`,
+  so that record's line 195 appeared in its results. It says it did not open the file and that no
+  finding relies on the line.
+- Independence: partial (same model family as the Developer, different prompt and inputs).
+
+**What it ran.** The drill and its 11 tests (OK, 25 s), and its own probes: the on-disk state at
+each kill, the lock as the runner sees it on resume, 7 mutants of the drill, an orphaned child
+process, the real restart step, and a failed push at the end of the run.
+
+**Findings** (its words, shortened):
+
+| Id | Sev | Where | Finding |
+|---|---|---|---|
+| E8 | high | drill :206-208; `runner.py` :617-619; `__main__.py` | The candidate resume skips the restart's `ensure_branch`, so R3 / D1 is produced by the drill. With that one call before the resume, the run ends on dev, remote dev holds all 8 work files, and the tags are on dev. Under the real restart two smaller problems remain: the killed session's failed-gates verdict is never recorded, and after a kill that follows the candidate commit, that work is only on a local candidate branch, unrecorded and never pushed (there is no retry for candidate pushes). |
+| E9 | medium | `runner.py` :283-291, :229-231, :492 | A failed push at the end of the run is never retried, though the runner logs "will retry": a second `run()` returns "completed" at once, `pending_push` stays true, and remote dev stays behind HEAD (`s48_r38_retry.txt`). |
+| E1 | low | review.md:119 (D6 response) | The response says `tests/test_runner.py` tests a failed push; it does not. The only failed-push test is `test_gitops.py:50`, and no test reaches the `pending_push` retry (`runner.py` :310-311). |
+| E2 | low | test :34-36; drill :203-204 | The lock assertions test the drill's own `pid`, not what the runner saw: a mutant that writes no stale lock passes all 11 tests. The takeover does happen in the real drill. |
+| E3 | low (lowered after E8) | `runner.py` :505-506, :524; `gitops.py` :121 | At the candidate point both cycle tags are on the remote but off remote dev, and both checkpoints claim "pushed and read back from remote: yes" for a work commit not on remote dev. Reachable in the real runner only if HEAD leaves the dev branch by another route (not drilled). |
+| E4 | low | review.md:115; drill :16-17; `agent.py` :104 | D2's reason not to drill ("cannot model without model calls") is wrong: a non-model child started by the real `run_session` outlives a runner that dies mid-session, runs past its 1 s timeout, and edits the tree. `start_new_session` only shields the agent from group signals; a SIGKILL of the runner never reaches its children anyway. |
+| E5 | low | drill :161; test :41 | The stand-in gate fails on the call number, not the tree, so the killed call's failed work is later committed as verified progress. With a gate that judges the tree, it goes to `candidate/c01-s0002-2`, and test :41 would fail. |
+| E6 | low | drill :235-237; test :82-84 | D5 partly answered: `work_commit` in `cycle_01.json` and the state names the first checkpoint commit, not session 4's work commit; not pinned. |
+| E7 | low | `runner.py` :541 | After the push kill, session 2 has no `integrated` key, so the cycle report counts 3 of 4 sessions committed, though session 2's commit is on remote dev. |
+| E10 | low | test :53-61 | Where the gates kill happens is not pinned (a mutant moving it into `commit_all` passes); little harm, since the saved state is the same. |
+
+**Per first-review item:** D1 broken (E8), D2 recorded-inaccurately (E4), D3 holds, D4 holds, D5
+partial (E6), D6 recorded-inaccurately (E1; core claim accurate), D7 recorded-accurately, D8
+partial (E2), D9 holds.
+
+**Runner observations, reproduced by its own probes:** the session kill loses one ledger row
+(expected for a hard kill of an exited agent); R1 (gates kill: session 2 twice in the ledger) is a
+runner defect; the push kill loses nothing (recovered by the next ordinary push); R2 (checkpoint
+tag left local, checkpoint committed twice) is a runner defect; R5 (a pause starting at a stale
+heartbeat overlaps sessions recorded as active) is a runner defect; the lock takeover and the
+outage-length pause are expected; R3 occurs only as the drill runs it (E8); R4 (an orphaned agent)
+is reproduced with a non-model child.
+
+## Response to the second review (runner session 48)
+
+- **Recorded, not changed in session 48.** The drill is a tool, and session 48 gave its time to
+  EXP-0042's freeze. The record (`EXP-0038-recovery-drill.md`) now carries a correction at the top:
+  R3 is a drill artifact under the real restart, with the two smaller problems that remain, and E9
+  is a new runner defect.
+- **For the owner (runner code, not changed by any runner session):** E9 (a failed final push is
+  never retried), what remains of R3 (an unrecorded failed-gates verdict, and candidate work left
+  unpushed after a kill), and R1, R2, R4 and R5 as before.
+- **For a later session (drill changes):** resume through the real restart path (call
+  `ensure_branch` as `orchestrator/__main__.py` does) and turn `test_r3_...` into a test of what
+  remains (E8); assert the lock the runner sees (E2); judge the tree in the stand-in gate (E5); pin
+  the gates kill point (E10) and the cycle-1 work commit (E6); drill a mid-session kill with a
+  non-model child (E4); and correct D6's test claim (E1).
+

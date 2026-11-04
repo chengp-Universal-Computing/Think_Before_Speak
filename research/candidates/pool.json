@@ -170,7 +170,7 @@
     "sha256": "f0040ec9cc1a42e8b05d045124a58bdfa6ab6d95b457675a02af1eb50d93b6d0",
     "note": "version 0.1, byte-identical (rejected by REV-0005's batch); tbs.packet02.render_markdown at c20476d4 stays the reference for 'as the control writes it'"
    },
-   "status": "reviewed",
+   "status": "preregistered",
    "history": [
     {
      "status": "built",
@@ -189,11 +189,23 @@
      "at": "2026-11-04T12:49:02Z",
      "evidence": ["research/review/records/REV-0006.json", "research/experiments/EXP-0040-values-0.2.md"],
      "note": "REV-0006 reported 10 findings, all reproduced, none fixed: all false readings (1 high, F1; 4 medium, F2, F3, F9, F10; 5 low). None of their conditions occurs on EXP-0039's 62 packets. Reviewed means a reported code review exists, not that 0.2 is sound."
+    },
+    {
+     "status": "batch_passed",
+     "at": "2026-11-04T13:04:44Z",
+     "evidence": ["research/review/records/REV-0007.json", "research/review/batches/REV-0007-result.json", "research/experiments/EXP-0041-rev7-values-0.2.md"],
+     "note": "REV-0007's held-back batch (committed tier: added in 442e3d0, first run 12:58:26Z in session 48) passed by the rule its brief fixed: 46 of 46 items valid, 0 misses of 149 keep texts, 0 leaks of 141 drop texts, 0 faults. Scored by version 3 of the batch scorer (research/review/render_batch_v3.py, 7177a25de004...): version 2 stopped in the control, which raised on B44 (attributes a string), before reporting any item; version 2's own score_item gives rows equal to version 3's on the other 44 items (EXP-0041). Passing means no miss, leak or fault on this batch, not that 0.2 is sound: REV-0006's 10 findings stand (F1 high)."
+    },
+    {
+     "status": "preregistered",
+     "at": "2026-11-04T13:33:05Z",
+     "evidence": ["research/experiments/EXP-0042-values-receivers-preregistration.md", "research/experiments/EXP-0042/driver_review.md"],
+     "note": "EXP-0042 (ADR-0005 section 6's receiver add-on) states this hash: arms 3V and 3SV (this rendering) against concurrent markdown controls 3 and 3S on cross_context_v2's 12 held-out tasks, haiku and sonnet, 2 repeats, checker v1, cap USD 5; yes per receiver when pooled >= -0.05, every task >= -0.20 and tokens <= 0.90 of the control's. Driver version 4 (16f0b59d0265...) frozen at 13:32:59Z after a code review (8 findings) and two checks of its fixes; not run. None of REV-0006's conditions occurs on its packets."
     }
    ],
    "next": [
-    "REV-0007's held-back batch (research/review/batches/REV-0007-render02-values-0.2.json, 46 items, hashed 12:46:42Z, committed tier: the runner commits it when session 47 ends) first runs on this version in a later session; batch_passed only if it passes",
-    "a receiver test (ADR-0005 section 6) only for a version that has passed a committed batch",
+    "done in session 48: REV-0007's held-back batch passed (EXP-0041)",
+    "EXP-0042 runs by its section 8 in a later session (after the runner commits the registration); then the step scored, whatever the answers; promotion is proposed only if Q7 and Q7s are both yes and decide in a final analysis (owner approval)",
     "values 0.3 as a new file (control: 0.2), from REV-0006's findings and REV-0007's misses and leaks once its batch has run: write a marked attribute key, and every value written as JSON, with the characters of Unicode categories Cc, Cf, Zl and Zp escaped, so no line separator splits the line (F1, high); find a line's first character skipping every whitespace and format character before deciding to escape a leading # (F2); compare keys with the reserved words after NFKC, as names are (F9); do not count the bracketed source [message] of a mention or intent line as the label of a concept whose id is message (F3); label a heading whose name, normalised, equals another carried concept's label or a reference target in a kept text, in pinned mode too (F10); reserve the key attributes (F4); write a clarified question as JSON when it holds -> or a line break (F5, the control's too); escape a leading code fence and a setext underline line as # is escaped (F6); remove default-ignorable marks (variation selectors, combining grapheme joiner) in item 6c's comparison (F7); label a heading whose name is empty once format characters are removed (F8)"
    ]
   },

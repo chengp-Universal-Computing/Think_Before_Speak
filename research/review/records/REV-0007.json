@@ -33,10 +33,11 @@
   "tier": "committed",
   "fixed_at": "2026-11-04T12:46:42Z",
   "fixed_note": "hashed by the Developer at fixed_at; the runner commits it when session 47 ends; the commit is named here before the first run, in a later session",
-  "commit": null,
-  "first_run_at": null,
-  "outcome": null,
-  "result": null,
+  "commit": "442e3d0ff461eba80c6d014c6e3aeca8c8a28c7b",
+  "first_run_at": "2026-11-04T12:58:26Z",
+  "first_run_note": "12:58:26Z is the first run, with the frozen version 2 scorer: it stopped in the control (packet02.render_markdown raised AttributeError on a concept whose attributes is a string) before reporting any item, and wrote no result. The result of record was scored at 13:02:55Z by version 3 (research/review/render_batch_v3.py, sha256 7177a25de004b901ced665b4c9a2f7293235f541c6274d4ba478c52056831dea), frozen before that run; see EXP-0041",
+  "outcome": "passed",
+  "result": "research/review/batches/REV-0007-result.json",
   "items": 46,
   "keep": 149,
   "keep_under": 143,
@@ -45,6 +46,7 @@
   "with_packages": 6,
   "pass_rule": "research/review/briefs/REV-0007.md, section 'The pass rule' (the same rule as REV-0005's)",
   "scorer": "research/review/render_batch.py version 2 (sha256 80eee7f27ac41e3fe214eb1b92de286f6f4540a330ff57c353f8357b0bf4e2d2), REV-0005's frozen scorer, unchanged and listed in research/frozen.json",
+  "scorer_used": "research/review/render_batch_v3.py version 3 (sha256 7177a25de004b901ced665b4c9a2f7293235f541c6274d4ba478c52056831dea): version 2 with an exception from the control (reported apart, not part of the pass rule) recorded on its row instead of stopping the run; misses, leaks, faults and the outcome are computed by version 2's code. Written by the Developer in session 48 without opening the batch, listed in research/frozen.json before its first run, committed only after it. Cross-check (research/experiments/exp_0041_rev7.py): version 2's own score_item gives rows equal to version 3's on the 44 items where the control renders, and raises on B44 and B45, where version 2's kept finds 0 misses and 0 leaks",
   "read_by_developer": "no: the Developer hashed the file and counted its items with a script that prints only counts"
  },
  "independence": "partial: the batch writer is a fresh general-purpose subagent of the same model family as the Developer (the session's main thread), with a different prompt and inputs; it never ran the candidate; no promotion rests on its opinion alone",
@@ -60,6 +62,7 @@
   "The Developer did not open the batch: it hashed the file and counted items, keep, keep_under, drop, primaries-null and packages items with orchestrator/state/s47_make_rev7.py, which prints only counts (46, 149, 143, 141, 1, 6), and checked that the batch's candidate sha256 is the frozen 0.2's.",
   "The Developer read the writer's reply (quoted in notes). It names some items' subjects; the batch and the pass rule are unchanged by it. The code review REV-0006 ran at the same time; the Developer had read the code Reviewer's scratch findings (F1 to F8) before this reply arrived, and neither Reviewer saw the other's work.",
   "reported_at is the Developer's first command after the reply arrived (launch plus the reported 509 s is about 12:46:19Z). fixed_at is the time the Developer hashed the file.",
-  "Tier committed: the runner commits the batch when session 47 ends; the first run is for a later session, which names that commit here first (python3 -m research.review check --git verifies it). The batch is listed in research/frozen.json."
+  "Tier committed: the runner commits the batch when session 47 ends; the first run is for a later session, which names that commit here first (python3 -m research.review check --git verifies it). The batch is listed in research/frozen.json.",
+  "Session 48: the commit 442e3d0 was named here and python3 -m research.review check --git gave 'ok: 7 records, 0 problems' at 12:58:22Z, before the first run at 12:58:26Z. Result (version 3, 13:02:55Z): passed; 46 of 46 items valid; 0 misses of 149 keep texts, 0 leaks of 141 drop texts, 0 faults; the control raised on B44 and B45 (control_errors), which is not part of the pass rule. The Developer first opened the batch after this result."
  ]
 }

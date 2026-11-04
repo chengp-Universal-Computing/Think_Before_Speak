@@ -1003,3 +1003,188 @@ The session ended its turn three times (at about 12:46Z, 12:48Z and 12:51Z) to w
 Reviewers and the final checks, each time with a background timer under 10 minutes running. So
 its ledger row may keep only the last segment (owner item 7). It ends early, at about 12:56Z,
 because REV-0007's batch can run only after the runner commits it.
+
+## Runner session 48 (implementation, from 12:58:01Z)
+
+**Start.** The tree was clean at `442e3d0`, session 47's commit, and the handoff (session 47's
+prose) matched it. There was no owner input: ADR-0004 and ADR-0005 line 3 still say proposed.
+`python3 -m research.reproduce --require-committed` gave the expected `33 cases: 29 match, 3 needs
+local transcripts, 1 not reproducible` and `uncommitted inputs: 0` (12:59:27Z).
+
+**Handoff check (for self_improvement).** Session 47's prose handoff was accurate on what it
+stated:
+- It gave the start as a bound ("about 13:00Z, and at the latest about 13:57Z"); session 48
+  started at 12:58:01Z.
+- The phase times, the commit, the expected harness counts and the batch's commit query were all
+  right.
+- Its step-1 command stopped in the scorer. That was a scorer defect, not a handoff error, though
+  the batch writer's note on B44 and B45 was in `REV-0007.json` and could have warned of it.
+
+**Task 1: run REV-0007's committed batch on values 0.2** (the handoff's item 1). The record is
+`research/experiments/EXP-0041-rev7-values-0.2.md`.
+
+- The commit that added the batch, `442e3d0`, was written into
+  `research/review/records/REV-0007.json`. `python3 -m research.review check --git` then passed:
+  `ok: 7 records, 0 problems` (12:58:22Z).
+- **The first run, at 12:58:26Z, stopped in the scorer, not in the candidate.**
+  - The frozen scorer, `research/review/render_batch.py` version 2, renders the markdown control
+    on every valid item.
+  - The control raises `AttributeError` on a concept whose `attributes` is a string (B44) or null
+    (B45). The run stopped before reporting any item, and it wrote no result file.
+  - The brief's pass rule says the control is "reported apart, not part of the rule".
+  - The batch writer had reported that the control raises on B44 and B45. It believed the scorer
+    renders the control only for misses and leaks.
+- **Scorer version 3,** `research/review/render_batch_v3.py` (sha256 `7177a25de004...`), is a copy
+  of version 2 with one change. An exception from the control is recorded on its row
+  (`control_error`, and `control_has: null`) instead of stopping the run.
+  - Misses, leaks, faults and the outcome are computed by version 2's code. The whole diff is 56
+    lines.
+  - 7 tests check it. On REV-0005's batch, with three renderings, its result equals version 2's
+    apart from the scorer, the time and the seconds.
+  - It was written without opening REV-0007's batch, and listed in `research/frozen.json` before
+    its first run.
+  - A counts-only probe found 2 items with a non-object `attributes` value and no lone
+    surrogates.
+- **Result at 13:02:55Z: values 0.2 passes REV-0007's batch.** All 46 of 46 items were valid,
+  with **0 misses of 149 keep texts, 0 leaks of 141 drop texts and 0 faults.** The control raised
+  on B44 and B45, which is outside the pass rule.
+- **Cross-check** (`python3 -m research.experiments.exp_0041_rev7`, new harness case
+  `EXP-0041/rev7`, match): version 2's own `score_item` gives rows equal to version 3's on the
+  other 44 items. On B44 and B45, version 2's `kept` finds no miss and no leak.
+- The record now holds `first_run_at` 12:58:26Z, `outcome` passed, and the result file. The pool
+  entry `render02_values_0_2` is now `batch_passed` (13:04:44Z), and `python3 -m research.pool
+  check` gives `ok: 7 candidates, 0 problems`. Values 0.2 is the first rendering candidate to
+  pass a committed held-back batch.
+- **Limits.** Version 3 was written after the batch existed and after one failed run, and it is
+  committed only after its first run. The diff has had no independent review. REV-0006's ten
+  findings stand (F1 high).
+- **Side finding** (not fixed): `packet02.load` accepts a concept whose `attributes` is a string
+  or null, and `render_markdown` then raises. `tbs/packet02.py` is pinned by EXP-0034.
+
+**Task 2: pre-register the receiver add-on for values 0.2** (the handoff's item 2, the branch for
+a pass). The record is `research/experiments/EXP-0042-values-receivers-preregistration.md`. The
+driver is `research/experiments/exp_0042.py`, with 15 tests in `tests/test_exp_0042.py` and 17
+review regression tests in `tests/test_exp_0042_review.py`.
+- **Design:** cross_context_v2's 12 held-out tasks at G0, with EXP-0034's prompts. Four arms:
+  - 3 and 3S, the markdown controls, are run again concurrently;
+  - 3V and 3SV render the same packets with values 0.2.
+- **Runs:** haiku then sonnet, 2 repeats each, 192 jobs. Each values arm runs next to its
+  control.
+- **Scoring:** checker v1, with EXP-0034's gold account.
+- **Decision rule,** per receiver: pooled difference at least -0.05, every task at least -0.20,
+  and the values arm reads at most 0.90 of the control's input tokens. Q7 is 3V against 3; Q8 is
+  3SV against 3S.
+- **Cost cap:** USD 5, in its own spend file. About USD 2.1 is expected.
+- **Deterministic prediction** (13:10:21Z): 3V's prompt is x0.7181 of arm 3's (per task 0.6866
+  to 0.7415). 3SV's is x0.8029 of 3S's.
+- **REV-0006:** the driver's `check` confirms that each material is the one EXP-0040 measured,
+  and that none of REV-0006's ten conditions occurs on those packets (`ok: 0 problems` at
+  13:10:21Z, and for the frozen version 4 at 13:32:42Z). From version 2 on, the check compares
+  each material with EXP-0040's stored sha256; version 1 rebuilt EXP-0039's packets instead.
+- **Code review of the driver** (record `research/experiments/EXP-0042/driver_review.md`):
+  - A fresh Reviewer was launched just after 13:11:55Z. Its report arrived between 13:18:58Z
+    and 13:22:03Z (470 s, 122,513 tokens), with **8 findings, 5 medium and 3 low.**
+  - None is a fairness problem between the arms. It confirmed that the control prompts equal
+    EXP-0034's, that each values prompt differs only in the material, and that a kill and rerun
+    count every dollar once.
+  - **Findings:** a documented refusal that did not exist (F1); checker v1's `work_order.py` was
+    not pinned (F2); the packet check rebuilt packets instead of reading EXP-0039's stored
+    measurement (F3); rows from another model were kept (F4); the cap could restart at 0 if the
+    spend file was lost (F5); `analyse` counted any JSON file in the chunk folder (F6); a retry
+    stopped by the cap stayed final (F7). F8 is a token prediction, about 0.79 and 0.85 against
+    the 0.90 bar.
+  - **Version 2** (sha256 `16d35ce32640...`) answers F1 to F7. 14 regression tests are in
+    `tests/test_exp_0042_review.py`; with the 15 older tests, 29 OK at 13:22:48Z. `check` gives
+    `ok: 0 problems`.
+  - EXP-0034's 39 run files are now pinned by one digest, and the materials by EXP-0040's stored
+    sha256. The same Reviewer was asked at 13:23Z to check the fixes.
+  - **Check of version 2** (the reply arrived between 13:27:19Z and 13:28:46Z): F1 to F7 were
+    fixed, and each reproduction gave the expected result. A resume after a kill in either chunk
+    still counts every dollar once. Two new low findings:
+    - F9: a stray file in EXP-0034's globbed `gold/` or `heldout/` folder passed the digest;
+    - F10: chunks are tied to the driver's sha256, so the driver must not change after the run
+      (recorded in the procedure).
+  - **Version 3** (sha256 `b79c8fb12d5f...`, 13:28:46Z) fixes F9 with a folder check. 30 tests
+    OK, and `check` gives `ok: 0 problems`.
+  - **Check of version 3** (the reply arrived between 13:30:40Z and 13:32:42Z): F9 fixed and
+    nothing else broken. One more low finding, F11: `analyse` did not rerun the input checks, so
+    a stray file added after the run could change the reported drift while the result stayed
+    final.
+  - **Version 4** (sha256 `16f0b59d0265...`, 13:32:42Z) fixes F11. The analysis is not final
+    while an input check fails. 32 tests OK, and `check` gives `ok: 0 problems`. This last change
+    had no Reviewer check; only its two regression tests cover it.
+- **Frozen at 13:32:59Z** in `research/frozen.json` (156 entries, `ok`), and stated in the
+  record's section 9. The pool entry `render02_values_0_2` is now `preregistered` (13:33:05Z;
+  `python3 -m research.pool check`: `ok: 7 candidates, 0 problems`).
+- **Not run.** The run is for session 49 in testing_verification, after the runner commits the
+  registration and the driver. Run in this session, the run would come before the commit that
+  dates the registration.
+
+**Task 3: the two second reviews the handoff listed (item 4), run beside task 2.** Both
+Reviewers were fresh subagents, launched just after 13:15:27Z with a 13:52Z deadline. They made
+no model call and edited no tracked file.
+- **EXP-0037, the reproduction harness's fixes** (`research/experiments/EXP-0037/review.md`,
+  Second review). It reported at 13:26Z (652 s, 161,318 tokens).
+  - **15 findings, 6 medium.** call-costs cannot be frozen, since it is re-captured by design
+    (W1). EXP-0027/mutations is barely linked, and its note gives the wrong reason for two rows
+    that differ from the record (W2). A run can change an unlisted tracked file and still match
+    (W5). The CLI has no tests (W6). "uncommitted inputs" misses imported modules (W7). Several
+    links accept a wrong capture (W11).
+  - No active false match.
+  - Of the first review's 16 fixes, 10 hold and 6 are partial.
+  - **11 of the 16 captures were fit to freeze, and are now frozen** (13:27:00Z;
+    `research/frozen.json` has 155 entries, `ok`). The three loosely linked captures and the two
+    unfit ones are not frozen.
+  - **W6 is answered by tests.** `tests/test_reproduce_cli.py` has 6 tests of the CLI's exit
+    status and `--require-committed`. It includes a mutation check: each of three CLI mutants is
+    caught. The harness code is unchanged. The other findings are not fixed this session; their
+    order is in the response.
+- **EXP-0038, the recovery drill's version 2** (`research/experiments/EXP-0038/review.md`, Second
+  review). Its report arrived between 13:29:42Z and 13:30:15Z (858 s, 169,208 tokens), with
+  **10 findings: 1 high, 1 medium, 8 low.**
+  - **E8 (high): R3 is a drill artifact.** The drill resumes with `Runner.run()`, while the real
+    restart first calls `ensure_branch`. With that call, the candidate resume ends on the dev
+    branch with all work on the remote. What remains under the real restart: the killed
+    session's failed-gates verdict is never recorded, and candidate work after a kill stays
+    local and unpushed.
+  - **E9 (medium): a push that fails at the end of the run is never retried,** although the
+    runner logs "will retry". This is a runner defect, for the owner.
+  - The record now carries a correction at the top.
+  - The Reviewer disclosed one Grep that showed a line of the withheld record.
+  - Per item: D1 broken, D2 and D6 recorded inaccurately, D5 and D8 partial, the rest hold.
+
+**Owner items added by session 48:**
+- E9: a push that fails at the end of the run is never retried.
+- What remains of R3 under the real restart: the killed session's failed-gates verdict is never
+  recorded, and candidate work after a kill stays local and unpushed.
+- `packet02.load` accepts a non-object `attributes` value, and `render_markdown` then raises.
+
+**Early checks** on the tree, from 13:13:08Z to 13:17:35Z, before the EXP-0042 review fixes:
+- the full suite: 1115 tests, OK (1 skipped);
+- `python3 -m gates check`: all 5 gates passed.
+
+**Checks on the final code,** from 13:33:24Z:
+- the full suite: **1132 tests, OK (1 skipped)**, 167.0 s (13:33:24Z to 13:36:12Z);
+- `python3 -m gates check` passed all 5 gates (13:36:12Z to 13:38:59Z): evaluator_integrity,
+  no_secrets, file_size, unit_tests (1132 tests) and benchmark_non_regression (F1 0.9388, equal
+  to the champion);
+- `python3 -m research.reproduce`: `34 cases: 30 match, 3 needs local transcripts, 1 not
+  reproducible` (13:38:59Z to 13:40:11Z). Its 3 uncommitted inputs are this session's (the
+  harness, and EXP-0041's driver and output) until the runner commits them;
+- `python3 -m research.frozen check`: `ok: 156 entries, 0 problems`. `python3 -m research.pool
+  check`: `ok: 7 candidates, 0 problems`. `python3 -m research.review check --git`: `ok: 7
+  records, 0 problems` (13:39:11Z);
+- `tests/test_reproduce_cli.py` (6 tests) was added after that suite run. **The last full run,
+  on the final tree, gave 1138 tests, OK (1 skipped)**, 166.7 s (13:40:20Z to 13:43:07Z). The
+  frozen, pool and review checks gave the same `ok` lines again at 13:43:01Z to 13:43:08Z.
+
+**Cost.** No model calls were made by the session's own code; EXP-0042 has not run. Five
+subagent runs, none of them in the ledger:
+- the EXP-0042 driver Reviewer: 122,513 tokens for the review, then 157,985 and 171,444 for the
+  two resumed checks (each resumed run's total includes the context it carried);
+- the EXP-0037 second review: 161,318 tokens;
+- the EXP-0038 second review: 169,208 tokens.
+
+The session did not end its turn before its final reply. It waited for the Reviewers with
+background timers of 45 to 240 s while it kept working, so its ledger row should be whole (owner
+item 7; `python3 -m research.experiments.exp_0031_ledger_check` can confirm it).

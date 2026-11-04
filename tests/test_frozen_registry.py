@@ -72,7 +72,13 @@ EXPECTED = {
      "research/review/render_batch.py",                                          # candidates, REV-0005's scorer
      "research/review/batches/REV-0005-render02-values-0.1.json"} \
   | {"tbs/candidates/render02_values_0_2.py",                                   # session 47: EXP-0040's candidate
-     "research/review/batches/REV-0007-render02-values-0.2.json"}               # and REV-0007's batch
+     "research/review/batches/REV-0007-render02-values-0.2.json"} \
+  | {"research/review/render_batch_v3.py"} \
+  | {f"research/reproduce/expected/{n}.txt" for n in (                          # session 48: the captures the
+     "EXP-0023", "EXP-0025", "EXP-0027_fingerprint", "EXP-0028_defect-rate",     # EXP-0037 second review found
+     "EXP-0028_cases", "EXP-0029_mutations", "EXP-0029_sweep", "EXP-0029_cases",  # fit to freeze
+     "EXP-0035_batch", "EXP-0036_sizes", "EXP-0036_h02-k6")} \
+  | {"research/experiments/exp_0042.py"}                                       # session 48: EXP-0042's driver
 
 # EXP-0027 (lines 146 to 151): the product modules EXP-0024 used are pinned by behaviour.
 FINGERPRINT = [
@@ -104,7 +110,7 @@ class TreeTest(unittest.TestCase):
         with redirect_stdout(buf):
             code = frozen.main(["check"])
         self.assertEqual(code, 0, buf.getvalue())
-        self.assertIn("ok: 143 entries, 0 problems", buf.getvalue())
+        self.assertIn("ok: 156 entries, 0 problems", buf.getvalue())
 
     def test_packet_fingerprint_is_unchanged(self):
         from research.experiments.exp_0024_packet_fingerprint import fingerprint

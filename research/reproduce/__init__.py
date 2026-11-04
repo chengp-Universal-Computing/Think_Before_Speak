@@ -131,6 +131,7 @@ REC = {
     36: f"{E}/EXP-0036-renderings-deterministic.md",
     39: f"{E}/EXP-0039-renderings-candidates.md",
     40: f"{E}/EXP-0040-values-0.2.md",
+    41: f"{E}/EXP-0041-rev7-values-0.2.md",
 }
 CONFORMANCE = "docs/protocol/conformance/packets-0.2.json"
 ADR5 = "research/decisions/ADR-0005-cycle3-plan.md"  # its Review (session 39) records the case writers' output
@@ -270,6 +271,11 @@ CASES: tuple[Case, ...] = (
     # tests/test_exp_0040_values02.py)
     Case("EXP-0040/sizes", REC[40], "research.experiments.exp_0040_values02", ("--json", OUT),
          out=f"{E}/EXP-0040/sizes.json"),
+    # added by session 48: REV-0007's batch on values 0.2 (scorer version 3, cross-checked with
+    # version 2); the file holds no times or seconds (its printed lines are pinned by
+    # tests/test_exp_0041_rev7.py)
+    Case("EXP-0041/rev7", REC[41], "research.experiments.exp_0041_rev7", ("--json", OUT),
+         out=f"{E}/EXP-0041/rev7.json"),
 )
 
 
