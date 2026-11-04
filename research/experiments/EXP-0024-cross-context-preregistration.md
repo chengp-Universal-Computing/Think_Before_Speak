@@ -3,12 +3,14 @@
 - Date: 2026-11-03, runner session 27, Cycle 2, research_planning. When it was written, no task,
   author brief, checker output, sender output or receiver output existed. This record fixes the
   design of ADR-0004 section 5 before any of them existed.
-- **Status (end of runner session 28).**
+- **Status (end of runner session 33).**
   - Registered.
   - The 2 dev and 8 held-out tasks are authored, accepted and frozen.
   - The dev pipeline has run: 21 calls, USD 0.152, dev only.
   - The second labeller has run. Its gold is all 55 author referents (see "The labeller's
     outcome").
+  - The analysis assembly (`exp_0024_report.py`, session 33) is written and tested on the dev run
+    and on synthetic rows, before any held-out call (see "The analysis assembly").
   - The held-out runs, the gold check and the model elicitors have not started.
   - No held-out result exists.
 - Plan: `research/decisions/ADR-0004-cycle2-plan.md` section 5. The ADR is still **proposed**:
@@ -674,6 +676,142 @@ EXP-0028.
   - `tests/test_closure.py` `fc437b338a34…`.
 
   Unchanged: `tbs/inline.py` `395b97d1…` and `research/experiments/exp_0024_runs.py` `428f9981…`.
+
+**The analysis assembly, written before any held-out call** (runner session 33, from 00:15Z on
+2026-11-04, implementation phase; no model calls, no held-out content read).
+- **The gap it fills.** Part 1 of the analysis (`exp_0024_analysis.py`, `34aebedc…`) holds
+  section 8's rules as pure functions, but nothing read the run files into them: the gold check's
+  confirmed and kept checks, the rows for Q1 to Q3, and Q4's items and gold. Writing that after the
+  held-out rows existed would have left those choices open while the results were visible.
+- **The code.** `research/experiments/exp_0024_report.py` imports part 1 and driver part 2
+  unchanged and fixes these readings (its docstring has them in full; this is the version after
+  the independent review below):
+  1. **Gold check** (section 7). A required check is `confirmed` if a gold run (opus or sonnet,
+     arm 2, G0) without an error passes it, and `suspect` otherwise, including when its task has no
+     gold run without an error (EXP-0013's code would leave such checks unscored without asking).
+     A verdict (`--keep T:k` or `--drop T:k`) must name a suspect check, once. `worksheet` lists
+     each suspect with every gold run's result on it, and reads only `gold.json`. **Section 7 puts
+     the gold check before the analysis, so until the gold phase has run and every suspect has a
+     verdict, `heldout` reports the gold check's account and nothing about the receivers.** Scored
+     checks are the confirmed and the kept ones.
+  2. **Dropped checks leave every score.** Every question and table reads the rows rescored
+     without the dropped checks. A defined referent left with no required check leaves the referent
+     outcomes; a task left with no scored check leaves Q1 and Q2 (`tasks_without_scored_checks`),
+     so part 1's `min()` over per-task differences never meets a NaN, whose place would depend on
+     task order. With nothing dropped, rescoring must reproduce every stored row.
+  3. **Rows, errors and `final`.** Rows with an error after the driver's one retry are left out and
+     counted, receiver and elicitor rows alike (part 1's rule). Q2 compares arms 3 and 4 on the
+     tasks where both have a G0 row without an error. `final` is true only for the held-out phase
+     when none of these holds: a job the cost cap stopped, in any phase (section 7 makes no decision
+     on an unfinished phase); a task without an arm-2 or an arm-3 G0 row, which Q1's per-task rule
+     would skip; no task with both arms 3 and 4; a model elicitor with no row; no labels; a stored
+     row that differs from its fresh scoring; Q4 method code that differs from the recorded
+     versions.
+  4. **Q4's items.** Linker v1: every entry (`linked`, `ambiguous`, `unresolved`) of `link` on the
+     message against the task's workspace, exactly as `compile_message` gets them for arm 3L, at
+     its own span. det_v1 and det_v2: their `dangling_reference` items on the message alone. Model
+     elicitors: the `dangling_reference` issues of their row; a model's rates are over the tasks
+     where it has a row without an error. Items are placed by part 1's `locate` (the first exact
+     occurrence), and an item it cannot place is a false positive, as registered. The number of
+     those that a case- and space-insensitive search would find is reported, not used. The three
+     methods that run at analysis time must be the recorded versions (`CODE`): `tbs/linker.py`
+     `6a908ca1…`, `tbs/elicitation.py` `25a68ff2…` (det_v1, as in EXP-0007) and
+     `tbs/candidates/elicitation_det_v2.py` `8c542b06…` (as in EXP-0007 and EXP-0026).
+  5. **Gold for Q4.** Held-out: `exp_0024_runs.gold` on the second labeller's labels. Dev (no
+     labeller): every author referent, reported apart.
+  6. **Reported, not decisive** ("every rate by arm, G and task"), from the rescored rows: per arm
+     and level, and again per task, required passes, forbidden checks kept out, outcome shares,
+     flag lines, TODO mentions, mean input, output and estimated read tokens, dollars and call
+     seconds; per task at G0, required passes by arm; arm 3's carried share and each arm's passes
+     on carried and not-carried values; the digests and the skipped jobs.
+- **Edges, stated now.** If det_v2 makes no `dangling_reference` item on the held-out messages,
+  its precision is undefined (NaN) and part 1's comparison fails, so "beats the surface rules" is
+  false; the record would then report the recall comparison beside it. If a model elicitor has no
+  row, "clears the model bar" uses the other, and the result is not final. Placement is
+  case-sensitive (part 1's `locate`): det_v1's lower-cased phrases at a sentence start count as
+  false positives, which touches only det_v1's reported numbers; for model spans it can only lower
+  the model bar.
+- **Tests** (`tests/test_exp_0024_report.py`): the first version had 16 tests, all passing on the
+  first run, built from the checker's hand-made fixture and the committed dev run. One was found
+  too weak (Q2's pairing gave the same rate with and without it) and was strengthened before the
+  planted faults were run. After the review: 22 tests, all passing, including the dev run's Q4
+  numbers, fakes for det_v1 and det_v2, and a check that every planted fault below still applies.
+- **Planted faults** (`python3 -m research.experiments.exp_0024_report_mutations`; each mutant is
+  compiled from edited source and swapped into the test module, the file itself unchanged). First
+  version (a scratch script): each of 12 faults failed at least one test. The reviewer then found
+  5 faults that passed every test (below). Final version: 28 faults; unmutated, 0 tests fail, and
+  each of the 28 fails at least one test, the reviewer's 5 (numbers 19 to 23) included. The
+  command prints `mutants 28 survived or skipped []` and exits 0.
+- **Independent review** (one general-purpose subagent, given the code, the pre-registration and
+  the registered modules, not this session's conclusions, and told not to open held-out data;
+  695 s, 52 tool uses, 233,033 subagent tokens, which the ledger misses). It reproduced each
+  finding on synthetic tasks. Its findings, all acted on before any held-out call:
+  1. **Decisions were printed before the verdicts.** Q1 to Q4 were computed while suspect checks
+     had no verdict, so the person giving verdicts could see which one flips Q1. Fixed: nothing
+     about the receivers is reported before every verdict (reading 1).
+  2. **An unfinished phase could come out `final`.** Cost-capped jobs were listed but ignored.
+     Fixed (reading 3), and the same for a task that Q1's per-task rule would silently skip.
+  3. **A stored score that differed from a fresh scoring did not block `final`**, and Q1 read the
+     stored scores while Q3 read fresh ones after a drop. Fixed: everything reads the rescored rows,
+     and a mismatch keeps the result open.
+  4. **Reported outcome shares ignored the drops.** Fixed (reading 6).
+  5. **A task with every check dropped** made Q1 depend on task-id order through part 1's `min()`.
+     Fixed by leaving such a task out of Q1 and Q2 (reading 2).
+  6. **Q2's pairing was one-sided** (arm 4 was not cut to tasks with arm 3). Fixed: both ways.
+  7. **Errors were handled unevenly** (a failed receiver row was left out, a failed elicitor row
+     kept the result open for good, and the only remedy, `--force`, reruns a whole phase). Now one
+     rule for both (reading 3).
+  8. Gold check with no clean gold run: kept as `suspect`; the reviewer found it reasonable and more
+     cautious than EXP-0013's code.
+  9. Case-sensitive placement: registered; its effect is stated under "Edges".
+  10. **Five faults survived the tests:** det_v1 and det_v2 swapped, det items of every kind,
+     "beats the surface rules" against det_v1, the model bar from haiku alone, held-out gold from
+     the author referents. Tests added; each now fails at least one test.
+  11. Skipped jobs had no test. Added.
+  12. **det_v1 and det_v2 had no recorded hash in EXP-0024.** Now recorded (reading 4) and checked
+     at analysis time.
+
+  Its scripts are `orchestrator/state/s33_rev_*.py` (git-ignored). Rerun on the revised module,
+  they show the fixes: no Q1 field before the verdicts, `final: false` under a cost cap or a
+  mismatch, reported shares that follow the drops, and the same Q1 decision whichever task's
+  checks are all dropped.
+- **On the dev run** (`python3 -m research.experiments.exp_0024_report dev`; dev data, never pooled,
+  never deciding): the assembly gives session 28's recorded numbers, required passes 0/16, 16/16,
+  16/16 (15/16 at G1), 14/16 and 9/9 for arms 1, 2, 3, 3L and 4, and mean G0 input tokens 4,833
+  (arm 2), 2,480 (arm 3), 2,608 (arm 3L) and 927 (arm 1). Rescoring reproduces all 18 stored rows.
+  Q4 with the author referents as gold: linker v1 covers 12 of 14 referents with 16 of 17 entries
+  useful, links 9 of 10 defined referents correctly with no wrong link, and flags 2 of 4 gaps;
+  det_v2 covers 4 of 14 with 4 items, det_v1 none with no item. The elicitor phase has not run, so
+  no model rates exist. Q1 on dev reads "no" only because arm 3's input tokens are 0.513 of arm 2's
+  (the limit is 0.5); dev decides nothing. The revised module gives the same dev numbers.
+- **Hashes** (sha256): `research/experiments/exp_0024_report.py`
+  `9f0b0a71c325c2b1989f6cd4d1a5bb029869505cbe1a9c1aefab4aeddb4fb866`. Earlier versions were never
+  run on held-out data: the first, `f344955c…`; the reviewed one, `4831fa6d…`, which lacked only
+  the per-task copy of the arm-and-level table (section 8: "every rate by arm, G and task"). Also
+  `research/experiments/exp_0024_report_mutations.py` `67aad05052c4…` and
+  `tests/test_exp_0024_report.py` `faf4d10a5132…`. Unchanged and checked: `exp_0024_analysis.py` `34aebedc…`, `exp_0024_runs.py`
+  `428f9981…`, `exp_0024.py` `a4af4444…`, `tbs/linker.py` `6a908ca1…`, `tbs/packet02.py`
+  `c20476d4…`, `tbs/closure.py` `22b1e411…`, the checker `4c84949c…`, `heldout.json`
+  `6cbd5e41…`, `dev.json` `dacb8156…` and `labels.json` `79be7614…`. The fingerprint printed the
+  four lines of EXP-0027 again (dev arm 3 `7b0144c7…`, arm 3L `1e9e3031…`; held-out arm 3
+  `167a87f3…`, arm 3L `4a433520…`).
+- **A dry run of the whole held-out pipeline with fake calls** (`python3
+  orchestrator/state/s33_pipeline_dryrun.py`, git-ignored like session 28's dry run; no model
+  calls; a temporary folder; it prints counts and structure only, no worksheet contents and no
+  rates). Null receivers, word digests and an elicitor that reports nothing, through
+  `exp_0024_runs.run_phase` (heldout, gold, elicit) and then `exp_0024_report.main`:
+  - the phases wrote 160 receiver rows (none skipped), 16 gold rows and 16 elicitor rows;
+  - `worksheet` listed 56 suspects (every required check, as null gold runs must give);
+  - without verdicts, `heldout` exited 0 with `final: false` and only the gold check's fields;
+  - with all 56 kept, it exited 0 with `final: true` and nothing pending: 0 rescoring mismatches,
+    no changed code, all 8 tasks under Q1's per-task rule, 8 tasks paired for Q2, 55 matched gold
+    referents for Q4 (as in "The labeller's outcome"), no model row left out, and every outcome
+    `omitted`.
+- **After the runs:** `python3 -m research.experiments.exp_0024_report worksheet` for the suspect
+  checks (it reads only `gold.json`); a verdict for each, with its reason, in this record; then
+  `python3 -m research.experiments.exp_0024_report heldout --keep … --drop … --out
+  research/experiments/EXP-0024/analysis_heldout.json`. Without every verdict, `heldout` prints the
+  gold check only.
 
 **Second labeller launched at about 21:28Z.** One fresh general-purpose subagent (default model)
 runs in the background. Its prompt names only the filled brief, the view and its output file,
