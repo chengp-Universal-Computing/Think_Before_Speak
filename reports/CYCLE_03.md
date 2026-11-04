@@ -7,8 +7,10 @@
 asks for the summary to be written once, near the end of the cycle, and checked with a script or a
 Reviewer. Runner session 53 wrote the **Cycle 3 summary** from those sections and the records,
 through session 52's ledger row, and had it checked (session 53's section). The Cycle 4 plan is
-`research/decisions/ADR-0006-cycle4-plan.md` (proposed). At the cycle boundary the runner appends
-its measured record between `runner:begin` and `runner:end` markers.
+`research/decisions/ADR-0006-cycle4-plan.md` (proposed). Runner session 54, the cycle's last, read
+the whole report with two fresh checkers and corrected 9 conflicts with marked notes, none of them
+a figure (session 54's section). At the cycle boundary the runner appends its measured record
+between `runner:begin` and `runner:end` markers.
 
 ## Plan and owner input
 
@@ -32,7 +34,8 @@ its measured record between `runner:begin` and `runner:end` markers.
     - a kill between creating and pushing a cycle tag leaves the tag local-only for good, and a
       failed tag push is never retried;
     - a kill inside the candidate-branch commit leaves the runner committing on the candidate
-      branch for the rest of the run;
+      branch for the rest of the run (R3; corrected by sessions 48 and 49, as noted by session 54:
+      this was the drill's own, E8, and what remains of it is the summary's owner item 5);
     - a killed runner leaves its agent running as an orphan;
     - the resume pause starts at a heartbeat a whole session old.
   - **The handoff instrument reads its last pair from the live state folder** (EXP-0037, finding
@@ -40,7 +43,9 @@ its measured record between `runner:begin` and `runner:end` markers.
     overwritten. `exp_0022` reads only the last session's pair from disk; every other pair comes
     from the next session's prompt. A hashed copy of the two handoff files, taken when the
     instrument runs, would fix this for the Cycle 3 rerun (ADR-0005 §7). Sessions can take that
-    copy themselves; it changes no runner code.
+    copy themselves; it changes no runner code. (Noted by session 54: session 51 took the copy,
+    and EXP-0043/c3-last reproduces the last pair from it, but EXP-0043's main result is still not
+    reproducible, because its sources also hash the run state; the summary's Deliverables table.)
   - **The pool has no step for a second score of a `scored` candidate.** linker_v1 was scored
     again by EXP-0034's Q4 (recall 0.892, precision 0.857), and only an end status could record
     that.
@@ -49,7 +54,7 @@ its measured record between `runner:begin` and `runner:end` markers.
 
 | Objective | Where | State |
 |---|---|---|
-| Research Orchestrator with independent Developer and Reviewer roles | ADR-0005 §2; `research/review/` | Built (session 41): brief template, review records and validator; first reviews REV-0001 and REV-0002. First committed-tier batch run (session 42, EXP-0035). Session 45: fresh Reviewers of the reproduction harness and the recovery drill found 16 and 9 issues, among them three runner defects the drill had missed. Session 46: code reviews REV-0003 and REV-0004 of the two rendering candidates (8 and 12 findings, all reproduced) and a held-back batch REV-0005, scorer frozen before the batch existed |
+| Research Orchestrator with independent Developer and Reviewer roles | ADR-0005 §2; `research/review/` | Built (session 41): brief template, review records and validator; first reviews REV-0001 and REV-0002. First committed-tier batch run (session 42, EXP-0035). Session 45: fresh Reviewers of the reproduction harness and the recovery drill found 16 and 9 issues, among them three runner defects the drill had missed. Session 46: code reviews REV-0003 and REV-0004 of the two rendering candidates (8 and 12 findings, all reproduced) and a held-back batch REV-0005, scorer written before the batch existed and frozen before any run on it (corrected by session 54 to the record's wording, from "frozen before the batch existed": EXP-0039 says the frozen version 2 was changed while the batch writer was still working) |
 | Trusted Evaluation Gates (extend; never weaken) | ADR-0005 §3; `research/frozen.json` | Built (session 41); 137 files since session 44, checked by the `unit_tests` gate; not pinned by the owner |
 | Evolutionary research loop with a Candidate Pool | ADR-0005 §4; `research/candidates/pool.json` | Built (session 41). First full step (session 42): checker v2 0.2 failed its held-back batch and is `rejected`; its failures seed 0.3 |
 | Paired NL vs TBS communication benchmarks | ADR-0005 §5; `cross_context_v2` | Pre-registered (session 42, EXP-0034): 14 tasks authored blind and frozen; the analysis plan, prompts, analysis code and driver part 1 were fixed before any held-out reading; 25 review findings amended. Run and analysed (sessions 43 and 44): Q1 not replicated on tokens only (ratio 0.531 > 0.5), Q5 no, Q6 not matched (arm 3S 0.378 against arm 5 0.982) |
@@ -87,7 +92,8 @@ session 53 is not in the figures. Nothing in it is new evidence. Each figure is 
 session or experiment that measured it, and the token figures were recomputed by session 53
 ("Token use"). A fresh fact-checker then checked it against the records, and session 53 applied
 all 18 of its findings. Three of them also corrected earlier sections; session 53's section lists
-them all.
+them all. Session 54 then read the whole report and marked its corrections in place, three of them
+in this summary (C1, C6 and C7 in session 54's section).
 
 ### Deliverables (directive v3.0, Cycle 3)
 
@@ -95,7 +101,7 @@ them all.
 |---|---|
 | Reproducible research results | **Built, and reviewed four times** (ADR-0005 §9; EXP-0037). `python3 -m research.reproduce` reruns the deterministic part of each record from committed files and compares the output with a committed one. **41 cases: 33 match, 6 need local transcripts, 2 not reproducible** (session 53, 16:55:41Z to 16:56:54Z, with `--require-committed`: `run-time inputs: 279 tree files opened by 33 runs`, `uncommitted inputs: 0`). With `--local`, the 6 transcript cases matched on this machine (session 51, 15:39:07Z, before session 52's harness changes; session 53's rerun is in its section). The 2 not reproducible are EXP-0031's and EXP-0043's main results: their registered runs read handoff files that later sessions overwrote (EXP-0043's sources also hash the run state, which every session changes). EXP-0043/c3-last reproduces the last sender's pair from committed copies (session 52). Four fresh Reviewers (sessions 45, 48, 51 and 52) found 16, 15, 9 and 7 issues. The harness's mutation check caught 46 of 46 mutants on session 52's final code. Session 53 fixed the fourth review's Q1, Q3, Q5 and Q6, each with a test and a mutant; its mutation check then caught 50 of 50 mutants. **Open:** R4 (from the third review), the loose links of W1, W2 and W3 and W11's last one (EXP-0027/mutations' row), the freeze of the captures not yet frozen (session 50's list), and Q2, Q4 and Q7, which session 53 stated as limits. |
 | Checkpoint and recovery | **An in-process recovery drill** (ADR-0005 §8; EXP-0038). It runs the real runner in a temporary repository with a fake clock and a stand-in agent, kills it at five points and resumes it. Every point resumes to completion. Since version 3 (session 49) it restarts as `python -m orchestrator run` does, with `ensure_branch`. That showed version 2's worst defect, R3, to be the drill's own (finding E8). 15 drill tests; its 5 mutants are caught (session 51). **Runner defects, for the owner:** R1 (a kill during gating reuses a session number in the ledger), R2 (a kill between tagging and the tag push leaves the cycle tag local-only, and a failed tag push is never retried), R4 (a killed runner leaves its agent running; from the code), R5 (the resume pause starts at a heartbeat a session old), E6 (after a tag kill, cycle 1's `work_commit` names the checkpoint commit), E7 (after a push kill, the cycle report does not count that session as committed), E9 (a push that fails at the end of the run is never retried), and what remains of R3. The killed session's failed-gates verdict is never recorded, and its session number is used again (drilled). By the second review's reading, candidate work after a kill that follows the candidate commit stays unpushed (not drilled). A SIGKILL drill of the runner process needs the runner started outside any session, so it is the owner's. |
-| `reports/CYCLE_03.md` | This report. Sessions 41 to 53 each have a section. |
+| `reports/CYCLE_03.md` | This report. Sessions 41 to 54 each have a section (54 added by session 54, which read the whole report and corrected the conflicts it found with marked notes). |
 
 The research champion is unchanged: `elicitation_v1` F1 0.9388 (commit `8cf7ffe`). No candidate
 was promoted. Every session from 41 to 52 passed its gates and was committed, and each push was
@@ -139,9 +145,11 @@ to EXP-0043 (11 records), and its model calls are EXP-0034's and EXP-0042's ("To
   (sessions 42 to 44). EXP-0024's assembly had also been written before its held-out calls
   (EXP-0024 line 680).
 - **Ending the turn to wait truncates the ledger row; not ending it keeps the row whole.** Sessions
-  41 to 47 ended their turns to wait, and their rows keep only their last segment. Sessions 48 to
-  52 did not, and each row equals its whole main transcript; they miss only their subagents
-  (EXP-0043; "Token use").
+  41 to 47 ended their turns before their final reply, and their rows keep only their last
+  segment: 41 to 44 and 47 to wait, and 45 and 46 once, when their work was done, with background
+  timers still running that re-invoked them (corrected by session 54, from "ended their turns to
+  wait"; sessions 45's and 46's sections). Sessions 48 to 52 did not, and each row equals its whole
+  main transcript; they miss only their subagents (EXP-0043; "Token use").
 - **A mutation check needs a control.** In session 51, one failing test would have made every
   mutant count as caught (the third review's R9). Since session 52 the check runs the unmutated
   copy first and stops if it fails.
@@ -163,9 +171,13 @@ to EXP-0043 (11 records), and its model calls are EXP-0034's and EXP-0042's ("To
   last one, the freeze of the captures not yet frozen, and Q2, Q4 and Q7 as stated limits. Session
   53 fixed Q1, Q3, Q5 and Q6.
 - **Drill:** the runner defects above are runner changes, and the SIGKILL drill is the owner's.
+  Also still open in the drill itself (added by session 54; `EXP-0038/review.md`, "Still not
+  changed", after session 51): the second review's E4 and E5 (both low), and the kill after the
+  candidate commit, which is not drilled.
 - **Carried from Cycle 2:** no JavaScript has run, and the extension checklist has not been run.
-  `packet02.load` accepts a non-object `attributes` value, and `render_markdown` then raises
-  (session 48).
+- **Found in Cycle 3:** `packet02.load` accepts a non-object `attributes` value, and
+  `render_markdown` then raises (session 48; moved out of the bullet above by session 54, since
+  owner item 9 lists it among the items added in Cycle 3).
 - **The ledger misses most of Cycle 3's tokens** (below).
 
 ### Token use
@@ -852,7 +864,9 @@ harness makes no model calls; its Reviewer is the session's only model use besid
   - EXP-0036's quoted output block (lines 35 to 44) leaves out 4 of the 14 printed lines, which the
     record quotes at lines 88 to 91.
   - EXP-0027's planted-fault table (lines 124 to 132) differs from today's output in 2 of 7 rows
-    (4 against 2, and 1 against 5), because later sessions added cases.
+    (4 against 2, and 1 against 5), because later sessions added cases. (Corrected by session 54,
+    after session 49's W2: only row 129 changed because session 31 added cases; row 132 changed
+    with session 31's code. See session 49's section and `EXP-0037/review.md`, W2.)
   - EXP-0023's only difference is the generator's wall-clock time.
 - **Tests.** `tests/test_reproduce.py` had 23 tests before the review and has 33 after it. The 23
   covered:
@@ -888,7 +902,9 @@ harness makes no model calls; its Reviewer is the session's only model use besid
   read session 35's handoff files from the state folder, and later sessions overwrote them. Rerun
   on the same sessions, it drops sender 35's pair: the median ratio is 1.4409 against 1.7493. Only
   the last session's pair is read from disk, so a hashed copy of the two handoff files, taken at
-  measurement time, keeps the Cycle 3 rerun reproducible.
+  measurement time, keeps the Cycle 3 rerun reproducible. (Noted by session 54: it kept only the
+  last pair reproducible, as EXP-0043/c3-last; the rerun's main result is not, because its
+  sources also hash the run state. See sessions 51's and 52's sections.)
 
 **Second task: ADR-0005 §8, the in-process recovery drill** (EXP-0038,
 `research/experiments/EXP-0038-recovery-drill.md`). The harness was done early, so the session
@@ -922,6 +938,8 @@ went on to the next priority. The drill makes no model calls, and no runner code
   - **R3.** A kill inside the candidate-branch commit leaves the runner on the candidate branch
     for the rest of the run. Every later session and both checkpoints are committed there, the
     remote dev branch keeps only session 1's work, and every push "verifies" the unmoved dev ref.
+    (Noted by session 54: sessions 48 and 49 found this to be the drill's own, E8; what remains
+    of it is in session 49's Task 3.)
   - **R4.** A kill during a real session leaves `claude -p` running as an orphan with no timeout:
     it was started in its own process session. The resumed runner then starts a second agent in
     the same tree.
@@ -1803,9 +1821,15 @@ its capture to the record's C3 table, EXP-0043 line 381.
 - The session did not end its turn before its final reply, so its ledger row should be whole
   (owner item 7).
 
-## Runner session 53 (self_improvement into git_checkpoint and report_next_cycle, from 16:55:11Z)
+## Runner session 53 (self_improvement into git_checkpoint, from 16:55:11Z)
 
 *Written during the session; the final paragraph lists the checks run before it ended.*
+
+*Heading corrected by session 54: it said "into git_checkpoint and report_next_cycle". The
+runner's record ends this session at 17:38:57Z (`ended_at` in
+`orchestrator/state/sessions/session_0053.json`; the `at` of its `ledger.jsonl` row), 49 s before
+report_next_cycle began at 17:39:46Z. The phases in its task labels below are the ones the plan
+gives each task, not the clock's.*
 
 **Start.** The tree was clean at `cdebbad`, session 52's commit. It holds the harness fixes, the C3
 driver, its capture and test, the R1 probe and its output, and the records the handoff listed.
@@ -1846,6 +1870,9 @@ accurate on everything checked:
   their findings that it kept.
   - **Every token figure recomputed exactly.**
   - **18 findings**: 2 wrong, the others misleading, unsupported at the time, or unclear wording.
+    (Noted by session 54: F9, below, is a third wrong count, which fits none of those classes. The
+    fact-checker's own file, `orchestrator/state/s53/fc_findings.md`, git-ignored, labels only F16
+    "wrong", and F9 and F18 "outside the checked parts".)
     Each was checked against its source before it was applied, and all 18 were applied:
     - **Wrong (F16):** "unlike EXP-0024's assembly". EXP-0024's assembly was also written before
       any held-out call (EXP-0024 line 680). The process lesson and session 44's section, where
@@ -1927,3 +1954,181 @@ fixed in place with a test and a mutant. No capture was re-captured and no froze
   one), whose share of those totals is not known. The ledger misses all of them.
 - The session did not end its turn before its final reply, and every background job had finished
   before that reply. So its ledger row should be whole (owner item 7).
+
+## Runner session 54 (report_next_cycle, from 17:42:13Z): the report read as a whole
+
+*Written during the session; the final paragraph lists the checks run before it ended.*
+
+**Start.** The tree was clean at `c100ff9`, session 53's commit, which holds the files the handoff
+(the prose form) listed. There was no owner input: line 3 of ADR-0004, ADR-0005 and ADR-0006 still
+says proposed, and nothing approves the values 0.2 promotion proposal (EXP-0042).
+`python3 -m research.reproduce --require-committed` (17:42:39Z to 17:43:52Z, exit 0) printed `41
+cases: 33 match, 6 needs local transcripts, 2 not reproducible`, `run-time inputs: 279 tree files
+opened by 33 runs` and `uncommitted inputs: 0`, as the handoff expected.
+
+**Why this task.** The session started with about 69 minutes of Cycle 3 left. Session 53's handoff
+named one task for a session that starts before the boundary. It was to make no code edits, since a
+code fix needs a 15-minute mutation run and the gates, and the cycle's last commit should be
+stable. Instead, read this report as a whole, as session 40 did for Cycle 2. Fix each
+contradiction with a marked correction, without rewriting the summary, and record each change
+here.
+
+**How.**
+- **A fresh reader.** A general-purpose subagent was given the report's layout, what counts as a
+  contradiction, and the records the report cites, but no conclusion. It could use only Read,
+  Grep, Glob and Write, and could write only to a git-ignored scratch file. Launched between
+  17:42Z and 17:44Z, it reported after 670 s (65 tool uses, 182,260 tokens as the Agent tool
+  reported them; the ledger misses them). It found 7 conflicts, C1 to C7, and none of them touches
+  a figure.
+- **Checking and applying.** Session 54 checked each finding against the section or record it
+  cites before changing the text. It made the changes in a git-ignored copy of the report while
+  the reader was still reading, so the reader's line numbers stayed valid. It copied the result
+  over the report once the reader had reported.
+- **A second pass.** A second fresh subagent then checked the session sections against the
+  records they cite: the experiment, review, pool and frozen records, and the two review files.
+  It worked under the same rules, with its own scratch file, and was told to ignore the summary and
+  this section. Launched at about 17:57Z, it reported after 470 s (106 tool uses, 224,977 tokens as
+  the Agent tool reported them; the ledger misses them). It found 3 conflicts, K1 to K3. It also
+  sampled figures in all 13 sections and found each other one as its record states it.
+
+**What changed.** No figure was refreshed. Each change is marked in place ("corrected by session
+54", "noted by session 54" or "added by session 54").
+
+| # | Where | Was | Now | Evidence |
+|---|---|---|---|---|
+| C1 | Summary, Process lessons (the ledger lesson) | "Sessions 41 to 47 ended their turns to wait" | They "ended their turns before their final reply": 41 to 44 and 47 to wait, and 45 and 46 once, when their work was done, with background timers still running that re-invoked them | Sessions 45's and 46's Cost paragraphs. The audit confirms both rows are cut short: they equal the last 4 of 197 and the last 5 of 308 messages (`orchestrator/token_ledger/cost_state_audit.json`). |
+| C2 | Session 53's heading | "self_improvement into git_checkpoint and report_next_cycle" | "self_improvement into git_checkpoint", with a marked note under the heading. The task labels are unchanged; the note says they name the plan's phase for each task | `orchestrator/state/sessions/session_0053.json` and session 53's `ledger.jsonl` row: it ended at 17:38:57Z. report_next_cycle began at 0.90 of the cycle, 17:39:46Z (`orchestrator/runner.py` PHASES). Session 54 found this too, independently, with a script over `orchestrator/state/run_state.json` (below). |
+| C3 | Plan and owner input, runner defects R1 to R5; and session 45's R3 bullet | R3 described as a runner defect for the owner | The same text, plus a note that sessions 48 and 49 found R3 to be the drill's own (E8), and where what remains of it is listed (the summary's owner item 5; session 49's Task 3). Session 54 added the note to session 45's bullet as well | The Deliverables list above (already corrected there), session 48's E8, session 49's Task 3, and `EXP-0038/review.md`. |
+| C4 | Plan and owner input (EXP-0037's finding 6), and session 45's section | The hashed handoff copy "would fix this for the Cycle 3 rerun"; it "keeps the Cycle 3 rerun reproducible" | Both kept, each with a note. Session 51 took the copy, and EXP-0043/c3-last reproduces the last pair from it. EXP-0043's main result is still not reproducible, because its sources also hash the run state | Sessions 51's and 52's sections, the summary's Deliverables table, and the harness's own reason for `EXP-0043/results` (step 0's output). |
+| C5 | Objectives table, objective 1 row | "scorer frozen before the batch existed" | "scorer written before the batch existed and frozen before any run on it", the record's wording | `EXP-0039-renderings-candidates.md`: version 2, the frozen one (12:17:50Z), "was changed while the batch writer was still working". Session 46 listed it in `research/frozen.json` together with the batch. Whether the batch file existed at 12:17:50Z is not recorded, so the stronger claim is unsupported. |
+| C6 | Summary, Failed, unverified or still open | `packet02.load`'s defect listed under "Carried from Cycle 2" | Its own bullet, "Found in Cycle 3" | Owner item 9 lists it among the items "added or sharpened in Cycle 3". Session 48 found it, and ADR-0006 calls it "Carried from Cycle 3". |
+| C7 | Summary, Failed, unverified or still open (the drill) | Only the runner defects and the SIGKILL drill were left open | Added: the second review's E4 and E5 (both low), and the kill after the candidate commit, which is not drilled | `EXP-0038/review.md`, "Still not changed" after session 51. Sessions 49 and 50 list E3 to E7 as not changed, and session 51 dealt only with E7, E6 and E3. |
+| K1 | Session 45, "Found while building it" | EXP-0027's 2 changed rows differ "because later sessions added cases" | The same text, plus a note: only row 129 changed because session 31 added cases, and row 132 changed with session 31's code | Session 49's W2, `EXP-0037/review.md` (the W2 response), and the EXP-0037 record: "added cases (13 then, 17 now) and changed the code". |
+| K3 | Session 53, the fact-check's classes | "18 findings: 2 wrong, the others misleading, unsupported at the time, or unclear wording" | The same text, plus a note: F9, listed below it, is a third wrong count, which fits none of those classes | The section's own list (F9: "Cycle 2 has 9 owner items, not 8"). The fact-checker's file (`orchestrator/state/s53/fc_findings.md`, git-ignored) labels only F16 "wrong", and F9 and F18 "outside the checked parts". |
+
+These parts now mention this session: the Status paragraph, the summary's opening, and the
+Deliverables table's "This report" row, which said "Sessions 41 to 53 each have a section".
+
+**Left as is:**
+- **K2: session 46's report times for REV-0003 and REV-0004** ("about 12:12:32Z and 12:13:38Z").
+  They are the launch time plus the Agent tool's durations, as EXP-0039 gives them. The review
+  records' `reported_at` values are 12:13:12Z and 12:14:14Z, 40 s and 36 s later. "About" covers
+  the gap, and each source is right about what it measures.
+- **Session 53's task labels**, "Task 1 (git_checkpoint and report_next_cycle)" and "Task 2
+  (report_next_cycle)". They name the phase the plan gives each task. The note under the heading
+  says so.
+- **A git-ignored scratch script cited as a command**, `orchestrator/state/s47_make_classify.py`
+  (session 47, the sort of 39 leaks). A clone cannot rerun it. Session 40 noted four such
+  citations in Cycle 2. This is not a contradiction, so the text is unchanged. ADR-0006 §10's
+  manifest of git-ignored records is where it belongs.
+- **ADR-0006 does not list the drill's E4 and E5.** Its §7 lists the harness's known defects only.
+  This is a plan, not a contradiction, so it is unchanged. Cycle 4's sessions can weigh them; both
+  are drill changes, not runner changes.
+- **Items the reader could not check, which session 54 then checked.** None is a contradiction.
+  - **Every Cycle 3 push was read back as verified.** In `orchestrator/state/run_state.json`'s
+    events, each of sessions 41 to 53 has an `integrated` event (passed gates, committed) and a
+    `pushed` event ending "(verified)". Session 43's first push failed with a remote Internal
+    Server Error (09:52:39Z), and the retry was verified.
+  - **The all-experiments call totals.** `python3 -m research.experiments.call_costs` printed
+    `total 2,316 0 9,798,275 6,451,846 29.26`, `smoke 7 0 14,142 2,660 0.09` and `audit: clean`.
+    EXP-0034 has 393 calls and USD 8.91, and EXP-0042 has 192 calls and USD 1.74, as the summary
+    says.
+  - **The review records.** In `research/review/records/`, REV-0001 has 14 findings (3 high),
+    REV-0003 has 8, REV-0004 has 12 (1 high), and REV-0006 has 10 (1 high, 4 medium, 5 low). The
+    batch results are `failed` for REV-0002 and REV-0005, and `passed` for REV-0007. All of this
+    is as the sections say.
+- **Still unchecked:** the subagent token figures the sections quote. They come from the Agent
+  tool's reports, which only the git-ignored transcripts hold.
+
+**Checks session 54 made itself.** Each used a git-ignored script in `orchestrator/state/`
+(`s54_paths.py`, `s54_commits.py`, `s54_hashes.py`, `s54_times.py`; `s40_tables.py`):
+- **Every cited path exists**, except the three Cycle 4 deliverables the next-cycle priorities
+  name: `docs/INSTALL.md`, `reports/CYCLE_04.md` and `reports/FINAL_RESEARCH_REPORT.md`.
+  - Two cited paths are git-ignored. One is `orchestrator/state/run_state.json`, which the summary
+    calls git-ignored. The other is session 47's scratch script (above).
+  - Every `python -m` module cited has a committed file. (`DRIVER`, in session 45's section, is a
+    placeholder.)
+- **The report's 5 tables** (6 with this section's) have every row as wide as its header.
+- **Every commit id cited names a commit.** Each section's starting commit is the previous
+  session's work commit; for session 41 it is `d88f5fd`, the Cycle 2 checkpoint.
+- **Every cited sha256 prefix of a final file matches today's file and `research/frozen.json`.**
+  These are:
+  - the REV-0002 batch (`e8bed887…`);
+  - the EXP-0034 driver (`fc17d0d2…`);
+  - values 0.2 (`03492bb4d79f...`);
+  - the REV-0007 batch (`d1f9edb96570...`);
+  - batch scorer version 3 (`7177a25de004...`);
+  - the EXP-0042 driver (`16f0b59d0265...`).
+
+  The labeller brief (`02a0e23d…`) matches today's file. The other prefixes name earlier driver
+  versions, as the text says.
+- **Session headings.** Each heading's start time is 3 to 17 s after the runner's `started_at`,
+  where the heading gives seconds; the gap is the time to the session's first command. Each
+  heading names the phase the runner's clock gives at that time. The only heading that names a
+  phase its session never reached is session 53's (C2).
+- **Copies of the corrected wordings.** Session 54 searched the committed Markdown files for each
+  wording changed for C1 to C5. It found no copy outside this report, except session 45's copies of
+  C3 and C4, which now carry the same notes.
+
+**Process lessons:**
+- **A fact-check of the summary did not reach the frame again**, as session 40 found for Cycle 2.
+  Session 53's fact-checker covered the summary and found 18 problems. This read found 3 more in
+  the summary (C1, C6, C7) and 4 outside it: in "Plan and owner input" (C3, C4), the objectives
+  table (C5) and a session heading (C2). The summary's three are each a conflict with a session
+  section or record, not a wrong figure. The second pass found 2 more, in session sections (K1,
+  K3).
+- **Fixing in a copy while the reader reads** kept its line numbers valid. Session 54 could check
+  and apply each finding as it appeared in the reader's running file, without waiting for the
+  final reply.
+- **A session heading's phase is a checkable claim.** Comparing it with the runner's clock takes
+  one script, and it found C2 independently of the reader.
+
+**Handoffs.** Both forms were first written at about 17:46Z, when `handoff_fresh` printed `ok
+(fresh)` for both, and were rewritten as the work went on. The TBS packet composes and verifies as
+`ready`. Session 55, an odd number, receives the packet. It should start in Cycle 4's
+research_planning: this session ends with under 10 minutes of Cycle 3 left, so the runner starts
+no other session in Cycle 3.
+
+**Cost.**
+- No experiment model calls.
+- Two subagents ran: the reader (182,260 tokens) and the second checker (224,977 tokens), as the
+  Agent tool reported them. Both briefs said not to start subagents. The ledger misses both.
+- The session did not end its turn before its final reply. It waited with foreground waits of
+  under 120 s (`orchestrator/state/s53/wait_for.py`), and every background job had finished before
+  that reply. So its ledger row should be whole (owner item 7).
+
+**Checks.**
+- **A first run, on the edited report** (18:04:43Z to 18:08:57Z, both exit 0), after C1 to C7
+  and K1:
+  - `python3 -m research.reproduce` printed `41 cases: 33 match, 6 needs local transcripts, 2 not
+    reproducible`, `run-time inputs: 279 tree files opened by 33 runs` and `uncommitted inputs:
+    0`. With the report edited and not committed, that shows no case reads it.
+  - `python3 -m gates check` passed all 5 gates: evaluator_integrity, no_secrets, file_size,
+    unit_tests (1183 tests, OK, 1 skipped, 181.0 s) and benchmark_non_regression (F1 0.9388,
+    equal to the champion).
+- **A second run** (18:10:07Z to 18:14:22Z), after every correction, K3's included:
+  - `python3 -m research.reproduce` (to 18:11:20Z, exit 0) printed `41 cases: 33 match, 6 needs
+    local transcripts, 2 not reproducible`, `run-time inputs: 279 tree files opened by 33 runs` and
+    `uncommitted inputs: 0`.
+  - `python3 -m gates check` (to 18:14:21Z, exit 0) passed all 5 gates: evaluator_integrity,
+    no_secrets, file_size, unit_tests (**1183 tests, OK, 1 skipped**, 180.9 s) and
+    benchmark_non_regression (F1 0.9388, equal to the champion).
+  - The frozen, pool and review checks gave `ok: 156 entries`, `ok: 7 candidates` and `ok: 7
+    records`, each with 0 problems.
+- **The final run** (18:15:28Z to 18:19:43Z), after the frame's mentions of this session, on the
+  tree as committed apart from this paragraph:
+  - `python3 -m research.reproduce` (to 18:16:41Z, exit 0) printed `41 cases: 33 match, 6 needs
+    local transcripts, 2 not reproducible`, `run-time inputs: 279 tree files opened by 33 runs` and
+    `uncommitted inputs: 0`.
+  - `python3 -m gates check` (to 18:19:42Z, exit 0) passed all 5 gates: evaluator_integrity,
+    no_secrets, file_size, unit_tests (**1183 tests, OK, 1 skipped**, 179.9 s) and
+    benchmark_non_regression (F1 0.9388, equal to the champion).
+  - The frozen, pool and review checks gave `ok: 156 entries`, `ok: 7 candidates` and `ok: 7
+    records`, each with 0 problems.
+  - `git status --short` showed only ` M reports/CYCLE_03.md`.
+- **After the final run**, only this Checks paragraph changed, and the git-ignored handoffs.
+  `python3 -m research.experiments.handoff_fresh` printed `ok (fresh)` for both forms. No test
+  reads this report. In `tests/`, the only test that reads a real report is
+  `test_summary_numbers`, and it reads `reports/CYCLE_01.md`. The recovery drill's and the
+  runner's tests read the reports of temporary repositories. The harness's run above, made with
+  the report edited, shows that no case reads it either.
