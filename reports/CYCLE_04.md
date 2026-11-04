@@ -398,3 +398,79 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
   file appeared in any result. Glob lists file names only, and it returned no v3 file. The session
   opened no v3 task, no author reply and not `exp_0044_briefs.py`. The code Reviewer read `PLAN` there, as
   its brief allowed. The batch writer opened nothing on the held-out paths.
+
+## Runner session 58 (implementation, from 20:49:09Z)
+
+- **Start.** Session 57's commit `fa72285` was on top, at the remote-tracking ref, and the tree was
+  clean. **Owner input: none.** Line 3 of the three ADRs still says proposed, and there is no
+  approval file.
+- **The start check:** `python3 -m research.reproduce --require-committed`, 20:49:32Z to 20:50:45Z,
+  exit 0. It printed 41 cases: 33 match, 6 needs local transcripts and 2 not reproducible. There
+  were 279 run-time inputs and 0 uncommitted inputs.
+- **REV-0009, linker v2's held-back batch, passed on its first run** (20:51:02Z, the registered
+  command). The batch had been committed in `fa72285eb9da` (20:49:02Z), and that commit was named
+  in its record before the run. The batch was not opened before the run.
+  - 38 of 38 items were valid: 22 spec and 16 meaning.
+  - On the spec items there were no misses, no leaks and no faults.
+  - On the meaning items, correct links were 27 against linker v1's 16, and wrong links 5 against
+    v1's 24. No meaning item was worse on either count.
+  - The writer's disclosed tilt still holds: first-name aliases add to v1's wrong links.
+  - REV-0008's F1, F2 and F11 stand unfixed. The batch does not test them.
+- **The pool:** `linker_v2` took the step `batch_passed` at 20:51:38Z and `preregistered` at
+  20:54:25Z.
+- **EXP-0044's one addendum (Amendment 4),** written from 20:53:37Z, before any EXP-0044 model call
+  and the 02:30:00Z cut-off.
+  - It states linker v2's sha256 (`1b2dfc92bc38...`) and its compile function's
+    (`91718f184b4b...`).
+  - It quotes EXP-0045 §1's size bound unchanged.
+  - It runs v2 as frozen (P23).
+  - It came before the driver, against P4's numbering; the record states why. EXP-0045 §6 records
+    the run.
+- **The EXP-0044 driver** (`research/experiments/exp_0044.py`, reusing `exp_0034.py` by import).
+  - It was written and tested on stand-in tasks, with no v3 task loaded.
+  - A fresh Reviewer reviewed it (490 s, 44 tool uses, 154,291 tokens; record
+    `research/experiments/EXP-0044/driver_review.md`).
+  - Its 9 findings included two high ones. D1: `worksheet` printed every held-out required check
+    before the gold run. D2: a mixed dev and held-out task list skipped every held-out gate.
+  - D1 to D8 were fixed in version 2, each with a regression test (39 tests). D9, one process per
+    output folder (inherited), is stated, not changed.
+  - The driver refuses every held-out command until the EXP-0044 record states its sha256 and the
+    analysis code's (step 5a). Neither is registered yet.
+- **The analysis code** (`research/experiments/exp_0044_analysis.py`) holds the questions and the
+  report assembly in one file.
+  - Q9 and Q9L have the four conditions. Q5r/Q5v2, Q6r/Q6v2 and Q1r/Q1s are covered, with P16's
+    per-question completeness, MIN_TASKS 7 and seed 44.
+  - A second fresh Reviewer (482 s, 53 tool uses, 156,266 tokens; record
+    `research/experiments/EXP-0044/analysis_review.md`) found the Q9 conditions, the P15
+    parameterisation and the P16 gating correct, and D1 to D8 fixed.
+  - It made 12 findings. Three are medium:
+    - A8: before the gold runs, the report listed every required check id.
+    - A1: `--no-v2` was not tied to the record.
+    - A2: a later pool step made the report raise.
+  - A1 to A4, A6 to A8, A11 and A12 are fixed in version 2 (33 tests, including a seven-task run
+    whose verdicts decide).
+  - A5, A9 and A10 are stated in the EXP-0044 record. The main one: Q9's size and forbidden
+    conditions have no minimum number of tasks with packets.
+- **Not done, for session 59:** the dev run on D11 and D12, its pipeline review, and the
+  registration (step 5a). Neither file's sha256 is in the EXP-0044 record yet, because the
+  driver reads that record to open the held-out phases. No EXP-0044 model call has been made.
+- **An early full suite** (21:18:00Z to 21:21:16Z): 1,318 tests OK (skipped=1).
+- **Final checks, on the final tree** (this session's files uncommitted until the runner commits
+  them):
+  - `python3 -m research.reproduce`, 21:27:54Z to 21:29:06Z, exit 0. It printed 41 cases: 33
+    match, 6 needs local transcripts and 2 not reproducible. There were 279 run-time inputs and
+    0 uncommitted inputs.
+  - `python3 -m gates check`, 21:29:06Z to 21:32:43Z, exit 0. All 5 gates passed:
+    `evaluator_integrity`, `no_secrets`, `file_size`, `unit_tests` (1,331 tests OK, skipped=1)
+    and `benchmark_non_regression` (F1 0.9388, equal to the champion).
+  - The registry checks were all ok: `research.frozen check` (183 entries), `research.pool check`
+    (8 candidates) and `research.review check --git` (9 records).
+  - `python3 -m research.install_check --worktree`: 10 of 10 commands match, on 768 files.
+  - After these checks only this report changed.
+- **Cost.** There were no EXP-0044 model calls and no other experiment calls. Two subagents, the
+  Reviewers, reported 154,291 and 156,266 tokens; the ledger misses them. The session never
+  ended its turn before its final reply, so its ledger row should be whole.
+- **Searches.** Every content search skipped `research/benchmarks/cross_context_v3/`: Grep ran with
+  no glob or on named files, and no v3 file appeared in any result. The session opened no v3
+  task, no author reply and not `exp_0044_briefs.py`. It did read the EXP-0044 record's list of
+  the 8 domains, which is not task text (P21). Both Reviewers opened nothing on the held-out paths.

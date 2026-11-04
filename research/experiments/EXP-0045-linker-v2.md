@@ -7,6 +7,9 @@
   fixed). Its held-back batch (REV-0009, committed tier) is written and hashed, and has not been
   run or opened. **Not yet done:** the batch's first run (session 58 or later), `batch_passed`,
   and EXP-0044's addendum, due by 02:30:00Z.
+- **Status (session 58):** the batch passed on its first run (20:51:02Z, §6). In the pool,
+  linker v2 reached `batch_passed`, and then `preregistered` through EXP-0044's addendum
+  (Amendment 4).
 - **Blindness (EXP-0044 Amendments 1 to 3).** Linker v2 is built and measured only on EXP-0024's
   10 tasks (`research/benchmarks/cross_context_v1/dev.json` and `heldout.json`) and EXP-0034's 14
   tasks (`research/benchmarks/cross_context_v2/dev.json` and `heldout.json`, with the 14 sender
@@ -224,3 +227,30 @@ and v2 1.15 s). Linker v2 stays byte-identical; the fixes are listed for a v2.1 
 - **What the Reviewer did not check:** `compile_message` on a real `Unit` (it compared the source
   only); scoped concepts; the spec text of §3.4 (it used v1's code and conformance cases); masked
   spans other than references.
+
+## 6. The batch's first run, `batch_passed` and EXP-0044's addendum (session 58)
+
+- **Before the run.** The runner had committed the batch in `fa72285eb9daf05d077dcde660d142aa2b5a3c50`
+  (commit time 20:49:02Z). Session 58 named that commit in `REV-0009.json`. `python3 -m
+  research.review check --git` printed `ok: 9 records, 0 problems` at 20:50:56Z. The batch, the
+  candidate, its compile function, the scorer and linker v1 hashed to their registered values.
+  The batch was not opened before the run.
+- **The first run**, at 20:51:02Z, used the registered command, `python3 -m
+  research.review.linker_batch research/review/batches/REV-0009-linker-v2.json --link
+  tbs.candidates.linker_v2:link --out research/review/batches/REV-0009-result.json`. It exited 0
+  and printed:
+
+      passed: 38 of 38 items valid (22 spec, 16 meaning); spec misses 0, leaks 0; faults 0; meaning: correct links 27 vs control 16, wrong links 5 vs control 24; invalid none
+
+- **Per item** (read from the result after the run): on each of the 16 meaning items, linker v2
+  has no more wrong links and no fewer correct links than linker v1. Its 5 wrong links are one
+  each on M03, M06, M09, M11 and M14. v1's 24 fall on 15 of the 16 items.
+  - The writer's disclosed tilt is not separated in the result. By the writer's count, about 11
+    of v1's wrong links come from first-name aliases. Even without them, v1 would have about 13
+    wrong links against v2's 5. This session did not check the writer's count.
+- **Pool:** `batch_passed` at 20:51:38Z, then `preregistered` at 20:54:25Z, after EXP-0044's
+  Amendment 4. That amendment is the one addendum. It states both sha256 and quotes §1's bound
+  unchanged. `python3 -m research.pool check` printed `ok: 8 candidates, 0 problems`.
+- **What the pass does not show.** The batch's spec items test the docstring, and REV-0008's F1
+  is a break the docstring does not state. The meaning items are 16 short requests. F1, F2 and
+  F11 stand unfixed, and EXP-0044 runs linker v2 as frozen (P23).

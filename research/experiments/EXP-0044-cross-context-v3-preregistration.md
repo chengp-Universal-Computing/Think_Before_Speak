@@ -32,6 +32,15 @@
     any task text was read.
   - **Not yet done:** linker v2, the driver, the analysis code, the addendum, and every model
     call. No EXP-0044 model call has been made, and no session has read a v3 task's text.
+- **Status (session 58, 2026-11-04):**
+  - Linker v2 was built and frozen by session 57 (EXP-0045). It reached `batch_passed` at
+    20:51:38Z, when REV-0009's committed batch passed on its first run.
+  - Amendment 4, the addendum, was written from 20:53:37Z, and the pool step `preregistered`
+    follows it.
+  - The driver and the analysis code were written, tested on stand-in rows and reviewed (see
+    "The driver and the analysis code" at the end). They are not registered yet.
+  - **Not yet done:** the dev run, its pipeline review, the registration (step 5a), and every
+    model call. No EXP-0044 model call has been made, and no session has read a v3 task's text.
 
 ## What later sessions do (the plan as amended)
 
@@ -236,6 +245,79 @@ generator printed the same brief hashes at 18:56Z):
        returned v1's and v2's files and no v3 file.
      - Glob, the file-name search, still lists v3 file names. They are ids, not task text.
 
+4. **The linker v2 addendum: linker v2 joins as arms 3L2 and 3S2** (2026-11-04, written from
+   20:53:37Z by runner session 58; the one addendum of §3, P12 and P23). It is recorded before any
+   EXP-0044 model call and before the 02:30:00Z cut-off (P14). No task text was read.
+   - **Linker v2 has reached `batch_passed`.** The pool entry `linker_v2` took that step at
+     20:51:38Z (`research/candidates/pool.json`). It rests on REV-0009's held-back batch, in the
+     committed tier:
+     - the batch `research/review/batches/REV-0009-linker-v2.json` (sha256 `688d72dedab1…`) was
+       added in commit `fa72285eb9daf05d077dcde660d142aa2b5a3c50` (20:49:02Z) and not opened
+       before its first run;
+     - its first run, at 20:51:02Z with the registered command, **passed** its brief's rule:
+       38 of 38 items valid (22 spec, 16 meaning); spec misses 0, leaks 0, faults 0; over the
+       meaning items, correct links 27 against linker v1's 16, and wrong links 5 against v1's 24;
+     - record `research/review/records/REV-0009.json`, result
+       `research/review/batches/REV-0009-result.json`.
+   - **The linker, by sha256** (EXP-0045 §2):
+     - `tbs/candidates/linker_v2.py`, version `linker-v2`:
+       `1b2dfc92bc384a11522b5fdcd31921a7b892fcb77973ab26dd47c1ec2f20851d`;
+     - its compile function, `tbs/candidates/packet02_linker_v2.py`:
+       `91718f184b4b33b3ff85de448a49579e26d98ce2be398a1979c29e5de022f32d`;
+     - the control, linker v1, `tbs/linker.py`: `6a908ca13fc337e4448c5e0b51a0739fad0f68fd6038994aef4fd9e66e4e7f2d`
+       (EXP-0034's pin, unchanged).
+   - **What the arms compile.** Arm 3S2 is `packet02_linker_v2.compile_message(message,
+     Unit(workspace))` over the same sender workspace as arm 3S, which is
+     `packet02.compile_message(message, Unit(workspace))` (`exp_0034.packet_3s`). Arm 3L2 is the
+     same call over the author's workspace, as arm 3L. Both are rendered by the frozen
+     `packet02.render_markdown`, with `packet02.build`'s default options. The driver pins both
+     files above, besides P11's list.
+   - **The size bound, quoted unchanged from EXP-0045 §1.** It was fixed at 20:14:29Z, before
+     linker v2's first measurement. The byte copy is `research/experiments/EXP-0045/record_at_bound.md`,
+     sha256 `79f939b2d90ff9e4a4faf79fa9c7ebbbb91eacf320d63f961061b67fc9d4ba01`.
+
+     > `chars(L, W)` is `len(packet02.render_markdown(doc))` for that packet, in code points. For a
+     > set of tasks, the pooled size is the sum of `chars` over its tasks. **Linker v2 is within
+     > the bound on a set of tasks when its pooled size is at most 1.25 times linker v1's pooled
+     > size over the same tasks and the same workspaces:**
+     >
+     >     sum over tasks of chars(v2, W_t)  <=  1.25 x  sum over tasks of chars(v1, W_t)
+     >
+     > […two bullets on why the bound is pooled and why the factor is 1.25 are left out here…]
+     >
+     > **On EXP-0044's packets (for the addendum to restate):** Q9's condition 3 holds when arm
+     > 3S2's pooled rendered characters over the 8 held-out tasks are at most 1.25 times arm 3S's,
+     > both over the same sender workspaces (one per task); Q9L uses arms 3L2 and 3L over the
+     > authors' workspaces. Each packet is rendered once per task (the material is the same for
+     > every receiver and repeat), so repeats do not weight the sum.
+
+     This is the pooled form of P3. The addendum quotes the bound and adds nothing to it. A task
+     with no accepted sender workspace has no packet for either arm, since 3S and 3S2 share the
+     sender. The registered analysis code states how it sums then. That code is fixed before any
+     held-out call (step 5a).
+   - **Known before any data: REV-0008's findings stand, unfixed.** The code review
+     (`research/review/records/REV-0008.json`; EXP-0045 §5) made 11 findings, all reproduced.
+     Two are high: F1, a possessive modifier becomes a whole head, and F2, heads take in verbs, so
+     a concept named whole in the tail is not linked. F11 has the same cause as F2. These change
+     links on ordinary prose, so held-out messages may meet them. The batch tested the docstring
+     and 16 realistic requests, and it does not retire them. By P23, a defect found after this
+     addendum is reported. The v2 arms then run as frozen, or a dated note drops them before any
+     v3 model call. They are never replaced by another version.
+   - **The order, stated (P4).** P4 numbers the driver and the analysis code (step 3) before this
+     addendum (step 4). This addendum comes first. Linker v2 reached `batch_passed` in this
+     session, and nothing in the addendum depends on the driver. P14(c) also says step 3 does not
+     wait for linker v2. P4's point still holds: the one dev run comes after this addendum, and
+     registration comes after the dev run. No EXP-0044 dev or held-out call has been made.
+   - **The pool step `preregistered`** follows and cites this record. P12's driver reads linker
+     v2's expected sha256 from it, and refuses the v2 arms unless the file has that hash and the
+     history has reached `batch_passed` at it.
+   - **Blindness (P6, P7, P21, P22).** The Developer who wrote this addendum (session 58) has read
+     no v3 task and no author's reply. It has run nothing on v3 task files, and every search
+     skipped the v3 folder. It has read this record's list of the 8 domains, which is not task
+     text (P21). P22's limit ends with this addendum. The plan's steps that open v3 task files run
+     in their order, and the first is step 6, after the driver is registered (step 5a). Before the
+     gold verdicts, no session reads their text (§2 of the plan).
+
 ## Deviations from EXP-0034's authoring, stated now
 
 1. **The launch prompt adds one line, "Do not start subagents."** In Cycle 3, Reviewers started
@@ -309,3 +391,65 @@ prints `"ok": true` with 8 tasks and 0 issues. That was read as counts only, thr
 bytes, under the `file_size` gate's 1,000,000. The 8 per-task files and `heldout.json` are in
 `research/frozen.json`. **Linker v2 may now be frozen** (ADR-0006 §3; P9), but no code may open
 these files before the addendum (P22).
+
+## The driver and the analysis code (step 3; session 58, not yet registered)
+
+Written by runner session 58 after Amendment 4 and before any EXP-0044 model call. No v3 task
+text was read, and no code ran on a v3 task file. The tests use EXP-0024's dev tasks as
+stand-ins. The only v3 file they touch is `heldout.json`, which is hashed, not loaded.
+
+- **The driver,** `research/experiments/exp_0044.py`, with `tests/test_exp_0044_driver.py`.
+  It reuses EXP-0034's frozen driver by import.
+  - Arms: 2, 3, 3L, 3S, 3L2, 3S2 and 5, in the order 2, 3, 3S2, 3S, 5, 3L2, 3L within each
+    receiver, haiku first.
+  - The cap is USD 10. Dev runs on D11 and D12; held-out runs on `merged/heldout.json`.
+  - Linker v2's arms run only through P12's check, which now also pins the addendum's hash.
+    They run with `v2=False` only after a dated no-v2 note.
+  - The pins are P11's list, the reused modules, and the four modules `packet02` builds the
+    material with.
+  - It enforces the order of steps 6 to 9. `validity` and `material` print counts only.
+  - Every held-out phase and command refuses until this record states the driver's and the
+    analysis code's sha256 (step 5a). **So neither sha256 is written into this record before
+    the registration itself.** Review-time hashes are kept in `EXP-0044/driver_review.md`.
+- **The driver review** (`EXP-0044/driver_review.md`). A fresh Reviewer worked from
+  `EXP-0044/driver_review_brief.md` and reported 9 findings: D1 and D2 high, D3 to D5 medium,
+  D6 to D9 low.
+  - D1: `worksheet` printed every held-out required check before the gold run.
+  - D2: a mixed task list skipped every held-out gate.
+  - D1 to D8 are fixed in version 2, each with a regression test (39 tests). D9 (one process
+    per output folder, inherited) is stated, not changed.
+- **The analysis code,** `research/experiments/exp_0044_analysis.py`, with
+  `tests/test_exp_0044_analysis.py` (20 tests). It is one file, the questions and the assembly,
+  and it reuses EXP-0034's frozen analysis by import.
+  - Q9 and Q9L take the four conditions of P1, P3 and P13, with condition 3 pooled at 1.25 as
+    Amendment 4 quotes it.
+  - Q1r and Q1s, Q5r and Q5v2, Q6r and Q6v2 follow P15. With arm 3S, the tests check that they
+    give EXP-0034's values.
+  - P2, P13 and P18 are reported, as is Q9c.
+  - MIN_TASKS is 7 and the seed 44 (P19). Each question is decided only when its own rows are
+    complete (P16).
+  - **How condition 3 sums when a task has no sender workspace:** over the tasks where both arms
+    have a packet. 3S and 3S2 share the sender, so that is the same set for both. Amendment 4
+    left this to this code.
+- **Its review** (`EXP-0044/analysis_review.md`). A second fresh Reviewer worked from
+  `EXP-0044/analysis_review_brief.md`, with a 21:42Z deadline, and reported 12 findings: A1, A2
+  and A8 medium, the rest low. It found the four Q9 conditions, P15's parameterisation and P16's
+  gating correct, and D1 to D8 fixed, with A9 and A10 as side effects.
+  - A8: before the gold runs, the report listed every required check as `task:check`.
+  - A1: `--no-v2` was not tied to the record.
+  - A2: a later pool step made the report raise.
+  - A1 to A4, A6 to A8, A11 and A12 are fixed in version 2 (33 tests).
+- **Stated now, before any data, and not changed:**
+  - **A5.** Q9's conditions 3 and 4 have no minimum number of tasks with packets. They sum over
+    the tasks where both arms have one. The 7-task rule (P19) counts tasks with missing
+    material, which are scored as every required check failed.
+  - **A9.** A no-v2 note after the dev run leaves the held-out phase refused. P23 allows the note
+    only before any v3 model call, and P4 counts the dev calls as v3 model calls.
+  - **A10.** `tbs/__init__.py` loads `tbs/elicitation.py`, `workspace.py` and `composer.py`,
+    which are not pinned. The arms' code path calls none of them.
+- **Still to do, in the plan's order:**
+  1. the dev run on D11 and D12 (step 5): 4 material calls and 28 receiver calls, or EXP-0034's
+     committed dev material reused, with the record saying which;
+  2. a pipeline review of that run;
+  3. any fix;
+  4. registration (step 5a): both sha256 written here, before step 6.
