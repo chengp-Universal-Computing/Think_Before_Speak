@@ -419,6 +419,13 @@ session 50's section. They have had no review.
     shallow clone (V13).
 - **Reproduction is not correctness.** A committed output that was wrong when written reproduces
   just as well. That is for review, not for this harness.
+- **What the run-time record cannot see** (the fourth review's Q2, Q4 and Q7, stated as limits by
+  session 53; `EXP-0037/review.md`):
+  - a Python child started with a replaced environment, or with `-I`, leaves no record, and
+    nothing says the record is partial (no case driver does either today);
+  - `assume-unchanged` and `skip-worktree` flags hide an edited input from `git status`;
+  - the exemption for cases that need local transcripts covers any ignored file such a case
+    opens, not only `orchestrator/state/`.
 - **Model calls are not rerun.** EXP-0024's and EXP-0034's receivers, senders, writers, gold calls
   and labellers are model calls. The harness reruns only their analyses, from the stored rows.
 - **Local transcripts.** Three cases can be reproduced only on a machine with this project's

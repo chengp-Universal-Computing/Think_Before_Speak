@@ -147,7 +147,17 @@ MUTATIONS = (
     ("R8", "git status read without -z (quoted paths)",
      '["status", "--porcelain", "-z",', '["status", "--porcelain",'),
     ("W11", "a whole killed row need not say it was applied (the third review's probe)",
-     "WHOLE_ROW = r'\"applied\": true,\\n +\"failures\": \\d+,\\n +\"errors\": \\d+,\\n +", "WHOLE_ROW = r'"),
+     "WHOLE_ROW = (r'\"applied\": true,\\n +\"failures\": (?:", "WHOLE_ROW = (r'\"failures\": (?:"),
+    # session 53: the fourth review's Q1, Q3, Q5 and Q6
+    ("Q1", "a deletion staged with git rm is not followed, as before",
+     "    deleted.update(p for p in (os.fsdecode(f) for f in at_head.split(b\"\\0\") if f)"
+     " if not (root / p).exists())  # Q1\n", ""),
+    ("Q3", "the hook records an open that only writes, as before",
+     "                    return  # Q3: an open that only writes reads no input\n", "                    pass\n"),
+    ("Q5", "a whole killed row may have 0 failures and 0 errors, as before",
+     r'"failures": (?:[1-9]\d*,\n +"errors": \d+|\d+,\n +"errors": [1-9]\d*),', r'"failures": \d+,\n +"errors": \d+,'),
+    ("Q6", "a tracked file the run tried to open after it was deleted is dropped, as before",
+     "(os.path.lexists(path) and not os.path.isfile(path))", "not os.path.isfile(path)"),
 )
 
 # the same for the rules in the tests themselves (session 50); each old text occurs once in TESTS

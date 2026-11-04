@@ -327,6 +327,12 @@ class CaptureLinkTest(unittest.TestCase):
                  changed("EXP-0027/conformance", '"accepted": 2', '"accepted": 1')]
         (c31,) = rp.select(["EXP-0031/mutations"])
         wrong.append((c31, '"killed": "36/36" "killed": "10/10"'))  # only the two summary strings
+        # Q5 (fourth review): every killed row with 0 failures and 0 errors, which exp_0031_mutations
+        # line 145 cannot write ("killed": fails + errors > 0)
+        text31 = (ROOT / c31.stdout).read_text(encoding="utf-8")
+        zeroed = re.sub(r'("applied": true,\n +"failures": )\d+(,\n +"errors": )\d+', r"\g<1>0\g<2>0", text31)
+        self.assertNotEqual(zeroed, text31)
+        wrong.append((c31, zeroed))
         for case, text in wrong:
             self.assertFalse(links_hold(case, text), f"{case.name}: a wrong capture passes its links")
         for case in captures():
@@ -427,9 +433,18 @@ ap.add_argument("--delete")
 ap.add_argument("--read-in")  # a folder: its data.json is read by a path the driver builds (R1)
 ap.add_argument("--child")  # a file that a child Python process reads (R1)
 ap.add_argument("--import-prefix")  # imports PREFIX + "dyn", a name its source does not show (R1)
+ap.add_argument("--try-read")  # a file read if it exists, with a fallback when it does not (Q6)
+ap.add_argument("--write-in")  # a folder: its out.txt is only written, by a path the driver builds (Q3)
 a = ap.parse_args()
 if a.read_in:
     pathlib.Path(a.read_in, "data.json").read_text(encoding="utf-8")
+if a.write_in:
+    pathlib.Path(a.write_in, "out.txt").write_text("x\\n", encoding="utf-8")
+if a.try_read:
+    try:
+        pathlib.Path(a.try_read).read_text(encoding="utf-8")
+    except FileNotFoundError:
+        pass
 if a.child:
     import subprocess
     subprocess.run([sys.executable, "-c", "import sys; open(sys.argv[1]).read()", a.child], check=True)
@@ -776,6 +791,42 @@ class RunCaseTest(unittest.TestCase):
         (self.root / "research" / "named.py").unlink()  # named only as a string, never imported at run time
         (self.root / "research" / "unused.py").unlink()  # no input
         self.assertEqual(rp.uncommitted([case], root=self.root), ["cited.md", "research/named.py"])
+
+    # the fourth review (session 52): Q1, Q3 and Q6, answered in session 53
+    def test_a_staged_deletion_is_reported(self):  # Q1: git rm of a module named only as a string
+        import subprocess
+        case = self._modules()
+        self._commit()
+        subprocess.run(["git", "rm", "-q", "research/named.py"], cwd=self.root, check=True)
+        self.assertEqual(rp.uncommitted([case], root=self.root), ["research/named.py"])
+
+    def test_an_open_that_only_writes_is_no_input(self):  # Q3: the Reviewer's probe 1 G
+        (self.root / ".gitignore").write_text("scratch/\n", encoding="utf-8")
+        (self.root / "scratch").mkdir()
+        (self.root / "scratch" / "data.json").write_text("{}\n", encoding="utf-8")
+        self._commit()
+        case = self.case("--write-in", "scratch")  # writes scratch/out.txt and never reads it
+        r = self.run_(case)
+        self.assertEqual(r.status, rp.MATCH, r.detail)
+        self.assertTrue((self.root / "scratch" / "out.txt").is_file())
+        self.assertNotIn("scratch/out.txt", r.opened)
+        self.assertEqual(rp.uncommitted([case], root=self.root, opened={case.name: r.opened}), [])
+        both = self.case("--write-in", "scratch", "--read-in", "scratch")  # a read in the same folder counts
+        r = self.run_(both)
+        self.assertEqual((r.status, "scratch/out.txt" in r.opened), (rp.MATCH, False), r.detail)
+        self.assertEqual(rp.uncommitted([both], root=self.root, opened={both.name: r.opened}),
+                         ["scratch/data.json (ignored)"])
+
+    def test_a_deleted_file_the_run_tried_to_open_is_reported(self):  # Q6: the Reviewer's probe 3
+        (self.root / "docs" / "override.txt").write_text("o\n", encoding="utf-8")
+        self._commit()
+        (self.root / "docs" / "override.txt").unlink()
+        case = self.case("--try-read", "docs/override.txt")
+        r = self.run_(case)
+        self.assertEqual(r.status, rp.MATCH, r.detail)
+        self.assertIn("docs/override.txt", r.opened)
+        self.assertNotIn("docs", r.opened)  # not a directory
+        self.assertEqual(rp.uncommitted([case], root=self.root, opened={case.name: r.opened}), ["docs/override.txt"])
 
     def test_a_package_wins_over_a_module_file(self):  # R6, as Python imports it
         import subprocess

@@ -54,7 +54,8 @@ def main(argv: list[str] | None = None) -> int:
     print(rp.summary(results))
     opened = {r.case.name: r.opened for r in results if r.opened is not None}
     unrecorded = [r.case.name for r in results if r.status == rp.MATCH and r.opened is None]
-    print(f"run-time inputs: {len({p for files in opened.values() for p in files})} tree files opened by "
+    tree = {p for files in opened.values() for p in files if (rp.ROOT / p).is_file()}  # Q6: not a missing path
+    print(f"run-time inputs: {len(tree)} tree files opened by "
           f"{len(opened)} runs" + (f"; not recorded for {', '.join(unrecorded)}" if unrecorded else ""))
     dirty = rp.uncommitted(cases, opened=opened)
     if dirty is None:

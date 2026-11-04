@@ -89,10 +89,11 @@ class ExitStatus(unittest.TestCase):
 
     def test_opened_files_reach_the_committed_check(self):  # R1
         calls = []
-        code, out = run([rp.MATCH, rp.LOCAL], [], ["--require-committed"],
-                        opened={"T/one": ("research/a.json", "research/b.json")}, calls=calls)
+        # two tree files, and a path where nothing exists (Q6: passed to git, not counted as a file)
+        files = ("research/__init__.py", "research/reproduce/__init__.py", "research/no-such-file.json")
+        code, out = run([rp.MATCH, rp.LOCAL], [], ["--require-committed"], opened={"T/one": files}, calls=calls)
         self.assertEqual(code, 0, out)
-        self.assertEqual(calls, [{"T/one": ("research/a.json", "research/b.json")}])  # not T/two: it did not run
+        self.assertEqual(calls, [{"T/one": files}])  # not T/two: it did not run
         self.assertIn("run-time inputs: 2 tree files opened by 1 runs", out)
 
     def test_a_match_without_a_record_fails_with_require_committed(self):  # R1
@@ -118,7 +119,7 @@ class ExitStatus(unittest.TestCase):
 
 class NotVacuous(unittest.TestCase):
     """Each mutant of the CLI (the second review's probe P6 and two more; the third review's R1 and
-    R5, session 52) fails an ExitStatus test."""
+    R5, session 52; the fourth review's Q6, session 53) fails an ExitStatus test."""
 
     MUTANTS = {
         "never fails": ("failed = any(r.status in rp.FAILING for r in results)", "failed = False"),
@@ -128,6 +129,7 @@ class NotVacuous(unittest.TestCase):
                                           "dirty = rp.uncommitted(cases)"),
         "a run without a record passes (R1)": ("if a.require_committed and unrecorded:", "if False:"),
         "a refused capture exits 0 (R5)": ("return 1 if refused else 0", "return 0"),
+        "a missing path counts as a tree file (Q6)": ("for p in files if (rp.ROOT / p).is_file()}", "for p in files}"),
     }
 
     def test_each_mutant_is_caught(self):

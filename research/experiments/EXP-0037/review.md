@@ -586,3 +586,62 @@ on the final code, so the findings are left to a later session. Suggested fixes:
   file.
 - **Q3.** Skip opens that only write.
 - **Q2, Q4 and Q7.** State them as limits, or require a record from every Python process.
+
+## Response to the fourth review, continued (runner session 53)
+
+Q1, Q3, Q5 and Q6 are fixed in place, each with a test and a mutant. No capture was re-captured
+and no frozen file was edited. The tree was clean at `cdebbad` when the session started.
+
+- **Q1 (a deletion staged with `git rm`).** `uncommitted` now also takes HEAD's files that are not
+  in the tree (`git ls-tree -r -z --name-only HEAD`), beside `git ls-files --deleted`. So a module
+  named only as a string and removed with `git rm` is still followed by `module_file`, and git
+  reports it (`D `). Test: `test_a_staged_deletion_is_reported`. Mutant Q1 drops the HEAD list.
+- **Q3 (write-only opens).** The hook skips an `open` event whose flags have the write-only access
+  mode (`flags & O_ACCMODE == O_WRONLY`). That covers `open(path, "w")`, `"a"` and `"x"`, and
+  `os.open(path, O_WRONLY)`. A read, or `"r+"`, still counts.
+  - A probe at about 17:10Z printed the events' flags on this machine: `"w"` and `"a"` and
+    `os.open` with `O_WRONLY` have access mode 1; `"r"` and `"rb"` have 0; `"r+"` has 2. The event
+    fires before the open, so a failed open is recorded too.
+  - Test: `test_an_open_that_only_writes_is_no_input` (the probe 1 G case: an ignored
+    `scratch/out.txt` that the driver only writes, by a path it builds). The same test checks that
+    a read in the same folder still counts. Mutant Q3 records every open again.
+- **Q5 (`WHOLE_ROW`).** A whole killed row now needs failures above zero or errors above zero,
+  because `exp_0031_mutations` line 145 writes `"killed": fails + errors > 0`.
+  `test_wrong_captures_fail_the_links` gains the probe: every killed row with 0 failures and 0
+  errors. Mutant Q5 restores the old pattern. The third review's W11 mutant (a row need not say
+  `"applied": true`) is rewritten for the new pattern, and it is still caught.
+- **Q6 (a deleted file the run tried to open).** `opened_files` keeps a recorded path where nothing
+  exists now (never a directory), so git can report a deleted tracked file the run tried to read.
+  The CLI's `run-time inputs` line counts only paths that are files, so that count still means
+  tree files. A CLI mutant (`tests/test_reproduce_cli.py`) checks that. Test:
+  `test_a_deleted_file_the_run_tried_to_open_is_reported` (the probe 3 case: `docs/override.txt`,
+  read with a fallback). Mutant Q6 restores the `isfile` filter.
+- **Stated as limits, not fixed:**
+  - Q2: a Python child started with a replaced environment, or with `-I`, leaves no record, and
+    nothing says the record is partial. No case driver does either today.
+  - Q4: `assume-unchanged` or `skip-worktree` flags hide an edited input from `git status`.
+  - Q7: the local-case exemption covers any ignored file such a case opens, not only
+    `orchestrator/state/`.
+- **Still open:** R4 (a sandboxed driver may change other files of its copy), and the loose links
+  of W1, W2 and W3.
+
+**Runs.**
+- The four harness test modules (`tests.test_reproduce`, `test_reproduce_cli`,
+  `test_exp_0037_mutations` and `test_exp_0043_c3_last`) ran 78 tests OK, 17:12:57Z to 17:13:16Z.
+  That is 75 before, plus 3 new tests; Q5's probe is inside an existing test. The first run, at
+  17:12:18Z, failed the new Q3 test. Its written path was also an argument, which the static input
+  rule lists, so the test now writes to a path the driver builds.
+- The five new or rewritten mutants (Q1, Q3, Q5, Q6 and W11) were run alone first
+  (`orchestrator/state/s53/new_mutants.py`, 17:13:26Z to 17:15:01Z). Each was caught, by the test
+  written for it.
+- **The mutation check on the final code** (`python3 -m research.experiments.exp_0037_mutations`,
+  17:15:19Z to 17:31:19Z; output `research/experiments/EXP-0037/mutations_s53.txt`, sha256
+  `d745ceee6ab0506806f181b700cba5531e6bb10507099b9e15a673e0a8213a92`):
+  - the control, the unmutated copy, passed its 60 tests first;
+  - then it printed `50 mutations, 50 caught, 0 survived, 0 invalid`;
+  - Q1, Q3, Q5 and Q6 each failed only the test written for it. The rewritten W11 mutant failed
+    `test_wrong_captures_fail_the_links`, as before;
+  - while it ran, only records changed: this file, `research/decisions/ADR-0006-cycle4-plan.md`
+    and `reports/CYCLE_03.md`. No test reads them (a search of `tests/`).
+- The CLI's own mutants (`tests/test_reproduce_cli.py`, NotVacuous) include the new Q6 count
+  mutant, and they ran in the 78 tests above.

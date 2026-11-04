@@ -34,7 +34,9 @@ or names as a string (read with ``ast``, never imported), each argument that is 
 names a tree module, its record, and each record its links cite. The sources do not show a data
 file the code opens by a path it builds, or a module named only in a data file, so each run also
 records the tree files its Python processes open or import (``OPEN_HOOK``, an audit hook; third
-review, R1), and those are checked too. A deleted tracked input is reported (R3), and so is an
+review, R1), and those are checked too; an open that only writes is not an input (fourth review,
+Q3). A deleted tracked input is reported (R3): a deletion staged with ``git rm`` too (Q1), and a
+tracked file the run tried to open after it was deleted (Q6). So is an
 input git ignores (R2), except a file that a case needing local transcripts read at run time:
 those cases read the runner's ignored state by design. ``--capture`` writes a missing capture,
 only from a run whose other checks pass, and never overwrites one unless ``--force`` is given; a
@@ -90,8 +92,11 @@ SOURCES_HEAD = (r'^(  "head": )"[0-9a-f]{40}"', r'\1"<head>"')
 SOURCES_LEDGER = (r'^(  "ledger": )"[0-9a-f]{64}"', r'\1"<ledger sha256>"')
 # EXP-0031/mutations: one killed mutant's whole row. exp_0031_mutations writes "killed" only on a
 # row it applied, so EXP-0031 line 249's 46 kills, with line 250's "none of them by a load error",
-# are 46 such rows (W4; W11, third review: a killed row with "applied": false passed the links)
-WHOLE_ROW = r'"applied": true,\n +"failures": \d+,\n +"errors": \d+,\n +"load_error": null,\n +"killed": true\b'
+# are 46 such rows (W4; W11, third review: a killed row with "applied": false passed the links).
+# Its line 145 writes "killed": fails + errors > 0, so a killed row has a failure or an error (Q5,
+# fourth review: killed rows with 0 failures and 0 errors passed the links)
+WHOLE_ROW = (r'"applied": true,\n +"failures": (?:[1-9]\d*,\n +"errors": \d+|\d+,\n +"errors": [1-9]\d*),'
+             r'\n +"load_error": null,\n +"killed": true\b')
 EXP31_ARGS = ("--cycle", "2", "--sessions", "25-35", "--out", OUT)  # the registered run's sessions
 EXP43_ARGS = ("--cycle", "3", "--sessions", "41-50", "--out", OUT)  # EXP-0043's, the same instrument
 
@@ -432,6 +437,9 @@ def _tbs_reproduce_hook():
     def hook(event, args):
         if event == "open" and args and isinstance(args[0], (str, bytes, os.PathLike)):
             try:
+                flags = args[2] if len(args) > 2 else 0
+                if isinstance(flags, int) and (flags & getattr(os, "O_ACCMODE", 3)) == os.O_WRONLY:
+                    return  # Q3: an open that only writes reads no input
                 seen.add(os.path.abspath(os.fsdecode(args[0])))
             except Exception:
                 pass
@@ -484,9 +492,11 @@ def _env(hook_dir: Path | None = None, log_dir: Path | None = None) -> dict[str,
 
 
 def opened_files(log_dir: Path, base: Path, parent: int | None = None) -> tuple[str, ...] | None:
-    """The files under ``base`` that the hook's records name, as tree paths (R1): files that still
-    exist, outside ``.git`` and ``__pycache__``. None when no record comes from the driver's own
-    process (a child of ``parent``, by default this process)."""
+    """The files under ``base`` that the hook's records name, as tree paths (R1), outside ``.git``
+    and ``__pycache__``: files, and paths where nothing exists now, so that git can report a
+    tracked input the run tried to open after it was deleted (Q6, fourth review); not directories.
+    None when no record comes from the driver's own process (a child of ``parent``, by default this
+    process)."""
     parent = os.getpid() if parent is None else parent
     real = os.path.realpath(base)
     found: set[str] = set()
@@ -499,7 +509,7 @@ def opened_files(log_dir: Path, base: Path, parent: int | None = None) -> tuple[
         driver = driver or record.get("ppid") == parent
         for name in record.get("files", []):
             path = os.path.realpath(name)
-            if not path.startswith(real + os.sep) or not os.path.isfile(path):
+            if not path.startswith(real + os.sep) or (os.path.lexists(path) and not os.path.isfile(path)):
                 continue
             rel = Path(os.path.relpath(path, real)).as_posix()
             if "__pycache__" not in rel.split("/") and not rel.startswith(".git/"):
@@ -809,14 +819,18 @@ def uncommitted(cases: list[Case], root: Path = ROOT, opened: dict[str, tuple[st
                 ) -> list[str] | None:
     """The inputs that git reports as not committed unchanged, sorted (None without git). The
     inputs are each case's static inputs (``inputs``), the files its run opened (``opened``, case
-    name to tree paths; R1), and the harness files. A deleted tracked input counts (R3). An input
-    git ignores counts (R2), marked " (ignored)", unless it is only a file that a case needing
-    local transcripts opened at run time."""
+    name to tree paths; R1), and the harness files. A deleted tracked input counts (R3), a deletion
+    staged with ``git rm`` too (Q1, fourth review). An input git ignores counts (R2), marked
+    " (ignored)", unless it is only a file that a case needing local transcripts opened at run
+    time."""
     opened = opened or {}
     listing = _git(root, ["ls-files", "-z", "--deleted"])
     if listing is None:
         return None
-    gone = frozenset(os.fsdecode(p) for p in listing.split(b"\0") if p)
+    deleted = {os.fsdecode(p) for p in listing.split(b"\0") if p}
+    at_head = _git(root, ["ls-tree", "-r", "-z", "--name-only", "HEAD"]) or b""  # none before a first commit
+    deleted.update(p for p in (os.fsdecode(f) for f in at_head.split(b"\0") if f) if not (root / p).exists())  # Q1
+    gone = frozenset(deleted)
     memo: dict[str, set[str]] = {}
     strict, local = set(HARNESS), set()
     for c in cases:

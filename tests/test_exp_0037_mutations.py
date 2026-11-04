@@ -25,8 +25,9 @@ class MutationListTest(unittest.TestCase):
     def test_each_mutation_changes_the_text_and_names_a_finding(self):
         for finding, what, old, new in (*m.MUTATIONS, *m.TEST_MUTATIONS):
             self.assertNotEqual(old, new, what)
-            # V: first review; W: second review (session 49); R: third review (session 52)
-            self.assertRegex(finding, r"^[VWR]\d+$")
+            # V: first review; W: second review (session 49); R: third review (session 52);
+            # Q: fourth review (session 53)
+            self.assertRegex(finding, r"^[VWRQ]\d+$")
 
     def test_verdict(self):  # W15: only a named failing test is a catch
         fail = "F.\n=====\nFAIL: test_facts (tests.test_reproduce.CaptureLinkTest.test_facts)\n---\nFAILED (failures=1)\n"
