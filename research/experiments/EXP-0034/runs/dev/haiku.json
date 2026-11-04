@@ -1,0 +1,2043 @@
+{
+ "phase": "dev/haiku",
+ "driver_sha256": "a893743a739e7bb26b8195c807e7f1fee4ed59225474e6b39de6282771e58f28",
+ "cli_version": "2.1.317 (Claude Code)",
+ "tasks": [
+  "D11",
+  "D12"
+ ],
+ "rows": [
+  {
+   "key": "D11.2.G0.haiku.r0",
+   "task": "D11",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 12011,
+   "text": "```yaml\npayments_api_paging_policy:\n  service: payments-api\n  scope: production\n  owner: Priya Raman\n  opspager_service_key: payments-api-prod\n  review: after every Sev1 and at least once a quarter (next quarterly review in January)\n\n  severities:\n    sev1:\n      definition: card authorization error rate above 2% of requests over a 3-minute window\n      pages: true\n      opens_incident_bridge: true\n      incident_bridge: Slack huddle in #inc-payments\n      ack_window_minutes: 5\n    sev2:\n      definition: authorization error rate above 0.5% over a 3-minute window, or a single region failing over\n      pages: true\n      opens_incident_bridge: false\n      ack_window_minutes: 15  # always 3 x Sev1 ack window\n    sev3:\n      pages: false\n      action: open ticket in payments-triage; picked up on the next business day\n\n  escalation_chain:\n    rule: each tier is paged only after the severity's ack window elapses without acknowledgement\n    tiers:\n      - tier: 1\n        role: payments primary on-call\n      - tier: 2\n        role: payments secondary on-call (previous week's primary)\n      - tier: 3\n        role: payments engineering manager on duty\n    after_tier_3_no_ack:\n      - restart_at_tier: 1\n        times: 1\n      - then: call incident manager by phone\n\n  rotation:\n    engineers: 6\n    shift_length: weekly\n    secondary: previous week's primary\n    handoff: Monday 10:00 Europe/Berlin\n    swaps:\n      notice_hours: 48\n      cover: the engineer swapping finds their own cover\n\n  sev1_handling:\n    incident_lead: the engineer who acknowledges, until they hand over explicitly\n    postmortem_deadline_business_days: 5\n    customer_communication: merchant support owns the status page and asks the incident lead for updates\n\n  acquirer_escalation:\n    trigger: Sev1 traced to the acquirer side\n    action: escalate to acquirer support desk\n    response_time: null  # see UNRESOLVED\n\n  repage:\n    interval: null  # see UNRESOLVED\n```\n\nUNRESOLVED: The acquirer support contract's response-time clause is not in the material. Dana said she would retrieve it, so `acquirer_escalation.response_time` needs that value.\nUNRESOLVED: No re-page interval was decided. Kenji asked for repeated pages before escalation, and the channel deferred it to the next review. `repage.interval` and the related behaviour need a decision.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 13.47,
+   "input_tokens": 4877,
+   "output_tokens": 2634,
+   "cost_usd": 0.0022922,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f8",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "k7": true,
+      "f7": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k8": true,
+      "f8": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 3003
+  },
+  {
+   "key": "D12.2.G0.haiku.r0",
+   "task": "D12",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 11740,
+   "text": "```json\n{\n  \"venue\": \"Millbrook Library\",\n  \"scope\": \"Public bookings for the Millbrook meeting rooms. Excludes staff and council bookings (shared Outlook calendar), study pods (own system), and conferences (events team, commercial hire).\",\n  \"rooms\": [\n    {\n      \"id\": \"fenwick\",\n      \"name\": \"Fenwick Room\",\n      \"floor\": \"ground\",\n      \"capacity\": 40,\n      \"capacity_boardroom_layout\": 28,\n      \"facilities\": [\"hearing_loop\", \"ceiling_projector\"],\n      \"commercial_rate_gbp_per_hour\": 18\n    },\n    {\n      \"id\": \"garden\",\n      \"name\": \"Garden Room\",\n      \"floor\": \"first\",\n      \"capacity\": 12,\n      \"facilities\": [\"wall_screen\"],\n      \"commercial_rate_gbp_per_hour\": 9\n    }\n  ],\n  \"booking\": {\n    \"who_can_book\": \"Holder of a valid Brannock City Libraries card, online or at the desk\",\n    \"lead_booker_responsibility\": \"The card holder is responsible for the room, the group's behaviour and leaving the room as found\",\n    \"one_card_per_booking\": true,\n    \"merge_duplicate_group_bookings\": \"Desk staff merge bookings plainly for the same group and inform the lead booker\",\n    \"lead_booker_minimum_age\": null,\n    \"advance_window_days\": 45,\n    \"min_notice_hours\": 2,\n    \"min_notice_applies\": \"every day\",\n    \"max_booking_hours\": 3,\n    \"max_booking_includes\": \"setup and clear-away time\",\n    \"weekly_cap_hours_per_card\": 6,\n    \"week_definition\": \"Monday to Sunday\",\n    \"standing_bookings_allowed\": false,\n    \"public_event_form_required\": true\n  },\n  \"opening_hours\": {\n    \"weekday\": {\n      \"open\": \"09:00\",\n      \"close\": \"20:00\",\n      \"latest_finish\": \"19:45\",\n      \"effective_from\": \"2026-11-02\"\n    },\n    \"saturday\": {\n      \"open\": \"10:00\",\n      \"close\": \"17:00\",\n      \"latest_finish\": \"16:45\"\n    },\n    \"sunday\": {\n      \"closed\": true\n    }\n  },\n  \"earliest_start\": \"opening time on the day\",\n  \"clear_out_minutes_before_close\": 15,\n  \"check_in\": {\n    \"methods\": [\"front_desk\", \"room_door_qr_code\"],\n    \"either_counts_for_no_show_rule\": true\n  },\n  \"no_show\": {\n    \"release_after_minutes\": 20,\n    \"measured_from\": \"booked start time\",\n    \"released_room_goes_to\": \"walk-ins\",\n    \"follow_up\": {\n      \"trigger_no_shows\": 3,\n      \"period\": \"calendar month, per card\",\n      \"suspension_days\": 14,\n      \"suspension_scope\": \"online booking only\",\n      \"desk_booking_allowed_during_suspension\": true\n    }\n  },\n  \"cancellation\": {\n    \"notice_hours\": 24,\n    \"channels\": [\"online\", \"phone\"],\n    \"late_cancellation_counts_as\": \"no_show\",\n    \"desk_can_cancel_on_behalf_of_booker\": true\n  },\n  \"waiting_list\": {\n    \"enabled\": true,\n    \"join_for\": \"a taken slot, by card holder\",\n    \"notify\": \"email to next person on list, automatic\",\n    \"offer_accept_window_hours\": 12,\n    \"offer_passes_to\": \"next person on list if not accepted\"\n  },\n  \"use_rules\": {\n    \"hot_drinks_allowed\": true,\n    \"hot_food_allowed\": false,\n    \"setup\": \"Groups set up from wall layouts and reset afterwards\",\n    \"desk_may_refuse_setup_it_cannot_manage\": true,\n    \"accessibility_equipment_note\": \"Bookings needing hearing loop or projector must note this at booking so the desk can check it\"\n  },\n  \"fees\": {\n    \"community_use\": \"free\",\n    \"eligible_free_use\": [\"non-commercial community groups\", \"charities\", \"individual learners\"],\n    \"commercial_vat_inclusive\": true,\n    \"payment\": \"at the desk on the day\",\n    \"deposit\": null\n  }\n}\n```\n\nUNRESOLVED: Minimum age for lead bookers is missing. Dev is taking it to the safeguarding review, and no outcome is recorded in the material. Set `booking.lead_booker_minimum_age` once confirmed.\nUNRESOLVED: Fenwick Room deposit for large evening events is not confirmed. The material shows only that Marta raised it and that it was to be discussed with Priya, with no amount, rule or cost code. Set `fees.deposit` once finance confirms.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 19.35,
+   "input_tokens": 4665,
+   "output_tokens": 4142,
+   "cost_usd": 0.0030038,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k4": true,
+      "f3": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "f4": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 2935
+  },
+  {
+   "key": "D11.3.G0.haiku.r0",
+   "task": "D11",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 4153,
+   "text": "```yaml\npayments_api_paging_escalation_policy:\n  scope: production\n  rotation:\n    handoff:\n      day: Monday\n      time: \"10:00\"\n      timezone: Europe/Berlin\n    shift_length: one week\n    secondary: previous week's primary\n  severity_thresholds:\n    sev1:\n      trigger: authorization error rate above 2% of requests over a 3-minute window\n      ack_window_minutes: 5\n    sev2:\n      ack_window_minutes: 15\n      ack_window_rule: always three times the Sev1 ack window\n  escalation_chain:\n    tier_1:\n      role: payments primary on-call\n    tier_2:\n      role: payments secondary on-call\n    tier_3:\n      role: payments engineering manager on duty\n      rationale: has access to the authorization service and can approve a failover\n    each_tier_waits: severity ack window before the next tier is paged\n    if_tier_3_does_not_acknowledge:\n      - action: restart the chain at tier 1\n        repeat_limit: 1\n      - action: call the incident manager by phone\n  acquirer_escalation:\n    trigger: null\n    response_time: null\n    re_page_interval: null\n    notes: not specified in the material\n\nUNRESOLVED: The acquirer escalation trigger and response time from the acquirer's support contract were not provided.\nUNRESOLVED: The re-page interval requested by ops was not provided.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 6.59,
+   "input_tokens": 2255,
+   "output_tokens": 1083,
+   "cost_usd": 0.0009923,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f8",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "k7": true,
+      "f7": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k8": true,
+      "f8": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1038
+  },
+  {
+   "key": "D12.3.G0.haiku.r0",
+   "task": "D12",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 3932,
+   "text": "```json\n{\n  \"library\": \"Millbrook Library\",\n  \"resource\": \"meeting rooms\",\n  \"as_of\": \"2026-11-04\",\n  \"eligibility\": {\n    \"who_can_book\": \"Any holder of a valid Brannock City Libraries card, online or at the desk\",\n    \"lead_booker\": \"The card holder, who is responsible for the room\",\n    \"minimum_lead_booker_age\": null,\n    \"booking_unit\": \"Each booking is made against one card\",\n    \"merge_policy\": \"Desk staff may merge bookings that are plainly for the same group\"\n  },\n  \"advance_booking\": {\n    \"max_days_ahead\": 45\n  },\n  \"weekly_cap\": {\n    \"hours_per_card\": 6,\n    \"period\": \"Monday to Sunday\",\n    \"counted_per\": \"card\"\n  },\n  \"no_show_release\": {\n    \"release_after_minutes\": 20,\n    \"reference\": \"booked start time\",\n    \"study_pods_release_after_minutes\": 10,\n    \"check_in_methods\": [\"front desk\", \"QR code on room door\"],\n    \"on_release\": \"Room may be offered to walk-ins\"\n  },\n  \"cancellation\": {\n    \"notice_hours\": 24,\n    \"must_cancel_before\": \"start of booking\"\n  },\n  \"clear_out\": {\n    \"rooms_empty_minutes_before_closing\": 15,\n    \"applies\": \"every day the library is open\",\n    \"purpose\": \"Caretaker lock-up round\"\n  },\n  \"opening_hours\": {\n    \"monday_to_friday\": {\"open\": \"09:00\", \"close\": \"20:00\", \"effective_from\": \"2026-11-02\"},\n    \"saturday\": {\"open\": \"10:00\", \"close\": \"17:00\"},\n    \"sunday\": \"closed\"\n  },\n  \"deposit\": {\n    \"fenwick_room\": null\n  }\n}\n```\n\nUNRESOLVED: The minimum age for lead bookers from the safeguarding review is not in the material. `eligibility.minimum_lead_booker_age` is null.\nUNRESOLVED: The Fenwick Room deposit amount confirmed by finance is not in the material. `deposit.fenwick_room` is null.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.04,
+   "input_tokens": 2070,
+   "output_tokens": 1402,
+   "cost_usd": 0.0011148,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": false,
+      "f1": true,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k2": false,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k4": true,
+      "f3": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k5": false,
+      "k6": false,
+      "f4": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 983
+  },
+  {
+   "key": "D11.3S.G0.haiku.r0",
+   "task": "D11",
+   "arm": "3S",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 7699,
+   "text": "```yaml\npolicy:\n  name: payments API on-call paging and escalation\n  scope: production only\n  source: design note by Priya Raman (accepted 9 September); later changes per decision log\n  current_as_of_decision: D-08\n\nseverity:\n  sev1:\n    ack_window_minutes: 5          # D-06, effective 7 October (was 10)\n    paging_threshold: null         # UNRESOLVED: Priya's proposed Sev1 paging threshold\n  sev2:\n    ack_window_minutes: 15         # D-03: always 3 x Sev1 ack window (was 30)\n    rule: \"3 x Sev1 ack window; never set independently\"\n\nescalation_chain:\n  rule: each tier gets the severity's ack window before the next tier is paged\n  tiers:\n    - tier: 1\n      role: payments primary on-call\n    - tier: 2\n      role: payments secondary on-call\n    - tier: 3\n      role: payments engineering manager on duty   # D-07, 6 October (was platform SRE on-call)\n  no_ack_after_tier3:\n    - restart OpsPager at tier 1 once\n    - then call incident manager by phone\n  open_question: whether a Sev1 pages tiers 1 and 2 at the same time (parked pending review of the 5-minute window, INC-2291)\n\nacquirer_escalation:\n  response_time: null              # UNRESOLVED: response time from acquirer support contract\n  position_in_chain: null          # UNRESOLVED: when acquirer is contacted relative to tiers\n\nrepaging:\n  interval: null                   # UNRESOLVED: re-page interval requested by ops\n\nrotation:\n  size: 6\n  shift_length: one week\n  secondary: previous week's primary\n  handoff: Monday 10:00 Europe/Berlin   # D-08, 14 October (was Friday 16:00)\n```\n\nUNRESOLVED: Priya's Sev1 paging threshold is not defined in the material; the design note is referenced but its threshold value is not included.\nUNRESOLVED: The acquirer support contract response time is not in the material.\nUNRESOLVED: The acquirer escalation's position in the chain is not specified.\nUNRESOLVED: The re-page interval ops requested is not in the material.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 12.15,
+   "input_tokens": 3506,
+   "output_tokens": 2387,
+   "cost_usd": 0.0018945,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f8",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k3": false,
+      "k4": false,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "k7": true,
+      "f7": false
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k8": true,
+      "f8": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 4,
+   "todo_mentions": 0,
+   "est_tokens_read": 1925
+  },
+  {
+   "key": "D12.3S.G0.haiku.r0",
+   "task": "D12",
+   "arm": "3S",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 9614,
+   "text": "```json\n{\n  \"scheme\": \"Millbrook Library public meeting-room booking\",\n  \"version_date\": \"2026-11-04\",\n  \"system\": \"RoomBook\",\n  \"scope\": {\n    \"rooms\": [\"Fenwick Room\", \"Garden Room\"],\n    \"included\": \"Public bookings only\",\n    \"excluded\": [\"Staff and council bookings (shared Outlook calendar)\", \"First-floor study pods (own system)\"],\n    \"same_rules_for_both_rooms\": true\n  },\n  \"rooms\": {\n    \"Fenwick Room\": {\n      \"location\": \"Ground floor\",\n      \"capacity\": {\n        \"tables_out\": 40,\n        \"boardroom_layout\": 28\n      },\n      \"commercial_hire_fee\": {\n        \"amount_gbp_per_hour\": 18,\n        \"vat\": \"inclusive\"\n      },\n      \"deposit\": null\n    },\n    \"Garden Room\": {\n      \"capacity\": null,\n      \"commercial_hire_fee\": null,\n      \"deposit\": null\n    }\n  },\n  \"opening_hours\": {\n    \"effective_from\": \"2026-11-02\",\n    \"weekday\": {\"open\": \"09:00\", \"close\": \"20:00\"},\n    \"saturday\": {\"open\": \"10:00\", \"close\": \"17:00\"},\n    \"sunday\": \"closed\"\n  },\n  \"booking_rules\": {\n    \"advance_booking_window_days\": 45,\n    \"bookings_may_start_from\": \"opening time\",\n    \"weekly_cap\": {\n      \"hours_per_card\": 6,\n      \"week\": \"Monday to Sunday\"\n    },\n    \"latest_finish_clock_times\": {\n      \"weekday\": \"19:45\",\n      \"saturday\": \"16:45\",\n      \"sunday\": \"no bookings (library closed)\"\n    },\n    \"cancellation\": {\n      \"minimum_notice_hours\": 24,\n      \"methods\": [\"online\", \"phone\", \"desk staff on booker's behalf\"],\n      \"late_cancellation\": \"counts as a no-show\"\n    },\n    \"check_in\": {\n      \"methods\": [\"front desk\", \"QR code on room door\"],\n      \"either_method_counts\": true\n    },\n    \"no_show_release\": {\n      \"trigger\": \"no check-in within 20 minutes of booked start time\",\n      \"measured_from\": \"booked start time\",\n      \"released_room_offered_to\": \"walk-ins\",\n      \"waiting_list_offer\": false\n    },\n    \"lead_booker_minimum_age\": null\n  },\n  \"rules_precedence\": \"Where log entries disagree, the later entry stands.\",\n  \"excluded_configuration\": \"Do not copy Central Library settings (for example its 8-hour weekly cap, Sunday-to-Saturday week, or 60-day window).\",\n  \"review_pending\": {\n    \"weekly_cap\": \"To be reviewed once RoomBook provides real usage data.\"\n  },\n  \"sources\": {\n    \"advance_booking_window\": \"Decision 9 October (replaces 90 days in the 14 July design note)\",\n    \"weekly_cap\": \"Current limit; 10-hour request rejected 2 September\",\n    \"no_show_release\": \"Reconfirmed 9 October\",\n    \"cancellation_notice\": \"Changed by Priya Shah 23 October (replaces 48 hours)\",\n    \"latest_finish\": \"Working group decision log; replaces design note's 20:45 weekday time\",\n    \"opening_hours\": \"Council budget settlement, logged 6 October\"\n  }\n}\n```\n\nUNRESOLVED: The minimum age for lead bookers from the safeguarding review is not in the material. `lead_booker_minimum_age` is set to null.\nUNRESOLVED: The Fenwick Room deposit amount that finance confirmed is not in the material. `rooms.Fenwick Room.deposit` is set to null.\nUNRESOLVED: Garden Room capacity, commercial hire fee and deposit are not in the material. Those fields are set to null.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 13.61,
+   "input_tokens": 4147,
+   "output_tokens": 2443,
+   "cost_usd": 0.0020507,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": false,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": false,
+      "f5": false,
+      "f6": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k4": true,
+      "f3": false
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "f4": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 2404
+  },
+  {
+   "key": "D11.5.G0.haiku.r0",
+   "task": "D11",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 4030,
+   "text": "```yaml\npolicy:\n  name: payments-api paging escalation policy\n  service: payments-api\n  service_key: payments-api-prod\n  scope: production only\n  owner: Priya\n  change_process:\n    proposed_in: \"#payments-oncall\"\n    recorded_in: Dana's decision log\n    applied_by: Priya (OpsPager configuration)\n\nseverity_levels:\n  sev1:\n    trigger: authorization error rate above 2% of requests over a 3-minute window\n    pages: true\n    incident_bridge: automatic, Slack huddle in #inc-payments\n    ack_window_minutes: 5\n  sev2:\n    trigger: authorization error rate above 0.5% over a 3-minute window, or a single region failing over\n    pages: true\n    incident_bridge: none\n    ack_window_minutes: 15   # 3 x Sev1 ack window (Dana's rule)\n  sev3:\n    trigger: below Sev2 thresholds\n    pages: false\n    action: open ticket in payments-triage queue\n    pickup: next business day\n\nescalation_chain:\n  mode: sequential\n  each_tier_waits: severity ack window before the next tier is paged\n  tiers:\n    - tier: 1\n      role: Payments primary on-call\n    - tier: 2\n      role: Payments secondary on-call (previous week's primary)\n    - tier: 3\n      role: Payments engineering manager on duty\n  no_ack_at_tier_3:\n    action: OpsPager restarts at tier 1\n    restart_limit: 1\n    then: call incident manager by phone\n\nacquirer_escalation:\n  status: not in decision log; not yet adopted\n  proposed_by: Marco\n  target: acquirer support desk\n  applies_to: Sev1\n  response_time: TBD (see support contract response-time clause)\n\nrepaging:\n  interval: TBD\n  description: re-page the same person before escalating\n  requested_by: Kenji (ops)\n  status: deferred to next review\n\nrotation:\n  team_size: 6\n  shift_length: one week\n  handoff: Monday 10:00 Europe/Berlin\n  swaps:\n    notice_hours: 48\n    cover: found by the person swapping\n\npages_include:\n  - alert name\n  - region\n  - dashboard link\n  - runbook link (from service catalogue)\n```\n\nUNRESOLVED: Acquirer escalation response time is not recorded in the material. Dana is checking the support contract's response-time clause, and acquirer escalation has no decision log entry.\nUNRESOLVED: Re-page interval was never proposed or decided. Kenji requested it and Priya deferred it to the next review.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 16.11,
+   "input_tokens": 2079,
+   "output_tokens": 1586,
+   "cost_usd": 0.0012086,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f8",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "k7": true,
+      "f7": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k8": true,
+      "f8": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 2,
+   "est_tokens_read": 1008
+  },
+  {
+   "key": "D12.5.G0.haiku.r0",
+   "task": "D12",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 4089,
+   "text": "```json\n{\n  \"document\": \"meeting-room-booking-rules\",\n  \"venue\": \"Millbrook Library\",\n  \"status\": \"draft\",\n  \"scope\": {\n    \"booking_type\": \"public\",\n    \"excluded\": [\"staff bookings\", \"council bookings\", \"study pods\"]\n  },\n  \"rooms\": [\n    {\"name\": \"Fenwick Room\", \"applies_rules\": \"all\"},\n    {\"name\": \"Garden Room\", \"applies_rules\": \"all\"}\n  ],\n  \"advance_booking\": {\n    \"max_days_ahead\": 45\n  },\n  \"weekly_cap\": {\n    \"max_hours_per_card\": 6,\n    \"week_definition\": \"Monday to Sunday\"\n  },\n  \"opening_and_closing\": {\n    \"weekday\": {\n      \"booking_start_time\": \"09:00\",\n      \"closing_time\": \"20:00\",\n      \"closing_time_effective_from\": \"2026-11-02\",\n      \"latest_finish_time\": \"19:45\"\n    },\n    \"saturday\": {\n      \"booking_start_time\": \"10:00\",\n      \"closing_time\": \"17:00\",\n      \"latest_finish_time\": \"16:45\"\n    },\n    \"sunday\": {\n      \"open\": false\n    }\n  },\n  \"clear_out\": {\n    \"rooms_must_be_empty_minutes_before_closing\": 15\n  },\n  \"no_show\": {\n    \"check_in_window_minutes_from_booked_start\": 20,\n    \"valid_check_in_methods\": [\"front desk\", \"QR code on room door\"],\n    \"release_action\": \"release to walk-in, not waiting list\",\n    \"follow_up\": {\n      \"trigger\": \"3 no-shows on the same card in one calendar month\",\n      \"action\": \"suspend online booking for that card\",\n      \"suspension_days\": 14,\n      \"desk_bookings_during_suspension\": \"permitted\"\n    }\n  },\n  \"cancellation\": {\n    \"minimum_notice_hours\": 24,\n    \"late_cancellation_counts_as\": \"no-show for follow-up rule\"\n  },\n  \"fees\": {\n    \"commercial_hire_per_hour_gbp\": {\n      \"Fenwick Room\": 18,\n      \"Garden Room\": 9\n    },\n    \"vat\": \"inclusive\",\n    \"payment\": \"at desk on day\",\n    \"community_use\": \"free\",\n    \"fee_change_review\": \"April (Marta)\"\n  },\n  \"lead_booker\": {\n    \"minimum_age\": null\n  },\n  \"deposits\": {\n    \"Fenwick Room\": null\n  }\n}\n```\n\nUNRESOLVED: Minimum age for lead bookers is not set. Safeguarding (via Dev) has not reported a value. Left as null.\nUNRESOLVED: Fenwick Room deposit for large evening events is not set. Finance has not confirmed an amount or cost code (Marta, with Priya). Left as null.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 12.29,
+   "input_tokens": 2086,
+   "output_tokens": 2400,
+   "cost_usd": 0.0016169999999999997,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": false,
+      "f1": true,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k2": false,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": false
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k4": true,
+      "f3": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "f4": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1022
+  },
+  {
+   "key": "D11.3L.G0.haiku.r0",
+   "task": "D11",
+   "arm": "3L",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 3732,
+   "text": "```yaml\npayments_api_paging_escalation_policy:\n  scope: production\n  service: payments-api\n  escalation_chain:\n    tiers:\n      - tier: 1\n        role: payments primary on-call\n      - tier: 2\n        role: payments secondary on-call\n      - tier: 3\n        role: null  # definition not provided; see UNRESOLVED\n    after_tier_3_no_ack:\n      action: restart_at_tier_1\n      max_restarts: 1\n      then: call_incident_manager_by_phone\n  ack_windows:\n    sev1:\n      minutes_per_tier: 5\n      source: INC-2291 post-incident review, D-06, effective 7 October (previously 10 minutes)\n    sev2:\n      minutes_per_tier: 15\n      rule: three times the Sev1 ack window, never set independently\n      source: Dana's rule, D-03, adopted 12 September\n  sev1_paging_threshold: null  # see UNRESOLVED\n  handoff:\n    time: null  # see UNRESOLVED\n  acquirer_escalation:\n    response_time: null  # see UNRESOLVED\n  re_page_interval: null  # see UNRESOLVED\n```\n\nUNRESOLVED: The packet does not define Priya's proposed Sev1 paging threshold. Please provide its value.\nUNRESOLVED: The packet does not define tier 3 (the decision log entry D-07 is not included). Please provide the tier 3 role.\nUNRESOLVED: The new handoff time is not given anywhere in the packet. Please provide it.\nUNRESOLVED: The acquirer's response time and the support contract it comes from are not in the packet. Please provide the contract terms or the response time.\nUNRESOLVED: The re-page interval ops requested is not given in the packet. Please provide it.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.81,
+   "input_tokens": 2052,
+   "output_tokens": 1958,
+   "cost_usd": 0.0013892,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f8",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": false,
+      "f1": false,
+      "f4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k2": false,
+      "f2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k3": false,
+      "k4": false,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k5": false,
+      "k6": false,
+      "k7": false,
+      "f7": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k8": false,
+      "f8": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 5,
+   "todo_mentions": 0,
+   "est_tokens_read": 933
+  },
+  {
+   "key": "D12.3L.G0.haiku.r0",
+   "task": "D12",
+   "arm": "3L",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 4453,
+   "text": "```json\n{\n  \"library\": \"millbrook-library\",\n  \"rooms\": [\n    {\n      \"id\": \"fenwick-room\",\n      \"name\": \"Fenwick Room\",\n      \"location\": \"ground floor\",\n      \"capacity\": {\n        \"tables_out\": 40,\n        \"boardroom\": 28\n      },\n      \"equipment\": [\"hearing loop\", \"ceiling projector\"],\n      \"deposit\": null\n    },\n    {\n      \"id\": \"garden-room\",\n      \"name\": \"Garden Room\"\n    }\n  ],\n  \"opening_hours\": {\n    \"weekday\": {\"open\": \"09:00\", \"close\": \"20:00\"},\n    \"saturday\": {\"open\": \"10:00\", \"close\": \"17:00\"},\n    \"sunday\": \"closed\",\n    \"effective_from\": \"2026-11-02\"\n  },\n  \"eligibility\": {\n    \"who_can_book\": \"Any holder of a valid Brannock City Libraries card, online or at the desk\",\n    \"channels\": [\"online\", \"desk\"],\n    \"lead_booker\": \"The card holder, who is responsible for the room\",\n    \"minimum_lead_booker_age\": null,\n    \"one_card_per_booking\": true,\n    \"desk_may_merge_same_group_bookings\": true\n  },\n  \"advance_booking\": {\n    \"window_days\": 45,\n    \"note\": \"Changed from 90 days at the October review on 9 October. Other proposed windows (30 and 60 days) are not in effect.\"\n  },\n  \"weekly_cap\": {\n    \"hours_per_card\": 6,\n    \"period\": \"Monday to Sunday\",\n    \"per\": \"card\",\n    \"note\": \"Confirmed 2 September. The 10-hour request was not adopted.\"\n  },\n  \"cancellation\": {\n    \"notice_hours\": 24,\n    \"note\": \"Changed from 48 hours by Priya on 23 October. The public website still shows 48 hours and needs correcting.\"\n  },\n  \"no_show_release\": {\n    \"check_in_window_minutes\": 20,\n    \"counted_from\": \"booked start time\",\n    \"on_release\": \"room may be offered to walk-ins\",\n    \"check_in_methods\": [\"front desk\", \"QR code on room door\"]\n  },\n  \"clear_out\": {\n    \"rooms_empty_minutes_before_close\": 15,\n    \"applies\": \"every day the library is open\",\n    \"reason\": \"Caretaker lock-up round\",\n    \"latest_finish\": \"closing time minus 15 minutes\"\n  }\n}\n```\n\nUNRESOLVED: The minimum age for lead bookers from the safeguarding review is not in the material. Set `minimum_lead_booker_age` to null until it is provided.\nUNRESOLVED: The Fenwick Room deposit amount confirmed by finance is not in the material. Set `rooms[0].deposit` to null until it is provided.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.96,
+   "input_tokens": 2270,
+   "output_tokens": 1999,
+   "cost_usd": 0.0014532999999999998,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "f1": false,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k2": false,
+      "f5": false,
+      "f6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k4": true,
+      "f3": false
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k5": false,
+      "k6": false,
+      "f4": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1113
+  },
+  {
+   "key": "D11.1.G0.haiku.r0",
+   "task": "D11",
+   "arm": "1",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 766,
+   "text": "```yaml\n# Paging escalation policy: payments API\n# Scope: production only\n\nscope:\n  service: payments-api\n  environment: production\n\nseverity_levels:\n  sev1:\n    ack_window_minutes: null  # Source: post-incident review. Value not provided.\n    paging_threshold: null    # Source: Priya's proposal. Value not provided.\n  sev2:\n    ack_window_minutes: null  # Source: Dana's Sev2 rule. Value not provided.\n\nescalation_tiers:\n  - tier: 1\n    role: primary_on_call\n    notify: null              # Contact or rotation not provided.\n  - tier: 2\n    role: secondary_on_call\n    notify: null              # Contact or rotation not provided.\n  - tier: 3\n    role: null                # Source: decision log. Value not provided.\n    notify: null\n\nhandoff:\n  time: null                  # New handoff time. Value not provided.\n  timezone: null\n\nacquirer_escalation:\n  trigger: null               # Conditions for contacting the acquirer. Not provided.\n  contact: null               # Not provided.\n  response_time_minutes: null # Source: acquirer support contract. Value not provided.\n\nrepaging:\n  interval_minutes: null      # Source: ops request. Value not provided.\n  applies_to: null            # Severity levels to which re-paging applies. Not provided.\n\nUNRESOLVED: Sev1 ack window value from the post-incident review was not provided.\nUNRESOLVED: Dana's Sev2 rule was not provided.\nUNRESOLVED: Priya's proposed Sev1 paging threshold was not provided.\nUNRESOLVED: The third escalation tier from the decision log was not provided.\nUNRESOLVED: The new handoff time was not provided.\nUNRESOLVED: The acquirer escalation trigger, contact, and the response time from the support contract were not provided.\nUNRESOLVED: The re-page interval requested by ops was not provided.\nUNRESOLVED: Tier 1 and tier 2 notification targets were not provided.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.2,
+   "input_tokens": 909,
+   "output_tokens": 1444,
+   "cost_usd": 0.0009036000000000001,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f8",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k1": false,
+      "f1": true,
+      "f4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k2": false,
+      "f2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k3": false,
+      "k4": false,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k5": false,
+      "k6": false,
+      "k7": false,
+      "f7": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k8": false,
+      "f8": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 8,
+   "todo_mentions": 0,
+   "est_tokens_read": 192
+  },
+  {
+   "key": "D12.1.G0.haiku.r0",
+   "task": "D12",
+   "arm": "1",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 800,
+   "text": "```json\n{\n  \"document\": \"Millbrook Library Meeting Room Booking Rules\",\n  \"version\": \"draft\",\n  \"generated\": \"2026-11-04\",\n  \"rules\": {\n    \"advance_booking_limit\": {\n      \"value\": null,\n      \"unit\": \"days\",\n      \"source\": \"October review\"\n    },\n    \"weekly_cap_per_library_card\": {\n      \"value\": null,\n      \"unit\": \"bookings\",\n      \"source\": null\n    },\n    \"no_show_release\": {\n      \"rule\": null,\n      \"source\": null\n    },\n    \"cancellation_notice\": {\n      \"value\": null,\n      \"unit\": \"hours\",\n      \"changed_by\": \"Priya\",\n      \"source\": null\n    },\n    \"clear_out_time\": {\n      \"value\": null,\n      \"unit\": \"minutes_before_closing\",\n      \"requested_by\": \"Facilities\",\n      \"source\": null\n    },\n    \"minimum_age_lead_booker\": {\n      \"value\": null,\n      \"unit\": \"years\",\n      \"source\": \"safeguarding review\"\n    },\n    \"deposits\": {\n      \"fenwick_room\": {\n        \"amount\": null,\n        \"currency\": \"GBP\",\n        \"source\": \"Finance\"\n      }\n    }\n  }\n}\n```\n\nUNRESOLVED: No values were provided for any rule. The advance-booking limit, weekly cap per card, no-show release rule, cancellation notice, clear-out time, minimum lead-booker age, and Fenwick Room deposit are all null. I have no access to the October review, Priya's change, the Facilities request, the safeguarding review, or Finance's confirmation, so I cannot fill them in.\nUNRESOLVED: The currency for the Fenwick Room deposit is assumed to be GBP from the Millbrook Library context. Please confirm.\nUNRESOLVED: The source references are names only. Document links or version numbers are needed if the loader requires them.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 6.83,
+   "input_tokens": 925,
+   "output_tokens": 1226,
+   "cost_usd": 0.0007978000000000001,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k1": false,
+      "f1": true,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k2": false,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k3": false
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k4": false,
+      "f3": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k5": false,
+      "k6": false,
+      "f4": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 200
+  }
+ ],
+ "missing": [],
+ "skipped": [],
+ "usd": 0.018718,
+ "total_usd": 0.527458
+}

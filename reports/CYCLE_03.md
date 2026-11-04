@@ -310,3 +310,161 @@ code review's fixes:
 Earlier runs in the session: the first full run failed one test, `test_pool`, which still pinned
 checker v2 0.2 as `frozen` or `reviewed`. It now pins `rejected` and the evidence behind it. Later
 runs passed, with 873, 891, 901 and 913 tests, and every run passed all 5 gates.
+
+## Runner session 43 (implementation, from 08:43Z)
+
+*Written during the session; the final paragraph lists the checks run before it ended.*
+
+**Start.** The tree was clean at `f833f2f`, session 42's commit, which the handoff (the TBS
+packet) matched. There was no owner input: ADR-0004 and ADR-0005 line 3 still say "proposed".
+
+**EXP-0034's driver, part 2** (`research/experiments/exp_0034.py`, below the line `# ==== part 2`;
+`tests/test_exp_0034_driver_part2.py`, 15 tests with fake calls only).
+- **Registered at 08:55:15Z** (`a893743a…`), before any EXP-0034 model call. Part 1's 4,559 bytes
+  are unchanged, and a test checks that.
+- **It reuses EXP-0024's frozen code by import:** `run_jobs` (one retry and the shared cap),
+  `score`, the spend file and the gold check.
+- **What it adds, as Amendment 2 fixes it:**
+  - arm 3S's senders and arm 5's writers, with `claude-opus-5-5`, one retry, and a rerun when a
+    reply reports another model. Each task's record is written once, with every call's reply.
+    The workspace is rebuilt from the stored reply and checked by sha256, so every receiver and
+    repeat gets the same one;
+  - receivers with explicit model ids;
+  - the held-out phase in 12 chunks of one receiver and one arm, haiku's first. Each chunk is
+    written as it finishes and never run again, so a session that dies mid-phase loses at most
+    one chunk;
+  - missing-material rows that make no call and are scored on an empty artifact.
+- **The registered order is enforced in code:**
+  - gold waits for the held-out material;
+  - the held-out receivers wait for a verdict on every suspect gold check;
+  - nothing runs while a pinned module or a frozen task file differs.
+
+**The dev run (08:56:32Z to 08:58:31Z) and its pipeline review.**
+- **Calls:** 28, with 0 errors and 0 reruns, for USD 0.765296; the call-cost audit is clean.
+- **Material:** both senders and both writers were accepted on the first call.
+- **Arm 3S's packets** are 1,079 and 1,375 words, about twice arm 3's 520 and 485. On dev, arm
+  3S's receiver input is 0.80 of arm 2's, so Q5's token condition cannot hold at any M there. The
+  plan stated before any data that it might fail.
+- **The registered analysis functions** ran on the dev rows (ids renamed), as Amendment 2, item 3
+  asks (`research/experiments/exp_0034_dev.py`, 1 test; `EXP-0034/dev_summary.json`). Dev is
+  never pooled.
+- **The review found no pipeline bug.** Each low cell has a cause outside the pipeline:
+  - D12's JSON artifacts write `"max_days_ahead": 45`, which checker v1's patterns miss (the
+    registered known limit);
+  - on D11, linker v1 left 3 of the 5 defined referents unresolved, so arm 3L carried 1 of 8
+    values.
+- **One false alarm was checked and closed:**
+  - D11's sender reported 8,191 output tokens, just under 8,192;
+  - its reply is complete;
+  - three committed opus calls (EXP-0018) reported up to 9,412, so the CLI has no 8,192 cap.
+
+**Held-out validity (plan §9; counts only).** All 12 tasks pass. Arm 3 carries 71 of 83 required
+values. The 12 it misses are each task's one derived check, and it carries every input of those.
+
+**Code review of part 2.** A fresh Reviewer found 8 defects in version 1, 3 of them high
+(`research/experiments/EXP-0034/driver_review.md`; 868 s, 186,707 tokens):
+- **D1:** a model rerun could start after the USD 15 cap was reached.
+- **D2:** a call that raised, or a run that was killed, lost the completed calls' dollars and
+  records, and a resumed run repeated them.
+- **D3:** nothing stopped the elicitors, or the held-out senders and writers, from running out of
+  the registered order.
+
+The Developer reproduced five of the eight as failing tests while the Reviewer still ran (8 of 9
+tests failed or errored on version 1). Version 2 (`be0e6db8…`, 09:16:51Z) then fixed all eight,
+one of them (D4, the audit's call count) only partly:
+- every call is journaled as it returns;
+- a killed chunk's calls are filed with their dollars before it runs again;
+- a killed sender or writer is replayed from its journal and never gets a third attempt;
+- the order is enforced from the dev run to the elicitors.
+
+The regression tests themselves then found two more defects, both fixed:
+- EXP-0024's spend file could record dollars that no entry held, so a resume could not tell what
+  was saved;
+- a twice-interrupted task would count its first calls twice.
+
+**The lesson repeats from session 42:** the Developer's own 21 driver tests passed, and an
+independent review still found three ways the run could break its own rules. Version 1 made only
+the dev run's calls. The dev summary that version 2 computes from the stored dev records is
+byte-identical to version 1's.
+
+**A second Reviewer then read version 2** (576 s, 141,780 tokens;
+`research/experiments/EXP-0034/driver_review2.md`). It confirmed five of the eight fixes and found
+three of them partial. It also found 7 new defects, mostly in the new interruption code:
+- **E1 (high):** a rerun still could not see other jobs' returned calls. With 8 jobs in flight, 8
+  reruns could start past the cap.
+- **E2 to E4:** a kill at one of a few exact points inside the recovery code counted some dollars
+  or rows twice.
+- **E5:** the elicit record stated no call totals.
+- **E6:** a journal line cut by a kill allowed a third call.
+- **E7:** a killed elicit phase is asked again in full.
+
+Version 3 (`bf4d692b…`, 09:30:37Z) fixes E1 to E6:
+- each call's dollars are recorded the moment it returns;
+- recovery is idempotent, keyed by a digest of the journal;
+- a cut line uses up its attempt.
+
+E7 stays as a recorded rule, the same as for receiver chunks. Each pass found less, but the second
+still found a high defect in the first pass's fix. **So a third Reviewer was launched on version
+3's changes at about 09:33Z** (deadline 09:50Z), once there was time for it in the session.
+
+It reported at about 09:38Z (342 s, 99,211 tokens; `research/experiments/EXP-0034/driver_review3.md`).
+- **Checked:** E1 to E5 are fixed; E6 is partly fixed, as stated (a cut call's dollars stay
+  unknown); E7's rule is what the code does.
+- **Three new defects, all in the interruption paths:**
+  - **F1 (high):** an interrupted sender or writer's dollars were added only when its own thread
+    reached it, so other tasks' calls could start past the cap.
+  - **F2 (high near the cap):** a chunk's own spend entry, saved by an earlier killed run, was
+    taken to cover a later run's journal, so USD 0.11 went uncounted.
+  - **F3 (low):** a kill inside the in-place journal rewrite emptied the journal.
+- **Version 4** (`ad6bba76…`, 09:41:02Z) fixes all three:
+  - every interrupted task's dollars are counted before any call starts;
+  - spend entries name the run they cover;
+  - journals are replaced atomically.
+
+  Its 3 regression tests fail on a saved copy of version 3: two as failures, and F2's as an error
+  from its own patch signature.
+
+**Across the three passes there were 18 findings:** 17 were fixed (D4 and E6 partly), and E7 was
+kept as a recorded rule. The findings went from the core accounting (cap, order, lost dollars) to ever
+narrower kill windows. Version 4 has had no further review. In a run with no kill, it only adds
+run ids to spend entries and a pass that finds no journal.
+
+**The held-out senders and writers ran with version 4** (order step 6; 09:44:04Z to 09:46:54Z;
+USD 3.16), and every one was accepted:
+- all 12 senders on the first call, with 24 to 30 concepts each;
+- all 12 writers, one after a retry: H21's first digest was over its 1.2 × B cap.
+
+The Developer saw counts only. Among them, arm 3S's packets carry 32 of the 83 required values,
+against arm 3's 71 and arm 3L's 52. On H12, linker v1 resolved none of the message's 8 mentions
+over the sender's workspace. Arm 5 carries 81, because its writers state derived values
+themselves. These counts decide nothing; Q5 and Q6 are decided on receiver results.
+
+**The labeller is prepared, not launched.** EXP-0024's frozen brief, filled with EXP-0034's two
+paths, is `research/experiments/EXP-0034/labeller_brief.md` (`02a0e23d…`). It differs from the
+frozen brief in exactly the 2 placeholder lines. Its view is hashed in the record.
+
+**Cost.**
+- **EXP-0034's calls:** USD 3.923249 of the USD 15 cap: 28 dev calls (USD 0.765296), 12 held-out
+  senders and 13 held-out writer calls.
+- **The three Reviewers' tokens:** 186,707, 141,780 and 99,211, so 427,698 in all, from the
+  Agent tool's completion reports. The ledger misses them.
+- **This session's own ledger row may be partial:** it ended its turn several times to wait, with
+  background timers under 10 minutes running (owner item 7).
+
+**No held-out task text, reply or artifact was read.** Only counts and check ids were printed, so
+amendments stay open under P1.
+
+**Checks on the final tree** (version 4, with the held-out material), from 09:48:39Z to
+09:51:03Z:
+- the full suite ran **952 tests, OK (1 skipped)**;
+- `python3 -m gates check` passed all 5 gates: evaluator_integrity, no_secrets, file_size,
+  unit_tests and benchmark_non_regression;
+- `python3 -m research.frozen check`: `ok: 79 entries, 0 problems`;
+- `python3 -m research.pool check`: `ok: 4 candidates, 0 problems`;
+- `python3 -m research.review check --git`: `ok: 2 records, 0 problems`;
+- `python3 -m research.experiments.call_costs`: audit clean;
+- `python3 -m research.experiments.exp_0034 pins`: no problem, driver `ad6bba76…`;
+- `python3 -m research.experiments.handoff_fresh`: both forms `ok (fresh)`.
+
+Earlier full runs in the session: 929 tests on version 1, 943 on version 2, 949 on version 3, and
+952 on version 4 before the held-out material. Every run passed all 5 gates.

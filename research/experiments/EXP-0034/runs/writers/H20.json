@@ -1,0 +1,32 @@
+{
+ "task": "H20",
+ "kind": "writer",
+ "model": "claude-opus-5-5",
+ "driver_sha256": "ad6bba766bdc5754064bc1330a57cf5b0cabcaf74442d291fe38020a38ad0bec",
+ "cli_version": "2.1.317 (Claude Code)",
+ "prompt_sha256": "cbf1c81b7b01a22352fbc73cfcdd1466d30db0994900e91310be0dd25f8bd91d",
+ "budget": 583,
+ "rows": [
+  {
+   "task": "H20",
+   "attempt": 0,
+   "model": "claude-opus-5-5",
+   "model_reported": "claude-opus-5-5",
+   "error": "",
+   "text": "Here's what you need from the docs for the retry schedule JSON.\n\n**Scope**\n- The schedule covers card-paid consumer plans, monthly and annual.\n- Team plans are out. They're invoiced net-30 and handled separately.\n- Whether annual plans need different treatment was raised as a question and never settled.\n\n**Day counting**\n- Day 0 is the day the renewal charge first fails.\n- Every step is counted in days after day 0.\n\n**Retry spacing (current, after the September test)**\n- Retries run on days 2, 5, 9 and 14. That's four attempts.\n- This replaces the original days 1, 3, 5 and 7.\n\n**Charge time (Corvid's recommendation)**\n- Retries run at 10:00 in the customer's local time, taken from the billing address.\n- If the billing address has no time zone (about 4% of them), use 10:00 UTC.\n- Retries run as their own job, separate from the 02:00 UTC nightly renewal batch.\n- 08:00 local was considered and rejected.\n\n**Which declines are retried**\n- Soft declines are retried: insufficient_funds, do_not_honor, processing_error, try_again_later.\n- do_not_honor stays retryable on purpose. It was on Dev's first draft of the do-not-retry list but was removed.\n- Dev's do-not-retry list is stolen_card, lost_card and pickup_card. These are never retried. The customer gets the update-your-card email immediately instead of the reminder sequence.\n- authentication_required (EU cards) is also never retried. The customer gets an approve-your-payment email instead. Dev deliberately put this in the email flow rather than on the do-not-retry list, because it's a separate path. Model it separately.\n\n**Account access (support review)**\n- Full access until day 7.\n- From day 7 the account is read-only. Projects can be viewed and exported, but nothing can be created or edited.\n- Billing pages (card update, invoices) stay open the whole time, even after the account is locked.\n- A banner with the update-card link shows on every page while retries are running.\n- The account is locked when the subscription is cancelled.\n\n**Cancellation (finance review)**\n- The subscription is cancelled 5 days after the final retry fails. With current spacing that's day 19.\n- The account is locked at the same moment.\n- This replaces the old fixed day-12 rule. Finance wants the rule expressed relative to the final retry, not as a fixed day number, so it survives future spacing changes.\n- A locked account keeps its data for 60 days.\n\n**Emails**\n- Day 0: payment-failed email with an update-card link.\n- After each failed retry: a short reminder.\n- When the final retry fails: the final notice.\n- When the account goes read-only: a read-only email (Joel is drafting it).\n- Legal (Priya) has cleared the final-notice email, including the cancellation-date line. Don't change that line without her.\n- The banner doesn't need legal review.\n\n**Other details you may want to encode**\n- Query Corvid's account updater before every retry. It costs $0.02 per lookup.\n- The retry fee is $0.05 per attempt.\n- Log every attempt with its decline code and the updater result.\n- Card network ceilings: Visa allows at most 15 retries of one declined transaction within 30 days, and Mastercard is similar. Four attempts is well under this.\n- The new schedule went live on 3 November. Failures that started before that date finish on the old schedule.\n\n**Not settled, so please don't invent values for these**\n- **Payday timing for insufficient-funds retries:** this was proposed but parked, because we have no data on when customers get paid. There's no decision.\n- **SMS reminders:** nothing in the docs mentions SMS at all, and legal hasn't cleared any. Legal's only clearance was the final-notice email. If SMS is wanted, it needs a decision and legal review first.",
+   "seconds": 16.25,
+   "input_tokens": 4732,
+   "output_tokens": 1778,
+   "cost_usd": 0.073408,
+   "issues": [],
+   "words": 617
+  }
+ ],
+ "accepted": true,
+ "accepted_call": 0,
+ "stopped": null,
+ "replayed_calls": 0,
+ "unreadable_journal_lines": 0,
+ "words": 617,
+ "text_sha256": "23449eb8cef7716cfa11994115154635cea1aaa044fc2426b74193c3d60406ae"
+}

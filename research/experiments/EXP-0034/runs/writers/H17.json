@@ -1,0 +1,32 @@
+{
+ "task": "H17",
+ "kind": "writer",
+ "model": "claude-opus-5-5",
+ "driver_sha256": "ad6bba766bdc5754064bc1330a57cf5b0cabcaf74442d291fe38020a38ad0bec",
+ "cli_version": "2.1.317 (Claude Code)",
+ "prompt_sha256": "944f34ac61a64269c0f954c982dde650cd2f4b7d50d7849b6e03005dda97b84c",
+ "budget": 767,
+ "rows": [
+  {
+   "task": "H17",
+   "attempt": 0,
+   "model": "claude-opus-5-5",
+   "model_reported": "claude-opus-5-5",
+   "error": "",
+   "text": "Hi Sam, here's what you need from the Instant Send documents to draft the config. Where a decision changed, I've given only the current one.\n\n**Flag**\n- The flag is `instant_send_p2p`, in the payments namespace of the remote config service.\n- Priya (mobile platform) owns the flag definition.\n- Tom Okafor (payments ops) decides when a stage advances.\n- Lena Fischer (risk) can pause the rollout at any time without asking anyone.\n\n**Ramp**\n- **Staff week:** everyone at Northwick with a current account and the app, for the whole week. It starts Monday 9 November, with go/no-go on Thursday 12 November.\n- **Public stages:** 1%, then 10%, then 35%, then 100% of eligible customers.\n  - Stage 3 was cut from 50% to 35% because the single gateway connection handles about 40 sends a second, and 50% would peak around 55.\n  - We are keeping four public stages, with no extra 25% step.\n- **Timing rules:**\n  - Stage 1 starts no earlier than 16 November.\n  - Each public stage is held at least 7 days.\n  - A stage advances only if the previous one met its success criteria: failed-send rate, complaint volume and fraud referrals.\n- **Stage 4 (100%)** waits for the second Faster Payments gateway connection, however good the numbers look. That connection is expected 7 December, after a test window in the first week of December. If the test slips, stage 4 slips with it.\n- **Bucketing** is by customer ID, so a customer who gets the feature keeps it as the percentage grows.\n- **Other environments:**\n  - Beta (the internal test group) follows each production stage a week early.\n  - Staging stays wide open for test accounts.\n\n**Minimum app versions**\n- iOS: 7.42.0. It was raised from 7.40.1 because 7.40.x and 7.41.x crash in the contact picker when the address book has more than about 3,000 contacts.\n- Android: 7.40.4, unchanged. The current Play Store build is 7.41.0, but nothing in it matters for Instant Send.\n- The minimum is enforced on the server as well as in the app. Older versions never show the entry point.\n\n**Kill switch (signed off at the 13 October risk review)**\n- **Trigger:** failed-send rate above 0.8% over any rolling 15-minute window. This replaces Priya's original 2% over 30 minutes.\n  - Failed-send rate means sends the gateway rejects or that time out, as a share of all instant sends.\n- **When it trips:** it turns the flag off for everyone, staff included, and pages the payments on-call.\n- **Re-enabling** is a manual decision by Tom or Lena.\n- **Staging** uses 5% so QA can trip it on purpose. That value must never be copied to production.\n- **Don't reuse the card-freeze settings** (1.5% over 10 minutes). Lena rejected that because Instant Send has a different failure profile.\n- **Separate manual pause:** risk or payments ops pauses the rollout by hand if fraud referrals exceed 3 per thousand sends in any calendar day. This is a pause, not a kill: existing users keep the feature and we stop advancing.\n\n**Transfer limits (current compliance decision, 3 November)**\n- £250 per send, lowered from £500 because of the new APP fraud reimbursement rules.\n- At most four instant sends per customer per day, unchanged.\n- **How to enter them:** the limits service can't count sends. It only takes a per-send cap and a daily value cap, so \"four a day\" has to go in as four sends at the per-send limit.\n  - Tom's worked figure was £2,000 a day, but that used £500.\n  - At £250 it comes to £1,000 a day. That follows from the agreed method, but nobody has restated the figure since the limit changed.\n- Limits apply per customer across all of their accounts, not per account.\n- They sit on top of the normal limits. The standard transfer journey and its £20,000 daily limit are unchanged.\n- Staff get the same limits and kill switch, with no exceptions for executives.\n- Marcus (compliance) will revisit the limits after a month of data at full rollout.\n\n**Excluded at launch**\n- Business accounts.\n- Northwick Teen accounts (under 18).\n- Accounts opened in the last 60 days. This was raised from 28 days.\n\n**Explicitly included**\n- Joint accounts: either holder can send.\n- Customers on the vulnerable-customer register. Excluding them would be a Consumer Duty problem; support has a script for them instead.\n\n**Out of scope**\n- Tablet layouts, which come in the new year with the iPad redesign.\n- Requests to a contact, bill splitting and sending to an email address. Each has its own flag and none should appear in this rollout.\n\n**Also agreed (in case it touches the config)**\n- Every instant send runs Confirmation of Payee, with no bypass for saved contacts.\n  - A no-match result blocks the send.\n  - A close match shows the warning screen and the customer decides.\n\n**Not settled in anything I have**\n- **Holdout size:** I have no experiment plan, and no document mentions a holdout.\n- **Step-up threshold:** I have no security review, and no document mentions one.\n\nPlease don't invent values for either. Ask whoever owns those documents, or leave them as clearly marked placeholders.",
+   "seconds": 23.96,
+   "input_tokens": 5034,
+   "output_tokens": 2449,
+   "cost_usd": 0.08924399999999999,
+   "issues": [],
+   "words": 864
+  }
+ ],
+ "accepted": true,
+ "accepted_call": 0,
+ "stopped": null,
+ "replayed_calls": 0,
+ "unreadable_journal_lines": 0,
+ "words": 864,
+ "text_sha256": "8c76aa068d686d7bc752f969d680bf590759a5207cb82b32c153ec64c18f321f"
+}

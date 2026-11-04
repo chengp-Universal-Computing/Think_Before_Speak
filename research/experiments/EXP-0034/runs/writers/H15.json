@@ -1,0 +1,32 @@
+{
+ "task": "H15",
+ "kind": "writer",
+ "model": "claude-opus-5-5",
+ "driver_sha256": "ad6bba766bdc5754064bc1330a57cf5b0cabcaf74442d291fe38020a38ad0bec",
+ "cli_version": "2.1.317 (Claude Code)",
+ "prompt_sha256": "3b69b441e14fd9fdc1f5575fbf1ad1ea9fd0c627208b48059823978ebd9e674d",
+ "budget": 676,
+ "rows": [
+  {
+   "task": "H15",
+   "attempt": 0,
+   "model": "claude-opus-5-5",
+   "model_reported": "claude-opus-5-5",
+   "error": "",
+   "text": "Dev, here's what you need for the ledger-prod backup job config. Where a decision changed, I've given the current value.\n\n**Start time**\n- The nightly full starts at **00:45 UTC**.\n- It was originally 02:00 UTC. From 1 October the EU invoice run moved to 02:15 UTC and reads heavily from the standby, so 02:00 would have clashed with it.\n- 05:00 was rejected because the APAC peak starts at 06:00.\n- Fulls take about 1 h 05 min to 1 h 20 min, so the job finishes before the invoice run.\n\n**Retention (current, after the September incident)**\n- Daily: **21 days**. It was 14. A bad migration went unnoticed for 17 days and we couldn't go back far enough.\n- Weekly (the Sunday full): **8 weeks**, unchanged.\n- Monthly (the full taken on the 1st): **12 months**, unchanged.\n- There are no 7-year monthlies. That request was declined twice; the legal archive is the invoice PDF export, not the database.\n- It's one nightly full in a grandfather-father-son rotation. There are no differentials.\n- Old backups are removed only by the backup tool's own expire step at the end of each successful run. Never use bucket lifecycle rules for this. A failed run expires nothing.\n\n**WAL window**\n- Tomasz's rule: keep WAL two days longer than the oldest daily.\n- With 21-day dailies, that means **23 days** of WAL. (The design note says 16 days, but that was based on the old 14-day tier.)\n- WAL is archived continuously from the primary with **archive_timeout = 60 seconds**.\n\n**Bucket**\n- Use **fh-ledger-backups-euc1** in **eu-central-1**.\n- Object Lock is on, in governance mode, with a 10-day default lock period. Security accepted governance mode; compliance mode was rejected.\n- Don't use the old shared bucket fh-platform-backups (prefix ledger/). We left it because another team controls its lifecycle rules, and one of their changes once deleted another team's archives early.\n- Watch the name: staging's bucket is fh-ledger-staging-backups-euc1. The two differ by one word, and Priya has already mixed them up once.\n\n**Encryption key**\n- SSE-KMS with **alias/ledger-backup-2026**. This is a dedicated key that only the backup writer role and the break-glass recovery role can use.\n- Don't use alias/platform-shared.\n- Staging uses alias/ledger-staging-2026.\n- Key material rotates automatically once a year and the alias stays the same, so the config never needs changing for rotation.\n\n**Role**\n- The job runs as IAM role **ledger-backup-writer**.\n- It is scoped to that bucket and that key: write, read, list and delete objects, and nothing else.\n\n**Other settings**\n- **Source:** back up from the standby, **ledger-prod-db2**, never from the primary, ledger-prod-db1. If db2 is unavailable, the job fails and pages. Don't add a fallback to the primary.\n- **Parallelism:** **4** processes. Sam asked for 6 on 21 October and was declined because of the risk of replication lag. That's due to be revisited after the standby moves to a larger instance in November, but nothing has changed yet.\n- **Compression:** **zstd level 3**.\n\n**Alerting**\n- A failed or skipped run pages the database on-call via **#db-oncall**.\n- Every run posts a one-line summary to **#db-platform**.\n- **Not settled:** I don't have an \"on-call runbook\" failure alert threshold in my documents. Nothing specifies a count or a time-based threshold beyond \"page on a failed or skipped run.\" Please check the runbook or ask Sam, who said he'd hook the job into paging.\n\n**Restore-test cadence**\n- **Not settled** in my documents. Lena took the recovery-drill question to the auditors at the October check-in. The only recorded outcome is that they were happy with the overall approach and want the job config put in the evidence folder once it's live.\n- No drill frequency was written down. Please confirm it with Lena before filling this in. Note that she's currently on leave.\n\n**Out of scope**\n- The read replica ledger-analytics is excluded.\n- Staging is a separate, lighter job: 03:30 UTC, 7 days of dailies, 4 weeks of weeklies, no monthlies, no WAL.\n\n**Targets the config must meet**\n- RPO 5 minutes and RTO 4 hours. Both come from the customer contract template and aren't ours to change.",
+   "seconds": 21.01,
+   "input_tokens": 4915,
+   "output_tokens": 1962,
+   "cost_usd": 0.07855200000000001,
+   "issues": [],
+   "words": 690
+  }
+ ],
+ "accepted": true,
+ "accepted_call": 0,
+ "stopped": null,
+ "replayed_calls": 0,
+ "unreadable_journal_lines": 0,
+ "words": 690,
+ "text_sha256": "63ae05ca8e56a63323733daced0f95ecf75667793d36d3227e0bcff0ef2b9c77"
+}
