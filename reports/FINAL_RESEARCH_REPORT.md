@@ -95,9 +95,13 @@ the evaluators and the reviews, gaps included.
 - **The reproduction harness** (EXP-0037) reruns the deterministic part of each record from
   committed files and compares the output with a committed one. Each run also records the tree
   files its Python processes open, and checks that they are all committed. Its evidence is its own
-  tests and its mutation check, which caught 50 of 50 mutants on session 53's code. Four fresh
-  Reviewers found 16, 15, 9 and 7 issues. Still open: R4, the loose links of W1 to W3 and W11's
-  last one, and the freeze of the captures not yet frozen; Q2, Q4 and Q7 are stated limits.
+  tests and its mutation check. That check caught 50 of 50 mutants on session 53's code, and 64
+  of 64 on session 60's final code. Four fresh Reviewers found 16, 15, 9 and 7 issues. R4 was
+  fixed in session 59. Session 60 closed the loose links of W1 to W3 and W11's last one, and froze
+  the last 9 captures, so all 20 are frozen. A fifth Reviewer then found 9 issues in those two sessions' changes. Five were
+  fixed the same session; four were recorded. Still open: Q2, Q4 and Q7, which are stated limits,
+  and parts of the captures that stay unlinked. Among those are the reject reasons' texts, and
+  two of them differ from their record.
 - **The in-process recovery drill** (EXP-0038) runs the real runner in a temporary repository with
   a fake clock and a stand-in agent, kills it at five points, and resumes it. Every point resumes
   to completion. Its evidence is its own 15 tests and 5 mutants, which are caught. It found runner

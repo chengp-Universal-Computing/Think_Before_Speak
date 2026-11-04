@@ -78,6 +78,10 @@ EXPECTED = {
      "EXP-0023", "EXP-0025", "EXP-0027_fingerprint", "EXP-0028_defect-rate",     # EXP-0037 second review found
      "EXP-0028_cases", "EXP-0029_mutations", "EXP-0029_sweep", "EXP-0029_cases",  # fit to freeze
      "EXP-0035_batch", "EXP-0036_sizes", "EXP-0036_h02-k6")} \
+  | {f"research/reproduce/expected/{n}.txt" for n in (                          # session 60: the rest, once
+     "EXP-0027_conformance", "EXP-0027_mutations", "EXP-0028_mutations",         # the loose links of W1 to
+     "EXP-0031_mutations", "call-costs", "EXP-0039_sizes", "EXP-0040_sizes",     # W3 and W11 were closed
+     "EXP-0041_rev7", "EXP-0043_c3-last")} \
   | {"research/experiments/exp_0042.py",                                       # session 48: EXP-0042's driver
      "research/experiments/exp_0044_briefs.py",                                # session 55: EXP-0044's authoring
      "research/experiments/EXP-0044/analysis_plan.md"} \
@@ -122,7 +126,7 @@ class TreeTest(unittest.TestCase):
         with redirect_stdout(buf):
             code = frozen.main(["check"])
         self.assertEqual(code, 0, buf.getvalue())
-        self.assertIn("ok: 185 entries, 0 problems", buf.getvalue())
+        self.assertIn("ok: 194 entries, 0 problems", buf.getvalue())
 
     def test_packet_fingerprint_is_unchanged(self):
         from research.experiments.exp_0024_packet_fingerprint import fingerprint

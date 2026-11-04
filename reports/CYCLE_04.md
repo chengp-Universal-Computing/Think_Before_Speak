@@ -574,3 +574,102 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
     brief.
   - The records manifest hashes `orchestrator/state/s55/author_replies.md` without printing it.
   - The pipeline Reviewer opened nothing on the held-out paths.
+
+## Runner session 60 (implementation, from about 22:18Z)
+
+- **Start.** Session 59's commit `51d1894` was on top, at the remote-tracking ref, and the tree was
+  clean. **Owner input: none.** Line 3 of ADR-0004, ADR-0005 and ADR-0006 still says proposed.
+- **The start check:** `python3 -m research.reproduce --require-committed`, 22:18:56Z to
+  22:20:09Z, exit 0. It printed 41 cases: 33 match, 6 needs local transcripts and 2 not
+  reproducible. There were 279 run-time inputs and 0 uncommitted inputs.
+- **The last known harness defects of ADR-0006 §7 are closed** (`research/experiments/EXP-0037/review.md`,
+  "W1 to W3 and W11 linked; the last captures frozen"). Each has a test and a mutant, no capture
+  was re-captured, and no driver changed.
+  - **W11's last probe and W2's two rows.** EXP-0027/mutations' rows at 4 and 1 are linked to
+    session 49's reruns on committed trees, which `EXP-0037/review.md` line 280 records. The row
+    at 4 changed to 0, the third review's probe, now fails the links.
+  - **W2's 54 reject lines.** A count on EXP-0029 line 312 requires 54 lines that say the reject
+    did not load. A test requires their names to be the conformance file's rejects, in order.
+  - **W1.** A test ties call-costs' rows and total to EXP-0024 line 1275 (1,731 calls, USD 18.62)
+    and EXP-0034's row. The reviews' probes, a row changed from 108 to 999 calls and the total
+    changed from USD 27.53 to 99.99, now fail.
+  - **W3.** A test shows that the case writers' `"added": []` follows from their code and the
+    committed conformance file.
+  - **Still unlinked:** each reject line's error text, each early call-cost row's own figures
+    (only their sums are linked), the token totals and the smoke row.
+  - **The 9 captures not yet frozen are frozen,** by the sha256 the records already stated, each
+    equal to its file. All 20 captures are now in `research/frozen.json` (194 entries,
+    `ok: 194 entries, 0 problems`). The links of the four captures added in sessions 50 and 52
+    have had no review.
+  - **Tests and mutants.** The harness's three test modules ran 78 tests OK (3 new). The six new
+    or changed mutants, run alone, were each caught by the test written for it.
+  - The four affected real cases (`--only EXP-0027/mutations call-costs EXP-0028/cases
+    EXP-0029/cases`) still match.
+- **The fifth harness review** (`EXP-0037/review.md`, "Fifth review" and its response):
+  - A fresh Reviewer checked session 59's R4 fix and the changes above. Its brief,
+    `EXP-0037/review5_brief.md`, was hashed at 22:30:51Z before the launch. It reported at about
+    22:44Z (828 s, 49 tool uses, 190,682 tokens) and ran nothing on the live tree.
+  - **Findings:** 9 (F1 to F9): 3 medium, 5 low and 1 very low. Its verdicts: the freeze is right;
+    W3 is fixed; W1 and W2 are only partly fixed. It also found a record disagreement this
+    session had missed (F4). EXP-0027's line 112 says the order and depth edits are refused by
+    the packet hash, but today's capture refuses them by the closure checks.
+  - **Fixed, each with a test and a mutant:**
+    - F1: the call-cost rows' names and order, each Cycle 1 row's calls and dollars, the Cycle
+      1 token sums (`reports/CYCLE_01.md` lines 143 and 144), every row's errors, the smoke row
+      and the header;
+    - F2: the planted section's length, against EXP-0027's table;
+    - F3: a dangling link in a sandbox copy no longer stops the run, and a new link to a folder,
+      or a new empty folder, is seen;
+    - F5: a probe that only EXP-0024 line 1275 catches;
+    - F8: the reject section's header check.
+  - **Recorded, not changed:** F4 (in the case's note), F6, F7 and F9.
+  - Before they were copied in, the fixes passed 71 tests in a temporary copy of the tree, and
+    each of the 8 new mutants was caught there by its own test. On the live tree, 104 harness and
+    registry tests ran OK at 22:51:05Z.
+  - The mutation check now holds 64 mutants.
+- **The mutation check on the final harness code** (ADR-0006 §7's one run),
+  `python3 -m research.experiments.exp_0037_mutations`, 22:51:11Z to 23:13:44Z:
+  - the control passed its 66 tests first;
+  - then it printed `64 mutations, 64 caught, 0 survived, 0 invalid`, exit 0;
+  - its output is committed as `research/experiments/EXP-0037/mutations_s60.txt` (sha256
+    `fbdd3234a5d3…`).
+  - A first run, started at 22:34:54Z, was stopped after 4 mutants, because the review's fixes then
+    changed the tests.
+- **Earlier checks:** `python3 -m gates check`, 22:31:03Z to 22:34:43Z, passed all 5 gates
+  (unit_tests 1,350 tests OK, skipped=1). That was before the fifth review's fixes.
+  `python3 -m research.experiments.final_report_numbers` printed `11 claims checked ...
+  consistent`.
+- **Final checks, on the final tree** (this session's files uncommitted until the runner commits
+  them), 22:55:38Z to 23:00:43Z, while the mutation run went on beside them:
+  - `python3 -m research.reproduce`, to 22:56:54Z, exit 0. It printed 41 cases: 33 match, 6
+    needs local transcripts and 2 not reproducible. There were 279 run-time inputs.
+    - Uncommitted inputs were 2: `research/reproduce/__init__.py` and
+      `research/experiments/EXP-0037/review.md`. The second is now an input of
+      EXP-0027/mutations, since a fact cites it. Both clear when the runner commits.
+  - `python3 -m gates check`, exit 0. All 5 gates passed, with `unit_tests` at 1,352 tests OK
+    (skipped=1) and `benchmark_non_regression` at F1 0.9388, equal to the champion.
+  - The registry checks were all ok: `research.frozen check` (194 entries), `research.pool check`
+    (8 candidates) and `research.review check --git` (9 records).
+  - `python3 -m research.install_check --worktree`: 10 of 10 commands match, on 788 files.
+  - `python3 -m research.experiments.exp_0044 pins` printed `"problems": []` and
+    `"registration": []`.
+  - After these checks only records changed, among them `EXP-0037/review.md` (appended to) and
+    the final report's harness paragraph. The tests that read them, `tests.test_reproduce`,
+    `test_frozen_registry`, `test_final_report_numbers` and `test_exp_0037_mutations`, ran 102
+    tests OK at 23:14:58Z.
+- **The final report** (`reports/FINAL_RESEARCH_REPORT.md`, the harness paragraph) no longer lists
+  R4, these links and the freeze as open. It now gives the fifth review and the 64-mutant run.
+- **Values 0.3 (§5) was not started.** It must answer REV-0006's 10 findings (F1 high; F2, F3, F9
+  and F10 medium), and be frozen, reviewed and batch-tested before 01:27:46Z. That did not fit in
+  this session.
+- **Cost.**
+  - No model call was made.
+  - One subagent, the fifth Reviewer, reported 190,682 tokens; the ledger misses them.
+  - The session never ended its turn before its final reply, so its ledger row should be whole.
+- **Searches.** Every content search skipped `research/benchmarks/cross_context_v3/`. Grep ran with
+  no glob, on named files, or with the negated glob `!**/cross_context_v3/**`. Glob and `ls`
+  listed file names only.
+  - The session opened no v3 task, no author reply, not `exp_0044_briefs.py` and no author
+    brief.
+  - The fifth Reviewer's brief forbade the same paths, and it reports that it opened nothing
+    under `cross_context_v3`.

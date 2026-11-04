@@ -2,7 +2,7 @@
 
     python3 -m research.experiments.exp_0037_mutations
 
-Each mutation copies ``research/``, ``tbs/``, ``docs/`` and ``tests/`` to a temporary directory,
+Each mutation copies ``research/``, ``tbs/``, ``docs/``, ``tests/`` and ``reports/`` to a temporary directory,
 replaces one piece of ``research/reproduce/__init__.py`` (or of the registry) with what the review
 found wrong, runs ``python3 -m unittest tests.test_reproduce`` there, and prints whether the tests
 failed. ``TEST_MUTATIONS`` do the same to ``tests/test_reproduce.py``, for fixes made in the
@@ -57,7 +57,7 @@ MUTATIONS = (
      '(REC[29], 93, "22 shared cases mismatch", r"packet choice 9 removed: shared cases 22 mismatches")',
      '(REC[29], 93, "22 shared cases mismatch (19 before)", r"packet choice 9 removed: shared cases 22 mismatches")'),
     ("V1", "EXP-0027/mutations without its facts",
-     'stdout=_x("EXP-0027/mutations"), facts=EXP27_TABLE,',
+     'stdout=_x("EXP-0027/mutations"), facts=EXP27_TABLE + EXP27_NOW, counts=EXP27_REJECTS,',
      'stdout=_x("EXP-0027/mutations"), facts=(),'),
     ("V14", "decode with errors='replace'",
      'return data.decode("utf-8", "surrogateescape")',
@@ -162,6 +162,29 @@ MUTATIONS = (
     ("R4", "a sandboxed driver's changes to other files of its copy are not checked, as before",
      "            run.copy_changes = copy_changes(copy_before, copy_state(cwd), case.sandbox)  # R4\n",
      "            pass\n"),
+    # session 60: the loose links of W2 and W11's last probe
+    ("W11", "EXP-0027/mutations without the link of its rows at 4 and 1 (the third review's probe)",
+     'stdout=_x("EXP-0027/mutations"), facts=EXP27_TABLE + EXP27_NOW, counts=EXP27_REJECTS,',
+     'stdout=_x("EXP-0027/mutations"), facts=EXP27_TABLE, counts=EXP27_REJECTS,'),
+    ("W2", "EXP-0027/mutations without the count of its 54 reject lines",
+     'stdout=_x("EXP-0027/mutations"), facts=EXP27_TABLE + EXP27_NOW, counts=EXP27_REJECTS,',
+     'stdout=_x("EXP-0027/mutations"), facts=EXP27_TABLE + EXP27_NOW,'),
+    # session 60: the fifth review's F3
+    ("F3", "the copy's links are followed and its links to folders skipped, as before",
+     "        for name in [d for d in dirnames if (here / d).is_symlink()] + filenames:  # F3: links to folders\n"
+     "            p = here / name\n"
+     "            try:\n"
+     "                state[p.relative_to(root).as_posix()] = (\n"
+     "                    f\"link {os.readlink(p)}\" if p.is_symlink()\n"
+     "                    else hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else \"special file\")\n"
+     "            except OSError as e:\n"
+     "                state[p.relative_to(root).as_posix()] = f\"unreadable ({type(e).__name__})\"\n",
+     "        for name in filenames:\n"
+     "            p = here / name\n"
+     "            state[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()\n"),
+    ("F3", "the copy's empty folders are not recorded, as before",
+     "            state[here.relative_to(root).as_posix() + \"/\"] = \"empty directory\"  # F3\n",
+     "            pass\n"),
 )
 
 # the same for the rules in the tests themselves (session 50); each old text occurs once in TESTS
@@ -182,6 +205,31 @@ TEST_MUTATIONS = (
      '    return json.loads(text)["mismatches"] == []\n'),
     ("W11", "EXP-0031's baselines are not checked",
      "    return len(targets) == 2 and all(", "    return True or all("),
+    # session 60: the loose links of W1, W2 and W3
+    ("W1", "call-costs' rows and total are not checked against the records",
+     "    return all(checks)\n", "    return True\n"),
+    ("W2", "EXP-0027/mutations' reject names are not checked against the conformance file",
+     '    return "== reject reasons\\n" in text and names == [r["name"] for r in data["rejects"]]\n',
+     "    return True\n"),
+    ("W3", "the case writers' names are not checked against the conformance file",
+     "    return [n for n in defined if n not in have]\n", "    return []\n"),
+    # session 60: the fifth review's F1 and F2
+    ("F1", "call-costs' Cycle 1 rows are not compared with tests/test_call_costs.py's table",
+     "              {k: (r[0], r[4]) for k, r in rows.items() if k in CYCLE1} == CYCLE1,\n", ""),
+    ("F1", "call-costs' row names and their order are not checked",
+     '              names == sorted(CYCLE1) + ["EXP-0024", "EXP-0034", "total", "smoke"],\n', ""),
+    ("F2", "EXP-0027/mutations' planted rows are not counted against the record's table",
+     '    return len(section) == 2 and len(table) > 0 and len(section[1].strip("\\n").split("\\n")) == len(table)\n',
+     "    return True\n"),
+    ("F1", "call-costs' Cycle 1 rows are not summed against reports/CYCLE_01.md lines 143 and 144",
+     "              [sum(rows[k][i] for k in CYCLE1 if k in rows) for i in range(4)] == cycle1,\n", ""),
+    ("F5", "the sum through EXP-0024 is taken from the capture, not from EXP-0024 line 1275",
+     '    calls_24, usd_24 = int(m.group(1).replace(",", "")), float(m.group(2))\n',
+     '    calls_24 = sum(r[0] for k, r in rows.items() if k <= "EXP-0024")\n'
+     '    usd_24 = sum(r[4] for k, r in rows.items() if k <= "EXP-0024")\n'),
+    ("F8", "the reject section's header is not required",
+     '    return "== reject reasons\\n" in text and names == [r["name"] for r in data["rejects"]]\n',
+     '    return names == [r["name"] for r in data["rejects"]]\n'),
 )
 
 
@@ -209,7 +257,7 @@ def run_one(old: str | None, new: str | None, target: str = TARGET) -> tuple[str
     """Run the tests in a copy with one mutation applied (none when ``old`` is None: the control)."""
     with tempfile.TemporaryDirectory(prefix="tbs-mut-") as tmp:
         copy = Path(tmp)
-        for d in ("research", "tbs", "docs", "tests"):
+        for d in ("research", "tbs", "docs", "tests", "reports"):  # reports: CYCLE_01.md's totals (F1)
             shutil.copytree(ROOT / d, copy / d, ignore=shutil.ignore_patterns("__pycache__"))
         path = copy / target
         text = path.read_text(encoding="utf-8")

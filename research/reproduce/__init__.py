@@ -195,6 +195,19 @@ EXP27_TABLE = ((REC[27], 126, "one resolution class flipped in `expect` | 1 |",
                (REC[27], 131, "the digest leaves out `notes` | 1 (caught only by the hand-written canonical",
                 r"code: digest leaves out notes: 1 mismatches; first: \['one-concept-ready: the hand-written"
                 r" canonical"))
+# the table's two other rows, as they are today: session 49 reran exp_0027_mutations on committed
+# trees (EXP-0037/w2_history.py) and recorded that f222b04 and its HEAD both print 4 and 1, with
+# the crash naming packet choice 10 (EXP-0037/review.md line 280). Without this, a capture with
+# either row changed to 0 passed the links (W11, third review; W2)
+REVIEW37 = f"{E}/EXP-0037/review.md"
+EXP27_NOW = ((REVIEW37, 280, "HEAD, 4 and 1 with the message naming packet choice 10",
+              r"\ncode: the intent's references ignored \(pre-draft-5 behaviour\): 4 mismatches; [^\n]*\n"
+              r"(?:code: [^\n]*\n){2}code: left_out override dropped: 1 mismatches; first: "
+              r"\['crash PacketError: [^\n]*packet choice 10\)'\]\n"),)
+# EXP-0027/mutations' reject lines: EXP-0029 line 312 counts 54 rejects, and each line says the
+# reject did not load (W2: the 54 lines were unlinked); the tests check their names against the
+# conformance file
+EXP27_REJECTS = ((REC[29], 312, "54 rejects", r"(?m)^[a-z0-9-]+: loaded=False: ", 54),)
 
 CASES: tuple[Case, ...] = (
     # Cycle 2 (ADR-0005 section 9's list)
@@ -216,14 +229,19 @@ CASES: tuple[Case, ...] = (
          stdout=_x("EXP-0027/conformance"),
          facts=COUNTS_312 + DERIVED_312 + ((REC[29], 313, "no mismatches", r'"mismatches": \[\]'),)),
     Case("EXP-0027/mutations", REC[27], "research.experiments.exp_0027_mutations",
-         stdout=_x("EXP-0027/mutations"), facts=EXP27_TABLE,
+         stdout=_x("EXP-0027/mutations"), facts=EXP27_TABLE + EXP27_NOW, counts=EXP27_REJECTS,
          note="EXP-0027's table rows at lines 129 ('2 cases') and 132 ('5') were right at dc39ecb (rerun "
               "there: 2 and 5 mismatches) and differ from today's output (4, and 1: a crash). Line 129's row "
               "changed because session 31 (3c32f4b) added cases: today's code on dc39ecb's cases still gives 2. "
               "Line 132's row changed with session 31's code, which refuses a packet the receiver would read "
               "differently (named packet choice 10 in f222b04): today's code on dc39ecb's cases gives the "
-              "crash too. No later record restates either row (research/experiments/EXP-0037/w2_history.py, "
-              "EXP-0037 review, session 49)"),
+              "crash too. Today's two rows are linked to session 49's reruns, which EXP-0037/review.md line "
+              "280 records (research/experiments/EXP-0037/w2_history.py). Two reject reasons also differ "
+              "from the record's lines 111 to 121, whose line 112 gives the packet hash for the order and "
+              "depth edits: today concept-order-changed is refused by the breadth-first closure check and "
+              "closure-depth-changed by the left_out reason check, likely since session 31's closure check on "
+              "load (3c32f4b; not verified on dc39ecb's tree). The other 20 original rejects agree with lines "
+              "112 to 121 and are not linked one by one (EXP-0037 fifth review, F4)"),
     Case("EXP-0027/fingerprint", REC[27], "research.experiments.exp_0024_packet_fingerprint",
          stdout=_x("EXP-0027/fingerprint"), quotes=((REC[27], 146, 151, False),)),
     # EXP-0029's account of the final rerun of EXP-0028's checks (its lines 91 to 108)
@@ -570,13 +588,24 @@ def tree_changes(before: dict[str, str], after: dict[str, str], skip: tuple[str,
 
 
 def copy_state(root: Path) -> dict[str, str]:
-    """R4: every file of a sandbox copy (outside ``.git`` and ``__pycache__``) with its sha256."""
+    """R4: every file of a sandbox copy (outside ``.git`` and ``__pycache__``) with its sha256. A
+    symbolic link is recorded by its target text and never followed, a special file (such as a
+    FIFO) is never read, and an empty directory is recorded too (the fifth review's F3: a dangling
+    link made this raise, and a new link to a directory or a new empty directory went unseen)."""
     state = {}
     for dirpath, dirnames, filenames in os.walk(root):
+        here = Path(dirpath)
+        if here != root and not dirnames and not filenames:
+            state[here.relative_to(root).as_posix() + "/"] = "empty directory"  # F3
         dirnames[:] = [d for d in dirnames if d not in (".git", "__pycache__")]
-        for f in filenames:
-            p = Path(dirpath, f)
-            state[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
+        for name in [d for d in dirnames if (here / d).is_symlink()] + filenames:  # F3: links to folders
+            p = here / name
+            try:
+                state[p.relative_to(root).as_posix()] = (
+                    f"link {os.readlink(p)}" if p.is_symlink()
+                    else hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else "special file")
+            except OSError as e:
+                state[p.relative_to(root).as_posix()] = f"unreadable ({type(e).__name__})"
     return state
 
 

@@ -17,6 +17,7 @@ from __future__ import annotations
 import ast
 import importlib.util
 import json
+import os
 import re
 import tempfile
 import textwrap
@@ -127,6 +128,86 @@ def baselines_clean(text: str) -> bool:
     targets = json.loads(text)["targets"]
     return len(targets) == 2 and all(t["baseline"]["failures"] == 0 and t["baseline"]["errors"] == 0
                                      and t["baseline"]["load_error"] is None for t in targets)
+
+
+CYCLE01 = "reports/CYCLE_01.md"
+
+
+def call_costs_hold(text: str) -> bool:
+    """call-costs' rows add up to its total row, and the total is what the records state (W1,
+    second and third reviews: an EXP-0003 row changed from 108 to 999, or the total from USD 27.53
+    to 99.99, passed the links). EXP-0024 line 1275 counts the experiments through EXP-0024 at 1,731
+    calls and USD 18.62; the facts on EXP-0034 lines 906 to 908 pin EXP-0034's row. call_costs sums
+    unrounded costs and rounds each printed figure to the cent, so dollar sums may differ from the
+    total by half a cent a row. The Cycle 1 rows and the smoke row are tests/test_call_costs.py's
+    CYCLE1 table and smoke figures, which that file pins on the driver's own tally and states to
+    match reports/CYCLE_01.md (the fifth review: a row renamed, merged or moved, a cent changed
+    within the rounding margin, or the smoke row changed, passed the sums)."""
+    from tests.test_call_costs import CYCLE1
+    rows, names = {}, []
+    for line in text.splitlines():
+        parts = line.split()
+        if len(parts) == 6 and re.fullmatch(r"[\d,]+", parts[1]):
+            names.append(parts[0])
+            rows[parts[0]] = [int(p.replace(",", "")) for p in parts[1:5]] + [float(parts[5])]
+    total, smoke = rows.pop("total", None), rows.pop("smoke", None)
+    m = re.search(r"experiments together at ([\d,]+) calls and USD (\d+\.\d\d)\.",
+                  _record_lines(rp.REC[24], 1275, 1275)[0])
+    # reports/CYCLE_01.md lines 143 and 144 state Cycle 1's whole row: its calls, errors, input and
+    # output tokens and dollars (the fifth review's F1: a row's tokens changed with the total passed)
+    c1 = re.search(r"\*\*([\d,]+) calls with (\d+) errors, ([\d,]+) input tokens \(cache included\) and "
+                   r"([\d,]+) output tokens, \$(\d+\.\d\d)\*\*", " ".join(_record_lines(CYCLE01, 143, 144)))
+    if total is None or smoke is None or m is None or c1 is None or "EXP-0034" not in rows:
+        return False
+    calls_24, usd_24 = int(m.group(1).replace(",", "")), float(m.group(2))
+    cycle1 = [int(c1.group(i).replace(",", "")) for i in range(1, 5)]
+    early = [r for name, r in rows.items() if name <= "EXP-0024"]
+    checks = [all(sum(r[i] for r in rows.values()) == total[i] for i in range(4)),
+              sum(r[0] for r in early) == calls_24,
+              abs(sum(r[4] for r in early) - usd_24) <= 0.005 * len(early) + 1e-9,
+              abs(sum(r[4] for r in rows.values()) - total[4]) <= 0.005 * len(rows) + 1e-9,
+              total[0] == calls_24 + rows["EXP-0034"][0],
+              abs(total[4] - (usd_24 + rows["EXP-0034"][4])) <= 0.01 + 1e-9,
+              names == sorted(CYCLE1) + ["EXP-0024", "EXP-0034", "total", "smoke"],
+              {k: (r[0], r[4]) for k, r in rows.items() if k in CYCLE1} == CYCLE1,
+              all(r[1] == 0 for r in rows.values()),
+              (smoke[0], smoke[4]) == (7, 0.09),
+              [sum(rows[k][i] for k in CYCLE1 if k in rows) for i in range(4)] == cycle1,
+              text.split("\n", 1)[0].split() == ["experiment", "calls", "errors", "input", "tok", "output",
+                                                  "tok", "USD"]]
+    return all(checks)
+
+
+def reject_lines_hold(text: str) -> bool:
+    """EXP-0027/mutations' reject section names the committed conformance file's rejects, in its
+    order, and says each did not load (W2: these 54 lines were unlinked). The registry's count ties
+    the 54 to EXP-0029 line 312; this ties the names to the file."""
+    data = json.loads((ROOT / rp.CONFORMANCE).read_text(encoding="utf-8"))
+    section = text.split("== reject reasons\n", 1)[-1].split("== planted faults\n", 1)[0]
+    names = [line.split(": loaded=False: ", 1)[0] if ": loaded=False: " in line else None
+             for line in section.splitlines()]
+    return "== reject reasons\n" in text and names == [r["name"] for r in data["rejects"]]
+
+
+def planted_rows_hold(text: str) -> bool:
+    """EXP-0027/mutations' planted-fault section has one line for each row of EXP-0027's table
+    (its lines 126 to 132), so no fault can be added or repeated unseen (the fifth review's F2: an
+    8th planted fault, or a repeated row, passed the links)."""
+    table = [x for x in _record_lines(rp.REC[27], 126, 132) if x.startswith("| ")]
+    section = text.split("== planted faults\n", 1)
+    return len(section) == 2 and len(table) > 0 and len(section[1].strip("\n").split("\n")) == len(table)
+
+
+def writer_names_missing(data: dict) -> list[str]:
+    """The names of the cases and rejects that EXP-0028's and EXP-0029's case writers define and
+    that ``data`` lacks. Each writer adds exactly those (exp_0028_cases lines 219 to 227,
+    exp_0029_cases lines 112 to 120) and prints them as "added", so the captures' "added": [] follows
+    from this list being empty for the committed file (W3: it was cited only to ADR-0005 line 540)."""
+    from research.experiments import exp_0028_cases as w28, exp_0029_cases as w29
+    have = {c["name"] for c in data["cases"] + data["rejects"] + data["accepts"]}
+    defined = [c["name"] for c in (w28.CASE, w28.CASE_INTENT, *w28.REJECTS, w29.CASE, w29.CASE_NOT_FOLLOWED,
+                                   *w29.REJECTS)]
+    return [n for n in defined if n not in have]
 
 
 class RegistryTest(unittest.TestCase):
@@ -276,6 +357,87 @@ class CaptureLinkTest(unittest.TestCase):
         line = _record_lines(rp.REC[29], 312, 312)[0]
         self.assertIn(f"{counts['cases']} cases, {counts['rejects']} rejects, {counts['accepts']} accepts", line)
 
+    def test_case_writers_add_nothing(self):  # W3: "added": [] follows from the writers' code and the file
+        data = json.loads((ROOT / rp.CONFORMANCE).read_text(encoding="utf-8"))
+        self.assertEqual(writer_names_missing(data), [])
+        for name in ("EXP-0028/cases", "EXP-0029/cases"):
+            (case,) = rp.select([name])
+            self.assertEqual(json.loads((ROOT / case.stdout).read_text(encoding="utf-8"))["added"], [], name)
+        # a file without one of a writer's rejects: that writer would add it, and the check says so
+        from research.experiments import exp_0028_cases as w28
+        dropped = w28.REJECTS[0]["name"]
+        less = dict(data, rejects=[r for r in data["rejects"] if r["name"] != dropped])
+        self.assertEqual(len(less["rejects"]), len(data["rejects"]) - 1)
+        self.assertEqual(writer_names_missing(less), [dropped])
+
+    def test_call_costs_follow_from_the_records(self):  # W1: the second and third reviews' probes fail
+        (case,) = rp.select(["call-costs"])
+        text = (ROOT / case.stdout).read_text(encoding="utf-8")
+        self.assertTrue(call_costs_hold(text))
+        for old, new in (("EXP-0003      108", "EXP-0003      999"),        # a row's calls
+                         ("     27.53\n", "     99.99\n"),                  # the total's dollars
+                         ("  159,772  ", "  159,773  "),                    # a row's input tokens
+                         ("29,040      1.20\n", "29,040      9.20\n"),      # a row's dollars
+                         ("total       2,124", "total       2,125"),       # the total's calls
+                         # the fifth review's probes that passed the sums: a cent within the rounding
+                         # margin, a renamed row, the smoke row, and an error in a row and the total
+                         ("29,040      1.20\n", "29,040      1.25\n"),
+                         ("\nEXP-0013 ", "\nEXP-0012 "),
+                         ("smoke           7 ", "smoke          70 "),
+                         ("EXP-0003      108      0", "EXP-0003      108      1")):
+            self.assertEqual(text.count(old), 1, old)
+            self.assertFalse(call_costs_hold(text.replace(old, new)), old)
+        lines = text.split("\n")
+        i, j = lines.index(next(x for x in lines if x.startswith("EXP-0009 "))), \
+            lines.index(next(x for x in lines if x.startswith("EXP-0010 ")))
+        swapped = lines[:]
+        swapped[i], swapped[j] = lines[j], lines[i]
+        doubled = lines[:i + 1] + [lines[i]] + lines[i + 1:]
+        def both(*pairs):  # several changes at once, each of a text that occurs once
+            out = text
+            for old, new in pairs:
+                self.assertEqual(text.count(old), 1, old)
+                out = out.replace(old, new)
+            return out
+        for wrong in ("\n".join(swapped), "\n".join(doubled),                # two rows swapped; a row twice
+                      # an error in a row, with the total kept consistent
+                      both(("EXP-0003      108      0", "EXP-0003      108      1"),
+                           ("total       2,124      0", "total       2,124      1")),
+                      # an early row's input tokens, with the total kept consistent (only CYCLE_01.md
+                      # line 144 states them)
+                      both(("  159,772  ", "  159,773  "), ("    9,337,262  ", "    9,337,263  ")),
+                      # EXP-0024's calls, with the total kept consistent (only EXP-0024 line 1275
+                      # states the sum through EXP-0024: the fifth review's F5)
+                      both(("EXP-0024      225", "EXP-0024      226"), ("total       2,124", "total       2,125")),
+                      text.split("\n", 1)[1]):                                # the header removed
+            self.assertNotEqual(wrong, text)
+            self.assertFalse(call_costs_hold(wrong))
+
+    def test_reject_lines_name_the_conformance_rejects(self):  # W2: the 54 reject lines
+        (case,) = rp.select(["EXP-0027/mutations"])
+        text = (ROOT / case.stdout).read_text(encoding="utf-8")
+        self.assertTrue(reject_lines_hold(text))
+        rejects = json.loads((ROOT / rp.CONFORMANCE).read_text(encoding="utf-8"))["rejects"]
+        first, second = rejects[0]["name"], rejects[1]["name"]
+        swapped = (text.replace(f"\n{first}: ", "\n@: ", 1).replace(f"\n{second}: ", f"\n{first}: ", 1)
+                   .replace("\n@: ", f"\n{second}: ", 1))
+        for wrong in (text.replace(": loaded=False: ", ": loaded=True: ", 1),          # one reject loads
+                      swapped,                                                        # two names swapped
+                      re.sub(r"\n[^\n]*: loaded=False: [^\n]*", "", text, count=1),  # one reject dropped
+                      text.replace("== reject reasons\n", "", 1)):                    # F8: the header dropped
+            self.assertNotEqual(wrong, text)
+            self.assertFalse(reject_lines_hold(wrong))
+
+    def test_planted_rows_follow_the_record_table(self):  # F2 (fifth review)
+        (case,) = rp.select(["EXP-0027/mutations"])
+        text = (ROOT / case.stdout).read_text(encoding="utf-8")
+        self.assertTrue(planted_rows_hold(text))
+        last = text.rstrip("\n").split("\n")[-1]
+        for wrong in (text + "code: an eighth fault: 1 mismatches; first: []\n",  # a fault added
+                      text + last + "\n",                                      # a row repeated
+                      text.replace(last + "\n", "")):                           # a row dropped
+            self.assertFalse(planted_rows_hold(wrong))
+
     def test_unreproducible_figure_has_a_file(self):  # W12
         (case,) = rp.select(["EXP-0031/results"])
         rerun = json.loads((ROOT / rp.EXP31_RERUN).read_text(encoding="utf-8"))
@@ -324,7 +486,13 @@ class CaptureLinkTest(unittest.TestCase):
                  changed("EXP-0031/mutations", '"applied": true,', '"applied": false,'),
                  changed("EXP-0027/conformance", '"rejected": 54', '"rejected": 50'),
                  changed("EXP-0027/conformance", '"round_trips": 17', '"round_trips": 0'),
-                 changed("EXP-0027/conformance", '"accepted": 2', '"accepted": 1')]
+                 changed("EXP-0027/conformance", '"accepted": 2', '"accepted": 1'),
+                 # W11 (third review) and W2 (session 60): EXP-0027/mutations' rows at 4 and 1, and
+                 # a reject that loads
+                 changed("EXP-0027/mutations", "(pre-draft-5 behaviour): 4 mismatches",
+                         "(pre-draft-5 behaviour): 0 mismatches"),
+                 changed("EXP-0027/mutations", "override dropped: 1 mismatches", "override dropped: 0 mismatches"),
+                 changed("EXP-0027/mutations", ": loaded=False: ", ": loaded=True: ")]
         (c31,) = rp.select(["EXP-0031/mutations"])
         wrong.append((c31, '"killed": "36/36" "killed": "10/10"'))  # only the two summary strings
         # Q5 (fourth review): every killed row with 0 failures and 0 errors, which exp_0031_mutations
@@ -435,7 +603,15 @@ ap.add_argument("--child")  # a file that a child Python process reads (R1)
 ap.add_argument("--import-prefix")  # imports PREFIX + "dyn", a name its source does not show (R1)
 ap.add_argument("--try-read")  # a file read if it exists, with a fallback when it does not (Q6)
 ap.add_argument("--write-in")  # a folder: its out.txt is only written, by a path the driver builds (Q3)
+ap.add_argument("--link")  # a symbolic link made at this path, to --link-to (F3)
+ap.add_argument("--link-to")
+ap.add_argument("--mkdir")  # an empty folder made at this path (F3)
 a = ap.parse_args()
+if a.link:
+    import os
+    os.symlink(a.link_to, a.link)
+if a.mkdir:
+    pathlib.Path(a.mkdir).mkdir()
 if a.read_in:
     pathlib.Path(a.read_in, "data.json").read_text(encoding="utf-8")
 if a.write_in:
@@ -635,6 +811,18 @@ class RunCaseTest(unittest.TestCase):
         self.assertIn("not captured", rp.capture(self.case("--delete", "docs/other.txt", stdout=cap,
                                                            sandbox=("docs/tracked.txt",)), root=self.root))
         self.assertFalse((self.root / cap).exists())
+
+    def test_links_and_empty_folders_in_the_copy_are_seen(self):  # F3 (fifth review)
+        """A dangling link no longer stops the run, and a new link to a folder or a new empty
+        folder in the copy makes the case differ, as a changed file does."""
+        for args, rel in ((("--link", "docs/dangling", "--link-to", "nowhere"), "docs/dangling"),
+                          (("--link", "docs/dirlink", "--link-to", "."), "docs/dirlink"),
+                          (("--mkdir", "docs/emptydir"), "docs/emptydir/")):
+            r = self.run_(self.case(*args, sandbox=("docs/tracked.txt",)))
+            self.assertEqual(r.status, rp.DIFFERS, args)
+            self.assertIn(f"the driver changed other files of its copy: {rel} (added)", r.detail)
+        self.assertFalse(os.path.lexists(self.root / "docs" / "dangling"))  # it ran in a copy
+        self.assertEqual(self.run_(self.case(sandbox=("docs/tracked.txt",))).status, rp.MATCH)
 
     def test_capture_never_overwrites_without_force(self):
         c = self.case("--say", "captured", stdout=f"{rp.EXPECTED_DIR}/fake.txt")

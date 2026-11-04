@@ -400,6 +400,14 @@ session 50's section. They have had no review.
 `2a65b47695e7871692a153ff4ba474e49596a5f9038e02a86e7dbf246e65a3d1`). It is the new
 `exp_0043_c3_last` driver's stdout, linked to EXP-0043 line 381 by two facts. It has had no review.
 
+**Frozen in session 60 (about 22:27:28Z):** the 9 captures above that were not frozen. They are
+EXP-0027_conformance, EXP-0027_mutations, EXP-0028_mutations, EXP-0031_mutations, call-costs,
+EXP-0039_sizes, EXP-0040_sizes, EXP-0041_rev7 and EXP-0043_c3-last. Each is frozen by the sha256
+stated above or in `EXP-0037/review.md`'s session 50 table, and each equals its file today. This
+came after the loose links of W1 to W3 and W11 were closed (`EXP-0037/review.md`, "W1 to W3 and W11
+linked; the last captures frozen"). All 20 captures are now frozen; `research/frozen.json` has 194
+entries. The links of the four added in sessions 50 and 52 have had no review.
+
 ## Limits
 
 - **A capture shows only that today's code prints today's output.**
@@ -408,6 +416,26 @@ session 50's section. They have had no review.
   - Unlinked: EXP-0027/mutations' reject-reason lines and its 2 divergent table rows, the call-cost
     rows of experiments before EXP-0024 (and the total, which the records only imply), and the
     parts of EXP-0028/defect-rate's line 282 that the record elides.
+  - *Session 60:* the reject lines (their count and names, not their error texts), the 2 rows and
+    the call-cost total are linked now, and so are the early rows' sums (not each row's own
+    figures). The token totals and the smoke row are still unlinked (`EXP-0037/review.md`, session
+    60).
+  - *After the fifth review (session 60):* each Cycle 1 call-cost row's calls and dollars, the
+    row names and order, the Cycle 1 token sums (`reports/CYCLE_01.md` lines 143 and 144), the
+    smoke row and the planted section's length are linked too. Still unlinked: the reject
+    reasons' texts, two of which differ from EXP-0027's line 112 (F4, named in the case's note);
+    the 4-row's `first:` list; the crash text before "packet choice 10"; tokens moved between two
+    early rows with every sum kept; and the call-cost total's last cent.
+- **Fragile links (fifth review, F6 and F7).**
+  - A harness fact cites `EXP-0037/review.md` line 280. A line inserted above it, or an edit of
+    its witness, fails the unit_tests gate (a false failure, never a false match), so that file
+    is only appended to.
+  - A legitimate new 0.2 case or reject in `docs/protocol/conformance/packets-0.2.json` would fail
+    several link checks at once, and four frozen captures (EXP-0027 conformance and mutations,
+    EXP-0028 and EXP-0029 cases) would need a recorded re-pin.
+- **A sandbox copy's check (R4, F3)** sees changed, added and deleted files, links (by their
+  target text) and empty folders. It does not see a chmod, a file under `__pycache__`, or a
+  change undone before the driver exits. The live tree's check follows links.
   - For the committed-file cases, the committed file is the record's own output.
 - **The review's fixes have had no second review.** The mutation check shows that each fix's test
   is not vacuous; it does not show that the fixes are complete. (Session 48's second review
@@ -433,6 +461,8 @@ session 50's section. They have had no review.
 - **The call-cost audit's output changes whenever a new experiment's run files are committed.**
   That is by design. Its re-capture then needs `--force` and a recorded reason; the facts for
   EXP-0024's and EXP-0034's rows keep holding.
+  - *Corrected in session 60:* since session 49 the case runs `call_costs --through EXP-0034`, so
+    later experiments no longer change its output (W1). Its capture is frozen.
 - **Out of scope:** Cycle 1's records and EXP-0022, which reads transcripts; and records with no
   committed driver output.
 - **Runtime** is about 71 s with 4 jobs. EXP-0026 alone takes about 70 s. Session 52's open hook

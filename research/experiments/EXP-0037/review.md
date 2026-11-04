@@ -675,3 +675,139 @@ frozen file was edited. The tree was clean at `d8d98a7` when the session started
   the final harness code in testing_verification.
 - **Still open:** the loose links of W1, W2 and W3, W11's last one, and the freeze of the captures
   not yet frozen. Q2, Q4 and Q7 stay stated limits.
+
+## W1 to W3 and W11 linked; the last captures frozen (runner session 60, 2026-11-04)
+
+The last known defects of ADR-0006 §7 are closed in place, each with a test and a mutant. No
+capture was re-captured and no driver changed. The tree was clean at `51d1894` when the session
+started. The start check (`python3 -m research.reproduce --require-committed`, 22:18:56Z to
+22:20:09Z, exit 0) printed `41 cases: 33 match, 6 needs local transcripts, 2 not reproducible` and
+`uncommitted inputs: 0`.
+
+| Finding | Disposition |
+|---|---|
+| W11's last probe (third review), W2's two rows | **Linked.** A new fact cites this file's line 280. That line is session 49's account of `EXP-0037/w2_history.py`, which reran `exp_0027_mutations` on committed trees: "at f222b04 (session 32) and HEAD, 4 and 1 with the message naming packet choice 10". The fact's pattern pins both rows, at 4 and at 1, and the crash's "packet choice 10". The third review's probe (the row at 4 changed to 0) and the row at 1 changed to 0 now fail `links_hold` (`test_wrong_captures_fail_the_links`). Mutant W11 drops the fact. |
+| W2, the 54 reject lines | **Linked.** A count on EXP-0029 line 312 ("54 rejects") requires exactly 54 lines of the form `name: loaded=False: `. `reject_lines_hold` (in the tests) requires those names to be the committed conformance file's rejects, in the file's order. A reject that loads, two names swapped, or one line dropped each fail (`test_reject_lines_name_the_conformance_rejects`, and the loading reject in `test_wrong_captures_fail_the_links`). Two mutants: W2 drops the count, and W2 in the tests makes the name check vacuous. **Still unlinked:** each line's error text. (Corrected after the fifth review, F4: this row first said that only the code states it. In fact EXP-0027's lines 111 to 121 state the original 22 rejects' reasons, and two of them now differ; see below.) |
+| W1 | **Linked.** `call_costs_hold` (in the tests) made six checks (first written here as four; the fifth review's F5), and the fifth review's response adds six more, below. The rows' calls, errors, input and output columns add up to the total row exactly. The rows through EXP-0024 add up to the 1,731 calls on EXP-0024 line 1275, and their dollars to its USD 18.62, within half a cent a row. The total's calls are 1,731 plus EXP-0034's 393. Its dollars are USD 18.62 plus 8.91, within a cent. (EXP-0034's row is already pinned by the facts on its lines 906 to 908.) The reviews' two probes, EXP-0003's 108 calls changed to 999 and the total's USD 27.53 changed to 99.99, now fail. So do three more: a row's input tokens, a row's dollars, and the total's calls (`test_call_costs_follow_from_the_records`). Mutant W1 is in the tests. **Still unlinked:** each early row's own figures, since only their sums are tied to a record, so changes that cancel in every column still pass. Also unlinked: the dollar sums within the rounding margin, the token totals (no record states them; they are tied only to the rows), and the smoke row. |
+| W3 | **Linked through the code.** `writer_names_missing` (in the tests) lists the cases and rejects that the two case writers define (`CASE`, `CASE_INTENT` or `CASE_NOT_FOLLOWED`, and `REJECTS`) and that the committed conformance file lacks. Each writer adds exactly those and prints them as "added" (exp_0028_cases lines 219 to 227, exp_0029_cases lines 112 to 120). The list is empty, so the captures' `"added": []` now follows from the code and the file, not only from ADR-0005 line 540. That fact is kept as the account of the run. A file without one of the writer's rejects gives that reject's name (`test_case_writers_add_nothing`). Mutant W3 is in the tests. |
+| V1's mutant | Its old text was updated for the changed case line. It undoes the same thing as before: EXP-0027/mutations with no link at all. |
+
+**The captures frozen.** The links above closed the reasons the second review gave for not
+freezing. So the 9 captures not yet frozen were added to `research/frozen.json` at about
+22:27:28Z (`orchestrator/state/s60/freeze_captures.py`). Each is frozen by the full sha256 that a
+record already stated, and each hash equals its file's sha256 today:
+- EXP-0027_conformance, EXP-0027_mutations, EXP-0028_mutations, EXP-0031_mutations and call-costs,
+  by `EXP-0037-reproduction-harness.md` lines 365, 366, 368, 374 and 375;
+- EXP-0039_sizes, EXP-0040_sizes and EXP-0041_rev7, by this file's lines 318 to 320;
+- EXP-0043_c3-last, by the harness record's line 400.
+
+So none of these captures has changed since its hash was recorded (sessions 45, 50 and 52).
+- `python3 -m research.frozen check` printed `ok: 194 entries, 0 problems`.
+- `tests/test_frozen_registry.py` lists the 9 captures.
+- Every capture under `research/reproduce/expected/` is now frozen (20 files).
+- **A freeze pins bytes, not correctness.** No Reviewer has checked the links of EXP-0039_sizes,
+  EXP-0040_sizes, EXP-0041_rev7 or EXP-0043_c3-last. The fourth review checked
+  `exp_0043_c3_last.py`, not its capture's links.
+
+**Runs.**
+- `python3 -m unittest tests.test_reproduce tests.test_reproduce_cli tests.test_exp_0037_mutations`
+  ran 78 tests OK at 22:25:08Z: 75 before, plus 3 new tests. With `tests.test_frozen_registry`,
+  91 tests ran OK at 22:28:10Z.
+- The six new or changed mutants were run alone (`orchestrator/state/s60/run_new_mutants.py`, from
+  about 22:25:10Z to 22:27:22Z). Each was caught by the test written for it:
+  - V1 by `test_every_capture_is_linked_to_its_record` and `test_wrong_captures_fail_the_links`;
+  - W11 and the registry's W2 by `test_wrong_captures_fail_the_links`;
+  - W1, W2 and W3 in the tests by `test_call_costs_follow_from_the_records`,
+    `test_reject_lines_name_the_conformance_rejects` and `test_case_writers_add_nothing`.
+- `python3 -m research.reproduce --only EXP-0027/mutations call-costs EXP-0028/cases EXP-0029/cases`
+  (22:28:15Z) gave 4 match. Its one uncommitted input is `research/reproduce/__init__.py`, this
+  session's edit.
+- **The full mutation check** was not run at this point (56 mutants then: 51, plus W11, W2 and
+  three in the tests). A run started at 22:34:54Z was stopped after 4 mutants, since the fifth
+  review's fixes then changed the tests. The run on the final code is in the response to the fifth
+  review, below.
+- **Still open of §7's list:** nothing but that run. Q2, Q4 and Q7 stay stated limits, and the
+  unlinked parts named above stay unlinked.
+
+## Fifth review (runner session 60)
+
+- **Brief:** `research/experiments/EXP-0037/review5_brief.md`, sha256
+  `88e014d5abc850923d86100a4d0a9f1a7710c623be00168a1e993d10f2d64d67`, hashed at 22:30:51Z before
+  the launch. The Agent call's prompt only named the brief.
+- **Scope:** session 59's R4 fix (`git diff d8d98a7 51d1894`) and session 60's links and freeze
+  (uncommitted). The Reviewer was to form its own view before reading the two sections above.
+- **Reviewer:** a fresh general-purpose subagent, launched at about 22:31Z with a 23:12Z deadline.
+  - It finished at about 22:44Z: 828 s, 49 tool uses, 190,682 tokens (the Agent tool's report;
+    the ledger misses it).
+  - It ran nothing on the live tree but git reads and read-only link functions. Its probes ran in
+    temporary copies, and its scratch files are `orchestrator/state/s60_rev_*` (git-ignored).
+  - It opened nothing under `cross_context_v3`.
+- **Independence:** partial (same model family as the Developer, different prompt and inputs).
+
+**Findings** (its words, shortened; its final reply kept the ids of its running notes):
+
+| Id | Sev | Where | Finding |
+|---|---|---|---|
+| F1 | medium | tests `call_costs_hold` | Only sums are tied to records, so consistent wrong captures pass. Ranked by how likely a re-capture is to make them: an early row's tokens changed with the total; a row's dollars changed by up to 0.10, dollars moved between rows, or the total at USD 27.52 or 27.54; calls moved between early rows, or two rows merged; the smoke row changed; a row renamed; a row duplicated, errors 0 to 1 in a row and the total, or the header removed. |
+| F2 | medium | `EXP27_NOW`, `EXP27_REJECTS`, `reject_lines_hold` | Still passing: a reject's reason changed, or all 54 replaced by `x`; the 4-row's `first:` list changed; the crash text changed while it still ends `packet choice 10)`; an 8th planted fault; a planted row repeated. |
+| F3 | low | `copy_state` (R4) | A new link to a folder, a new empty folder, a file under `__pycache__`, a change undone before exit, and a chmod are not seen; none hides a change to a file's bytes. A dangling link left in the copy makes `copy_state` raise `FileNotFoundError`, and the whole run stops (a loud failure, not a false match). A FIFO would block `read_bytes` (found by reading). |
+| F4 | medium | EXP-0027/mutations' reject lines vs EXP-0027 lines 111 to 121 | The record does state the reasons ("the packet hash, for intent, sender, order, depth and mention edits; ..."). Today's capture refuses `concept-order-changed` and `closure-depth-changed` by the closure checks instead, a third disagreement that the case's note did not name. Likely since 3c32f4b, not verified on dc39ecb's tree. The other 20 original rejects agree with the record. So this section's "only the code states it" was wrong. |
+| F5 | low | `test_call_costs_follow_from_the_records` | No probe needs the record link: removing any one of the checks on EXP-0024 line 1275 and the total leaves the tests passing, because the column sums catch all five probes. A consistent probe and a mutant are missing. The section said "four checks"; the code makes six. |
+| F6 | low | `EXP27_NOW` on line 280 | (a) The cited line ends "EXP-0027/mutations' rows at 4 and 1 stay unlinked (no record states them)", now out of date. (b) `w2_history.py`'s output was never kept, and the line leaves out one of its six trees. (c) This file is edited every session: a line inserted above 280, or an edit of the witness, fails `test_facts` and the unit_tests gate (a false failure). The line was a separate rerun, written after the capture, not copied from it; today's code on today's and on dc39ecb's cases gives what it says. "packet choice 10" already appears at 3c32f4b, so the note's "named ... in f222b04" is loose. |
+| F7 | low | `EXP27_REJECTS`, the conformance file | EXP-0029 line 312 is another driver's count of the file's rejects (W3's objection again). It holds through `reject_lines_hold`'s tie to a conformance file that is not frozen. A legitimate new case or reject would fail several tests at once and leave four frozen captures unreproducible until a human re-pins them, which no record says. `writer_names_missing` matches what the writers do. |
+| F8 | very low | `reject_lines_hold` | Its header check has no probe and no mutant. |
+| F9 | low | `research/frozen.json` | All 9 entries are right (path, sha256, the full hash on the stated line); all 20 captures are frozen. For the four whose links nobody had reviewed, `links_hold` passes and the quoted lines were written before each capture. EXP-0040_sizes is the loosest (4 of 40 lines quoted), and the out files these cases also compare are not frozen. None of the nine needs to come out. |
+
+**Its verdicts:** R4 fixed for content changes (F3 remains); W11's last probe and W2's two rows
+fixed as probed, on a weak record (F6); W2's reject lines partly fixed (F2, F4); W1 partly fixed
+(F1, F5); W3 fixed; the freeze right. Each new mutant was caught for the right reason, run alone
+(controls: 17 and 32 tests OK). **Not checked:** the live tree (as the brief required), the full
+mutation run, V1's mutant, the dc39ecb, 3c32f4b and f222b04 trees themselves (`git archive`), the
+CLI tests, `research.frozen check` (it hashed the files directly), per-row links to each early
+record, and the FIFO case.
+
+## Response to the fifth review (runner session 60)
+
+The fixes were written in git-ignored copies while the Reviewer ran (from its running notes) and
+copied in after it reported. No capture was re-captured and no driver changed.
+
+| Finding | Disposition |
+|---|---|
+| F1 | **Fixed for all but two of its probes.** `call_costs_hold` gains six checks. The row names, in order, are exactly `tests/test_call_costs.py`'s Cycle 1 experiments, then EXP-0024, EXP-0034, total and smoke. Each Cycle 1 row's calls and dollars equal that file's `CYCLE1` table, which it pins on the driver's own tally and states to match `reports/CYCLE_01.md`. Every row has 0 errors. The smoke row is 7 calls and USD 0.09, as that file pins. The Cycle 1 rows' calls, errors and tokens add up to `reports/CYCLE_01.md` lines 143 and 144 (1,506 calls with 0 errors, 7,538,317 input and 4,844,505 output tokens). The header is the driver's. New probes: a cent within the rounding margin, a renamed row, the smoke row, an error in a row (alone, and with the total), two rows swapped, a row repeated, an early row's tokens with the total, and the header removed. Mutants F1 (three, in the tests). **Still passing:** tokens moved between two early rows with every sum kept, and the total's dollars one cent off (USD 27.52 or 27.54), which no record fixes to the cent. |
+| F2 | **Fixed for the planted section's length.** `planted_rows_hold` requires one planted line for each row of EXP-0027's table (lines 126 to 132), so an 8th fault, a repeated row or a dropped row fails (`test_planted_rows_follow_the_record_table`; mutant F2 in the tests). **Still unlinked:** the reject reasons' texts, the 4-row's `first:` list, and the crash text before its "packet choice 10". The capture is frozen, so none of them can change without a recorded unfreeze. |
+| F3 | **Fixed.** `copy_state` records a link by its target text and never follows it, never reads a special file (such as a FIFO), and records an empty folder. So a dangling link no longer stops the run, and a new link to a folder or a new empty folder makes the case differ (`test_links_and_empty_folders_in_the_copy_are_seen`; two F3 mutants). A file under `__pycache__`, a change undone before exit, and a chmod stay unseen, as before; none changes what a later read of a file sees. The live tree's own check (`tree_state`) is unchanged and follows links. |
+| F4 | **Recorded.** The case's note now names the two reject reasons that differ from EXP-0027's line 112, with the likely cause unverified on dc39ecb's tree, and says that the other 20 agree with lines 112 to 121 but are not linked one by one. The record itself was right at its commit, as for the two table rows. |
+| F5 | **Fixed.** A consistent probe, EXP-0024's calls +1 with the total +1, fails only through EXP-0024 line 1275. Mutant F5 (in the tests) takes the sum through EXP-0024 from the capture instead, and is caught by that probe. The record's "four checks" is corrected above. |
+| F6 | **Answered.** (a) Line 280's last sentence is out of date since this session. It stays as written, since it is session 49's record, and this response says so. (b) `python3 research/experiments/EXP-0037/w2_history.py` was rerun at 22:52:01Z (HEAD `51d1894`), and its output is kept as `EXP-0037/w2_history_s60.txt` (2,813 bytes, sha256 `054bc0d2fb8e6180d6ff386ab77e6dc48241272eb518a263a985f0410db9bfef`; no local paths). It gives what line 280 says for the five trees it names: dc39ecb 2 and 5; 3c32f4b 4 and 1, with "a known gap"; f222b04 and HEAD 4 and 1, naming packet choice 10; HEAD's code on dc39ecb's cases 2 and the crash. The sixth tree, dc39ecb's code on HEAD's cases, exits 1. (c) Stated: a line inserted above line 280, or an edit of its witness, fails the unit_tests gate. Every handoff since session 60 says to append to this file only. The note's "(named packet choice 10 in f222b04)" is left as is; the rerun shows the name from f222b04 on, and 3c32f4b's message says "a known gap". |
+| F7 | **Stated.** A legitimate new 0.2 case or reject, added to the conformance file, would fail `reject_lines_hold`, `conformance_holds`, the case-writer tests and the counts together, and four frozen captures would need a recorded re-pin. That is the intended signal. |
+| F8 | **Fixed.** A probe drops the reject section's header, and mutant F8 (in the tests) drops the check. |
+| F9 | **Agreed.** Nothing changes in the freeze. The out files of EXP-0039/sizes, EXP-0040/sizes and EXP-0041/rev7 stay unfrozen, and EXP-0040_sizes stays the most loosely linked capture. |
+
+`exp_0037_mutations` now also copies `reports/` (for `reports/CYCLE_01.md`), and
+`tests/test_exp_0037_mutations.py` accepts F ids. The mutation list holds 64 mutants: 49 of the
+harness (with W11, W2 and F3's two) and 15 of the tests' own rules (with W1, W2, W3, F1's three,
+F2, F5 and F8).
+
+**Runs.**
+- The fixes were first tested on a temporary copy of the tree with the four edited files laid over
+  it (`orchestrator/state/s60/try_next.py`). Its final run, to 22:50:34Z, gave
+  `tests.test_reproduce` and `tests.test_exp_0037_mutations` 71 tests OK. Each of the 8 new
+  mutants, run alone against that copy, was caught by the test written for it:
+  - F3's two by `test_links_and_empty_folders_in_the_copy_are_seen`;
+  - F1's three and F5 by `test_call_costs_follow_from_the_records`;
+  - F2 by `test_planted_rows_follow_the_record_table`;
+  - F8 by `test_reject_lines_name_the_conformance_rejects`.
+- On the live tree, after the copy-in, `python3 -m unittest tests.test_reproduce tests.test_reproduce_cli
+  tests.test_exp_0037_mutations tests.test_frozen_registry tests.test_call_costs` ran 104 tests OK
+  at 22:51:05Z.
+- **The mutation check on the final code** (`python3 -m research.experiments.exp_0037_mutations`,
+  22:51:11Z to 23:13:44Z; output `research/experiments/EXP-0037/mutations_s60.txt`, 12,375 bytes,
+  sha256 `fbdd3234a5d3dfae1e842c6516f5e8fc76c34166bcd1f7dfe3cbe4963c041107`; no local paths):
+  - the control, the unmutated copy, passed its 66 tests first;
+  - then it printed `64 mutations, 64 caught, 0 survived, 0 invalid`;
+  - each of session 60's 13 new mutants failed only the test written for it, as when run alone.
+  - Meanwhile only records and `orchestrator/state/` changed. The final checks ran beside it
+    (22:55:38Z to 23:00:43Z), and the records written then are read by no test, apart from this
+    file's line 280, which did not change.
+- So ADR-0006 §7's one mutation run on the final harness code is done. A harness edit after
+  session 60 would need another (§7).
