@@ -4,12 +4,14 @@ The seeded property tests build packets from the resolver's random workspaces (s
 shadowing, cycles, imports and pins) and check receiver parity (a receiver that loads the bytes
 recomputes the identical report, in any concept order) and agreement with the sender's workspace
 (every reference the packet carries resolves as in the workspace, is reported ``left_out``, or
-still blocks). Session 31 added variants with budgets and with references in the intent; one
-known gap (``KnownGaps``, EXP-0028) is counted, not hidden.
+still blocks). Session 31 added variants with budgets and with references in the intent, and
+found one known gap (EXP-0028), which ``build`` refused. Session 32 closed it with a draft default
+(``PinMismatch``, EXP-0029): the property tests now count packets ``build`` refuses, and expect none.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import random
 import re
@@ -17,12 +19,15 @@ import unittest
 from collections import Counter
 
 from tbs import package
-from tbs.closure import BUDGET, DEFAULT_FOLLOW, DEPTH, NOT_FOLLOWED
+from unittest import mock
+
+from tbs import closure as closure_module
+from tbs.closure import BUDGET, DEFAULT_FOLLOW, DEPTH, HASH_MISMATCH, NOT_FOLLOWED
 from tbs.composer import Composer, ConceptPacket
 from tbs.concept import RELATION_TYPES, Concept
 from tbs.packet02 import (FIELDS, LEFT_OUT, NEEDS_CLARIFICATION, PINNED, READY, SCHEMA,
-                          SELF_CONTAINED, PacketError, build, compile_message, intent_references, load,
-                          load_any, packet_digest, packet_resolution, packet_unit, render_markdown,
+                          SELF_CONTAINED, PacketError, blocks, build, compile_message, intent_references,
+                          load, load_any, packet_digest, packet_resolution, packet_unit, render_markdown,
                           status, to_json)
 from tbs.packet02 import inlining_added as packet02_added
 from tbs.package import concept_document
@@ -31,7 +36,7 @@ from tbs.workspace import Workspace
 from tests.test_resolver import generate
 
 HEX64 = re.compile(r"sha256:[0-9a-f]{64}")
-KNOWN_GAP = "known gap: a mismatched pin resolves in the packet"
+REFUSED = "refused by build"
 
 
 def ws(*concepts: dict, **kw) -> Unit:
@@ -440,6 +445,7 @@ class GeneratedParity(unittest.TestCase):
         for e, w in zip(report, sender):
             if w.cls == "resolved" and not w.resolution.found[0] and w.resolution.resolved_to not in carried:
                 self.assertEqual(e["class"], LEFT_OUT, (seed, e))
+                self.assertNotEqual(e["reason"], HASH_MISMATCH, (seed, e))
                 seen[f"left_out {e['reason']}"] += 1
                 if e["reason"] == BUDGET:
                     cut_refs[w.resolution.resolved_to] += 1
@@ -448,8 +454,17 @@ class GeneratedParity(unittest.TestCase):
                                  (seed, e))
                 seen["import" if w.resolution.found[0] else "local"] += 1
             else:
-                self.assertIn(e["class"], BLOCKING, (seed, e))
+                self.assertTrue(blocks(e), (seed, e))
                 seen[f"blocking {w.cls}"] += 1
+                if e["class"] == LEFT_OUT:          # closure choice 9, packet choice 11 (draft 7)
+                    self.assertEqual((w.cls, e["reason"]), ("hash_mismatch", HASH_MISMATCH), (seed, e))
+                    self.assertNotIn(w.resolution.resolved_to, carried, (seed, e))
+                    seen["left_out hash_mismatch"] += 1
+                elif w.cls == "hash_mismatch" and not w.resolution.found[0]:
+                    self.assertIn(w.resolution.resolved_to, carried, (seed, e))
+                    self.assertEqual((e["class"], e["resolved_to"]), ("hash_mismatch", w.resolution.resolved_to),
+                                     (seed, e))
+                    seen["hash_mismatch recomputed"] += 1
         seen["a cut concept referred to twice"] += sum(1 for n in cut_refs.values() if n > 1)
 
     def test_generated(self):
@@ -475,7 +490,8 @@ class GeneratedParity(unittest.TestCase):
             seen[mode] += 1
         self.assertEqual(built, 300)
         for kind in ("left_out not_followed", "left_out depth", "import", "local", "blocking unresolved",
-                     "blocking ambiguous", "blocking hash_mismatch", SELF_CONTAINED, PINNED):
+                     "blocking ambiguous", "blocking hash_mismatch", "left_out hash_mismatch",
+                     "hash_mismatch recomputed", SELF_CONTAINED, PINNED):
             self.assertGreater(seen[kind], 0, (kind, seen))
 
     def test_generated_with_budgets(self):
@@ -525,9 +541,9 @@ class GeneratedParity(unittest.TestCase):
             intent = f"intent {seed}: " + ", ".join(f"[[{t}]]" for t in named)
             try:
                 doc = build(unit, intent, prim, packages=pkgs, mode=mode, **opts)
-            except PacketError as e:            # packet choice 11: the known gap is refused
-                self.assertIn("known gap", str(e), seed)
-                seen[KNOWN_GAP] += 1
+            except PacketError as e:            # the parity guard (module choice 11): counted, expected 0
+                self.assertIn("is not built", str(e), seed)
+                seen[REFUSED] += 1
                 continue
             given = pkgs if mode == PINNED else None
             self.assertEqual(load(to_json(doc), given), doc, seed)
@@ -541,49 +557,161 @@ class GeneratedParity(unittest.TestCase):
                 else:
                     seen[f"intent {res.cls}"] += 1
             self.agrees(unit, doc, seed, seen)
-        for kind in ("intent primary", "intent import", "intent unresolved", "left_out budget"):
+        for kind in ("intent primary", "intent import", "intent unresolved", "left_out budget",
+                     "left_out hash_mismatch"):
             self.assertGreater(seen[kind], 0, (kind, seen))
-        self.assertEqual(seen[KNOWN_GAP], 1)          # seed 98, the case KnownGaps reduces
+        self.assertEqual(seen[REFUSED], 0)            # draft 6 refused 1 (seed 98, the known gap)
 
 
-class KnownGaps(unittest.TestCase):
-    """Receiver parity (spec 4.3) has one known gap, found in session 31 (EXP-0028): a pinned
-    reference whose nearest target's digest is not the pin is ``hash_mismatch`` in the workspace.
-    When that nearest concept is not carried, the receiver's search goes on outward and can find
-    a carried concept with the same id whose digest is the pin, and read ``resolved``. Until a
-    protocol choice fixes it (a ``left_out`` form that keeps the block, or carrying the
-    mismatched concept), ``build`` refuses such a packet (packet choice 11)."""
+class PinMismatch(unittest.TestCase):
+    """Spec 4.3's known gap of draft 6 (EXP-0028), closed by a draft default in draft 7 (EXP-0029):
+    spec 5, closure choice 9, and spec 9, packet choice 11. A pinned reference whose nearest
+    target's digest is not the pin is ``hash_mismatch`` in the workspace. When the packet does not
+    carry that target, the closure lists the reference as ``left_out`` with reason
+    ``hash_mismatch``, and the packet reads the entry as blocking. In drafts 4 and 5 the receiver's
+    search went on outward, found a carried concept with the same id whose digest is the pin, and
+    read ``resolved`` in a ``ready`` packet; draft 6 refused to build such a packet."""
 
     def unit(self, *extra: dict) -> Unit:
         base = ({"id": "c3", "definition": "The root c3."}, {"id": "c3", "scope": ["s"], "definition": "s's c3."})
-        pin = ws(*base).digest_of(((), "c3"))
+        self.pin = ws(*base).digest_of(((), "c3"))
         return ws(*base, {"id": "a", "scope": ["s"],
-                          "relations": [{"type": "depends_on", "target": f"c3@{pin}"}]}, *extra)
+                          "relations": [{"type": "depends_on", "target": f"c3@{self.pin}"}]}, *extra)
 
-    def test_build_refuses_a_packet_the_receiver_would_misread(self):
+    def entry(self) -> dict:
+        return {"from": "s/a", "via": "depends_on", "target": f"c3@{self.pin}", "reason": HASH_MISMATCH}
+
+    def test_a_mismatched_pin_blocks_when_its_target_is_not_carried(self):
         u = self.unit()
         self.assertEqual([e.cls for e in resolve(u).entries if e.source == "s/a"], ["hash_mismatch"])
-        with self.assertRaises(PacketError) as e:
-            build(u, "go", ["s/a", "c3"])                  # drafts 4 and 5: ready, s/a's pin resolved
-        self.assertIn("known gap", str(e.exception))
-        doc = build(u, "go", ["s/a"])                      # without the root c3 it blocks, as it should
-        self.assertEqual([e["class"] for e in doc["resolution"] if e["from"] == "s/a"], ["unresolved"])
+        doc = build(u, "go", ["s/a", "c3"])                # draft 6 refused it; drafts 4 and 5: ready
+        self.assertEqual(doc["closure"]["left_out"], [self.entry()])
+        self.assertEqual(entries(doc, "s/a"), [(f"c3@{self.pin}", LEFT_OUT, HASH_MISMATCH)])
+        self.assertEqual(doc["status"], NEEDS_CLARIFICATION)
+        self.assertEqual(load(to_json(doc)), doc)
+        md = render_markdown(doc)
+        self.assertIn(f"- [s/a] `c3@{self.pin}` (depends_on) is pinned to a digest that the concept it names "
+                      "does not have; this packet does not carry that concept\n", md)
+        self.assertIn(f"- `s/a` depends_on `c3@{self.pin}`: not included (its pin is not the digest of the "
+                      "concept it names)\n", md)
+
+    def test_without_the_root_concept_the_class_is_the_mismatch(self):
+        doc = build(self.unit(), "go", ["s/a"])            # draft 6: unresolved, not_defined
+        self.assertEqual(entries(doc, "s/a"), [(f"c3@{self.pin}", LEFT_OUT, HASH_MISMATCH)])
         self.assertEqual(doc["status"], NEEDS_CLARIFICATION)
 
-    def test_the_replay_no_longer_meets_it(self):
-        """The reviewer's case: before choice 11, ``load`` rejected this honest packet, because the
-        replay followed the pin to the root c3 and queued it early."""
-        u = self.unit({"id": "x", "relations": [{"type": "depends_on", "target": "c3"}]})
-        with self.assertRaises(PacketError) as e:
-            build(u, "go", ["s/a", "x"])
-        self.assertIn("known gap", str(e.exception))
+    def test_the_reviewers_case_builds_and_loads(self):
+        """Before draft 6's guard, ``load`` rejected this honest packet: its replay followed the pin
+        to the root c3 and queued it early. Draft 6 refused to build it."""
+        doc = build(self.unit({"id": "x", "relations": [{"type": "depends_on", "target": "c3"}]}), "go",
+                    ["s/a", "x"])
+        self.assertEqual([c["id"] for c in doc["concepts"]], ["a", "x", "c3"])
+        self.assertEqual(doc["closure"]["left_out"], [self.entry()])
+        self.assertEqual(load(to_json(doc)), doc)
 
-    @unittest.expectedFailure
-    def test_a_mismatched_pin_still_blocks_when_its_target_is_not_carried(self):
-        """What a fix should give: the packet is built and blocks."""
+    def test_a_carried_mismatched_concept_needs_no_entry(self):
+        """The receiver finds it and recomputes the mismatch itself."""
+        doc = build(self.unit(), "go", ["s/a", "s/c3", "c3"])
+        self.assertEqual(doc["closure"]["left_out"], [])
+        self.assertEqual(entries(doc, "s/a"), [(f"c3@{self.pin}", "hash_mismatch", "s/c3")])
+        self.assertEqual(load(to_json(doc)), doc)
+
+    def test_listed_whatever_the_settings_say(self):
+        for opts in ({"follow": ()}, {"follow": ("related_to",), "text_refs": False}, {"depth": 0},
+                     {"max_concepts": 1}):
+            with self.subTest(**opts):
+                doc = build(self.unit(), "go", ["s/a", "c3"], **opts)
+                self.assertIn(self.entry(), doc["closure"]["left_out"])
+                self.assertEqual(doc["status"], NEEDS_CLARIFICATION)
+                self.assertEqual(load(to_json(doc)), doc)
+
+    def test_the_guard_still_refuses_what_a_receiver_would_misread(self):
+        """Packet choice 10 stays: with closure choice 9 undone, ``build`` refuses again."""
+        def without_choice_9(*args, **kw):
+            cl = closure_module.close(*args, **kw)
+            cl.left_out = [x for x in cl.left_out if x.reason != HASH_MISMATCH]
+            return cl
+
+        with mock.patch("tbs.packet02.close", without_choice_9):
+            with self.assertRaises(PacketError) as e:
+                build(self.unit(), "go", ["s/a", "c3"])
+        self.assertIn("as resolved `c3`, where the workspace reads hash_mismatch `s/c3`, so the packet is not "
+                      "built", str(e.exception))
+
+    def test_load_rejects_an_entry_on_a_package_reference(self):
+        """A package-qualified reference never searches outward, so it gets no entry; a forged one
+        is rejected by the pinned-reference condition alone (session 32's review found it untested)."""
+        std = package.build("std", "1.0.0", [{"id": "rule", "name": "Rule", "definition": "the std rule"}],
+                            exports=["rule"])
+        zero = "sha256:" + "0" * 64
+        u = Unit([{"id": "a", "name": "A", "definition": f"uses [[std:rule@{zero}]]"}],
+                 imports={"std": package.as_unit(std)})
+        doc = build(u, "go", ["a"], packages={"std": std})
+        self.assertEqual(doc["closure"]["left_out"], [])
+        self.assertEqual(doc["status"], NEEDS_CLARIFICATION)
+        forged = json.loads(json.dumps(doc))
+        forged["closure"]["left_out"].append({"from": "a", "via": "text", "target": f"std:rule@{zero}",
+                                              "reason": HASH_MISMATCH})
+        forged["resolution"][0] = {"from": "a", "field": "/definition", "via": "text", "target": f"std:rule@{zero}",
+                                   "class": LEFT_OUT, "flags": [], "reason": HASH_MISMATCH}
+        with self.assertRaisesRegex(PacketError, "needs a pinned reference without a package"):
+            load(rehashed(forged))
+
+    def test_the_guard_refuses_a_blocking_entry_on_a_resolved_reference(self):
+        """A closure defect that gave a resolved reference a ``hash_mismatch`` entry would make the
+        packet block falsely; the guard refuses it (session 32's review found it untested)."""
+        def relabelled(*args, **kw):
+            cl = closure_module.close(*args, **kw)
+            cl.left_out = [dataclasses.replace(x, reason=HASH_MISMATCH) if x.reason == NOT_FOLLOWED else x
+                           for x in cl.left_out]
+            return cl
+
+        u = ws({"id": "a", "relations": [{"type": "related_to", "target": "r"}]}, {"id": "r"})
+        with mock.patch("tbs.packet02.close", relabelled):
+            with self.assertRaisesRegex(PacketError, "as left_out, where the workspace reads resolved `r`"):
+                build(u, "go", ["a"])
+
+    def test_a_wrong_pin_in_the_intent_to_a_cut_primary_is_refused(self):
+        """Session 32's review: packet choice 8 reads an intent reference whose target, without its
+        pin, names a primary the budget cut as ``left_out``, so a wrong pin there gave a ``ready``
+        packet. The parity guard now compares the intent's rows too, and refuses it."""
+        u = ws({"id": "c"})
+        zero = "sha256:" + "0" * 64
+        good = u.digest_of(((), "c"))
+        with self.assertRaisesRegex(PacketError, "read \\[message\\] `c@sha256:0+` as left_out, where the "
+                                                 "workspace reads hash_mismatch `c`"):
+            build(u, f"see [[c@{zero}]]", ["c"], max_concepts=0)
+        with self.assertRaises(PacketError):
+            build(u, f"Ship [[c]] as pinned [[c@{zero}]].", [], max_concepts=0)
+        with self.assertRaises(PacketError):
+            compile_message(f"Ship [[c]] as pinned [[c@{zero}]].", u, max_chars=0)
+        doc = build(u, f"see [[c@{good}]]", ["c"], max_concepts=0)       # a pin that matches: left out
+        self.assertEqual(entries(doc, ""), [(f"c@{good}", LEFT_OUT, BUDGET)])
+        self.assertEqual(load(to_json(doc)), doc)
+        doc = build(u, f"see [[c@{zero}]]", ["c"])                       # no budget: it blocks
+        self.assertEqual([(e["class"], e.get("resolved_to")) for e in doc["resolution"] if not e["from"]],
+                         [("hash_mismatch", "c")])
+        self.assertEqual(doc["status"], NEEDS_CLARIFICATION)
+
+    def test_load_checks_the_entry(self):
+        """Rehashed edits: only what the receiver recomputes can catch them. Dropping the entry and
+        also rewriting the report and the status would load: the mismatch is a sender claim, which
+        a receiver without the mismatched concept cannot recompute (packet choice 11)."""
         doc = build(self.unit(), "go", ["s/a", "c3"])
-        self.assertEqual([e["class"] for e in doc["resolution"] if e["from"] == "s/a"], ["hash_mismatch"])
-        self.assertEqual(doc["status"], NEEDS_CLARIFICATION)
+        forged = json.loads(json.dumps(doc))
+        forged["closure"]["left_out"][0]["reason"] = NOT_FOLLOWED       # depends_on is followed
+        with self.assertRaisesRegex(PacketError, "the closure settings give 'budget'"):
+            load(rehashed(forged))
+        forged = json.loads(json.dumps(doc))
+        del forged["closure"]["left_out"][0]
+        with self.assertRaisesRegex(PacketError, "resolution report differs"):
+            load(rehashed(forged))
+        plain = build(ws({"id": "a", "relations": [{"type": "related_to", "target": "r"}]}, {"id": "r"}),
+                      "go", ["a"])
+        forged = json.loads(json.dumps(plain))
+        forged["closure"]["left_out"][0]["reason"] = HASH_MISMATCH       # r carries no pin
+        with self.assertRaisesRegex(PacketError, "needs a pinned reference without a package"):
+            load(rehashed(forged))
 
 
 def rehashed(doc: dict) -> str:

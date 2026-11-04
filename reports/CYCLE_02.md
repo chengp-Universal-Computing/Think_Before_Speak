@@ -27,16 +27,16 @@ the runner appends its measured record between `runner:begin` and `runner:end` m
 |---|---|---|
 | Concept References | **Parser built** (session 25) | `tbs/references.py`, spec §3 draft 1, 46 shared conformance cases |
 | Dependency Resolution | **Resolver built** (session 26) | `tbs/resolver.py`, `tbs/canonical.py`, spec §4.2 and §4.4 draft 2, EXP-0023 |
-| Lexical Scope | **§4.1 and §4.2 built** (session 26); **§4.3, receiver parity over packets, built** (session 28) | Draft defaults for D1 and D2 implemented, not settled. `tests/test_packet02.py` checks parity on 300 seeded workspaces. |
-| Context Closure | **Built** (session 27), with 0.1 mode. Session 28 added choice 7 (the depth limit). **Session 31** fixed a budget defect: choice 8 lists every reference to a cut concept, where a second reference used to be misread. Receivers now replay the closure (packet choice 9). | `tbs/closure.py`, spec §5 draft 6 (eight choices for the owner), EXP-0025, EXP-0028. D3 and D4 run on their draft defaults. |
+| Lexical Scope | **§4.1 and §4.2 built** (session 26); **§4.3, receiver parity over packets, built** (session 28). **Session 32** closed §4.3's known gap (a mismatched pin read as an outer concept) with a draft default, so `build` refuses none of the property tests' 900 packets. | Draft defaults for D1 and D2 implemented, not settled. `tests/test_packet02.py` checks parity on 300 seeded workspaces, three ways; EXP-0029. |
+| Context Closure | **Built** (session 27), with 0.1 mode. Session 28 added choice 7 (the depth limit). **Session 31** fixed a budget defect: choice 8 lists every reference to a cut concept, where a second reference used to be misread. Receivers now replay the closure (packet choice 9). **Session 32:** choice 9 lists a pin that does not match as `left_out` with reason `hash_mismatch`, which blocks (a draft default). | `tbs/closure.py`, spec §5 draft 7 (nine choices for the owner), EXP-0025, EXP-0028, EXP-0029. D3 and D4 run on their draft defaults. |
 | Recursive Inlining | **Built as a text function** (session 27), and **a packet rendering option**, off by default (session 28) | `tbs/inline.py`, `tests/test_inline.py`, spec §6 draft 3 (four choices). Cost on saved packets not measured: no Cycle 1 packet has an in-text reference. |
 | Portable Representation Packages | **Built** (session 27): `tbs.package/0.1`. The packet's self-contained and pinned modes were built in session 28. | `tbs/package.py`, `tests/test_package.py`, spec §8 draft 3 (five choices for the owner); `tbs/packet02.py` |
 | Chrome MV3 extension | **Both actions built.** Session 28: the manifest (`activeTab` and `scripting` only), the "ask the assistant to clarify first" action, data exported from Python, structural tests and an owner checklist. Session 29: the offline checker `det_v2p`, det_v2 ported with no regexes. In Python it equals det_v2 on 10,220 texts (EXP-0026), and the JavaScript is a line-by-line transcription. No JavaScript has been run: there is no `node`, and `jsc` needs an approval. | `extension/`, `tbs/extension_export.py`, `tbs/candidates/elicitation_det_v2p.py`, `tests/test_extension.py`, `tests/test_det_v2p.py`, `extension/INSTALL.md`; ADR-0004 §4 |
 | Comparison with natural-language baselines | **Pre-registered** (session 27): EXP-0024, arms 1 to 4 and 3L, crossed with the guess instruction. **Driver complete and the dev pipeline run** (session 28; 21 calls, USD 0.15, dev only). Held-out runs not started. | `research/experiments/EXP-0024-cross-context-preregistration.md`, `research/experiments/exp_0024_runs.py`, `research/experiments/EXP-0024/runs/`. D5 is still provisional; linker v1 is spec §3.4 |
 | Installable extension prototype | **Loadable unpacked, not yet verified.** Both actions are built (sessions 28 and 29). The owner checklist in `extension/INSTALL.md` (11 items, with expected outputs) has not been run, nor has the JavaScript parity runner `tests/js/det_v2p_parity.js`. | `extension/` |
-| Verified concept compilation | **Mostly built.** The parser, digest and resolver (session 26); the closure with 0.1 mode, packages and inlining (session 27); `tbs.packet/0.2` with its rendering, receiver parity, inlining as a rendering option, and the CLI's `compile`, `resolve`, `pack` and 0.2 `verify` (session 28). **Session 30:** shared packet cases (13 cases, 22 rejects, 2 accepts; EXP-0027). Writing them found that the intent's references were never read, so `[[ghost]]` compiled `ready`. That is fixed in spec draft 5, §9 choice 8. **Session 31 (EXP-0028):** `load` now checks that the closure is minimal, in breadth-first order and within budget (§9 packet choice 9), so ADR-0004 §3's closure condition is checked by the receiver too, not only in the sender's tests. 2 new cases and 28 rehashed rejects. A receiver that checks only digests passed all 22 of session 30's rejects, and fails 28 of the 50 now. `build` refuses a packet its receiver would misread (§9 choice 10), which keeps a known parity gap (§4.3, mismatched pins) away from receivers. An independent review found 5 more problems, all fixed. No JavaScript port of the packet yet. | The Cycle 1 reference is pinned by `tests/test_cycle1_packets.py`; EXP-0023, EXP-0025, EXP-0027; `tests/test_packet02.py`, `tests/test_cli02.py`, `tests/test_packet_conformance.py`; `docs/protocol/conformance/packets-0.2.json`; spec draft 5 |
+| Verified concept compilation | **Mostly built.** The parser, digest and resolver (session 26); the closure with 0.1 mode, packages and inlining (session 27); `tbs.packet/0.2` with its rendering, receiver parity, inlining as a rendering option, and the CLI's `compile`, `resolve`, `pack` and 0.2 `verify` (session 28). **Session 30:** shared packet cases (13 cases, 22 rejects, 2 accepts; EXP-0027). Writing them found that the intent's references were never read, so `[[ghost]]` compiled `ready`. That is fixed in spec draft 5, §9 choice 8. **Session 31 (EXP-0028):** `load` now checks that the closure is minimal, in breadth-first order and within budget (§9 packet choice 9), so ADR-0004 §3's closure condition is checked by the receiver too, not only in the sender's tests. 2 new cases and 28 rehashed rejects. A receiver that checks only digests passed all 22 of session 30's rejects, and fails 28 of the 50 now. `build` refuses a packet its receiver would misread (§9 choice 10), which keeps a known parity gap (§4.3, mismatched pins) away from receivers. An independent review found 5 more problems, all fixed. **Session 32 (EXP-0029):** the known gap is closed by a draft default (spec §5 closure choice 9, §9 packet choice 11), so `build` no longer refuses it and the receiver reads the block the workspace reads. 2 new cases and 4 rehashed rejects (17 cases, 54 rejects, 32 rehashed), each rejected first by the check it was written for. An independent review found an older intent case (a wrong pin to a budget-cut primary read as `left_out` in a `ready` packet), now refused by `build`, and spurious `cycle` flags, recorded for the owner. No JavaScript port of the packet yet. | The Cycle 1 reference is pinned by `tests/test_cycle1_packets.py`; EXP-0023, EXP-0025, EXP-0027, EXP-0028, EXP-0029; `tests/test_packet02.py`, `tests/test_cli02.py`, `tests/test_packet_conformance.py`; `docs/protocol/conformance/packets-0.2.json`; spec draft 7 |
 | Cross-context communication tests | **Tasks frozen and labelled** (session 28). The dev stage was done in session 27. In session 28 the 8 held-out tasks were authored blind, all accepted with no repair round, and frozen (`research/benchmarks/cross_context_v1/heldout.json`, sha256 `6cbd5e41…`). Section 9's validity checks pass on all 8. The second labeller matched all 55 author referents. The held-out runs come next, in testing_verification. | `research/benchmarks/cross_context.py`, `tbs/linker.py`, EXP-0024 |
-| This report | Sessions 25 to 31 | |
+| This report | Sessions 25 to 32 | |
 
 ## Runner session 25 (2026-11-03): the reference parser (spec §3) and spec draft 1
 
@@ -853,4 +853,97 @@ pre-registration, as its terms require. No held-out content was read.
 **Not done:**
 - any JavaScript;
 - a fix for the §4.3 gap, which is refused, not fixed;
+- the held-out runs of EXP-0024, which belong to testing_verification, from 01:27:46Z.
+
+## Runner session 32 (2026-11-03): draft 6's known gap closed by a draft default
+
+Session 32 ran in the implementation phase from 23:31Z. It made no model calls and used one
+reviewer subagent. ADR-0004 is still **proposed** (line 3), and the session found no owner input:
+the tree started clean at `3c32f4b`, the runner's session 31 commit.
+
+**The task.** Session 31's handoff offered two candidates: the §4.3 known gap (at most a draft
+default) or a JavaScript packet verifier, which sessions cannot run. The gap was taken, because it
+can be built and tested here, and because draft 6 only refused it.
+
+**The gap.** A pinned reference `[[c@sha256:…]]` is `hash_mismatch` when the nearest `c` has
+another digest. If the packet did not carry that `c`, a receiver searched outward. Where the packet
+carried an outer `c` with the pinned digest, it read `resolved`: a `ready` packet in drafts 4 and
+5, refused by `build` in draft 6.
+
+**The draft default (spec draft 7, EXP-0029).**
+- **§5 closure choice 9.** Such a reference is listed as `left_out` with a new reason,
+  `hash_mismatch`, whatever `follow`, `depth` and the budgets say, unless the closure carries the
+  mismatched concept anyway (then the receiver recomputes the mismatch itself).
+- **§9 packet choice 11.** The entry blocks: the report gives class `left_out` with that reason, and
+  the status, the markdown and the parity guard count it as blocking.
+- **Receiver check.** The entry must be on a pinned reference without a package; the existing
+  nearest-scope check applies to it too. The mismatch itself is a sender claim, which can only make
+  a packet block.
+- **Why this of the three fixes draft 6 listed.** It needs no new field and leaves the closure's
+  concepts unchanged under every setting. Carrying the mismatched concept would add a concept the
+  pin says was not meant, with its references, and a budget could still cut it.
+
+**Results** (all commands and outputs are in EXP-0029):
+- `build` builds the known case, which blocks and loads. The three property tests (900 packets)
+  now expect no refusal from `build`, and get none. Their checks on 3,000 further seeds each
+  (9,000 packets, `python3 -m research.experiments.exp_0029_sweep`) found no problem: no refusal,
+  every packet loads, every carried reference agrees with the workspace.
+- **How often the gap occurs.** On those 900 packets, 97 carry a `hash_mismatch` entry (112
+  entries). Without the entry, 111 of those references read as `unresolved` in the packet and 1 as
+  `resolved`: seed 98, the one packet draft 6 refused. So the misreading itself was rare there (1
+  in 900); the entry gives all 112 references the class the workspace gives. (A first version of
+  the measuring script replayed one test's draws wrongly and gave 94 and 110; the review found it.)
+- **Shared cases:** 2 new cases and 4 rehashed rejects, written by hand; the expectations matched
+  on the first run. 17 cases, 54 rejects (32 rehashed), 2 accepts. A digest-only receiver accepts
+  all 4 new rejects. Each is rejected first by the check it was written for. Each of five planted
+  faults breaks a shared case: closure choice 9 removed, packet choice 11 removed, the
+  pinned-reference check disabled, the entry accepted only on a followed reference, and a receiver
+  that does not know the reason.
+- **Nothing else moved.** The 15 existing shared cases and their pinned blocks are unchanged.
+  Before the new cases were added, EXP-0028's mutation script printed the same results as in
+  session 31; its defect-rate script still does.
+- **A side effect, found and removed.** A probe showed that the rule broke 0.1 mode's match with
+  the Cycle 1 composer for a wrong pin at depth 1 (the "closure depth 1" note was lost). Cycle 1
+  has no pins, so no Cycle 1 packet changed. `compose_01` now leaves the rule out
+  (`list_mismatches=False`), and a test holds four pinned cases. A correct pin already differed
+  before this session: the closure follows it.
+- **EXP-0024 is unaffected.** No task has a pinned reference. The fingerprint printed EXP-0027's
+  four lines after the change, so `build` built all 20 arm-3 and arm-3L packets byte-identically.
+  The change is recorded in the pre-registration. No held-out content was read.
+
+**Independent review** (one subagent, given the diff and the spec, not this session's conclusions;
+about 17 minutes, 227,329 tokens, which the ledger misses).
+- **Its method.** A 30,000-case fuzz heavy in shadowing (4,457 packets with 5,887 entries) and
+  targeted probes. It found no defect in the new rule: no refusal, no rejection, and no concept
+  reference read differently from the workspace.
+- **What it found.**
+  1. **A wrong pin in the intent to a primary the budget cut gave a `ready` packet.** This is
+     older than draft 7: packet choice 8 matches cut primaries without the pin, and the parity
+     guard skipped the intent. In its fuzz: 114 such packets.
+     - Now `build` refuses them: the guard compares the intent's rows too.
+     - A faithful form is left to the owner.
+  2. **Spurious `cycle` flags.** A packet's cycle graph includes left-out references' edges as
+     the packet resolves them. Older than draft 7 and for every left-out reason. It does not
+     change a class or the status. Recorded in spec §4.3, not fixed.
+  3. **The first measurement replayed one property test's draws wrongly.** Corrected above.
+  4. **Three checks had no test.** All three now do: the package condition, the guard's
+     non-blocking condition, and a shared case under `follow: []`.
+  5. **Two spec wordings.** Fixed.
+
+  Each finding was reproduced before it was acted on.
+
+**Tests and gates, on the final tree** (finished 00:10:45Z on 2026-11-04):
+- `python3 -m unittest discover -s tests -t .` ran 560 tests, OK, with 1 skipped (the opt-in
+  JavaScript engine test). No expected failure is left.
+- `python3 -m gates check` passed all 5 gates, with F1 0.9388, equal to the champion.
+- The EXP-0024 fingerprint printed EXP-0027's four lines after the last code change. The shared
+  packet comparison has no mismatches (17 cases, 54 rejects, 2 accepts).
+- The records: EXP-0029, spec draft 7, and the session 32 addendum in EXP-0024's
+  pre-registration.
+- After the records were finished, `python3 -m gates check` was run once more, finishing at
+  00:12:50Z. All 5 gates passed again (560 tests).
+
+**Not done:**
+- any JavaScript;
+- a faithful form for the intent case, or a fix for the cycle flags (both owner choices);
 - the held-out runs of EXP-0024, which belong to testing_verification, from 01:27:46Z.

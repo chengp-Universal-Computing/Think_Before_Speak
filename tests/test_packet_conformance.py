@@ -46,8 +46,8 @@ class SharedPacketCases(unittest.TestCase):
         self.assertEqual(d["schema"], "tbs.conformance.packet/0.2")
         names = [c["name"] for c in d["cases"] + d["rejects"] + d["accepts"]]
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual((len(d["cases"]), len(d["rejects"]), len(d["accepts"])), (15, 50, 2))
-        self.assertEqual(sum(bool(r.get("rehash")) for r in d["rejects"]), 28)       # session 31
+        self.assertEqual((len(d["cases"]), len(d["rejects"]), len(d["accepts"])), (17, 54, 2))
+        self.assertEqual(sum(bool(r.get("rehash")) for r in d["rejects"]), 32)       # session 32 (EXP-0029)
         statuses = {c["expect"]["status"] for c in d["cases"]}
         classes = {e["class"] for c in d["cases"] for e in c["expect"]["resolution"]}
         reasons = {e.get("reason") for c in d["cases"] for e in c["expect"]["resolution"]}
@@ -55,8 +55,8 @@ class SharedPacketCases(unittest.TestCase):
         self.assertEqual(statuses, {"ready", "needs_clarification"})
         self.assertEqual(classes, {"resolved", "unresolved", "ambiguous", "hash_mismatch", "left_out"})
         self.assertLessEqual({"not_defined", "not_visible", "not_exported", "malformed", "not_followed",
-                              "depth", "budget"}, reasons)
-        self.assertEqual(left, {"not_followed", "depth", "budget"})
+                              "depth", "budget", "hash_mismatch"}, reasons)
+        self.assertEqual(left, {"not_followed", "depth", "budget", "hash_mismatch"})
 
     def test_sender_side_matches_the_hand_written_expectations(self):
         for name, case in self.cases.items():

@@ -6,12 +6,14 @@ import random
 import unittest
 
 from research.benchmarks.paired_handoff import build_packet
-from tbs.closure import (BUDGET, DEPTH, MODE_01, NOT_FOLLOWED, close, compose_01)
+from tbs.closure import (BUDGET, DEPTH, HASH_MISMATCH, MODE_01, NOT_FOLLOWED, close, compose_01)
 from tbs.composer import Composer
 from tbs.concept import RELATION_TYPES, Concept, Relation
 from tbs.resolver import Unit
 from tbs.workspace import Workspace
 from tests.test_cycle1_packets import saved_packets
+
+ZERO_PIN = "sha256:" + "0" * 64
 
 
 def random_workspace(rng: random.Random, n: int) -> Workspace:
@@ -71,6 +73,23 @@ class ZeroOneMode(unittest.TestCase):
         self.assertEqual(MODE_01["depth"], 1)
         self.assertFalse(MODE_01["text_refs"])
         self.assertEqual(tuple(MODE_01["follow"]), RELATION_TYPES)
+
+    def test_pinned_targets(self):
+        """Cycle 1 had no pins; its composer reads a pinned target as an undefined id. 0.1 mode
+        leaves out choice 9 (session 32), so a pin that does not match still gives Cycle 1's notes,
+        at depth 0 and at depth 1. A pin that matches is followed: a difference older than choice 9."""
+        good = Unit([Concept(id="c", name="C", definition="C.")]).digest_of(((), "c"))
+        for pin, where, same in ((ZERO_PIN, "a", True), (ZERO_PIN, "b", True), (good, "b", True),
+                                 (good, "a", False)):
+            with self.subTest(pin=pin[:12], where=where):
+                rel = {"a": [Relation(type="depends_on", target="b")], "b": []}
+                rel[where].append(Relation(type="depends_on", target="c@" + pin))
+                ws = Workspace()
+                for cid in ("a", "b"):
+                    ws.add(Concept(id=cid, name=cid.upper(), definition="x", relations=rel[cid]))
+                ws.add(Concept(id="c", name="C", definition="C."))
+                want = Composer(ws).compose("go", ["a"])
+                self.assertEqual(compose_01(ws, "go", ["a"]).to_json() == want.to_json(), same)
 
 
 def unit(*concepts: dict) -> Unit:
@@ -145,6 +164,29 @@ class Reasons(unittest.TestCase):
                           ("d", "depends_on", "big", BUDGET)])
         cl = close(u, ["a", "big", "d"])                     # no budget: nothing is listed
         self.assertEqual(cl.left_out, [])
+
+    def test_a_pin_that_does_not_match_is_listed(self):
+        """Choice 9 (draft 7): never followed, listed as ``hash_mismatch`` under any setting, still
+        unresolved, and dropped when the closure carries the mismatched concept anyway."""
+        root_c = unit({"id": "c", "scope": ["s"]}, {"id": "c"}).digest_of(((), "c"))
+        u = unit({"id": "a", "scope": ["s"], "relations": [{"type": "depends_on", "target": f"c@{root_c}"},
+                                                           {"type": "related_to", "target": "b"}]},
+                 {"id": "b", "definition": f"also [[c@{root_c}]]"}, {"id": "c", "scope": ["s"]}, {"id": "c"})
+        want = [("s/a", "depends_on", f"c@{root_c}", HASH_MISMATCH, (("s",), "c"))]
+        for opts in ({}, {"follow": ()}, {"depth": 0}, {"max_concepts": 1}):
+            with self.subTest(**opts):
+                cl = close(u, ["s/a"], **opts)
+                self.assertEqual([k[1] for k in cl.concepts], ["a"])
+                self.assertEqual([(x.source, x.via, x.target, x.reason, x.found) for x in cl.left_out
+                                  if x.reason == HASH_MISMATCH], want)
+                self.assertEqual([(x.source, x.resolution.cls) for x in cl.unresolved], [("s/a", "hash_mismatch")])
+        # From the root, b's pin finds the root c, whose digest it is: resolved, not listed.
+        cl = close(u, ["s/a", "b"], follow=("depends_on", "related_to"))
+        self.assertEqual([k for k in cl.concepts], [(("s",), "a"), ((), "b"), ((), "c")])
+        self.assertEqual([x.reason for x in cl.left_out], [HASH_MISMATCH])
+        cl = close(u, ["s/a", "s/c"])                             # carried anyway: no entry
+        self.assertEqual([(x.target, x.reason) for x in cl.left_out], [("b", NOT_FOLLOWED)])
+        self.assertEqual([(x.source, x.resolution.cls) for x in cl.unresolved], [("s/a", "hash_mismatch")])
 
     def test_char_budget_needs_a_measure(self):
         u = unit({"id": "a", "relations": [{"type": "depends_on", "target": "b"}]}, {"id": "b"})

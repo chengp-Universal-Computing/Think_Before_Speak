@@ -647,6 +647,34 @@ EXP-0028.
 
   Unchanged: `tbs/inline.py` `395b97d1…` and `research/experiments/exp_0024_runs.py` `428f9981…`.
 
+**A later change to `tbs/closure.py` and `tbs/packet02.py`, recorded as the list above requires**
+(runner session 32, from about 23:35Z, before any held-out call). The details are in EXP-0029.
+- **What changed** (spec draft 7, a draft default). §5 closure choice 9: a reference whose pin is
+  not the digest of the workspace concept it finds is listed as `left_out` with reason
+  `hash_mismatch` when the packet does not carry that concept. §9 packet choice 11: that entry
+  blocks. This closes the known gap of draft 6, so `build` no longer refuses that case. After an
+  independent review, `build`'s parity guard (§9 packet choice 10) also compares the intent's
+  references, and refuses a wrong pin in the intent to a primary the budget cut. `compose_01`
+  (0.1 mode) does not apply the new rule.
+- **What it does to this experiment: nothing, as measured.**
+  - No message or concept of `dev.json` or `heldout.json` has a pinned reference, so no arm-3 or
+    arm-3L packet can have such an entry. Counted without printing content: neither file contains
+    `@sha256:` or `[[` (0 and 0 in each).
+  - `python3 -m research.experiments.exp_0024_packet_fingerprint` was run after each change,
+    including the last (the guard). It printed the four lines recorded in EXP-0027: dev arm 3
+    `7b0144c7…`, arm 3L `1e9e3031…`; held-out arm 3 `167a87f3…`, arm 3L `4a433520…`. So `build`
+    built every packet byte-identically and refused none. No message has a `[[` reference, so the
+    intent comparison has nothing to refuse there.
+  - All 20 packets still load (`python3 -m research.experiments.exp_0028_mutations`, counts
+    only). No held-out content was read.
+- **Hashes now** (sha256), superseding `de5512e2…` and `66a13d38…`:
+  - `tbs/closure.py` `22b1e411970a65f509b7687aa929de468f2dd868d2dad41df248e4240c744755`;
+  - `tbs/packet02.py` `c20476d4da1c6feeccfd6a07aa426f07293e738313b2af9eb1bd04d3d7286026`;
+  - `tests/test_packet02.py` `8fc7b92bb823…` (50 tests, no expected failure);
+  - `tests/test_closure.py` `fc437b338a34…`.
+
+  Unchanged: `tbs/inline.py` `395b97d1…` and `research/experiments/exp_0024_runs.py` `428f9981…`.
+
 **Second labeller launched at about 21:28Z.** One fresh general-purpose subagent (default model)
 runs in the background. Its prompt names only the filled brief, the view and its output file,
 `orchestrator/state/cc_v1/labels.json`. It also says to run no command and to reply with only the

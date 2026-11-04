@@ -71,10 +71,20 @@ is for the owner to confirm.
     carries an import no reference uses. ``build`` refuses settings ``load`` would reject. Until
     draft 6, a packet with its digest recomputed could carry an unreachable concept and load.
 11. **``build`` refuses a packet its receiver would misread** (spec 9, packet choice 10, draft
-    6, interim; ``_parity_problem``): every reference of a carried concept must read in the
-    packet as in the workspace (the same local concept or ``left_out``, an import, or still
-    blocking). The known case that fails is spec 4.3's known gap, a pin whose nearest target has
-    another digest and is not carried.
+    6; ``_parity_problem``): every reference of a carried concept must read in the packet as in
+    the workspace (the same local concept or ``left_out``, an import, or still blocking). In
+    draft 6 the one known case that failed was spec 4.3's known gap, a pin whose nearest target
+    has another digest and is not carried. Choice 12 closes it; the guard stays. Since session 32
+    it compares the intent's rows too, and refuses a wrong pin in the intent to a primary the
+    budget cut, which choice 9 reads as ``left_out`` (found by session 32's review).
+12. **A ``left_out`` entry with reason ``hash_mismatch`` blocks** (spec 9, packet choice 11,
+    draft 7, a draft default; spec 5, closure choice 9). The closure lists a reference whose pin
+    is not the digest of the workspace concept it finds, when the packet does not carry that
+    concept. The packet reads it as ``left_out`` with that reason, and it blocks like the
+    resolver's blocking classes, so a receiver cannot read it as another concept further out.
+    The receiver cannot recompute the mismatch, so the entry is a sender claim that can only
+    make a packet block. ``load`` checks that it is on a pinned reference without a package and
+    lets it stand whatever the settings say.
 
 Deterministic; no model calls.
 """
@@ -86,7 +96,8 @@ from collections import Counter
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from tbs.canonical import concept_digest, digest
-from tbs.closure import BUDGET, DEFAULT_FOLLOW, DEPTH, NOT_FOLLOWED, TEXT, Closure, _primary_key, close
+from tbs.closure import (BUDGET, DEFAULT_FOLLOW, DEPTH, HASH_MISMATCH, NOT_FOLLOWED, TEXT, Closure, _primary_key,
+                         close)
 from tbs.concept import RELATION_TYPES
 from tbs.package import CONCEPT_SCHEMA, as_unit, concept_document
 from tbs.references import parse_target, scan_text
@@ -109,7 +120,8 @@ INTENT_FIELD = "/intent"
 READY, NEEDS_CLARIFICATION = "ready", "needs_clarification"
 
 REASON_WORDS = {NOT_FOLLOWED: "this kind of reference is not followed",
-                DEPTH: "beyond the depth limit", BUDGET: "over the size budget"}
+                DEPTH: "beyond the depth limit", BUDGET: "over the size budget",
+                HASH_MISMATCH: "its pin is not the digest of the concept it names"}
 UNRESOLVED_WORDS = {"not_defined": "is not defined in this packet",
                     "not_imported": "names a package this packet does not import",
                     "not_exported": "is not exported by its package",
@@ -118,6 +130,12 @@ UNRESOLVED_WORDS = {"not_defined": "is not defined in this packet",
 
 class PacketError(ValueError):
     """A packet document that is malformed or does not verify."""
+
+
+def blocks(entry: Mapping[str, Any]) -> bool:
+    """Whether a resolution entry of a packet blocks: a blocking class (spec 4.2), or a
+    ``left_out`` entry with reason ``hash_mismatch`` (choice 12)."""
+    return entry["class"] in BLOCKING or (entry["class"] == LEFT_OUT and entry.get("reason") == HASH_MISMATCH)
 
 
 # ---------------------------------------------------------------------------- building
@@ -222,34 +240,44 @@ def _import_entries(unit: Unit, cl: Closure, packages: Mapping[str, Mapping[str,
 
 
 def _parity_problem(unit: Unit, doc: Mapping[str, Any], resolution: Sequence[Mapping[str, Any]]) -> str:
-    """Choice 11 (spec 4.3, draft 6, interim): why the receiver would read a reference of a
-    carried concept differently from the sender's workspace, or ``""``. A workspace reference
-    that resolves locally must resolve to the same concept in the packet, or be ``left_out``
-    when that concept is not carried; one that resolves to an import must resolve; one that
-    blocks must still block. The known case that fails is a pin whose nearest target has another
-    digest and is not carried (spec 4.3, "A known gap"): ``build`` refuses it rather than send a
-    packet that reads it as resolved."""
+    """Choice 11 (spec 4.3; spec 9, packet choice 10, draft 6): why the receiver would read a
+    reference of a carried concept differently from the sender's workspace, or ``""``. A
+    workspace reference that resolves locally must resolve to the same concept in the packet, or
+    be ``left_out`` (for a reason that does not block) when that concept is not carried; one
+    that resolves to an import must resolve; one that blocks must still block (choice 12 counts
+    a ``hash_mismatch`` entry as blocking). Draft 6's known gap, a pin whose nearest target has
+    another digest and is not carried, failed here; closure choice 9 (draft 7) lists it instead.
+    The intent's rows are compared too (session 32): a pinned intent reference whose target, without
+    the pin, names a primary the budget cut reads ``left_out`` (choice 9), so when its pin does not
+    match, ``build`` refuses the packet. That is the one case known to fail now. The guard stays,
+    so that a packet that would be misread is refused rather than sent."""
     carried = {qualified((tuple(c["scope"]), c["id"])) for c in doc["concepts"]}
     packet = [e for e in resolution if e["from"]]
     workspace = [w for w in resolve(unit).entries if w.source in carried]
     if [(e["from"], e["field"], e["via"], e["target"]) for e in packet] != \
             [(w.source, w.field, w.via, w.target) for w in workspace]:
         return "the packet's references differ from the workspace's (spec 4.3)"
-    for e, w in zip(packet, workspace):
-        res = w.resolution
-        if w.cls == "resolved" and not res.found[0]:
+    # Session 32: the intent's rows too (choice 9). A pinned intent reference whose target names
+    # a primary the budget cut reads left_out there, whatever its pin (EXP-0029, review).
+    intent = [e for e in resolution if not e["from"]]
+    named = intent_references(unit, doc["intent"])
+    if [e["target"] for e in intent] != [t for t, _r in named]:
+        return "the packet's intent references differ from the workspace's (spec 4.3)"
+    rows = [(e, w.resolution, f"`{w.source}` {w.via} `{w.target}`") for e, w in zip(packet, workspace)]
+    rows += [(e, res, f"[message] `{t}`") for e, (t, res) in zip(intent, named)]
+    for e, res, ref in rows:
+        if res.cls == "resolved" and not res.found[0]:
             ok = (e["class"] == "resolved" and e.get("resolved_to") == res.resolved_to
-                  if res.resolved_to in carried else e["class"] == LEFT_OUT)
-        elif w.cls == "resolved":
+                  if res.resolved_to in carried else e["class"] == LEFT_OUT and not blocks(e))
+        elif res.cls == "resolved":
             ok = e["class"] == "resolved"
         else:
-            ok = e["class"] in BLOCKING
+            ok = blocks(e)
         if not ok:
             got = e["class"] + (f" `{e['resolved_to']}`" if e.get("resolved_to") else "")
-            want = w.cls + (f" `{res.resolved_to}`" if res.found else "")
-            return (f"the receiver would read `{w.source}` {w.via} `{w.target}` as {got}, where the "
-                    f"workspace reads {want}; spec 4.3 has no faithful form for this yet (a known gap), "
-                    f"so the packet is not built")
+            want = res.cls + (f" `{res.resolved_to}`" if res.found else "")
+            return (f"the receiver would read {ref} as {got}, where the workspace reads {want}, so the "
+                    f"packet is not built (spec 4.3; spec 9, packet choice 10)")
     return ""
 
 
@@ -336,7 +364,7 @@ def status(doc: Mapping[str, Any], resolution: Iterable[Mapping[str, Any]]) -> s
     blocks, or the message has an open mention (spec 9, D8)."""
     blocked = (doc["mentions"] or open_questions(doc["concepts"])
                or any(not c["definition"].strip() for c in doc["concepts"])
-               or any(e["class"] in BLOCKING for e in resolution))
+               or any(blocks(e) for e in resolution))
     return NEEDS_CLARIFICATION if blocked else READY
 
 
@@ -498,7 +526,8 @@ def verify_closure(doc: Mapping[str, Any], unit: Unit) -> None:
     The search is replayed over the carried concepts. A reference that matches a ``left_out``
     entry (on ``from``, ``via`` and ``target``) is not followed, and the entry's reason must be
     the one the settings give it: ``not_followed`` for a reference outside ``follow``, ``depth``
-    for a followed one at the depth limit, otherwise ``budget``. Concepts cut by a budget take no
+    for a followed one at the depth limit, otherwise ``budget``; or ``hash_mismatch`` on a pinned
+    reference without a package, whatever the settings (choice 12). Concepts cut by a budget take no
     part in the order of the others, so the replay must give the carried concepts in their
     order. Then: every ``left_out`` entry belongs to a reference a carried concept makes (or is a
     primary cut by a budget); a budget entry needs a budget; the carried concepts fit the
@@ -551,6 +580,12 @@ def verify_closure(doc: Mapping[str, Any], unit: Unit) -> None:
             triple = (src, via, target)
             if triple in entries:
                 want = NOT_FOLLOWED if not followed else DEPTH if at_limit else BUDGET
+                if entries[triple] == HASH_MISMATCH:      # choice 12: a pinned reference, any settings
+                    pin = parse_target(target)
+                    if pin is None or not pin.digest or pin.package:
+                        raise PacketError(f"left_out `{src}` {via} `{target}` gives reason 'hash_mismatch', "
+                                          "which needs a pinned reference without a package")
+                    want = HASH_MISMATCH
                 if entries[triple] != want or (want == BUDGET and not budget):
                     raise PacketError(f"left_out `{src}` {via} `{target}` gives reason "
                                       f"{entries[triple]!r}; the closure settings give {want!r}"
@@ -659,7 +694,7 @@ def render_markdown(doc: Mapping[str, Any], packages: Mapping[str, Mapping[str, 
                 lines.append(f"- [{qualified((tuple(c['scope']), c['id']))}] needs a definition")
         carried = {i["name"] for i in doc["imports"] if "concepts" in i}
         for e in resolution:
-            if e["class"] in BLOCKING:
+            if blocks(e):
                 lines.append(f"- [{e['from'] or 'message'}] {_blocking_words(e, carried)}")
         lines.append("")
     if doc["concepts"]:
@@ -751,6 +786,9 @@ def _blocking_words(e: Mapping[str, Any], carried: set[str] = frozenset()) -> st
         return f"{ref} could mean " + " or ".join(f"`{c}`" for c in e.get("candidates", []))
     if e["class"] == "hash_mismatch":
         return f"{ref} is pinned to a digest that `{e.get('resolved_to', '')}` does not have"
+    if e["class"] == LEFT_OUT:                    # choice 12: reason hash_mismatch
+        return (f"{ref} is pinned to a digest that the concept it names does not have; this packet "
+                f"does not carry that concept")
     if e.get("reason") == "not_visible":
         return f"{ref} is defined at `{e['candidates'][0]}`, which is not visible from here"
     return f"{ref} {UNRESOLVED_WORDS.get(e.get('reason', ''), 'does not resolve')}"

@@ -11,7 +11,16 @@ resolved by the resolver (spec section 4):
 - one that does not resolve (``unresolved``, ``ambiguous``, ``hash_mismatch``) goes to
   ``unresolved``, which makes a packet ``needs_clarification``;
 - what is left out is listed with a reason: ``not_followed`` (a relation type outside ``follow``,
-  or an in-text reference with ``text_refs`` off), ``depth`` or ``budget``.
+  or an in-text reference with ``text_refs`` off), ``depth``, ``budget`` or ``hash_mismatch``.
+
+**A pin that does not match** (spec section 5, choice 9, draft 7, a draft default for the
+owner). A reference whose pin is not the digest of the workspace concept it finds
+(``hash_mismatch``, that concept not an import) is never followed. It is listed as
+``hash_mismatch`` whatever ``follow``, the depth limit and the budgets say, unless the closure
+carries that concept anyway (then a receiver finds it and recomputes the mismatch). A packet
+reads such an entry as blocking (spec section 9, packet choice 11). Without it, a receiver whose
+packet lacks the mismatched concept searched outward, and could find a carried concept with the
+same id whose digest is the pin, and read ``resolved`` (spec section 4.3, the known gap of draft 6).
 
 A ``left_out`` entry is kept only if its target is not in the final closure, so that "left out"
 means left out. Entries are in discovery order. Every followed reference to a concept the budget
@@ -27,7 +36,10 @@ reference whose target it does not carry (spec section 4.3).
 **0.1 mode** (``MODE_01``: all seven relation types, depth 1, no in-text references, no budgets)
 reproduces the Cycle 1 composer (``tbs.composer.Composer.compose``) exactly, notes included:
 ``compose_01`` returns the same ``ConceptPacket``. ``tests/test_closure.py`` checks this on
-seeded random workspaces and on every saved Cycle 1 sender packet. This module does not change
+seeded random workspaces and on every saved Cycle 1 sender packet. ``compose_01`` does not apply
+choice 9 (``list_mismatches=False``). Cycle 1 had no pins. Its composer reads any pinned target
+as an undefined id, so 0.1 mode matches it for a pin that does not match, but not for one that
+does: the 0.2 resolver resolves that one, and the closure follows it. This module does not change
 ``tbs.composer``; the runner's 0.1 path is untouched.
 
 Budget cut order is breadth-first (D4's draft default). ``max_chars`` needs a ``measure``
@@ -46,6 +58,7 @@ from tbs.resolver import Key, Resolution, Unit, ordered_references, qualified, r
 DEFAULT_FOLLOW = ("depends_on", "part_of", "refines")
 TEXT = "text"
 NOT_FOLLOWED, DEPTH, BUDGET = "not_followed", "depth", "budget"
+HASH_MISMATCH = "hash_mismatch"     # choice 9 (draft 7): a pin that is not the found concept's digest
 #: Cycle 1's behaviour (spec section 5, "0.1 mode").
 MODE_01 = {"follow": RELATION_TYPES, "text_refs": False, "depth": 1, "max_concepts": None,
            "max_chars": None}
@@ -58,7 +71,7 @@ class LeftOut:
     source: str        # qualified key of the concept holding the reference ("" for a primary)
     via: str           # relation type, "text", or "primary" for a primary cut by a budget
     target: str        # the reference target as written
-    reason: str        # not_followed | depth | budget
+    reason: str        # not_followed | depth | budget | hash_mismatch
     found: Key | None = None   # the workspace concept it resolves to, if any
 
     def to_dict(self) -> dict[str, str]:
@@ -109,8 +122,11 @@ def _primary_key(unit: Unit, p: Key | str) -> Key:
 def close(unit: Unit, primaries: Sequence[Key | str], follow: Iterable[str] = DEFAULT_FOLLOW,
           text_refs: bool = True, depth: int | None = None, max_concepts: int | None = None,
           max_chars: int | None = None,
-          measure: Callable[[Sequence[Key]], int] | None = None) -> Closure:
-    """The closure of ``primaries`` in ``unit`` (spec section 5)."""
+          measure: Callable[[Sequence[Key]], int] | None = None, *,
+          list_mismatches: bool = True) -> Closure:
+    """The closure of ``primaries`` in ``unit`` (spec section 5). ``list_mismatches=False`` leaves
+    out choice 9, as ``compose_01`` does: Cycle 1 had no pins, and its composer reads a pinned
+    target as an undefined id, which draft 6's closure matched for a pin that does not match."""
     follow = tuple(follow)
     if max_chars is not None and measure is None:
         raise ValueError("max_chars needs a measure callback (characters depend on the rendering)")
@@ -148,6 +164,10 @@ def close(unit: Unit, primaries: Sequence[Key | str], follow: Iterable[str] = DE
             if res.cls == "resolved" and res.found and res.found[0]:
                 if res.found not in out.imports:
                     out.imports.append(res.found)
+                continue
+            if list_mismatches and res.cls == HASH_MISMATCH and res.found and not res.found[0]:   # choice 9
+                pending.append(LeftOut(src, rvia, target, HASH_MISMATCH, res.found[1]))
+                out.unresolved.append(Unresolved(src, ptr, rvia, target, res, level))
                 continue
             if depth is not None and level >= depth:
                 if followed:
@@ -221,7 +241,7 @@ def compose_01(workspace: Any, intent: str, concept_ids: Iterable[str], sender: 
     concepts = {c.id: c for c in workspace.concepts.values()} if hasattr(workspace, "concepts") \
         else {c.id: c for c in workspace}
     unit = Unit(concepts.values())
-    cl = close(unit, [((), cid) for cid in primary], **MODE_01)
+    cl = close(unit, [((), cid) for cid in primary], list_mismatches=False, **MODE_01)
     return ConceptPacket(intent=intent, concepts=[concepts[k[1]] for k in cl.concepts],
                          primary=primary, sender=sender, receiver=receiver,
                          notes=[*notes, *notes_01(cl)])

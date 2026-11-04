@@ -3261,6 +3261,363 @@
           "hash": "sha256:756f89387f90afc5de255cccad5224030334dd1ad2308ca66dcec3601dc2ff44"
         }
       }
+    },
+    {
+      "name": "pinned-reference-whose-nearest-target-has-another-digest",
+      "about": "Closure choice 9 and packet choice 11 (draft 7, a draft default). From s/a, c@<digest of the root c> finds s/c first, and s/c's digest is not the pin: hash_mismatch. The packet does not carry s/c, so the closure lists the reference as left_out with reason hash_mismatch, and the packet blocks. In drafts 4 and 5 a receiver read it as the root c, which the packet carries, in a ready packet; draft 6 refused to build the packet.",
+      "concepts": [
+        {
+          "id": "c",
+          "name": "C",
+          "definition": "C."
+        },
+        {
+          "id": "c",
+          "name": "C in s",
+          "definition": "The c of section s.",
+          "scope": [
+            "s"
+          ]
+        },
+        {
+          "id": "a",
+          "name": "A",
+          "definition": "A.",
+          "scope": [
+            "s"
+          ],
+          "relations": [
+            {
+              "type": "depends_on",
+              "target": "c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301"
+            }
+          ]
+        }
+      ],
+      "build": {
+        "intent": "Go.",
+        "primary": [
+          "s/a",
+          "c"
+        ]
+      },
+      "expect": {
+        "primary": [
+          "s/a",
+          "c"
+        ],
+        "concepts": [
+          "s/a",
+          "c"
+        ],
+        "imports": [],
+        "closure": {
+          "follow": [
+            "depends_on",
+            "part_of",
+            "refines"
+          ],
+          "text_refs": true,
+          "depth": null,
+          "max_concepts": null,
+          "max_chars": null,
+          "left_out": [
+            {
+              "from": "s/a",
+              "via": "depends_on",
+              "target": "c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301",
+              "reason": "hash_mismatch"
+            }
+          ]
+        },
+        "resolution": [
+          {
+            "from": "s/a",
+            "field": "/relations/0/target",
+            "via": "depends_on",
+            "target": "c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301",
+            "class": "left_out",
+            "flags": [],
+            "reason": "hash_mismatch"
+          }
+        ],
+        "mentions": [],
+        "open_questions": [],
+        "status": "needs_clarification"
+      },
+      "pinned": {
+        "hash": "sha256:d62444471fe8fd373feb47c5189af2261ed79a35d0ff450ffd2eb48dfa50bfa1",
+        "file_sha256": "492e7c29a91b8dfa906af8b07525454f83bc90e8036518c5ec0819aa84260924",
+        "markdown": "# TBS Packet: Go.\n\n- status: **needs_clarification**\n- hash: `sha256:d62444471fe8fd373feb47c5189af2261ed79a35d0ff450ffd2eb48dfa50bfa1`\n\n## Clarify before acting\n- [s/a] `c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301` (depends_on) is pinned to a digest that the concept it names does not have; this packet does not carry that concept\n\n## Concepts\n### A `s/a` · term\nA.\n- depends_on -> `c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301`\n\n### C `c` · term\nC.\n\n## Left out\n- `s/a` depends_on `c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301`: not included (its pin is not the digest of the concept it names)\n",
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "Go.",
+          "sender": "",
+          "receiver": "",
+          "status": "needs_clarification",
+          "primary": [
+            "s/a",
+            "c"
+          ],
+          "concepts": [
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "a",
+              "name": "A",
+              "kind": "term",
+              "definition": "A.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [
+                {
+                  "type": "depends_on",
+                  "target": "c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301"
+                }
+              ],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [
+                "s"
+              ],
+              "aliases": [],
+              "hash": "sha256:616683c9ad964262a76bdb88a488a45044544a0a2a27781b203fbe1338d925f8"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "c",
+              "name": "C",
+              "kind": "term",
+              "definition": "C.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301"
+            }
+          ],
+          "imports": [],
+          "closure": {
+            "follow": [
+              "depends_on",
+              "part_of",
+              "refines"
+            ],
+            "text_refs": true,
+            "depth": null,
+            "max_concepts": null,
+            "max_chars": null,
+            "left_out": [
+              {
+                "from": "s/a",
+                "via": "depends_on",
+                "target": "c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301",
+                "reason": "hash_mismatch"
+              }
+            ]
+          },
+          "resolution": [
+            {
+              "from": "s/a",
+              "field": "/relations/0/target",
+              "via": "depends_on",
+              "target": "c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301",
+              "class": "left_out",
+              "flags": [],
+              "reason": "hash_mismatch"
+            }
+          ],
+          "mentions": [],
+          "open_questions": [],
+          "notes": [],
+          "hash": "sha256:d62444471fe8fd373feb47c5189af2261ed79a35d0ff450ffd2eb48dfa50bfa1"
+        }
+      }
+    },
+    {
+      "name": "pinned-reference-whose-nearest-target-has-another-digest-not-followed",
+      "about": "Closure choice 9 and packet choice 11 (draft 7) under follow []: s/a's depends_on is not followed, and its pin that does not match is still listed as hash_mismatch, and blocks.",
+      "concepts": [
+        {
+          "id": "c",
+          "name": "C",
+          "definition": "C."
+        },
+        {
+          "id": "c",
+          "name": "C in s",
+          "definition": "The c of section s.",
+          "scope": [
+            "s"
+          ]
+        },
+        {
+          "id": "a",
+          "name": "A",
+          "definition": "A.",
+          "scope": [
+            "s"
+          ],
+          "relations": [
+            {
+              "type": "depends_on",
+              "target": "c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301"
+            }
+          ]
+        }
+      ],
+      "build": {
+        "intent": "Go.",
+        "primary": [
+          "s/a",
+          "c"
+        ],
+        "follow": []
+      },
+      "expect": {
+        "primary": [
+          "s/a",
+          "c"
+        ],
+        "concepts": [
+          "s/a",
+          "c"
+        ],
+        "imports": [],
+        "closure": {
+          "follow": [],
+          "text_refs": true,
+          "depth": null,
+          "max_concepts": null,
+          "max_chars": null,
+          "left_out": [
+            {
+              "from": "s/a",
+              "via": "depends_on",
+              "target": "c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301",
+              "reason": "hash_mismatch"
+            }
+          ]
+        },
+        "resolution": [
+          {
+            "from": "s/a",
+            "field": "/relations/0/target",
+            "via": "depends_on",
+            "target": "c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301",
+            "class": "left_out",
+            "flags": [],
+            "reason": "hash_mismatch"
+          }
+        ],
+        "mentions": [],
+        "open_questions": [],
+        "status": "needs_clarification"
+      },
+      "pinned": {
+        "hash": "sha256:21a3fc67e9b284999411fe20b5885f613f26e6827c81a4f8588da6bf9a6577b8",
+        "file_sha256": "02068a8e91c2f658cc7a4de31bf83121a5016379831846a9874600ed0e2e5814",
+        "markdown": "# TBS Packet: Go.\n\n- status: **needs_clarification**\n- hash: `sha256:21a3fc67e9b284999411fe20b5885f613f26e6827c81a4f8588da6bf9a6577b8`\n\n## Clarify before acting\n- [s/a] `c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301` (depends_on) is pinned to a digest that the concept it names does not have; this packet does not carry that concept\n\n## Concepts\n### A `s/a` · term\nA.\n- depends_on -> `c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301`\n\n### C `c` · term\nC.\n\n## Left out\n- `s/a` depends_on `c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301`: not included (its pin is not the digest of the concept it names)\n",
+        "packet": {
+          "schema": "tbs.packet/0.2",
+          "intent": "Go.",
+          "sender": "",
+          "receiver": "",
+          "status": "needs_clarification",
+          "primary": [
+            "s/a",
+            "c"
+          ],
+          "concepts": [
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "a",
+              "name": "A",
+              "kind": "term",
+              "definition": "A.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [
+                {
+                  "type": "depends_on",
+                  "target": "c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301"
+                }
+              ],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [
+                "s"
+              ],
+              "aliases": [],
+              "hash": "sha256:616683c9ad964262a76bdb88a488a45044544a0a2a27781b203fbe1338d925f8"
+            },
+            {
+              "schema": "tbs.concept/0.2",
+              "id": "c",
+              "name": "C",
+              "kind": "term",
+              "definition": "C.",
+              "attributes": {},
+              "constraints": [],
+              "examples": [],
+              "counterexamples": [],
+              "relations": [],
+              "open_questions": [],
+              "confidence": 0.5,
+              "source": "",
+              "version": 1,
+              "scope": [],
+              "aliases": [],
+              "hash": "sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301"
+            }
+          ],
+          "imports": [],
+          "closure": {
+            "follow": [],
+            "text_refs": true,
+            "depth": null,
+            "max_concepts": null,
+            "max_chars": null,
+            "left_out": [
+              {
+                "from": "s/a",
+                "via": "depends_on",
+                "target": "c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301",
+                "reason": "hash_mismatch"
+              }
+            ]
+          },
+          "resolution": [
+            {
+              "from": "s/a",
+              "field": "/relations/0/target",
+              "via": "depends_on",
+              "target": "c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301",
+              "class": "left_out",
+              "flags": [],
+              "reason": "hash_mismatch"
+            }
+          ],
+          "mentions": [],
+          "open_questions": [],
+          "notes": [],
+          "hash": "sha256:21a3fc67e9b284999411fe20b5885f613f26e6827c81a4f8588da6bf9a6577b8"
+        }
+      }
     }
   ],
   "rejects": [
@@ -4057,6 +4414,99 @@
         }
       ],
       "hash_after": "sha256:72068442158a69a8e06abf1486359ab731a59359876f4ab59e46d79e1571708a"
+    },
+    {
+      "name": "pin-mismatch-entry-dropped-rehashed",
+      "base": "pinned-reference-whose-nearest-target-has-another-digest",
+      "rehash": true,
+      "why": "the report is recomputed: without the entry, s/a's pin reads as the root c, which the packet carries (draft 6's known gap)",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/closure/left_out/0"
+        }
+      ],
+      "hash_after": "sha256:bf5c53872b782413596f6ec7df5b2bfa6e702bf35753817a29432505fcc39a37"
+    },
+    {
+      "name": "pin-mismatch-entry-given-a-settings-reason-rehashed",
+      "base": "pinned-reference-whose-nearest-target-has-another-digest",
+      "rehash": true,
+      "why": "depends_on is followed, with no depth limit and no budget, so the settings can leave this reference out for no reason; only hash_mismatch can",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/closure/left_out/0/reason",
+          "value": "not_followed"
+        },
+        {
+          "op": "replace",
+          "path": "/resolution/0/reason",
+          "value": "not_followed"
+        },
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "ready"
+        }
+      ],
+      "hash_after": "sha256:a788b908475907143b4d5b335f7670a0e4106038f8549479a35156c0dbde1e59"
+    },
+    {
+      "name": "pin-mismatch-entry-on-an-unpinned-reference-rehashed",
+      "base": "closure-reasons-at-depth-1",
+      "rehash": true,
+      "why": "a hash_mismatch entry is on a pinned reference: a's related_to r has no pin",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/closure/left_out/0/reason",
+          "value": "hash_mismatch"
+        },
+        {
+          "op": "replace",
+          "path": "/resolution/1/reason",
+          "value": "hash_mismatch"
+        },
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "needs_clarification"
+        }
+      ],
+      "hash_after": "sha256:9776ad012983aea8beda9408d842b479e8b14a12667c345e4b3013dd03636630"
+    },
+    {
+      "name": "pin-mismatch-entry-on-a-carried-target-rehashed",
+      "base": "local-pins-correct-and-wrong",
+      "rehash": true,
+      "why": "the packet carries b at a's own scope, so the sender found b there and carried it; the receiver recomputes the mismatch, and no entry is listed",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/closure/left_out/-",
+          "value": {
+            "from": "a",
+            "via": "text",
+            "target": "b@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "reason": "hash_mismatch"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/resolution/1",
+          "value": {
+            "from": "a",
+            "field": "/definition",
+            "via": "text",
+            "target": "b@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "class": "left_out",
+            "flags": [],
+            "reason": "hash_mismatch"
+          }
+        }
+      ],
+      "hash_after": "sha256:2d0567d0558967d47f5149a87958a46e11a4df710b0c729fc5eb90738768f3b0"
     }
   ],
   "accepts": [
