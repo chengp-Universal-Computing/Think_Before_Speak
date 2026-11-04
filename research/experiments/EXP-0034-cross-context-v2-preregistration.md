@@ -733,6 +733,611 @@ checks and the three code reviews. Counts only: the Developer has read no reply,
 
   None of these counts is a gate (plan §9): what a sender or writer misses is part of the result.
 
+## Frozen before the first held-out reading (session 44, from 09:55Z)
+
+Order step 7 (the handoff of session 43): before any gold output is read, the run files that
+exist and the code that reads them are added to `research/frozen.json` at these hashes. Each run
+file is byte for byte the one committed in `85ef40c` (the tree was clean at 09:52:51Z).
+`runs/spend.json` is not frozen: the driver rewrites it after each task or chunk until the last
+phase.
+
+| File | sha256 |
+|---|---|
+| `research/experiments/EXP-0034/runs/dev/haiku.json` | `34cfce8acbee41fd0c719a2d229be4fca6c6c92da455feec62b5e69c8c15b868` |
+| `research/experiments/EXP-0034/runs/dev/sonnet.json` | `3f24ef3220877d2e0d81746c08faa8fccccc7296e349b8d7133f40d54252f596` |
+| `research/experiments/EXP-0034/runs/senders/D11.json` | `bb8c6f40212a68e58107266437740735fc99d96b0d2de7cbbfc4695715678450` |
+| `research/experiments/EXP-0034/runs/senders/D12.json` | `c3085cd0f01dc3560f00b48e3d3acb3c655e0d0f02248fbecdad2ca6d61cf8a0` |
+| `research/experiments/EXP-0034/runs/senders/H11.json` | `a25014b1eb9133f3cb30d6d1be723b5f8b4ecaa70b27c52f5ea836f57ef63ed6` |
+| `research/experiments/EXP-0034/runs/senders/H12.json` | `49c348892994abf9f7995950919299f2905fe1fa453af8fdc01b4fa058033c75` |
+| `research/experiments/EXP-0034/runs/senders/H13.json` | `ae06be3684ec7b875987710b5450b22b7718da283938cec4ab09aaa9043ad6be` |
+| `research/experiments/EXP-0034/runs/senders/H14.json` | `e4af48af45b5eda185aac26d0dd6506902b7a9bf5111b359cacfd8593a61f75e` |
+| `research/experiments/EXP-0034/runs/senders/H15.json` | `fbb07c1ef32af831aaa1903efae5bc8bfbaceaea58b6922b1bb81772fda071ad` |
+| `research/experiments/EXP-0034/runs/senders/H16.json` | `1c37fec868bb400942a4c37ccb57690b715af706a32e2d73fab35c9d625922d9` |
+| `research/experiments/EXP-0034/runs/senders/H17.json` | `d589262dfd6686b30678770c4834d6fb49a35b658c2e27f729516731534b2db1` |
+| `research/experiments/EXP-0034/runs/senders/H18.json` | `a92b0657bd2d7aef4e234113bf0109fc4b913b803db547275772e6c7521c56ba` |
+| `research/experiments/EXP-0034/runs/senders/H19.json` | `629237be585e17b5853cf04a10b0966374ba8c993b323595b6bf69573eadae65` |
+| `research/experiments/EXP-0034/runs/senders/H20.json` | `8760d84e235c95ce79dbaf5098474f383c6a94a7b8b34003d4ba956f32b46957` |
+| `research/experiments/EXP-0034/runs/senders/H21.json` | `f9b36f24b43c55d88226e9c2f584e692234315ac29a83160eb8b36a752b44ccc` |
+| `research/experiments/EXP-0034/runs/senders/H22.json` | `30fe35d717691f9ef0d3a48487f368b9cbf9ce773d10912bcc47f8c4b97b6520` |
+| `research/experiments/EXP-0034/runs/writers/D11.json` | `80d89d9b1fedfdc5c19c5496fce4f4b3965ae3f370841de5969af6bc42bb990a` |
+| `research/experiments/EXP-0034/runs/writers/D12.json` | `08df5f9219200770f6f59b53b51d2d3c718e22fe46c50b12889e3c6434a711d8` |
+| `research/experiments/EXP-0034/runs/writers/H11.json` | `24d2236ca2c01d1db4d8eecdd23648326c9db66afdf126f2192cc6d16516824d` |
+| `research/experiments/EXP-0034/runs/writers/H12.json` | `d30910886e1de2c72c461ecdff1787a031a12bcaf5aaae2937a09428415b53e2` |
+| `research/experiments/EXP-0034/runs/writers/H13.json` | `cbc6760ef31143b80767a594acdae017c7365d77c93b6e693e1dd589e039243c` |
+| `research/experiments/EXP-0034/runs/writers/H14.json` | `772cee23697248e2418a0df55581a08fb02e5748963a625264228e212a410459` |
+| `research/experiments/EXP-0034/runs/writers/H15.json` | `fba2761e8f4e30605a7ba7366b2b592ae86e7c51378777e64cfc68af72cfba31` |
+| `research/experiments/EXP-0034/runs/writers/H16.json` | `b119307e0de8562a21fb6b50fac0de46f249a88ca7c0ce7e14e297a4fb7ac196` |
+| `research/experiments/EXP-0034/runs/writers/H17.json` | `9a6ab6d10510f21b3bea39dc2894d5ead84989891e709cde980e736a5c5f8958` |
+| `research/experiments/EXP-0034/runs/writers/H18.json` | `435039ac351931210e5d0f8a94c4a6549ff8bd1ffdf06dd6dc70f9285bd429d5` |
+| `research/experiments/EXP-0034/runs/writers/H19.json` | `57e037389a557b3709960fe3257492ef1bc3c037837a2daedfa614c87b67eda4` |
+| `research/experiments/EXP-0034/runs/writers/H20.json` | `50285c9d6de460b7daeadba54f38a23874313b505eec0aaac29d68c5a93a2943` |
+| `research/experiments/EXP-0034/runs/writers/H21.json` | `ea0e43e553dd0f7cb6ebaef86c7cdfd1185da3c5b4bbef241e8017ac0b5087e4` |
+| `research/experiments/EXP-0034/runs/writers/H22.json` | `3bf99756fa6ad616554502b54502a443879be7de0417d5abfd335ac8afc884ce` |
+| `research/experiments/exp_0034_analysis.py` (version 2) | `135f40583010f0b83e6de3b10a1827c25c7d61aebb0609fdb72673f67b266a94` |
+| `research/experiments/exp_0034_sender.py` (version 2) | `d6f60a690a020fff2ef38971584826548ba0bf874d0393453037d53878e31047` |
+| `research/experiments/EXP-0034/dev_summary.json` | `f9e349466f9df7a003205648648bac1b9b3cbea3cb4c8ee2094ebae65774ca85` |
+| `research/experiments/EXP-0034/material_heldout.json` | `eb6481ec15de00c315573b4d39d991d49f75678f3876f0cca7e7dbe2f9542b0b` |
+
+The driver was added at 10:07Z, after the fourth review below: version 5,
+`research/experiments/exp_0034.py`, sha256
+`fc17d0d26be769fcc3a6e85e3a1ad2cb99f5a9fb4e5dc7149bfdf382bff56673`.
+
+## The gold run (order step 7; session 44, 10:07:10Z to 10:08:28Z)
+
+Run with driver version 5 (`fc17d0d2…`), after the driver was frozen and before any gold output
+was read:
+
+    python3 -m research.experiments.exp_0034 run --phase gold
+
+- **Calls:** 24, in two chunks: `gold/opus` and `gold/sonnet`, 12 rows each, 0 errors, 0 skipped
+  and 0 interrupted. Every call reported the model it was given (`claude-opus-5-5`,
+  `claude-sonnet-5-5`). `claude --version` printed `2.1.317 (Claude Code)`.
+- **Cost:** USD 1.478398 (opus USD 1.015928, sonnet USD 0.46247). The total is USD 5.401647 of
+  the USD 15 cap.
+- **The account, as the run printed it (counts only):** 83 required checks; 82 confirmed; 1
+  suspect, which has no verdict yet. No gold row has an error.
+- **What was read before the worksheet:** only these counts, and `gold/opus.json`'s header
+  fields (rows, errors, calls and tokens).
+
+## The gold check's verdict (session 44, 10:18:11Z to 10:18:43Z; the first held-out reading)
+
+`python3 -m research.experiments.exp_0034_gold_view > orchestrator/state/s44_gold_view.txt` ran at
+10:18:11Z, after every analysis module was frozen (`research/frozen.json`, 116 entries). Reading
+its output is EXP-0034's first held-out reading, so **amendments closed at 10:18Z** (P1). From here,
+only a fix of a recorded pipeline bug is allowed, reported as a deviation. No receiver call had
+been made.
+
+The view lists 1 suspect check of 83 on 1 task, and the verdict was made before any receiver call.
+
+- **`H17:req-kill-window`.** Item `kill_switch_window`, tag `direct`, referent `r3` (the kill-switch
+  rule risk signed off). The work order asks for one JSON document.
+  - **Evidence:** "any rolling 15-minute window".
+  - **Patterns:**
+    - `(?<![\d.])15\s*-?\s*(m\b|mins?\b|minutes?\b)`
+    - `(window|period|interval|duration)\w*"?\s*[:=]\s*"?(15|900)\b(?![.,]\d)`
+    - `\bmin(ute)?s?"?\s*[:=]\s*"?15\b(?![.,]\d)`
+    - `(?<![\d.])900\s*(s\b|secs?\b|seconds?\b)`
+    - `\bPT15M\b`
+  - **The reference artifact** passes with `"window_minutes": 15`.
+  - **What the gold runs wrote.** Both state the value. Opus writes `"window": "rolling_15_minutes"`
+    in `kill_switch`, beside `"threshold_percent": 0.8`. Sonnet writes the same line, beside
+    `"threshold_percent_above": 0.8`.
+  - **Why they fail.** No pattern allows underscores between `15` and `minutes`. A check run on the
+    patterns (`python3 -c`, at about 10:18:30Z) gives:
+    - `"window": "rolling_15_minutes",`: no match;
+    - the reference's `"window_minutes": 15,`: matches the second pattern;
+    - the prose `rolling 15 minutes`: matches the first.
+  - **Verdict: dropped.** The pattern rejects a correct form (EXP-0013's third reason). This is the
+    same family as EXP-0024's dropped `H01:k7`. The check is not edited.
+- **The file:** `research/experiments/EXP-0034/runs/gold_verdicts.json`,
+  `{"keep": [], "drop": ["H17:req-kill-window"]}`, with the reason.
+- **Scored checks** are now 82 of 83. The dropped check leaves every score (EXP-0024's reading 2).
+  If it was its referent's only required check, that referent also leaves the referent
+  outcomes; the assembly reports this as `referents_left_out`.
+
+## The held-out receivers and the elicitors (order steps 8 and 9; session 44, from 10:18:52Z)
+
+Run with driver version 5 (`fc17d0d2…`), after the verdict above was written and recorded. The
+three commands ran in one background chain, each with its output in a scratch file:
+
+    python3 -m research.experiments.exp_0034 run --phase heldout
+    python3 -m research.experiments.exp_0034 run --phase elicit --set heldout
+    python3 -m research.experiments.exp_0034 run --phase elicit --set dev
+
+No receiver reply, artifact or score is read before the analysis.
+
+**The held-out receivers: 10:18:52Z to 10:28:21Z** (`claude --version` `2.1.317 (Claude Code)`).
+Counts only, from the run's summary and the chunk headers:
+- **Chunks:** all 12, in the registered order: haiku's arms 2, 3, 3S, 5, 3L and 1, then
+  sonnet's.
+- **Rows:** 24 per chunk, 288 in all: 12 tasks × 2 repeats × 6 arms × 2 receivers.
+- **Errors:** none. There were also 0 missing-material rows, 0 jobs stopped by the cap and 0
+  interrupted chunks.
+- **Calls:** 288, one per row. No row needed a rerun, and every call reported the model it was
+  given (`claude-haiku-5-5` or `claude-sonnet-5-5`).
+- **Cost:** USD 3.080373 (haiku USD 0.252284, sonnet USD 2.828089). The total is USD 8.48202 of
+  the USD 15 cap.
+
+  | USD per chunk | 2 | 3 | 3S | 5 | 3L | 1 |
+  |---|---|---|---|---|---|---|
+  | haiku | 0.073965 | 0.037438 | 0.034823 | 0.047619 | 0.037613 | 0.020826 |
+  | sonnet | 0.499134 | 0.483325 | 0.474821 | 0.634115 | 0.455394 | 0.2813 |
+
+**The elicitors** (Q4; the model elicitor with guideline v2):
+- **Held-out:** 10:28:21Z to 10:31:06Z. 24 rows (12 haiku, 12 opus), 24 asks, 0 errors, 0
+  skipped, 0 interrupted. 57,582 input and 20,872 output tokens; USD 0.37081.
+- **Dev:** 10:31:06Z to 10:31:25Z. 4 rows, 4 asks, 0 errors; USD 0.055911.
+- Every ask reported the model it was given.
+
+**EXP-0034's model calls are complete.** `runs/spend.json` reads USD 8.908741 of the USD 15 cap:
+- dev USD 0.765296;
+- held-out senders and writers USD 3.157953;
+- gold USD 1.478398;
+- held-out receivers USD 3.080373;
+- elicitors USD 0.426721.
+
+The plan projected about USD 7.8 (Amendment 2, item 22). The labeller is a subagent, not a
+driver call.
+
+**The run files, hashed at 10:32Z before the analysis read them** (each under 182 KB):
+
+| File | sha256 |
+|---|---|
+| `research/experiments/EXP-0034/runs/heldout/haiku_arm2.json` | `0ad4c4bf60558db301064ce8678ca19bd348ffbdb4d1bb8cc4b44b0664f6c365` |
+| `research/experiments/EXP-0034/runs/heldout/haiku_arm3.json` | `d7f144f96324d19c54313cd88dc7c514b8cd1d1a992fd492800de32555ebf577` |
+| `research/experiments/EXP-0034/runs/heldout/haiku_arm3S.json` | `b7c14c8a9bd9f443059906ab8728b71e503269d6a65c422ef65f8edf1a1898e5` |
+| `research/experiments/EXP-0034/runs/heldout/haiku_arm5.json` | `6cbc0d56f15f0ecd266b13549deab450c62d059baeb6f12c1b8ab158eb908254` |
+| `research/experiments/EXP-0034/runs/heldout/haiku_arm3L.json` | `945376fccbe5e50d21ed9453a80e6c8fbda9c966ac38b15e381bbf75f9eb79da` |
+| `research/experiments/EXP-0034/runs/heldout/haiku_arm1.json` | `079df4a897b355fbc863435e5d795ce694957600737a4f3e5b53130a7fda8f1a` |
+| `research/experiments/EXP-0034/runs/heldout/sonnet_arm2.json` | `fbd57bbc1dcac4f69c27cdb31494a2a41a28b046918ef905316da38be7781fc3` |
+| `research/experiments/EXP-0034/runs/heldout/sonnet_arm3.json` | `a1deb9e78e52f4dce896d340d13c6df867ef18a0cd6f50368f271a9ab50c320c` |
+| `research/experiments/EXP-0034/runs/heldout/sonnet_arm3S.json` | `0537017f49d9ef5eacc0375b0a5425cfeb2aee98fd9a3db212149f80b662b593` |
+| `research/experiments/EXP-0034/runs/heldout/sonnet_arm5.json` | `6a59c73cddc0b6617810e28a6b4f4b374a6f8fcff579ea8b2c1edf1a615a5620` |
+| `research/experiments/EXP-0034/runs/heldout/sonnet_arm3L.json` | `e3a3a00471ec00be26cec67d0adf0fbabd809e214b0d7613ce38ecf743f44f40` |
+| `research/experiments/EXP-0034/runs/heldout/sonnet_arm1.json` | `bd72926956d3bf36e2e2a4b3593ed54ac7b7e5aed8b8493f3f9d3f33a89e21e1` |
+| `research/experiments/EXP-0034/runs/gold/opus.json` | `bb5e3fa85d4d7c841c4d91929baa8aeb607653ccec1ea53daf1ad502f0202b52` |
+| `research/experiments/EXP-0034/runs/gold/sonnet.json` | `90d054d85b3b3a7ca0a97201ce1cad788643f05d1f2f0fc424b92abf24a0290b` |
+| `research/experiments/EXP-0034/runs/gold_verdicts.json` | `63ad7b30e4ab526f16923e7141345a4c14be826716ca03f9d226355e7d4a7b6e` |
+| `research/experiments/EXP-0034/runs/elicit_heldout.json` | `7642dab25c19b02a2b0de77ec5a5d6532eab890df2a572e9b109d9a23e0e7a64` |
+| `research/experiments/EXP-0034/runs/elicit_dev.json` | `ac3e48c77b396e92881846fa0240a9451acc000b4d108cfd720e87ca23e3967c` |
+| `research/experiments/EXP-0034/runs/spend.json` | `4f0cd5a955acdbc068fb52fc74ec8639bbe1cb8a021660dbee2e6327b3efaf9e` |
+
+They are added to `research/frozen.json` (134 entries; `python3 -m research.frozen check` ok
+at 10:32:23Z). `python3 -m research.experiments.call_costs` (10:32:31Z) reports EXP-0034 as 393
+calls (28 dev + 12 senders + 13 writers + 24 gold + 288 receivers + 28 elicitor asks), 1,176,160
+input and 790,315 output tokens, and USD 8.91, and its audit is clean.
+
+**The second labeller** (order step 10) was launched at about 10:31:35Z: one fresh
+general-purpose subagent (default model), in the background. Its prompt is EXP-0024's (that
+record's line 822), with the paths changed to `research/experiments/EXP-0034/labeller_brief.md`
+(`02a0e23d…`), `orchestrator/state/cc_v2/labeller_view.json` (`9775b991…`, hashes rechecked at
+10:31Z) and `orchestrator/state/cc_v2/labels.json`. Its outcome is recorded below.
+
+## The labeller's outcome (order step 10; session 44)
+
+- **The run.** It reported at about 10:39Z: 474.5 s, 5 tool uses and 140,473 subagent tokens. Its
+  whole reply was the phrase counts: 7 for each of H11 to H21, and 6 for H22.
+- **The file.** It was copied unread to `research/experiments/EXP-0034/labels.json`, sha256
+  `4f023b6454fde4ae7e9f055a1bb407a8c493b53689fc7552b5d91120d2f222c9` (21,277 bytes).
+- **The check:** `python3 orchestrator/state/s44_labels_check.py research/experiments/EXP-0034/labels.json`,
+  which prints counts and referent ids only.
+  - There are 83 labels, with no label issue.
+  - Every author referent is matched: 83 of 83, that is all 60 defined referents and all 23 gaps.
+  - So no referent is left out of Q4.
+  - As in EXP-0024 (55 of 55), agreement this complete between two Claude models may be shared
+    bias (the limits).
+
+## The analysis (order step 11; session 44, 10:39:41Z to 10:39:50Z)
+
+    python3 -m research.experiments.exp_0034_report > research/experiments/EXP-0034/analysis_heldout.json
+    python3 -m research.experiments.exp_0034_report_extra --labels research/experiments/EXP-0034/labels.json > research/experiments/EXP-0034/analysis_extra.json
+
+Both are the frozen versions: the assembly is version 2 and the extra module is version 2. Both
+ran without an error, and their output is in the two files:
+- `research/experiments/EXP-0034/analysis_heldout.json`, sha256
+  `c49fbe7e3e09fb8fe8c3d06d1f5c9803db86c2823e54a47058385ce5b55a1f1d`;
+- `research/experiments/EXP-0034/analysis_extra.json`, sha256
+  `d1de93300bb11b58d1ac394b708cc1a986b3bf845646908616ddf327df47bc75`.
+
+Each is added to `research/frozen.json`, with `labels.json`. **Reproduced:** both commands were run
+again at 10:45:10Z into scratch files, and each output is byte-identical to its frozen file.
+
+**The account.**
+- **Final:** true, with nothing pending. There were 0 jobs the cap stopped, 0 rows that differ
+  from a fresh scoring, and no task whose sender and writer report different models.
+- **Scored checks:** 82, the confirmed ones. `H17:req-kill-window` was dropped, and no referent
+  leaves the outcomes.
+- **Rows:** 288. The pinned code is unchanged.
+- **The sender and writer costs:**
+  - S (sender CLI input plus output tokens, mean over tasks) is 11,913.2;
+  - S$ is USD 0.1767;
+  - W$ is USD 0.0864.
+
+### The registered questions (haiku decides; every question has all 12 tasks, so each decides)
+
+| | Q1: arm 3 vs arm 2 | Q5: arm 3S vs arm 2 | Q6: arm 3S vs arm 5 |
+|---|---|---|---|
+| success (micro) | 0.9756 vs 0.9634 (160/164, 158/164) | 0.3780 vs 0.9634 | 0.3780 vs 0.9817 |
+| pooled difference (needs ≥ −0.05; Q6: \|d\| ≤ 0.05) | +0.0122: holds | −0.5854: fails | −0.6037: not matched |
+| worst task (needs ≥ −0.20) | 0.000: holds | −0.9375 (H12): fails | 10 of 12 tasks beyond 0.20 |
+| cost (needs ≤ 0.5 of arm 2) | mean input tokens 2,644.8 / 4,982.2 = **0.5309: fails** | R3S + S/10 = 2,692.4 + 1,191.3 = 3,883.7 against 0.5·R2 = 2,491.1: fails | no cost verdict (not matched) |
+| **verdict** | **not replicated** (the token condition only) | **no** (all three conditions fail) | **not matched; arm 5 has the higher success** |
+
+- **Q1.** The success conditions hold on every task. The difference is 0 on 10 tasks, +0.062 on
+  H12 and +0.071 on H14.
+  - Arm 3's mean input is 0.531 of arm 2's. The registered limit is 0.5, and EXP-0024 passed at
+    0.482.
+  - Net of arm 1's mean input (935.6 tokens, the prompt and message alone; item 18, not
+    deciding), the ratio is 0.422.
+  - The plan said before any data: "replication is expected, but the token condition may be
+    tight again".
+- **Q1s (sonnet; reported, not changing Q1).** 0.9817 against 0.9817, a difference of 0.0. The
+  worst task is H11 at −0.083, and the token ratio is 0.5289. The result is no, on tokens alone.
+  Item 11's two readings give the same: on every required check, and on the opus-confirmed
+  checks only.
+- **Q5.**
+  - **Tokens:** M* is "none". Arm 3S's receiver input alone (2,692.4) exceeds half of arm 2's
+    (2,491.1), so no amortisation over M can meet the condition. At M = 1 it fails too.
+  - **Dollars (reported):** USD 0.0191 per message against arm 2's 0.0031; M* is 1,965.
+  - **Sonnet (reported):** 0.372 against 0.982.
+  - **The plan said before any data:** "success is expected below arm 3's… The cost condition at
+    M = 10 may fail".
+- **Q6.**
+  - Arm 5 is higher on 10 of the 12 tasks by more than 0.20, and by 0.167 on H11 and H22.
+  - The task-level bootstrap 95% interval of the difference (10,000 resamples, seed 34) is
+    [−0.753, −0.444].
+  - Under the rule, no cost verdict is made. Receiver dollars per message: arm 3S USD 0.0015,
+    arm 5 USD 0.0020. M* in dollars is 3 (reported).
+  - **Sonnet (reported):** 0.372 against 0.970, a difference of −0.598, interval
+    [−0.742, −0.431].
+  - **The plan said before any data:** "arm 5 sees the message, so it is expected to match or
+    beat arm 3S on success".
+
+**Q4 (the sender side; EXP-0024's thresholds, on the labeller's 83 referents).**
+
+| method | recall | precision | items |
+|---|---|---|---|
+| linker v1 (authors' workspaces) | 0.892 | 0.857 | 112 |
+| det_v1 | 0.000 | none | 0 |
+| det_v2 | 0.205 | 1.000 | 17 |
+| model elicitor, haiku | 0.711 | 1.000 | 60 |
+| model elicitor, opus | 0.699 | 1.000 | 59 |
+
+- **Beats the surface rules: no.** It needs recall ≥ det_v2's + 0.20, which holds (0.892 against
+  0.405). It also needs precision ≥ det_v2's − 0.05, which fails: 0.857 against 0.95.
+- **Clears the model bar: yes.** Recall must be ≥ the best model's − 0.05 (0.892 against 0.661),
+  and precision ≥ 0.50.
+- **The linker's detail:**
+  - 41 of 60 defined referents linked correctly;
+  - 15 of 23 gaps flagged;
+  - 13 wrong links and 10 extra links.
+- Every elicitor row was used, and no item was unplaced.
+
+### Reported, not deciding
+
+**Required checks passed, by receiver and arm** (micro, 164 results per cell), with mean CLI
+input tokens and forbidden checks kept out (of 144):
+
+| | 2 | 3 | 3S | 5 | 3L | 1 |
+|---|---|---|---|---|---|---|
+| haiku, required | 0.963 | 0.976 | 0.378 | 0.982 | 0.701 | 0.006 |
+| haiku, input tokens | 4,982 | 2,645 | 2,692 | 2,546 | 2,534 | 936 |
+| haiku, forbidden kept out | 107 | 111 | 119 | 80 | 107 | 144 |
+| sonnet, required | 0.982 | 0.982 | 0.372 | 0.970 | 0.701 | 0.000 |
+| sonnet, forbidden kept out | 118 | 116 | 114 | 93 | 116 | 144 |
+
+- **Arm 3S fails through its material, not through the receiver.** Its packets carry 31 of the
+  82 counted values, against arm 3's 70 and arm 5's 80.
+  - Haiku passes 62 of the 62 carried results and 0 of the 102 not carried; sonnet passes 61 of
+    62.
+  - Its defined referents are mostly flagged as unresolved: haiku 0.583, sonnet 0.667.
+  - So the receivers mostly report the missing values. But 0.133 of the outcomes on each receiver,
+    16 of 120, are wrong values.
+  - The cause is upstream: linker v1 links the message's descriptions to few of the blind
+    sender's concept names. On H12 it linked none, so the packet holds no concept.
+  - The plan named this risk before any data.
+- **Arm 5 matches arms 2 and 3 on required checks, but keeps out fewer forbidden values.**
+  - Haiku keeps out 80 of 144 superseded or distractor values on arm 5, against 111 on arm 3 and
+    107 on arm 2. Sonnet keeps out 93 against 116 and 118.
+  - So arm 5's defined referents are less often "correct": haiku 0.55, against arm 3's 0.717.
+  - A digest that mentions old values may let a receiver copy them.
+  - This is a reported difference; no registered question compares arm 5 with arm 3.
+- **Arm 3L** (linker v1 over the authors' workspaces): 0.701 on both receivers. It carries 51 of
+  82 values.
+- **The carried split (item 20; haiku).** For each arm: carried values, then passes on carried,
+  then passes on not carried.
+
+  | arm | carried | passes, carried | passes, not carried |
+  |---|---|---|---|
+  | 2 | 70 of 82 | 136/140 | 22/24 |
+  | 3 | 70 of 82 | 136/140 | 24/24 |
+  | 3L | 51 of 82 | 97/102 | 18/62 |
+  | 3S | 31 of 82 | 62/62 | 0/102 |
+  | 5 | 80 of 82 | 157/160 | 4/4 |
+
+  Arms 2 and 3 pass the derived checks they do not carry, by computing them.
+- **Words and tokens beside B (item 9):**
+  - B runs from 577 to 975.
+  - Arm 3S's packets run from 206 to 1,527 words (H12 206, H11 1,527). Arm 5's digests run
+    from 617 to 922.
+  - Mean receiver input on haiku: arm 3S 2,692, arm 5 2,546.
+- **Formats:**
+  - YAML: H11, H15, H18, H22.
+  - Markdown: H12, H14, H16, H19, H21.
+  - JSON: H13, H17, H20.
+
+  Haiku's arm 2 passes 42/46 on JSON, 68/70 on markdown and 48/48 on YAML. Arm 3 passes 42/46,
+  70/70 and 48/48.
+- **Amendment 3's lenient flags:** referents flagged only under the lenient reading are, on
+  haiku, 2 on arm 3, 1 on arm 3S and 8 on arm 3L, all in markdown. Sonnet has none. No JSON case
+  appeared.
+- **Item 16's flip list** (haiku): checks checker v1 fails and checker v2 0.2's views pass. There
+  are 3 on arm 2, 3 on arm 3, 0 on arm 3S, 2 on arm 5, 4 on arm 3L and 0 on arm 1, 12 in all.
+  They are listed in `analysis_extra.json`.
+  - **Each was read against its exact text** (10:42Z to 10:43Z; `orchestrator/state/s44_flips.py`,
+    then a `python3 -c` printing the line under each `"hold"` or `"sweeper"` key). All 12 are on
+    H13, a JSON task, for two checks.
+  - **`k1`, hold time.** The evidence is "the hold is now 10 minutes". The artifacts write
+    `"hold": {"duration_minutes": 10` four times (arm 2 r0, arm 3 r0, arm 5 r1, arm 3L r1), and
+    `"hold": {"duration_seconds": 600` twice (arm 3 r1, arm 3L r0). 600 seconds is the same 10
+    minutes.
+  - **`k11`, sweep interval.** The evidence is "releases expired holds every 45 seconds". The
+    artifacts write `"sweeper": {"interval_seconds": 45` six times.
+  - **Reading: every flip is a correct value** in a nested key form: the item name is in the
+    parent key and the unit in the child key. Checker v1's patterns miss this form, which is
+    plan §5's registered known limit. None is a false reading.
+  - Counting them would change no verdict. Haiku's arm 2 would reach 161/164 and arm 3 163/164,
+    so Q1's success conditions still hold and its token condition is unchanged. Arm 3S has no
+    flip, and arm 5 would reach 163/164.
+- **Dollars per job (haiku):** arm 2 USD 0.00308, arm 3 0.00156, arm 3S 0.00145, arm 5 0.00198,
+  arm 3L 0.00157, arm 1 0.00087. Sonnet's are 6.8 (arm 2) to 13.6 (arm 3S) times these.
+- **The forbidden counts** were computed at 10:40:43Z by a `python3 -c` over the rescored rows,
+  using `exp_0024_report.rescore` and `exp_0034_analysis.called`. They are not in either analysis
+  file. EXP-0024's assembly reports them per arm (`forbidden_kept_out`), and the EXP-0034
+  assembly does not.
+
+### What this means (the Developer's reading; the verdicts above are the registered ones)
+
+- **Q1: the author-built closure keeps full-context success on fresh tasks.**
+  - **Haiku:** pooled +0.012, and no task worse.
+  - **Sonnet:** pooled 0.0. Arm 3 is below arm 2 on H11, H14 and H17, by 0.083 at most, well
+    within the 0.20 margin.
+  - It costs 0.53 of the input tokens. That narrowly misses the registered 0.5, so by the rule
+    EXP-0024's Q1 does not replicate.
+  - With the shared prompt overhead removed, the ratio is 0.42.
+- **Q5 and Q6: the automated sender pipeline does not work with linker v1.**
+  - A blind sender's workspace plus linker v1 gives packets that carry about a third of the needed
+    values.
+  - The receivers then mostly flag the missing values. Of arm 3S's defined-referent outcomes,
+    0.58 (haiku) and 0.67 (sonnet) are flagged, but 0.13 on each are wrong values.
+  - An NL digest written with the message in view does far better, 0.98 against 0.38.
+- **What the next candidate must fix is the link between the message's words and the
+  workspace's names.** The rendering and the receivers are not the problem: haiku passes 62 of
+  the 62 carried results on arm 3S, and sonnet 61 of 62.
+- **The NL digest's cost is in forbidden values.** It lets in superseded or distractor values more
+  often than the closure.
+  - On haiku, arm 5 lets in 64 of the 144 forbidden results and arm 3 lets in 33. Split by tag,
+    that is 38 superseded and 26 distractor values against 19 and 14.
+  - On sonnet: 51 against 28, that is 34 and 17 against 16 and 12.
+  - These counts come from a `python3 -c` over the rescored rows and the tasks' check tags
+    (10:53Z), and are not in the analysis files.
+  - A future registered question could compare arm 5 with arm 3 on this.
+
+## A fact-check of the results text (session 44, 10:45Z to 10:53Z)
+
+- **The checker:** a fresh general-purpose subagent with
+  `research/experiments/EXP-0034/results_factcheck_brief.md`. It checked every number in this
+  record's sections from "The gold run" to "The analysis", and in the Cycle 3 report's "Runner
+  session 44", against the data files.
+- **The run:** 476 s, 47 tool uses, 164,700 tokens. It reports no model call.
+- **The report:** `research/experiments/EXP-0034/results_factcheck.md`, a copy of its scratch
+  file.
+- **What held:** all 18 run-file hashes and sizes; the spend totals; the gold verdict (it reran
+  the five patterns); the call, row and error counts; the Q1, Q5 and Q6 tables; Q4; the carried
+  split; the sizes, formats, lenient flags and flips; and the plan quotes. Both analysis commands
+  rerun byte for byte, and the forbidden counts reproduce from the chunks.
+- **Found: 8, all corrected at 10:53Z to 10:55Z.** Where a line was corrected in place, the new
+  text says what the files say.
+  - **W1 (wrong):** Q1's "no task worse, on both receivers" holds for haiku only. Sonnet's pooled
+    difference is 0.0, with three tasks slightly below.
+  - **W2 and W3 (wrong):** "100%" and "62/62" of arm 3S's carried values hold for haiku only;
+    sonnet's is 61 of 62.
+  - **W4 (misleading):** "flag rather than invent". 0.13 of arm 3S's defined-referent outcomes
+    are wrong values.
+  - **W5 (misleading):** "superseded values, 64 against 33" counted superseded and distractor
+    values together. The split is now given: 38 and 26 against 19 and 14.
+  - **W6 (wrong):** the sonnet-to-haiku cost range. It was already corrected to 6.8 to 13.6
+    before the report arrived.
+  - **W7 (misleading):** the report named two of the three flip forms.
+  - **W8 (unsupported):** the phase clock times, the subagents' run statistics and the
+    labeller's reply text are in no data file.
+    - The times come from the session's own `date -u` logs (`orchestrator/state/s44_gold_log.txt`:
+      10:07:10Z, 10:08:28Z; `orchestrator/state/s44_heldout_log.txt`: 10:18:52Z, 10:28:21Z,
+      10:31:06Z, 10:31:25Z). Both are git-ignored, and their lines are quoted here.
+    - The run statistics come from the Agent tool's completion reports.
+
+## A fourth review of the driver (session 44, launched at about 09:56Z)
+
+- **Why:** version 4 had had no review of its own. Its changes from version 3 are small, but the
+  gold, held-out and elicit phases have not run yet, and a fix is still allowed before the first
+  held-out reading.
+- **The brief:** `research/experiments/EXP-0034/driver_review4_brief.md` (`3c3f94d5…`): check F1
+  to F3 with inputs, and look for new defects in version 4's changes and in the no-kill paths of
+  the gold, held-out and elicit phases. A fresh general-purpose subagent, deadline 10:22Z, scratch
+  file `orchestrator/state/s44_driverrev4.md`. No model call; the held-out tasks and run files are
+  closed to it.
+- **The run.** It replied at about 10:05Z (540 s after launch), with 51 tool uses and 140,865
+  tokens, and reports no model call and no forbidden path opened. The review is
+  `research/experiments/EXP-0034/driver_review4.md` (`11d57f9c…`, a copy of its final scratch
+  file).
+- **F1 to F3 on version 4:** all fixed, each shown with an input. On F2 it also ran the
+  three-run input on the gold and elicit paths, which have not run yet.
+- **Normal runs, no kill:** senders, writers, gold, the 12 held-out chunks and elicit ran on fakes
+  with version 3 and version 4. Both made the same 56 calls, and wrote the same 22 files apart from
+  the run ids and the driver hash. No phase refused, and the analysis functions read version 4's
+  output.
+- **New findings: 2, both low.** Each needs a kill inside one file write.
+  - **G1:** a kill while a chunk record or the elicit record is written leaves a cut record. The
+    next run deletes the chunk's journal, then fails on the record. After the record is removed
+    by hand, 4 calls' dollars are in `spend.json` but in no row. A cut elicit record makes every
+    later run raise `FileExistsError`.
+  - **G2:** a kill while `spend.json` is written leaves it cut. The next run makes no call, but
+    the recorded total the cap reads is lost.
+- **Reproduced first.** `tests/test_exp_0034_driver_review4.py` (3 tests, from the Reviewer's
+  inputs) was run on version 4 at 10:05:11Z: 3 errors, as the review observed (two
+  `JSONDecodeError`s and one `FileExistsError`). Version 4 is saved as
+  `orchestrator/state/s44_exp_0034_v4.py` (`ad6bba76…`).
+- **Fixed in version 5,** before the first held-out reading: `research/experiments/exp_0034.py`,
+  sha256 `fc17d0d26be769fcc3a6e85e3a1ad2cb99f5a9fb4e5dc7149bfdf382bff56673` (10:05:44Z).
+  - Every record (chunk, elicit, sender, writer and the interrupted copy) and `spend.json` are
+    written through one helper, `_write_atomic`: a temporary copy, then `os.replace`.
+  - F3's journal rewrite uses the same helper.
+  - Part 1's prefix is unchanged.
+- **Checks on version 5:**
+  - the 3 regression tests pass;
+  - all 53 EXP-0034 driver, dev, assembly and gold-view tests pass (10:05:44Z);
+  - `pins` prints no problem;
+  - the dev summary rebuilds byte for byte.
+  - The Reviewer's normal-run comparison was rerun as version 4 against version 5
+    (`orchestrator/state/s44_norm_v5.py`). The same 56 calls were made, and the same 22 files
+    written, identical once run ids and the driver hash are removed. The rows hold USD 0.60,
+    equal to `spend.json`, and no temporary file is left.
+- **Version 5 has had no review of its own.** Its change is one helper, used in six places, and a
+  normal run is unchanged.
+- **The stored material is unchanged:** the 30 frozen run files still match their hashes.
+- **The held-out senders and writers ran with version 4.** For them, version 5 only changes how a
+  file is written after a kill. The gold, held-out receiver and elicit phases run with version 5.
+
+## The analysis assembly (session 44, registered at 10:00:32Z, before the first held-out reading)
+
+- **Why:** EXP-0024's record (line 683) found that its analysis functions were registered but
+  nothing read the run files into them, and the assembly was written later. Here the assembly is
+  written and hashed before the gold worksheet is read and before any held-out receiver call.
+- **File:** `research/experiments/exp_0034_report.py`, sha256
+  `dd9d539db26f57801b8d7e6026b10669bb0589c244e27becf1b6eda07749c9ad` (version 1).
+  - It wires the registered functions to the registered inputs:
+    - `keep` from `gold_account`;
+    - the held-out rows with missing material;
+    - S and S$ from the senders, W$ from the writers, and `apart` from `models_apart`.
+  - Q1, Q5 and Q6 are decided with haiku. Sonnet's are reported, and Q1s also on every required
+    check and on the opus-confirmed checks.
+  - While a suspect gold check has no verdict, or a held-out chunk is missing, it prints the gold
+    account only.
+  - Also reported: item 18's net token ratio, item 9's per-task words and tokens beside B,
+    item 20's carried split per arm, and every rate by receiver, arm and task.
+  - It renames `q5`'s `cost_usd` key `usd_per_message`, so the call-cost audit does not read the
+    output as calls.
+  - **Not in it yet:** Q4 (needs the labeller's labels), item 16's flip list and Amendment 3's
+    lenient flag reading. Each will be written, and hashed here, before its output is read.
+- **Tests:** `tests/test_exp_0034_report.py` (`5675b33d…`), 8 tests. They build a held-out-like
+  directory from the dev run, with ids renamed `H…`, gold rows relabelled from the dev arm-2 rows,
+  and one check made suspect on purpose.
+  - Q1, Q5 and Q6 on both receivers equal the frozen `dev_summary.json`'s `analysis_check`
+    numbers.
+  - The output waits for every verdict and every chunk.
+  - A dropped check leaves `keep` and one result fewer.
+  - The output is valid JSON with no `cost_usd` key.
+  - All 8 pass (09:59:58Z).
+- **A review:** a fresh Reviewer was launched at about 10:01Z with
+  `research/experiments/EXP-0034/report_review_brief.md` (`8bca4379…`), deadline 10:25Z, scratch
+  `orchestrator/state/s44_reportrev.md`.
+- **The review's outcome.**
+  - **The run.** It replied at about 10:08Z (470 s), with 44 tool uses and 122,761 tokens. It
+    reports no model call and no held-out file opened. The review is
+    `research/experiments/EXP-0034/report_review.md` (`77790331…`, a copy of its final scratch
+    file).
+  - **What held:** the receiver, arm, `keep`, S, S$, W$ and `apart` given to `q1`, `q5` and `q6`;
+    Q1s's two readings; item 4's missing-material rows; the net ratio; and JSON with no cost key.
+  - **Findings: 6** (2 high, 1 medium, 3 low).
+    - **R1 (high):** a job the cost cap stopped (a chunk's `skipped`) did not keep the result
+      open, so verdicts could print as final while rows were absent.
+    - **R2 (high):** a partial gold check passed the gate: a missing gold run, or gold rows for
+      only some tasks.
+    - **R3 (medium):** the referent outcome shares ignored dropped checks (EXP-0024's reading 2).
+    - **R4 (low):** stored rows were not checked against a fresh scoring of their text.
+    - **R5 (low):** rows of a task not in the task file were pooled.
+    - **R6 (low):** the per-task cells held only pass counts, and pass rates by format were neither
+      computed nor named as deferred.
+  - **Reproduced first.** `tests/test_exp_0034_report_review.py` was written from the Reviewer's
+    inputs and run on version 1 at 10:07Z: R1 to R5 failed (17 failures with subtests). R6's
+    test was written with its fix. Version 1 is saved as
+    `orchestrator/state/s44_exp_0034_report_v1.py`.
+  - **Fixed in version 2,** after the gold run and before the gold worksheet was read:
+    `research/experiments/exp_0034_report.py`, sha256
+    `47e055d80e9e51f158699279529f720f33a1533cbb4229a05909cde1f54d9e12` (10:11:14Z).
+    - **R1:** jobs the cap stopped in any held-out or gold chunk keep the result open.
+    - **R2:** both gold runs must exist, each with one row per task.
+    - **R3:** the rows are rescored without the dropped checks (`exp_0024_report.rescore`).
+    - **R4:** a stored row that differs from its fresh scoring keeps the result open.
+    - **R5:** a row of an unknown task is refused.
+    - **R6:** the per-task cells hold the by-arm fields. Pass rates by format are in
+      `exp_0034_report_extra` (below), which the docstring names.
+    - For R1 and R4, the results are still computed with `final: false` and a `pending` reason,
+      as EXP-0024's assembly does. The regression tests were adjusted to that before the fix ran.
+  - **Tests:** 15 pass at 10:11:09Z: the 8 earlier ones, unchanged, and the review's 7
+    (`tests/test_exp_0034_report_review.py`, `7e232bd6…`).
+  - **Version 2 has had no review of its own.**
+
+## The reported-apart parts (session 44, written before the first held-out reading)
+
+- **File:** `research/experiments/exp_0034_report_extra.py`, sha256
+  `a2855f90a7f6631842a58142a979c18265075a06a7ee5a718fe8e485bf7770d6` (10:11:14Z). Written
+  from 10:03Z, before the gold run and before any held-out text was read.
+- **What it computes:**
+  - Q4: `exp_0024_report.q4`, on the labeller's gold (`gold_from_labels` over `labels.json`'s
+    `labels`, as EXP-0024's `main` reads them) and `runs/elicit_heldout.json`'s rows;
+  - item 16's flip list: haiku's called rows, counted required checks that checker v1 fails and
+    checker v2 0.2 passes;
+  - Amendment 3's lenient reading. A flag is a strict flag line, or any line containing
+    `UNRESOLVED` then `:`, with up to two emphasis marks and spaces between, as the strict rule
+    allows. Per receiver and arm it gives the outcome shares; per arm and format, the referents
+    flagged only under the lenient reading;
+  - pass rates by artifact format (the first format the work order names);
+  - EXP-0024's rescoring checks and the jobs the cap stopped.
+- **A review** was launched at about 10:09Z with
+  `research/experiments/EXP-0034/report_extra_review_brief.md` (`c10ba601…`), deadline 10:27Z,
+  scratch `orchestrator/state/s44_extrarev.md`.
+- **The review's outcome.**
+  - **The run.** It replied at about 10:16Z (396 s), with 32 tool uses and 99,476 tokens. It reports
+    no model call and no held-out file opened. The review is
+    `research/experiments/EXP-0034/report_extra_review.md` (`7511a740…`).
+  - **What held:** Q4's labels form, elicitor file and labels match EXP-0024's `main`. The flip
+    list uses the right rows, checks and checkers. Every strict flag line stays a lenient flag.
+    Empty and `None` texts raise nothing, and the output is clean JSON.
+  - **Findings: 6** (2 high, 2 medium, 2 low).
+    - **X1 (high):** elicitor jobs the cost cap stopped were not counted, and Q4 still decided on
+      haiku alone.
+    - **X6 (high):** with empty labels, Q4 still printed a decision.
+    - **X2 (medium):** gold jobs the cost cap stopped were not counted.
+    - **X3 (medium):** the lenient reading removed every `UNRESOLVED:` line from the value body,
+      even one that flags no referent. In one-line JSON, that is the whole artifact.
+    - **X4 (low):** the lenient pattern also matched lines without the literal `UNRESOLVED:`.
+    - **X5 (low):** the format rule did not know JSONL.
+  - **Reproduced first.** `tests/test_exp_0034_report_extra_review.py` (7 tests, from the
+    Reviewer's inputs, plus one guard for the deciding case) was run on version 1 at 10:16:49Z:
+    7 failures and 2 errors. Version 1 is saved as
+    `orchestrator/state/s44_exp_0034_report_extra_v1.py`.
+  - **Fixed in version 2,** after the gold run and before the gold worksheet was read:
+    `research/experiments/exp_0034_report_extra.py`, sha256
+    `6a952feb857c7963939d2a762a992de2fd51f3ca07170dfc1714a3dd73b0d225` (10:17:47Z).
+    - **X1 and X6:** Q4 carries `pending` and `decides`, as EXP-0024's `analyse` does. It is open
+      with no labels, with stopped elicitor jobs, with a model elicitor that has no clean row, or
+      with changed pinned code.
+    - **X1 and X2:** stopped jobs are counted in every held-out and gold chunk and in the elicitor
+      phase.
+    - **X3:** only what a flag is changes; the value body stays the strict one.
+    - **X4:** a lenient flag is a strict flag line or one containing `UNRESOLVED:`.
+    - **X5:** JSONL and NDJSON are formats. The rule stays a weak one, and is reported only.
+  - **Tests:** 22 assembly tests pass at 10:17:41Z.
+  - **Version 2 has had no review of its own.**
+
+## The gold view (session 44)
+
+`research/experiments/exp_0034_gold_view.py` (`e10437ae…`; `tests/test_exp_0034_gold_view.py`, 3
+tests) prints each suspect gold check with its patterns, evidence and inputs, the message, the
+work order, the reference artifact and both gold artifacts, for the verdicts. EXP-0024 used a
+git-ignored script for the same purpose.
+
 ## A code review of the analysis code and driver part 1 (launched at about 08:29Z)
 
 - **The Reviewer:** a fresh general-purpose subagent, given only

@@ -53,7 +53,21 @@ EXPECTED = {
      for t in ["D11", "D12"] + [f"H{n}" for n in range(11, 23)]} \
   | {f"research/benchmarks/cross_context_v2/tasks/{t}.json"  # session 42: tasks frozen as their authors reported
      for t in ["D11", "D12"] + [f"H{n}" for n in range(11, 23)]} \
-  | {"research/benchmarks/cross_context_v2/dev.json", "research/benchmarks/cross_context_v2/heldout.json"}
+  | {"research/benchmarks/cross_context_v2/dev.json", "research/benchmarks/cross_context_v2/heldout.json"} \
+  | {f"research/experiments/EXP-0034/runs/{k}/{t}.json"  # session 44: before the first held-out reading
+     for k in ("senders", "writers") for t in ["D11", "D12"] + [f"H{n}" for n in range(11, 23)]} \
+  | {"research/experiments/EXP-0034/runs/dev/haiku.json", "research/experiments/EXP-0034/runs/dev/sonnet.json",
+     "research/experiments/exp_0034_analysis.py", "research/experiments/exp_0034_sender.py",
+     "research/experiments/exp_0034.py", "research/experiments/exp_0034_report.py",
+     "research/experiments/exp_0034_report_extra.py"} \
+  | {f"research/experiments/EXP-0034/runs/heldout/{m}_arm{a}.json"   # session 44: before the analysis
+     for m in ("haiku", "sonnet") for a in ("2", "3", "3S", "5", "3L", "1")} \
+  | {f"research/experiments/EXP-0034/runs/{f}" for f in (
+     "gold/opus.json", "gold/sonnet.json", "gold_verdicts.json", "elicit_heldout.json", "elicit_dev.json",
+     "spend.json")} | {
+     "research/experiments/EXP-0034/dev_summary.json", "research/experiments/EXP-0034/material_heldout.json",
+     "research/experiments/EXP-0034/labels.json", "research/experiments/EXP-0034/analysis_heldout.json",
+     "research/experiments/EXP-0034/analysis_extra.json"}
 
 # EXP-0027 (lines 146 to 151): the product modules EXP-0024 used are pinned by behaviour.
 FINGERPRINT = [
@@ -85,7 +99,7 @@ class TreeTest(unittest.TestCase):
         with redirect_stdout(buf):
             code = frozen.main(["check"])
         self.assertEqual(code, 0, buf.getvalue())
-        self.assertIn("ok: 79 entries, 0 problems", buf.getvalue())
+        self.assertIn("ok: 137 entries, 0 problems", buf.getvalue())
 
     def test_packet_fingerprint_is_unchanged(self):
         from research.experiments.exp_0024_packet_fingerprint import fingerprint

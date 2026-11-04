@@ -468,3 +468,131 @@ amendments stay open under P1.
 
 Earlier full runs in the session: 929 tests on version 1, 943 on version 2, 949 on version 3, and
 952 on version 4 before the held-out material. Every run passed all 5 gates.
+
+## Runner session 44 (implementation, from 09:52:51Z)
+
+*Written during the session; the final paragraph lists the checks run before it ended.*
+
+**Start.** The tree was clean at `85ef40c`, session 43's commit, which the handoff (the prose
+form) matched. There was no owner input. `python3 -m research.experiments.exp_0034 pins`
+printed no problem.
+
+**Everything that reads the held-out results was fixed before the first held-out reading.**
+EXP-0024's record (line 683) had found that its analysis functions were registered but nothing
+read the run files into them. That assembly was written after the data existed. This time:
+- **The run files and code were frozen first.** 34 files were added to `research/frozen.json`:
+  - the dev chunks, and the 14 sender and 14 writer records;
+  - the analysis code and the sender parser;
+  - the dev summary and the material counts.
+
+  Then the driver and the two new analysis modules were added after their reviews, for 116
+  entries in all. Each hash is stated in the EXP-0034 record.
+- **The analysis assembly was written and reviewed before any held-out text was read.**
+  - `research/experiments/exp_0034_report.py` decides Q1, Q5 and Q6.
+  - `research/experiments/exp_0034_report_extra.py` holds Q4, item 16's flip list, Amendment 3's
+    lenient flags and the pass rates by format.
+  - Each was tested on the dev run renamed as held-out. The tests reproduce the frozen dev
+    summary's Q1, Q5 and Q6 numbers.
+- **Each got a fresh Reviewer, and both found real defects:**
+  - **R1 to R6** in the assembly (2 high): a job stopped by the cost cap, or a partial gold check,
+    still let verdicts print as final.
+  - **X1 to X6** in the reported-apart parts (2 high): Q4 decided with empty labels, or without
+    the opus elicitor.
+
+  All 12 were reproduced as failing tests on the first versions, then fixed.
+- **A fourth review of the driver** found G1 and G2 (low): a kill inside one file write could
+  leave a cut record or a cut `spend.json`. They were reproduced (3 errors) and fixed in version
+  5 (`fc17d0d2…`), which writes every record atomically. A normal run on fakes is identical to
+  version 4, with the same 56 calls and 22 files.
+- **This session's three Reviewers' tokens:** 140,865 (the driver), 122,761 (the assembly) and
+  99,476 (the reported-apart parts), so 363,102 in all, from the Agent tool's reports. The ledger
+  misses them.
+
+**Gold, and the first held-out reading.**
+- **The gold phase** (10:07:10Z to 10:08:28Z; 24 calls, 0 errors, USD 1.48) confirmed 82 of the
+  83 required checks.
+- **The one suspect,** `H17:req-kill-window`, was read at 10:18:11Z, after every analysis module
+  was frozen. That reading closed amendments.
+- **Verdict: dropped.** Both gold runs write `"window": "rolling_15_minutes"`, a correct form
+  that no pattern accepts. It is the same family as EXP-0024's dropped `H01:k7`.
+
+**The held-out receivers and both elicitor phases** started at 10:18:52Z, in one background chain.
+- **The receivers** ran 288 calls in 12 chunks: 0 errors, 0 reruns and 0 missing material, and
+  each call reported its model. They finished at 10:28:21Z.
+- **The elicitors** made 28 asks, with 0 errors.
+- **EXP-0034's model calls are complete:** USD 8.91 of the USD 15 cap, against a projection of
+  about 7.8. `call_costs` counts 393 calls, and its audit is clean.
+- **The second labeller** (474 s, 140,473 tokens) matched all 83 author referents, with no label
+  issue.
+- Every run file, the labels and both analysis outputs are frozen (`research/frozen.json`,
+  137 entries).
+
+**EXP-0034's registered results** (haiku decides; every question has all 12 tasks).
+
+| Question | Result | Verdict |
+|---|---|---|
+| **Q1**, arm 3 (author closure) vs arm 2 (full context) | success 0.976 vs 0.963 (+0.012; no task worse); input tokens 0.531 of arm 2's | **not replicated**: fails only the 0.5 token limit. EXP-0024 passed at 0.482; net of the prompt overhead the ratio is 0.42 |
+| **Q1s** (sonnet) | 0.982 vs 0.982; token ratio 0.529 | no, on tokens alone |
+| **Q5**, arm 3S (blind sender + linker v1) vs arm 2 | 0.378 vs 0.963; worst task −0.94; cost 3,884 vs the 2,491 allowed | **no** on all three conditions. M* is none: the receiver input alone exceeds half of arm 2's |
+| **Q6**, arm 3S vs arm 5 (NL digest) | 0.378 vs 0.982; bootstrap 95% [−0.75, −0.44] | **not matched; arm 5 is the higher-success arm** |
+| **Q4**, linker v1 vs det_v2 and the model elicitors | recall 0.892, precision 0.857; det_v2 0.205 / 1.0; haiku 0.711 / 1.0 | clears the model bar. Does not beat the surface rules on precision (0.857 against the 0.95 needed) |
+
+**What it shows.**
+- **The closure works, but the automated sender does not, yet.** The author's closure keeps
+  full-context success on fresh tasks at about half the tokens: 0.53, a narrow miss of the
+  registered 0.5. Arm 3S fails through its material: its packets carry 31 of 82 needed values.
+  The receivers pass what they carry: haiku 62 of 62, sonnet 61 of 62. They mostly flag the rest:
+  0.58 and 0.67 of the defined referents are flagged, and 0.13 are wrong values.
+- **The bottleneck is linking the message's descriptions to a blind sender's concept names**
+  (linker v1). On H12 it linked none. The plan named this risk before any data.
+- **The NL digest has a cost on forbidden values.** It matches the closure on required values,
+  but keeps out fewer superseded or distractor values: 80 against 111 of 144 on haiku. That
+  difference is reported only; no registered question compares arm 5 with arm 3.
+- **Item 16's flips were read against their texts.** All 12 are correct values, in nested JSON
+  keys that checker v1 misses, all on H13:
+  - `"hold": {"duration_minutes": 10}` (4);
+  - `"hold": {"duration_seconds": 600}` (2);
+  - `"sweeper": {"interval_seconds": 45}` (6).
+
+  None is a false reading, and counting them would change no verdict.
+- **A fresh fact-checker** read this section and the EXP-0034 record's results against the data
+  files (476 s, 164,700 tokens; `research/experiments/EXP-0034/results_factcheck.md`). It found
+  8 problems:
+  - 3 wrong: two "both receivers" claims that held for haiku only, and a cost ratio;
+  - 4 misleading: "flag rather than invent" (0.13 of arm 3S's outcomes are wrong values); a
+    leak count that mixed superseded and distractor values; and a flip list missing one form;
+  - 1 unsupported: process times and subagent statistics, which no data file holds.
+
+  All were corrected by 10:56Z. The analysis reruns byte for byte under its own check too.
+
+**Reproduction.** Both analysis commands were rerun at 10:45:10Z, and each output is
+byte-identical to its frozen file.
+
+**Cost.**
+- **EXP-0034's calls this session:** USD 4.985492, so USD 8.908741 in all, of the USD 15 cap.
+- **Subagent tokens:** four subagents ran this session: three Reviewers (363,102 tokens) and the
+  labeller (140,473). A fact-checker of the results text was also launched at about 10:45Z. None
+  of these is in the ledger.
+- **This session's ledger row may be partial.** It ended its turn several times to wait, with
+  background timers of at most 7 minutes (owner item 7).
+
+**Checks on the final tree,** from 10:41:48Z to 10:44:29Z:
+- the full suite ran **980 tests, OK (1 skipped)**;
+- `python3 -m gates check` passed all 5 gates: evaluator_integrity, no_secrets, file_size,
+  unit_tests and benchmark_non_regression;
+- `python3 -m research.frozen check`: `ok: 137 entries, 0 problems`;
+- `python3 -m research.pool check`: `ok: 4 candidates, 0 problems`;
+- `python3 -m research.review check --git`: `ok: 2 records, 0 problems`;
+- `python3 -m research.experiments.exp_0034 pins`: no problem, driver `fc17d0d2…`;
+- `python3 -m research.experiments.call_costs`: EXP-0034 393 calls, audit clean (10:32Z);
+- `python3 -m research.experiments.handoff_fresh`: both forms `ok (fresh)`.
+
+Earlier full runs in the session: 963 tests at 10:01Z and 973 at 10:13Z. Both passed all 5
+gates.
+
+After the fact-check's corrections, which changed text only, everything was rerun from 10:54:18Z
+to 10:55:39Z:
+- `python3 -m research.frozen check` printed `ok: 137 entries, 0 problems`, so every stated hash
+  is still in the record;
+- `tests.test_frozen_registry` ran 13 tests, OK;
+- `python3 -m gates check` passed all 5 gates, the unit_tests gate's full suite included.

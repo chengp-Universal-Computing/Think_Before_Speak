@@ -130,6 +130,11 @@ def budget(task: dict[str, Any]) -> int:
 # covers, so a killed run's own entry never covers a later run's journal (F2); a journal is
 # rewritten by an atomic replace (F3).
 #
+# Version 5 (session 44, before the first held-out reading) fixes a fourth review's findings G1 and
+# G2 (research/experiments/EXP-0034/driver_review4.md): every record (chunk, elicit, sender or
+# writer, interrupted copy) and the spend file are written through ``_write_atomic`` (a temporary
+# copy, then ``os.replace``), so a kill inside a write leaves the last whole version.
+#
 # - Senders and writers (plan section 3; Amendment 2, items 10 and 15). One per task, at most two
 #   attempts; each attempt is one ``claude -p`` call with ``claude-opus-5-5``, rerun once if the CLI
 #   reports another model. A sender's reply is accepted by ``exp_0034_sender.parse_sender_reply``;
@@ -330,7 +335,7 @@ def save_spend(out: Path, spend: runs.Spend, label: str, usd: float, run: str | 
         data = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"cap_usd": COST_CAP_USD, "phases": []}
         data["phases"].append({"phase": label, "usd": round(float(usd), 6), **({"run": run} if run else {})})
         data["total_usd"] = round(sum(x["usd"] for x in data["phases"]), 6)
-        p.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+        _write_atomic(p, json.dumps(data, indent=1) + "\n")
 
 
 def _spend_saved(out: Path, label: str, run: str | None = None) -> bool:
@@ -341,11 +346,17 @@ def _spend_saved(out: Path, label: str, run: str | None = None) -> bool:
                                for x in json.loads(p.read_text(encoding="utf-8")).get("phases", []))
 
 
+def _write_atomic(path: Path, text: str) -> None:
+    """Write a file in one step (a temporary copy, then ``os.replace``), so a kill cannot leave it cut
+    (reviews F3, G1 and G2). Used for every record, the spend file and the journal rewrite."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def _rewrite(path: Path, entries: list[dict[str, Any]]) -> None:
     """Replace a journal in one step, so a kill cannot leave it cut or empty (review F3)."""
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in entries), encoding="utf-8")
-    os.replace(tmp, path)
+    _write_atomic(path, "".join(json.dumps(e, ensure_ascii=False) + "\n" for e in entries))
 
 
 def _digest(obj: Any) -> str:
@@ -372,8 +383,8 @@ def recover(journal: Path, out: Path, spend: runs.Spend, label: str,
     rid = entries[0].get("run") if entries else None   # a chunk's journal holds one run's calls
     saved = rid is not None and _spend_saved(out, label, rid)
     if not target.exists():
-        target.write_text(json.dumps({"interrupted": label, "spend_already_saved": saved, "unreadable_lines": bad,
-                                      "rows": entries}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        _write_atomic(target, json.dumps({"interrupted": label, "spend_already_saved": saved, "unreadable_lines": bad,
+                                          "rows": entries}, indent=1, ensure_ascii=False) + "\n")
     entry = f"{label}:interrupted-{tag}"
     if not saved and not _spend_saved(out, entry):
         spend.add(usd)
@@ -617,7 +628,7 @@ def run_material(kind: str, tasks: list[dict[str, Any]], out: Path, make_call: M
         usd = sum(r["cost_usd"] for r in rows if not r.get("replayed"))
         with lock:                      # spend first, then the record, then the journal goes
             save_spend(out, spend, label, usd, run=journal.run)
-            target.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            _write_atomic(target, json.dumps(rec, indent=1, ensure_ascii=False) + "\n")
             jpath.unlink(missing_ok=True)
         log(f"{kind} {tid}: calls={len(rows)} accepted={rec['accepted']} stopped={stopped} "
             f"usd={usd:.4f} total=${spend.total:.2f}")
@@ -735,7 +746,7 @@ def run_chunk(name: str, jobs: list[dict[str, Any]], tasks: list[dict[str, Any]]
            "interrupted": [lost] if lost else [],
            "usd": round(added, 6), "total_usd": round(spend.total, 6)}
     save_spend(out, spend, name, added, run=journal.run)   # spend first, then the record, then the journal
-    target.write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    _write_atomic(target, json.dumps(res, indent=1, ensure_ascii=False) + "\n")
     jpath.unlink(missing_ok=True)
     return res
 
@@ -916,13 +927,13 @@ def run_phase(phase: str, tasks: list[dict[str, Any]], out: Path = OUT, set_name
         added = spend.total - begin
         save_spend(out, spend, label, added, run=journal.run)   # spend, then the record, then the journal
         asks = [a for r in rows for a in r["asks"]]
-        target.write_text(json.dumps({"phase": "elicit", **meta, "tasks": [t["id"] for t in tasks], "rows": rows,
-                                      "skipped": skipped, "interrupted": [lost] if lost else [],
-                                      "asks_made": len(asks),            # one call per ask (review E5)
-                                      "input_tokens_all": sum(a["input_tokens"] for a in asks),
-                                      "output_tokens_all": sum(a["output_tokens"] for a in asks),
-                                      "usd": round(added, 6), "total_usd": round(spend.total, 6)},
-                                     indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        _write_atomic(target, json.dumps({"phase": "elicit", **meta, "tasks": [t["id"] for t in tasks], "rows": rows,
+                                          "skipped": skipped, "interrupted": [lost] if lost else [],
+                                          "asks_made": len(asks),            # one call per ask (review E5)
+                                          "input_tokens_all": sum(a["input_tokens"] for a in asks),
+                                          "output_tokens_all": sum(a["output_tokens"] for a in asks),
+                                          "usd": round(added, 6), "total_usd": round(spend.total, 6)},
+                                         indent=1, ensure_ascii=False) + "\n")
         jpath.unlink(missing_ok=True)
         summary["rows"], summary["skipped"] = len(rows), len(skipped)
     summary["usd"] = round(spend.total - start, 6)
