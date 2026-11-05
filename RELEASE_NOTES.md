@@ -4,7 +4,11 @@
 the code freeze at 03:30:10Z on 2026-11-05 (ADR-0006 §2, still proposed). The release candidate is
 the commit that the first session of self_improvement finds at HEAD. That session runs the release
 checks on it and records its SHA in `reports/CYCLE_04.md`. Merging it into `main`, and any release
-tag, are the owner's decisions. `tbs.__version__` reads `0.2.0rc1` from runner session 59
+tag, are the owner's decisions.
+
+**The release candidate is `d5502334d0e4c61acd128228e1b58a7f1655948a`** (`d550233`, runner session
+63's commit), HEAD at the 03:30:10Z freeze. Runner session 64 ran the release checks on it from 03:30:10Z to 03:39:29Z, and all passed: the harness (42 cases, 34 match, uncommitted inputs 0), all 5 gates (1,380 tests OK; F1 0.9388), the frozen, pool and review checks, the installation check on `git archive HEAD` (10 of 10 commands; the export's suite OK) and the recovery drill (all 5 kill points resume). The record is `reports/CYCLE_04.md`,
+"Runner session 64", and the final report's Cycle 4 section names it. `tbs.__version__` reads `0.2.0rc1` from runner session 59
 (2026-11-04, by 21:39:32Z), before EXP-0044's dev run, so the dev run and the held-out run import the
 same `tbs/__init__.py`.
 

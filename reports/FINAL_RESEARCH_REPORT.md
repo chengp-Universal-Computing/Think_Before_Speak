@@ -303,23 +303,54 @@ python3 -m research.install_check --ref HEAD       # the guide's commands in a g
 ## Cycle 4
 
 **A draft of the results already settled, by runner session 62 (2026-11-05, before EXP-0044's
-held-out run), with EXP-0044's results added by session 63. It is not yet fact-checked.** Each
-statement comes from `reports/CYCLE_04.md`, from the session it names, and from the record that
-session cites.
+held-out run), with EXP-0044's results added by session 63 and the release checks by session
+64.** Each statement comes from `reports/CYCLE_04.md`, from the session it names, and from the
+record that session cites.
+- **Fact-checks.** Session 63's checker covered the opening, EXP-0044's paragraph and its table
+  row. Session 64's checker covered the rest of the section as it stood at `d550233`. It found 8
+  problems, 1 medium (F4, the EXP-0046 review's tests) and 7 low, and all 8 were fixed.
+- **Not yet fact-checked:** this opening and the release-candidate paragraph below, both written
+  by session 64 after the two checks.
 
 Still to be added in self_improvement (ADR-0006 §8 and §11):
-- the release candidate and its checks;
-- the fact-check of the rest of this section (session 63's checker covered only this opening,
-  EXP-0044's paragraph and its table row);
-- the EXP-0031 instrument on Cycle 4's sessions;
-- the comparison table's Cycle 4 rerun row, and the rerun of every row's harness case on the
-  release candidate (ADR-0006 §4, step 1);
+- the EXP-0031 instrument on Cycle 4's sessions (EXP-0048, registered by session 64, run by a
+  later session);
+- the comparison table's Cycle 4 rerun row;
 - Cycle 4's rows in Costs.
 
+**The release candidate and the final verified candidate** (ADR-0006 §2; session 64).
+- **The release candidate is `d550233`** (`d5502334d0e4c61acd128228e1b58a7f1655948a`), runner
+  session 63's commit, which was HEAD at the code freeze, 03:30:10Z. Merging it into `main`, and
+  any release tag, are the owner's.
+- **Its release checks** ran on it from 03:30:10Z to 03:39:29Z. HEAD was the same before and after
+  them, and `git status --short` printed nothing either time. All passed:
+  - `research.reproduce --require-committed`, exit 0: 42 cases, 34 match, 6 needs local
+    transcripts and 2 not reproducible (EXP-0031/results and EXP-0043/results), and uncommitted
+    inputs 0. This reran every harness case on the release candidate (ADR-0006 §4, step 1).
+  - `gates check`, exit 0: all 5 gates, with `unit_tests` 1,380 tests OK (skipped=1), and the champion benchmark at
+    F1 0.9388.
+  - `research.frozen check` (239 entries), `research.pool check` (8 candidates) and
+    `research.review check --git` (9 records): each exit 0, with 0 problems.
+  - The installation check on `git archive HEAD`, exit 0: 10 of 10 commands match, and the export's suite ran 1,380 tests, OK, with 3 skips, each named.
+  - The recovery drill (EXP-0038 version 3), exit 0: all 5 kill points resume, and the known runner defects show as the drill pins them: R1, the rest of R3 and E7, and at the checkpoint_tag point R2 and E6, as in session 62's rehearsal.
+- **The final verified candidate** is the release's content, component by component (ADR-0006
+  §2):
+  - **the protocol** (`tbs.packet/0.2`, the closure, the receiver's replay): verified
+    deterministically, on draft defaults (D1 to D8 unreviewed);
+  - **the rendering:** the 0.2 markdown rendering is the default. Values 0.2 ships as a named
+    candidate, and its promotion (EXP-0042) is the owner's. Values 0.3 was not built;
+  - **the linker:** linker v1. Linker v2 ships as a named candidate, which EXP-0044 found not
+    better;
+  - **the research champion** is still `elicitation_v1` (`det_v1`, F1 0.9388), as
+    `orchestrator/checkpoints/champion.json` records it (promoted 2026-11-03T07:09:10Z, at
+    `8cf7ffe`). The release checks' benchmark gate measured the same F1.
+
 **Draft of the final comparison table** (ADR-0006 §4, step 2), from committed results only. Its
-numbers are copied from the fact-checked Cycles 1 to 3 part of this report. Q5's pairing (arm 3S
+numbers, except the EXP-0044 row's (from EXP-0044's record, session 63), are copied from the
+fact-checked Cycles 1 to 3 part of this report. Q5's pairing (arm 3S
 against arm 2: 0.3780 against 0.9634) is from EXP-0034's table of registered questions. A row
-without a matching harness case is marked unverified.
+without a matching harness case is marked unverified. Every harness case the table names was
+rerun on the release candidate by its release checks (ADR-0006 §4, step 1; the paragraph above).
 
 | Line | TBS arm | Comparison arm | Numbers | Registered verdict | Harness case |
 |---|---|---|---|---|---|
@@ -328,10 +359,10 @@ without a matching harness case is marked unverified.
 | EXP-0034 Q1 (12 held-out tasks; haiku) | Arm 3: the author's closure | Arm 2: the full context | Success 0.976 against 0.963, no task worse; 0.531 of the input tokens (0.42 net of the prompt overhead). Sonnet (Q1s): 0.982 against 0.982, ratio 0.529 | Not replicated, on tokens only | EXP-0034/heldout |
 | EXP-0034 Q5 | Arm 3S: a blind sender's workspace, compiled by linker v1 | Arm 2: the full context | 0.378 against 0.963 | No | EXP-0034/heldout |
 | EXP-0034 Q6 | Arm 3S | Arm 5: a natural-language digest | 0.378 against 0.982 | Not matched | EXP-0034/heldout |
-| EXP-0042 Q7, Q7s, Q8, Q8s | The values 0.2 rendering | The author-packet control, in the default rendering (no natural-language arm) | Input tokens x0.7773 (haiku) and x0.7756 (sonnet) of the control's on the author packets, x0.8374 and x0.8360 on the sender-built packets; no task worse | Yes: no loss at fewer tokens | EXP-0042/analysis, EXP-0042/detail |
+| EXP-0042 Q7, Q7s, Q8, Q8s | The values 0.2 rendering | The same packets in the default markdown rendering: arm 3 (the author's packet) for Q7 and Q7s, arm 3S (the sender-built packet) for Q8 and Q8s (no natural-language arm) | Input tokens x0.7773 (haiku) and x0.7756 (sonnet) of the control's on the author packets, x0.8374 and x0.8360 on the sender-built packets; no task worse | Yes: no loss at fewer tokens | EXP-0042/analysis, EXP-0042/detail |
 | EXP-0022 (Cycle 1, four senders) | Each session's TBS handoff packet | The same sender's prose handoff | The packet a median 1.07 times the prose | No outcome flagged | None: unverified |
 | EXP-0031 (Cycle 2, six senders) | As above | As above | 1.75 times | No outcome flagged | EXP-0031/results: not reproducible |
-| EXP-0043 (Cycle 3, two senders) | As above | As above | 3.39 times (4.97 and 1.82). Over the 9 delivered pairs, medians 21,283 against 7,642 characters (2.8 times) | Only size flagged (C1, C2); no process change | EXP-0043/results: not reproducible. EXP-0043/c3-last reproduces the last sender's pair |
+| EXP-0043 (Cycle 3, two senders) | As above | As above | 3.39 times (4.97 and 1.82). Over the 9 delivered pairs, which set one sender's packet against its neighbour's prose, medians 21,283 against 7,642 characters (2.8 times) | Only size flagged (C1, C2); no process change | EXP-0043/results: not reproducible. EXP-0043/c3-last reproduces the last sender's pair |
 | Cycle 4's rerun (ADR-0006 §9) | To be added | | | | |
 | EXP-0044 (`cross_context_v3`, 8 held-out tasks; haiku; session 63's draft row) | Arm 3: the author's closure. Arm 3S2 (linker v2) against arm 3S (linker v1), on the same sender workspaces | Arm 2: the full context. Arm 5: a natural-language digest | Q1r: 1.000 against 1.000 on 7 tasks, at 0.571 of the input tokens. Q9: 0.597 against 0.287, but 1.534 times the characters (bound 1.25), and 26 forbidden matches in the packets against 14. Q5r and Q5v2: 0.287 and 0.597 against 1.000. Q6r and Q6v2: against arm 5's 0.992 | Q1r: no, on tokens only. Q9: not better (size and forbidden conditions). Q5r and Q5v2: no. Q6r and Q6v2: not matched | EXP-0044/heldout |
 
@@ -389,21 +420,25 @@ findings were in the record and in `reports/CYCLE_04.md`, and were fixed there.
 - **Values 0.2:**
   - P1 holds on all 810 packets, and P2 on all 30 plain packets.
   - Its 331 P2 failures all fall in REV-0006's ten known classes, or in its stated limit. **No new
-    failure class was found.**
+    failure class was found,** but the ingredients are REV-0003's and REV-0006's own inputs, so
+    the search could not find a class outside them.
   - On REV-0006's own 23 inputs, 21 fail P2.
 - **The controls:**
-  - the markdown rendering has 30 faults and 410 P2 failures out of 780 packets;
+  - of the 810 packets, the markdown rendering faults on 30 and fails P2 on 410 of the 780 it
+    renders;
   - values 0.1 fails P2 on 19 of the 30 plain packets;
   - compact holds P1 on 780 packets, with 30 faults; its P2 was not checked.
 - **The review.** A fresh Reviewer found 8 issues in the instrument. Seven were fixed in its v4,
-  each with a test, and F5 was fixed in the record. Part of F3 remains a stated limit.
+  six of them with a test of their own; F8's fix is covered only by the test that recomputes
+  `results.json`. F5 was fixed in the record. Part of F3 remains a stated limit.
 
 **The wrong-value review** (ADR-0006 §5, step 1; EXP-0047; session 61).
 - Two blind readers classed all 32 of EXP-0034 arm 3S's wrong values (16 per receiver) as
   **checker misses**, and agreed on 32 of 32.
-- In each artifact, the right value is used. The old or rejected value is only mentioned, under
-  the packet's own "previous" or "rejected" framing, and checker v1's forbidden pattern matches
-  the mention.
+- In each artifact, the right value is used. The old or rejected value is mentioned under the
+  packet's own "previous" or "rejected" framing, and checker v1's forbidden pattern matches the
+  mention. One item is borderline: in haiku H16 r0 r1 the artifact gives the old value a role
+  before the change date. Both readers flagged it, and both kept it a checker miss.
 - EXP-0034's registered results stand. Its "forbidden kept out" counts understate arm 3S.
 
 **Values 0.3 was not built** (ADR-0006 §5). Session 61 judged that it could not be built, frozen,
@@ -411,13 +446,16 @@ reviewed and batch-tested before implementation ended at 01:27:46Z (EXP-0046 §6
 started. Values 0.2 stays a named candidate, and its promotion (EXP-0042) is the owner's.
 
 **Installation and recovery, as rehearsed before the freeze** (ADR-0006 §6; sessions 55, 59 and
-62). These were rehearsals on HEAD `2c925c4`, not the release checks.
+62). These were rehearsals on HEAD `2c925c4`, not the release checks, which reran both on
+`d550233` (above).
 - **The installation check** (`docs/INSTALL.md`, `research/install_check.py`) ran on
   `git archive HEAD`:
   - 10 of 10 commands match;
   - the export's suite ran 1,380 tests, OK, with 3 skips, each named.
 - **The in-process recovery drill** (EXP-0038 version 3): all 5 kill points resume. The known
-  runner defects (R1, the rest of R3, and E7) show as the drill pins them.
+  runner defects show as the drill pins them: R1, the rest of R3 and E7, and at the
+  checkpoint_tag point R2 (Cycle 1's tag is local only) and E6 (Cycle 1's `work_commit` names the
+  checkpoint commit).
 - **Not run by any session:**
   - the extension's install;
   - the guide's runner drill;

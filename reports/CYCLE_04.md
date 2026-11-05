@@ -25,30 +25,35 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
   ADR-0006's "Owner decisions this plan needs" (items 1 to 10).
 - **`cross_context_v3`: go** (session 55, about 18:55Z; ADR-0006 §3 gives the decision to the
   research_planning session). Its 8 blind authors were launched by 18:59:00Z, 46 minutes before
-  the 19:45Z limit. It is pre-registered as EXP-0044.
+  the 19:45Z limit. It is pre-registered as EXP-0044. Session 63 ran it whole; its verdicts are in
+  `research/experiments/EXP-0044/analysis_heldout.json` (Runner session 63).
 
 ## Objectives (`orchestrator/cycles.json`, "4")
 
+States as of runner session 64 (2026-11-05, at the code freeze), updated from the sections below
+after a fresh reader found the session 55 and 56 states overtaken. The cycle's summary is still
+to be written (ADR-0006 §8).
+
 | Objective | Where | State |
 |---|---|---|
-| Independent experiments | ADR-0006 §3; EXP-0044 | `cross_context_v3` pre-registered (session 55). Its analysis plan was hashed before any author was launched, and a fresh Reviewer's 23 findings are answered as amendments. 8 held-out tasks were authored blind, frozen and merged by 19:18:24Z, and none has been read. Not run: linker v2, the driver and every model call |
-| Optimize demonstrated bottlenecks | ADR-0006 §3 (linker v2); EXP-0045 | Linker v2 built on development data and frozen (session 57). Over the blind senders' workspaces it carried 65 values against linker v1's 44, at 1.243 times v1's characters (bound 1.25, fixed first). Wrong links fell from 23 to 9. Code review REV-0008 reported; held-back batch REV-0009 written for its first run in a later session |
-| Search for semantic fidelity failures | ADR-0006 §5 | Not started |
-| Fix regressions | ADR-0006 §7 | Start checks (sessions 55 and 56): 41 cases, 33 match, 6 needs local transcripts, 2 not reproducible, uncommitted inputs 0; no regression |
+| Independent experiments | ADR-0006 §3; EXP-0044 | `cross_context_v3` pre-registered (session 55), with its analysis plan hashed before any author was launched and a fresh Reviewer's 23 findings answered as amendments. 8 held-out tasks authored blind and frozen by 19:18:24Z. Dev run in session 59 (32 calls). Held-out chain run whole and analysed in session 63 (264 calls, USD 5.70): Q9, linker v2, not better (its size and forbidden conditions fail); Q1r no, on tokens only; Q5r and Q5v2 no; Q6r and Q6v2 not matched |
+| Optimize demonstrated bottlenecks | ADR-0006 §3 (linker v2); EXP-0045 | Linker v2 built on development data and frozen (session 57). Over the blind senders' workspaces it carried 65 values against linker v1's 44, at 1.243 times v1's characters (bound 1.25, fixed first). On the 24 labelled development tasks, wrong links fell from 23 to 9. Code review REV-0008: 11 findings, none fixed. Held-back batch REV-0009 passed on its first run (session 58). Held-out (EXP-0044, session 63): not better, so linker v1 stays the release's linker |
+| Search for semantic fidelity failures | ADR-0006 §5 | EXP-0046 (session 61): values 0.2's fidelity failures all fall in REV-0006's ten classes or its stated limit, over ingredients drawn from REV-0003's and REV-0006's own inputs. EXP-0047 (session 61): two blind readers class all 32 of EXP-0034 arm 3S's wrong values as checker misses. Values 0.3 not built |
+| Fix regressions | ADR-0006 §7 | The start checks of sessions 55 to 62 and 64 each exited 0 with no case differing (session 63 did not rerun it). Harness defect R4 fixed (session 59). W1 to W3 and W11's last links worked on and the last 9 captures frozen (session 60): the fifth review judged W3 and W11's last probe fixed, W1 and W2 only partly. §7's one full mutation run: 64 of 64 caught (session 60). At the freeze: 42 cases, 34 match, uncommitted inputs 0 |
 | Browser compatibility | ADR-0006 §6 | Cannot be verified by a session (no JavaScript engine); static checks only |
-| Verify installation and recovery | ADR-0006 §6 | `docs/INSTALL.md` and the installation check `research/install_check.py` (session 55). On a working-tree export, 10 of 10 commands match. The suite in the export fails only the git-history test. The recovery drill's rerun and the release checks come at the freeze |
-| Final benchmark comparison | ADR-0006 §4 | Not started |
-| Document negative results and limitations | ADR-0006 §8 | Cycles 1 to 3 written in `reports/FINAL_RESEARCH_REPORT.md` (session 56), with its cost figures checked by a script; Cycle 4's are added in self_improvement |
+| Verify installation and recovery | ADR-0006 §6 | `docs/INSTALL.md` and the installation check `research/install_check.py` (session 55); the git-history test skips without `.git` (session 59). Rehearsed on `2c925c4` (session 62), both exit 0. At the freeze both reran on `d550233` as release checks and passed (session 64) |
+| Final benchmark comparison | ADR-0006 §4 | Draft table in the final report's Cycle 4 section (session 62), with EXP-0044's row (session 63). The release checks reran every harness case on the release candidate (session 64). The Cycle 4 rerun row waits for EXP-0048 (registered by session 64) |
+| Document negative results and limitations | ADR-0006 §8 | The final report's Cycles 1 to 3 part written (session 56) and fact-checked (session 61). Its Cycle 4 part drafted (sessions 62 to 64) and fact-checked (sessions 63 and 64), except the paragraphs session 64 added after its check. Cycle 4's Costs rows and rerun row to come |
 
 ## Deliverables
 
 | Deliverable | Where | State |
 |---|---|---|
-| Final verified candidate | ADR-0006 §2 | Not started |
+| Final verified candidate | ADR-0006 §2 | Named component by component in the final report's Cycle 4 section (session 64): the protocol on draft defaults; the 0.2 markdown rendering (values 0.2 a named candidate); linker v1 (linker v2 a named candidate); the research champion `elicitation_v1` |
 | `reports/CYCLE_04.md` | this file | In progress |
-| `reports/FINAL_RESEARCH_REPORT.md` | ADR-0006 §8 | The Cycles 1 to 3 part is written (session 56). Its token and cost figures are checked by `research/experiments/final_report_numbers.py`, which the suite runs. Cycle 4's part is to come; the full draft is due 05:10:58Z |
-| Installation guide | `docs/INSTALL.md`, ADR-0006 §6 | Written and checked (session 55). Sections 5 and 6 (the extension, the drill) were not run by any session |
-| Release candidate | ADR-0006 §2 | HEAD at the code freeze (03:30:10Z), recorded with its SHA |
+| `reports/FINAL_RESEARCH_REPORT.md` | ADR-0006 §8 | Cycles 1 to 3 part written (session 56). Cycle 4 part drafted (sessions 62 to 64). Its token and cost figures are checked by `research/experiments/final_report_numbers.py`, which the suite runs. Cycle 4's Costs rows are to come; the full draft is due 05:10:58Z |
+| Installation guide | `docs/INSTALL.md`, ADR-0006 §6 | Written and checked (session 55). Sections 5 and 6 (the extension, the guide's runner drill) were not run by any session |
+| Release candidate | ADR-0006 §2 | `d550233` (`d5502334d0e4…`, session 63's commit), HEAD at the 03:30:10Z freeze. Its release checks passed, 03:30:10Z to 03:39:29Z (session 64) |
 
 ## Runner session 55 (research_planning, from 18:51:55Z)
 
@@ -77,7 +82,8 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
     Unlike EXP-0034, whose plan was hashed 3 minutes after its launch, the plan existed before
     any task did. The 10 new frozen files are in `research/frozen.json`: 166 entries then, 179 at
     the session's end.
-  - **The authors:** 8 launched in one message, done by 18:59:00Z, with EXP-0034's prompt plus
+  - **The authors:** 8 launched in one message, the launch done by 18:59:00Z (corrected by
+    session 64, from "done by 18:59:00Z", which read as the authors finishing), with EXP-0034's prompt plus
     one line, "Do not start subagents" (a stated deviation). The record's Authoring table gives
     each author's time, tokens and counts, and each frozen sha256.
     - **All 8 were accepted and frozen by 19:18:24Z,** 19 minutes after the launch. They took
@@ -373,7 +379,7 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
 - **Also drafted:** `RELEASE_NOTES.md` (ADR-0006 §2), stating what is in the release, where the
   evidence is, the draft defaults and the known limits. `tbs.__version__` is still `0.1.0`. Every
   harness case imports `tbs/__init__.py`, so the bump is left for the start of a session, after
-  its start check.
+  its start check. (Note by session 64: session 59 moved it to `0.2.0rc1`.)
 - **An early full suite** (20:33Z to 20:36:25Z): 1,259 tests OK (skipped=1), session 56's 1,230
   plus this session's 29.
 - **Final checks, on the final tree** (session 57's files uncommitted until the runner commits
@@ -546,6 +552,9 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
   - The full mutation run is for testing_verification (§7).
   - Still open: the loose links of W1 to W3, W11's last one, and the freeze of the captures not
     yet frozen.
+  - (Note by session 64: session 60 made §7's one full mutation run, 64 of 64 mutants caught, in
+    implementation, and closed or narrowed these items; see session 60. No mutation run was
+    pending in testing_verification.)
 - **A first final-check chain** ran from 21:59:32Z to 22:04:27Z and passed. The unit_tests gate
   ran 1,346 tests, OK. It was rerun because the R4 fix then changed the harness.
 - **Final checks, on the final tree** (this session's files uncommitted until the runner commits
@@ -584,7 +593,10 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
   reproducible. There were 279 run-time inputs and 0 uncommitted inputs.
 - **The last known harness defects of ADR-0006 §7 are closed** (`research/experiments/EXP-0037/review.md`,
   "W1 to W3 and W11 linked; the last captures frozen"). Each has a test and a mutant, no capture
-  was re-captured, and no driver changed.
+  was re-captured, and no driver changed. (Note by session 64: the fifth review below found W1 and
+  W2 only partly fixed, and some links are still missing, as "Still unlinked" says; W3, W11's last
+  probe and the freeze are done. Session 61's fact-check, K3, corrected the final report the same
+  way.)
   - **W11's last probe and W2's two rows.** EXP-0027/mutations' rows at 4 and 1 are linked to
     session 49's reruns on committed trees, which `EXP-0037/review.md` line 280 records. The row
     at 4 changed to 0, the third review's probe, now fails the links.
@@ -710,8 +722,12 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
     - **F6:** some tests would pass with a broken instrument.
     - **F7:** the reader was too lenient on some line starts.
     - **F8:** a printed union was wrong.
-    - **Fixed in v4** (sha256 `8eb8e2b4dd81…`), each with a test: every finding but F5, which was
-      fixed in the record. Part of F3 remains a stated limit: labels that another line also shows.
+    - **Fixed in v4** (sha256 `8eb8e2b4dd81…`): every finding but F5, which was fixed in the
+      record. Six of the seven have a test of their own; F8's fix is covered only by the test that
+      recomputes `results.json`. (Corrected by
+      session 64, from "each with a test", against EXP-0046's response table and
+      `tests/test_exp_0046_fidelity.py`.) Part of F3 remains a stated limit: labels that another
+      line also shows.
   - **Results (v4, 23:51:18Z; `EXP-0046/results.json` sha256 `46c327faf9e7…`):**
     - **Values 0.2:** P1 holds on all 810 packets. P2 holds on all 30 plain packets, and on every
       ingredient its docstring claims to handle. Its 331 P2 failures all fall in REV-0006's ten
@@ -759,7 +775,8 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
 - **The wrong-value review (ADR-0006 §5, step 1): EXP-0047**
   (`research/experiments/EXP-0047-wrong-value-review.md`). No model calls. It ran early, in
   implementation, because the next session's critical path from 01:27:46Z is EXP-0044's held-out
-  chain. Its §3 gives the reason.
+  chain. Its §3 gives the reason. (Note by session 64: session 62 ended before 01:27:46Z, as
+  planned, and session 63 ran the chain.)
   - **The worksheet:** `research/experiments/exp_0047_wrong_values.py` (6 tests) lists EXP-0034
     arm 3S's wrong values. There are 16 per receiver, over 7 tasks, as EXP-0034 states. The classes
     were fixed before any item was read.
@@ -848,7 +865,9 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
     `orchestrator/state/s62/part1_command.txt` and `part2_command.txt` (git-ignored).
   - The same command shape ran unattended at 00:40:35Z, with only the `pins` command in it: the
     wait script, the appended log and the exit markers.
-- **Nothing was built.** No model call was made, and no subagent was used.
+- **Nothing was built.** No model call was made, and no subagent was used. (Note by session 64:
+  no code was built; the section below records two rehearsed release checks and two drafts in the
+  final report.)
 - **Searches.** Every content search skipped `research/benchmarks/cross_context_v3/`. Grep ran on
   named files, on folders without it, or with the negated glob `!**/cross_context_v3/**`.
   - The session opened no v3 task, no author reply, not `exp_0044_briefs.py` and no author brief.
@@ -865,7 +884,9 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
 - **Two of the release checks, rehearsed early** (ADR-0006 §2 and §6). HEAD `2c925c4` is not the
   release candidate; the real checks run at the freeze. Both ran in temporary folders, so the
   tree was untouched. Neither had run in Cycle 4, and a failure found now could still be fixed
-  before 03:30:10Z.
+  before 03:30:10Z. (Corrected by session 64: the drill had not run in Cycle 4, but the
+  installation check had, on a HEAD export in session 56, exit 1 for the git-history test, and on
+  the working tree in session 55.)
   - **The recovery drill** (EXP-0038 version 3),
     `python3 -m research.experiments.exp_0038_recovery_drill --json orchestrator/state/s62/drill.json`,
     00:49:12Z to 00:49:38Z, exit 0.
@@ -912,7 +933,9 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
   - Its numbers are copied from the report's fact-checked Cycles 1 to 3 part. Q5's pairing was
     checked against EXP-0034's table of registered questions.
   - The EXP-0044 and Cycle 4 rerun rows, and the harness rerun on the release candidate (§4,
-    step 1), are left for self_improvement.
+    step 1), are left for self_improvement. (Note by session 64: session 63 added the EXP-0044
+    row, and session 64's release checks reran every harness case on the release candidate; the
+    Cycle 4 rerun row waits for EXP-0048.)
 - **Cost.** No model call was made and no subagent was used. The session never ended its turn
   before its final reply, so its ledger row should be whole.
 - **The checks after the table**, on the final tree, 01:05:48Z to 01:10:48Z, all passed:
@@ -1068,3 +1091,149 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
   EXP-0044's paragraph and row, and the rest of the section still unchecked.
   After that edit, `final_report_numbers` printed consistent again, and
   `tests.test_final_report_numbers` ran 18 tests, OK (by 02:18:29Z).
+
+## Runner session 64 (testing_verification into self_improvement, from about 02:29Z)
+
+- **Start.** The first `date -u` read 02:29:18Z. Session 63's commit `d550233` was on top, at the
+  remote-tracking ref, and the tree was clean. The runner's last events: session 63 passed the
+  gates and its push was verified at about 02:29:04Z.
+- **Owner input: none.** Line 3 of ADR-0004, ADR-0005 and ADR-0006 still says proposed, and no
+  approval file exists.
+- **The start check** (02:31:32Z to 02:32:45Z). `python3 -m research.reproduce --require-committed`
+  exited 0: 42 cases, 34 match, 6 needs local transcripts, 2 not reproducible; 318 tree files
+  opened by 34 runs; uncommitted inputs 0.
+- **Handoff check.** Session 63's prose note (mode nl) matched the tree, the commits and the run's
+  times. Its start estimate held: this session started at about 02:29Z (planned about 02:30Z).
+  One instruction was defective: it said to launch the release command early with
+  `timeout: 1800000`. A background command's timeout runs from its launch, so a 30-minute limit
+  set at about 02:30Z would have stopped the chain at about 03:00Z, while it still slept, before
+  the 03:30:10Z freeze. This session set 5,400,000 (90 minutes). It also added an exit marker to
+  each of the frozen, pool and review checks, and a final `git rev-parse HEAD` and
+  `git status --short`, so every check's exit status and the tree's state after the checks are
+  logged. The command as launched is in `orchestrator/state/s64/release_command.txt`
+  (git-ignored).
+- **Session 63's handoff pair, copied first** (ADR-0006 §9 and §10). Before writing anything of
+  its own, this session copied `orchestrator/state/handoff.json` and `handoff.md` to
+  `orchestrator/state/s64/handoffs/` (the `date -u` after the copy printed 02:31:27Z). sha256
+  `af36cab7a0c6…` (json) and `3684a7efe269…` (md), equal before and after the copy.
+- **No tracked file changed before the release checks.** Until they ended, this session wrote only
+  under `orchestrator/state/`, which git ignores.
+- **A fresh fact-check of the rest of the final report's Cycle 4 section** (ADR-0006 §8 and §11).
+  - **What it checked:** everything in "## Cycle 4" at `d550233` except the three parts session
+    63's checker covered (the opening, EXP-0044's table row and its paragraph). That is the
+    comparison table's paragraph and its other rows, linker v2, the fidelity properties, the
+    wrong-value review, values 0.3, installation and recovery, and the release's version.
+  - **How it ran.** A read-only general-purpose subagent worked from
+    `orchestrator/state/s64/fc_brief.md` (git-ignored). It was told to make no model calls, start
+    no subagents and run no tests, gates or harness. It ran from 02:32:48Z to 02:42:14Z (592 s,
+    78 tool uses, 176,766 tokens).
+  - **It found 8 problems, 1 medium and 7 low,** and no wrong number, verdict or harness-case
+    status. Each was checked against its source in this session before it was applied.
+    - **F4 (medium):** "Seven were fixed in its v4, each with a test" (EXP-0046's review). F8's
+      fix has no test of its own: only the test that recomputes `results.json` covers it.
+      `reports/CYCLE_04.md` (session 61) made the same claim; it is corrected there with a
+      marked note.
+    - **F1:** the EXP-0042 row named the author-packet control for all four questions; Q8 and
+      Q8s compare with arm 3S, the sender-built packet.
+    - **F2:** the EXP-0043 row's 9 delivered pairs set a sender's packet against its neighbour's
+      prose, not the same sender's.
+    - **F3:** the EXP-0044 row's numbers are from EXP-0044's record, not the Cycles 1 to 3 part.
+    - **F5:** "No new failure class was found" left out the record's caveat: the ingredients
+      were REV-0003's and REV-0006's own inputs.
+    - **F6:** markdown's 30 faults are among 810 packets; its 410 P2 failures among the 780 it
+      renders.
+    - **F7:** EXP-0047's borderline item, haiku H16 r0 r1, gives the old value a role before the
+      change date.
+    - **F8:** the drill rehearsal also showed R2 and E6 at the checkpoint_tag point
+      (`orchestrator/state/s62/drill.json`, read again in this session).
+  - **All 8 were fixed** in the final report, after the release checks. The findings file is
+    `orchestrator/state/s64_fc_findings.md` (git-ignored).
+- **The release checks on `d550233`, the release candidate** (ADR-0006 §2). The background command
+  woke at 03:30:10Z and logged to `orchestrator/state/s64/release_log.txt` (git-ignored). HEAD was
+  `d5502334d0e4c61acd128228e1b58a7f1655948a` at 03:30:10Z and again at the end, and
+  `git status --short` printed nothing either time. Every check passed:
+  - `python3 -m research.reproduce --require-committed`, 03:30:10Z to 03:31:22Z, exit 0: 42 cases,
+    34 match, 6 needs local transcripts and 2 not reproducible (EXP-0031/results and
+    EXP-0043/results); 318 run-time inputs, opened by 34 runs; uncommitted inputs 0. This reran
+    every harness case on the release candidate (ADR-0006 §4, step 1).
+  - `python3 -m gates check`, 03:31:22Z to 03:35:10Z, exit 0. All 5 gates passed:
+    `evaluator_integrity` (protected files match the pin), `no_secrets`, `file_size`, `unit_tests`
+    (1,380 tests in 227.6 s, OK, skipped=1) and `benchmark_non_regression` (F1 0.9388 against the
+    champion's 0.9388; precision 0.9583, recall 0.92).
+  - `research.frozen check` (`ok: 239 entries, 0 problems`), `research.pool check` (`ok: 8
+    candidates, 0 problems`) and `research.review check --git` (`ok: 9 records, 0 problems`), each
+    exit 0, by 03:35:11Z.
+  - `python3 -m research.install_check --suite --json orchestrator/state/s64/install.json`,
+    03:35:11Z to 03:39:03Z, exit 0, on `git archive HEAD`: 10 of 10 commands match, and the
+    export's suite ran 1,380 tests, `OK (skipped=3)`. The three skips are named: the JavaScript
+    mirror (no engine), and two tests that need git (an export has no `.git`). Not checked, as the
+    check says: the no_secrets and file_size gates in the export, the extension (guide section 5)
+    and the runner drill (guide section 6).
+  - `python3 -m research.experiments.exp_0038_recovery_drill --json orchestrator/state/s64/drill.json`,
+    03:39:03Z to 03:39:29Z, exit 0. All 5 kill points (session, gates, push, checkpoint_tag,
+    candidate) were killed and resumed. Each ends on the dev branch with 8 agent calls and all 8
+    work files on the remote dev branch. The known defects show as EXP-0038 pins them: session 2
+    twice in the ledger at the gates and candidate points (R1); 7 state sessions for 8 agent calls
+    at the session, gates and candidate points (the rest of R3); `Sessions: 4 (3 committed after
+    passing gates)` at the push point (E7); and at the checkpoint_tag point, `tbs-cycle-01` on the
+    local side only (R2) and Cycle 1's work commit named as the checkpoint commit (E6). Session
+    62's rehearsal showed the same.
+  - **So `d550233` is the release candidate.** The final report's Cycle 4 section and
+    `RELEASE_NOTES.md` now name it, with the final verified candidate (ADR-0006 §2).
+- **What changed after the release checks** (ADR-0006 §2): only records, reports and the release
+  notes. `git diff --name-only d550233 HEAD` is empty in this session, since HEAD is the release
+  candidate. This session's changes, all inside the allowed paths, are listed under its final
+  checks below.
+- **EXP-0048, the EXP-0031 instrument on Cycle 4, registered** (ADR-0006 §9;
+  `research/experiments/EXP-0048-cycle4-handoff-comparison.md`).
+  - **Drafted before the freeze in a git-ignored file** (from about 02:35Z), so that the release
+    checks ran with no new file in the tree, and **placed at 03:39:57Z**, after they ended, at the
+    start of self_improvement. sha256 at placement: `9ef8620072b4b61a4281940cba044b756e2d562076d859f20896856c27111d0c`. No metric was computed; what the
+    session saw first is listed in the record.
+  - **Reviewed before it was placed.** A fresh read-only Reviewer (brief
+    `orchestrator/state/s64/rv_brief.md`; told to compute no metric) checked the draft from about
+    02:44Z to 02:52Z (463 s, 62 tool uses, 111,103 tokens) and found 11 problems.
+    - **R1 (high):** the stale check's code sees only helpers directly under
+      `orchestrator/state/` (its `HELPER` class has no `/`) and only a literal `INTENT`, while
+      Cycle 4's senders composed packets with `orchestrator/state/sNN/build_handoff.py`, which
+      reads `intent.txt`. Unanswered, the draft's rule would have called fresh packets stale.
+      The record now registers a resolution rule for each `fresh: false`: cleared, unresolved or
+      confirmed stale, by the helper intent's sha256. The code is unchanged.
+    - **R2 to R4 (medium):** the last-pair case needs a new driver (`exp_0043_c3_last.py` is fixed
+      to session 50); sender 63's pair must be checked against its copies' sha256, not
+      `results.json`; and a missing `sources.session_<last>_handoffs` needed a registered meaning.
+    - **R5 to R11 (low):** wording against the code and against EXP-0043's registration.
+    - Session 64 checked R1, R6 and R7 against the code and answered all 11 before placing it.
+  - **Session 63's handoff pair is committed** as
+    `research/experiments/EXP-0048/handoffs/session_63_handoff.json` and `.md` (step 0 (a)), with
+    the sha256 above.
+  - **The run is the next session's**, before it writes either handoff file (step 0 (b) copies this
+    session's pair first). Drafts of the last-pair driver and its test are in
+    `orchestrator/state/s64/` (git-ignored).
+- **A fresh read of this file as a whole** (sessions 55 to 63, for the cycle's summary; ADR-0006
+  §8). A read-only subagent (brief `orchestrator/state/s64/rd_brief.md`; told to skip every Start,
+  Owner input and Handoff check bullet, which EXP-0048 measures) read lines 1 to 1071 at
+  `d550233`, from about 02:47Z to 02:59Z (718 s, 86 tool uses, 181,643 tokens).
+  - **It found 20 problems and no wrong number:** 26 groups of numbers, checked against their
+    records, all match. Ten are stale header entries (D1 to D10; 4 high), five contradictions
+    between sections (D11, D12, D16, D17, D20) and five statements later sessions overtook (D13 to
+    D15, D18, D19).
+  - **All 20 were answered** after the release checks. The Objectives and Deliverables tables and
+    the plan bullet now give the states at the freeze (D1 to D10, D12). The other nine got a note
+    marked "corrected by session 64" or "note by session 64" in place, each checked against the
+    lines the reader cited. The findings file is `orchestrator/state/s64_rd_findings.md`
+    (git-ignored).
+- **Cost.** No model call. Three read-only subagents, each told to start none of its own: the
+  fact-checker (176,766 tokens), the EXP-0048 Reviewer (111,103) and the reader (181,643), 469,512
+  in all, which the ledger misses. The session never ended its turn before its final reply, so
+  its ledger row should be whole.
+- **Final checks, on the final tree** (03:40:05Z to 03:43:54Z), after every file above was
+  placed at 03:39:57Z: `final_report_numbers` printed 11 claims, consistent;
+  `research.frozen check` printed `ok: 239 entries, 0 problems`; `python3 -m gates check` exited
+  0, with all 5 gates passed (`unit_tests` 1,380 tests OK, skipped=1; F1 0.9388). The changed
+  files, all inside ADR-0006 §2's allowed paths: `RELEASE_NOTES.md`, `reports/CYCLE_04.md`,
+  `reports/FINAL_RESEARCH_REPORT.md`, and the new
+  `research/experiments/EXP-0048-cycle4-handoff-comparison.md` and
+  `research/experiments/EXP-0048/handoffs/session_63_handoff.json` and `.md`. After the checks,
+  only this bullet and the two handoff forms changed.
+
