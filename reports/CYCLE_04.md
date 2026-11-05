@@ -1237,3 +1237,165 @@ to be written (ADR-0006 §8).
   `research/experiments/EXP-0048/handoffs/session_63_handoff.json` and `.md`. After the checks,
   only this bullet and the two handoff forms changed.
 
+## Runner session 65 (self_improvement, from about 03:48Z)
+
+- **Start.** The first `date -u` read 03:48:39Z. Session 64's commit `7384297` was on top, at the
+  remote-tracking ref, and the tree was clean.
+- **Owner input: none.** Line 3 of ADR-0004, ADR-0005 and ADR-0006 still says proposed, and no
+  approval file exists.
+- **Handoff check.** Session 64's packet (mode tbs) matched the tree and the commits, and its start
+  bound held: planned about 03:50Z, at the latest about 04:04Z.
+- **The start check was not run first.** The handoff put EXP-0048's step 0 (b) before anything
+  else, so the session went straight to it. `research.reproduce` ran in the final checks instead,
+  on the same 42 cases and the new one (below).
+- **EXP-0048, run** (`research/experiments/EXP-0048-cycle4-handoff-comparison.md`, Runs and
+  Results; ADR-0006 §9). No model calls.
+  - **Step 0 (b)**, before anything else was written: session 64's two handoff files copied to
+    `EXP-0048/handoffs/session_64_handoff.json` and `.md` (the `date -u` after the copy printed
+    03:48:56Z), sha256 `930865865308…` and `3f7013927677…`. They equal `results.json`'s
+    `sources.session_64_handoffs`, so C3 keeps the last sender's pair.
+  - **The four registered commands,** unchanged, 03:49:16Z to 03:49:38Z, each exit 0. Units:
+    sessions 55 to 64, as registered.
+  - **The registered rule flags C1 and C2 only,** the handoff's size: the delivered packet was
+    longer than the delivered prose in all 9 pairs (medians 19,300 against 9,977 characters).
+    Nothing else is flagged, and no process change is adopted.
+  - **C3:** sender 64's packet was 2.07 times its note (17,546 against 8,460 characters), the
+    registered pair; sender 63's was 1.94 (descriptive).
+  - **The ledger was whole** for all 10 sessions: no re-invocation, each row equal to its
+    transcript (454,933,016 tokens; USD 227.10).
+  - **The stale check** printed `fresh: false` for all 5 packets, as the review predicted.
+    Session 64's probe (`orchestrator/state/s64/stale_resolve.py`) cleared four. It missed
+    session 54's intent file, which its helper names with a path, so the registered rule was
+    applied to that file by hand, and it cleared too. All 5 are fresh.
+  - **E:** no recorded error in the 10 received handoffs. Receiver 62 had one estimate miss
+    (session 61's "45 to 60 minutes" for the held-out chain). Receiver 64 had one defective
+    instruction (the release command's 30-minute timeout). Both were in the sender's packet as
+    well as its prose. Six start checks (receivers 58 to 63) make no statement about the handoff.
+  - **Orientation, descriptive:** tbs-received sessions reached their first edit sooner in 6 of 9
+    pairs, with fewer tool calls and tokens before it in 7 of 9, the reverse of Cycle 3. Session
+    64's planned wait before the release checks falls in one pair, (63, 64).
+- **The harness case `EXP-0048/c4-last`** (ADR-0006 §9 and §2's allowance).
+  - Session 64's drafts were placed as `research/experiments/exp_0048_c4_last.py` and
+    `tests/test_exp_0048_c4_last.py`, after the run. Only their docstrings changed, and the test's
+    two tuples were filled from the run. The driver's first run (03:50:54Z) printed both pairs and
+    "results.json: the same pair and the same two sha256" and "step 0 (a): the same two sha256".
+  - The `Case` and `REC[48]` are in `research/reproduce/__init__.py`, with four facts pinned to
+    the record's C3 table (lines 453 and 454). The number-free fact has its `NUMBER_FREE_FACTS`
+    entry in `tests/test_reproduce.py`.
+  - The capture `research/reproduce/expected/EXP-0048_c4-last.txt` (03:59:00Z; sha256
+    `219d3432fe90…`) is frozen in `research/frozen.json` (240 entries), and
+    `tests/test_frozen_registry.py` lists it.
+  - Checked at once: `research.reproduce --only EXP-0048/c4-last EXP-0043/c3-last` printed 2
+    match (04:00Z); `tests.test_exp_0048_c4_last`, `test_frozen_registry` and `test_reproduce`
+    ran 84 tests OK; `research.frozen check` printed `ok: 240 entries, 0 problems`. All 49
+    harness mutants still apply exactly once, with the same counts as at HEAD (no function
+    changed).
+- **The final report** (`reports/FINAL_RESEARCH_REPORT.md`).
+  - **Costs.** The usage audit was rebuilt (`python3 -m research.experiments.session_usage --out
+    orchestrator/token_ledger/cost_state_audit.json`, about 04:01Z: 64 sessions, consistent). Its
+    55 earlier entries are unchanged; only its totals and the 9 new entries changed.
+  - **A defect found after the freeze.** The Cycle 4 rows were first added to the two checked
+    tables. `final_report_numbers` then printed 15 claims, consistent. But
+    `tests.test_final_report_numbers` failed 2 tests: `test_the_last_cycle_may_be_given_in_part`
+    inserts a Cycle 4 row of its own, which doubled the committed one, and
+    `test_every_stated_figure_is_checked` found that a changed cycle cell in a Cycle 4 experiment
+    row went unnoticed, since `REQUIRED` lists cycles 1 to 3 only. A fix is a code change, which
+    ADR-0006 §2 does not allow after the freeze, and ADR-0006's risk list (line 372) says a defect
+    found after the freeze is recorded, not fixed. So the checked tables were put back as they were. They still print
+    `consistent`, and the 35 tests of `test_final_report_numbers` and `test_summary_numbers` pass.
+    Cycle 4's rows are given in tables of their own, as the checker's printout (`--sessions 4 "1
+    to 4" --records "EXP-0044 to EXP-0048" "EXP-0001 to EXP-0048"`, about 04:05Z), unchecked. The
+    defect is recorded in Costs, in Limitations and in `RELEASE_NOTES.md`.
+  - **Cycle 4's costs:** sessions 55 to 64, 511,527,025 tokens complete, 454,933,016 in the
+    ledger (11.1% missed, the subagents' share), USD 227.10; EXP-0044's 289 calls (296 made),
+    USD 6.52. Sessions 1 to 64 and the calls of EXP-0001 to EXP-0048: 2,634,054,006 tokens (43.9%
+    of the 6B soft ceiling) and USD 1,255.46.
+  - **Cycle 4's section:** the comparison table's EXP-0048 row, an EXP-0048 paragraph, and the
+    "still to be added" list replaced by what session 65 added.
+- **`RELEASE_NOTES.md`:** three Known limits bullets: EXP-0048's result, the cost checker's
+  defect, and the harness's 43rd case added after the freeze.
+- **Checks after the files above were first written** (04:08:40Z to 04:13:50Z, beside the
+  mutation run below, before the fact-check's fixes; the rerun on the final tree is further down),
+  all passed:
+  - `python3 -m research.reproduce`, exit 0: 43 cases, 35 match, 6 needs local transcripts, 2 not
+    reproducible; 324 tree files opened by 35 runs; uncommitted inputs 7, this session's new or
+    changed files, which clear at the commit;
+  - `python3 -m gates check`, exit 0: all 5 gates, `unit_tests` 1,385 tests OK (skipped=1), F1
+    0.9388;
+  - `research.frozen check` 240 entries, `research.pool check` 8 candidates and `research.review
+    check --git` 9 records, each with 0 problems; `final_report_numbers` 11 claims, consistent.
+- **The mutation run** (ADR-0006 §7: a harness case added after the freeze reruns it),
+  `python3 -m research.experiments.exp_0037_mutations`, 04:08:34Z to 04:31:33Z, exit 0. The
+  control passed its 66 tests first; then it printed `64 mutations, 64 caught, 0 survived, 0
+  invalid`, as session 60's run did. No tracked file changed while it ran. Its output is
+  committed as `research/experiments/EXP-0037/mutations_s65.txt` (66 lines; sha256
+  `b95fe37aa3be…`).
+- **A fresh fact-check of this session's text** (ADR-0006 §8). A read-only general-purpose
+  subagent (brief `orchestrator/state/s65/fc_brief.md`, git-ignored; told to start no subagents,
+  make no model calls, run no tests, gates, harness or drivers, and edit only its findings file)
+  checked EXP-0048's record from its Runs on, the final report's new Cycle 4 text, the release
+  notes' three new bullets and this section as it then stood. It ran from about 04:12Z to 04:22Z
+  (600 s, 73 tool uses, 173,591 tokens).
+  - **It found 13 problems:** F1 high, F2 and F9 medium, the rest low. **F1:** the record gave the
+    Agent tool's subagent total (3,594,308) as Cycle 4's subagent tokens, while the cost audit
+    counts the subagents' transcripts at 56,594,009, the 11.1% the ledger misses. **F9:** this
+    section had no changed-files list yet (below).
+  - **All 13 were answered,** through git-ignored copies while the mutation run used the tree:
+    F1 by a bullet under the record's subagent table and a corrected Conclusion; F2 and F11 in the
+    final report (what is still unchecked; the EXP-0048 row's source); F3 the citation of
+    ADR-0006 line 372, the risk list; F4 the stale check's reason (four helpers in a subfolder,
+    one intent in a file); F5 and F6 here and in the final report (D1 sooner in 6 of 9 pairs;
+    the pair (63, 64)); F7 "reached" for "came near"; F8 the E source; F10 "step 0 (b)'s
+    fallback"; F13 the ledger fix as ADR-0006's owner item 5. F12: the applicability check now
+    has a kept output (`orchestrator/state/s65/mutant_apply.txt`, 04:24Z: 49 mutations, counts
+    unchanged, none applying other than once); the times come from this session's own `date -u`
+    output; the first "15 claims, consistent" output was overwritten by the next run of the same
+    command and is not kept. Edits above the record's line 455 kept their line counts, so the
+    c4-last facts on lines 453 and 454 still hold. The findings file is
+    `orchestrator/state/s65_fc_findings.md` (git-ignored).
+- **Changed files since the release candidate** (ADR-0006 §2; `git diff --name-only d550233
+  HEAD` at 04:07Z, and this session's files from `git status`).
+  - **At HEAD,** outside the allowed paths: `orchestrator/token_ledger/ledger.jsonl`, the
+    runner's ledger rows.
+  - **This session's,** outside the allowed paths: `research/reproduce/__init__.py` and
+    `research/reproduce/expected/EXP-0048_c4-last.txt` (§2's allowance: the case and its
+    capture); `research/frozen.json`, `tests/test_frozen_registry.py`, `tests/test_reproduce.py`
+    and `tests/test_exp_0048_c4_last.py` (the capture's freeze entry and the case's tests); and
+    `orchestrator/token_ledger/cost_state_audit.json` (the rebuilt usage audit).
+  - Inside them: `RELEASE_NOTES.md`, `reports/CYCLE_04.md`, `reports/FINAL_RESEARCH_REPORT.md`,
+    the EXP-0048 record and its new files in `research/experiments/EXP-0048/`,
+    `research/experiments/exp_0048_c4_last.py`, and `research/experiments/EXP-0037/mutations_s65.txt`.
+- **The same checks after the first fact-check's fixes** were copied back (04:32:02Z),
+  04:32:13Z to 04:37:16Z, all passed: `research.reproduce` exit 0 (43 cases, 35
+  match, 6 needs local transcripts, 2 not reproducible; 324 run-time inputs; uncommitted inputs 7,
+  as before); `gates check` exit 0 (all 5 gates; `unit_tests` 1,385 OK, skipped=1; F1 0.9388);
+  `research.frozen check` 240 entries, `research.pool check` 8 candidates, `research.review check
+  --git` 9 records, each 0 problems; `final_report_numbers` consistent.
+- **A second fresh fact-check** (brief `orchestrator/state/s65/fc2_brief.md`, git-ignored; the
+  same rules) was launched at about 04:36Z on what was still unchecked: the final report's Cycle 4
+  opening and release-candidate paragraph (session 64's), the Costs "Sessions." paragraph, the
+  fixes of the first check's 13 findings, and this section's last bullets. It reported at about
+  04:42Z (415 s, 47 tool uses, 130,393 tokens).
+  - **It found 5 problems and no wrong number, verdict or rule,** and it found all 13 earlier
+    fixes true and supported. **G1 (medium):** the checks bullet above said "after every file
+    above was written", but the fixes were copied in at 04:32:02Z, after those checks; the rerun
+    on the final tree is now reported (above). G2 to G5 (low): this bullet and the Cost bullet were
+    still to come (G2); the final report's opening called its bullets session 64's, but session 65
+    wrote some of them (G3); E's same-session source is beyond the registration (G4); "no prose
+    note" should be "no delivered prose" (G5).
+  - **All 5 were answered** through git-ignored copies and copied back after its report: G1 here,
+    G2 here and in the final report's opening, G3 there, G4 and G5 in the EXP-0048 record (G5
+    with its line count kept, so the c4-last lines 453 and 454 hold). The findings file is
+    `orchestrator/state/s65_fc2_findings.md` (git-ignored).
+- **Cost.** No model call. Two subagents, the two fact-checkers (173,591 and 130,393 tokens,
+  303,984 in all), which the ledger misses. The session never ended its turn before its final
+  reply, so its ledger row should be whole.
+- **The last checks, on the final tree** after the second check's fixes were copied back
+  (04:42:45Z), 04:42:53Z to 04:47:56Z, all passed: `research.reproduce` exit 0 (43 cases, 35
+  match, 6 needs local transcripts, 2 not reproducible; 324 run-time inputs; uncommitted inputs 7,
+  the same files); `gates check` exit 0 (all 5 gates; `unit_tests` 1,385 OK, skipped=1; F1
+  0.9388); `research.frozen check` 240 entries, `research.pool check` 8 candidates,
+  `research.review check --git` 9 records, each 0 problems; `final_report_numbers` consistent.
+  After them, only this bullet, the first words of the bullet on the checks after the first
+  fact-check's fixes (which had called that tree final), and the two handoff forms changed.
+

@@ -6,10 +6,11 @@
   the release checks ended, as ADR-0006 §9 asks ("registered at the start of self_improvement,
   before any metric is computed"). The time it was placed is under Runs, and its sha256 at that
   time is in `reports/CYCLE_04.md` (Runner session 64), since a file cannot state its own hash.
-- Status: **registered, not run.** The run is made by the next session (planned: session 65), in
-  self_improvement (before 05:10:58Z), before that session writes either handoff file. A run that
-  starts later, but before the run's end at 06:51:46Z, is still the registered run, and the record
-  says when it started. If no session makes it by then, this record stays "registered, not run".
+- Status: **run** by runner session 65 on 2026-11-05, 03:49:16Z to 03:49:38Z, in
+  self_improvement, before it wrote either handoff file (Runs); results below. As registered: the
+  run is made by the next session (planned: session 65), in self_improvement (before 05:10:58Z),
+  before that session writes either handoff file. A run that starts later, but before the run's
+  end at 06:51:46Z, is still the registered run, and the record says when it started.
 - Why:
   - Directive v3.0 rule 5 asks every cycle to compare natural-language handoffs with TBS handoffs:
     accuracy, semantic fidelity, tokens, time, clarification overhead, recovery cost and verified
@@ -254,4 +255,401 @@ measure).
 - **Registration.** Placed in the tree at 03:39:57Z on 2026-11-05 by runner session 64,
   after the release checks ended (03:39:29Z), with session 63's two handoff files in
   `EXP-0048/handoffs/`. No metric had been computed.
-- Not yet run.
+
+### The registered run (runner session 65, self_improvement, 03:49:16Z to 03:49:38Z)
+
+Runner session 65's first `date -u` printed 03:48:39Z. Session 64's commit `7384297` was on top,
+at the remote-tracking ref, and the tree was clean. Before it wrote anything else, the session ran
+step 0 (b) and then the four registered commands, unchanged:
+
+```
+mkdir -p research/experiments/EXP-0048/handoffs
+cp orchestrator/state/handoff.json research/experiments/EXP-0048/handoffs/session_64_handoff.json
+cp orchestrator/state/handoff.md research/experiments/EXP-0048/handoffs/session_64_handoff.md
+python3 orchestrator/state/hashes.py <the two files, their copies and session 63's copies>
+python3 -m research.experiments.exp_0022 --cycle 4 --out research/experiments/EXP-0048/results.json
+python3 -m research.experiments.exp_0031_ledger_check --cycle 4 --out research/experiments/EXP-0048/ledger_check.json
+python3 -m research.experiments.exp_0031_stale_check --cycle 4 --out research/experiments/EXP-0048/stale_check.json
+python3 -m research.experiments.exp_0031_standing --cycle 4 --out research/experiments/EXP-0048/standing.json
+```
+
+- **Step 0 (b).** The copies hash `930865865308d128fd0896c4010966e14ddea78b0a6de30797f81d11739494c9`
+  (json, 18,951 bytes) and `3f70139276770a2c039326845e3db4b859b4151411fd74cc33d150c1b4559838`
+  (md, 8,464 bytes). The `date -u` after the copy printed 03:48:56Z. Both equal the files on disk
+  and `results.json`'s `sources.session_64_handoffs`, so step 0 (b)'s fallback did not apply: C3
+  keeps the last sender's pair. Session 63's copies (step 0 (a)) hashed `af36cab7a0c6…` and
+  `3684a7efe269…` again.
+- **Each command exited 0** (exit markers in `orchestrator/state/s65/run_log.txt`, git-ignored).
+  The primary command ran from 03:49:16Z to 03:49:17Z, the ledger check and the stale check to
+  03:49:18Z, and the standing measure to 03:49:38Z. There were no model calls.
+- **What the run read.** Sessions 55 to 64 of run `run-976d7098`, as registered, at HEAD
+  `7384297`, with ledger sha256 `6284130c…`. Every source hash is in the JSON files.
+- **Outputs,** with their sha256 at 03:52Z:
+  - `results.json` (28,478 bytes): `fd9d5d021b14c70e661db25d0f09132bc1946995439685b9248deefdaea97adc`;
+  - `ledger_check.json` (6,326): `ee7cd7ab9ddba0f94871aef59ee4fa5255efa5218dbbec246d856f70ecadd3b0`;
+  - `stale_check.json` (4,633): `7a8a5df8f667cd96ed909bdbfe577bde7671a2360dfbe5b2c2af35889fe445c8`;
+  - `standing.json` (10,605): `28c615c78425ecf6ef9821944980dc86a820e4e9269ee6add86822c0028e6c84`.
+
+  They hold derived numbers and hashes only. The tables below were printed from them by a
+  formatting script (`orchestrator/state/s65/tables.py`, git-ignored, sha256 `22c2bdaf74b8…`),
+  which computes nothing new.
+
+### After the run: the stale check's resolution (registered rule; read-only)
+
+The stale check printed `fresh: false` for all 5 tbs-received packets, with `sender_intents` 0 in
+each row: four helpers in a subfolder, as the review predicted, and one intent file. Session
+64's read-only probe then ran as its handoff said: `python3 orchestrator/state/s64/stale_resolve.py
+research/experiments/EXP-0048/stale_check.json` (git-ignored, sha256 `f839b3e94f6a…`; printed by
+03:49:53Z). It cleared four rows and left session 55's unresolved. The reason: session 54's helper,
+`orchestrator/state/s54_make_handoff.py`, reads its intent from
+`orchestrator/state/s54_intent.txt`, a name with a path, and the probe's file pattern takes only a
+bare name in the helper's folder. So the registered rule was applied to that file by hand, with a
+`python3 -c` that hashed the file's stripped text by `exp_0022.sha256_text`, as the helper strips
+it (about 03:50Z).
+
+| Receiver | Sender | The helper the sender ran (sha256) | Where its intent is | sha256 of the intent | Resolution |
+|---|---|---|---|---|---|
+| 55 | 54 | `orchestrator/state/s54_make_handoff.py` (`9abc608eb205…`) | `orchestrator/state/s54_intent.txt` (file `da6ef09ff58a…`), stripped | `29d3c9c4496d…`, equal | **cleared** (by hand, above) |
+| 57 | 56 | `orchestrator/state/s56/build_handoff.py` (`cc72204b4352…`) | an `INTENT` literal in it | `81e88ae73330…`, equal | **cleared** |
+| 59 | 58 | `orchestrator/state/s58/build_handoff.py` (`d96062505d36…`) | an `INTENT` literal in it | `0fd230623d7f…`, equal | **cleared** |
+| 61 | 60 | `orchestrator/state/s60/build_handoff.py` (`334a7b71555b…`) | `orchestrator/state/s60/intent.txt` (file `1ed4bb862b8a…`), stripped | `5f98a4a94b36…`, equal | **cleared** |
+| 63 | 62 | `orchestrator/state/s62/build_handoff.py` (`c69f1000a6c2…`) | `orchestrator/state/s62/intent.txt` (file `83db5b7b2e07…`), stripped | `228b286b200f…`, equal | **cleared** |
+
+- Each "equal" compares with the row's `delivered_intent_sha256` in `stale_check.json`. All five
+  packets are cleared, so none is unresolved and none is confirmed stale.
+- The helpers and intent files are git-ignored and were read as they are at run time, so their
+  hashes are given here.
+- The heuristic lists no suspect (`extras.stale_tbs_suspects` in `results.json` is empty).
+
+## Results
+
+### Validity checks
+
+| Check | Result |
+|---|---|
+| Mode agreement (ledger, run state, prompt) | 10 of 10 |
+| `prompt_chars` equals the transcript's prompt | 10 of 10 |
+| Transcripts found | 10 of 10 |
+| `handoff_invalid` events (whole run state) | 0 |
+| Prose cut at 12,000 characters | none. The largest prose delivered was 10,851; TBS renderings, which the runner never cuts, reached 23,600 |
+| Stale TBS handoffs | The heuristic lists none. The code printed `fresh: false` for all 5, because it cannot read the intents the senders' helpers passed (four helpers in a subfolder; sender 54's intent in a file); the registered resolution clears all 5 (above) |
+| Prose-note rebuild, where delivered | exact in 1 of 1 rebuildable (sender 55). Senders 57, 59, 61 and 63: a shell command may write the file |
+| D2 against "written HH:MMZ" lines | not checkable: no first experiment record of a Cycle 4 session has such a line |
+| One commit per session, trailer mode equal to the ledger's | 10 of 10 |
+| **Ledger coverage** | **holds for 10 of 10 sessions**: none was re-invoked, and each row equals its transcript |
+
+### The ledger and the transcripts (`ledger_check.json`)
+
+| Session | Mode | Re-invocations | Ledger tokens (M) | Transcript tokens (M) | Ledger share | Ledger turns | API messages | USD |
+|---|---|---|---|---|---|---|---|---|
+| 55 | tbs | 0 | 44.31 | 44.31 | 1.000 | 270 | 168 | 45.05 |
+| 56 | nl | 0 | 30.13 | 30.13 | 1.000 | 187 | 119 | 14.82 |
+| 57 | tbs | 0 | 42.85 | 42.85 | 1.000 | 249 | 166 | 20.58 |
+| 58 | nl | 0 | 48.36 | 48.36 | 1.000 | 270 | 187 | 22.26 |
+| 59 | tbs | 0 | 50.80 | 50.80 | 1.000 | 263 | 195 | 19.76 |
+| 60 | nl | 0 | 43.50 | 43.50 | 1.000 | 254 | 179 | 18.64 |
+| 61 | tbs | 0 | 72.82 | 72.82 | 1.000 | 302 | 213 | 31.66 |
+| 62 | nl | 0 | 23.88 | 23.88 | 1.000 | 190 | 123 | 9.81 |
+| 63 | tbs | 0 | 45.34 | 45.34 | 1.000 | 276 | 193 | 18.57 |
+| 64 | nl | 0 | 52.94 | 52.94 | 1.000 | 276 | 209 | 25.93 |
+
+- **The ledger is whole for Cycle 4.** No session was re-invoked, and every row equals its
+  transcript. In Cycle 3, 7 of 10 rows kept only their last segment. From session 48 on, sessions
+  kept working while they waited instead of ending their turn, and each Cycle 4 session's own
+  report said its row should be whole.
+- **The scale.** Sessions 55 to 64 used 454,933,016 main-thread tokens by both readings. Subagents
+  are counted in neither (below).
+- **Dollars:** USD 227.10 for the ten sessions: 135.63 for the tbs-received ones and 91.48 for the
+  nl-received ones.
+
+### The registered rule: C1 and C2 are flagged; nothing else is
+
+The deciding readings are the ones registered: transcript tokens for A1, A2 and A5 (T1 to T3), and
+`results.json` for the rest. Pairs are nine: P1 has 5, P2 has 4.
+
+| Metric (reading) | tbs median (mean) | nl median (mean) | P1 tbs lower/higher/tied | P2 tbs lower/higher/tied | Flagged |
+|---|---|---|---|---|---|
+| T1 total tokens (transcript; decides A1) | 45.34M (51.22M) | 43.50M (39.76M) | 2/3/0 | 0/4/0 | no |
+| T2 output tokens (transcript; decides A2) | 194,653 (210,345) | 183,996 (181,506) | 3/2/0 | 1/3/0 | no |
+| T3 API messages (transcript; decides A5) | 193 (187) | 179 (163) | 2/3/0 | 0/4/0 | no |
+| A1 total tokens (ledger; equal to T1 in every session) | 45,339,062 (51,223,491) | 43,501,289 (39,763,112) | 2/3/0 | 0/4/0 | no |
+| A2 output tokens (ledger; equal to T2 in every session) | 194,653 (210,345) | 183,996 (181,506) | 3/2/0 | 1/3/0 | no |
+| A5 turns (ledger) | 270 (272) | 254 (235) | 1/3/1 | 1/3/0 | no |
+| A3 cost (USD) | 20.6 (27.1) | 18.6 (18.3) | 2/3/0 | 1/3/0 | no |
+| A4 seconds | 2,432 (2,946) | 2,846 (3,056) | 3/2/0 | 1/3/0 | no |
+| B1 gates passed | 1 (1) | 1 (1) | 0/0/5 | 0/0/4 | no |
+| B2 committed | 1 (1) | 1 (1) | 0/0/5 | 0/0/4 | no |
+| B3 tests added | 28 (20.4) | 5 (19) | 1/3/1 | 1/2/1 | no |
+| B4 experiment records added | 1 (0.8) | 0 (0.2) | 1/3/1 | 0/2/2 | no |
+| B5 lines changed | 10,517 (15,996) | 838 (1,382) | 1/4/0 | 0/4/0 | no |
+| **C1 handoff characters** | **19,300 (19,195)** | **9,977 (9,628)** | **0/5/0** | **0/4/0** | **yes** |
+| **C2 handoff words** | **2,836 (2,842)** | **1,463 (1,395)** | **0/5/0** | **0/4/0** | **yes** |
+| D1 seconds to first edit | 347 (331) | 412 (1,198) | 4/1/0 | 2/2/0 | no |
+| D2 seconds to first experiment record † | 560 (630) | 456 (456) | 1/1/0 | 0/2/0 | no |
+| D3 tool calls before first edit | 37 (45.4) | 60 (102) | 4/1/0 | 3/1/0 | no |
+| D4 files read before first edit | 9 (10.2) | 18 (18.8) | 4/1/0 | 2/1/1 | no |
+| D5 tokens before first edit | 2,103,233 (2,838,755) | 4,420,115 (13,598,043) | 4/1/0 | 3/1/0 | no |
+| D6 share of the session before first edit | 0.098 (0.110) | 0.229 (0.317) | 4/1/0 | 2/2/0 | no |
+
+† Sessions 56, 62 and 64 have no D2 (the instrument found no first experiment record for them),
+so D2 compares 2 of the 5 P1 pairs and 2 of the 4 P2 pairs. The ledger and the transcripts agree
+in every session, so the registered precedence changes nothing.
+
+- **The two flags are the handoff's size, not a session outcome,** as in Cycles 2 and 3. Each
+  sender wrote both forms, and the runner delivered one by alternation. The rendered packet
+  delivered was longer than the prose delivered in all 9 pairs:
+  - medians: 19,300 against 9,977 characters (1.93 times), and 2,836 against 1,463 words;
+  - in Cycle 3 the character medians were 21,283 against 7,642 (2.8 times). The prose grew and the
+    packets shrank a little. No delivered prose reached the 12,000-character cap (largest 10,851).
+
+  A flag only names a candidate. Here the candidate is the size gap itself, which the owner
+  option in ADR-0005 (a TBS size cap equal to the prose cap) would remove. Cycle 4 is the run's
+  last cycle, so the flag goes to the owner.
+
+Per session, from `results.json` and `ledger_check.json`:
+
+| Session | Mode | Transcript tokens (M) | USD | Minutes | Tests added | Handoff chars | To first edit (s) | To first EXP record (s) | Tokens before first edit (k) |
+|---|---|---|---|---|---|---|---|---|---|
+| 55 | tbs | 44.31 | 45.05 | 40.5 | 29 | 19,600 | 229 | 616 | 1,379 |
+| 56 | nl | 30.13 | 14.82 | 30.0 | 18 | 7,041 | 412 | none | 4,420 |
+| 57 | tbs | 42.85 | 20.58 | 37.2 | 29 | 16,732 | 347 | 347 | 5,102 |
+| 58 | nl | 48.36 | 22.26 | 44.6 | 72 | 10,851 | 111 | 295 | 2,165 |
+| 59 | tbs | 50.80 | 19.76 | 37.4 | 16 | 19,300 | 118 | 508 | 2,103 |
+| 60 | nl | 43.50 | 18.64 | 57.0 | 5 | 9,491 | 294 | 616 | 3,680 |
+| 61 | tbs | 72.82 | 31.66 | 68.3 | 28 | 16,744 | 401 | 1,116 | 2,010 |
+| 62 | nl | 23.88 | 9.81 | 47.4 | 0 | 9,977 | 671 | none | 5,578 |
+| 63 | tbs | 45.34 | 18.57 | 62.1 | 0 | 23,600 | 560 | 560 | 3,599 |
+| 64 | nl | 52.94 | 25.93 | 75.6 | 0 | 10,782 | 4,502 | none | 52,148 |
+
+**Descriptive reading** (none of this is flagged):
+- **Throughput.** All 10 sessions passed every gate and were committed.
+  - Tests added: median 28 (tbs) against 5 (nl). The tbs-received session added fewer in 2
+    pairs, more in 5, and as many in 2.
+  - Lines changed: 10,517 against 838, more in 8 of 9 pairs. Session 63's 50,014 lines include
+    EXP-0044's held-out run files.
+- **Cost.** Transcript tokens: median 45.3M (tbs) against 43.5M (nl), higher for the tbs-received
+  session in 7 of 9 pairs. Dollars: USD 20.6 against 18.6, higher in 6 of 9. Session 55's USD
+  45.05 lifts the tbs mean.
+- **Time.** Sessions ran a median 40.5 minutes (tbs) and 47.4 minutes (nl). The tbs-received
+  session was shorter in 4 of 9 pairs.
+- **Orientation (ADR-0005 §7).** This time the tbs-received sessions reached their first edit
+  sooner, the reverse of Cycle 3:
+  - the first artifact edit came sooner in 6 of 9 pairs (median 347 s against 412 s);
+  - fewer tool calls came before it in 7 of 9 (37 against 60), fewer files were read in 6 of 9
+    (9 against 18), and fewer tokens were spent in 7 of 9 (2.10M against 4.42M).
+
+  Cycle 3 (EXP-0043) had the tbs-received sessions later in 6 of 9 pairs (293 s against 97 s).
+  The tasks confound both. Session 64 (nl) changed no tracked file until its release checks had
+  ended, as planned, so its first edit came at 4,502 s (D6 0.993); it is in one pair, (63, 64).
+  Session 62 (nl) first edited `reports/CYCLE_04.md`, at 671 s.
+- **The handoff's share of session input** is 1.1% to 3.6%, from EXP-0022's extra, with every
+  row whole this cycle. The medians are 2.5% for the tbs-received sessions and 1.4% for the
+  nl-received ones.
+
+### Handoff size: the same sender's two forms (C3)
+
+| Sender | Packet, rendered (chars) | Prose note (chars) | Ratio | Source |
+|---|---|---|---|---|
+| 64 | 17,546 | 8,460 | 2.07 | both files on disk (the copies in `EXP-0048/handoffs/`); `results.json`, registered |
+| 63 | 20,969 | 10,782 | 1.94 | the copies of step 0 (a), checked against step 0 (a)'s two sha256; descriptive, decides nothing |
+
+- **The registered C3 median is 2.07 (n = 1),** sender 64's pair. With sender 63's pair added it
+  is 2.01 (n = 2), which decides nothing. Cycle 3's was 3.39 (n = 2), Cycle 2's 1.75 (n = 6) and
+  Cycle 1's 1.07.
+- **Senders 56, 58, 60 and 62 have no exact rebuild,** because a shell command may write the note.
+  Their packets as delivered were 16,732, 19,300, 16,744 and 23,600 characters. No approximate
+  rebuild was made.
+- So in Cycle 4 a sender's packet was about twice its own note: less than Cycle 3's 3.39, more
+  than Cycle 2's 1.75.
+- **Both rows are reproducible** from the committed copies (Reproduction, at the end).
+
+### The standing-package measure (`standing.json`)
+
+| Pair | Mode | Later chars | Lines verbatim / near / new | Sections unchanged / changed / new |
+|---|---|---|---|---|
+| 55 to 57 | tbs | 16,732 | 0.002 / 0.005 / 0.993 | 0.001 / 0.328 / 0.671 |
+| 57 to 59 | tbs | 19,300 | 0.002 / 0.004 / 0.994 | 0.001 / 0.306 / 0.693 |
+| 59 to 61 | tbs | 16,744 | 0.002 / 0.000 / 0.998 | 0.001 / 0.378 / 0.621 |
+| 61 to 63 | tbs | 23,600 | 0.002 / 0.000 / 0.998 | 0.001 / 0.451 / 0.548 |
+| 56 to 58 | nl | 10,851 | 0.003 / 0.000 / 0.997 | 0.000 / 0.089 / 0.911 |
+| 58 to 60 | nl | 9,491 | 0.009 / 0.079 / 0.912 | 0.000 / 0.531 / 0.469 |
+| 60 to 62 | nl | 9,977 | 0.048 / 0.080 / 0.872 | 0.000 / 0.603 / 0.398 |
+| 62 to 64 | nl | 10,782 | 0.003 / 0.005 / 0.992 | 0.000 / 0.117 / 0.883 |
+
+- **TBS.**
+  - Lines verbatim: median 0.002 (pooled 0.002). Near: 0.002 (0.002). New: 0.996 (0.996).
+  - Sections unchanged: median 0.001 (pooled 0.001). Changed: 0.353 (0.372). New: 0.646 (0.628).
+  - Carry-over all but vanished. Cycle 3's medians were 0.374 (verbatim lines) and 0.203
+    (unchanged sections). What remains is concepts kept by id and rewritten: a third of each
+    packet.
+- **Prose.** Lines verbatim: median 0.006 (pooled 0.015). Sections changed: 0.324 (0.320); new:
+  0.676 (0.680). No prose section repeats unchanged.
+- **Reading, by EXP-0031's rules.** A pinned standing package could take out at most about 0.06%
+  (unchanged sections, pooled) to 0.2% (verbatim lines, pooled) of the delivered TBS text. In
+  Cycle 4 there is nothing for it to save.
+
+### Subagent tokens (descriptive; neither reading counts them)
+
+These come from each session's Cost bullet in `reports/CYCLE_04.md`, which quotes the Agent tool's
+completion reports.
+
+| Session | Mode received | Subagent tokens | Subagents |
+|---|---|---|---|
+| 55 | tbs | 1,291,338 | 8 task authors (1,129,765) and a plan Reviewer (161,573) |
+| 56 | nl | 175,824 | a fact-checker |
+| 57 | tbs | 267,206 | a code Reviewer (136,829) and the held-back batch's writer (130,377) |
+| 58 | nl | 310,557 | two Reviewers (154,291 and 156,266) |
+| 59 | tbs | 193,969 | a pipeline Reviewer |
+| 60 | nl | 190,682 | the fifth harness Reviewer |
+| 61 | tbs | 515,153 | an instrument Reviewer (155,997), two blind readers (106,897 and 111,990) and a fact-checker (140,269) |
+| 62 | nl | 0 | none |
+| 63 | tbs | 180,067 | a fact-checker |
+| 64 | nl | 469,512 | a fact-checker (176,766), the EXP-0048 Reviewer (111,103) and a reader (181,643) |
+
+- Totals: 2,447,733 for the tbs-received sessions and 1,146,575 for the nl-received ones,
+  3,594,308 in all. Session 55's 8 authors alone are 1,129,765 of the tbs total. The tasks set
+  these numbers, not the handoff.
+- **These are the Agent tool's figures, a much smaller measure than the subagents' transcripts.**
+  The cost audit this session rebuilt (`orchestrator/token_ledger/cost_state_audit.json`,
+  `transcripts.subagent_tokens`) counts 56,594,009 subagent tokens for sessions 55 to 64: 29,206,149
+  for the tbs-received sessions and 27,387,860 for the nl-received ones, about 16 times the reported
+  figures. That is the complete count less the ledger's, 511,527,025 against 454,933,016 (the final
+  report's Costs). The audit's subagent file counts per session equal the subagents listed above.
+- Experiment model calls are counted in `call_costs` and in neither reading: EXP-0044's dev run in
+  session 59 (32 calls, USD 0.81) and its held-out run in session 63 (264 calls, USD 5.70).
+
+### E: handoff accuracy, clarification and recovery (descriptive; decides nothing)
+
+Sources: each receiver's start check in `reports/CYCLE_04.md` (its Start bullet, and its Handoff
+check bullet where it has one), and corrections a later session recorded about the same handoff,
+as registered (receiver 62's estimate is measured by session 63's run). Receiver 62's own later
+bullet, which replans from measured runs, is cited too; that source is beyond the registration
+and descriptive. For the
+content-or-form class, the other form was read from session 63's committed copies (step 0 (a)) and
+from sender 61's transcript, by a git-ignored probe (`orchestrator/state/s65/e_probe.py`, sha256
+`53240563692c…`) that printed where the sender wrote the estimate.
+
+| Receiver | Mode received | Sender | E1 errors | E2 estimate misses | What the receiver recorded |
+|---|---|---|---|---|---|
+| 55 | tbs | 54 | 0 | 0 | the packet "matched `git log` and the clock" (the start in research_planning, at 18:51:55Z) |
+| 56 | nl | 55 | 0 | 0 | the prose "matched `git log` and the clock" ("the packet says the same") |
+| 57 | tbs | 56 | 0 | 0 | the packet "matched `git log` and the clock" |
+| 58 | nl | 57 | 0 | 0 | no statement about the handoff: the Start bullet names session 57's commit and a clean tree |
+| 59 | tbs | 58 | 0 | 0 | no statement about the handoff (the same) |
+| 60 | nl | 59 | 0 | 0 | no statement about the handoff (the same) |
+| 61 | tbs | 60 | 0 | 0 | no statement about the handoff (the same) |
+| 62 | nl | 61 | 0 | **1** | no start statement; later, the held-out chain's "45 to 60 minutes" is replaced, from measured runs, by about 5 minutes of calls before the gold worksheet and 8 to 10 for the receivers |
+| 63 | tbs | 62 | 0 | 0 | no statement about the handoff; it skipped the start check, as the handoff said |
+| 64 | nl | 63 | 0 | 0 | the prose "matched the tree, the commits and the run's times", and its start estimate held; **one instruction was defective**: the release command's `timeout: 1800000` |
+
+- **Totals.**
+  - tbs-received: 0 errors and 0 estimate misses in 5 handoffs;
+  - nl-received: 0 errors, 1 estimate miss and 1 defective instruction in 5.
+- **Receiver 62's estimate miss** proved high. Session 63 ran the chain from 01:27:46Z to
+  01:41:22Z, gold worksheet included, about 14 minutes. **Content:** sender 61 wrote "about 45 to
+  60 minutes" into both forms (the probe found it in `orchestrator/state/s61/next_def.txt`, which
+  session 61's helper reads for the packet's next-step concept, and in an Edit of `handoff.md`).
+- **Receiver 64's defective instruction** is neither an E1 fact nor an E2 estimate by the
+  registered definitions, so it is listed on its own. Followed as written, it would have stopped
+  the release chain at about 03:00Z, still asleep, before the 03:30:10Z freeze: a background
+  command's timeout runs from its launch. **Content:** session 63's committed packet has the same
+  `timeout 1800000` in its next-step concept, and its note has it at line 36.
+- **Session 65 is not a unit,** but its received packet (session 64's) matched the tree and the
+  commits (`7384297` on top, at the remote-tracking ref, tree clean), and its start bound held
+  (planned about 03:50Z, at the latest about 04:04Z; the first `date -u` printed 03:48:39Z).
+- **Recovery cost.** Session 64 set `timeout: 5400000` before launching the chain, so nothing was
+  rerun. Session 62 replanned from measured runs and handed the chain to session 63 as session 61
+  had planned. No token or time cost is recorded for either.
+- **Six of the ten start checks (receivers 58 to 63) make no statement about the handoff.** A zero
+  there means no error was recorded, not that the handoff was checked.
+- **Clarification overhead** has only its proxy, the orientation metrics (above).
+
+## Conclusion
+
+- **The registered rule flags C1 and C2 only: the delivered TBS packet was longer than the
+  delivered prose in all 9 pairs.**
+  - The medians are 19,300 against 9,977 characters, 1.93 times. The same sender's packet was
+    2.07 times its prose note (sender 64; 1.94 for sender 63, descriptive). In Cycle 3 the two
+    ratios were 2.8 and 3.39.
+  - This is a property of the two forms, not a session outcome. The runner caps prose at 12,000
+    characters and never caps TBS.
+- **No session outcome is flagged under the deciding readings.** That covers tokens, dollars,
+  time, gates, commits, tests, records, lines and orientation. As in Cycles 1 to 3, the received
+  form shows no difference larger than the variation between sessions, and **no process change is
+  adopted.** The run has no later cycle, so the flag is passed to the owner.
+- **Directive rule 5's dimensions, descriptively:**
+  - **Accuracy:** no E1 error in 10 received handoffs. The one estimate miss and the one defective
+    instruction were both in prose-delivered handoffs, and both were in the sender's packet too.
+  - **Tokens and dollars:** higher for tbs-received sessions in 7 and 6 of 9 pairs.
+  - **Time:** the tbs-received session was shorter in 4 of 9 pairs.
+  - **Orientation (the clarification proxy):** faster for tbs-received sessions in 6 to 7 of 9
+    pairs, depending on the measure, the reverse of Cycle 3. The tasks confound both cycles.
+  - **Recovery cost:** none recorded.
+  - **Verified throughput:** equal. All 10 sessions passed every gate and were committed.
+
+  n = 10, alternation, one run: none of this separates the form from the task.
+- **The ledger was whole for every Cycle 4 session.** Keeping the turn open while waiting (from
+  session 48 on) closed EXP-0031's gap for this cycle. Subagents remain outside both readings:
+  56.6M transcript tokens in Cycle 4 by the cost audit (3.59M by the Agent tool's reports). Fixing
+  the ledger is still a runner change (ADR-0006's owner list, item 5).
+- **Standing package:** carry-over fell to 0.2% of lines verbatim and under 0.1% of sections
+  unchanged (medians), so a package has nothing to save.
+- **Answer to objective 6** ("Does TBS improve its own development communication?"): **no
+  improvement is measured,** in the fourth cycle running. Cycle 4's packets cost about 1.9 times
+  the prose's characters (2.5% against 1.4% of session input, medians). Their handoffs had no
+  recorded error, and neither had the prose's. A test of the question needs the owner options:
+  - seeded random assignment of the modes;
+  - a TBS size cap equal to the prose cap.
+- **Limits:**
+  - observational, n = 10, alternation, one run;
+  - C3 has n = 1 registered (n = 2 with sender 63's descriptive pair);
+  - the E tally comes from the sessions' own start checks, which are not blind, and six of them
+    make no statement about the handoff;
+  - the stale resolution needed one step by hand (session 55's row), because the drafted probe
+    missed a path-qualified intent file;
+  - the standing measure is surface text.
+
+## Reproduction (runner session 65; ADR-0006 §9 and §2's allowance)
+
+- **The driver** `research/experiments/exp_0048_c4_last.py` and its test
+  `tests/test_exp_0048_c4_last.py` (5 tests) were placed after the run, from session 64's
+  git-ignored drafts in `orchestrator/state/s64/`. Only the docstrings changed, and the test's two
+  tuples were filled in: (64, 17546, 8460, 2.074) from `results.json`, and (63, 20969, 10782,
+  1.9448) from the driver's first run. `python3 -m research.experiments.exp_0048_c4_last`
+  printed, at 03:50:54Z:
+
+  ```
+  sender 64: packet 17,546 chars, prose 8,460 chars, ratio 2.07 (2.074)
+  packet sha256 930865865308d128fd0896c4010966e14ddea78b0a6de30797f81d11739494c9
+  prose sha256 3f70139276770a2c039326845e3db4b859b4151411fd74cc33d150c1b4559838
+  results.json: the same pair and the same two sha256
+  sender 63: packet 20,969 chars, prose 10,782 chars, ratio 1.94 (1.9448) (descriptive; the instrument has no pair for this sender)
+  packet sha256 af36cab7a0c6f1e86260d8e06ea48dfba1d9eda50218d2a19b4bf0fda7db3ecb
+  prose sha256 3684a7efe269fcc507315a2bfbf08e3f254fbd0d8f6d3400d6c8144d91d58552
+  step 0 (a): the same two sha256
+  ```
+
+  The placed driver hashes `af1edb832bf3…` and its test `f7e1fcb42ffe…`.
+- **The harness case `EXP-0048/c4-last`** (`research/reproduce/__init__.py`, `REC[48]`) runs the
+  driver and compares its stdout with a capture, as `EXP-0043/c3-last` does. Four facts link the
+  capture to the C3 table: line 453 (sender 64's row and its source) and line 454 (sender 63's
+  row and its step 0 (a) check). The "both files on disk" fact has no number, so
+  `tests/test_reproduce.py` lists it in `NUMBER_FREE_FACTS`.
+- **The capture** `research/reproduce/expected/EXP-0048_c4-last.txt` (598 bytes; written by
+  `python3 -m research.reproduce --capture --only EXP-0048/c4-last` at 03:59:00Z, the same eight
+  lines as above) has sha256
+  `219d3432fe905dbd0335d5a7fce832e8264bd396266b6bfa1ae34ac6190c2303`. It is frozen in
+  `research/frozen.json`, and `tests/test_frozen_registry.py` lists it.
+- **The harness, the gates and the mutation run** followed, as ADR-0006 §2 and §7 ask
+  (`reports/CYCLE_04.md`, Runner session 65). `python3 -m research.reproduce` (04:08:40Z to
+  04:09:54Z) printed 43 cases: 35 match, 6 needs local transcripts and 2 not reproducible, with
+  `EXP-0048/c4-last` a match. `python3 -m gates check` passed all 5 gates (`unit_tests` 1,385
+  tests OK, skipped=1). `python3 -m research.experiments.exp_0037_mutations` (04:08:34Z to
+  04:31:33Z) printed `64 mutations, 64 caught, 0 survived, 0 invalid`; its output is
+  `research/experiments/EXP-0037/mutations_s65.txt`. After the fact-check's fixes (below), the
+  harness, the gates and the registry checks ran once more on the final tree, 04:32:13Z to
+  04:37:16Z, with the same results.
+- **A fresh fact-check** of this record's Runs and everything after them (session 65's
+  read-only checker, 13 findings) was answered in this file: F1, the subagent measure, under the
+  subagent table and in the Conclusion; F4, F7 and F10 in place, with the line counts above the
+  C3 table kept, so its lines stay 453 and 454; F8 in E's sources; F13 in the Conclusion.

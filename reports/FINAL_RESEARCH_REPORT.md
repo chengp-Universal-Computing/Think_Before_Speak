@@ -198,7 +198,13 @@ Each is stated in its record and in its cycle's summary.
 - **The ledger misses 49.2% of the tokens of sessions 1 to 54** (Costs): 13.3% of Cycle 1's,
   58.3% of Cycle 2's and 54.1% of Cycle 3's. It keeps only the last result of a session that
   emitted several, as a session that a background notification re-invoked does, and it never
-  counts subagents. Its dollars are complete.
+  counts subagents. Its dollars are complete. In Cycle 4 every row was whole (EXP-0048), and the
+  ledger missed 11.1%, the subagents' share.
+- **The cost checker's tests cannot take Cycle 4 rows** (found by session 65, after the freeze).
+  ADR-0006 §2 allows no code change for it, and ADR-0006's risk list (line 372) says a defect
+  found after the freeze is recorded, not fixed. `final_report_numbers` checks the two cost tables
+  for Cycles 1 to 3 only, so Cycle 4's cost rows are its printout, given in tables of their own
+  (Costs), and no check covers them.
 - **The owner has not reviewed anything.** No file in the repository records an owner decision
   (the "Plan and owner input" sections of `reports/CYCLE_02.md` to `CYCLE_04.md`; Cycle 1's report
   has no such section). The frozen registry is checked by a unit test,
@@ -208,9 +214,10 @@ Each is stated in its record and in its cycle's summary.
 
 **Sessions.** Each session's complete count is its cost state: its main transcript plus its
 subagent transcripts (`python3 -m research.experiments.session_usage`, rebuilt by session 56 with
-sessions 53 to 55; the 52 earlier entries are unchanged). The dollars are the cost state's, which
-equal each session's ledger row in every session counted here. The ledger column is what the
-runner's ledger (`orchestrator/token_ledger/ledger.jsonl`) holds for the same sessions.
+sessions 53 to 55, and by session 65 with sessions 56 to 64; each rebuild left the earlier
+entries unchanged). The dollars are the cost state's, which equal each session's ledger row in
+every session counted here. The ledger column is what the runner's ledger
+(`orchestrator/token_ledger/ledger.jsonl`) holds for the same sessions.
 
 | Cycles | Sessions | Complete count (tokens) | Ledger (tokens) | Missed by the ledger | Dollars |
 |---|---|---|---|---|---|
@@ -239,6 +246,42 @@ Smoke runs in EXP-0001 to EXP-0043 add 7 calls and $0.09; they are left out of t
 **Total recorded use, sessions 1 to 54 and the calls of EXP-0001 to EXP-0043:** 2,120,969,836 tokens
 (35.3% of the 6B soft ceiling) and $1021.84. That is the sessions' complete count plus the
 experiment calls' input and output tokens, smoke runs excluded.
+
+**Cycle 4, in tables of its own** (session 65). The two checked tables above stop at Cycle 3,
+because the checker's tests cannot take Cycle 4 rows there, a defect found after the freeze:
+- `test_the_last_cycle_may_be_given_in_part` inserts a Cycle 4 session row of its own, so a
+  committed Cycle 4 row doubles it;
+- `REQUIRED` in `final_report_numbers.py` lists cycles 1 to 3 only, so a changed cycle cell in a
+  Cycle 4 experiment row would go unnoticed (`test_every_stated_figure_is_checked` fails on it).
+
+Fixing either is a code change, which ADR-0006 §2 does not allow after the freeze, so the defect is
+recorded here and in Limitations, not fixed. Each row below is the checker's own printout,
+`python3 -m research.experiments.final_report_numbers --sessions 4 "1 to 4" --records "EXP-0044 to
+EXP-0048" "EXP-0001 to EXP-0048"`, run at about 04:05Z on the audit rebuilt at about 04:01Z with
+sessions 56 to 64. Only the experiment rows' cycle cells were filled in, and the wide row's list
+of 20 experiments is written as a range, as the 1-to-3 row's is. The plain check still prints
+`consistent` for the tables above. The figures below are not checked by it.
+
+| Cycle 4 | Sessions | Complete count (tokens) | Ledger (tokens) | Missed by the ledger | Dollars |
+|---|---|---|---|---|---|
+| 4 | 55 to 64 | 511,527,025 | 454,933,016 | 11.1% | $227.10 |
+| 1 to 4 | 1 to 64 | 2,616,246,740 | 1,523,467,310 | 41.8% | $1219.68 |
+
+| Cycle 4 | Records | Experiments with calls | Calls | Errors | Input tokens | Output tokens | Dollars |
+|---|---|---|---|---|---|---|---|
+| 4 | EXP-0044 to EXP-0048 | EXP-0044 | 289 | 5 | 927,713 | 629,432 | $6.52 |
+| 1 to 4 | EXP-0001 to EXP-0048 | EXP-0003 to EXP-0044 | 2,605 | 5 | 10,725,988 | 7,081,278 | $35.78 |
+
+- **The ledger in Cycle 4.** Every Cycle 4 ledger row equals its session's main transcript
+  (EXP-0048), so the 11.1% the ledger misses there is the subagents' transcripts. With Cycle 4 the
+  ledger holds 1,523,467,310 tokens for sessions 1 to 64 (25.4% of the ceiling), the runner's
+  "tokens used so far" at the start of session 65. Session 65 has no row yet.
+- **EXP-0044's calls.** `call_costs` counts one call per committed row, so EXP-0044's 289 are its
+  rows. 296 calls were made; its 7 receiver retries are inside their rows (EXP-0044's record). Its
+  5 errors are the haiku rows on H38 that the API's usage policy refused. EXP-0044 had no smoke
+  runs.
+- **With Cycle 4,** sessions 1 to 64 and the calls of EXP-0001 to EXP-0048 come to 2,634,054,006
+  tokens (43.9% of the 6B soft ceiling) and $1255.46, smoke runs excluded.
 
 - The 6B-token budget is a soft ceiling, not a target (CLAUDE.md, rule 7). The committed code
   has two paths that start a `claude -p` model call besides the runner's own:
@@ -303,20 +346,28 @@ python3 -m research.install_check --ref HEAD       # the guide's commands in a g
 ## Cycle 4
 
 **A draft of the results already settled, by runner session 62 (2026-11-05, before EXP-0044's
-held-out run), with EXP-0044's results added by session 63 and the release checks by session
-64.** Each statement comes from `reports/CYCLE_04.md`, from the session it names, and from the
-record that session cites.
-- **Fact-checks.** Session 63's checker covered the opening, EXP-0044's paragraph and its table
-  row. Session 64's checker covered the rest of the section as it stood at `d550233`. It found 8
-  problems, 1 medium (F4, the EXP-0046 review's tests) and 7 low, and all 8 were fixed.
-- **Not yet fact-checked:** this opening and the release-candidate paragraph below, both written
-  by session 64 after the two checks.
+held-out run), with EXP-0044's results added by session 63, the release checks by session 64,
+and EXP-0048 and Cycle 4's costs by session 65.** Each statement comes from `reports/CYCLE_04.md`,
+from the session it names, and from the record that session cites.
+- **Fact-checks.** Four fresh fact-checkers, each read-only:
+  - session 63's covered the opening as it then stood, EXP-0044's paragraph and its table row;
+  - session 64's covered the rest of the section as it stood at `d550233`: 8 problems, 1 medium
+    (F4, the EXP-0046 review's tests) and 7 low, all fixed;
+  - session 65's first covered session 65's text: the EXP-0048 paragraph, its table row and the
+    sentence before the table, the Costs block on Cycle 4, the two Limitations sentences, the
+    release notes' three new bullets, EXP-0048's record from its Runs on, and
+    `reports/CYCLE_04.md`'s session 65 section. 13 problems (F1 high: the record gave the Agent
+    tool's subagent figure, 3.59M, as Cycle 4's subagent tokens, which the audit counts at
+    56.6M), all answered;
+  - session 65's second covered what was still unchecked: session 64's opening and the
+    release-candidate paragraph below, the Costs "Sessions." paragraph, and the first check's
+    13 fixes. 5 problems (1 medium, 4 low; no wrong number), all answered.
+- **Not yet fact-checked:** the second check's fixes, which are wording only, and this bullet
+  list as session 65 last rewrote it.
 
-Still to be added in self_improvement (ADR-0006 §8 and §11):
-- the EXP-0031 instrument on Cycle 4's sessions (EXP-0048, registered by session 64, run by a
-  later session);
-- the comparison table's Cycle 4 rerun row;
-- Cycle 4's rows in Costs.
+Added in self_improvement by session 65 (ADR-0006 §8, §9 and §11): EXP-0048's run, the
+comparison table's Cycle 4 rerun row, and Cycle 4's rows in Costs, in tables of their own (Costs
+says why).
 
 **The release candidate and the final verified candidate** (ADR-0006 §2; session 64).
 - **The release candidate is `d550233`** (`d5502334d0e4c61acd128228e1b58a7f1655948a`), runner
@@ -346,11 +397,13 @@ Still to be added in self_improvement (ADR-0006 §8 and §11):
     `8cf7ffe`). The release checks' benchmark gate measured the same F1.
 
 **Draft of the final comparison table** (ADR-0006 §4, step 2), from committed results only. Its
-numbers, except the EXP-0044 row's (from EXP-0044's record, session 63), are copied from the
-fact-checked Cycles 1 to 3 part of this report. Q5's pairing (arm 3S
+numbers, except the EXP-0044 row's (from EXP-0044's record, session 63) and the EXP-0048 row's
+(from EXP-0048's record, session 65), are copied from the fact-checked Cycles 1 to 3 part of this
+report. Q5's pairing (arm 3S
 against arm 2: 0.3780 against 0.9634) is from EXP-0034's table of registered questions. A row
-without a matching harness case is marked unverified. Every harness case the table names was
-rerun on the release candidate by its release checks (ADR-0006 §4, step 1; the paragraph above).
+without a matching harness case is marked unverified. Every harness case the table names, except
+EXP-0048/c4-last (added after the freeze), was rerun on the release candidate by its release
+checks (ADR-0006 §4, step 1; the paragraph above). The EXP-0048 row was added by session 65.
 
 | Line | TBS arm | Comparison arm | Numbers | Registered verdict | Harness case |
 |---|---|---|---|---|---|
@@ -363,8 +416,29 @@ rerun on the release candidate by its release checks (ADR-0006 §4, step 1; the 
 | EXP-0022 (Cycle 1, four senders) | Each session's TBS handoff packet | The same sender's prose handoff | The packet a median 1.07 times the prose | No outcome flagged | None: unverified |
 | EXP-0031 (Cycle 2, six senders) | As above | As above | 1.75 times | No outcome flagged | EXP-0031/results: not reproducible |
 | EXP-0043 (Cycle 3, two senders) | As above | As above | 3.39 times (4.97 and 1.82). Over the 9 delivered pairs, which set one sender's packet against its neighbour's prose, medians 21,283 against 7,642 characters (2.8 times) | Only size flagged (C1, C2); no process change | EXP-0043/results: not reproducible. EXP-0043/c3-last reproduces the last sender's pair |
-| Cycle 4's rerun (ADR-0006 §9) | To be added | | | | |
+| EXP-0048 (Cycle 4's rerun, ADR-0006 §9; session 65) | As above | As above | 2.07 times for the last sender (64), the registered pair; 1.94 for sender 63, descriptive. Over the 9 delivered pairs, medians 19,300 against 9,977 characters (1.93 times) | Only size flagged (C1, C2); no process change | EXP-0048/c4-last reproduces both pairs; added after the freeze, so the release checks did not run it. The instrument's outputs have no case |
 | EXP-0044 (`cross_context_v3`, 8 held-out tasks; haiku; session 63's draft row) | Arm 3: the author's closure. Arm 3S2 (linker v2) against arm 3S (linker v1), on the same sender workspaces | Arm 2: the full context. Arm 5: a natural-language digest | Q1r: 1.000 against 1.000 on 7 tasks, at 0.571 of the input tokens. Q9: 0.597 against 0.287, but 1.534 times the characters (bound 1.25), and 26 forbidden matches in the packets against 14. Q5r and Q5v2: 0.287 and 0.597 against 1.000. Q6r and Q6v2: against arm 5's 0.992 | Q1r: no, on tokens only. Q9: not better (size and forbidden conditions). Q5r and Q5v2: no. Q6r and Q6v2: not matched | EXP-0044/heldout |
+
+**The handoff comparison on Cycle 4's sessions** (directive rule 5; ADR-0006 §9; EXP-0048,
+registered by session 64, run by session 65 at 03:49:16Z to 03:49:38Z). EXP-0031's instrument,
+unchanged, on sessions 55 to 64 (5 tbs-received, 5 nl-received; 9 pairs). Observational: modes
+alternate, tasks differ, n = 10.
+- **The registered rule flags only C1 and C2,** the handoff's size: the delivered packet was
+  longer than the delivered prose in all 9 pairs (medians 19,300 against 9,977 characters). The
+  same sender's packet was 2.07 times its note (sender 64, registered; 1.94 for sender 63,
+  descriptive). No session outcome is flagged, and no process change is adopted.
+- **Descriptively:** tbs-received sessions reached their first edit sooner in 6 of 9 pairs, with
+  fewer tool calls and tokens before it in 7 of 9, the reverse of Cycle 3. They used more tokens
+  in 7 of 9 pairs and more dollars in 6 of 9; the tasks confound both. All 10 sessions passed every gate and were committed.
+- **Accuracy:** no recorded error in the 10 received handoffs. One estimate miss (receiver 62)
+  and one defective instruction (receiver 64, a background timeout that would have stopped the
+  release chain) were both in prose-delivered handoffs and in the sender's packet too. Six of the
+  ten start checks make no statement about the handoff.
+- **The ledger was whole** for all 10 sessions (in Cycle 3, 7 of 10 rows were partial). All 5
+  packets were fresh: the stale check's code could not read the intents the senders' helpers
+  passed, and the registered resolution cleared each one.
+- **Answer to objective 6, for the fourth cycle running: no improvement is measured.** A test
+  needs the owner options: seeded random modes and a TBS size cap equal to the prose cap.
 
 **Linker v2, the demonstrated bottleneck** (ADR-0006 §3; EXP-0045, REV-0008 and REV-0009;
 sessions 57 and 58).

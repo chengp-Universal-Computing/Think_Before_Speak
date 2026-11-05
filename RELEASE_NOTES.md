@@ -81,6 +81,17 @@ against a reviewed standard.
   held-out tests had 8, 12 and 8 tasks (EXP-0024, EXP-0034 and EXP-0044).
 - In EXP-0044 the API's usage policy refused 5 of haiku's rows on a benign task (H38), so some
   of haiku's comparisons there rest on 7 tasks.
+- **TBS handoffs have not been shown to improve the run's own development communication.**
+  EXP-0048 (session 65, after the freeze) compared Cycle 4's sessions by the handoff they
+  received, as Cycles 1 to 3 were compared: only the handoff's size is flagged (the packet about
+  twice the prose), and no session outcome. The comparison is observational (modes alternate,
+  n = 10), so a test needs seeded random modes and a TBS size cap, both owner options.
+- The cost checker (`research.experiments.final_report_numbers`) checks the final report's cost
+  tables for Cycles 1 to 3 only. Its tests cannot take Cycle 4 rows, a defect found after the
+  freeze, so the report gives Cycle 4's costs as the checker's printout, unchecked.
+- After the freeze, one harness case was added under ADR-0006 §2's allowance,
+  `EXP-0048/c4-last`, so the harness now has 43 cases. The release checks ran the 42 cases of the
+  release candidate.
 
 ## Installing
 
