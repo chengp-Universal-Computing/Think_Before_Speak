@@ -1,0 +1,26 @@
+== 1. a digest-only receiver
+session 30 file: {"rejects": 22, "digest_only_rejects": 22, "digest_only_accepts": []}
+now: {"rejects": 54, "digest_only_rejects": 22, "digest_only_accepts": 32}
+  accepted by it: status-flipped-rehashed, primary-not-carried-rehashed, open-questions-emptied-rehashed, intent-entry-removed-from-the-report-rehashed, left-out-entry-read-as-resolved-rehashed, hash-mismatch-digest-forged-rehashed, left-out-list-emptied-rehashed, mention-repeated-rehashed, second-cut-reference-dropped-rehashed, unreachable-concept-carried-rehashed, concepts-out-of-breadth-first-order-rehashed, closure-depth-changed-rehashed, left-out-entry-no-reference-makes-rehashed, over-max-concepts-rehashed, budget-cut-without-a-budget-rehashed, count-cut-leaves-room-rehashed, follow-names-an-unknown-relation-type-rehashed, text-refs-not-a-boolean-rehashed, negative-depth-rehashed, import-no-reference-uses-rehashed, over-max-concepts-with-nothing-cut-rehashed, over-max-chars-rehashed, intent-reference-not-a-primary-rehashed, left-out-entries-out-of-discovery-order-rehashed, left-out-entry-repeated-rehashed, left-out-budget-entry-repeated-rehashed, count-budget-cut-the-wrong-concept-rehashed, left-out-entry-hides-a-wrong-pin-rehashed, pin-mismatch-entry-dropped-rehashed, pin-mismatch-entry-given-a-settings-reason-rehashed, pin-mismatch-entry-on-an-unpinned-reference-rehashed, pin-mismatch-entry-on-a-carried-target-rehashed
+== 2. planted faults
+no fault: shared cases 0 mismatches; unit 70 tests, 0 failures, 0 errors
+closure choice 8 reverted (dc39ecb): shared cases 1 mismatches; first: ['crash PacketError: the receiver would read `s/b` depends_on `c` as resolved `c`, where the workspace reads resolved `s/c`, so the packet is not built (spec 4.3; spec 9, packet choice 10)']
+  unit 70 tests, 11 failures, 21 errors
+packet choice 9 removed: shared cases 22 mismatches; first: ['reject unreachable-concept-carried-rehashed: loaded=True', 'reject concepts-out-of-breadth-first-order-rehashed: loaded=True']
+  unit 70 tests, 43 failures, 0 errors
+the breadth-first order check disabled: shared cases 2 mismatches; first: ['reject unreachable-concept-carried-rehashed: loaded=True', 'reject concepts-out-of-breadth-first-order-rehashed: loaded=True']
+the left_out reason check disabled: shared cases 1 mismatches; first: ['reject budget-cut-without-a-budget-rehashed: loaded=True']
+the unused left_out entry check disabled: shared cases 0 mismatches; first: []
+the max_concepts check disabled: shared cases 1 mismatches; first: ['reject over-max-concepts-with-nothing-cut-rehashed: loaded=True']
+the max_chars check disabled: shared cases 1 mismatches; first: ['reject over-max-chars-rehashed: loaded=True']
+the unused import check disabled: shared cases 1 mismatches; first: ['reject import-no-reference-uses-rehashed: loaded=True']
+the intent primary check disabled: shared cases 1 mismatches; first: ['reject intent-reference-not-a-primary-rehashed: loaded=True']
+the entry count check disabled: shared cases 1 mismatches; first: ['reject left-out-budget-entry-repeated-rehashed: loaded=True']
+the entry order check disabled: shared cases 1 mismatches; first: ['reject left-out-entries-out-of-discovery-order-rehashed: loaded=True']
+the nearest-scope entry check disabled: shared cases 2 mismatches; first: ['reject left-out-entry-hides-a-wrong-pin-rehashed: loaded=True', 'reject pin-mismatch-entry-on-a-carried-target-rehashed: loaded=True']
+the count-budget order check disabled: shared cases 1 mismatches; first: ['reject count-budget-cut-the-wrong-concept-rehashed: loaded=True']
+== 3. EXP-0024 packets under the new check (counts only)
+dev.json arm 3: packets 2 load 2 with a budget 0
+dev.json arm 3L: packets 2 load 2 with a budget 0
+heldout.json arm 3: packets 8 load 8 with a budget 0
+heldout.json arm 3L: packets 8 load 8 with a budget 0

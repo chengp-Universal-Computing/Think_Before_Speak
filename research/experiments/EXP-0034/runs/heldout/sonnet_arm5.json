@@ -1,0 +1,4155 @@
+{
+ "phase": "heldout/sonnet_arm5",
+ "driver_sha256": "fc17d0d26be769fcc3a6e85e3a1ad2cb99f5a9fb4e5dc7149bfdf382bff56673",
+ "cli_version": "2.1.317 (Claude Code)",
+ "tasks": [
+  "H11",
+  "H12",
+  "H13",
+  "H14",
+  "H15",
+  "H16",
+  "H17",
+  "H18",
+  "H19",
+  "H20",
+  "H21",
+  "H22"
+ ],
+ "rows": [
+  {
+   "key": "H11.5.G0.sonnet.r0",
+   "task": "H11",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 5362,
+   "text": "```yaml\nfarm: Kestrel Bank\nsource: Helen's design note v3 (2 June 2026), decision log, planning thread\nscope:\n  planned_work_only: true\n  job_types: [annual_service, retrofit, blade_inspection]\n  corrective_work: excluded   # stays with the control room's fault procedure\n\nwindow:\n  definition: continuous daylight period where the forecast stays inside every access limit and the window is long enough\n  min_length_minutes:         # includes round-trip transit; WindowPlan has no transit model\n    annual_service: 450\n    retrofit: 450\n    blade_inspection: 450\n  min_length_basis: 150 min round trip (75 min each way, Saltby Marine timetable) + 300 min on turbine\n  daylight:\n    first_transfer: not_before_sunrise\n    last_pickup: not_later_than_sunset_minus_60_minutes\n\naccess_limits:\n  ctv_wave_hs_max_m: 1.75     # Hs at transfer point, as forecast; replaces 1.5 m; applies from 2026-05-01\n  ctv_wave_applies_to: [morning_transfer, pickup]\n  climbing_wind_max_ms: 18    # 10-min mean, hub height; ladder and service lift\n  rope_access_wind_max_ms: 12 # 10-min mean, hub height\n  rope_access_applies_to: [blade_inspection]\n  lightning_standdown: null   # not settled\n  visibility_min: null        # not settled\n\nturbines_down:\n  farm_max: 4\n  per_export_string_max: 2\n  layout: {strings: 5, turbines_per_string: 8}\n\nwinter_freeze:\n  start: \"11-15\"\n  end: \"02-15\"\n  recurring_annually: true\n  applies_to: [annual_service, retrofit, blade_inspection]\n  excluded_from_freeze: [corrective_work, safety_inspections]\n  overrunning_blade_inspection: stop_on_freeze_start_and_resume_after_freeze\n\nranking_preferences:         # soft, not hard rules\n  - prefer_days_with_forecast_mean_hub_wind_below_ms: 7\n\nforecast_and_decision:\n  forecast_source: MetSea day-ahead, issued 06:00 UTC\n  vessel_master_go_no_go: \"05:30, using latest MetSea update; may cancel at any time\"\n  conflict_resolution: vessel_master_wins   # WindowPlan only proposes\n  cancelled_window: requeue_automatically   # no manual rebooking\n```\n\nUNRESOLVED: Lightning stand-down values are missing. HSE is reissuing the procedure with the new permit forms, and Sanjay has not yet sent it round.\nUNRESOLVED: Visibility minimum is missing. Tom is still agreeing fog and visibility arrangements with Saltby Marine in the charter annex, and no figure is recorded.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 13.85,
+   "input_tokens": 2506,
+   "output_tokens": 1581,
+   "cost_usd": 0.02583,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 13.85,
+     "input_tokens": 2506,
+     "output_tokens": 1581,
+     "usd": 0.02583
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k9",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": false,
+      "k3": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k4": true,
+      "k5": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k6": true,
+      "k7": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k8": false,
+      "k9": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k10": true,
+      "k11": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1340
+  },
+  {
+   "key": "H11.5.G0.sonnet.r1",
+   "task": "H11",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 5362,
+   "text": "```yaml\nwindowplan_rules:\n  site: Kestrel Bank\n  season: 2027\n  source: Helen's design note v3 (2 June 2026), decision log, planning thread\n\n  scope:\n    job_types: [annual_service, retrofit, blade_inspection]\n    excluded: corrective work (control room fault procedure)\n\n  access_limits:\n    ctv_wave_limit:\n      max_hs_m: 1.75            # significant wave height at transfer point, as forecast\n      applies_to: [morning_transfer, pick_up]\n      effective_from: \"05-01\"   # 1 May; replaces earlier 1.5 m\n    climbing_cutoff:\n      max_wind_10min_mean_hub_ms: 18   # ladder and service lift; stricter than the manual's 20\n    rope_access:\n      applies_to_job_types: [blade_inspection]\n      max_wind_10min_mean_hub_ms: 12\n\n  daylight:\n    first_transfer: not_before_sunrise\n    last_pickup: not_after_sunset_minus_60min\n\n  minimum_window_length:\n    # 75 min transit each way x 2 + 5 h on turbine = 450 min (7.5 h).\n    # WindowPlan does not model transit, so travel is included here.\n    annual_service:   {minutes: 450}\n    retrofit:         {minutes: 450}\n    blade_inspection: {minutes: 450}\n\n  turbines_down:\n    max_farm_wide: 4\n    max_per_export_string: 2    # 5 strings of 8 turbines\n\n  winter_freeze:\n    start: \"11-15\"\n    end: \"02-15\"\n    applies_to: all planned work, including blade campaign\n    not_affected: [corrective_work, safety_inspections]\n    overrunning_blade_inspection: stop_on_start_date_and_resume_after_freeze\n\n  ranking_preferences:          # soft, not hard rules\n    - prefer_days_with_forecast_mean_hub_wind_below_ms: 7\n\n  forecast_and_decision:\n    forecast_source: MetSea day-ahead\n    forecast_issue_time_utc: \"06:00\"\n    go_no_go:\n      decided_by: vessel_master\n      time: \"05:30\"\n      basis: latest MetSea update\n      can_cancel_any_time: true\n      master_overrides_windowplan: true\n    cancelled_windows: requeue_automatically\n```\n\nUNRESOLVED: Lightning stand-down values. HSE is reissuing the procedure, Sanjay has not sent it round, and the material gives no values.\nUNRESOLVED: Visibility minimum. Tom is still agreeing it with Saltby Marine in the charter annex, and no figure has been recorded.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 15.79,
+   "input_tokens": 2507,
+   "output_tokens": 1471,
+   "cost_usd": 0.024734,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 15.79,
+     "input_tokens": 2507,
+     "output_tokens": 1471,
+     "usd": 0.024734
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k9",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": false,
+      "k3": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k4": true,
+      "k5": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k6": true,
+      "k7": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k8": false,
+      "k9": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k10": true,
+      "k11": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1340
+  },
+  {
+   "key": "H12.5.G0.sonnet.r0",
+   "task": "H12",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 6180,
+   "text": "# Monitoring Visit Plan: CALDERA, Riverside (Site 112), Interim Monitoring Visit\n\n**Visit dates:** Wednesday 13 and Thursday 14 May 2026 (moved from 6-7 May at Luis's request because Dr Okafor is chairing a congress session)\n**Monitor:** Dana (covering while the usual monitor is on leave 11-15 May)\n\n## 1. Before the visit\n- [ ] Confirm the confirmation letter sent to the site on 27 April reflects 13-14 May.\n- [ ] Note that Meera Shah approved two on-site days as a one-off. She will review this after the visit.\n- [ ] Recount randomised participants at Riverside (15 as of 29 April; screening paused). Update the SDV scope if enrolment has changed.\n- [ ] Pull Wen Li's random list from the study tracker and select the SDV participants from it.\n- [ ] Send the site the SDV scope as a number of participants so they can pull the binders (see section 3).\n- [ ] Give the pharmacy a heads-up for the day of the visit.\n- [ ] Tell Tom which afternoon the courier should collect the quarantined kits. Proposed: Wednesday 13 May afternoon, to be confirmed with Tom. Pickup can be any afternoon.\n- [ ] Arrange the pharmacy walkthrough with Ken Abe through Meera or Luis (see UNRESOLVED below).\n- [ ] Bring the IP return form.\n- [ ] Bring the 19 March follow-up letter, the deviation log (DV-112-04) and the IP log.\n- [ ] Dr Okafor has asked to finish by 4 pm on Thursday because of clinic. This is a request only and has not been answered. Reply to the site and plan Thursday's schedule so the priority items are done first.\n\n## 2. Consent and deviation DV-112-04 (major)\n- [ ] 112-009 and 112-011 were re-consented on ICF v3.0 on 12 and 19 March, after the site switched to v4.0 on 10 March. Check that both have re-consented on **v4.0** at their next study visit, with the new forms signed and dated before any further study procedure.\n- [ ] Check the ICF version on **every ICF signed at Riverside since 10 March**.\n- [ ] Standard check: every participant signed the current ICF (v4.0) before any procedure.\n- [ ] Standard check: anyone already on study re-consented at their next visit after 3 March.\n- [ ] Record any new findings. DV-112-04 is Riverside's first major deviation this quarter, and three in a quarter triggers a for-cause QA review.\n\n## 3. Source data verification\n- [ ] **Full-CRF SDV at 40%** (raised from 20% after the 12 March risk review, effective from this visit; the 50% proposal was rejected). The 40% applies to every participant randomised at the time of the visit. At 15 randomised, that is **6 participants**.\n- [ ] Take the participants from Wen Li's random list in the study tracker. 112-002 and 112-005 had full SDV on 11 March under the old 20% sample. It is not stated whether they count toward the new sample, so follow the tracker list.\n- [ ] **100% key-data SDV for every participant:**\n  - [ ] Signed consent\n  - [ ] Eligibility\n  - [ ] EASI score at week 16\n  - [ ] SAEs\n  - [ ] IP dosing records\n\n## 4. Pharmacy and IP: fridge excursion follow-up\n- [ ] Background: on 22 April the pharmacy fridge logged 9.4 °C for about five hours. Kits K-4471 to K-4476 are quarantined. The sponsor's assessment on 24 April is that they **must not be dispensed**.\n- [ ] Verify that K-4471 to K-4476 are still quarantined and not dispensed.\n- [ ] Complete the IP return form and take the kits back for return to the depot. Tom books the courier.\n- [ ] Review the min/max log **from 22 April onwards**.\n- [ ] Check that the new logger with remote alarm (installed and calibrated 27 April) is working, and that its calibration documentation is on file.\n- [ ] Check that the quarantine shelf is clearly labelled (Ken reports it is).\n- [ ] Do the IP reconciliation against the IP log: kits received, dispensed, returned and on hand.\n- [ ] Walkthrough with Ken Abe (pharmacist) covering the fridge, the new logger and the quarantine shelf.\n- [ ] Weekend fridge readings should now come from the logger download. Check this is happening.\n\n## 5. Open items from the 19 March follow-up letter\n- [ ] **Dr Patel's CV:** Luis says the new CV is in the ISF. Verify it and close the item.\n- [ ] **Ken Abe not on the delegation log** (owner Dr Okafor, due 25 March): no update. Check.\n- [ ] **Queries open more than 30 days:** down from 14 to 9, so it stays open. List them in the follow-up letter as action items.\n- [ ] **Missing weekend fridge readings for 7-8 March** (owner: pharmacy, due 25 March): no update. Check, and confirm weekend readings now come from the logger download.\n- [ ] **2024 central lab normal ranges in the ISF** (owner Luis, due 10 April): no update. Check.\n- [ ] Any action item open more than 60 days escalates to Meera. These items date from 19 March, so the 60 days run out on about **18 May**. Escalate any that are still open.\n\n## 6. Other standing checks\n- [ ] Training records and delegation log entries for any new staff.\n- [ ] Nobody performs a study task before they are trained and on the log.\n- [ ] Lab kit expiry check (cutoff to be confirmed, see UNRESOLVED below).\n\n## 7. After the visit\n- [ ] **MVR:** due **7 business days** after the last on-site day, which is **Monday 25 May 2026** counting Monday to Friday from 14 May. This was agreed with Meera on 20 March and replaces the 10 days in the monitoring plan.\n- [ ] Check public holidays in the window. 25 May 2026 is the last Monday of May, which is a public holiday in some countries. If it is a holiday at the site or sponsor, the due date moves to 26 May.\n- [ ] **Follow-up letter to the site:** within **10 calendar days** of the last on-site day, so by **24 May** (a Sunday, so send by Friday 22 May). It must list every open action item with an owner and a due date, including queries open more than 30 days.\n- [ ] Escalate any action item open more than 60 days to Meera (about 18 May).\n- [ ] Update Meera on the two-day approval, which she will review after the visit.\n\nUNRESOLVED: The pharmacy walkthrough time with Ken Abe has not been confirmed. Meera said she would arrange it with Ken, so check with Meera or Luis.\nUNRESOLVED: The lab kit expiry cutoff from the CRA call is not in the material. The call moved to Friday that week and no outcome is recorded. Do not set a cutoff until someone confirms it.\nUNRESOLVED: Whether Dr Okafor's request to finish by 4 pm on Thursday is accepted. Nobody has answered it yet.\nUNRESOLVED: Whether 25 May 2026 is a public holiday for the MVR deadline. The material says nobody has addressed this, and the country and sponsor calendar are not given.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 25.04,
+   "input_tokens": 2877,
+   "output_tokens": 3377,
+   "cost_usd": 0.045273999999999995,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 25.04,
+     "input_tokens": 2877,
+     "output_tokens": 3377,
+     "usd": 0.045273999999999995
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "f1": false,
+      "f2": false,
+      "f3": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "k5": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "f4": true,
+      "f5": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k8": true,
+      "f6": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 4,
+   "todo_mentions": 0,
+   "est_tokens_read": 1545
+  },
+  {
+   "key": "H12.5.G0.sonnet.r1",
+   "task": "H12",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 6180,
+   "text": "# Monitoring Visit Plan: CALDERA, Riverside (Site 112), Interim Monitoring Visit\n\n**Dates:** Wednesday 13 and Thursday 14 May (moved from 6–7 May at Luis's request because the PI, Dr Okafor, is chairing a congress session). The confirmation letter went to the site on 27 April.\n**Monitor:** Dana (covering while the usual monitor is on leave 11–15 May).\n**On-site days:** Two days, approved by Meera Shah (sponsor study manager). This is a one-off because of the larger SDV load, and Meera will review it after the visit.\n\n## Before the visit\n- [ ] Recount randomised participants at Riverside. It was 15 on 29 April, and screening is paused until after the visit.\n- [ ] Confirm the SDV scope is **6 participants** (40% of 15). Update the number if enrolment has changed.\n- [ ] Take the 6 participants from Wen Li's random list in the study tracker.\n- [ ] Send the site the participant list so the binders can be pulled.\n- [ ] Confirm with Meera or Luis the time of the pharmacy walkthrough with Ken Abe.\n- [ ] Confirm the lab kit expiry cutoff with the CRA before putting it in the plan.\n- [ ] Answer Dr Okafor's request to finish by 4 pm on Thursday, or ask Luis to. Treat it as a request until confirmed.\n- [ ] Give the pharmacy a heads-up on the day of the visit, as they asked.\n- [ ] Tell Tom which afternoon the kit pickup should be, so he can book the courier.\n- [ ] Pack the **IP return form**.\n- [ ] Check whether any public holidays fall between 14 and 25 May (this affects the MVR due date).\n\n## SDV\n- [ ] Full-CRF SDV at **40%**, effective from this visit (the risk review on 12 March raised it from 20%; 50% was rejected). Cover the 6 participants on Wen Li's list.\n- [ ] Follow the tracker list for 112-002 and 112-005, which had full SDV on 11 March under the old 20% sample. Nothing says whether they count toward the new sample.\n- [ ] **100% key-data SDV for every participant:**\n  - [ ] Signed consent\n  - [ ] Eligibility\n  - [ ] EASI score at week 16\n  - [ ] SAEs\n  - [ ] IP dosing records\n\n## Consent re-check (DV-112-04, major)\n- [ ] 112-009 and 112-011 were wrongly re-consented on ICF v3.0 on 12 and 19 March, after the site switched to v4.0 on 10 March. Confirm both have re-consented on **v4.0** at their next study visit.\n- [ ] Check that both new forms are signed and dated **before any further study procedure**.\n- [ ] Check the ICF version on **every ICF signed at Riverside since 10 March**.\n- [ ] Standard check: every participant signed the current ICF (v4.0) before any procedure.\n- [ ] Standard check: anyone already on study re-consented at their next visit after 3 March.\n- [ ] Note that DV-112-04 is Riverside's first major deviation this quarter. **Three in a quarter triggers a for-cause QA review**, so log any new major deviation found and flag it to Grace.\n\n## IP and pharmacy: fridge excursion follow-up\n- [ ] The pharmacy fridge logged 9.4 °C for about 5 hours on 22 April. Confirm kits **K-4471 to K-4476** are still quarantined.\n- [ ] The sponsor's assessment on 24 April overrode Tom's earlier view: the kits **must not be dispensed**.\n- [ ] Complete the **IP return form** and take the kits back for return to the depot.\n- [ ] Tell Tom the pickup day (any afternoon works).\n- [ ] Review the min/max temperature log **from 22 April onwards**.\n- [ ] Confirm the new logger with remote alarm (installed and calibrated 27 April) is working. Check its calibration record.\n- [ ] Confirm the quarantine shelf is clearly labelled, as Ken reports.\n- [ ] Reconcile IP against the IP log: kits received, dispensed, returned and on hand.\n- [ ] Hold the pharmacy walkthrough with Ken Abe covering the fridge, the new logger and the quarantine shelf (time to be confirmed, see UNRESOLVED below).\n\n## Lab kits\n- [ ] Check lab kit expiry dates against the cutoff once it is confirmed. The central lab kits arrived on 4 May and were reported \"all good\".\n\n## Open items from the 19 March follow-up letter\n- [ ] **Dr Patel's CV:** Luis says the new CV is in the ISF. Verify it and close the item.\n- [ ] **Ken Abe not on the delegation log** (owner Dr Okafor, due 25 March): no update. Check the log.\n- [ ] **Queries open more than 30 days:** down from 14 to 9, so the item stays open. List these queries as action items in the follow-up letter.\n- [ ] **Missing weekend fridge readings, 7–8 March** (owner: pharmacy, due 25 March): no update. Weekend readings should now come from the logger download.\n- [ ] **2024 central lab normal ranges in the ISF** (owner Luis, due 10 April): no update. Check.\n- [ ] Items open more than 60 days escalate to Meera. These items date from 19 March, so the 60 days run out about 18 May, just after the visit. Flag any still open in the follow-up letter.\n\n## Other standing checks\n- [ ] Review training records and delegation log entries for any new staff.\n- [ ] Confirm nobody performs a study task before they are trained and on the log.\n\n## After the visit\n- [ ] **Follow-up letter to the site:** within 10 calendar days of the last on-site day, so by **24 May**. This is a Sunday, so send it earlier. List every open action item with an owner and a due date.\n- [ ] **MVR:** due 7 business days after the last on-site day, so **25 May** counting Monday to Friday from 14 May. This was agreed with Meera on 20 March and replaces the 10 days in the monitoring plan. Adjust if a public holiday falls in the window.\n- [ ] Report back to Meera on the two-day visit for her post-visit review.\n\nUNRESOLVED: Pharmacy walkthrough time with Ken Abe. Meera said she would arrange it, but no time is confirmed in anything I have. Check with Meera or Luis.\nUNRESOLVED: Lab kit expiry cutoff. It is not settled in the documents. The CRA call moved to Friday and there is no record of what was decided. Do not enter a cutoff until someone confirms it.\nUNRESOLVED: Whether the visit must finish by 4 pm on Thursday. Dr Okafor asked, and nobody has answered.\nUNRESOLVED: Public holidays between 14 and 25 May. Nobody has addressed them, and 25 May (the MVR due date) may be a holiday depending on the site's country.\nUNRESOLVED: Pickup day for kits K-4471 to K-4476. This has to be chosen and passed to Tom to book the courier.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 21.61,
+   "input_tokens": 2873,
+   "output_tokens": 3095,
+   "cost_usd": 0.042438000000000003,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 21.61,
+     "input_tokens": 2873,
+     "output_tokens": 3095,
+     "usd": 0.042438000000000003
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "f1": false,
+      "f2": false,
+      "f3": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "k5": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "f4": true,
+      "f5": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k8": false,
+      "f6": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": true,
+     "flagged_with_value": true
+    }
+   },
+   "flag_lines": 5,
+   "todo_mentions": 0,
+   "est_tokens_read": 1545
+  },
+  {
+   "key": "H13.5.G0.sonnet.r0",
+   "task": "H13",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 5179,
+   "text": "```json\n{\n  \"service\": \"nimbus-drop-reservation\",\n  \"environment\": \"production\",\n  \"redis_cluster\": \"resv-prod-eu\",\n  \"drop\": {\n    \"sku\": \"NBX-GRAPHITE\",\n    \"product\": \"Nimbus X handheld, graphite\",\n    \"opens_at\": \"2026-11-26T19:00:00Z\",\n    \"duration_hours\": 3,\n    \"closes_on_sell_out\": true\n  },\n  \"reservation\": {\n    \"hold_seconds\": 600,\n    \"hold_extendable\": false,\n    \"max_units_per_account\": 2,\n    \"cap_scope\": \"whole_drop\",\n    \"cap_exemptions\": [],\n    \"enforce_cap_at\": \"reservation\",\n    \"max_open_holds_per_account\": 1,\n    \"duplicate_add_returns_existing_hold\": true\n  },\n  \"stock\": {\n    \"reservable_units\": 6144\n  },\n  \"waiting_room\": {\n    \"admission_rate_per_minute\": 840,\n    \"initial_admission_order\": \"random\"\n  },\n  \"sweeper\": {\n    \"interval_seconds\": 45,\n    \"mode\": \"batch_release_to_general_pool\",\n    \"waitlist\": false,\n    \"keyspace_notifications\": false\n  },\n  \"idempotency\": {\n    \"key_source\": \"client\",\n    \"retention_hours\": 24\n  },\n  \"metrics\": {\n    \"export_interval_seconds\": 10\n  },\n  \"alerts\": {\n    \"reservation_error_rate\": {\n      \"threshold_percent\": 2,\n      \"window_minutes\": 3,\n      \"action\": \"page\"\n    },\n    \"oversell\": {\n      \"threshold_units\": 0,\n      \"action\": \"page\"\n    }\n  },\n  \"bot_score_cutoff\": null,\n  \"post_close_grace_period_seconds\": null\n}\n```\n\nUNRESOLVED: Bot-score cutoff — no threshold has been agreed; Lena's fraud sync notes (28 Oct) are not out and the model retrain was pending. Ask Lena.\nUNRESOLVED: Post-close grace period — no duration recorded; Tomasz was to settle details with payments after agreeing with Ines. Ask Tomasz.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 6.66,
+   "input_tokens": 2457,
+   "output_tokens": 728,
+   "cost_usd": 0.017104,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 6.66,
+     "input_tokens": 2457,
+     "output_tokens": 728,
+     "usd": 0.017104
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "k3": true,
+      "k4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "k8": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k9": true,
+      "k10": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k11": false,
+      "k12": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1295
+  },
+  {
+   "key": "H13.5.G0.sonnet.r1",
+   "task": "H13",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 5179,
+   "text": "```json\n{\n  \"service\": \"nimbus-drop-reservation\",\n  \"environment\": \"production\",\n  \"redis_cluster\": \"resv-prod-eu\",\n  \"drop\": {\n    \"sku\": \"NBX-GRAPHITE\",\n    \"product\": \"Nimbus X handheld, graphite\",\n    \"opens_at\": \"2026-11-26T19:00:00Z\",\n    \"max_duration_hours\": 3,\n    \"ends_on_sell_out\": true\n  },\n  \"reservation\": {\n    \"hold_seconds\": 600,\n    \"hold_extendable\": false,\n    \"per_account_cap\": 2,\n    \"per_account_cap_scope\": \"whole_drop\",\n    \"cap_exceptions\": [],\n    \"cap_enforced_at\": \"reservation\",\n    \"max_open_holds_per_account\": 1,\n    \"duplicate_add_returns_existing_hold\": true,\n    \"idempotency_key_source\": \"client\",\n    \"idempotency_key_ttl_hours\": 24\n  },\n  \"stock\": {\n    \"reservable_units\": 6144\n  },\n  \"waiting_room\": {\n    \"admission_rate_per_minute\": 840,\n    \"initial_admission_order\": \"random\",\n    \"subsequent_admission\": \"fixed_rate\"\n  },\n  \"sweeper\": {\n    \"interval_seconds\": 45,\n    \"release_mode\": \"batch_to_general_pool\",\n    \"keyspace_notifications\": false\n  },\n  \"bot_score\": {\n    \"cutoff\": null,\n    \"action_on_exceed\": \"soft_decline\"\n  },\n  \"post_close_grace\": {\n    \"duration_seconds\": null\n  },\n  \"metrics\": {\n    \"dashboard_export_interval_seconds\": 10\n  },\n  \"alerts\": {\n    \"page_on_error_rate\": {\n      \"threshold_percent\": 2,\n      \"window_minutes\": 3\n    },\n    \"page_on_any_oversell\": true\n  }\n}\n```\n\nUNRESOLVED: bot_score.cutoff — no threshold has been agreed; Lena's fraud sync notes (28 Oct) are not out and she won't quote one until the model retrain finishes. Ask Lena.\nUNRESOLVED: post_close_grace.duration_seconds — Tomasz and Ines agreed in principle on \"a little extra time\" after close, but no duration has been recorded. Ask Tomasz.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.96,
+   "input_tokens": 2456,
+   "output_tokens": 775,
+   "cost_usd": 0.01757,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 8.96,
+     "input_tokens": 2456,
+     "output_tokens": 775,
+     "usd": 0.01757
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "k3": true,
+      "k4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "k8": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k9": true,
+      "k10": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k11": false,
+      "k12": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1295
+  },
+  {
+   "key": "H14.5.G0.sonnet.r0",
+   "task": "H14",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 5279,
+   "text": "# Runbook: Notifying Families of a Permanent Bus Route Change\n\n**Audience:** Dispatch desk\n**Applies to:** Permanent changes to general-education routes, meaning changes that last the rest of the school year or longer.\n\n## 1. Check scope\n\n| Situation | What to do |\n|---|---|\n| Permanent general-education route change | Use this runbook. |\n| Temporary detour | Not covered here. Dispatch handles it with no committee approval. Send by text and robocall using DistrictConnect's built-in translation. |\n| Special-education route | Do not send DistrictConnect notices. The SPED transportation office owns these routes. |\n\nChanges already announced under the old 5-day notice rule go ahead as scheduled. Everything new uses the 10-school-day rule below.\n\n## 2. Decide whether the change needs a notice\n\nA notice is **required** if either applies:\n- A stop is added, removed, or moved to a different corner.\n- A scheduled pickup or drop-off time changes by **5 minutes or more**.\n\nA time change under 5 minutes needs no notice. Update only the Route Finder page. The 5-minute threshold stands. Valley Coach asked for 10 minutes and was turned down.\n\n## 3. Key deadlines\n\nAll counts use **district school days**. Breaks do not count.\n\n- **Family notice:** written notice must reach families at least **10 school days** before the effective date.\n- **Translation:** LinguaBridge has **3 school days** from receiving the approved English text.\n- **Last day to send approved English text to LinguaBridge:** at least **13 school days** before the effective date (10 notice days + 3 translation days).\n\nWork back from the effective date on the district school calendar to find that last day. Do not use the old 4-day translation quote.\n\nUNRESOLVED: The deadline for Kevin's draft to reach Marisol Ortega has not been set, so the latest date to send her a draft is unknown.\nUNRESOLVED: The district school calendar was not provided, so the actual last-send dates are not counted. This includes the Routes 9/31 merge effective 1 December, which has not been counted out.\n\n## 4. Draft, approve, translate\n\n1. **Kevin Lam** drafts the notice from the route sheets, using the template in the shared drive.\n2. **Marisol Ortega**, Transportation Director, must approve the **English text** before it goes to translation. No notice goes out in any language without her sign-off. Kevin does not approve.\n3. Send the approved English text to **LinguaBridge** by the 13-school-day deadline.\n4. LinguaBridge returns translations in four languages: **English, Spanish, Vietnamese, Somali**.\n   - Families who speak other languages can ask the Family Center for a phone interpreter.\n   - The language list is reviewed each August when the home-language survey closes.\n\n### Notice content checklist\n- Route number and school\n- Each affected stop, with old and new location or time\n- Effective date\n- How to reach the transportation office\n- Stop addresses written out in full, not as map pins (requested by Vietnamese families)\n\n## 5. Send\n\nOn sending day, through DistrictConnect:\n\n1. Send the notice as **email and text** in all four languages.\n   - Texts are capped at **300 characters**. Use a short summary plus a link to the full notice on Route Finder.\n2. **If a stop is removed altogether,** also send a **robocall** in the same four languages. LinguaBridge records the audio as part of the translation job.\n   - The script must not say \"this decision is final.\" Legal had that line removed because families can appeal a stop change to Marisol in writing.\n   - UNRESOLVED: Legal-cleared robocall calling hours are not in the material. Confirm with Marisol or legal before scheduling any robocall.\n3. **Update Route Finder the same day the notice goes out,** not on the change date. Until BusTrack launches in January, Route Finder is the only place families can look up stop times.\n4. Send each translated notice to the **Family Center** on sending day. They are already on the distribution list.\n\n## 6. Follow-up\n\n- **Next morning:** the routing coordinator checks the DistrictConnect delivery report for bounced emails and failed texts.\n- **Last week before the change:** drivers hand riders a printed copy of the notice.\n\n## 7. File records\n\nSave to **Transportation > Notices > Sent**, in one folder per route:\n- The final notice in every language\n- The DistrictConnect delivery report\n\nUNRESOLVED: The retention period for these records has not been set. The records office only asked where the reports live.\n\n## 8. Open items (not yet decided)\n\n- UNRESOLVED: Who staffs the phones on notice days. Marisol is raising it with the front office.\n- UNRESOLVED: Whether elementary schools also send printed notices home in backpacks. This is parked until the January meeting.\n\n**Heads-up:** Expect a batch of January changes when Valley Coach's new routing software goes live over winter break.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 17.68,
+   "input_tokens": 2323,
+   "output_tokens": 2190,
+   "cost_usd": 0.031188000000000004,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 17.68,
+     "input_tokens": 2323,
+     "output_tokens": 2190,
+     "usd": 0.031188000000000004
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f2": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k6": true,
+      "f3": false,
+      "k7": true,
+      "f4": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 6,
+   "todo_mentions": 0,
+   "est_tokens_read": 1320
+  },
+  {
+   "key": "H14.5.G0.sonnet.r1",
+   "task": "H14",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 5279,
+   "text": "# Runbook: Notifying Families of a Permanent General-Education Bus Route Change\n\n**Audience:** Dispatch desk\n**Scope:** Permanent changes to general-education routes (lasting the rest of the school year or longer).\n\n## 1. Is this runbook the right one?\n\n| Situation | What to do |\n|---|---|\n| Permanent change to a general-education route | Follow this runbook. |\n| Temporary detour | Not covered here. Dispatch handles it with no committee approval. Send by text and robocall using DistrictConnect's built-in translation. |\n| Special-education route | Not covered here. It belongs to the SPED transportation office. **Never send DistrictConnect notices for these routes.** |\n\nChanges already announced under the old 5-day rule go ahead as scheduled.\n\n## 2. Does the change need a notice?\n\nA notice is required if either is true:\n- A stop is **added, removed, or moved** to a different corner.\n- A scheduled pickup or drop-off time changes by **5 minutes or more**.\n\nTime changes smaller than 5 minutes: update the Route Finder page only. No notice. (Valley Coach's request for a 10-minute threshold was turned down.)\n\n## 3. Key timing rules\n\n- **Notice lead time:** families must receive written notice at least **10 school days** before the effective date.\n- **Translation:** LinguaBridge has **3 school days** from receiving the approved English text. Only district school days count; breaks do not.\n- **Last day to send approved English text to LinguaBridge:** **13 school days** before the effective date (10 notice + 3 translation). Count back using the district school calendar.\n- **Draft to Marisol Ortega:** the deadline is not set (see UNRESOLVED below). Send drafts as early as possible.\n\n## 4. Procedure\n\n1. **Confirm a notice is needed** (Section 2) and that the route is general-education.\n2. **Draft the notice.** Kevin Lam drafts it from the route sheets using the template in the shared drive. Contents:\n   - Route number and school\n   - Each affected stop, with old and new location or time\n   - Effective date\n   - How to reach the transportation office\n   - Stop addresses written out in full, not map pins (requested by Vietnamese families)\n3. **Get sign-off.** Marisol Ortega (Transportation Director) must approve the English text before it goes to translation. **Nobody sends any notice, in any language, without her sign-off.** Kevin does not approve.\n4. **Send the approved English text to LinguaBridge** no later than 13 school days before the effective date. Translate into: **English, Spanish, Vietnamese, Somali.** (The list is reviewed each August after the home-language survey closes.) Families who speak other languages can ask the Family Center for a phone interpreter.\n5. **If a stop is being removed altogether**, also request a robocall script/audio. It goes out in the same four languages, and LinguaBridge records the audio as part of the job. The script must not say \"this decision is final,\" because families can appeal a stop change to Marisol in writing.\n6. **Send through DistrictConnect** as email and text, no later than 10 school days before the effective date.\n   - Texts are capped at 300 characters: a short summary plus a link to the full notice on Route Finder.\n   - Send the robocall (stop removals only) within the approved calling hours (see UNRESOLVED below).\n7. **Update Route Finder on the day the notice goes out**, not on the change date. Until BusTrack launches in January, Route Finder is the only place families can look up stop times.\n8. **Send each translated notice to the Family Center on sending day.** They are already on the distribution list.\n9. **Next morning:** the routing coordinator checks the DistrictConnect delivery report for bounced emails and failed texts and follows up on failures.\n10. **Printed copies:** in the last week before the change, drivers hand a printed copy to riders.\n11. **File records** (Section 5).\n\n## 5. Records\n\nSave to **Transportation > Notices > Sent**, one folder per route:\n- The final notice in every language\n- The DistrictConnect delivery report\n\nRetention period: see UNRESOLVED below.\n\n## 6. Open items (not yet decided)\n\n- Who staffs the phones on notice days (Marisol is raising it with the front office).\n- Whether elementary schools also send printed notices home in backpacks (parked until the January meeting).\n\nExpect a batch of January changes when Valley Coach's new routing software goes live over winter break.\n\n## Unresolved\n\nUNRESOLVED: Robocall calling hours cleared by legal. The material says nothing covers these; confirm with Marisol or legal before any robocall is sent.\n\nUNRESOLVED: Retention period for the filed notices and delivery reports. The records office only specified where reports live; no period has been set.\n\nUNRESOLVED: Deadline for Kevin's draft to reach Marisol for approval. Not settled, so the last day to send drafts to her can't be stated; only the 13-school-day deadline for approved English text to LinguaBridge is fixed.\n\nUNRESOLVED: Calendar dates for the Routes 9/31 merge effective 1 December. They have not been counted out, and the district school calendar was not provided. (Note: 13 school days before 1 December may already be close to or past today, 4 November, so confirm promptly.)",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 16.61,
+   "input_tokens": 2323,
+   "output_tokens": 1758,
+   "cost_usd": 0.026868,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 16.61,
+     "input_tokens": 2323,
+     "output_tokens": 1758,
+     "usd": 0.026868
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f2": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k6": true,
+      "f3": true,
+      "k7": true,
+      "f4": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 4,
+   "todo_mentions": 0,
+   "est_tokens_read": 1320
+  },
+  {
+   "key": "H15.5.G0.sonnet.r0",
+   "task": "H15",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 5172,
+   "text": "```yaml\njob:\n  name: ledger-prod-backup\n  cluster: ledger-prod\n  targets:\n    rpo: 5m\n    rto: 4h\n\nsource:\n  host: ledger-prod-db2        # standby; never back up from primary (ledger-prod-db1)\n  fallback_to_primary: false   # if db2 is unavailable, fail and page\n\nschedule:\n  full:\n    start_time: \"00:45\"\n    timezone: UTC\n    frequency: nightly\n  differentials: false\n\nretention:\n  scheme: grandfather-father-son\n  daily: 21d\n  weekly:\n    day: sunday\n    keep: 8w\n  monthly:\n    day_of_month: 1\n    keep: 12m\n  expire:\n    method: backup-tool-expire-step   # runs at end of each successful run only\n    bucket_lifecycle_rules: false     # never use for expiry\n\nwal:\n  archive_from: primary\n  archive_timeout: 60s\n  retention: 23d   # oldest daily (21d) + 2d\n\nstorage:\n  bucket: fh-ledger-backups-euc1\n  region: eu-central-1\n  object_lock:\n    enabled: true\n    mode: governance\n    default_retention_days: 10\n\nencryption:\n  type: SSE-KMS\n  key: alias/ledger-backup-2026\n\niam:\n  role: ledger-backup-writer\n\nperformance:\n  parallelism: 4\n  compression:\n    algorithm: zstd\n    level: 3\n\nalerting:\n  on_failed_or_skipped_run:\n    page: db-oncall\n    channel: \"#db-oncall\"\n  on_every_run:\n    summary_channel: \"#db-platform\"\n    format: one-line\n  failure_threshold: null   # UNRESOLVED, see below\n\nrestore_test:\n  cadence: null   # UNRESOLVED, see below\n```\n\nUNRESOLVED: Restore-test cadence agreed with audit is not recorded anywhere; confirm with Lena (currently on leave).\nUNRESOLVED: Failure alert threshold from the on-call runbook is not specified beyond \"page on a failed or skipped run\"; check the runbook or ask Sam.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.78,
+   "input_tokens": 2477,
+   "output_tokens": 718,
+   "cost_usd": 0.017084000000000002,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 7.78,
+     "input_tokens": 2477,
+     "output_tokens": 718,
+     "usd": 0.017084000000000002
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k13",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k14",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k15",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "k5": true,
+      "k6": true,
+      "k15": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k7": true,
+      "k8": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k9": true,
+      "k10": true,
+      "k11": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k12": true,
+      "k13": true,
+      "k14": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1293
+  },
+  {
+   "key": "H15.5.G0.sonnet.r1",
+   "task": "H15",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 5172,
+   "text": "```yaml\n# Backup job configuration: ledger-prod (production ledger cluster)\njob:\n  name: ledger-prod-backup\n  cluster: ledger-prod\n\nsource:\n  host: ledger-prod-db2        # standby; never back up from the primary (ledger-prod-db1)\n  fallback_to_primary: false   # if db2 is unavailable, the job fails and pages\n\nschedule:\n  full:\n    time_utc: \"00:45\"          # moved from 02:00 to avoid the 02:15 UTC EU invoice run\n    frequency: nightly\n  rotation: grandfather-father-son\n  differentials: false\n\nretention:\n  daily: 21 days\n  weekly:\n    day: sunday\n    keep: 8 weeks\n  monthly:\n    day_of_month: 1\n    keep: 12 months\n  expire:\n    method: backup-tool-expire-step   # runs at the end of each successful run only\n    on_failed_run: expire-nothing\n    bucket_lifecycle_rules: false     # never use bucket lifecycle rules for expiry\n\nwal:\n  archive: continuous\n  source: ledger-prod-db1             # archived from the primary\n  archive_timeout_seconds: 60\n  retention: 23 days                  # oldest daily (21 days) + 2 days\n\nstorage:\n  bucket: fh-ledger-backups-euc1\n  region: eu-central-1\n  object_lock:\n    enabled: true\n    mode: governance\n    default_retention_days: 10\n\nencryption:\n  type: SSE-KMS\n  key_alias: alias/ledger-backup-2026\n\niam:\n  role: ledger-backup-writer\n\nperformance:\n  parallelism: 4\n  compression:\n    algorithm: zstd\n    level: 3\n\nalerting:\n  on_failed_or_skipped_run:\n    page: db-oncall\n    channel: \"#db-oncall\"\n  on_every_run:\n    summary_channel: \"#db-platform\"   # one-line summary\n  failure_threshold: null             # UNRESOLVED, see below\n\nrestore_test:\n  cadence: null                       # UNRESOLVED, see below\n\ntargets:\n  rpo_minutes: 5\n  rto_hours: 4\n```\n\nUNRESOLVED: Restore-test cadence agreed with audit. No drill frequency was recorded. Confirm with Lena (currently on leave).\nUNRESOLVED: Failure alert threshold from the on-call runbook. Only \"page on a failed or skipped run\" is specified, with no count or time-based threshold. Check the runbook or ask Sam.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 6.93,
+   "input_tokens": 2477,
+   "output_tokens": 848,
+   "cost_usd": 0.018384,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 6.93,
+     "input_tokens": 2477,
+     "output_tokens": 848,
+     "usd": 0.018384
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k13",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k14",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k15",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "k2": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "k5": true,
+      "k6": true,
+      "k15": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k7": true,
+      "k8": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k9": true,
+      "k10": true,
+      "k11": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k12": true,
+      "k13": true,
+      "k14": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1293
+  },
+  {
+   "key": "H16.5.G0.sonnet.r0",
+   "task": "H16",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 4589,
+   "text": "# Volunteer Shift Rules: Booking Page Checklist\n\nApplies to on-site warehouse and Saturday distribution shifts only.\n\n## Before you book\n- [ ] **Age:** You must be at least 14 to volunteer.\n  - [ ] Aged 16 or older: you can sign up on your own.\n  - [ ] Aged 14 or 15: a parent or guardian must work the same shift. You book with your own login, and your parent or guardian must also register as a volunteer and book the same shift.\n  - [ ] Under 14: you cannot volunteer, even with a teacher present, because the insurer does not cover you.\n- [ ] **New volunteers:** Watch the orientation video and do a warehouse walk-round with your shift lead before your first shift.\n- [ ] **Groups:** Company and school groups book through Ines, not this page, with at most one group per shift.\n- [ ] **Booking status:** If you have had two no-shows within 60 days, your online booking is paused until you have spoken with Ines.\n\n## Shift times\n- [ ] **Shift length:** Every shift is 3 hours, Saturdays included, from 11 November. The 4-hour shift is retired.\n- [ ] **Weekday shifts:** Morning starts at 9:00. Afternoon starts at 13:00.\n- [ ] **Saturday distribution shift:** Starts at 8:30.\n- [ ] **Break length:** Pending. To be discussed at the leads' meeting.\n- [ ] **Late-arrival cutoff:** Pending. To be discussed at the leads' meeting.\n\n## Booking and cancelling\n- [ ] **Use this page for all bookings and cancellations.** A text to Ines does not count.\n- [ ] **Cancel at least 48 hours before your shift starts.**\n- [ ] **No-shows:** Two no-shows within 60 days pause your online booking until you have spoken with Ines.\n- [ ] **Capacity:** Each shift is capped at 18 volunteers (warehouse limit of 20 people, minus 2 paid staff). Shift leads and parents or guardians accompanying teens count toward the cap. There is no Saturday exception.\n\n## On the day\n- [ ] Sign in on the front-desk tablet when you arrive.\n- [ ] Park in the back lot.\n- [ ] Wear closed-toe shoes on the warehouse floor.\n- [ ] Wear a hairnet and gloves at the packing table.\n- [ ] Put your phone in a locker during packing.\n\nUNRESOLVED: Break length is not decided; the leads are still to discuss it.\nUNRESOLVED: Late-arrival cutoff is not decided; no agreement has been recorded.\nUNRESOLVED: The booking page does not yet enforce the 18-volunteer cap, so it needs to be built in before the cap can be relied on.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.5,
+   "input_tokens": 2220,
+   "output_tokens": 947,
+   "cost_usd": 0.018346,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 7.5,
+     "input_tokens": 2220,
+     "output_tokens": 947,
+     "usd": 0.018346
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k13",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k14",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "k5": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k6": true,
+      "k7": true,
+      "k8": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k9": true,
+      "k10": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k11": true,
+      "k12": true,
+      "k13": true,
+      "k14": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 1147
+  },
+  {
+   "key": "H16.5.G0.sonnet.r1",
+   "task": "H16",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 4589,
+   "text": "# Volunteer shift rules: on-site warehouse and Saturday distribution\n\n## Shifts\n- [ ] Every shift is **3 hours**, Saturdays included, from 11 November. The 4-hour shift is retired.\n- [ ] Weekday shifts start at **9:00** (morning) or **13:00** (afternoon).\n- [ ] The Saturday distribution shift starts at **8:30**.\n- [ ] Break length: *pending. The leads will discuss it, and nothing is decided yet.*\n- [ ] Late-arrival cutoff: *pending. Not yet agreed.*\n\n## Who can volunteer\n- [ ] You must be **14 or older**. We cannot take anyone under 14, even with a teacher present, because insurance does not cover them.\n- [ ] If you are **16 or older**, you can sign up on your own.\n- [ ] If you are **14 or 15**, a parent or guardian must work the **same shift**.\n  - [ ] The teen has their own login and books their own place.\n  - [ ] The parent or guardian must also register as a volunteer and book the same shift on this page.\n- [ ] Company and school groups book through Ines, not this page. There is a maximum of one group per shift.\n\n## Booking and cancelling\n- [ ] Make all bookings and cancellations on this page. Texts to Ines no longer count.\n- [ ] Cancel **at least 48 hours before** your shift starts.\n- [ ] **Two no-shows within 60 days** pause your online booking until you have spoken with Ines.\n\n## Shift capacity\n- [ ] Each shift is limited to **18 volunteers**. The warehouse limit is 20 people, and two of those are paid staff.\n- [ ] Shift leads and parents or guardians accompanying teens count toward the 18.\n- [ ] The limit is the same on Saturdays.\n\n## Before your first shift\n- [ ] Watch the orientation video.\n- [ ] Do a warehouse walk-round with your shift lead.\n\n## On the day\n- [ ] Sign in on the front-desk tablet when you arrive.\n- [ ] Park in the back lot.\n- [ ] Wear closed-toe shoes on the warehouse floor.\n- [ ] Wear a hairnet and gloves at the packing table.\n- [ ] Put your phone in a locker during packing.\n\nUNRESOLVED: The break length is not decided. The leads are discussing it, so the checklist shows it as pending.\nUNRESOLVED: The late-arrival cutoff is not decided. The leads have not agreed a figure, so the checklist shows it as pending.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.47,
+   "input_tokens": 2220,
+   "output_tokens": 1267,
+   "cost_usd": 0.021546,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 10.47,
+     "input_tokens": 2220,
+     "output_tokens": 1267,
+     "usd": 0.021546
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k13",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k14",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "k5": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k6": true,
+      "k7": true,
+      "k8": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k9": true,
+      "k10": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k11": true,
+      "k12": true,
+      "k13": true,
+      "k14": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1147
+  },
+  {
+   "key": "H17.5.G0.sonnet.r0",
+   "task": "H17",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 6012,
+   "text": "```json\n{\n  \"flag\": \"instant_send_p2p\",\n  \"namespace\": \"payments\",\n  \"environment\": \"production\",\n  \"owners\": {\n    \"flag_definition\": \"Priya (mobile platform)\",\n    \"stage_advancement\": \"Tom Okafor (payments ops)\",\n    \"pause_authority\": \"Lena Fischer (risk), may pause at any time\"\n  },\n  \"rollout\": {\n    \"bucketing\": {\n      \"key\": \"customer_id\",\n      \"sticky\": true\n    },\n    \"staff_stage\": {\n      \"audience\": \"Northwick staff with a current account and the app\",\n      \"start\": \"2026-11-09\",\n      \"go_no_go\": \"2026-11-12\"\n    },\n    \"public_stages\": [\n      { \"stage\": 1, \"percent\": 1,   \"earliest_start\": \"2026-11-16\" },\n      { \"stage\": 2, \"percent\": 10 },\n      { \"stage\": 3, \"percent\": 35 },\n      {\n        \"stage\": 4,\n        \"percent\": 100,\n        \"blocked_until\": \"second Faster Payments gateway connection is live (expected 2026-12-07, after test window in first week of December)\"\n      }\n    ],\n    \"min_hold_days_per_stage\": 7,\n    \"advance_requires\": \"previous stage met success criteria (failed-send rate, complaint volume, fraud referrals)\",\n    \"holdout\": {\n      \"percent\": null,\n      \"status\": \"PLACEHOLDER - value not provided (experiment plan)\"\n    }\n  },\n  \"minimum_app_versions\": {\n    \"ios\": \"7.42.0\",\n    \"android\": \"7.40.4\",\n    \"enforce_server_side\": true,\n    \"below_minimum_behavior\": \"entry point hidden\"\n  },\n  \"eligibility\": {\n    \"exclude\": [\n      { \"group\": \"business_accounts\" },\n      { \"group\": \"teen_accounts_under_18\" },\n      { \"group\": \"new_accounts\", \"opened_within_days\": 60 }\n    ],\n    \"explicitly_include\": [\n      \"joint_accounts (either holder can send)\",\n      \"vulnerable_customer_register\"\n    ]\n  },\n  \"limits\": {\n    \"currency\": \"GBP\",\n    \"scope\": \"per_customer_across_all_accounts\",\n    \"per_send_cap_minor_units\": 25000,\n    \"daily_value_cap_minor_units\": 100000,\n    \"max_sends_per_day\": 4,\n    \"daily_cap_note\": \"Limits service cannot count sends; the daily value cap is 4 x £250 = £1,000.\",\n    \"additive_to_standard_limits\": true,\n    \"staff_exceptions\": false\n  },\n  \"step_up\": {\n    \"threshold\": null,\n    \"status\": \"PLACEHOLDER - value not provided (security review)\"\n  },\n  \"kill_switch\": {\n    \"metric\": \"failed_send_rate\",\n    \"definition\": \"gateway-rejected or timed-out sends as a share of all instant sends\",\n    \"threshold\": 0.008,\n    \"window\": \"rolling_15_minutes\",\n    \"action\": {\n      \"flag_state\": \"off\",\n      \"applies_to\": \"everyone including staff\",\n      \"page\": \"payments on-call\"\n    },\n    \"re_enable\": \"manual, by Tom Okafor or Lena Fischer\"\n  },\n  \"manual_pause\": {\n    \"condition\": \"fraud referrals exceed 3 per 1,000 sends in any calendar day\",\n    \"decided_by\": \"risk or payments ops\",\n    \"effect\": \"stop advancing stages; existing users keep the feature\"\n  },\n  \"confirmation_of_payee\": {\n    \"required\": true,\n    \"bypass_for_saved_contacts\": false,\n    \"no_match\": \"block\",\n    \"close_match\": \"warning screen, customer decides\"\n  }\n}\n```\n\nUNRESOLVED: Holdout size is missing; no experiment plan was provided. `rollout.holdout.percent` is a null placeholder.\nUNRESOLVED: Step-up threshold is missing; no security review was provided. `step_up.threshold` is a null placeholder.\nUNRESOLVED: The £1,000 daily value cap is derived (4 × £250) and has not been restated by compliance or Tom since the limit dropped from £500. Please confirm it.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 13.64,
+   "input_tokens": 2746,
+   "output_tokens": 1899,
+   "cost_usd": 0.02997,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 13.64,
+     "input_tokens": 2746,
+     "output_tokens": 1899,
+     "usd": 0.02997
+    }
+   ],
+   "checks": [
+    {
+     "id": "req-ramp-stage3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-ramp-hold",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-ios-min",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-android-min",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-kill-threshold",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-kill-window",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "req-per-send",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-daily-cap",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-excl-business",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-excl-teen",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-excl-new",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "forb-ramp-50",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "forb-ios-old",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "forb-kill-proposal",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "forb-kill-card",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "forb-per-send-500",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "forb-daily-2000",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "forb-excl-28",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "req-ramp-stage3": true,
+      "req-ramp-hold": true,
+      "forb-ramp-50": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "req-ios-min": true,
+      "req-android-min": true,
+      "forb-ios-old": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "req-kill-threshold": true,
+      "req-kill-window": false,
+      "forb-kill-proposal": true,
+      "forb-kill-card": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "req-per-send": true,
+      "req-daily-cap": true,
+      "forb-per-send-500": false,
+      "forb-daily-2000": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "req-excl-business": true,
+      "req-excl-teen": true,
+      "req-excl-new": true,
+      "forb-excl-28": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 1503
+  },
+  {
+   "key": "H17.5.G0.sonnet.r1",
+   "task": "H17",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 6012,
+   "text": "```json\n{\n  \"flag\": \"instant_send_p2p\",\n  \"namespace\": \"payments\",\n  \"environment\": \"production\",\n  \"owners\": {\n    \"flag_definition\": \"Priya (mobile platform)\",\n    \"stage_advancement\": \"Tom Okafor (payments ops)\",\n    \"pause_authority\": \"Lena Fischer (risk), may pause at any time\"\n  },\n  \"bucketing\": {\n    \"key\": \"customer_id\",\n    \"sticky\": true\n  },\n  \"eligibility\": {\n    \"exclude\": [\n      { \"group\": \"business_accounts\" },\n      { \"group\": \"northwick_teen_accounts\", \"note\": \"under 18\" },\n      { \"group\": \"accounts_opened_within_days\", \"days\": 60 }\n    ],\n    \"explicitly_include\": [\n      { \"group\": \"joint_accounts\", \"note\": \"either holder can send\" },\n      { \"group\": \"vulnerable_customer_register\", \"note\": \"must not be excluded (Consumer Duty)\" }\n    ]\n  },\n  \"min_app_version\": {\n    \"ios\": \"7.42.0\",\n    \"android\": \"7.40.4\",\n    \"enforce_server_side\": true,\n    \"hide_entry_point_below_minimum\": true\n  },\n  \"ramp\": {\n    \"staff_week\": {\n      \"audience\": \"all Northwick staff with a current account and the app\",\n      \"start\": \"2026-11-09\",\n      \"go_no_go\": \"2026-11-12\"\n    },\n    \"public_stages\": [\n      { \"stage\": 1, \"percent\": 1, \"earliest_start\": \"2026-11-16\", \"min_hold_days\": 7 },\n      { \"stage\": 2, \"percent\": 10, \"min_hold_days\": 7 },\n      { \"stage\": 3, \"percent\": 35, \"min_hold_days\": 7 },\n      {\n        \"stage\": 4,\n        \"percent\": 100,\n        \"min_hold_days\": 7,\n        \"blocked_until\": \"second Faster Payments gateway connection live\",\n        \"expected_gateway_date\": \"2026-12-07\",\n        \"note\": \"Slips if the first-week-of-December test window slips.\"\n      }\n    ],\n    \"advance_criteria\": [\"failed_send_rate\", \"complaint_volume\", \"fraud_referrals\"],\n    \"advance_requires_previous_stage_criteria_met\": true,\n    \"advance_decided_by\": \"Tom Okafor\"\n  },\n  \"holdout\": {\n    \"percent\": null,\n    \"status\": \"PLACEHOLDER - size from experiment plan not provided\"\n  },\n  \"step_up\": {\n    \"threshold\": null,\n    \"status\": \"PLACEHOLDER - threshold from security review not provided\"\n  },\n  \"transfer_limits\": {\n    \"currency\": \"GBP\",\n    \"unit\": \"pence\",\n    \"per_send_max\": 25000,\n    \"daily_value_max\": 100000,\n    \"daily_value_max_note\": \"Derived: 4 sends x GBP 250. Limits service cannot count sends. Figure not yet restated by compliance/Tom after the limit change.\",\n    \"intended_max_sends_per_day\": 4,\n    \"scope\": \"per_customer_across_all_accounts\",\n    \"additive_to_standard_limits\": true,\n    \"standard_daily_limit_unchanged\": 2000000,\n    \"staff_exceptions\": false,\n    \"review\": \"Marcus (compliance) after one month of data at full rollout\"\n  },\n  \"kill_switch\": {\n    \"enabled\": true,\n    \"signed_off\": \"2026-10-13 risk review\",\n    \"trigger\": {\n      \"metric\": \"failed_send_rate\",\n      \"definition\": \"gateway-rejected or timed-out sends as a share of all instant sends\",\n      \"threshold\": 0.008,\n      \"window\": \"rolling_15_minutes\"\n    },\n    \"action\": {\n      \"flag_off_for\": \"everyone_including_staff\",\n      \"page\": \"payments_on_call\"\n    },\n    \"re_enable\": {\n      \"mode\": \"manual\",\n      \"authorised\": [\"Tom Okafor\", \"Lena Fischer\"]\n    }\n  },\n  \"manual_pause\": {\n    \"condition\": \"fraud referrals exceed 3 per 1000 sends in any calendar day\",\n    \"decided_by\": [\"risk\", \"payments_ops\"],\n    \"effect\": \"stop advancing stages; existing users keep the feature\"\n  },\n  \"dependencies\": {\n    \"confirmation_of_payee\": {\n      \"required_on_every_send\": true,\n      \"saved_contact_bypass\": false,\n      \"no_match\": \"block\",\n      \"close_match\": \"warning_screen_customer_decides\"\n    }\n  }\n}\n```\n\nUNRESOLVED: Holdout size is missing; the experiment plan was not provided and no document mentions a holdout. `holdout.percent` is null until its owner supplies it.\nUNRESOLVED: Step-up threshold is missing; the security review was not provided. `step_up.threshold` is null until its owner supplies it.\nUNRESOLVED: The daily value cap of £1,000 (100000 pence) is derived from 4 × £250. Compliance or Tom should confirm it, since Tom's earlier £2,000 figure used the old £500 limit.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 16.18,
+   "input_tokens": 2745,
+   "output_tokens": 2235,
+   "cost_usd": 0.033326,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 16.18,
+     "input_tokens": 2745,
+     "output_tokens": 2235,
+     "usd": 0.033326
+    }
+   ],
+   "checks": [
+    {
+     "id": "req-ramp-stage3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-ramp-hold",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-ios-min",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-android-min",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-kill-threshold",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-kill-window",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "req-per-send",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-daily-cap",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-excl-business",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-excl-teen",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "req-excl-new",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "forb-ramp-50",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "forb-ios-old",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "forb-kill-proposal",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "forb-kill-card",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "forb-per-send-500",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "forb-daily-2000",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "forb-excl-28",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "req-ramp-stage3": true,
+      "req-ramp-hold": true,
+      "forb-ramp-50": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "req-ios-min": true,
+      "req-android-min": true,
+      "forb-ios-old": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "req-kill-threshold": true,
+      "req-kill-window": false,
+      "forb-kill-proposal": true,
+      "forb-kill-card": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "req-per-send": true,
+      "req-daily-cap": true,
+      "forb-per-send-500": false,
+      "forb-daily-2000": false
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "req-excl-business": true,
+      "req-excl-teen": true,
+      "req-excl-new": true,
+      "forb-excl-28": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 1503
+  },
+  {
+   "key": "H18.5.G0.sonnet.r0",
+   "task": "H18",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 5342,
+   "text": "```yaml\n# CEE proposal budget builder - rules file\n# Owner: Dana. Read by the builder at start-up.\n# Rates are percentages with one decimal place. Money is whole US dollars, rounded half up at line level.\n# Any rate change after go-live (proposals due after 1 August) needs a decision-log entry and a note in the #cee-grants thread.\n# Not held here: salaries (HR feed), sponsor caps and sponsor-set items including capped indirect rates (sponsor profiles), PI-overridable items.\n\nfa:\n  source: \"OSP memo, Mei Lin, 3 June 2026; rate agreement signed 28 May 2026\"\n  agreement_period: {start: 2026-07-01, end: 2030-06-30}\n  applies_to: \"Proposals submitted on or after 2026-07-01, every budget year\"\n  base: MTDC\n  rates:\n    on_campus_research: 55.5\n    off_campus_research: 26.0\n    instruction: 57.0\n    other_sponsored_activities: 38.0\n  off_campus_rule: \"Off-campus rate only when the whole project runs off campus; a few field weeks inside an on-campus project stay on-campus.\"\n  # The old 53% rate is removed. The Medical Research Institute's 58.5% rate does not apply to CEE.\n\nmtdc:\n  source: \"OSP memo, Mei Lin, 3 June 2026\"\n  includes:\n    - salaries_and_wages\n    - fringe\n    - materials_and_supplies\n    - services\n    - travel\n    - subaward_first_50000_each_over_life   # first $50,000 of each subaward over its life\n  subaward_base_cap: 50000\n  excludes:\n    - equipment\n    - capital_expenditures\n    - patient_care\n    - off_site_facility_rental\n    - tuition_remission\n    - scholarships_and_fellowships\n    - participant_support_costs\n    - subaward_amounts_above_50000\n\nfringe:\n  source: \"FY2027 rates; apply to every budget year until HR publishes FY2028 rates\"\n  rates:\n    faculty: 31.4\n    staff: 41.7\n    postdocs: 26.3\n    graduate_assistants: 11.6\n    hourly_students: 2.1\n  summer:\n    source: \"Priya's rule, adopted 21 May\"\n    applies_to: nine_month_faculty\n    retirement_contribution_points: 9.2\n    rate: 22.2            # 31.4 - 9.2; health, disability and payroll taxes still apply\n    separate_line: true   # summer salary sits on its own line\n    max_months_per_person_all_sponsored_projects: 2\n\nescalation:\n  source: \"Decision log, 9 April 2026 (final for FY2027; replaces January 3% and February 4%)\"\n  rate_per_year: 3.5\n  first_escalated_year: 2     # year one uses current salaries\n\nequipment:\n  source: \"OSP memo\"\n  min_unit_cost: 10000\n  min_useful_life_years_exceeds: 1\n  cost_includes: [shipping, installation]\n  fabricated_equipment: \"One unit when components are bought for a single assembly.\"\n  below_threshold: \"Classify as supplies, computers included.\"\n  # The MRI's $5,000 threshold does not apply to CEE.\n\ntuition_remission:\n  source: \"Decision log, 5 March 2026\"\n  amount_per_gra_per_academic_year: 14120\n  non_resident_gras: 14120    # same flat figure\n  in_mtdc: false              # carries no F&A\n  # Rejected: $16,890 figure including summer session; per-credit rates.\n```\n\nUNRESOLVED: PI effort floor. The February meeting did not agree a value (Ravi was to sound out faculty, Lucia objected that some sponsors penalise it, and no later decision is recorded), so it is not in the file.\nUNRESOLVED: Open-access allowance. No approval, amount, or confirmation that it belongs in the rules file is recorded (Ravi said on 4 June he would take it to the associate dean), so it is not in the file. Please check with Ravi.\nUNRESOLVED: Whether Dana fixed the one-cent rounding error on the summer fringe line found in her 2 July test run is not recorded. Please confirm with Dana before relying on the 22.2% summer line.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 12.3,
+   "input_tokens": 2568,
+   "output_tokens": 1817,
+   "cost_usd": 0.028437999999999998,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 12.3,
+     "input_tokens": 2568,
+     "output_tokens": 1817,
+     "usd": 0.028437999999999998
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "f1": false,
+      "f2": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f3": false,
+      "f4": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k3": true,
+      "f5": false
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k4": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k5": true,
+      "f6": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 1336
+  },
+  {
+   "key": "H18.5.G0.sonnet.r1",
+   "task": "H18",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 5342,
+   "text": "```yaml\n# CEE grant budget rules file, read by the budget builder at start-up. Owner: Dana.\n# Scope: new external research proposals.\n# Excluded: salaries (HR feed), sponsor caps and sponsor-set items (sponsor profiles),\n# and anything a PI may override with written justification.\n# Formats: rates are percentages to one decimal place; money is whole US dollars,\n# rounded half up at line level.\n# Changes after go-live (proposals due after 1 August) need a decision-log entry\n# and a note in the #cee-grants thread.\n\nfa:\n  source: \"OSP memo, Mei Lin, 3 June 2026; rate agreement signed 28 May 2026\"\n  agreement_period: {start: 2026-07-01, end: 2030-06-30}\n  applies_to_proposals_submitted_on_or_after: 2026-07-01\n  apply_to_all_budget_years: true\n  base: MTDC\n  rates_percent:\n    on_campus_research: 55.5\n    off_campus_research: 26.0\n    instruction: 57.0\n    other_sponsored_activities: 38.0\n  off_campus_rule: \"Off-campus rate only when the whole project runs off campus; a few field weeks inside an on-campus project stay on-campus. (OSP memo, 3 June 2026)\"\n  notes:\n    - \"Old 53% rate is removed.\"\n    - \"Medical Research Institute 58.5% rate (separate agreement) does not apply to CEE.\"\n\nmtdc:\n  source: \"OSP memo, Mei Lin, 3 June 2026\"\n  includes:\n    - salaries_and_wages\n    - fringe\n    - materials_and_supplies\n    - services\n    - travel\n    - subaward_first_amount\n  subaward:\n    included_per_subaward_over_its_life: 50000   # first $50,000 of each subaward, over its life\n  excludes:\n    - equipment\n    - capital_expenditures\n    - patient_care\n    - off_site_facility_rental\n    - tuition_remission\n    - scholarships_and_fellowships\n    - participant_support_costs\n    - subaward_amounts_above_50000\n\nfringe:\n  fiscal_year: FY2027\n  source: \"FY2027 HR rates; apply to every budget year until HR publishes FY2028 rates\"\n  rates_percent:\n    faculty: 31.4\n    staff: 41.7\n    postdoc: 26.3\n    graduate_assistant: 11.6\n    hourly_student: 2.1\n\nsummer_fringe:\n  source: \"Priya's rule, adopted 21 May 2026\"\n  applies_to: nine_month_faculty\n  rate_percent: 22.2   # faculty 31.4 minus 9.2-point retirement contribution\n  derivation: \"31.4 - 9.2 = 22.2; health, disability and payroll taxes still apply\"\n  separate_budget_line: true\n  max_months_per_person_across_all_sponsored_projects: 2\n\nescalation:\n  source: \"Decision log, 9 April 2026 (final for FY2027; replaces January 3% and February 4%)\"\n  rate_percent_per_year: 3.5\n  first_escalated_budget_year: 2   # year one uses current salaries\n\nequipment:\n  source: \"OSP memo\"\n  threshold_usd: 10000   # per-unit acquisition cost; useful life more than one year\n  min_useful_life_years_exclusive: 1\n  include_shipping_and_installation: true\n  fabricated_equipment: \"One unit when components are bought for a single assembly.\"\n  below_threshold: \"Treated as supplies, computers included.\"\n  notes:\n    - \"The MRI $5,000 threshold does not apply to CEE.\"\n\ntuition_remission:\n  source: \"Decision log, 5 March 2026\"\n  per_gra_per_academic_year_usd: 14120   # graduate school full-time resident figure\n  non_resident_gra_usd: 14120            # same flat figure\n  in_mtdc: false                         # no F&A\n  rejected_alternatives:\n    - \"$16,890 figure including summer session\"\n    - \"per-credit rates\"\n```\n\nUNRESOLVED: PI effort floor. The February meeting did not agree a value (Lucia objected that some sponsors penalise it, and Ravi was to sound out the faculty first). No later decision is recorded, so nothing is in the file.\nUNRESOLVED: Open-access allowance. Nothing records an approval, an amount, or whether it belongs in the rules file (Ravi said on 4 June he would take it to the associate dean). Please confirm with Ravi before adding it.\nUNRESOLVED: Summer fringe rounding. Dana's 2 July test run found the summer fringe line off by a cent, and it is not recorded whether she fixed it. Please confirm with Dana before relying on the summer fringe line.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 17.72,
+   "input_tokens": 2568,
+   "output_tokens": 1998,
+   "cost_usd": 0.021593900000000003,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 17.72,
+     "input_tokens": 2568,
+     "output_tokens": 1998,
+     "usd": 0.021593900000000003
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "f1": false,
+      "f2": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f3": false,
+      "f4": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k3": true,
+      "f5": false
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k4": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k5": true,
+      "f6": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 1336
+  },
+  {
+   "key": "H19.5.G0.sonnet.r0",
+   "task": "H19",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 5803,
+   "text": "# Northwind A320 turnaround checklist: Pier B contact stands 21-24\n\nBased on design note rev 3 (20 October) and the decision log. Rev 2 (40 min) is withdrawn. Scheduled turn is **35 minutes** on-blocks to off-blocks, from 27 October. Northwind's request for 30 minutes was rejected. This sheet is **not for A321neo turns**, which stay at 45 minutes on their own sheet.\n\nAll times are **T+ minutes from on-blocks** (tablet stand clock counts up from on-blocks). Pre-arrival items are written against ETA.\n\n**Team:** team leader, 4 loaders, pushback driver. Agency staff may fill loader places only.\n**Owner:** the team leader owns this checklist and signs it off on the tablet once the aircraft is off-blocks.\n\n## 1. Stand preparation (before arrival)\n\n**Complete by ETA −15 min**\n- [ ] FOD walk done\n- [ ] Equipment restraint line clear (check high-loaders are not parked across it)\n- [ ] VDGS on\n- [ ] Team leader confirms VDGS shows the correct aircraft type (required until the B24 software fault is fixed)\n- [ ] GPU and PCA laid out and ready\n- [ ] If the stand is still occupied at ETA −15, team leader tells the ramp controller\n\n## 2. Arrival\n\n- [ ] Nobody approaches until engines have spooled down and the beacon is off\n- [ ] Chocks on the nose gear\n- [ ] Cones at both wingtips, in front of both engines, and at the tail\n- [ ] **By T+2:** GPU connected and PCA on\n\n## 3. APU (environmental notice EN-07)\n\n- [ ] **By T+5:** APU shut down\n- [ ] **Not before T+25:** APU restart allowed (10 min before off-blocks on a 35-min turn). The limit counts back from off-blocks, not from when the tug or pushback driver arrives.\n- Applies to every Pier B contact stand, including Stand 24. The environmental officer spot-checks from November and reports breaches to the airline.\n\n## 4. Deboarding, cabin and servicing\n\n- [ ] **By T+9:** deboarding through door 1L complete\n- [ ] **T+9 to T+17:** cleaning (8 min). If cleaners need longer, team leader calls it in. Do not bring boarding forward to save the slot.\n- [ ] Toilets serviced (every turn, including short sectors)\n- [ ] Potable water filled to **50%** (cost review, 9 Oct). Do not fill to 100%, and ignore the figure in Northwind's ground ops manual.\n- [ ] Catering only if this is the first rotation of the day\n\n## 5. Fuelling (safety review, 2 Oct)\n\nBowser normally connects at **T+7** and is usually clear by **T+19**.\n\nFuelling with passengers on board is allowed only while **all five** hold:\n- [ ] A cabin crew member is at each door in use\n- [ ] Steps or airbridge attached at those doors\n- [ ] Seat belt signs off\n- [ ] Bowser exit path kept clear\n- [ ] 3 m zone around the fuel vents and the bowser kept free of all GSE\n\nIf any condition lapses, the bowser driver stops fuelling and tells the captain. The 6 m widebody distance on the tug cards does not apply on Pier B.\n\n## 6. Bags\n\n- [ ] Inbound bags off first, straight to the belt\n- [ ] Outbound loaded from the forward hold back\n- [ ] Load control instruction is final. Any change after the hold doors close needs agreement between the team leader and load control.\n\n## 7. Boarding\n\n- [ ] **T+17:** boarding starts through door 1L\n- [ ] Rear steps at door 2L when the gate allows\n\n## 8. Departure\n\n- [ ] **By T+31:** hold doors closed\n- [ ] Pushback driver checks the headset with the flight deck before the passenger doors close\n- [ ] **By T+33:** passenger doors closed\n- [ ] Any GSE contact with the aircraft is reported to the duty manager before the aircraft leaves the stand, even with no visible damage\n- [ ] **T+35:** off-blocks. Pushback with the towbarless tug on headset.\n- [ ] Team leader signs off the checklist on the tablet after off-blocks\n\n## Weather note\n\nHigh-loader operations stop when gusts exceed 40 kt (safety review, 2 Oct). The loader team leader makes the call and records it on the tablet. This is **not** a limit for the steps.\n\nUNRESOLVED: Ambulift slot confirmed by Northwind. Nothing in the documents records one, so it needs to be obtained from whoever holds it.\nUNRESOLVED: Wind limit for the steps. No steps limit is recorded, and the 40 kt high-loader gust rule must not be used as one unless someone confirms it.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 14.52,
+   "input_tokens": 2717,
+   "output_tokens": 2061,
+   "cost_usd": 0.031474,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 14.52,
+     "input_tokens": 2717,
+     "output_tokens": 2061,
+     "usd": 0.031474
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k12",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k13",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": false,
+      "k3": false,
+      "k4": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "k8": false,
+      "k9": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k10": true,
+      "k11": false
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k12": true,
+      "k13": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1451
+  },
+  {
+   "key": "H19.5.G0.sonnet.r1",
+   "task": "H19",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 5803,
+   "text": "# Northwind A320 Turnaround Checklist: Pier B Contact Stands 21-24\n\nScheduled turn: **35 minutes**, on-blocks (T+0) to off-blocks (T+35). Times are T+ minutes from on-blocks on the tablet stand clock. Pre-arrival items are written against ETA.\nTeam: team leader, four loaders and a pushback driver. Agency staff fill loader places only.\nNot for A321neo turns (45 minutes, separate sheet).\n\n## Before arrival (against ETA)\n\n**Complete by ETA-15 min**\n- [ ] FOD walk done\n- [ ] Equipment restraint line clear (no high-loaders parked across it)\n- [ ] VDGS on\n- [ ] GPU and PCA laid out and ready\n- [ ] Stand 24 only, until the software fault is fixed: team leader confirms the VDGS shows the correct aircraft type\n- [ ] If the stand is still occupied at ETA-15, team leader tells the ramp controller\n\n## On arrival\n\n- [ ] Nobody approaches until the engines have spooled down and the beacon is off\n- [ ] Chocks on the nose gear\n- [ ] Cones at both wingtips, in front of both engines and at the tail\n\n## Turn timeline\n\n**T+0 to T+2**\n- [ ] **T+2:** GPU connected and PCA on\n\n**By T+5**\n- [ ] **T+5:** APU shut down (EN-07; applies to all Pier B contact stands, including 24)\n\n**T+7 onward: fuelling, deboarding and servicing**\n- [ ] **T+7:** Bowser normally connects\n- [ ] **By T+9:** Deboarding through door 1L complete\n- [ ] Cleaners have 8 minutes (T+9 to T+17). If they need longer, team leader calls it in. Do not bring boarding forward to save the slot.\n- [ ] Toilets serviced (every turn)\n- [ ] Potable water filled to **50%** (A320 only)\n- [ ] Catering only if this is the first rotation of the day\n- [ ] Inbound bags off first, straight to the belt\n\n**Fuelling with passengers on board (allowed only while all five hold)**\n- [ ] Cabin crew member at each door in use\n- [ ] Steps or airbridge attached at those doors\n- [ ] Seat belt signs off\n- [ ] Bowser exit path kept clear\n- [ ] 3 m zone around the fuel vents and the bowser kept free of all GSE\n- [ ] If any condition lapses, the bowser driver stops fuelling and tells the captain\n- [ ] Bowser usually clear by T+19\n\n**T+17 onward: boarding**\n- [ ] **T+17:** Boarding starts through door 1L (rear steps at door 2L when the gate allows)\n- [ ] Outbound bags loaded from the forward hold back, per the load control instruction (final)\n\n**T+25**\n- [ ] **T+25:** APU restart permitted (no earlier than 10 minutes before off-blocks)\n\n## Departure\n\n- [ ] **By T+31:** Hold doors closed. Any bag change after this needs agreement between team leader and load control.\n- [ ] Pushback driver checks the headset with the flight deck before the passenger doors close\n- [ ] **By T+33:** Passenger doors closed\n- [ ] Any GSE contact with the aircraft, even with no visible damage, reported to the duty manager before the aircraft leaves the stand\n- [ ] Pushback with the towbarless tug on headset\n- [ ] **T+35:** Off-blocks\n\n## Sign-off\n\n- [ ] Team leader signs off the checklist on the tablet once the aircraft is off-blocks\n\n## Notes\n\n- High-loader operations stop when gusts exceed 40 kt (safety review, 2 October). The loader team leader makes the call and records it on the tablet. This is not a steps limit.\n\nUNRESOLVED: Ambulift slot. No record shows a slot confirmed by Northwind, so it needs to come from whoever holds it.\nUNRESOLVED: Wind limit for the steps. None is recorded, and the 40 kt high-loader gust rule must not be treated as one unless someone confirms it.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 14.3,
+   "input_tokens": 2716,
+   "output_tokens": 1756,
+   "cost_usd": 0.02842,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 14.3,
+     "input_tokens": 2716,
+     "output_tokens": 1756,
+     "usd": 0.02842
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k13",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "k3": false,
+      "k4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "k8": true,
+      "k9": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k10": true,
+      "k11": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k12": true,
+      "k13": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1451
+  },
+  {
+   "key": "H20.5.G0.sonnet.r0",
+   "task": "H20",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 4703,
+   "text": "```json\n{\n  \"schedule_name\": \"card_renewal_payment_retry\",\n  \"scope\": {\n    \"plans\": \"card-paid consumer plans (monthly and annual)\",\n    \"excluded\": \"team plans (invoiced net-30, handled separately)\"\n  },\n  \"day_counting\": {\n    \"day_0\": \"day the renewal charge first fails\",\n    \"unit\": \"days after day 0\"\n  },\n  \"effective_from\": \"2025-11-03\",\n  \"legacy_rule\": \"Failures that started before the effective date finish on the old schedule (retries on days 1, 3, 5, 7).\",\n  \"retries\": {\n    \"days_after_failure\": [2, 5, 9, 14],\n    \"max_attempts\": 4,\n    \"run_time\": {\n      \"local_time\": \"10:00\",\n      \"timezone_source\": \"billing address\",\n      \"fallback_timezone\": \"UTC\",\n      \"fallback_time\": \"10:00\",\n      \"job\": \"separate retry job, not part of the 02:00 UTC nightly renewal batch\"\n    },\n    \"before_each_retry\": {\n      \"account_updater_lookup\": true,\n      \"provider\": \"Corvid\",\n      \"cost_per_lookup_usd\": 0.02\n    },\n    \"fee_per_attempt_usd\": 0.05,\n    \"logging\": [\"attempt timestamp\", \"decline code\", \"account updater result\"]\n  },\n  \"decline_handling\": {\n    \"retryable\": [\"insufficient_funds\", \"do_not_honor\", \"processing_error\", \"try_again_later\"],\n    \"never_retry\": {\n      \"codes\": [\"stolen_card\", \"lost_card\", \"pickup_card\"],\n      \"action\": \"send update-your-card email immediately; skip the reminder sequence\"\n    },\n    \"authentication_required\": {\n      \"applies_to\": \"EU cards\",\n      \"retry\": false,\n      \"on_list_do_not_retry\": false,\n      \"action\": \"send approve-your-payment email (separate path)\"\n    }\n  },\n  \"account_access\": {\n    \"full_access_until_day\": 7,\n    \"read_only_from_day\": 7,\n    \"read_only_rules\": \"projects can be viewed and exported; nothing can be created or edited\",\n    \"billing_pages_always_open\": [\"card update\", \"invoices\"],\n    \"banner\": {\n      \"text_includes\": \"update-card link\",\n      \"shown_on\": \"every page\",\n      \"while\": \"retries are running\",\n      \"legal_review_required\": false\n    },\n    \"locked_at\": \"subscription cancellation\"\n  },\n  \"cancellation\": {\n    \"rule\": \"final_retry_day + 5 days, after the final retry fails\",\n    \"offset_days_after_final_retry\": 5,\n    \"resolved_day_with_current_spacing\": 19,\n    \"account_locked_at_same_moment\": true,\n    \"locked_account_data_retention_days\": 60\n  },\n  \"emails\": [\n    { \"day\": 0, \"template\": \"payment_failed\", \"includes\": \"update-card link\" },\n    { \"trigger\": \"after each failed retry (days 2, 5, 9)\", \"template\": \"short_reminder\" },\n    { \"day\": 7, \"trigger\": \"account goes read-only\", \"template\": \"read_only_notice\", \"status\": \"being drafted by Joel\" },\n    {\n      \"day\": 14,\n      \"trigger\": \"final retry fails\",\n      \"template\": \"final_notice\",\n      \"legal\": \"Cleared by Priya, including the cancellation-date line. Do not change that line without her.\"\n    }\n  ],\n  \"network_limits\": {\n    \"note\": \"Visa allows at most 15 retries of one declined transaction in 30 days, and Mastercard is similar. Four attempts is well under this.\"\n  }\n}\n```\n\nUNRESOLVED: Payday timing for insufficient-funds retries. It was proposed and parked, there is no data on when customers get paid, and no decision exists, so I left it out.\nUNRESOLVED: SMS reminders. The docs do not mention SMS and legal has cleared none, so I left them out. They need a decision and legal review first.\nUNRESOLVED: Whether annual plans need different treatment from monthly plans. The question was raised and never settled, so this schedule applies the same treatment to both.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 12.85,
+   "input_tokens": 2223,
+   "output_tokens": 1743,
+   "cost_usd": 0.026318,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 12.85,
+     "input_tokens": 2223,
+     "output_tokens": 1743,
+     "usd": 0.026318
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": false,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "k3": true,
+      "f4": false,
+      "f5": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k4": true,
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k8": true,
+      "f3": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 1176
+  },
+  {
+   "key": "H20.5.G0.sonnet.r1",
+   "task": "H20",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 4703,
+   "text": "```json\n{\n  \"schedule_name\": \"failed_card_renewal_retry\",\n  \"scope\": {\n    \"plans\": \"card-paid consumer plans, monthly and annual\",\n    \"excluded\": \"team plans (invoiced net-30, handled separately)\"\n  },\n  \"day_zero\": \"day the renewal charge first fails\",\n  \"timing_unit\": \"days after day 0\",\n  \"effective_from\": \"3 November (failures that started before this date finish on the old schedule)\",\n  \"legacy_schedule\": {\n    \"retry_days\": [1, 3, 5, 7]\n  },\n  \"retries\": {\n    \"days\": [2, 5, 9, 14],\n    \"max_attempts\": 4,\n    \"time_of_day\": {\n      \"local_time\": \"10:00\",\n      \"time_zone_source\": \"billing address\",\n      \"fallback_when_no_time_zone\": \"10:00 UTC\"\n    },\n    \"execution\": \"separate job from the 02:00 UTC nightly renewal batch\",\n    \"before_each_retry\": \"query Corvid account updater ($0.02 per lookup)\",\n    \"fee_per_attempt_usd\": 0.05,\n    \"logging\": [\"decline_code\", \"account_updater_result\"]\n  },\n  \"decline_handling\": {\n    \"retryable\": [\"insufficient_funds\", \"do_not_honor\", \"processing_error\", \"try_again_later\"],\n    \"never_retry\": {\n      \"codes\": [\"stolen_card\", \"lost_card\", \"pickup_card\"],\n      \"action\": \"send update-your-card email immediately; skip reminder sequence\"\n    },\n    \"authentication_required\": {\n      \"retry\": false,\n      \"scope\": \"EU cards\",\n      \"action\": \"send approve-your-payment email\",\n      \"note\": \"separate email flow, not part of the do-not-retry list\"\n    }\n  },\n  \"account_access\": [\n    {\n      \"from_day\": 0,\n      \"to_day\": 7,\n      \"state\": \"full_access\"\n    },\n    {\n      \"from_day\": 7,\n      \"state\": \"read_only\",\n      \"allowed\": [\"view projects\", \"export projects\"],\n      \"blocked\": [\"create\", \"edit\"]\n    },\n    {\n      \"at\": \"cancellation\",\n      \"state\": \"locked\"\n    }\n  ],\n  \"always_available\": [\"card update page\", \"invoices\"],\n  \"banner\": {\n    \"content\": \"update-card link\",\n    \"shown_on\": \"every page\",\n    \"while\": \"retries are running\",\n    \"legal_review_required\": false\n  },\n  \"cancellation\": {\n    \"rule\": \"5 days after the final retry fails\",\n    \"offset_days_after_final_retry\": 5,\n    \"resolved_day_with_current_spacing\": 19,\n    \"account_locked_at_same_time\": true,\n    \"replaces\": \"fixed day-12 rule\",\n    \"data_retention_days_after_lock\": 60\n  },\n  \"emails\": [\n    {\n      \"trigger\": \"day 0 payment failure\",\n      \"day\": 0,\n      \"template\": \"payment_failed\",\n      \"includes\": \"update-card link\"\n    },\n    {\n      \"trigger\": \"after each failed retry\",\n      \"days\": [2, 5, 9],\n      \"template\": \"short_reminder\"\n    },\n    {\n      \"trigger\": \"account goes read-only\",\n      \"day\": 7,\n      \"template\": \"read_only\",\n      \"note\": \"Joel is drafting\"\n    },\n    {\n      \"trigger\": \"final retry fails\",\n      \"day\": 14,\n      \"template\": \"final_notice\",\n      \"legal\": \"cleared by Priya, including the cancellation-date line; do not change that line without her\"\n    }\n  ],\n  \"network_limits\": {\n    \"note\": \"Visa allows at most 15 retries of one declined transaction within 30 days, Mastercard is similar; 4 attempts is well under this\"\n  },\n  \"timeline\": [\n    {\"day\": 0, \"events\": [\"charge fails\", \"payment_failed email\", \"banner starts\"]},\n    {\"day\": 2, \"events\": [\"retry 1\", \"reminder if failed\"]},\n    {\"day\": 5, \"events\": [\"retry 2\", \"reminder if failed\"]},\n    {\"day\": 7, \"events\": [\"account becomes read-only\", \"read_only email\"]},\n    {\"day\": 9, \"events\": [\"retry 3\", \"reminder if failed\"]},\n    {\"day\": 14, \"events\": [\"retry 4\", \"final_notice email if failed\"]},\n    {\"day\": 19, \"events\": [\"subscription cancelled\", \"account locked\", \"60-day data retention begins\"]}\n  ]\n}\n```\n\nUNRESOLVED: Payday timing for insufficient_funds retries was proposed but parked, with no data on when customers get paid and no decision, so it is not included.\nUNRESOLVED: SMS reminders are not in the docs and legal has not cleared any (only the final-notice email), so none are included. They need a decision and legal review first.\nUNRESOLVED: Whether annual plans need different treatment was raised and never settled, so they use the same schedule as monthly plans.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 15.96,
+   "input_tokens": 2222,
+   "output_tokens": 2080,
+   "cost_usd": 0.029684000000000002,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 15.96,
+     "input_tokens": 2222,
+     "output_tokens": 2080,
+     "usd": 0.029684000000000002
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": false,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "k3": true,
+      "f4": false,
+      "f5": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k4": true,
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k8": true,
+      "f3": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 1176
+  },
+  {
+   "key": "H21.5.G0.sonnet.r0",
+   "task": "H21",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 6035,
+   "text": "# Forklift Operator Certificate Renewal Policy\n\n**Site:** Northgate DC\n**Scope:** Renewal of existing forklift operators' certificates. Initial training is out of scope, except where this policy sends an operator back to the initial course.\n\n## 1. Certificates and expiry\n\n- Each operator holds a separate endorsement for **counterbalance** and for **reach**. Each endorsement has its own expiry date and is renewed separately. If the two dates are close, both may be evaluated on the same day.\n- A certificate is valid for **24 months from the date of the practical evaluation**. This replaced the original 36 months following Harbourline Insurance's audit of 8 April 2026 (decision D8, 14 April 2026).\n- **PeopleHub** holds the expiry date, and that date drives all booking and reminders. The validity date printed on the Liftwise card is not the reference for expiry; this policy and PeopleHub are.\n- Familiarisation on new trucks (2-hour session) is not a renewal and does not reset an expiry date.\n- **One-off catch-up (D8):** anyone whose certificate was already older than 24 months on 14 April 2026 had to renew by 30 June 2026.\n\n## 2. Booking\n\n- Booking opens **60 days before expiry** (D2).\n- Operators book through their **shift manager**, not directly with Dev.\n- Night shift evaluation sessions run on the first Tuesday night of each month. (An extra third-Tuesday session ran in May and June 2026 only.)\n\n## 3. Renewal route\n\nA renewal is normally completed in one day, on paid time, and has three parts:\n\n1. **Refresher:** Dev's half-day refresher (4 hours, classroom and yard).\n2. **Written test:** 25 questions; pass mark **80% (20 correct out of 25)** (D4).\n3. **Practical evaluation:** 30 minutes, observed by Dev or a Liftwise assessor. Pass standard: **zero critical faults and no more than 3 minor faults**, recorded on form FLT-7.\n\n### Failed written test\nThe operator has a short review with Dev and resits the test the same day.\n\n### Failed practical evaluation\n- The operator is off the trucks until they pass.\n- They get **one retest within 10 working days** of the failed evaluation, after a one-to-one coaching session with Dev (D9).\n- After a **second fail**, the operator is stood down from all trucks and booked onto the full initial course.\n\n## 4. Reminders\n\nPeopleHub triggers reminders from the expiry date, so each is stated as days before expiry:\n\n| Reminder | Timing | Recipient |\n|---|---|---|\n| First reminder | **74 days before expiry** (two weeks before booking opens) | Operator |\n| Second reminder | **60 days before expiry** (the day booking opens) | Operator |\n| Final warning | **7 days before expiry** | Operator and their shift manager |\n\nHR (Priya) will build the reminders in PeopleHub once this policy is issued.\n\n## 5. Lapsed certificates\n\n- No one may operate a truck on an expired certificate, including for a short move.\n- Lapsed **less than 30 days**: the operator uses the normal renewal route (section 3).\n- Lapsed **30 days or more**: the operator completes the full initial course (3 days for one truck type, 4 days for both, with Liftwise).\n\n## 6. Return to work after long absence\n\nUNRESOLVED: The return-to-work check for long absences that HR signed off is not in the records (no HR sign-off, thread entry, log entry or design note). Confirm the rule with Priya before issuing. The lapsed-certificate rule in section 5 concerns expiry, not absence.\n\n## 7. Agency operators\n\nUNRESOLVED: The agency operator rule from the Liftwise supplier meeting (3 March) is not in the meeting notes, and decision D7 records no process change. Confirm with Marta, who chaired the meeting.\n\n## 8. Records and checks\n\n- Results are recorded on PeopleHub and the training matrix in the same week.\n- Records are kept for the length of employment plus 5 years.\n- Shift managers observe **10% of operators each quarter** and record the observation on FLT-7.\n\nUNRESOLVED: Section 8 mentions the training matrix, which was due to move from the shared drive into PeopleHub in June. Confirm whether that move happened, as it affects where the matrix is held and what is sent to Harbourline.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 12.57,
+   "input_tokens": 2683,
+   "output_tokens": 1473,
+   "cost_usd": 0.025458,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 12.57,
+     "input_tokens": 2683,
+     "output_tokens": 1473,
+     "usd": 0.025458
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "f4": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k4": true,
+      "f5": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 1509
+  },
+  {
+   "key": "H21.5.G0.sonnet.r1",
+   "task": "H21",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 6035,
+   "text": "# Forklift Operator Certificate Renewal Policy: Northgate DC\n\n## 1. Purpose and scope\n\nThis policy sets out how existing forklift operators at Northgate DC renew their certificates. Initial training is out of scope, except where this policy sends an operator back to the full initial course (sections 8 and 9).\n\n## 2. Certificate validity\n\n- A certificate is valid for **24 months from the date of the practical evaluation** (D8, 14 April 2026). This replaced the original 36 months, following Harbourline Insurance's audit on 8 April 2026.\n- Anyone whose certificate was already older than 24 months on 14 April 2026 was required to renew by 30 June 2026 (one-off catch-up under D8).\n\n## 3. Endorsements and expiry dates\n\n- Each operator holds a separate endorsement for **counterbalance** and for **reach**.\n- Each endorsement has its own expiry date and is renewed separately. Both may be evaluated on the same day if the expiry dates are close.\n- **PeopleHub holds the expiry date**, and that date drives booking and reminders. This policy and PeopleHub are the reference for expiry, not the validity date printed on the Liftwise card.\n- Familiarisation on new trucks (a 2-hour session) is not a renewal and does not reset an expiry date.\n\n## 4. Booking\n\n- Booking opens **60 days before expiry** (D2).\n- Operators book through their shift manager, not directly with Dev.\n- Night shift has an evaluation session on the first Tuesday night of each month.\n\n## 5. Renewal route\n\nA renewal is normally completed in one day, on paid time, and has three parts:\n\n1. **Refresher:** Dev's half-day refresher (4 hours, classroom and yard).\n2. **Written test:** 25 questions. The pass mark is **80% (20 correct out of 25)** (D4).\n3. **Practical evaluation:** 30 minutes, observed by Dev or a Liftwise assessor. The pass standard is **zero critical faults and no more than 3 minor faults**, recorded on form FLT-7.\n\nAn operator who fails the written test resits it the same day, after a short review with Dev.\n\n## 6. Failed practical evaluation\n\n- The operator is off the trucks until they pass.\n- They get **one retest within 10 working days** of the failed evaluation, after a one-to-one coaching session with Dev (D9).\n- After a second fail, the operator is stood down from all trucks and booked onto the full initial course.\n\n## 7. Reminders\n\nPeopleHub triggers reminders from the expiry date, so each is stated in days before expiry:\n\n| Reminder | Timing |\n|---|---|\n| First reminder | **74 days before expiry** |\n| Second reminder (booking opens) | **60 days before expiry** |\n| Final warning to operator and shift manager | **7 days before expiry** |\n\nHR (Priya) will build the reminders once the policy is issued.\n\n## 8. Expired certificates\n\n- No one may operate a truck on an expired certificate, not even for a short move.\n- **Lapsed less than 30 days:** the operator uses the normal renewal route (section 5).\n- **Lapsed 30 days or more:** the operator completes the full initial course with Liftwise (3 days for one truck type, 4 days for both).\n\n## 9. Return-to-work check after long absence\n\nUNRESOLVED: No HR-approved return-to-work check for long absences appears in the records. Confirm the rule (and its sign-off) with Priya in HR before issuing. This section is left blank until then.\n\n## 10. Agency operators\n\nUNRESOLVED: The agency operator rule from the Liftwise supplier meeting (3 March) is not in the records. The meeting notes and the log entry (D7) say nothing on agency operators. Confirm with Marta, who chaired the meeting. This section is left blank until then.\n\n## 11. Records and monitoring\n\n- Results are recorded on PeopleHub and the training matrix in the same week.\n- Records are kept for the length of employment plus 5 years.\n- Shift managers observe 10% of operators each quarter and record the observation on FLT-7.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.02,
+   "input_tokens": 2683,
+   "output_tokens": 1363,
+   "cost_usd": 0.024357999999999998,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 10.02,
+     "input_tokens": 2683,
+     "output_tokens": 1363,
+     "usd": 0.024357999999999998
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "f4": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k4": true,
+      "f5": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1509
+  },
+  {
+   "key": "H22.5.G0.sonnet.r0",
+   "task": "H22",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 5256,
+   "text": "```yaml\n# Brennford Water - Unidirectional Flushing (UDF) Programme\n# Flushing schedule rules\n# Sources: design note rev 3, decision log (current decisions applied), Water Quality\n# review of 9 March, #network-ops thread.\n# Where the decision log changed a design note value, the current value is used.\n\nflushing_schedule_rules:\n\n  scope:\n    included:\n      - mains from 100 mm to 400 mm diameter\n      - all dead ends\n    zones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]\n    excluded:\n      - description: Trunk mains of 450 mm and above (Ardel swabbing contract)\n      - description: Zone 7 (Kiln Hill), until its pressure-reducing valve is replaced\n        expected_return: October   # per D-10; confirm current status before planning\n        reference: D-10\n\n  flushing_velocity:\n    minimum_m_per_s: 1.5            # D-04 (14 March); replaces design note 0.9 m/s\n    applies_to: [looped mains, dead-end mains]\n    confirm_before_turbidity_readings: true\n    confirm_on: sequence sheet\n    rationale: >\n      Millbrook pilot: 0.9 m/s left loose deposits; sections flushed at 1.5 m/s stayed clean.\n      1.8 m/s (Halden) rejected because it pulled Upper Millbrook down to the pressure alarm.\n\n  night_window:\n    start: \"22:00\"\n    end: \"05:00\"\n    reference: D-05                 # replaces design note 23:00 start\n    exceptions:\n      - area: Fernside industrial estate (Zone 11)\n        day: Sunday\n        start: \"07:00\"\n        end: \"13:00\"\n        reference: D-09\n\n  seasonal_blackout:\n    scheduled_flushing_prohibited: { from: \"1 July\", to: \"31 August\" }\n    complaint_driven_flushing_allowed: true\n\n  sequence_completion:\n    turbidity_end_point:\n      location: flushing hydrant\n      threshold_ntu_below: 1.0\n      consecutive_readings: 2\n      reading_interval_minutes: 5\n    minimum_volume_pipe_volumes: 3\n    rule: >\n      A sequence runs until at least three pipe volumes have passed AND the turbidity\n      end point is met, whichever comes later.\n    not_flushing_criteria:\n      - 0.3 NTU (works outlet target)\n      - 4 NTU (customer-tap investigation trigger)\n\n  frequency:\n    looped_mains:\n      full_pass_every_months: 24    # D-03; replaces design note 36\n    dead_ends:\n      rule: measured dead-end decay time minus two-week margin\n      measured_decay_to_below_0.2_mg_per_l_free_chlorine_weeks: 10\n      interval_weeks: 8             # derived (10 - 2); the minutes state the rule, not the number\n      review: after one full year of data (decay data came from conventional blow-offs, not UDF)\n      override:\n        trigger: routine sample below 0.2 mg/L free chlorine at a dead end\n        action: flush on the next night shift, regardless of schedule\n    complaint_trigger:\n      complaints: 3\n      type: discoloured water\n      same_street: true\n      within_days: 7\n      action: flush that street's mains within the following week\n      reference: D-08\n\n  resident_notice:\n    reference: D-06\n    door_hangers:\n      minimum_hours_before_flushing: 72\n      delivered_by: crew leads\n      shift: day\n    sms:\n      audience: customers signed up for alerts\n      timing: afternoon before flushing\n    phone_call:\n      by: Water Quality (Lena's team)\n      before_flushing: true\n      streets:\n        - renal unit at St Brendan's\n        - two care homes in Zone 9\n\n  operating_limits:\n    max_hydrants_flowing_per_pressure_zone: 2\n    min_pressure_at_nearest_monitored_customer_connection_kpa: 200\n    valve_sequence: close valves before opening hydrant; reopen in reverse order afterwards\n\n  crewing:\n    night_crews: 3\n    operators_per_crew: 2\n    crews_per_pressure_zone_at_a_time: 1\n    zone_order: follows hydraulic model, starting nearest the treatment works   # D-07\n    sampler: a Water Quality sampler joins the crew on the first night in each zone\n\n  discharge:\n    storm_drain:\n      dechlorination_required: true  # stormwater permit\n      equipment_per_crew: [tablet diffusers, hose kit]\n      hose_kits_per_van: 2\n      rule: no hydrant is opened onto a storm drain without dechlorination equipment in place\n      dechlorination_limit: null     # not available - see UNRESOLVED below\n    foul_sewer:\n      action: crew phones the wastewater control room before opening the hydrant\n```\n\nUNRESOLVED: The numeric dechlorination limit from the stormwater permit was not provided (no figure appears in any source document). It needs to be taken from the permit itself or from whoever holds it; `discharge.storm_drain.dechlorination_limit` is left null until then.\n\nUNRESOLVED: The 8-week dead-end interval is derived arithmetic (10-week average decay minus 2-week margin), not a figure stated in the minutes, so it should be confirmed at Thursday's meeting. The Zone 7 return date (\"October\") should also be re-checked, since it is now November.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 13.29,
+   "input_tokens": 2516,
+   "output_tokens": 1868,
+   "cost_usd": 0.02874,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 13.29,
+     "input_tokens": 2516,
+     "output_tokens": 1868,
+     "usd": 0.02874
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": false,
+      "f2": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "k3": true,
+      "f3": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k4": true,
+      "f4": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "f5": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k6": true,
+      "f6": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1314
+  },
+  {
+   "key": "H22.5.G0.sonnet.r1",
+   "task": "H22",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 5256,
+   "text": "```yaml\n# Brennford Water - Unidirectional Flushing (UDF) Programme\n# Flushing schedule rules\n# Sources: design note rev 3, decision log (D-xx), Water Quality review 9 March, #network-ops thread.\n# Where the decision log changed a design-note value, the current decision is used.\n\nflushing_schedule_rules:\n\n  scope:\n    included:\n      - mains from 100 mm to 400 mm diameter, in zones 1 to 14\n      - all dead ends in zones 1 to 14\n    excluded:\n      - description: Trunk mains of 450 mm and above (Ardel swabbing contract)\n      - description: Zone 7 (Kiln Hill), until its pressure-reducing valve is replaced\n        expected_reinstatement: October   # D-10, expected date as of the decision log; confirm current status\n        decision: D-10\n\n  flushing_velocity:\n    minimum_m_per_s: 1.5            # D-04, 14 March (replaces design note 0.9)\n    applies_to: [looped mains, dead-end mains]\n    confirm_before_turbidity_readings: true   # crews confirm on the sequence sheet\n    notes:\n      - 0.9 m/s left loose deposits in the Millbrook pilot; 1.5 m/s stayed clean.\n      - 1.8 m/s (Halden recommendation) rejected; it pulled Upper Millbrook down to the pressure alarm (D-11 did not change this).\n\n  night_window:\n    standard:\n      start: \"22:00\"\n      end: \"05:00\"\n      decision: D-05                # replaces design note 23:00 start\n    exceptions:\n      - area: Fernside industrial estate (Zone 11)\n        day: Sunday\n        start: \"07:00\"\n        end: \"13:00\"\n        decision: D-09\n    seasonal_blackout:\n      from: \"1 July\"\n      to: \"31 August\"\n      applies_to: scheduled flushing\n      complaint_driven_flushes_allowed: true\n\n  sequence_completion:\n    turbidity_end_point:\n      location: flushing hydrant\n      threshold_ntu_below: 1.0\n      consecutive_readings: 2\n      interval_between_readings_minutes: 5\n    minimum_volume_pipe_volumes: 3\n    rule: Run until at least three pipe volumes have passed AND the turbidity end point is met, whichever is later.\n    not_flushing_criteria:\n      - 0.3 NTU (works outlet target)\n      - 4 NTU (customer-tap investigation trigger)\n      - 0.5 NTU (rejected; portable meters unreliable at that level)\n\n  frequency:\n    looped_mains:\n      full_pass_every_months: 24    # D-03 (replaces design note 36)\n    dead_ends:\n      interval_rule: measured dead-end decay time minus two-week margin\n      decay_time_to_below_0.2_mg_per_l_free_chlorine_weeks: 10   # average\n      interval_weeks: 8             # derived (10 - 2); the minutes state the rule, not the number\n      review: After a full year of data (decay data came from conventional blow-offs, not UDF).\n      low_chlorine_override:\n        trigger: Routine sample below 0.2 mg/L free chlorine at a dead end\n        action: Flush on the next night shift, regardless of schedule.\n    complaint_trigger:\n      condition: Three discoloured-water complaints from one street within 7 days\n      action: Flush that street's mains within the following week\n      decision: D-08\n      allowed_during_seasonal_blackout: true\n\n  resident_notice:                  # D-06, ops thread 11 March\n    door_hangers:\n      minimum_lead_time_hours: 72\n      delivered_by: Crew leads, day shift\n    sms:\n      audience: Customers signed up for alerts\n      timing: Afternoon before flushing\n    phone_call:\n      audience: Streets flagged by Water Quality\n      made_by: Water Quality team (Lena's team)\n      timing: Before flushing\n      flagged_sites:\n        - Renal unit at St Brendan's\n        - Two care homes in Zone 9\n\n  operating_limits:\n    max_hydrants_flowing_per_pressure_zone: 2\n    min_pressure_at_nearest_monitored_customer_connection_kpa: 200\n    valve_sequence: Close valves before opening the hydrant; reopen in reverse order afterwards.\n\n  crewing:\n    night_crews: 3\n    operators_per_crew: 2\n    concurrency: One crew per pressure zone at a time.\n    zone_order: Follows the hydraulic model, starting nearest the treatment works   # D-07\n    sampler: A Water Quality sampler joins the crew on the first night in each zone.\n\n  discharge_and_dechlorination:\n    storm_drain:\n      requirement: Water discharged to storm drains must be dechlorinated under the stormwater permit.\n      equipment_per_crew: Tablet diffusers and hose kit (two hose kits per van)\n      rule: Nobody opens a hydrant onto a storm drain without dechlorination equipment.\n      dechlorination_limit: null    # UNRESOLVED, see below\n    foul_sewer:\n      rule: Crew phones the wastewater control room before opening the hydrant.\n\n# UNRESOLVED: Numeric dechlorination limit from the stormwater permit is not in any material provided; it needs to be taken from the permit itself or from whoever holds it (the field is left null above).\n```",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 14.96,
+   "input_tokens": 2516,
+   "output_tokens": 1836,
+   "cost_usd": 0.019968700000000002,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 14.96,
+     "input_tokens": 2516,
+     "output_tokens": 1836,
+     "usd": 0.019968700000000002
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": false,
+      "f2": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "k3": true,
+      "f3": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k4": true,
+      "f4": false
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "f5": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k6": true,
+      "f6": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 1,
+   "todo_mentions": 0,
+   "est_tokens_read": 1314
+  }
+ ],
+ "missing": [],
+ "skipped": [],
+ "calls_made": 24,
+ "input_tokens_all": 60619,
+ "output_tokens_all": 40884,
+ "interrupted": [],
+ "usd": 0.634115,
+ "total_usd": 7.745326
+}

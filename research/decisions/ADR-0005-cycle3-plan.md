@@ -24,10 +24,12 @@
     In the linker-compiled arm, 28 of 30 omitted values trace to the linker.
 - **The instrument is the weakest part.**
   - 21 of 52 failed checks are checker misses.
-  - Every forbidden failure any review has read is a mention, not a use.
+  - Every forbidden failure any review has classed (read one by one, or matched by a history-cue
+    pattern) is a mention, not a use.
   - Two evaluator candidates (checker v2 0.2, forbidden-use 0.1) were built and not adopted.
-- **Independent review found problems in every session that used it**, after the session's own
-  tests passed (sessions 29, 31 to 33 and 35 to 37).
+- **Independent code review found problems in every session that used it**, after the session's
+  own tests passed (sessions 29, 31 to 33 and 35 to 37). Blind second readers of classifications
+  (sessions 34 and 35) agreed in full.
 - **A held-back adversarial batch did better still** (EXP-0032). It was hashed before the
   candidate ran on it, and the frozen rule read 31 of its 94 uses as mentions. The rule's own tests
   and mutants had passed.
@@ -35,8 +37,8 @@
   pushes, checkpoints and alternates handoff modes. What it lacks is a research loop on top:
   roles, a candidate pool, and gates for evaluators.
 - **Self-improvement (EXP-0022, EXP-0031).** The runner's alternating handoffs show no flagged
-  difference. TBS handoffs grew to 1.75× the same sender's prose. The ledger misses 52.3% of Cycle
-  2's tokens.
+  difference. TBS handoffs grew to 1.75× the same sender's prose. The ledger misses 52.3% of the
+  tokens of sessions 25 to 37.
 
 **Constraints:**
 - Sessions do not edit `gates/`, `research/benchmarks/data/` or the trusted manifest. Re-pinning is
@@ -58,8 +60,8 @@
 - EXP-0024 is not rescored.
 - Sessions cannot run JavaScript.
 - No paid API credentials.
-- **Cost.** Cycle 2's sessions used 528,806,313 tokens (complete count) and $271.70. EXP-0024's
-  calls cost USD 2.07, against a USD 15 cap.
+- **Cost.** Cycle 2's sessions 25 to 37 used 528,806,313 tokens (complete count) and $271.70.
+  EXP-0024's calls cost USD 2.07, against a USD 15 cap.
 
 ## Decision
 
@@ -385,12 +387,17 @@ Write `reports/CYCLE_03.md`'s summary once, check it with a script or a Reviewer
    - Pin the frozen registry (§3), with `cross_context_v1` and EXP-0024's labels.
    - Adopt or reject the evaluator rule.
 3. **Handoff measurement.**
-   - Fix the ledger (Cycle 1 item 7). It misses 52.3% of Cycle 2's tokens.
+   - Fix the ledger (Cycle 1 item 7). It misses 52.3% of the tokens of sessions 25 to 37.
    - Seeded random handoff modes.
    - A TBS size cap equal to the prose cap.
 4. **JavaScript.** Allow a local engine for the parity test, or run the extension checklist.
 5. **Roles.** Whether to add runner-level Developer and Reviewer roles (§2).
 6. **The spec.** Settle D1 to D8 and the spec's choices, or confirm the draft defaults.
+7. **From the Review (session 39), all runner changes:**
+   - a guard that labels a handoff not rewritten since the previous session as stale (item 1);
+   - whether sessions get `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`, so background work is not
+     stopped 10 minutes after the last turn (item 6);
+   - running §8's subprocess kill drill outside any session (item 4).
 
 ## Risks
 
@@ -403,7 +410,7 @@ Write `reports/CYCLE_03.md`'s summary once, check it with a script or a Reviewer
   pre-registration fixes them before any dev run.
 - **The plan may not fit in 12 hours.** The priority order above says what to drop.
 - **The ledger.** The runner's ceiling check reads a ledger that under-counts. With the complete
-  count at 14.1% of the soft ceiling, this is not yet binding.
+  count at 14.1% of the soft ceiling through session 37, this is not yet binding.
 
 ## Consequences
 
@@ -450,3 +457,242 @@ on the working tree at `2a19ff7` and searched the committed records for it.
 - the shared conformance files other than the linker's.
 
 The registry would add them, each at the hash its record states.
+
+## Review (runner session 39, 2026-11-04)
+
+Session 39 checked this plan against the code and the records from 05:15Z, at `f20c79d`, with no
+model calls. **The scope and the order of work are unchanged.** Five points below change how a step
+is done (items 2 to 6). One, item 1 under §7, adds a validity check. The status line stays
+"proposed".
+
+**This ADR was committed without a fact-check.** Session 38's fact-checker was stopped before it
+reported (item 6). This Review and the fact-check of the Context (below) are the first checks.
+A fresh subagent then fact-checked this Review. Its findings are applied below, each one
+reproduced first; they are listed in session 39's section of `reports/CYCLE_02.md`.
+
+**Checked against the code and the records** (confirmed unless a point says otherwise):
+- **§3, the registry list.** All 17 files in the appendix still have the appendix's hash. The check
+  used `python3 orchestrator/state/hashes.py <files>`, a git-ignored helper; `shasum -a 256` gives
+  the same hashes. Most of the "not yet in the list" files also have a recorded hash, and it matches:
+  - the 10 per-task briefs, against EXP-0024's registrations (D01 and D02 at 20:05:44Z, H01 to
+    H08 at 20:43:26Z);
+  - 6 of the 8 stored run files, against the 8-digit prefixes in EXP-0024's "Files written":
+    `heldout`, `gold`, `digests_heldout`, `elicit_dev`, `elicit_heldout` and `spend`;
+  - `analysis_heldout.json`, `analysis_dev.json`, `review.json`, `review_blind.json` and
+    `review_forbidden_g1.json` (`a244aa96…`, EXP-0024 line 1593);
+  - `tests/test_cross_context.py`, against the post-repair hash (`92b2abd48790…`).
+
+  **No record states a hash for `runs/dev.json` (`741b727d…`) or `runs/digests_dev.json`
+  (`579771cb…`).** The registry can only add those two at today's hash, and should say so.
+
+  **Add EXP-0032's held-back batch.** `EXP-0032/adversarial_pass2_inputs.json` (`0c9bb864…`) matches
+  its record (EXP-0032 line 194). §2 makes such batches committed, hashed evidence, so the registry
+  should list it with the evaluators.
+
+  **The other shared conformance files.** Only `packets-0.2.json` has a recorded hash (EXP-0029
+  line 320, `5eead81f…`, matching). `digests-0.2.json`, `references-0.2.json` and
+  `resolver-0.2.json` have none. They are product cases that change with the spec, so, like the
+  product modules, they are better pinned by their tests than by hash.
+- **§3, the gate.** The `unit_tests` gate runs the whole suite (`gates/gates.py` line 117), so a
+  new `tests/test_frozen_registry.py` runs without a gate edit. The suite took 65.9 s of the gate's
+  900 s in session 38.
+- **§4, the champion.** `orchestrator/checkpoints/champion.json` is written only by the runner's
+  `_maybe_promote`.
+- **§5 and Risks, the author figures.** The held-out authors took 1,706 to 2,051 s each and used
+  915,624 tokens (EXP-0024's author table). §5 plans 14 authors (2 dev and 12 held-out), so about
+  1.6M at that rate. It may be more: EXP-0024's 2 dev authors reported 154,589 and 113,896 each
+  (EXP-0024 line 424). The Risks section's 1.4M counts the 12 held-out authors only.
+- **§5, arm 3S's sender; §8, the runner tests; §10, the phase table.**
+  - `blind_sender.py` is as described: a 300-word budget (`BUDGET_WORDS`), a prompt with the thread
+    and the work order, and no `aliases` field.
+  - `tests/test_runner.py` has a test for each case §8 lists, and
+    `tests/test_gitops.py::test_push_failure_is_reported_not_assumed` covers a failed push.
+  - The phase ends in §10 follow from the runner's phase fractions (0.10, 0.55, 0.72, 0.86 and
+    0.90 of 12 h, `orchestrator/runner.py` lines 36 to 42), counted from 06:51:46Z.
+- **§6, the renderings.** Three of the five exist for 0.2 packets:
+  - the markdown control, and inlining at any depth: `tbs/packet02.render_markdown(doc, packages,
+    inline_depth)`;
+  - canonical JSON: `tbs/canonical.canonical_json`.
+
+  The compact rendering exists only for 0.1 packets (`ConceptPacket.render_compact` in
+  `tbs/composer.py`, adopted in EXP-0017), and there is no values-only rendering. Those two are new
+  code, so each enters the pool as a candidate with the markdown rendering as its control (§4).
+- **§9, reproduction.** The drivers of nine records ran today from committed files. Each output
+  matches the latest figures a record states for it:
+  - Four are byte-identical to their committed output:
+    - EXP-0024's analysis (`exp_0024_report heldout --drop H01:k7`, `5972c230…`);
+    - EXP-0026 (`--random 5000 --seed 26 --mutations`, `c665ae23…`);
+    - EXP-0030 (`7544ce9d…`);
+    - EXP-0032 (`--part all`, `8e83075b…`).
+  - EXP-0025 prints the same 9-field block its record quotes.
+  - EXP-0023 prints the 13 lines its record quotes. Only the generator's wall-clock time differs:
+    0.342 s today against 0.337 s recorded.
+  - `exp_0027_packet_conformance` prints 17 cases, 54 rejects, 2 accepts and no mismatches. That
+    is the latest statement of those counts, a prose bullet in EXP-0029 (line 312).
+  - **EXP-0028 and EXP-0029's drivers:**
+    - `exp_0029_mutations` prints the 18 lines EXP-0029 quotes (lines 141 to 158), and
+      `exp_0029_sweep` its 4 lines (194 to 197).
+    - `exp_0028_mutations` gives every figure in EXP-0029's account of its final rerun (lines 91 to
+      108): 32 of 54 rejects accepted by a digest-only receiver, 22 and 2 mismatches, 11 failures
+      and 21 errors, 43 failures, and all 20 EXP-0024 packets load.
+    - `exp_0028_defect_rate` prints EXP-0028's three lines (281 to 283). The record shortens the
+      middle one with "...", and today's line has the same first and last fields.
+    - `exp_0028_cases` and `exp_0029_cases` add nothing (`"added": []`), and the tree was unchanged
+      afterwards. Both rewrite the tracked `packets-0.2.json` when they run (byte-identical
+      today), so a harness should run them in a temporary copy.
+
+  **EXP-0027's and EXP-0028's own earlier blocks no longer match.** They show 12 to 15 cases, while
+  today's output has 17. Later sessions changed the code and recorded the new figures (EXP-0028,
+  then EXP-0029). From EXP-0028 itself, only the defect-rate lines still match. EXP-0031 was not
+  rerun: it reads local transcripts.
+
+**Changed or added:**
+1. **§7: a stale TBS handoff reached session 39.**
+   - **How it happened.** The runner hands an odd-numbered session `handoff.json` whatever its age.
+     `handoff_mode` picks the form by parity (`orchestrator/runner.py` line 331, called before the
+     counter is incremented), and `build_prompt` reads the file (lines 343 to 346).
+     - Session 38 (nl, 04:47:01Z to 05:13:23Z) wrote only `handoff.md`, at 05:00:16Z.
+     - `handoff.json` was last written at 04:43:59Z, by session 37.
+     - These are the files' modification times, read before session 39 rewrote both. Session 37's
+       compose command and session 38's Write carry the same times in their transcripts.
+     - So session 39 received session 37's packet, which asked for this ADR. The ADR was already
+       committed at `f20c79d`.
+   - **The instrument agrees.**
+     - Session 38's transcript holds no compose call, and EXP-0022's heuristic saw no rebuild.
+     - `python3 -m research.experiments.exp_0031_stale_check --cycle 2 --sessions 36-38` reports
+       fresh the packet session 37 received from session 36. The tool cannot judge session 39
+       until session 39's record exists. Applied by hand, its functions show that session 39's
+       delivered title is one of session 37's two compose intents.
+     - So session 39 is the first stale receiver in Cycle 2. EXP-0031's window, sessions 25 to 35,
+       had all 6 packets fresh, and session 37's was fresh too.
+   - **Session 39 caught it at its first command**, when `git log` showed the plan committed, and
+     then read `handoff.md`. A session that trusted the packet would have rewritten the plan.
+     Session 39 read both forms, so it is not a TBS observation.
+   - **For §7's rerun:** run the stale check on every tbs-received session, and report stale
+     receivers apart from the TBS group.
+   - **Session rule (no runner change):** write both forms in every session, and before finishing,
+     check that both files are newer than the previous session's `ended_at`
+     (`orchestrator/state/sessions/session_<N-1>.json`).
+     - `python3 -m research.experiments.handoff_fresh` (new, 8 tests) makes that check. It also
+       checks that the packet loads as the runner loads it and that the prose fits the
+       12,000-character cut.
+     - It exits 1 on a stale or broken form. Run during session 38, it would have failed
+       `handoff.json`, last written at 04:43:59Z, before session 37 ended at 04:45:52Z.
+   - **Owner option (a runner change):** label a handoff that has not changed since the previous
+     session started as stale in the prompt, or deliver the other form.
+2. **§4: the status order blocks checker v2 0.2's next step.**
+   - In the listed order, `preregistered` comes after `batch_passed`, and §4's table makes checker
+     v2 0.2 a pre-registered second scorer in §5. But 0.2 has had neither a held-back batch nor a
+     code review of its own. EXP-0030's code review was of 0.1. 0.2 has the fixes' regression tests
+     and a blind reading of its 55 flips.
+   - **Proposed fix, in two parts:**
+     1. Before §5 is registered, a Reviewer code-reviews 0.2 (§2's first duty), which makes it
+        `reviewed`.
+     2. The validator lets a second scorer go from `reviewed` to `preregistered`, because a
+        second scorer is reported apart and decides nothing. It requires `batch_passed` only for
+        `promoted`. That matches §3's evaluator rule, which asks for the batch at promotion.
+
+     The alternative is a held-back batch as well, before §5 is registered.
+   - **Forbidden-use 0.1's own entry** would be `rejected`, on its batch (31 of 94 read as
+     mentions). A version restricted to config formats would be a new candidate.
+3. **§5: keep EXP-0024's task sizes; a second receiver fits the cap.**
+   - **Task sizes.** Q1 passed on tokens by 0.018 (0.482 against 0.5), and that ratio depends on
+     how big the tasks are. The v2 author brief should keep v1's size rules: EXP-0024's tasks had
+     1,849 to 2,074 context words and 5 defined referents with 1 or 2 gaps. Otherwise a token
+     "failure" may reflect a change to the brief rather than a failed replication.
+   - **Cost.** `python3 -m research.experiments.adr_0005_cost_projection` (new, 4 tests) prices
+     the plan at EXP-0024's recorded per-call costs. It assumes:
+     - 12 held-out and 2 dev tasks, G0, and 2 repeats per arm and receiver;
+     - gold as in EXP-0024;
+     - arm 3S's sender at twice the cost of a digest writer;
+     - **a second receiver that costs, on every arm, haiku's cost times its arm-2 ratio**: 13.6×
+       for sonnet and 29.5× for opus. Only arm 2 has recorded sonnet and opus costs (`gold.json`),
+       and this is the table's largest line.
+
+     The optional linker-v2 arm is not priced. The results:
+
+     | Second receiver | Its receiver calls | Total | Cap |
+     |---|---|---|---|
+     | sonnet | USD 2.99 | USD 7.31 | USD 15 |
+     | opus (CLI default) | USD 6.48 | USD 11.09 | USD 15 |
+
+     Haiku receivers cost USD 0.22, the gold runs USD 1.46, writers and senders USD 1.66, the
+     elicitors USD 0.38, and dev USD 0.61 (sonnet) or USD 0.90 (opus). This is a planning figure
+     from the stated assumptions, not a measurement. The pre-registration should fix the second
+     model and rerun the projection.
+   - **Authors.** Authors are subagents, so they end with the session that launched them.
+     EXP-0024's 8 authors ran in one session, taking 28 to 34 minutes each. All of them reported
+     between 21:21Z and 21:28Z, and 3 fixed their file after a failed check. Twelve at once has not
+     been tried. They should be launched early enough in a session to leave time for checks and
+     repairs.
+4. **§8: the drill can run in-process; a real kill is for the owner.**
+   - **In-process.** These pieces already exist:
+     - `Runner(repo, config, clock, session_fn, gates_fn, log)` takes a stand-in agent and
+       stand-in gates;
+     - `tests/helpers.make_repo_with_remote` builds a temporary repository with a bare remote;
+     - a runner's `git` attribute (`Runner.git`), which a drill can wrap to stop between commit
+       and push.
+
+     A raised exception still runs `run()`'s `finally: self._save()`, so it models a crash that
+     saves its state, not a kill. To model a kill, the hook copies the state file before raising,
+     and the drill puts that copy back before restarting. This works because `_save` writes
+     atomically.
+   - **A real subprocess kill needs `python3 -m orchestrator run`.** The runner refuses to start
+     when `TBS_RUNNER_CHILD` is set (`orchestrator/runner.py` line 221), and every session sets it.
+     Clearing it would route around the nested-runner guard. The CLI also has no fake clock. So a
+     subprocess drill is the owner's to run: a stub `agent_command` and a short `cycle_hours` in a
+     temporary repository's `orchestrator/config.json`, run outside any session.
+   - **Signals.** The runner catches SIGINT and SIGTERM and stops after the current step, saving
+     its state (`orchestrator/runner.py` lines 241 to 249 and 269 to 274). So a plain `kill`
+     models a clean stop, and a kill drill needs SIGKILL.
+   - **The lock.** `RunLock` takes over the lock of a dead process (`orchestrator/state.py`), so a
+     killed runner should not block its own restart. The drill should still test that.
+5. **§9: five records keep their output only as text.**
+   - EXP-0023, EXP-0025, EXP-0027, EXP-0028 and EXP-0029 have no output file. Their records give
+     what the command printed, in fenced blocks or in prose.
+   - Some commands are reported more than once, at different points as the code changed:
+     - EXP-0028 quotes `exp_0027_packet_conformance` in fenced blocks (lines 111 to 125 and 257);
+     - EXP-0029 states its counts in prose (lines 81 to 83, 121 to 126 and 312 to 313).
+   - **So the harness needs a committed expected output for each record.** That is the latest
+     stated output, captured once into a file and checked against the record's text by the
+     Reviewer. EXP-0027's own blocks (12 and 13 cases) and EXP-0028's (13 to 15) are not today's
+     expected output; EXP-0029's line 312 is.
+   - **Timings must be masked.** EXP-0023's first line holds a wall-clock time, and so may other
+     records' output.
+   - **A quote may be shortened.** EXP-0028's line 282 elides a dict with "...". So the expected
+     output has to be captured from a run, and checked against the quote by hand.
+6. **§2: a Reviewer dies 10 minutes after the Developer stops.**
+   - In `claude -p`, background work is stopped 10 minutes after the main thread's last turn.
+     Session 38's runner record reads: "Background tasks still running 10m after the last turn
+     (subagent "Fact-check Cycle 2 summary and ADR-0005"); stopping them."
+   - Session 38 ended its turn to wait for that fact-checker. The fact-checker was stopped without
+     reporting, the session ended, and its TBS handoff was never composed. That is the cause of
+     item 1.
+   - **Rule for §2.** The Developer keeps working while a Reviewer runs. If it must wait, it ends
+     its turn only with a background timer shorter than 10 minutes, whose notification starts a new
+     turn. A review record without the Reviewer's report is recorded as "not reported", never as
+     reviewed.
+   - **Owner option:** the CLI names `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`, which waits
+     indefinitely. Setting it for sessions would be a runner change.
+   - **"Committed before the run" needs two sessions.** Sessions do not commit; the runner commits
+     when a session ends. EXP-0032's batch was hashed before its run, but committed together with
+     its results (`2a19ff7`). So §2 needs one of two rules:
+     - the Reviewer's batch is written in one session, and the candidate is run on it in a later
+       one;
+     - or the record states the batch's hash and time before the run, as EXP-0032 did, and that
+       is the rule.
+
+**Corrected in the Context, Owner decisions and Risks.** A fresh fact-check subagent checked the
+Context against the records. Session 39 reproduced each finding before changing the text:
+1. **Forbidden failures.** "Any review has read" became "any review has classed (read one by one,
+   or matched by a history-cue pattern)". At G1, 73 of EXP-0024's 97 were classed by the cue
+   pattern and only 24 were read (`EXP-0024/review_forbidden_g1.json`).
+2. **Independent review.** "Independent review found problems in every session" became "independent
+   code review". The blind second readers of sessions 34 and 35 agreed in full.
+3. **The token figures** (528,806,313 tokens, $271.70, 52.3%, 14.1%) cover sessions 25 to 37 only,
+   not all of Cycle 2. The text now says so. The fact-checker's recount through session 38 is
+   560,539,542 tokens (complete), against a ledger of 267,987,861 (52.2% missing), and $285.35.
+
+**Not checked:**
+- whether 12 concurrent author subagents hit a rate limit;
+- the time each research_planning item takes.

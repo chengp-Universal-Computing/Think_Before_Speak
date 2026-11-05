@@ -1,0 +1,63 @@
+== reject reasons
+packet-hash-changed: loaded=False: packet hash 'sha256:0000000000000000000000000000000000000000000000000000000000000000' is not its digest sha256
+intent-changed: loaded=False: packet hash 'sha256:41d471d77393140ad7ba0233035e14d7eb770d7ba9168c3f09f433a4bb987052' is not its digest sha256
+sender-changed: loaded=False: packet hash 'sha256:41d471d77393140ad7ba0233035e14d7eb770d7ba9168c3f09f433a4bb987052' is not its digest sha256
+concept-definition-changed: loaded=False: concept 'x': hash 'sha256:3518cece320cc699d883eec9e1f8e35fe9419c3e156d4dfe80316da464689792' is not its digest 
+wrong-schema: loaded=False: unsupported packet schema 'tbs.packet/0.1'
+unknown-field: loaded=False: packet fields must be ('schema', 'intent', 'sender', 'receiver', 'status', 'primary', 'concepts', 'imports', '
+missing-field: loaded=False: packet fields must be ('schema', 'intent', 'sender', 'receiver', 'status', 'primary', 'concepts', 'imports', '
+primary-names-a-concept-not-carried: loaded=False: primary must name distinct concepts the packet carries or left out
+status-not-derived: loaded=False: status 'needs_clarification' is not 'ready'
+left-out-list-emptied: loaded=False: the resolution report differs from the one recomputed from the packet
+concept-order-changed: loaded=False: concepts must be the breadth-first closure of the primaries (spec 5): replayed ['a', 'b', 'c'], carried ['b', 
+closure-depth-changed: loaded=False: left_out `b` depends_on `d` gives reason 'depth'; the closure settings give 'budget' and there is no budget
+intent-entry-removed-from-the-report: loaded=False: the resolution report differs from the one recomputed from the packet
+open-questions-emptied: loaded=False: open_questions differ from the concepts' questions
+left-out-entry-read-as-resolved: loaded=False: the resolution report differs from the one recomputed from the packet
+hash-mismatch-digest-forged: loaded=False: the resolution report differs from the one recomputed from the packet
+carried-import-concept-forged: loaded=False: concept 'rule': hash 'sha256:6615f0caa74e969af70b4224be5deb388500f744f97ca1c1cec898817e5e3ca2' is not its dige
+pinned-import-without-its-package: loaded=False: pinned import std 1.0.0 needs its package
+pinned-import-with-a-stale-package: loaded=False: pinned import std 1.0.0 sha256:5939d63c3c2448adf112655bdca4b0628ac47329eb62480f69515b947264bf06: the package g
+intent-reference-removed: loaded=False: the resolution report differs from the one recomputed from the packet
+mention-repeated: loaded=False: mentions must be distinct {kind, text, candidates} entries
+mention-removed: loaded=False: packet hash 'sha256:0f605944b1b2daabc6ac43c28434f202bba3bc963c116a8d819492f407b364ff' is not its digest sha256
+status-flipped-rehashed: loaded=False: status 'needs_clarification' is not 'ready'
+primary-not-carried-rehashed: loaded=False: primary must name distinct concepts the packet carries or left out
+open-questions-emptied-rehashed: loaded=False: open_questions differ from the concepts' questions
+intent-entry-removed-from-the-report-rehashed: loaded=False: the resolution report differs from the one recomputed from the packet
+left-out-entry-read-as-resolved-rehashed: loaded=False: the resolution report differs from the one recomputed from the packet
+hash-mismatch-digest-forged-rehashed: loaded=False: the resolution report differs from the one recomputed from the packet
+left-out-list-emptied-rehashed: loaded=False: the resolution report differs from the one recomputed from the packet
+mention-repeated-rehashed: loaded=False: mentions must be distinct {kind, text, candidates} entries
+second-cut-reference-dropped-rehashed: loaded=False: the resolution report differs from the one recomputed from the packet
+unreachable-concept-carried-rehashed: loaded=False: concepts must be the breadth-first closure of the primaries (spec 5): replayed ['a', 'b', 'c'], carried ['a', 
+concepts-out-of-breadth-first-order-rehashed: loaded=False: concepts must be the breadth-first closure of the primaries (spec 5): replayed ['a', 'b', 'c'], carried ['b', 
+closure-depth-changed-rehashed: loaded=False: left_out `b` depends_on `d` gives reason 'depth'; the closure settings give 'budget' and there is no budget
+left-out-entry-no-reference-makes-rehashed: loaded=False: closure.left_out lists a reference no carried concept makes: {'from': 'c', 'via': 'depends_on', 'target': 'zz'
+over-max-concepts-rehashed: loaded=False: the packet carries 2 concepts; max_concepts is 1
+budget-cut-without-a-budget-rehashed: loaded=False: left_out `a` depends_on `c` gives reason 'budget'; the closure settings give 'budget' and there is no budget
+count-cut-leaves-room-rehashed: loaded=False: a concept-count cut leaves exactly max_concepts concepts
+follow-names-an-unknown-relation-type-rehashed: loaded=False: closure.follow must list relation types from ('depends_on', 'part_of', 'refines', 'conflicts_with', 'example_o
+text-refs-not-a-boolean-rehashed: loaded=False: closure.text_refs must be true or false
+negative-depth-rehashed: loaded=False: closure.depth must be null or a non-negative integer
+import-no-reference-uses-rehashed: loaded=False: import 'zz': no reference in the packet uses it
+over-max-concepts-with-nothing-cut-rehashed: loaded=False: the packet carries 3 concepts; max_concepts is 2
+over-max-chars-rehashed: loaded=False: the carried concepts measure 23 characters; max_chars is 10
+intent-reference-not-a-primary-rehashed: loaded=False: the intent refers to [[b]], a carried concept that is not a primary
+left-out-entries-out-of-discovery-order-rehashed: loaded=False: closure.left_out entries other than budget cuts must be in discovery order (spec 5)
+left-out-entry-repeated-rehashed: loaded=False: closure.left_out must list each left-out reference once per occurrence
+left-out-budget-entry-repeated-rehashed: loaded=False: closure.left_out must list each left-out reference once per occurrence
+count-budget-cut-the-wrong-concept-rehashed: loaded=False: a concept-count budget admits the first concepts queued: a concept was cut before one that is carried was foun
+left-out-entry-hides-a-wrong-pin-rehashed: loaded=False: left_out `a` text `b@sha256:0000000000000000000000000000000000000000000000000000000000000000`: the packet carr
+pin-mismatch-entry-dropped-rehashed: loaded=False: the resolution report differs from the one recomputed from the packet
+pin-mismatch-entry-given-a-settings-reason-rehashed: loaded=False: left_out `s/a` depends_on `c@sha256:9ed284fbfd661ded5130e11fc37ed71a7da7e4ace8313aa6a7cd31e438617301` gives re
+pin-mismatch-entry-on-an-unpinned-reference-rehashed: loaded=False: left_out `a` related_to `r` gives reason 'hash_mismatch', which needs a pinned reference without a package
+pin-mismatch-entry-on-a-carried-target-rehashed: loaded=False: left_out `a` text `b@sha256:0000000000000000000000000000000000000000000000000000000000000000`: the packet carr
+== planted faults
+expect: one resolution class flipped: 1 mismatches; first: ["closure-reasons-at-depth-1: expect differs in ['resolution']"]
+expect: one status flipped: 1 mismatches; first: ["one-concept-ready: expect differs in ['status']"]
+canonical: one character changed: 1 mismatches; first: ['one-concept-ready: the hand-written canonical does not hash to the packet digest']
+code: the intent's references ignored (pre-draft-5 behaviour): 4 mismatches; first: ["blocking-references-questions-and-a-missing-definition: expect differs in ['resolution']", "intent-references: expect differs in ['primary', 'concepts', 'imports', 'resolution', 'status']"]
+code: status ignores mentions: 1 mismatches; first: ["mentions-from-linker-v1: expect differs in ['status']"]
+code: digest leaves out notes: 1 mismatches; first: ['one-concept-ready: the hand-written canonical does not hash to the packet digest']
+code: left_out override dropped: 1 mismatches; first: ['crash PacketError: the receiver would read `a` related_to `r` as unresolved, where the workspace reads resolved `r`, so the packet is not built (spec 4.3; spec 9, packet choice 10)']

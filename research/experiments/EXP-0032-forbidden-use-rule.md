@@ -236,7 +236,9 @@ fix belongs in a 0.2.
   in-sample, and 12 of 12 on EXP-0024's dev rows, the one out-of-sample set from the same
   benchmark. All 989 injected uses fail. Those mutants are built from a few templates, so they test
   far less than the adversarial batches.
-- **It does not transfer to the work-order benchmark:** 3 of 121 recorded mentions pass. Those
+- **It does not transfer to the work-order benchmark:** 3 of 121 failures pass (3 of the 103
+  recorded mentions and 0 of EXP-0016's 18 unread failures, as in the table above; wording
+  corrected by runner session 40, as the line said "3 of 121 recorded mentions"). Those
   mentions are exclusion lists and scope notes, which a cue rule reads only with forms the session
   deliberately did not add. So the rule is benchmark-specific as it stands.
 - **Each independent pass found what the previous checks missed.**

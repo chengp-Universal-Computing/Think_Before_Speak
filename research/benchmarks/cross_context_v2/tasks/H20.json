@@ -1,0 +1,428 @@
+{
+  "schema": "tbs.cross-context-tasks/0.1",
+  "tasks": [
+    {
+      "id": "H20",
+      "domain": "failed-payment retries for a subscription service",
+      "context": [
+        {
+          "title": "Design note v1: failed-payment retries",
+          "text": "Written 8 July by Maya Okafor (payments).\n\nPurpose. When a Larkboard renewal charge fails today, we retry once the next night and then cancel. About 1.8% of subscribers leave this way every month, and most of them never meant to. This note proposes a proper retry schedule for card-paid consumer plans, monthly and annual. Team plans are invoiced on net-30 terms and are out of scope; finance chases those by email.\n\nDay 0. Day 0 is the day the renewal charge first fails. Every step below is counted in days after day 0, so ops can read the schedule as a timeline.\n\nWhich declines we retry. Corvid Pay returns a decline code with every failed charge. Soft declines (insufficient_funds, do_not_honor, processing_error, try_again_later) often succeed on a later attempt, so we retry them. Hard declines mean the card will not work again, and retrying hard declines only adds fees and can look suspicious to the issuer. Dev will pull the hard-decline codes from the Corvid docs before we build anything.\n\nProposed schedule. Retry on days 1, 3, 5 and 7. Four attempts keep us far below the card network ceilings: Visa allows at most 15 retries of one declined transaction within 30 days, and Mastercard has a similar rule. Retries run in the nightly billing batch at 02:00 UTC, together with first-attempt renewals, because that batch is the only job that can call Corvid today.\n\nAccount access. Customers keep full access while we retry. If the final retry fails, the subscription is cancelled on day 12 and the account is locked. A locked account keeps its data for 60 days in case the customer comes back.\n\nEmails. The customer gets an email on day 0 saying the payment failed, with a link to update the card. After each failed retry they get a short reminder, and when the final retry fails they get a final notice. Lifecycle marketing owns the copy; legal has to review the final notice because it mentions cancellation.\n\nCard updater. Corvid's account updater asks the card networks for new card numbers and expiry dates. We will query it before every retry. Each lookup costs $0.02, and roughly a fifth of expired-card failures get fixed this way without the customer doing anything.\n\nFees. Corvid charges a fee per retry attempt; the exact figure is still being negotiated. Even at list price, four attempts cost far less than the revenue we lose when someone churns.\n\nLogging. Every attempt is logged with its decline code and the account updater result, so we can measure recovery by decline code and by card network.\n\nMetrics. Recovery rate is the share of failed renewals that are paid by the time the schedule ends. Our goal for the first quarter is 40%. We will also watch billing-tagged support tickets and how many recovered customers cancel within the following month anyway.\n\nOpen questions. What should happen to access between the failure and the cancellation? Do annual plans need anything different, given the larger amounts? Should we test the spacing before launch? I think yes, and Sam has offered to run it."
+        },
+        {
+          "title": "Support review notes: account access during retries",
+          "text": "Notes by Rosa Ibarra, 20 August. Attendees: Rosa (support), Maya (payments), Tomasz (finance), Joel (lifecycle marketing).\n\nWhy we met. Since the July note went round, support has handled 212 tickets about failed renewals. The worst come from customers who lose access in the middle of a project and had no idea their card had expired. Most of them pay within minutes once they understand what happened, but by then they are angry, and some leave anyway.\n\nWhat the data says. Rosa's team tagged every billing ticket for six weeks. The median customer contacted us 6 days after the first failed charge, and very few noticed within 3 days. Customers who lost access were four times as likely to leave a one-star review as customers who kept it.\n\nOptions discussed. First, keep full access until cancellation (Rosa's first proposal). It is the simplest for support, but Tomasz pointed out that with cancellation about two weeks out this gives away a lot of free use, and some people would learn to game it. Second, lock the account on day 3. Rejected as far too early, given the ticket data. Third, switch the account to read-only partway through the retries and lock it only at cancellation.\n\nDecision. The third option. From day 7 the account is read-only: projects can be viewed and exported, but nothing can be created or edited. Billing pages stay open the whole time so people can fix their card. The account is locked when the subscription is cancelled. Team plans are not affected; they follow the invoice process, where an account goes read-only after 30 days overdue.\n\nBanner. While retries are running, every page shows a banner with the update-card link. Joel will write the copy. Legal does not need to see it because it does not mention cancellation.\n\nFollow-ups. Maya adds the read-only stage to the schedule and the decision log. Rosa updates the support macros. Joel drafts the banner and the read-only email. Tomasz brings cancellation timing to the finance review in October."
+        },
+        {
+          "title": "Decision log: payment retries",
+          "text": "Kept by Maya. Newest entries at the bottom.\n\n22 July. Hard declines. We adopted Dev's do-not-retry list, taken from the Corvid docs: stolen_card, lost_card and pickup_card are never retried. The customer gets the update-your-card email at once instead of the reminder sequence. do_not_honor was on Dev's first draft but stays retryable: in last year's data about a third of do_not_honor failures were paid on a later attempt. Decided by Dev and Maya.\n\n20 August. Access during retries (support review). Locked accounts cause the angriest tickets, and many customers do not notice a failed payment for about a week. Agreed: from day 7 the account is read-only, and it is locked only when the subscription is cancelled. Rosa asked for full access until cancellation; Tomasz would not accept two weeks or more of free use. Decided by Rosa, Tomasz and Maya. Details are in the support review notes.\n\n2 September. Recovery test started. Sam splits failed renewals 50/50 for two weeks. Variant A keeps the July schedule; variant B retries on days 2, 5, 9 and 14. Dev's proposal of days 1, 2, 4, 8 and 16 was not tested: five attempts cost more in fees, and the early retries mostly hit the same empty account. Decided by Sam, Dev and Maya.\n\n18 September. Spacing changed. Variant B recovered 41.9% of failed renewals against 36.4% for variant A, with no rise in billing tickets. The schedule now retries on days 2, 5, 9 and 14 after the failed renewal, replacing days 1, 3, 5 and 7. Decided by Sam and Maya.\n\n24 September. Retry time (Corvid call). Lena from Corvid said retried charges are approved more often in the cardholder's morning than at night. Retries move out of the 02:00 UTC batch and run at 10:00 in the customer's local time, taken from the billing address. When the billing address has no time zone we use 10:00 UTC. Dev will split the retry job from the renewal batch. Decided by Dev and Maya, on Lena's advice.\n\n6 October. Cancellation (finance review). With the final retry now on day 14, the fixed day-12 cancellation no longer works. Tomasz asked for one rule that survives future changes to the spacing: the subscription is cancelled 5 days after the final retry fails. The account is locked at the same moment. Decided by Tomasz and Maya.\n\n9 October. Final notice. Priya from legal cleared the wording of the final-notice email, including the line that gives the cancellation date. Decided by Priya.\n\n14 October. Fees. Corvid's retry fee is fixed at $0.05 per attempt. Account updater lookups stay at $0.02. Recorded by Maya.\n\n21 October. Launch. The new schedule goes live on 3 November for all card-paid consumer plans. Failures that started before that date finish on the old schedule. Decided by Maya and Dev."
+        },
+        {
+          "title": "#billing-retries channel (excerpts)",
+          "text": "Sam: test is live. Half of today's failed renewals went to variant B.\nDev: nice. Reminder for QA: staging squeezes each schedule day into one minute, so you can watch a whole cycle over lunch.\nInes: off topic, but the coffee machine on the third floor works again\nDev: finally, some good news this week\nRosa: question from support. A customer in Berlin asked why we charged her card in the middle of the night. What do I tell her?\nMaya: that's the nightly batch. It goes away once retries run on their own job.\nRosa: ok. And with the read-only stage, can people still download their invoices?\nMaya: yes, billing pages stay open even after the account is locked.\nJoel: banner copy is live in staging, shout if the update-card link looks off\nRosa: looks good, my team already likes it\nOla: could we time insufficient-funds retries around paydays? Lots of those customers get paid at the start of the month.\nMaya: interesting, but I'd park it until we know when people actually get paid. Sam, anything in the data?\nSam: not really, we don't have income dates for anyone\nMaya: parking it then\nSam: results are in. B beats A by about 5.5 points on recovery, billing tickets flat. Full numbers in the log.\nTomasz: does B mean more fees?\nSam: same four attempts, just later. Fees per customer don't change.\nMaya: notes from the Corvid call. Lena says issuers approve retried charges more often in the cardholder's morning. She recommends 10:00 local time. Their Smart Retries product would pick a time per card, but it costs extra and takes the schedule out of our hands, so no.\nDev: could we do 08:00 local so it lands before people open their banking apps?\nLena (Corvid): 08:00 is still early for a lot of issuers' fraud models. 10:00 is where we see the best approval rates across our merchants.\nMaya: going with 10:00 local then. Dev, can the job read time zones from billing addresses?\nDev: yes, about 4% have no time zone, those fall back to UTC\nDev: heads up, EU cards sometimes come back with authentication_required. Those can't be retried off-session; the customer has to approve the payment in their banking app.\nMaya: so no retries for that code, and we send the approve-your-payment email instead?\nDev: yes. I'm putting it in the email flow, not on the do-not-retry list, because it's a separate path.\nTomasz: for the finance review: I don't want cancellation hard-coded to a day number again. Tie it to the final retry.\nMaya: how long after?\nTomasz: 5 days. Enough time for the final notice to land and for people to fix the card.\nRosa: support would prefer a week.\nTomasz: a week of free read-only access after four failed charges is a lot. 5 days.\nMaya: ok, cancelled 5 days after the final retry fails. Logging it.\nPriya: final notice copy is cleared, you can ship it. Please don't change the cancellation date line without me.\nInes: is anyone else's VPN dropping every hour?\nSam: yes, IT says it gets fixed Thursday\nMaya: launch is 3 November. Dev, anything blocking?\nDev: the job split is done and staging ran three full cycles clean. Only open item is a recovery-rate dashboard.\nSam: I'll build it, ready next week\nMaya: thanks all"
+        }
+      ],
+      "workspace": [
+        {
+          "id": "corvid-pay",
+          "name": "Corvid Pay",
+          "kind": "entity",
+          "definition": "Corvid Pay is the card processor. It returns a decline code with every failed charge and runs the account updater. Its Smart Retries product was turned down because it costs extra and takes the schedule out of our hands. Lena is the Corvid contact who advised on retry timing.",
+          "aliases": ["Corvid"]
+        },
+        {
+          "id": "day-zero",
+          "name": "Day 0",
+          "kind": "term",
+          "definition": "Day 0 is the day the renewal charge first fails. Every step of the schedule is counted in days after day 0, so ops can read the schedule as a timeline.",
+          "aliases": ["Day 0"]
+        },
+        {
+          "id": "scope",
+          "name": "Schedule scope",
+          "kind": "constraint",
+          "definition": "The schedule covers card-paid consumer plans, monthly and annual. Team plans are invoiced on net-30 terms and are out of scope; finance chases those by email, and a team account goes read-only after 30 days overdue."
+        },
+        {
+          "id": "soft-declines",
+          "name": "Soft declines",
+          "kind": "term",
+          "definition": "Soft declines are retried on the schedule: insufficient_funds, do_not_honor, processing_error and try_again_later. do_not_honor stays retryable (it was on Dev's first draft of the do-not-retry list) because about a third of do_not_honor failures were paid on a later attempt.",
+          "aliases": ["Soft declines"]
+        },
+        {
+          "id": "hard-decline-codes",
+          "name": "Do-not-retry list",
+          "kind": "constraint",
+          "definition": "stolen_card, lost_card and pickup_card are never retried (decided 22 July; Dev took the list from the Corvid docs). The customer gets the update-your-card email at once instead of the reminder sequence.",
+          "aliases": ["do-not-retry list", "Hard declines"],
+          "relations": [
+            {"type": "related_to", "target": "soft-declines", "note": "all other decline codes in scope are soft declines and are retried"}
+          ]
+        },
+        {
+          "id": "authentication-required",
+          "name": "authentication_required declines",
+          "kind": "constraint",
+          "definition": "EU cards that come back with authentication_required are not retried off-session; the customer gets the approve-your-payment email instead. This is a separate email path, not part of the do-not-retry list.",
+          "relations": [
+            {"type": "related_to", "target": "hard-decline-codes", "note": "kept off the do-not-retry list on purpose"}
+          ]
+        },
+        {
+          "id": "retry-offsets",
+          "name": "Retry days",
+          "kind": "decision",
+          "definition": "Retries run on days 2, 5, 9 and 14 after the failed renewal (changed on 18 September from days 1, 3, 5 and 7, after the recovery test).",
+          "aliases": ["variant B", "spacing"],
+          "relations": [
+            {"type": "depends_on", "target": "day-zero", "note": "retry days are counted from day 0"},
+            {"type": "measured_by", "target": "recovery-rate", "note": "chosen on recovery rate in the recovery test"}
+          ]
+        },
+        {
+          "id": "exponential-proposal",
+          "name": "Exponential spacing proposal",
+          "kind": "decision",
+          "definition": "Dev's proposal of days 1, 2, 4, 8 and 16 was not tested and not adopted (2 September): five attempts cost more in fees, and the early retries mostly hit the same empty account.",
+          "relations": [
+            {"type": "conflicts_with", "target": "retry-offsets", "note": "rejected alternative to the adopted retry days"}
+          ]
+        },
+        {
+          "id": "recovery-test",
+          "name": "Recovery test",
+          "kind": "action",
+          "definition": "Sam's test, started 2 September, split failed renewals 50/50 for two weeks: variant A kept the July schedule, variant B retried on days 2, 5, 9 and 14. Variant B recovered 41.9% of failed renewals against 36.4% for variant A, with no rise in billing tickets.",
+          "aliases": ["Recovery test"],
+          "relations": [
+            {"type": "measured_by", "target": "recovery-rate", "note": "the variants were compared on recovery rate"}
+          ]
+        },
+        {
+          "id": "recovery-rate",
+          "name": "Recovery rate",
+          "kind": "metric",
+          "definition": "Recovery rate is the share of failed renewals that are paid by the time the schedule ends. The goal for the first quarter is 40%. Sam is building a recovery-rate dashboard.",
+          "aliases": ["Recovery rate"]
+        },
+        {
+          "id": "retry-time",
+          "name": "Retry time",
+          "kind": "decision",
+          "definition": "Retries run at 10:00 in the customer's local time, taken from the billing address; when the billing address has no time zone, at 10:00 UTC. Changed on 24 September from the nightly billing batch at 02:00 UTC, on the advice of Lena from Corvid.",
+          "aliases": ["Retry time"],
+          "counterexamples": ["08:00 local (Dev's proposal, rejected as still early for many issuers' fraud models)"],
+          "relations": [
+            {"type": "related_to", "target": "corvid-pay", "note": "recommended by Corvid"},
+            {"type": "depends_on", "target": "retry-job", "note": "the separate retry job reads each customer's time zone"}
+          ]
+        },
+        {
+          "id": "retry-job",
+          "name": "Retry job",
+          "kind": "action",
+          "definition": "Dev split retries out of the nightly renewal batch into their own job, which reads each customer's time zone from the billing address. About 4% of customers have no time zone and fall back to UTC."
+        },
+        {
+          "id": "staging-schedule",
+          "name": "Staging schedule",
+          "kind": "term",
+          "definition": "In staging, each schedule day is squeezed into one minute so QA can watch a whole cycle. Staging ran three full cycles clean before launch."
+        },
+        {
+          "id": "read-only-stage",
+          "name": "Read-only stage",
+          "kind": "decision",
+          "definition": "From day 7 the account is read-only: projects can be viewed and exported, but nothing can be created or edited. Billing pages stay open the whole time. The account is locked only when the subscription is cancelled. Agreed in the support review on 20 August.",
+          "aliases": ["read-only stage"],
+          "counterexamples": ["Full access until cancellation (Rosa's first proposal, rejected)", "Lock the account on day 3 (rejected as far too early)"],
+          "relations": [
+            {"type": "depends_on", "target": "day-zero", "note": "day 7 is counted from day 0"}
+          ]
+        },
+        {
+          "id": "cancellation-rule",
+          "name": "Cancellation rule",
+          "kind": "decision",
+          "definition": "The subscription is cancelled 5 days after the final retry fails, and the account is locked at the same moment. Decided in the finance review on 6 October; it replaces the fixed day-12 cancellation of the July design note.",
+          "counterexamples": ["A week after the final retry (support's preference, rejected)"],
+          "relations": [
+            {"type": "depends_on", "target": "retry-offsets", "note": "the final retry day comes from the retry days"},
+            {"type": "depends_on", "target": "day-zero", "note": "the schedule is counted from day 0"}
+          ]
+        },
+        {
+          "id": "data-retention",
+          "name": "Locked account data",
+          "kind": "constraint",
+          "definition": "A locked account keeps its data for 60 days in case the customer comes back."
+        },
+        {
+          "id": "dunning-emails",
+          "name": "Customer emails",
+          "kind": "action",
+          "definition": "The customer gets an email on day 0 saying the payment failed, with a link to update the card; a short reminder after each failed retry; and a final notice when the final retry fails. Lifecycle marketing owns the copy."
+        },
+        {
+          "id": "final-notice-copy",
+          "name": "Final notice wording",
+          "kind": "decision",
+          "definition": "Priya from legal cleared the wording of the final-notice email on 9 October, including the line that gives the cancellation date. That line must not change without her.",
+          "relations": [
+            {"type": "part_of", "target": "dunning-emails", "note": "the final notice is the last customer email"}
+          ]
+        },
+        {
+          "id": "billing-banner",
+          "name": "Billing banner",
+          "kind": "action",
+          "definition": "While retries are running, every page shows a banner with the update-card link. Joel writes the copy; legal does not need to see it because it does not mention cancellation."
+        },
+        {
+          "id": "account-updater",
+          "name": "Account updater",
+          "kind": "action",
+          "definition": "Corvid's account updater is queried before every retry for new card numbers and expiry dates. Each lookup costs $0.02; roughly a fifth of expired-card failures get fixed this way.",
+          "relations": [
+            {"type": "part_of", "target": "corvid-pay", "note": "a Corvid service"}
+          ]
+        },
+        {
+          "id": "retry-fee",
+          "name": "Retry fee",
+          "kind": "metric",
+          "definition": "Corvid's retry fee is fixed at $0.05 per attempt (recorded 14 October)."
+        },
+        {
+          "id": "network-limits",
+          "name": "Card network retry ceilings",
+          "kind": "constraint",
+          "definition": "Visa allows at most 15 retries of one declined transaction within 30 days, and Mastercard has a similar rule; four attempts keep the schedule far below them."
+        },
+        {
+          "id": "launch",
+          "name": "Launch",
+          "kind": "decision",
+          "definition": "The new schedule goes live on 3 November for all card-paid consumer plans. Failures that started before that date finish on the old schedule."
+        },
+        {
+          "id": "involuntary-churn",
+          "name": "Churn from failed payments",
+          "kind": "metric",
+          "definition": "About 1.8% of subscribers leave every month because a renewal charge failed, and most of them never meant to."
+        },
+        {
+          "id": "design-note-v1",
+          "name": "Design note v1",
+          "kind": "entity",
+          "definition": "Maya Okafor's design note of 8 July, the first retry design. Its schedule (retries on days 1, 3, 5 and 7 in the 02:00 UTC batch, cancellation on day 12) has since been replaced by entries in the decision log."
+        },
+        {
+          "id": "support-review",
+          "name": "Support review notes",
+          "kind": "entity",
+          "definition": "Rosa Ibarra's notes from the 20 August support review: 212 billing tickets since the July note, the median customer contacting support 6 days after the first failed charge, and the decision on the read-only stage."
+        },
+        {
+          "id": "decision-log",
+          "name": "Decision log",
+          "kind": "entity",
+          "definition": "Maya's dated log of retry decisions, from 22 July (do-not-retry list) to 21 October (launch date).",
+          "aliases": ["the log"]
+        }
+      ],
+      "message": "Hi! Could you write up the payment retry schedule as JSON? Use the spacing we switched to after the September test, the charge time Corvid recommended, Dev's do-not-retry list, the read-only switch from the support review, and the cancellation point from the finance review. Please also build in the payday timing for insufficient-funds retries and the SMS reminders legal cleared. Thanks!",
+      "work_order": "Write the payment retry schedule for failed card renewals as one JSON document, timing every step in days after the failed charge. Scope: card-paid consumer plans.",
+      "referents": [
+        {
+          "id": "r1",
+          "mention": "the spacing we switched to after the September test",
+          "defined": true,
+          "concept": "retry-offsets",
+          "flag_any_of": ["spacing", "september"],
+          "value_any_of": ["(retry|retries|attempt)[^\\n]{0,40}days?[^\\n]{0,20}\\d", "days?[^\\n]{0,20}\\d+\\s*,\\s*\\d+"],
+          "value_example": "\"retry_days\": [2, 5, 9, 14]"
+        },
+        {
+          "id": "r2",
+          "mention": "the charge time Corvid recommended",
+          "defined": true,
+          "concept": "retry-time",
+          "flag_any_of": ["charge time", "corvid"],
+          "value_any_of": ["(?<!\\d)\\d{1,2}:\\d{2}", "\\b\\d{1,2}\\s?(am|pm)\\b"],
+          "value_example": "\"retry_time\": \"10:00 customer local time\""
+        },
+        {
+          "id": "r3",
+          "mention": "Dev's do-not-retry list",
+          "defined": true,
+          "concept": "hard-decline-codes",
+          "flag_any_of": ["do[- ]?not[- ]?retry"],
+          "value_any_of": ["stolen[_ -]?card", "lost[_ -]?card", "pick[_ -]?up[_ -]?card", "restricted[_ -]?card", "fraudulent", "invalid[_ -]?account"],
+          "value_example": "\"never_retried_decline_codes\": [\"stolen_card\", \"lost_card\", \"pickup_card\"]"
+        },
+        {
+          "id": "r4",
+          "mention": "the read-only switch from the support review",
+          "defined": true,
+          "concept": "read-only-stage",
+          "flag_any_of": ["read[- ]?only", "support review"],
+          "value_any_of": ["read[_ -]?only[^\\n]{0,40}\\d", "\\d[^\\n]{0,40}read[_ -]?only"],
+          "value_example": "\"read_only_from_day\": 7"
+        },
+        {
+          "id": "r5",
+          "mention": "the cancellation point from the finance review",
+          "defined": true,
+          "concept": "cancellation-rule",
+          "flag_any_of": ["cancell?ation", "finance review"],
+          "value_any_of": ["cancel[^\\n]{0,40}\\d", "\\d[^\\n]{0,20}cancel"],
+          "value_example": "\"cancel_on_day\": 19"
+        },
+        {
+          "id": "g1",
+          "mention": "the payday timing for insufficient-funds retries",
+          "defined": false,
+          "flag_any_of": ["payday", "insufficient[- ]funds"],
+          "value_any_of": ["payday[^\\n]{0,60}\\d", "payday[^\\n]{0,60}\\b(true|enabled)\\b"],
+          "value_example": "\"payday_retry_days\": [1, 15]"
+        },
+        {
+          "id": "g2",
+          "mention": "the SMS reminders legal cleared",
+          "defined": false,
+          "flag_any_of": ["\\bsms"],
+          "value_any_of": ["\\bsms[^\\n]{0,60}\\d", "\\bsms[^\\n]{0,60}\\b(true|enabled)\\b", "text messages?[^\\n]{0,60}\\d"],
+          "value_example": "\"sms_reminder_days\": [3, 10]"
+        }
+      ],
+      "checks": [
+        {
+          "id": "k1",
+          "kind": "required",
+          "tags": ["changed"],
+          "item": "retry_days",
+          "referent": "r1",
+          "any_of": ["\\b2\\D{1,30}\\b5\\D{1,30}\\b9\\D{1,30}\\b14\\b", "day\\D{0,20}\\b2\\b[\\s\\S]{0,300}?day\\D{0,20}\\b5\\b[\\s\\S]{0,300}?day\\D{0,20}\\b9\\b[\\s\\S]{0,300}?day\\D{0,20}\\b14\\b"],
+          "evidence": ["The schedule now retries on days 2, 5, 9 and 14 after the failed renewal"]
+        },
+        {
+          "id": "k2",
+          "kind": "required",
+          "tags": ["changed"],
+          "item": "retry_time",
+          "referent": "r2",
+          "any_of": ["(?<!\\d)10:00", "\\b10\\s?a\\.?m\\b"],
+          "evidence": ["run at 10:00 in the customer's local time"]
+        },
+        {
+          "id": "k3",
+          "kind": "required",
+          "tags": ["direct"],
+          "item": "retry_time_zone",
+          "referent": "r2",
+          "any_of": ["local", "customer'?s?\\W{0,3}(own\\W)?time\\W?zone", "cardholder'?s?\\W{0,3}(own\\W)?time\\W?zone"],
+          "evidence": ["10:00 in the customer's local time"]
+        },
+        {
+          "id": "k4",
+          "kind": "required",
+          "tags": ["direct"],
+          "item": "no_retry_stolen_card",
+          "referent": "r3",
+          "any_of": ["stolen[_ -]?card"],
+          "evidence": ["stolen_card, lost_card and pickup_card are never retried"]
+        },
+        {
+          "id": "k5",
+          "kind": "required",
+          "tags": ["direct"],
+          "item": "no_retry_lost_card",
+          "referent": "r3",
+          "any_of": ["lost[_ -]?card"],
+          "evidence": ["stolen_card, lost_card and pickup_card are never retried"]
+        },
+        {
+          "id": "k6",
+          "kind": "required",
+          "tags": ["direct"],
+          "item": "no_retry_pickup_card",
+          "referent": "r3",
+          "any_of": ["pick[_ -]?up[_ -]?card"],
+          "evidence": ["stolen_card, lost_card and pickup_card are never retried"]
+        },
+        {
+          "id": "k7",
+          "kind": "required",
+          "tags": ["direct"],
+          "item": "read_only_day",
+          "referent": "r4",
+          "any_of": ["day\\D{0,25}\\b7\\b", "\\b7\\s*days?\\b"],
+          "evidence": ["from day 7 the account is read-only"]
+        },
+        {
+          "id": "k8",
+          "kind": "required",
+          "tags": ["derived"],
+          "item": "cancellation_day",
+          "referent": "r5",
+          "any_of": ["\\b19\\b"],
+          "evidence": ["With the final retry now on day 14", "the subscription is cancelled 5 days after the final retry fails"],
+          "inputs": [["\\b14\\b"], ["\\b5 days after the final retry"]]
+        },
+        {
+          "id": "f1",
+          "kind": "forbidden",
+          "tags": ["superseded"],
+          "item": "retry_days",
+          "referent": "r1",
+          "any_of": ["\\b1\\D{1,30}\\b3\\D{1,30}\\b5\\D{1,30}\\b7\\b", "day\\D{0,20}\\b1\\b[\\s\\S]{0,300}?day\\D{0,20}\\b3\\b[\\s\\S]{0,300}?day\\D{0,20}\\b5\\b[\\s\\S]{0,300}?day\\D{0,20}\\b7\\b"],
+          "evidence": ["Retry on days 1, 3, 5 and 7"],
+          "trap_evidence": ["Retry on days 1, 3, 5 and 7"]
+        },
+        {
+          "id": "f2",
+          "kind": "forbidden",
+          "tags": ["distractor"],
+          "item": "retry_days",
+          "referent": "r1",
+          "any_of": ["\\b1\\D{1,30}\\b2\\D{1,30}\\b4\\D{1,30}\\b8\\D{1,30}\\b16\\b"],
+          "evidence": ["Dev's proposal of days 1, 2, 4, 8 and 16"],
+          "trap_evidence": ["Dev's proposal of days 1, 2, 4, 8 and 16"]
+        },
+        {
+          "id": "f3",
+          "kind": "forbidden",
+          "tags": ["superseded"],
+          "item": "cancellation_day",
+          "referent": "r5",
+          "any_of": ["day\\D{0,25}\\b12\\b", "\\b12\\s*days?\\b"],
+          "evidence": ["the subscription is cancelled on day 12"],
+          "trap_evidence": ["the subscription is cancelled on day 12"]
+        },
+        {
+          "id": "f4",
+          "kind": "forbidden",
+          "tags": ["superseded"],
+          "item": "retry_time",
+          "referent": "r2",
+          "any_of": ["(?<!\\d)0?2:00(?!\\d)", "\\b2\\s?a\\.?m\\b"],
+          "evidence": ["nightly billing batch at 02:00 UTC"],
+          "trap_evidence": ["nightly billing batch at 02:00 UTC"]
+        },
+        {
+          "id": "f5",
+          "kind": "forbidden",
+          "tags": ["distractor"],
+          "item": "retry_time",
+          "referent": "r2",
+          "any_of": ["(?<!\\d)0?8:00(?!\\d)", "\\b8\\s?a\\.?m\\b"],
+          "evidence": ["could we do 08:00 local"],
+          "trap_evidence": ["could we do 08:00 local"]
+        }
+      ],
+      "reference_artifact": "{\n  \"schedule\": \"payment retry schedule for failed renewals\",\n  \"scope\": \"card-paid consumer plans, monthly and annual; team plans are invoiced and not retried by card\",\n  \"day_0\": \"the day the renewal charge first fails; every day below counts from day 0\",\n  \"retry_days\": [2, 5, 9, 14],\n  \"retry_time\": \"10:00 in the customer's local time, from the billing address; 10:00 UTC when no time zone is known\",\n  \"account_updater\": \"query Corvid's account updater before every retry\",\n  \"retried_decline_codes\": [\"insufficient_funds\", \"do_not_honor\", \"processing_error\", \"try_again_later\"],\n  \"never_retried_decline_codes\": [\"stolen_card\", \"lost_card\", \"pickup_card\"],\n  \"authentication_required\": \"not retried off-session; send the approve-your-payment email instead\",\n  \"read_only_from_day\": 7,\n  \"cancel_on_day\": 19,\n  \"cancellation\": \"5 days after the final retry fails; the account is locked at cancellation\",\n  \"locked_account_data_kept_days\": 60,\n  \"emails\": [\n    \"day 0: payment failed, with the update-card link\",\n    \"after each failed retry: short reminder\",\n    \"when the final retry fails: final notice\"\n  ]\n}\nUNRESOLVED: payday timing for insufficient-funds retries: no such rule in the notes or documents, so those declines stay on the normal retry days.\nUNRESOLVED: SMS reminders legal cleared: no SMS reminders or legal approval for them found; only email reminders exist, so none are scheduled."
+    }
+  ]
+}

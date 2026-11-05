@@ -1,0 +1,32 @@
+{
+ "task": "H13",
+ "kind": "writer",
+ "model": "claude-opus-5-5",
+ "driver_sha256": "ad6bba766bdc5754064bc1330a57cf5b0cabcaf74442d291fe38020a38ad0bec",
+ "cli_version": "2.1.317 (Claude Code)",
+ "prompt_sha256": "aaedb2880421d27a2e44308c400bf946a106180da0fa5fd150ee5f8c8c8556fb",
+ "budget": 774,
+ "rows": [
+  {
+   "task": "H13",
+   "attempt": 0,
+   "model": "claude-opus-5-5",
+   "model_reported": "claude-opus-5-5",
+   "error": "",
+   "text": "Here's what you need for the Nimbus drop reservation service config. The design note is the starting point, but several of its values were later superseded, so use the current figures below.\n\n**Scope**\n- This is the production config. It covers one SKU: the Nimbus X handheld in graphite, NBX-GRAPHITE.\n- The service runs on the resv-prod-eu Redis cluster.\n- The drop opens at 19:00 GMT on Thursday 26 November. It runs for three hours or until sell-out, whichever comes first.\n- The catalogue path doesn't read this config. Catalogue holds (30 minutes) and the catalogue sweeper (every 5 minutes) are unaffected and shouldn't appear in it.\n\n**Hold time: 10 minutes**\n- The design note said 15 minutes.\n- After load test 1 (5 Oct) it was cut to 8 minutes, because abandoned baskets locked up stock.\n- After load test 2 it was set to 10 minutes (decision 21 Oct, Tomasz and payments). Eight minutes was too tight for shoppers hit by card challenges, and 15 locked up too much stock.\n- 12 minutes was also discussed and rejected.\n- A hold can't be extended. When it expires, the shopper has to add the item again.\n\n**Per-account cap: 2 units per account across the whole drop**\n- This applies to everyone, Insider members included. Marketing's request for 4 units for Insiders was rejected at the fairness review (14 Oct), and Legal signed off.\n- Over-limit attempts are blocked at reservation, not at payment.\n- Separately, from the design note: an account can have only one open hold at a time. A second Add to basket returns the existing hold.\n\n**Reservable stock: 6,144 units**\n- The service only accepts an absolute count, so the net figure has to go in the config.\n- Kettering DC allocated 6,400 units. The holdback is 4% of the allocation, which is 256 units, leaving 6,144.\n- Finance originally proposed a 10% holdback, but this was rejected on 9 Oct.\n- The 1,150 units at the Leeds store are click-and-collect stock and must not be included.\n\n**Waiting-room admission rate: 840 shoppers per minute (14 a second)**\n- Decided by Farah (ops) on 23 Oct. This supersedes the design note's 1,200 per minute.\n- The reason: the payment provider began rejecting at about 16 checkouts a second in load test 2, and says it's comfortable up to about 15 a second on the night. 840 per minute leaves headroom.\n- At 19:00, shoppers already queued are admitted in random order. After that, admission is at the fixed rate.\n\n**Sweep interval: 45 seconds**\n- This comes from Tomasz's design note and was confirmed in the war room thread.\n- The sweeper releases expired holds in a single batch back into the general pool. There's no waitlist.\n- Keyspace notifications were proposed again and rejected, because releases could be lost in a failover.\n\n**Bot-score cutoff: not settled**\n- Lena proposed a bot-score check at reservation time. Accounts the model thinks are automated would get a soft decline instead of a hold.\n- She wouldn't quote a threshold until the model retrain finished.\n- The fraud sync happened on 28 Oct, but her notes haven't come out yet, so there's no agreed cutoff in anything I have. Check with Lena.\n- This check is separate from the CDN rule blocking known bot networks, which goes live the week before the drop.\n\n**Post-close grace period: not settled**\n- Tomasz agreed with Ines that shoppers part-way through paying when the drop closes shouldn't lose the item outright, and that open baskets get \"a little extra time\" after close.\n- He said he'd settle the details with payments. No duration has been recorded, so ask Tomasz.\n\n**Other settled values, in case the config needs them**\n- Idempotency keys come from the client and are kept for 24 hours.\n- Hold, release and available counts are exported to the ops dashboard every 10 seconds.\n- Paging alerts fire if reservation errors pass 2% over any three-minute window, or on any oversell at all.\n\n**Don't mix these in**\n- Staging uses 2-minute holds and admits 60 a minute. Those values are for testing only.\n\n**Review and testing**\n- Kenji has offered to review the config.\n- Load test 3 is pencilled in for 9 November with the new hold time and admission rate. The fraud lookup hasn't been load tested yet.",
+   "seconds": 16.6,
+   "input_tokens": 4821,
+   "output_tokens": 1729,
+   "cost_usd": 0.07314000000000001,
+   "issues": [],
+   "words": 727
+  }
+ ],
+ "accepted": true,
+ "accepted_call": 0,
+ "stopped": null,
+ "replayed_calls": 0,
+ "unreadable_journal_lines": 0,
+ "words": 727,
+ "text_sha256": "f7a570ee3222e26e7591f1bfbbbea64d90eb577834ebabf001fa4ae36054cce1"
+}

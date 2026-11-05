@@ -1,0 +1,68 @@
+{
+ "schema": "tbs.review/0.1",
+ "id": "REV-0002",
+ "duty": "batch",
+ "candidate": {
+  "pool_id": "checker_v2_0_2",
+  "file": "research/benchmarks/checker_v2.py",
+  "sha256": "d07b335560b21d88a814afb74b3b7777f65af6714574199b6e6a2cea7c9b2b28"
+ },
+ "brief": {
+  "template": "research/review/BRIEF.md",
+  "template_version": "tbs.review-brief/0.1",
+  "template_sha256": "8f8e4d57e98f1e83fa9b22efd0b9e004156f8d39ffc7c4bab127c4bc7a6024d6",
+  "file": "research/review/briefs/REV-0002.md",
+  "sha256": "7fa6c72d4f3d2df07267b599566c63ad297fa79a8e64cb910fcc19d34997640a"
+ },
+ "reviewer": {
+  "kind": "subagent",
+  "subagent_type": "general-purpose",
+  "launched_at": "2026-11-04T06:57:53Z",
+  "launched_note": "launched just after 06:57:53Z, the time the briefs were hashed",
+  "reported_at": "2026-11-04T07:13:46Z",
+  "tokens": 147463,
+  "tool_uses": 16,
+  "duration_s": 913,
+  "tokens_source": "the Agent tool's completion report (subagent transcript total); the ledger misses it"
+ },
+ "status": "reported",
+ "findings": [],
+ "batch": {
+  "file": "research/review/batches/REV-0002-checker-v2-0.2.json",
+  "sha256": "e8bed8870892109708acb8bd0085d8b15c3ba6ffe7a60555e61b57e1cdd0fb49",
+  "tier": "committed",
+  "fixed_at": "2026-11-04T07:13:46Z",
+  "fixed_note": "hashed by the Developer at fixed_at; the runner commits it when session 41 ends; the commit is named here before the first run, in a later session",
+  "commit": "7c37c3cd3c40afedbdd062fd43ed472dd920e506",
+  "first_run_at": "2026-11-04T07:43:32Z",
+  "first_run_note": "runner session 42: the result's scored_at; the run took under a second (07:43:30Z before it, 07:43:32Z after it). The commit was named and verified with --git at 07:43:30Z, before the run.",
+  "outcome": "failed",
+  "result": "research/review/batches/REV-0002-result.json",
+  "items": 60,
+  "states_value_true": 24,
+  "states_value_false": 36,
+  "pass_rule": "research/review/briefs/REV-0002.md, section 'The pass rule'",
+  "scorer": "research/review/batch_score.py (committed with the batch, before any run)",
+  "read_by_developer": "no: the Developer hashed the file and counted its items with a script that prints only counts"
+ },
+ "notes": [
+  "Batch: research/review/batches/REV-0002-checker-v2-0.2.json. It has 58 required and 2 forbidden checks, and 3 artifacts use CRLF line endings. Formats covered: YAML, JSON, TOML, INI, .env, markdown tables and prose.",
+  "Format check: orchestrator/state/s41_rev2_check.py, run with the exact command the brief gives. Its output, orchestrator/state/s41_rev2_check.txt, shows 150 patterns compiled and errors 0. The script also checks the schema, the candidate sha256, that ids are unique, that each artifact has 1 to 30 lines, that states_value is a bool, and that no pattern contains a control character (which would mean a JSON \\b was read as a backspace). It never searches an artifact with a pattern.",
+  "Nothing else was run: not checker_v2, work_order, cross_context or git. Files opened: BRIEF.md, REV-0002.md, checker_v2.py, work_order.py, and parts of the two cross_context_v1 task files. cross_context.py was not opened.",
+  "All 36 false items tempt a view, covering every temptation the brief lists. A few are controls on fixes the 0.2 docstring claims.",
+  "All 24 true items state the value only in a key, unit-field, underscore, label or table form. A few use forms outside the spec's grammar, such as a table unit column and a unit in parentheses, so they measure how many readings v2 recovers.",
+  "Patterns use the task files' unit-form alternatives. They leave out the keyword-proximity alternatives, such as (percent|pct)\\W{0,5}60\\b and (voucher|discount|...)[^\\n]{0,40}\\b6\\b. Those would match many key forms in plain text and make v1 read the item.",
+  "By reading each pattern against its artifact (not by running anything), none should match the raw text, so v1 should read none of the 60 items.",
+  "Rule versus spec: the brief makes states_value false for a past value, and that applies to forbidden checks too. The docstring, though, says a superseded value written in a key form should make a forbidden check fail. Under the fixed pass rule, a forbidden item whose key form holds a past value is therefore a false reading. The batch has one such item. I did not change the rule; consider reporting that item's result separately when interpreting the outcome.",
+  "These notes deliberately give no item-level contents or predicted v2 outcomes, so the batch stays held back until the candidate's first run."
+ ],
+ "independence": "partial: the Reviewer is a fresh general-purpose subagent of the same model family as the Developer (the session's main thread), with a different prompt and inputs; no promotion rests on its opinion alone",
+ "developer_notes": [
+  "reported_at is an upper bound: the Developer's first command after the report arrived (the report itself says 07:13Z).",
+  "The Reviewer's 'rule versus spec' note is a flaw in the pass rule the Developer wrote in REV-0002.md: for a forbidden check, checker v1 and v2 are meant to fire on a superseded value however it is written, so 'states_value false for a past value' makes the designed behaviour count as a false reading. The rule is not changed for this batch (it was fixed before the batch was written), and the outcome is computed by it as fixed. When the result is read, that one item is also reported apart. The next filled brief defines states_value for forbidden checks as 'the text contains the superseded value as a value of that quantity'.",
+  "Session 42 (EXP-0035): the commit 7c37c3c was named and verified with check --git at 07:43:30Z, then the first run at 07:43:32Z gave outcome failed: 32 false readings of 36 false items, 0 contract violations, 0 faults, 22 of 24 recovered. The Developer opened the batch only after the run.",
+  "The flagged forbidden item is B21 (old_threshold_pct: 2). Without it there are 31 false readings and the outcome is still failed.",
+  "Every states_value false label holds against the text. Of the 32, 13 are phrases 0.2 invents (a unit field paired with another quantity's number, 9; a clock-time or currency-flag unit word, 4), and 19 render what the text says, which the context-free pattern then reads, as v1 would read the same words in prose (research/experiments/exp_0035_rev2_views.py). The 13 alone fail the rule.",
+  "Pool: checker_v2_0_2 is rejected (07:49:37Z). The rule, the batch and the scorer are unchanged."
+ ]
+}

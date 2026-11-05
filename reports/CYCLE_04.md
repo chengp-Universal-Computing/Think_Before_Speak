@@ -1,0 +1,675 @@
+# Cycle 04 report: Intensive Research, Stabilization & Delivery
+
+**Status: in progress.** Cycle 4, the last cycle of the 48-hour run, runs from
+2026-11-04T18:51:46Z to 2026-11-05T06:51:46Z (run `run-976d7098`). No session runs past
+06:51:46Z. Its plan is `research/decisions/ADR-0006-cycle4-plan.md` (proposed). Each runner
+session adds a "Runner session N" section below. ADR-0006 §8 asks for the summary to be written
+once, near the end of the cycle, and checked. At the cycle boundary the runner appends its
+measured record between `runner:begin` and `runner:end` markers.
+
+Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-hour window that
+`orchestrator/state/run_state.json` records for Cycle 4, 18:51:46Z to 06:51:46Z):
+- research_planning to 20:03:46Z;
+- implementation to 01:27:46Z;
+- testing_verification to 03:30:10Z;
+- self_improvement to 05:10:58Z;
+- git_checkpoint to 05:39:46Z;
+- report_next_cycle to 06:51:46Z.
+
+## Plan and owner input
+
+- **The plan** is ADR-0006. It is still **proposed** (line 3), and so are ADR-0004 and ADR-0005.
+  At 18:52Z on 2026-11-04 no file in the repository recorded an owner decision. Nothing approves
+  the values 0.2 promotion proposal (EXP-0042), so nothing owner-gated moves.
+- **Owner decisions pending:** the lists in `reports/CYCLE_03.md`'s "Owner decisions pending" and
+  ADR-0006's "Owner decisions this plan needs" (items 1 to 10).
+- **`cross_context_v3`: go** (session 55, about 18:55Z; ADR-0006 §3 gives the decision to the
+  research_planning session). Its 8 blind authors were launched by 18:59:00Z, 46 minutes before
+  the 19:45Z limit. It is pre-registered as EXP-0044.
+
+## Objectives (`orchestrator/cycles.json`, "4")
+
+| Objective | Where | State |
+|---|---|---|
+| Independent experiments | ADR-0006 §3; EXP-0044 | `cross_context_v3` pre-registered (session 55). Its analysis plan was hashed before any author was launched, and a fresh Reviewer's 23 findings are answered as amendments. 8 held-out tasks were authored blind, frozen and merged by 19:18:24Z, and none has been read. Not run: linker v2, the driver and every model call |
+| Optimize demonstrated bottlenecks | ADR-0006 §3 (linker v2); EXP-0045 | Linker v2 built on development data and frozen (session 57). Over the blind senders' workspaces it carried 65 values against linker v1's 44, at 1.243 times v1's characters (bound 1.25, fixed first). Wrong links fell from 23 to 9. Code review REV-0008 reported; held-back batch REV-0009 written for its first run in a later session |
+| Search for semantic fidelity failures | ADR-0006 §5 | Not started |
+| Fix regressions | ADR-0006 §7 | Start checks (sessions 55 and 56): 41 cases, 33 match, 6 needs local transcripts, 2 not reproducible, uncommitted inputs 0; no regression |
+| Browser compatibility | ADR-0006 §6 | Cannot be verified by a session (no JavaScript engine); static checks only |
+| Verify installation and recovery | ADR-0006 §6 | `docs/INSTALL.md` and the installation check `research/install_check.py` (session 55). On a working-tree export, 10 of 10 commands match. The suite in the export fails only the git-history test. The recovery drill's rerun and the release checks come at the freeze |
+| Final benchmark comparison | ADR-0006 §4 | Not started |
+| Document negative results and limitations | ADR-0006 §8 | Cycles 1 to 3 written in `reports/FINAL_RESEARCH_REPORT.md` (session 56), with its cost figures checked by a script; Cycle 4's are added in self_improvement |
+
+## Deliverables
+
+| Deliverable | Where | State |
+|---|---|---|
+| Final verified candidate | ADR-0006 §2 | Not started |
+| `reports/CYCLE_04.md` | this file | In progress |
+| `reports/FINAL_RESEARCH_REPORT.md` | ADR-0006 §8 | The Cycles 1 to 3 part is written (session 56). Its token and cost figures are checked by `research/experiments/final_report_numbers.py`, which the suite runs. Cycle 4's part is to come; the full draft is due 05:10:58Z |
+| Installation guide | `docs/INSTALL.md`, ADR-0006 §6 | Written and checked (session 55). Sections 5 and 6 (the extension, the drill) were not run by any session |
+| Release candidate | ADR-0006 §2 | HEAD at the code freeze (03:30:10Z), recorded with its SHA |
+
+## Runner session 55 (research_planning, from 18:51:55Z)
+
+- **Start.** The tree was clean at `353b404`, the runner's Cycle 3 checkpoint, tagged
+  `tbs-cycle-03`, on top of session 54's `59df30f`. The handoff (session 54's packet) matched
+  `git log` and the clock: it said session 55 would start in Cycle 4's research_planning, which
+  `date -u` confirmed (18:51:55Z).
+- **Owner input: none.** Line 3 of ADR-0004, ADR-0005 and ADR-0006 still says proposed, and no
+  file records an approval.
+- **The start check** (ADR-0006 §7): `python3 -m research.reproduce --require-committed`, from
+  18:52:05Z to 18:53:17Z, exit 0. It printed 41 cases: 33 match, 6 needs local transcripts and 2
+  not reproducible. Run-time inputs were 279 tree files opened by 33 runs, and uncommitted inputs
+  0. No regression.
+- **`cross_context_v3`: go, pre-registered as EXP-0044**
+  (`research/experiments/EXP-0044-cross-context-v3-preregistration.md`).
+  - **Why go:** linker v2 is to be built on tasks that have all been read, so without fresh tasks
+    it has no held-out test. The authors cost subagent tokens only, and Q9c (carried values on
+    arms 3L and 3L2) needs no model call.
+  - **Frozen at 18:58:23Z, before any author was launched:**
+    - the brief generator `research/experiments/exp_0044_briefs.py`, with 8 new domains and its
+      test;
+    - EXP-0034's template and task check, unchanged (same sha256 as `research/frozen.json`);
+    - the 8 briefs;
+    - the analysis plan `research/experiments/EXP-0044/analysis_plan.md` (sha256 `0caaeea7…`).
+
+    Unlike EXP-0034, whose plan was hashed 3 minutes after its launch, the plan existed before
+    any task did. The 10 new frozen files are in `research/frozen.json`: 166 entries then, 179 at
+    the session's end.
+  - **The authors:** 8 launched in one message, done by 18:59:00Z, with EXP-0034's prompt plus
+    one line, "Do not start subagents" (a stated deviation). The record's Authoring table gives
+    each author's time, tokens and counts, and each frozen sha256.
+    - **All 8 were accepted and frozen by 19:18:24Z,** 19 minutes after the launch. They took
+      848.5 to 1,154.0 s, and 1,129,765 tokens in all; the ledger misses them.
+    - Seven were accepted on their first checker run. H36's first run failed on the generic
+      JSON-array flag issue EXP-0034's Amendment 3 covers.
+    - **`heldout.json` was merged at 19:18:24Z** (sha256 `915f30f9…`, 8 tasks, 265,881 bytes). The
+      task check accepts it.
+    - **Amendment 3 (19:25:43Z) moved it,** byte for byte, to
+      `research/benchmarks/cross_context_v3/merged/`. Session 55 checked its own blindness claim
+      with count-only searches. A search with the glob `*.json` returned the merged file, because
+      the Grep tool's glob overrides `.ignore` for the files it names. It did not enter the
+      ignored `tasks/` folder.
+      - After the move, `*.json` and `**/*.json` searches return no v3 file.
+      - A bare `*` glob still enters the folder. The rule is to exclude it with
+        `!**/cross_context_v3/**`, which was checked.
+    - The 8 task files and `heldout.json` are in `research/frozen.json`, which now has 179
+      entries. Linker v2 may now be frozen, but no code may open the tasks before the addendum.
+    - **No session has read a v3 task's text.** The session saw counts, and the authors' replies,
+      which are kept git-ignored and not quoted.
+  - **A freeze tool for v3,** `research/experiments/exp_0044_freeze.py`, with 9 tests. It reuses
+    `exp_0034_freeze`'s `inspect` and `freeze` by import. Each task was frozen with `--only` and
+    the ids of the authors that had reported, so a file an author might still edit was never
+    frozen.
+  - **A fresh plan Reviewer,** launched at about 19:01Z from a brief hashed at 19:00:58Z
+    (`research/experiments/EXP-0044/plan_review_brief.md`). It reported at about 19:15Z (757.8 s,
+    161,573 tokens) with 23 ids: 7 high, 12 medium, 3 low, and one withdrawn. Its file is
+    `research/experiments/EXP-0044/plan_review.md`. Every finding was answered before any task
+    text was read:
+    - **Amendment 1 (19:12:49Z), before the first freeze,** closed two leak paths:
+      - a `.ignore` file holding `*` in `research/benchmarks/cross_context_v3/`, so searches skip
+        the committed tasks (P6). A Grep over `research/benchmarks/` then listed v2's task files
+        and none of v3's;
+      - the freeze tool now prints issue counts, not issue lines, which can quote held-out ids
+        (P8);
+      - the authors' replies are held-out text, kept only in a git-ignored file (P7).
+    - **Amendment 2** answers every finding. Among them:
+      - Q9's condition 4 is decided on the packets, as the ADR words it (P1);
+      - the size bound is in rendered characters, fixed now (P3);
+      - "better" needs a difference above `EPS` (P13);
+      - the held-out calls stay inside testing_verification, by 03:30:10Z, with a 02:30Z cut-off
+        for the v2 arms (P14);
+      - Q5 and Q6 are decided both on 3S (the replication) and, with the addendum, on 3S2 (P15);
+      - no code runs on the v3 tasks before the addendum (P22);
+      - one addendum only (P23).
+    - **P11:** the four product files EXP-0034 pinned but the registry did not list
+      (`tbs/packet02.py`, `tbs/resolver.py`, `tbs/canonical.py`,
+      `research/benchmarks/paired_handoff.py`) are now in `research/frozen.json`.
+- **Implementation, priority 1 (ADR-0006 §11), started while the authors ran:**
+  - **`docs/INSTALL.md`,** the installation guide: requirements, getting the code, the
+    `python3 -m tbs` walkthrough with real outputs, the tests, the gates and the harness, the
+    extension, and a SIGKILL drill runbook for the owner. The runbook and the extension steps are
+    marked as not run by any session.
+    - The walkthrough ran twice, each time in a new empty folder, and printed the same bytes.
+    - **Found on the way:** `render --compact` has no effect on a 0.2 packet. The 0.2 path in
+      `tbs/cli.py` does not read the flag. The guide states this; the code is unchanged.
+  - **The installation check,** `research/install_check.py`, with 12 tests in
+    `tests/test_install_check.py`.
+    - It exports a commit with `git archive` (or, with `--worktree`, the files the next commit
+      would hold), runs the guide's `console` commands there and compares their output. With
+      `--suite` it also runs the unit tests and names the ones that fail.
+    - It prints what it cannot check: the `no_secrets` and `file_size` gates, the extension and
+      the drill.
+    - One of its tests runs the real guide against the current `tbs/` package, so the guide
+      cannot drift from the code without failing the suite.
+    - **`--worktree --suite`, 19:10:59Z to 19:14:06Z:** 10 of 10 commands match. The suite in the
+      export ran 1,212 tests, with 1 failure and 1 skipped. The failure is
+      `tests.test_pool.RepositoryPoolTest.test_committed_pool_holds`: `research.pool check` calls
+      `review.git_probe`, which needs git history, and an export has none. That is the one test
+      ADR-0006 §6 asks the check to name.
+  - **The README's status line** ("Cycle 1 prototype") is updated, and links the guide.
+- **Final checks, on the final tree** (session 55's files uncommitted until the runner commits
+  them). A first full chain, 19:19:45Z to 19:24:02Z, passed. It was rerun because Amendment 3
+  then changed `exp_0044_freeze.py` and two tests. The rerun's results:
+  - `python3 -m research.reproduce`, 19:27:01Z to 19:28:13Z, exit 0. It printed 41 cases: 33
+    match, 6 needs local transcripts and 2 not reproducible. Run-time inputs were 279 tree files
+    opened by 33 runs, and uncommitted inputs 0, so no case reads a file this session added or
+    changed.
+  - `python3 -m gates check`, to 19:31:15Z, exit 0, all 5 gates passed:
+    - `evaluator_integrity`: protected files match the pin;
+    - `no_secrets`: clean;
+    - `file_size`: ok;
+    - `unit_tests`: 1,212 tests OK (skipped=1). The skipped test is the JavaScript parity test,
+      run only with `TBS_JS_ENGINE`;
+    - `benchmark_non_regression`: F1 0.9388, equal to the champion.
+  - `python3 -m research.frozen check`: ok, 179 entries. `research.pool check`: ok, 7
+    candidates. `research.review check --git`: ok, 7 records.
+  - `python3 -m research.install_check --worktree`: 10 of 10 commands match, on 738 files.
+  - After these checks, only this report changed. No test reads it, and the harness run above
+    shows that no case does either.
+- **Cost.** No experiment model calls. Nine subagents, which the ledger misses: the 8 authors
+  (1,129,765 tokens) and the plan Reviewer (161,573 tokens). The session did not end its turn
+  before its final reply, so its ledger row should be whole.
+- **Searches.** Every content search this session ran fits one of three cases:
+  - it predates the `.ignore` file, when no v3 task existed in the tree;
+  - it skipped `research/benchmarks/cross_context_v3/` (Amendment 1, P6);
+  - it was one of the probes that tested the `.ignore` (Amendment 3). Two of those, with the
+    globs `*.json` (before the move) and `*`, reached v3 files. They were count-only searches for
+    the schema string, and printed file paths and match counts, no content.
+
+## Runner session 56 (research_planning into implementation, from 19:35:34Z)
+
+- **Start.** The tree was clean at `32b33a2`, session 55's commit. `git log --decorate` showed
+  the local remote-tracking ref `origin/dev/tbs-autonomous-research` at the same commit. The handoff
+  (session 55's prose; the packet says the same) matched `git log` and the clock: `date -u`
+  printed 19:35:34Z, in research_planning, which ends at 20:03:46Z.
+- **Owner input: none.** Line 3 of ADR-0004, ADR-0005 and ADR-0006 still says proposed, and no
+  file records an approval.
+- **The start check:** `python3 -m research.reproduce --require-committed`, 19:35:44Z to
+  19:36:58Z, exit 0. It printed 41 cases: 33 match, 6 needs local transcripts and 2 not
+  reproducible. Run-time inputs were 279 tree files opened by 33 runs, and uncommitted inputs 0.
+  No regression.
+- **The installation check on HEAD** (handoff step 3.1): `python3 -m research.install_check --ref
+  HEAD --suite`, 19:37:25Z to 19:40:30Z, on `git archive` of `32b33a2`. 10 of 10 commands match.
+  The suite in the export ran 1,212 tests, with 1 failure and 1 skipped. The failure is again
+  `tests.test_pool.RepositoryPoolTest.test_committed_pool_holds`, which needs git history. The
+  check exits 1 for that failure. It names the gates and steps it cannot check, as session 55's
+  run did. So on a committed export the result equals session 55's working-tree result.
+- **The task: the final report's Cycles 1 to 3 part, with a script that checks its figures**
+  (ADR-0006 §8; §11 ranks the final report second, after the release checks and the guide). It
+  was chosen over linker v2 (ranked sixth). But linker v2's path to the EXP-0044 addendum takes
+  several sessions, and the addendum is due by 02:30:00Z. So this session's handoff asks the next
+  session to start it.
+  - **`reports/FINAL_RESEARCH_REPORT.md`** (new): the question; what TBS is, as built; what was
+    verified; negative and null results; limitations; costs; owner decisions; how to reproduce;
+    and a Cycle 4 placeholder.
+    - Each statement comes from a cycle report's summary or the record it cites.
+    - **"What was verified" states ADR-0006 §1's yardstick and splits the evidence in two.** One
+      table lists the results with a harness case, each with its case names and its evaluator
+      and review history. A list gives Cycle 1's results, which have records but no harness case.
+    - No result is called verified that has no reproduction case.
+  - **`research/experiments/final_report_numbers.py`** (new), with 18 tests in
+    `tests/test_final_report_numbers.py`. It reads only the report's "## Costs" section, and
+    checks:
+    - each row of the sessions table (cycle, sessions, complete count, ledger tokens, the share
+      the ledger misses, dollars);
+    - each row of the experiment-calls table (records range, the experiments with calls, calls,
+      errors, input and output tokens, dollars);
+    - the total-recorded-use, ledger and smoke-run sentences.
+
+    A finished cycle's row must cover all of its sessions; the ledger's last cycle may be given in
+    part, so later ledger rows do not break the committed report. Single-cycle record ranges must
+    follow each other. The total must name the widest rows' sessions and records.
+    - **Its tests pin it to the cycle reports' own figures.** These are the complete counts and
+      ledger tokens of sessions 1 to 23, 25 to 37, 41 to 52, 1 to 37 and 1 to 52, and the call
+      totals of EXP-0001 to EXP-0022 and EXP-0001 to EXP-0043.
+    - **Each of the 75 checked groups, changed by one digit, is caught.**
+    - A dropped experiment, a gap between record ranges, and a session whose dollars differ from
+      its ledger row are each caught.
+    - Later sessions and experiments leave the committed report valid.
+  - **The usage audit was rebuilt** with sessions 53 to 55: `python3 -m
+    research.experiments.session_usage --out orchestrator/token_ledger/cost_state_audit.json`
+    (first to a scratch file). It wrote 55 sessions and printed `consistent`. The 52 earlier
+    entries are unchanged, compared entry by entry.
+  - **The figures, from `final_report_numbers`** (sessions 1 to 54 are Cycles 1 to 3 in the
+    ledger's `cycle` field). The complete count was 319,487,693, 647,732,580 and 1,137,499,442
+    tokens for Cycles 1, 2 and 3. The ledger misses 13.3%, 58.3% and 54.1% of them, and 49.2% in
+    all. The dollars were $992.57 in all. Experiment calls: 2,316, USD 29.26. Total recorded use:
+    2,120,969,836 tokens (35.3% of the 6B soft ceiling), $1021.84.
+    `python3 -m research.experiments.final_report_numbers` printed `11 claims checked` and
+    `consistent` at 19:44:45Z.
+  - **A test defect, found and fixed before the final run.** As first written, one test built its
+    Cycle 4 row from every Cycle 4 session in the ledger. When the runner adds session 56's row,
+    the audit will still lack that session, so the test would have errored in session 57's gates.
+    The test now uses explicit sessions. A new test covers exactly that state: a ledger row the
+    audit does not hold yet leaves the committed report valid.
+- **A fresh fact-check of everything except Costs** (one general-purpose subagent, launched at
+  about 19:49Z and reported at about 19:58Z: 566.5 s, 73 tool uses, 175,824 tokens; the ledger
+  misses them).
+  - Its brief, `orchestrator/state/s56/fc_brief.md` (git-ignored), gave it the report, the cycle
+    reports and the records to compare against. It was not told the Developer's own concerns.
+  - It forbade the v3 paths and every glob that matches folder names, and told it to start no
+    subagents and make no model calls. It reported that it opened nothing under those paths.
+  - It found 14 problems, K1 to K14, none in a figure of Costs, which it did not check. Session 56
+    applied all 14. It applied them to a git-ignored copy while the checker was still reading, and
+    copied the copy back after its reply. The session had already fixed K1 on its own
+    read-through, at about 19:52Z, after the checker had read the first version. It fixed three
+    other passages then: values 0.2's row (now "no loss", with the 16% for sender-built packets),
+    Cycle 1's ceiling sentence (now scoped to the experiments that compared forms), and a new
+    sentence saying that not every row meets all three conditions.
+
+  | Id | Finding | Applied |
+  |---|---|---|
+  | K1 | "covers EXP-0023 to EXP-0043": EXP-0037 and EXP-0038 have no harness case | Names both exceptions |
+  | K2 | "each cycle report's Plan and owner input": Cycle 1's report has no such section | Cites `CYCLE_02.md` to `CYCLE_04.md` |
+  | K3 | The yardstick is ADR-0005 §1 (session 38); ADR-0006 §1 added the harness-case clause, so it is not a restatement | Both named, with their sessions |
+  | K4 | Cycle 3's "median 2.8 times" is the ratio of two medians over pairs from different senders; the same-sender measure, comparable with 1.07 and 1.75, is 3.39 (n = 2) | Same-sender ratios for all three cycles; the 2.8 described as what it is |
+  | K5 | Values-only 0.1's batch failure and rejection are in EXP-0040, not EXP-0039 | Cites EXP-0040 |
+  | K6 | EXP-0034's Q4 is reproduced by EXP-0034/extra, not /heldout | Case corrected |
+  | K7 | The harness row sat in the table of results with a reproduction case, but the harness has no case | Moved beside the drill, under a heading saying neither has a case |
+  | K8 | Not every Cycle 1 experiment has a driver or per-call rows | Per-call rows for EXP-0003 to EXP-0021 only |
+  | K9 | "each fact-checked when it was written": Cycle 1's was checked by sessions 14 to 24, Cycle 2's by session 39 | Names who checked each |
+  | K10 | H-0005 was tested on elicitation, not handoffs | Six on handoffs, H-0005 on elicitation |
+  | K11 | "Nothing here is new evidence" overlooked session 56's start check and audit rebuild | Both named as exceptions |
+  | K12 | The status said the fact-check is in testing_verification; this one ran in research_planning | Says this session's check ran, and ADR-0006 §8's is still to come |
+  | K13 | "none occurs on the tested packets" read as REV-0007's batch; the source says EXP-0039's 62 packets | Scoped to the 62 packets, with the batch's coverage stated |
+  | K14 | "28 of 30 ... mislinks (8)" is the failure review's manual count, not a harness case, and is 8 values from one mislink | Marked as the failure review's; reworded. The EXP-0024 row's failure-review sentence is marked the same way |
+
+  After the copy-back, `final_report_numbers` printed `consistent` again (19:58:48Z), and the
+  checker's 18 tests passed.
+- **Final checks, on the final tree** (session 56's files uncommitted until the runner commits
+  them). An earlier gates run, before the fact-check's edits, passed too (19:53:40Z to 19:56:45Z).
+  - `python3 -m research.reproduce`, 19:59:38Z to 20:00:50Z, exit 0. It printed 41 cases: 33
+    match, 6 needs local transcripts and 2 not reproducible. Run-time inputs were 279 tree files
+    opened by 33 runs, and uncommitted inputs 0. So no case reads a file this session added or
+    changed, the rebuilt audit included.
+  - `python3 -m gates check`, to 20:03:54Z, exit 0, all 5 gates passed:
+    - `evaluator_integrity`: protected files match the pin;
+    - `no_secrets`: clean;
+    - `file_size`: ok;
+    - `unit_tests`: 1,230 tests OK (skipped=1), session 55's 1,212 plus this session's 18;
+    - `benchmark_non_regression`: F1 0.9388, equal to the champion.
+  - `python3 -m research.frozen check`: ok, 179 entries. `research.pool check`: ok, 7 candidates.
+    `research.review check --git`: ok, 7 records.
+  - `python3 -m research.install_check --worktree`: 10 of 10 commands match, on 741 files, exit 0.
+  - After these checks, only this report changed. No test reads it, and the harness run above
+    shows that no case does either.
+- **Cost.** No experiment model calls. One subagent, the fact-checker, which reported 175,824
+  tokens; the ledger misses them. The session did not end its turn before its final reply, so its
+  ledger row should be whole.
+- **Searches.** Every content search this session ran skipped
+  `research/benchmarks/cross_context_v3/`. Each used Grep with no glob, a glob that names files
+  (`*.py`, `*.md`, `EXP-0042-*.md`) or the negated glob `!**/cross_context_v3/**`, and no v3 file
+  appeared in any result. No v3 task, and no author's reply, was opened. The fact-checker's brief
+  forbade those paths, and it reports opening nothing there.
+
+## Runner session 57 (implementation, from 20:08:44Z)
+
+- **Start.** The tree was clean at `6e2d7b0`, session 56's commit, with the local
+  remote-tracking ref at the same commit. Session 56's packet matched `git log` and the clock
+  (`date -u` printed 20:08:44Z, in implementation, which ends at 01:27:46Z).
+- **Owner input: none.** Line 3 of ADR-0004, ADR-0005 and ADR-0006 still says proposed, and no file
+  records an approval.
+- **The start check:** `python3 -m research.reproduce --require-committed`, exit 0 by 20:10:15Z.
+  It printed 41 cases: 33 match, 6 needs local transcripts and 2 not reproducible. Run-time inputs
+  were 279 tree files opened by 33 runs, and uncommitted inputs 0. No regression.
+- **The task: linker v2** (ADR-0006 §3; §11 ranks it sixth). It was started now because its path
+  to EXP-0044's addendum, due by 02:30:00Z, needs a batch committed in one session and run in a
+  later one. Record: `research/experiments/EXP-0045-linker-v2.md`.
+  - **The measures and the size bound came first** (§1, hashed at 20:14:29Z, before any v2 code;
+    byte copy `research/experiments/EXP-0045/record_at_bound.md`). Only the controls had been
+    measured. The bound: pooled rendered characters at most 1.25 times linker v1's, over the same
+    tasks and workspaces. For EXP-0044 it reads: arm 3S2's pooled characters over the 8 tasks at
+    most 1.25 times arm 3S's.
+  - **The candidate,** `tbs/candidates/linker_v2.py`, adds descriptions before v1's rule 6. A
+    description's head links the concept whose best label shares at least two of its words. A
+    description with an entry is covered whole, so a source named in its tail is never linked.
+    Its compile function is a new file, `tbs/candidates/packet02_linker_v2.py`. Linker v1 is the
+    control, unchanged.
+  - **Three measured versions; the third was frozen at 20:23:31Z.** On development data only
+    (EXP-0024's 10 tasks and EXP-0034's 14, with the 14 blind senders' workspaces), by the
+    record's rule:
+
+    | Group | Carried, v1 to v2 | Size ratio (bound 1.25) |
+    |---|---|---|
+    | EXP-0024, authors' workspaces | 55 to 58 | 0.9494 |
+    | EXP-0034, authors' workspaces | 57 to 65 | 1.0120 |
+    | EXP-0034, senders' workspaces | 44 to 65 | 1.2430 |
+
+    On the 24 labelled tasks, correct links rose from 87 to 96 and wrong links fell from 23 to 9.
+    Linker v1's rows reproduce the registered Q4 details. The size margin on the senders'
+    workspaces is thin. These are development numbers, not a test.
+  - **Frozen:** pool entry `linker_v2` at `frozen` (`research.pool check`: ok, 8 candidates);
+    `research/frozen.json` lists linker v2, its compile function and the batch scorer (182
+    entries).
+  - **Blindness:** no v3 task, author reply or `exp_0044_briefs.py` was opened; every search
+    skipped the v3 folder. `heldout.json` (`915f30f9aa0c...`) was merged before the freeze.
+- **Its code review and held-back batch** (ADR-0006 §3), both by fresh general-purpose subagents
+  launched at about 20:27Z in one message. Their briefs were hashed at 20:26:39Z, and each prompt
+  named only its brief. Neither started subagents.
+  - **REV-0008, the code review,** reported at 20:38:28Z (692 s, 57 tool uses, 136,829 tokens):
+    11 findings. The Developer reproduced all of them on the frozen file
+    (`research/experiments/exp_0045_rev_repro.py`, 16 of 16 deterministic cases, pinned by a test;
+    F8's timing too). None is fixed. Two are high: F1, an undocumented possessive cut that makes
+    "the project's" the whole head, and F2, heads that take in verbs, so a second concept named in
+    the tail is never linked. The domain check found no word of the 8 held-out domains in any rule
+    or word list. It found two borderline words in docstring examples (F9 and F10). The pool
+    entry is at `reviewed`, and its `next` lists the fixes for a v2.1.
+  - **REV-0009, the batch,** reported at 20:37:43Z (645 s, 14 tool uses, 130,377 tokens). The
+    Developer hashed it at 20:37:44Z without opening it: 38 items (22 spec, 16 meaning), 35
+    require and 17 forbid entries, and 67 mentions (51 defined, 16 gaps), sha256 `688d72dedab1...`.
+    Tier `committed`; its first run is for session 58 or later. Its scorer,
+    `research/review/linker_batch.py`, was written from the brief before the batch existed (10
+    tests), and is listed in `research/frozen.json` with the batch (183 entries).
+    - The pass rule, fixed by the brief: no fault; no miss or leak on the spec items; and, pooled
+      over the meaning items, no more wrong links and no fewer correct links than linker v1.
+    - The writer disclosed a tilt that favours any linker that covers descriptions: person
+      concepts carry first-name aliases, which v1 links inside descriptions.
+    - It also disclosed that it read the candidate file to line 140, past the docstring.
+  - **For EXP-0044:** the addendum needs `batch_passed`, and it is due by 02:30:00Z. If the batch
+    fails, a dated note drops arms 3L2 and 3S2. A v2.1 would need its own freeze, review and
+    committed batch before then.
+- **Also drafted:** `RELEASE_NOTES.md` (ADR-0006 §2), stating what is in the release, where the
+  evidence is, the draft defaults and the known limits. `tbs.__version__` is still `0.1.0`. Every
+  harness case imports `tbs/__init__.py`, so the bump is left for the start of a session, after
+  its start check.
+- **An early full suite** (20:33Z to 20:36:25Z): 1,259 tests OK (skipped=1), session 56's 1,230
+  plus this session's 29.
+- **Final checks, on the final tree** (session 57's files uncommitted until the runner commits
+  them):
+  - `python3 -m research.reproduce`, 20:40:10Z to 20:41:23Z, exit 0. It printed 41 cases: 33
+    match, 6 needs local transcripts and 2 not reproducible. Run-time inputs were 279 tree files
+    opened by 33 runs, and uncommitted inputs 0. So no case reads a file this session added or
+    changed.
+  - `python3 -m gates check`, to 20:44:29Z, exit 0, all 5 gates passed: `evaluator_integrity`,
+    `no_secrets`, `file_size`, `unit_tests` (1,259 tests OK, skipped=1) and
+    `benchmark_non_regression` (F1 0.9388, equal to the champion).
+  - `python3 -m research.frozen check`: ok, 183 entries. `research.pool check`: ok, 8 candidates.
+    `research.review check --git`: ok, 9 records.
+  - `python3 -m research.install_check --worktree`: 10 of 10 commands match, on 759 files, exit 0.
+  - After these checks, only this report changed. No test reads it, and the harness run above
+    shows that no case does either.
+- **Cost.** No experiment model calls. Two subagents, the Reviewers, reported 136,829 and 130,377
+  tokens; the ledger misses them. The session did not end its turn before its final reply, so its
+  ledger row should be whole.
+- **Searches.** Every content search this session ran skipped
+  `research/benchmarks/cross_context_v3/`. Each used Grep with no glob, or on named files, and no v3
+  file appeared in any result. Glob lists file names only, and it returned no v3 file. The session
+  opened no v3 task, no author reply and not `exp_0044_briefs.py`. The code Reviewer read `PLAN` there, as
+  its brief allowed. The batch writer opened nothing on the held-out paths.
+
+## Runner session 58 (implementation, from 20:49:09Z)
+
+- **Start.** Session 57's commit `fa72285` was on top, at the remote-tracking ref, and the tree was
+  clean. **Owner input: none.** Line 3 of the three ADRs still says proposed, and there is no
+  approval file.
+- **The start check:** `python3 -m research.reproduce --require-committed`, 20:49:32Z to 20:50:45Z,
+  exit 0. It printed 41 cases: 33 match, 6 needs local transcripts and 2 not reproducible. There
+  were 279 run-time inputs and 0 uncommitted inputs.
+- **REV-0009, linker v2's held-back batch, passed on its first run** (20:51:02Z, the registered
+  command). The batch had been committed in `fa72285eb9da` (20:49:02Z), and that commit was named
+  in its record before the run. The batch was not opened before the run.
+  - 38 of 38 items were valid: 22 spec and 16 meaning.
+  - On the spec items there were no misses, no leaks and no faults.
+  - On the meaning items, correct links were 27 against linker v1's 16, and wrong links 5 against
+    v1's 24. No meaning item was worse on either count.
+  - The writer's disclosed tilt still holds: first-name aliases add to v1's wrong links.
+  - REV-0008's F1, F2 and F11 stand unfixed. The batch does not test them.
+- **The pool:** `linker_v2` took the step `batch_passed` at 20:51:38Z and `preregistered` at
+  20:54:25Z.
+- **EXP-0044's one addendum (Amendment 4),** written from 20:53:37Z, before any EXP-0044 model call
+  and the 02:30:00Z cut-off.
+  - It states linker v2's sha256 (`1b2dfc92bc38...`) and its compile function's
+    (`91718f184b4b...`).
+  - It quotes EXP-0045 §1's size bound unchanged.
+  - It runs v2 as frozen (P23).
+  - It came before the driver, against P4's numbering; the record states why. EXP-0045 §6 records
+    the run.
+- **The EXP-0044 driver** (`research/experiments/exp_0044.py`, reusing `exp_0034.py` by import).
+  - It was written and tested on stand-in tasks, with no v3 task loaded.
+  - A fresh Reviewer reviewed it (490 s, 44 tool uses, 154,291 tokens; record
+    `research/experiments/EXP-0044/driver_review.md`).
+  - Its 9 findings included two high ones. D1: `worksheet` printed every held-out required check
+    before the gold run. D2: a mixed dev and held-out task list skipped every held-out gate.
+  - D1 to D8 were fixed in version 2, each with a regression test (39 tests). D9, one process per
+    output folder (inherited), is stated, not changed.
+  - The driver refuses every held-out command until the EXP-0044 record states its sha256 and the
+    analysis code's (step 5a). Neither is registered yet.
+- **The analysis code** (`research/experiments/exp_0044_analysis.py`) holds the questions and the
+  report assembly in one file.
+  - Q9 and Q9L have the four conditions. Q5r/Q5v2, Q6r/Q6v2 and Q1r/Q1s are covered, with P16's
+    per-question completeness, MIN_TASKS 7 and seed 44.
+  - A second fresh Reviewer (482 s, 53 tool uses, 156,266 tokens; record
+    `research/experiments/EXP-0044/analysis_review.md`) found the Q9 conditions, the P15
+    parameterisation and the P16 gating correct, and D1 to D8 fixed.
+  - It made 12 findings. Three are medium:
+    - A8: before the gold runs, the report listed every required check id.
+    - A1: `--no-v2` was not tied to the record.
+    - A2: a later pool step made the report raise.
+  - A1 to A4, A6 to A8, A11 and A12 are fixed in version 2 (33 tests, including a seven-task run
+    whose verdicts decide).
+  - A5, A9 and A10 are stated in the EXP-0044 record. The main one: Q9's size and forbidden
+    conditions have no minimum number of tasks with packets.
+- **Not done, for session 59:** the dev run on D11 and D12, its pipeline review, and the
+  registration (step 5a). Neither file's sha256 is in the EXP-0044 record yet, because the
+  driver reads that record to open the held-out phases. No EXP-0044 model call has been made.
+- **An early full suite** (21:18:00Z to 21:21:16Z): 1,318 tests OK (skipped=1).
+- **Final checks, on the final tree** (this session's files uncommitted until the runner commits
+  them):
+  - `python3 -m research.reproduce`, 21:27:54Z to 21:29:06Z, exit 0. It printed 41 cases: 33
+    match, 6 needs local transcripts and 2 not reproducible. There were 279 run-time inputs and
+    0 uncommitted inputs.
+  - `python3 -m gates check`, 21:29:06Z to 21:32:43Z, exit 0. All 5 gates passed:
+    `evaluator_integrity`, `no_secrets`, `file_size`, `unit_tests` (1,331 tests OK, skipped=1)
+    and `benchmark_non_regression` (F1 0.9388, equal to the champion).
+  - The registry checks were all ok: `research.frozen check` (183 entries), `research.pool check`
+    (8 candidates) and `research.review check --git` (9 records).
+  - `python3 -m research.install_check --worktree`: 10 of 10 commands match, on 768 files.
+  - After these checks only this report changed.
+- **Cost.** There were no EXP-0044 model calls and no other experiment calls. Two subagents, the
+  Reviewers, reported 154,291 and 156,266 tokens; the ledger misses them. The session never
+  ended its turn before its final reply, so its ledger row should be whole.
+- **Searches.** Every content search skipped `research/benchmarks/cross_context_v3/`: Grep ran with
+  no glob or on named files, and no v3 file appeared in any result. The session opened no v3
+  task, no author reply and not `exp_0044_briefs.py`. It did read the EXP-0044 record's list of
+  the 8 domains, which is not task text (P21). Both Reviewers opened nothing on the held-out paths.
+
+## Runner session 59 (implementation, from 21:37:30Z)
+
+- **Start.** Session 58's commit `d8d98a7` was on top, at the remote-tracking ref, and the tree was
+  clean. **Owner input: none.** Line 3 of ADR-0004, ADR-0005 and ADR-0006 still says proposed,
+  and there is no approval file.
+- **The start check:** `python3 -m research.reproduce --require-committed`, 21:37:50Z to
+  21:39:03Z, exit 0. It printed 41 cases: 33 match, 6 needs local transcripts and 2 not
+  reproducible. There were 279 run-time inputs and 0 uncommitted inputs.
+- **The version:** `tbs.__version__` is `0.2.0rc1`, by 21:39:32Z (ADR-0006 §2). It moved after the
+  start check and before EXP-0044's dev run, so the dev run and the held-out run import the same
+  `tbs/__init__.py`. `RELEASE_NOTES.md` was updated: the version, linker v2's passed batch, and the
+  installation check's skipped test.
+- **EXP-0044's dev run (step 5), 21:39:51Z to 21:41:57Z,** on D11 and D12, with fresh material:
+  - 32 calls, USD 0.814559 of the USD 10 cap, with no error, no missing material and no skipped
+    job;
+  - both senders and both writers were accepted on their first call;
+  - 28 receiver rows;
+  - `call_costs` reports EXP-0044 as 32 calls, and its audit is clean.
+  - A new summary, `research/experiments/exp_0044_dev.py` (4 tests), runs the registered analysis
+    functions on the dev rows; nothing on dev decides anything.
+  - On dev, haiku's arm 3S2 passed 13 of 14 required checks against arm 3S's 8 of 14. Q9's
+    condition 4 fails there: 3S2's packets match 11 forbidden patterns against 3S's 6, as P18
+    stated before any data.
+  - Record: the EXP-0044 record's section "The dev run (step 5; session 59 …)".
+- **The pipeline review** of the dev run (`research/experiments/EXP-0044/pipeline_review.md`):
+  - A fresh Reviewer was launched at about 21:42:20Z and reported at about 21:52Z (575.9 s, 59
+    tool uses, 193,969 tokens). It found nothing high.
+  - **V2 (medium):** a call's error string can hold part of a reply, and the driver logged it. On
+    held-out input before the gold verdicts, that would show held-out text. **Fixed in the
+    driver's version 3:** held-out phases log the error by its length only. Two regression tests
+    were added; the driver's tests are now 41.
+  - V1, V3, V5 and V6 (low) are stated, not changed. V4 (low), linker v2's visible mistakes on
+    dev, is reported under P23.
+- **Registration (step 5a) at 21:54:31Z,** before step 6 and any held-out call:
+  - `exp_0044.py` version 3: `90cfb5ab014e…`;
+  - `exp_0044_analysis.py` version 2: `ba0be9021384…`;
+  - both full sha256 are in the EXP-0044 record's section "Registration (step 5a …)", and both
+    files are in `research/frozen.json` (185 entries);
+  - `python3 -m research.experiments.exp_0044 pins` then printed `"problems": []` and
+    `"registration": []`.
+  - The held-out steps (validity, senders and writers, material, gold, worksheet and verdicts,
+    receivers, analysis) are for testing_verification, from 01:27:46Z on 2026-11-05. Every
+    held-out call must finish by 03:30:10Z.
+- **The installation check's git-history test** (ADR-0006 §6):
+  - `tests.test_pool.RepositoryPoolTest.test_committed_pool_holds` is now skipped where the tree
+    has no `.git`, with that reason.
+  - `research.install_check --suite` now runs the suite verbosely and names every skipped test
+    with its reason (3 new tests).
+  - `python3 -m research.install_check --worktree --suite`, 21:50:10Z to 21:53:53Z, exit 0: 10 of
+    10 commands match on 782 files, and the suite in the export ran 1,338 tests, `OK
+    (skipped=2)`, both skips named. Before this change, the same command exited 1 with one
+    failure.
+- **The records manifest** (ADR-0006 §10), `research/records_manifest.py` (6 tests):
+  - It lists the git-ignored files the records rest on, by path, size and sha256, with no
+    content: the runner's state, log and session records; the handoff files; EXP-0044's authors'
+    replies (hashed, never printed); and the Reviewers' and fact-checkers' working files.
+  - It refuses any held-out path.
+  - The first snapshot, `research/records_manifest.json`, lists 570 files. A test confirms with
+    git that every one is ignored and untracked.
+  - Live files change every session, so the final session rebuilds it.
+- **Harness defect R4 fixed** (ADR-0006 §7; `research/experiments/EXP-0037/review.md`, "R4 fixed").
+  - Before the fix, a sandboxed driver could change or delete other files of its copy, and the
+    case still matched.
+  - `_execute` now hashes the whole copy before and after the driver runs. Any other change
+    makes the case `differs`, and `capture` refuses.
+  - The fix has a test (`test_a_sandboxed_driver_may_not_change_other_files_of_its_copy`) and a
+    mutant (R4: 51 mutants now).
+  - Run alone, the mutant was caught by that test. Both sandboxed real cases still match.
+  - The full mutation run is for testing_verification (§7).
+  - Still open: the loose links of W1 to W3, W11's last one, and the freeze of the captures not
+    yet frozen.
+- **A first final-check chain** ran from 21:59:32Z to 22:04:27Z and passed. The unit_tests gate
+  ran 1,346 tests, OK. It was rerun because the R4 fix then changed the harness.
+- **Final checks, on the final tree** (this session's files uncommitted until the runner commits
+  them), 22:08:40Z to 22:13:35Z:
+  - `python3 -m research.reproduce`, to 22:09:52Z, exit 0. It printed 41 cases: 33 match, 6
+    needs local transcripts and 2 not reproducible. There were 279 run-time inputs.
+    - Uncommitted inputs were 2: `research/reproduce/__init__.py` and `tbs/__init__.py`, both
+      changed by this session. They clear when the runner commits.
+  - `python3 -m gates check`, to 22:13:32Z, exit 0. All 5 gates passed: `evaluator_integrity`,
+    `no_secrets`, `file_size`, `unit_tests` (1,347 tests OK, skipped=1) and
+    `benchmark_non_regression` (F1 0.9388, equal to the champion).
+  - The registry checks were all ok: `research.frozen check` (185 entries), `research.pool check`
+    (8 candidates) and `research.review check --git` (9 records).
+  - `python3 -m research.install_check --worktree`: 10 of 10 commands match, on 786 files.
+  - `python3 -m research.experiments.exp_0044 pins` printed `"problems": []` and
+    `"registration": []`.
+  - After these checks, only this report changed. No test reads it.
+- **Cost.**
+  - EXP-0044's dev run: 32 model calls, USD 0.814559.
+  - One subagent, the pipeline Reviewer, reported 193,969 tokens; the ledger misses them.
+  - The session never ended its turn before its final reply, so its ledger row should be whole.
+- **Searches.** Every content search skipped `research/benchmarks/cross_context_v3/`. Grep ran with
+  no glob, on named files, or with the negated glob `!**/cross_context_v3/**`. Glob and `ls`
+  listed file names only.
+  - The session opened no v3 task, no author reply, not `exp_0044_briefs.py` and no author
+    brief.
+  - The records manifest hashes `orchestrator/state/s55/author_replies.md` without printing it.
+  - The pipeline Reviewer opened nothing on the held-out paths.
+
+## Runner session 60 (implementation, from about 22:18Z)
+
+- **Start.** Session 59's commit `51d1894` was on top, at the remote-tracking ref, and the tree was
+  clean. **Owner input: none.** Line 3 of ADR-0004, ADR-0005 and ADR-0006 still says proposed.
+- **The start check:** `python3 -m research.reproduce --require-committed`, 22:18:56Z to
+  22:20:09Z, exit 0. It printed 41 cases: 33 match, 6 needs local transcripts and 2 not
+  reproducible. There were 279 run-time inputs and 0 uncommitted inputs.
+- **The last known harness defects of ADR-0006 §7 are closed** (`research/experiments/EXP-0037/review.md`,
+  "W1 to W3 and W11 linked; the last captures frozen"). Each has a test and a mutant, no capture
+  was re-captured, and no driver changed.
+  - **W11's last probe and W2's two rows.** EXP-0027/mutations' rows at 4 and 1 are linked to
+    session 49's reruns on committed trees, which `EXP-0037/review.md` line 280 records. The row
+    at 4 changed to 0, the third review's probe, now fails the links.
+  - **W2's 54 reject lines.** A count on EXP-0029 line 312 requires 54 lines that say the reject
+    did not load. A test requires their names to be the conformance file's rejects, in order.
+  - **W1.** A test ties call-costs' rows and total to EXP-0024 line 1275 (1,731 calls, USD 18.62)
+    and EXP-0034's row. The reviews' probes, a row changed from 108 to 999 calls and the total
+    changed from USD 27.53 to 99.99, now fail.
+  - **W3.** A test shows that the case writers' `"added": []` follows from their code and the
+    committed conformance file.
+  - **Still unlinked:** each reject line's error text, each early call-cost row's own figures
+    (only their sums are linked), the token totals and the smoke row.
+  - **The 9 captures not yet frozen are frozen,** by the sha256 the records already stated, each
+    equal to its file. All 20 captures are now in `research/frozen.json` (194 entries,
+    `ok: 194 entries, 0 problems`). The links of the four captures added in sessions 50 and 52
+    have had no review.
+  - **Tests and mutants.** The harness's three test modules ran 78 tests OK (3 new). The six new
+    or changed mutants, run alone, were each caught by the test written for it.
+  - The four affected real cases (`--only EXP-0027/mutations call-costs EXP-0028/cases
+    EXP-0029/cases`) still match.
+- **The fifth harness review** (`EXP-0037/review.md`, "Fifth review" and its response):
+  - A fresh Reviewer checked session 59's R4 fix and the changes above. Its brief,
+    `EXP-0037/review5_brief.md`, was hashed at 22:30:51Z before the launch. It reported at about
+    22:44Z (828 s, 49 tool uses, 190,682 tokens) and ran nothing on the live tree.
+  - **Findings:** 9 (F1 to F9): 3 medium, 5 low and 1 very low. Its verdicts: the freeze is right;
+    W3 is fixed; W1 and W2 are only partly fixed. It also found a record disagreement this
+    session had missed (F4). EXP-0027's line 112 says the order and depth edits are refused by
+    the packet hash, but today's capture refuses them by the closure checks.
+  - **Fixed, each with a test and a mutant:**
+    - F1: the call-cost rows' names and order, each Cycle 1 row's calls and dollars, the Cycle
+      1 token sums (`reports/CYCLE_01.md` lines 143 and 144), every row's errors, the smoke row
+      and the header;
+    - F2: the planted section's length, against EXP-0027's table;
+    - F3: a dangling link in a sandbox copy no longer stops the run, and a new link to a folder,
+      or a new empty folder, is seen;
+    - F5: a probe that only EXP-0024 line 1275 catches;
+    - F8: the reject section's header check.
+  - **Recorded, not changed:** F4 (in the case's note), F6, F7 and F9.
+  - Before they were copied in, the fixes passed 71 tests in a temporary copy of the tree, and
+    each of the 8 new mutants was caught there by its own test. On the live tree, 104 harness and
+    registry tests ran OK at 22:51:05Z.
+  - The mutation check now holds 64 mutants.
+- **The mutation check on the final harness code** (ADR-0006 §7's one run),
+  `python3 -m research.experiments.exp_0037_mutations`, 22:51:11Z to 23:13:44Z:
+  - the control passed its 66 tests first;
+  - then it printed `64 mutations, 64 caught, 0 survived, 0 invalid`, exit 0;
+  - its output is committed as `research/experiments/EXP-0037/mutations_s60.txt` (sha256
+    `fbdd3234a5d3…`).
+  - A first run, started at 22:34:54Z, was stopped after 4 mutants, because the review's fixes then
+    changed the tests.
+- **Earlier checks:** `python3 -m gates check`, 22:31:03Z to 22:34:43Z, passed all 5 gates
+  (unit_tests 1,350 tests OK, skipped=1). That was before the fifth review's fixes.
+  `python3 -m research.experiments.final_report_numbers` printed `11 claims checked ...
+  consistent`.
+- **Final checks, on the final tree** (this session's files uncommitted until the runner commits
+  them), 22:55:38Z to 23:00:43Z, while the mutation run went on beside them:
+  - `python3 -m research.reproduce`, to 22:56:54Z, exit 0. It printed 41 cases: 33 match, 6
+    needs local transcripts and 2 not reproducible. There were 279 run-time inputs.
+    - Uncommitted inputs were 2: `research/reproduce/__init__.py` and
+      `research/experiments/EXP-0037/review.md`. The second is now an input of
+      EXP-0027/mutations, since a fact cites it. Both clear when the runner commits.
+  - `python3 -m gates check`, exit 0. All 5 gates passed, with `unit_tests` at 1,352 tests OK
+    (skipped=1) and `benchmark_non_regression` at F1 0.9388, equal to the champion.
+  - The registry checks were all ok: `research.frozen check` (194 entries), `research.pool check`
+    (8 candidates) and `research.review check --git` (9 records).
+  - `python3 -m research.install_check --worktree`: 10 of 10 commands match, on 788 files.
+  - `python3 -m research.experiments.exp_0044 pins` printed `"problems": []` and
+    `"registration": []`.
+  - After these checks only records changed, among them `EXP-0037/review.md` (appended to) and
+    the final report's harness paragraph. The tests that read them, `tests.test_reproduce`,
+    `test_frozen_registry`, `test_final_report_numbers` and `test_exp_0037_mutations`, ran 102
+    tests OK at 23:14:58Z.
+- **The final report** (`reports/FINAL_RESEARCH_REPORT.md`, the harness paragraph) no longer lists
+  R4, these links and the freeze as open. It now gives the fifth review and the 64-mutant run.
+- **Values 0.3 (§5) was not started.** It must answer REV-0006's 10 findings (F1 high; F2, F3, F9
+  and F10 medium), and be frozen, reviewed and batch-tested before 01:27:46Z. That did not fit in
+  this session.
+- **Cost.**
+  - No model call was made.
+  - One subagent, the fifth Reviewer, reported 190,682 tokens; the ledger misses them.
+  - The session never ended its turn before its final reply, so its ledger row should be whole.
+- **Searches.** Every content search skipped `research/benchmarks/cross_context_v3/`. Grep ran with
+  no glob, on named files, or with the negated glob `!**/cross_context_v3/**`. Glob and `ls`
+  listed file names only.
+  - The session opened no v3 task, no author reply, not `exp_0044_briefs.py` and no author
+    brief.
+  - The fifth Reviewer's brief forbade the same paths, and it reports that it opened nothing
+    under `cross_context_v3`.

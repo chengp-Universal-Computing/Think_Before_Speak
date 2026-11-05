@@ -110,6 +110,21 @@ class RulesTest(unittest.TestCase):
             self.assertEqual(len(problems), 1)
             self.assertTrue(problems[0].startswith("EXP-0005/v2/model_opus.json: meta says 3 calls"))
 
+    def test_through_reads_only_the_folders_up_to_the_named_one(self):  # EXP-0037 W1
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "EXP-9001/haiku.json", {"rows": [row(0.5)]})
+            write(root, "EXP-9005/haiku.json", {"rows": [row(0.25)]})
+            write(root, "EXP-9010/haiku.json", {"rows": [row(0.2)]})
+            write(root, "EXP-9010/new_format.json", {"calls": [row(0.2)]})  # outside its rule: an audit problem
+            self.assertEqual(sorted(cc.tally(root)["experiments"]), ["EXP-9001", "EXP-9005", "EXP-9010"])
+            self.assertEqual(len(cc.audit(root)), 1)
+            self.assertEqual(sorted(cc.tally(root, through="EXP-9005")["experiments"]), ["EXP-9001", "EXP-9005"])
+            self.assertEqual(cc.audit(root, through="EXP-9005"), [])
+            self.assertEqual(cc.tally(root, through="EXP-9004")["total"]["calls"], 1)
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            cc.main(["--through", "34"])
+
     def test_smoke_runs_are_totalled_apart(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

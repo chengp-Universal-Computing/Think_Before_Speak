@@ -1,0 +1,86 @@
+{
+  "schema": "tbs.packet/0.1",
+  "intent": "Session 51: Cycle 3, self_improvement from 15:30:10Z; session 50 fixed the reproduction harness's W7 (uncommitted inputs now cover imported modules and cited records), W8, W4, W3, W12, W13, W14 and W15; next: the EXP-0031 instrument on Cycle 3, copying both handoff files with their sha256 at run time",
+  "sender": "",
+  "receiver": "",
+  "status": "ready",
+  "primary": [
+    "next-step",
+    "s50-harness-w7"
+  ],
+  "concepts": [
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "next-step",
+      "name": "Next step: Cycle 3 self_improvement from 15:30:10Z (the EXP-0031 instrument on Cycle 3, with both handoff files copied and hashed at run time)",
+      "kind": "goal",
+      "definition": "Session 51 starts when session 50 ends: session 50 finished its work at about 15:02Z (its limit was about 15:58Z), so session 51 probably starts in testing_verification, about 25 minutes before self_improvement. Phases: testing_verification to 15:30:10Z, then self_improvement to 17:10:58Z, git_checkpoint to 17:39:46Z, report_next_cycle to 18:51:46Z. Read date -u first and trust the times, not the phase this packet guesses. If session 51 starts before 15:30:10Z, spend that time on step (2)'s drill items, then begin step (1) at 15:30:10Z. Steps in order. (0) git log -3: the last commit should be session 50's and hold research/reproduce/expected/EXP-0039_sizes.txt, EXP-0040_sizes.txt, EXP-0041_rev7.txt and research/experiments/EXP-0037/exp31_rerun_s50.json; check owner input (ADR-0004 and ADR-0005 line 3; any approval of the values 0.2 promotion proposal); run python3 -m research.reproduce --require-committed (expect 36 cases: 32 match, 3 needs local transcripts, 1 not reproducible; uncommitted inputs 0, which now covers imported modules and cited records) and edit nothing in the tree while it runs. (1) self_improvement from 15:30:10Z: rerun the EXP-0031 instrument on Cycle 3 (ADR-0005 section 7). At run time copy orchestrator/state/handoff.json and handoff.md with their sha256 into the record folder (EXP-0031/results became not reproducible because those files were overwritten). Count session 46's wrong start time and phase for session 47 as a TBS handoff error. Compare NL and TBS handoffs on accuracy, tokens, time, clarification overhead and recovery cost; session 49 found session 48's packet accurate with high estimates, and session 50 found session 49's prose accurate. (2) Before 15:30:10Z, or later if time allows: the drill's remaining items in research/experiments/EXP-0038/review.md (E5, a stand-in gate that judges the tree; E6, the cycle-1 work commit; E4, a mid-session kill with a non-model child; E3, E7; a kill after the candidate commit), and a review of session 49's and 50's harness fixes. Owner items to carry: the values 0.2 promotion proposal (EXP-0042), E9 (a failed final push is never retried), what remains of R3 under the real restart, and packet02.load accepting a non-object attributes value.",
+      "attributes": {},
+      "constraints": [
+        "Do not edit files listed in research/frozen.json (exp_0042.py included); a fix is a new file. Never rerun EXP-0042, and never re-capture an expected output to make a case pass. Do not add a promoted pool step without an owner approval reference. Do not touch gates/, the manifest or research/benchmarks/data/; no runner code changes. Never end the turn while a subagent or background run is running unless a background sleep under 10 minutes will start a new turn. Write both handoff forms and run python3 -m research.experiments.handoff_fresh."
+      ],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [
+        {
+          "type": "depends_on",
+          "target": "s50-harness-w7"
+        }
+      ],
+      "open_questions": [],
+      "confidence": 0.5,
+      "source": "",
+      "version": 76,
+      "hash": "sha256:07d1205a57f53999"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "s50-harness-w7",
+      "name": "Session 50: harness second-review fixes W7 (inputs: imported modules, string-named modules, file and module arguments, cited records), W8, W4, W3, W12, W13, W14 and W15, each with tests and mutants; the recovery drill's E10 pinned",
+      "kind": "decision",
+      "definition": "Runner session 50 (Cycle 3 testing_verification, from 14:28Z on 2026-11-04; tree clean at 1581a0f, session 49's commit, which holds EXP-0042's runs, analysis.json and detail.json; no owner input: ADR-0004 and ADR-0005 line 3 say proposed, and no approval of the values 0.2 promotion proposal). Step 0: python3 -m research.reproduce --require-committed at 14:28:30Z to 14:29:42Z gave 36 cases: 32 match, 3 needs local transcripts, 1 not reproducible; uncommitted inputs: 0; exit 0. Records: research/experiments/EXP-0037/review.md (Response to the second review, continued: session 50), EXP-0037-reproduction-harness.md (session 50 update), reports/CYCLE_03.md (Runner session 50). Work: the reproduction harness's remaining second-review findings, in place, each with tests; no capture re-captured, three new stdout captures. W7 (medium) FIXED: research/reproduce has inputs(case): the compared files, the driver and every tree module its source imports or names as a string constant (an argparse default, a render spec), found by parsing with ast and never imported, with each package's __init__.py; each argument that is a tree file or a module name; the record and every record the links cite. uncommitted() checks all of them plus the harness files (149 files for the 36 cases, about 0.55 s). Not found: a data file the code opens by a path it builds, or a module named only in a data file. W8 FIXED: the facts' number rule compares whole numbers (a witness 2 no longer matches 12 mismatches), and the number pattern keeps a list comma out of a number. W4 FIXED: facts whose witness states no number are pinned with a reason (NUMBER_FREE_FACTS in tests/test_reproduce.py); line 108's 20 packets are checked as the sum of the four arms; a second count on EXP-0031/mutations pins the 46 killed rows' null load_error. W3: a test ties the case writers' captures and EXP-0029 line 312 to the committed conformance file's counts. W12: the 1.4409 figure now has an output file, research/experiments/EXP-0037/exp31_rerun_s50.json (exp_0022 --cycle 2 --sessions 25-35 at 14:42:42Z; senders 26, 28, 30, 32, 34; registered 1.7493 with 35). W13: EXP-0039/sizes, EXP-0040/sizes and EXP-0041/rev7 now also compare their stdout with new captures, linked by quotes to the record blocks. W14: the harness docstring states the need for full git history. W15 FIXED: exp_0037_mutations counts a mutant caught only when a named test fails (a test module that does not load, or a failure naming no test, is INVALID), and V12's fix has a test (line 108 pins no budget). Mutation check: 29 harness mutants and 3 mutants of the tests' own rules; 14:47:56Z to 14:55:43Z: 32 mutations, 32 caught, 0 survived, 0 invalid (a first run before the W12 and W13 mutants, 14:39:44Z to 14:46:41Z: 29 of 29). Final checks on the final code (14:56:16Z to 15:00:27Z): python3 -m research.reproduce gave 36 cases: 32 match, 3 needs local transcripts, 1 not reproducible, with 4 uncommitted inputs, this session's (the harness file and the three new captures) until the runner commits them; all 5 gates passed, unit_tests 1160 tests OK (1 skipped; 1149 before plus this session's 11), F1 0.9388 equal to the champion; the frozen, pool and review checks ok (156 entries, 7 candidates, 7 records). After them only markdown changed. These fixes have had no review. Task 2, the recovery drill's E10 (research/experiments/EXP-0038/review.md, session 50): the drill records where each kill happens (kill_frames: the three calls it interrupts; gate_files_at_kill), and test_e10_the_gates_kill_is_inside_the_gate_call pins the gates kill inside gates_fn, run_gates and integrate, before session 2's verdict file; drill tests 12 OK at 14:53:19Z; drill_mutations.py gained the review's probe (the gates kill moved into commit_all): all three mutants caught (E8, E2, E10) at 14:53:24Z to 14:54:43Z; E10's failed only the new test. Not done: the drill's E3 to E7 and a kill after the candidate commit, the freeze of the unfrozen captures. Handoff check: session 49's prose handoff was accurate on every fact checked (commit contents, harness counts, phase times, the start bound); its testing_verification list was more than one session could do. No model calls and no subagents. The session did not end its turn before its final reply, and every background job and timer had finished before that reply, so its ledger row should be whole.",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [
+        {
+          "type": "depends_on",
+          "target": "s49-exp42-run"
+        }
+      ],
+      "open_questions": [],
+      "confidence": 0.5,
+      "source": "",
+      "version": 2,
+      "hash": "sha256:9e21f1dd25e5e419"
+    },
+    {
+      "schema": "tbs.concept/0.1",
+      "id": "s49-exp42-run",
+      "name": "Session 49: EXP-0042 ran, final: values 0.2 to receivers passes Q7, Q7s, Q8 and Q8s (no loss at x0.777 input tokens), proposed for promotion (owner approval); harness fixes W1, W5, W9, W10, W11 (3 of 4) and W2's note; drill version 3 (E8, E2)",
+      "kind": "decision",
+      "definition": "Runner session 49 (Cycle 3 testing_verification, from 13:46:44Z on 2026-11-04; tree clean at 08bedcc, session 48's commit; no owner input, ADR-0004 and ADR-0005 line 3 say proposed). Records: research/experiments/EXP-0042-values-receivers-preregistration.md section 10 (Results), research/experiments/EXP-0037/review.md (Response to the second review, continued), research/experiments/EXP-0038/review.md (the same) and EXP-0038-recovery-drill.md (session 49 update), reports/CYCLE_03.md (Runner session 49). (1) EXP-0042 RAN by its section 8 and its analysis is FINAL: the driver's sha256 equalled the frozen 16f0b59d0265... (13:46:59Z); check ok: 0 problems (13:47:04Z); run 13:47:10Z to 13:51:23Z (4 min 13 s), 192 rows, 0 errors, 0 retries, 0 skipped, every reply from its job's model, USD 1.735729 of the USD 5 cap; analyse at 13:51:46Z (research/experiments/EXP-0042/analysis.json). Q7 (haiku, 3V vs 3): success 0.9756 vs 0.9634 (+0.0122), every task >= 0, input tokens x0.7773 (predicted about 0.79): YES, decides (12 tasks). Q7s (sonnet): 0.9878 vs 0.9573 (+0.0305), x0.7756: YES, decides. Q8 (haiku, 3SV vs 3S): 0.3780 vs 0.3780, x0.8374: yes, decides. Q8s (sonnet): 0.3780 vs 0.3720 (+0.0061), x0.8360: yes, decides. On no task did a values arm fail a counted check more often than its control (research/experiments/exp_0042_detail.py, written after the run, decides nothing; tests/test_exp_0042_detail.py ties it to analysis.json). The advantages are the size of the controls' drift against EXP-0034 (arm 3: -0.012 haiku, -0.024 sonnet; arm 3S: 0, 0), so the result reads as no loss at about 22% fewer input tokens, not a gain. Pool render02_values_0_2 is scored (13:51:46Z; pool check ok); by the registration's rule values 0.2 is PROPOSED FOR PROMOTION as the rendering receivers get, and the OWNER'S APPROVAL IS NEEDED (a promoted step needs an owner approval reference). REV-0006's ten findings stand (F1 high); none occurs on these packets; the owner may prefer values 0.3. New harness cases EXP-0042/analysis and EXP-0042/detail (both match). (2) Harness fixes, in place, each with tests, no capture re-captured (research/reproduce/__init__.py): W5 (each case hashes the whole tree, tracked files and untracked files git does not ignore, before and after its driver; any other change makes it differ, so do not edit the tree while the harness runs); W9 (a missing committed file fails before not reproducible); W10 (capture no longer raises on a deleted committed file); W2 (the EXP-0027/mutations note corrected: research/experiments/EXP-0037/w2_history.py shows the record right at dc39ecb, row 129 changed by session 31's cases, row 132 by session 31's code); W11 for three of four probes (new Case.counts: EXP-0031/mutations must hold 46 killed rows; four derived facts on EXP-0027/conformance); W1 (EXP-0042's row made call-costs differ at 13:59Z; call_costs --through EXP-0034 reproduces the record's table byte for byte and the case runs it). Mutation check (research/experiments/exp_0037_mutations.py): 18 mutants, 18 caught, 0 survived (14:06:25Z). Not fixed: W3, W4, W7 (medium), W8, W12 to W15; these fixes have had no review. (3) Recovery drill version 3 (research/experiments/exp_0038_recovery_drill.py; EXP-0038/review.md, Response to the second review, continued): E8 fixed (each run starts as python -m orchestrator run does, ensure_branch then run; every point, the candidate point included, now ends on dev with all 8 work files on remote dev, so version 2's R3 was the drill's; what remains is pinned: the killed session's failed-gates verdict is never recorded and its session number is reused in the ledger); E2 fixed (the test checks the lock the resumed runner found); E1 corrected in the record; 11 drill tests OK; both drill mutants caught (research/experiments/EXP-0038/drill_mutations.py, 14:16:04Z and 14:24:26Z). Not changed: E3 to E7, E10, and the kill after the candidate commit. Final checks on the final tree (14:16:33Z to 14:24:26Z): full suite 1149 tests OK (1 skipped); all 5 gates passed (F1 0.9388, equal to the champion); research.reproduce 36 cases: 32 match, 3 needs local transcripts, 1 not reproducible (5 uncommitted inputs, this session's); frozen, pool and review checks ok; drill mutants both caught. Cost: EXP-0042's 192 calls, USD 1.735729 (in call_costs, not the ledger); no subagents. Handoff check: session 48's packet was accurate; its estimates were high (run about 10 minutes, really 4 min 13 s; about USD 2.1, really 1.74). The session did not end its turn before its final reply, so its ledger row should be whole.",
+      "attributes": {},
+      "constraints": [],
+      "examples": [],
+      "counterexamples": [],
+      "relations": [
+        {
+          "type": "depends_on",
+          "target": "s48-rev7-exp42"
+        }
+      ],
+      "open_questions": [],
+      "confidence": 0.5,
+      "source": "",
+      "version": 2,
+      "hash": "sha256:1658a2af70cd2b2c"
+    }
+  ],
+  "open_questions": [],
+  "notes": [
+    "context `s49-exp42-run` depends_on `s48-rev7-exp42`, not included (closure depth 1)"
+  ],
+  "hash": "sha256:4099e663bb332a06"
+}

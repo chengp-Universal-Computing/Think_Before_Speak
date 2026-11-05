@@ -1,0 +1,3469 @@
+{
+ "schema": "tbs.review-batch/0.1",
+ "review": "REV-0007",
+ "candidate": {
+  "file": "tbs/candidates/render02_values_0_2.py",
+  "sha256": "03492bb4d79f38ac3abb11dee69e6e8099e77bb4d24e11dde3a90b94654d71a6"
+ },
+ "items": [
+  {
+   "id": "B01",
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Alpha",
+     "kind": "metric",
+     "definition": "Alpha is the first value.",
+     "aliases": [
+      "alfa-alias-word"
+     ],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [
+      {
+       "type": "depends_on",
+       "target": "b",
+       "note": "relnote-unique"
+      }
+     ],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "b",
+     "name": "Beta",
+     "kind": "goal",
+     "definition": "Beta is carried as context.",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "INTENT-unique-text for Alpha",
+   "primaries": [
+    "a"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "Sam-sender",
+    "receiver": "Rae-receiver",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "Alpha is the first value.",
+     "under": "### Alpha"
+    },
+    {
+     "text": "Beta is carried as context.",
+     "under": "### Beta"
+    },
+    {
+     "text": "## Concepts",
+     "under": null
+    }
+   ],
+   "drop": [
+    "INTENT-unique-text",
+    "alfa-alias-word",
+    "also called",
+    "relnote-unique",
+    "depends_on",
+    "metric",
+    "goal",
+    "(context)",
+    "Sam-sender",
+    "Rae-receiver",
+    "status",
+    "hash",
+    "TBS Packet",
+    "`a`",
+    "`b`",
+    "\n\n",
+    "·"
+   ],
+   "targets": "items 1, 3, 6",
+   "reason": "Item 1 drops the title and intent, status, hash, from/to line, blank lines, kind, (context) tag, aliases and relations (type, target, note). No rule of item 6 holds for a or b (no in-text reference, no Clarify or Left out line, distinct non-empty names), so the headings are '### Alpha' and '### Beta' and no label appears."
+  },
+  {
+   "id": "B02",
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Alpha",
+     "kind": "term",
+     "definition": "unused concept",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "First intent line\nSecond intent line",
+   "primaries": [],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [
+     "only note here"
+    ],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- only note here\n",
+     "under": "## Notes"
+    }
+   ],
+   "drop": [
+    "First intent line",
+    "Second intent line",
+    "## Concepts",
+    "unused concept",
+    "\n\n"
+   ],
+   "targets": "items 1, 3, 5, 8",
+   "reason": "No primaries and no intent references: no concepts, so no '## Concepts'. A multi-line intent is dropped (item 1). The note is the last line and the text ends with one newline (item 8)."
+  },
+  {
+   "id": "B03",
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Alpha",
+     "kind": "term",
+     "definition": "unused concept",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Nothing to carry",
+   "primaries": [],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [],
+   "drop": [
+    "\n",
+    "#",
+    "Nothing to carry",
+    "ready"
+   ],
+   "targets": "item 8 (empty packet)",
+   "reason": "Ready status, no concepts, no imports, no left out, no notes: 'a packet with nothing to render gives the empty string', so no newline and no heading at all."
+  },
+  {
+   "id": "B04",
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Alpha",
+     "kind": "term",
+     "definition": "unused concept",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Fix the widget",
+   "primaries": [],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [
+     {
+      "kind": "unresolved",
+      "text": "the widget",
+      "candidates": []
+     }
+    ],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- [message] What is \"the widget\"? No concept in this packet defines it.",
+     "under": "## Clarify before acting"
+    }
+   ],
+   "drop": [
+    "## Concepts",
+    "Fix the widget",
+    "needs_clarification",
+    "\n\n"
+   ],
+   "targets": "items 1, 2",
+   "reason": "Status is not ready (an unresolved mention), so '## Clarify before acting' with the control's mention line; no concepts. The status word itself is the status line, dropped by item 1."
+  },
+  {
+   "id": "B05",
+   "workspace": [
+    {
+     "id": "rate-a",
+     "name": "Request rate",
+     "kind": "term",
+     "definition": "requests per second",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "rate-b",
+     "name": "Error rate",
+     "kind": "term",
+     "definition": "errors per minute",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "unrel",
+     "name": "Unrelated",
+     "kind": "term",
+     "definition": "an unrelated concept",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Lower the rate",
+   "primaries": [
+    "rate-a",
+    "rate-b",
+    "unrel"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [
+     {
+      "kind": "ambiguous",
+      "text": "the rate",
+      "candidates": [
+       "rate-a",
+       "rate-b"
+      ]
+     }
+    ],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- [message] Which is meant by \"the rate\": `rate-a` or `rate-b`?",
+     "under": "## Clarify before acting"
+    },
+    {
+     "text": "requests per second",
+     "under": "### Request rate `rate-a`"
+    },
+    {
+     "text": "errors per minute",
+     "under": "### Error rate `rate-b`"
+    },
+    {
+     "text": "an unrelated concept",
+     "under": "### Unrelated"
+    }
+   ],
+   "drop": [
+    "`unrel`",
+    "Lower the rate"
+   ],
+   "targets": "items 2, 6b",
+   "reason": "The ambiguous mention's line, split at back quotes, has middle pieces 'rate-a' and 'rate-b', so both are labelled (6b); 'unrel' is named nowhere, so its heading has no label."
+  },
+  {
+   "id": "B06",
+   "workspace": [
+    {
+     "id": "q",
+     "name": "Queue",
+     "kind": "term",
+     "definition": "holds jobs",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": [
+      "Does `worker` drain it?",
+      "see `idle"
+     ]
+    },
+    {
+     "id": "worker",
+     "name": "Worker",
+     "kind": "term",
+     "definition": "drains queues",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "idle",
+     "name": "Idle",
+     "kind": "term",
+     "definition": "waits for work",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check the queue",
+   "primaries": [
+    "q",
+    "worker",
+    "idle"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- [q] Does `worker` drain it?",
+     "under": "## Clarify before acting"
+    },
+    {
+     "text": "- [q] see `idle",
+     "under": "## Clarify before acting"
+    },
+    {
+     "text": "holds jobs",
+     "under": "### Queue `q`"
+    },
+    {
+     "text": "drains queues",
+     "under": "### Worker `worker`"
+    },
+    {
+     "text": "waits for work",
+     "under": "### Idle"
+    }
+   ],
+   "drop": [
+    "`idle`"
+   ],
+   "targets": "items 2, 6b",
+   "reason": "Open questions are Clarify lines. q is the bracketed source (labelled). 'worker' is a middle piece of the first line (labelled). In '- [q] see `idle' the split at back quotes gives ['- [q] see ', 'idle']: 'idle' is the last piece, which 6b excludes, so Idle is not labelled."
+  },
+  {
+   "id": "B07",
+   "workspace": [
+    {
+     "id": "e",
+     "name": "Empty",
+     "kind": "term",
+     "definition": "",
+     "aliases": [],
+     "constraints": [
+      "must be filled"
+     ],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "f",
+     "name": "Spaces",
+     "kind": "term",
+     "definition": "   ",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [
+      "ex-f"
+     ],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "g",
+     "name": "Given",
+     "kind": "term",
+     "definition": "has a definition",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Fill the gaps",
+   "primaries": [
+    "e",
+    "f",
+    "g"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- [e] needs a definition",
+     "under": "## Clarify before acting"
+    },
+    {
+     "text": "- [f] needs a definition",
+     "under": "## Clarify before acting"
+    },
+    {
+     "text": "- constraint: must be filled",
+     "under": "### Empty `e`"
+    },
+    {
+     "text": "- example: ex-f",
+     "under": "### Spaces `f`"
+    },
+    {
+     "text": "has a definition",
+     "under": "### Given"
+    }
+   ],
+   "drop": [
+    "`g`",
+    "   \n",
+    "\n\n"
+   ],
+   "targets": "items 2, 3, 6b, 8",
+   "reason": "Empty and blank definitions give the control's 'needs a definition' lines, whose bracketed sources label e and f (6b). The blank definition '   ' becomes an empty line, which item 8 drops. The constraint differs from the empty definition, so it is kept. g is named nowhere."
+  },
+  {
+   "id": "B08",
+   "workspace": [
+    {
+     "id": "g",
+     "name": "Gate",
+     "kind": "term",
+     "definition": "opens after [[nowhere]] is set",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Open the gate",
+   "primaries": [
+    "g"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- [g] `nowhere` in its text is not defined in this packet",
+     "under": "## Clarify before acting"
+    },
+    {
+     "text": "opens after [[nowhere]] is set",
+     "under": "### Gate `g`"
+    }
+   ],
+   "drop": [
+    "Open the gate"
+   ],
+   "targets": "items 2, 6b, 6 (in-text references stay)",
+   "reason": "A blocking reference gives the control's Clarify line with bracketed source g, so g is labelled. In-text references stay as written."
+  },
+  {
+   "id": "B09",
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Apex",
+     "kind": "term",
+     "definition": "top level",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [
+      {
+       "type": "depends_on",
+       "target": "b"
+      }
+     ],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "b",
+     "name": "Base",
+     "kind": "term",
+     "definition": "middle level",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [
+      {
+       "type": "depends_on",
+       "target": "c"
+      }
+     ],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "c",
+     "name": "Core",
+     "kind": "term",
+     "definition": "bottom level",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Walk the chain",
+   "primaries": [
+    "a"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": 1,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- `b` depends_on `c`: not included (beyond the depth limit)",
+     "under": "## Left out"
+    },
+    {
+     "text": "middle level",
+     "under": "### Base `b`"
+    },
+    {
+     "text": "top level",
+     "under": "### Apex"
+    }
+   ],
+   "drop": [
+    "bottom level",
+    "### Core",
+    "`a`"
+   ],
+   "targets": "items 5, 6b",
+   "reason": "Depth 1 leaves c out; the control's Left out line has middle pieces 'b' and 'c', so carried b is labelled; a is named by no kept line. The relation lines themselves are dropped (item 1), but the Left out line is kept (item 5)."
+  },
+  {
+   "id": "B10",
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Anchor",
+     "kind": "term",
+     "definition": "uses [[c]] daily",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "c",
+     "name": "Cargo",
+     "kind": "term",
+     "definition": "the cargo",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Use the anchor",
+   "primaries": [
+    "a"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": 1,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- `a` mentions `c`: not included (over the size budget)",
+     "under": "## Left out"
+    },
+    {
+     "text": "uses [[c]] daily",
+     "under": "### Anchor `a`"
+    }
+   ],
+   "drop": [
+    "the cargo",
+    "### Cargo"
+   ],
+   "targets": "items 5, 6b",
+   "reason": "max_concepts 1 leaves the text reference's target out for the budget; the Left out line names `a` as a middle piece, so a is labelled (6b). The in-text reference stays as written."
+  },
+  {
+   "id": "B11",
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Anchor",
+     "kind": "term",
+     "definition": "first primary",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "b",
+     "name": "Bonus",
+     "kind": "term",
+     "definition": "second primary",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Use both",
+   "primaries": [
+    "a",
+    "b"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": 1,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- primary `b`: not included (over the size budget)",
+     "under": "## Left out"
+    },
+    {
+     "text": "first primary",
+     "under": "### Anchor"
+    }
+   ],
+   "drop": [
+    "`a`",
+    "second primary"
+   ],
+   "targets": "items 5, 6b",
+   "reason": "A primary cut by the budget gives the control's 'primary' Left out line; it names only b (not carried), so a keeps an unlabelled heading."
+  },
+  {
+   "id": "B12",
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Anchor",
+     "kind": "term",
+     "definition": "links elsewhere",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [
+      {
+       "type": "related_to",
+       "target": "b",
+       "note": "see-note"
+      }
+     ],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "b",
+     "name": "Bonus",
+     "kind": "term",
+     "definition": "bonus def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Use the anchor",
+   "primaries": [
+    "a"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- `a` related_to `b`: not included (this kind of reference is not followed)",
+     "under": "## Left out"
+    },
+    {
+     "text": "links elsewhere",
+     "under": "### Anchor `a`"
+    }
+   ],
+   "drop": [
+    "see-note",
+    "### Bonus",
+    "bonus def"
+   ],
+   "targets": "items 1, 5, 6b",
+   "reason": "related_to is not followed by default: the control's Left out line names a (middle piece), so a is labelled. The relation's note is dropped (item 1)."
+  },
+  {
+   "id": "B13",
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Anchor",
+     "kind": "term",
+     "definition": "see [[b]] now",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "b",
+     "name": "Bonus",
+     "kind": "term",
+     "definition": "bonus def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Use the anchor",
+   "primaries": [
+    "a"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": false,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- `a` mentions `b`: not included (this kind of reference is not followed)",
+     "under": "## Left out"
+    },
+    {
+     "text": "see [[b]] now",
+     "under": "### Anchor `a`"
+    }
+   ],
+   "drop": [
+    "bonus def"
+   ],
+   "targets": "items 5, 6b",
+   "reason": "text_refs false: the in-text reference is not followed and the control lists it under Left out; that line names a, so a is labelled."
+  },
+  {
+   "id": "B14",
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Anchor",
+     "kind": "term",
+     "definition": "pins [[b@sha256:0000000000000000000000000000000000000000000000000000000000000000]] here",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "b",
+     "name": "Bonus",
+     "kind": "term",
+     "definition": "bonus def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Use the anchor",
+   "primaries": [
+    "a"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- [a] `b@sha256:0000000000000000000000000000000000000000000000000000000000000000` in its text is pinned to a digest that the concept it names does not have; this packet does not carry that concept",
+     "under": "## Clarify before acting"
+    },
+    {
+     "text": "- `a` mentions `b@sha256:0000000000000000000000000000000000000000000000000000000000000000`: not included (its pin is not the digest of the concept it names)",
+     "under": "## Left out"
+    },
+    {
+     "text": "pins [[b@sha256:0000000000000000000000000000000000000000000000000000000000000000]] here",
+     "under": "### Anchor `a`"
+    }
+   ],
+   "drop": [
+    "bonus def"
+   ],
+   "targets": "items 2, 5, 6b",
+   "reason": "A pin that is not b's digest: left out with reason hash_mismatch, which blocks, so the control writes both a Clarify line and a Left out line; both name a (bracketed source / middle piece)."
+  },
+  {
+   "id": "B15",
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Anchor",
+     "kind": "term",
+     "definition": "pins [[b@sha256:6cd3a1ca36e8dc73767c0ce657a38236ebe09814f22799fec75251a840ce1d51]] here",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "b",
+     "name": "Bonus",
+     "kind": "term",
+     "definition": "bonus def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Use the anchor",
+   "primaries": [
+    "a"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "bonus def",
+     "under": "### Bonus `b`"
+    },
+    {
+     "text": "pins [[b@sha256:6cd3a1ca36e8dc73767c0ce657a38236ebe09814f22799fec75251a840ce1d51]] here",
+     "under": "### Anchor"
+    }
+   ],
+   "drop": [
+    "`a`"
+   ],
+   "targets": "items 6a, 6 (pinned in-text reference)",
+   "reason": "A pinned in-text reference that matches b's digest resolves (via text, class resolved, resolved_to b), so b is labelled (6a). Nothing names a."
+  },
+  {
+   "id": "B16",
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Alpha",
+     "kind": "term",
+     "definition": "alpha def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "b",
+     "name": "Beta",
+     "kind": "term",
+     "definition": "beta def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "apply [[a]] now",
+   "primaries": [
+    "b"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": false
+   },
+   "keep": [
+    {
+     "text": "alpha def",
+     "under": "### Alpha `a`"
+    },
+    {
+     "text": "beta def",
+     "under": "### Beta"
+    }
+   ],
+   "drop": [
+    "`b`",
+    "apply [[a]] now",
+    "\n\n"
+   ],
+   "targets": "items 1, 6a, resolution recomputed",
+   "reason": "with_resolution false: the report is recomputed as the control does. The intent's [[a]] resolves to a, so a is labelled (6a); b is named nowhere. The intent is dropped."
+  },
+  {
+   "id": "B17",
+   "workspace": [
+    {
+     "id": "t",
+     "name": "Term",
+     "kind": "term",
+     "definition": "root term",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "t",
+     "name": "Local term",
+     "kind": "term",
+     "definition": "scoped term",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [
+      "s"
+     ],
+     "open_questions": []
+    },
+    {
+     "id": "u",
+     "name": "User",
+     "kind": "term",
+     "definition": "uses [[t]] here",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [
+      "s"
+     ],
+     "open_questions": []
+    }
+   ],
+   "message": "Check terms",
+   "primaries": [
+    "t",
+    "s/t",
+    "s/u"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "scoped term",
+     "under": "### Local term `s/t`"
+    },
+    {
+     "text": "root term",
+     "under": "### Term"
+    },
+    {
+     "text": "uses [[t]] here",
+     "under": "### User"
+    }
+   ],
+   "drop": [
+    "`t`",
+    "`s/u`"
+   ],
+   "targets": "items 6a, scoped concepts, shadowing",
+   "reason": "Inside scope s, [[t]] resolves to the nearest definition s/t (it shadows the root t), so the label shown is s/t (6a); root t and s/u are named by no reference or kept line. The reference stays as written."
+  },
+  {
+   "id": "B18",
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Account",
+     "kind": "term",
+     "definition": "charges [[billing/fee]] monthly",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "fee",
+     "name": "Fee",
+     "kind": "term",
+     "definition": "a monthly fee",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [
+      "billing"
+     ],
+     "open_questions": []
+    }
+   ],
+   "message": "Bill the account",
+   "primaries": [
+    "a"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "a monthly fee",
+     "under": "### Fee `billing/fee`"
+    },
+    {
+     "text": "charges [[billing/fee]] monthly",
+     "under": "### Account"
+    }
+   ],
+   "drop": [
+    "`a`"
+   ],
+   "targets": "items 6a, scoped reference",
+   "reason": "An explicit scoped in-text reference resolves to billing/fee, whose qualified id is the label (6a)."
+  },
+  {
+   "id": "B19",
+   "packages": [
+    {
+     "name": "std",
+     "version": "1.0.0",
+     "concepts": [
+      {
+       "id": "rule",
+       "name": "Rule",
+       "definition": "the std rule"
+      }
+     ],
+     "exports": [
+      "rule"
+     ]
+    }
+   ],
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Alpha",
+     "kind": "term",
+     "definition": "uses [[std:rule]] always",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Use alpha",
+   "primaries": [
+    "a"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "the std rule",
+     "under": "### Rule `std:rule`"
+    },
+    {
+     "text": "uses [[std:rule]] always",
+     "under": "### Alpha"
+    },
+    {
+     "text": "## Imported concepts",
+     "under": null
+    }
+   ],
+   "drop": [
+    "(from std",
+    "1.0.0",
+    "`a`"
+   ],
+   "targets": "items 4, 6a",
+   "reason": "A self-contained import is always headed '### <name> `<package>:<qualified id>`' (item 4); the control's '(from std 1.0.0)' tag is not part of that heading. The reference resolves to the import, not to an own concept, so a is not labelled."
+  },
+  {
+   "id": "B20",
+   "packages": [
+    {
+     "name": "std",
+     "version": "1.0.0",
+     "concepts": [
+      {
+       "id": "rule",
+       "name": "Rule",
+       "definition": "the std rule"
+      }
+     ],
+     "exports": [
+      "rule"
+     ]
+    }
+   ],
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Alpha",
+     "kind": "term",
+     "definition": "unused concept",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "apply [[std:rule]]",
+   "primaries": [],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "the std rule",
+     "under": "### Rule `std:rule`"
+    }
+   ],
+   "drop": [
+    "## Concepts",
+    "apply [[std:rule]]",
+    "unused concept"
+   ],
+   "targets": "items 3, 4",
+   "reason": "The intent's imported reference is carried (choice 9) with no own concepts: no '## Concepts', and the imported concept is labelled."
+  },
+  {
+   "id": "B21",
+   "packages": [
+    {
+     "name": "std",
+     "version": "1.0.0",
+     "concepts": [
+      {
+       "id": "rule",
+       "name": "Rule",
+       "definition": "the std rule"
+      }
+     ],
+     "exports": [
+      "rule"
+     ]
+    }
+   ],
+   "workspace": [
+    {
+     "id": "rule",
+     "name": "RULE",
+     "kind": "term",
+     "definition": "the local rule",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "a",
+     "name": "Alpha",
+     "kind": "term",
+     "definition": "uses [[std:rule]]",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Use both",
+   "primaries": [
+    "rule",
+    "a"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "the local rule",
+     "under": "### RULE `rule`"
+    },
+    {
+     "text": "the std rule",
+     "under": "### Rule `std:rule`"
+    },
+    {
+     "text": "uses [[std:rule]]",
+     "under": "### Alpha"
+    }
+   ],
+   "drop": [
+    "`a`"
+   ],
+   "targets": "items 4, 6c",
+   "reason": "Own 'RULE' and imported 'Rule' are equal once case folded, so the own concept is labelled (6c: 'another carried concept (its own or imported)'). Alpha has a unique name."
+  },
+  {
+   "id": "B22",
+   "packages": [
+    {
+     "name": "std",
+     "version": "1.0.0",
+     "concepts": [
+      {
+       "id": "rule",
+       "name": "Rule",
+       "definition": "the std rule"
+      }
+     ],
+     "exports": [
+      "rule"
+     ]
+    }
+   ],
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Alpha",
+     "kind": "term",
+     "definition": "uses [[std:rule]] always",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Use alpha",
+   "primaries": [
+    "a"
+   ],
+   "options": {
+    "mode": "pinned",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- `std` 1.0.0 `",
+     "under": "## Imports"
+    },
+    {
+     "text": "(not included; the package is needed)",
+     "under": "## Imports"
+    },
+    {
+     "text": "uses [[std:rule]] always",
+     "under": "### Alpha"
+    }
+   ],
+   "drop": [
+    "## Imported concepts",
+    "the std rule"
+   ],
+   "targets": "item 5 (pinned imports)",
+   "reason": "Pinned mode carries no imported concepts; the control's '## Imports' line is kept."
+  },
+  {
+   "id": "B23",
+   "packages": [
+    {
+     "name": "lib",
+     "version": "2.1.0",
+     "concepts": [
+      {
+       "id": "limit",
+       "name": "Rate\n  limit ",
+       "definition": "lib limit def",
+       "scope": [
+        "net"
+       ]
+      }
+     ],
+     "exports": [
+      "net/limit"
+     ]
+    }
+   ],
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Alpha",
+     "kind": "term",
+     "definition": "obeys [[lib:net/limit]]",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Use alpha",
+   "primaries": [
+    "a"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "lib limit def",
+     "under": "### Rate limit `lib:net/limit`"
+    },
+    {
+     "text": "obeys [[lib:net/limit]]",
+     "under": "### Alpha"
+    }
+   ],
+   "drop": [
+    "Rate\n",
+    "`a`"
+   ],
+   "targets": "items 4, 8 (heading name)",
+   "reason": "An imported scoped concept is labelled with package and qualified id (item 4); its name is written on one line, whitespace runs made one space, ends stripped (item 8)."
+  },
+  {
+   "id": "B24",
+   "workspace": [
+    {
+     "id": "r1",
+     "name": "Retry",
+     "kind": "term",
+     "definition": "retry one",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "r2",
+     "name": "retry",
+     "kind": "term",
+     "definition": "retry two",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "s1",
+     "name": "Straße",
+     "kind": "term",
+     "definition": "street one",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "s2",
+     "name": "STRASSE",
+     "kind": "term",
+     "definition": "street two",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "o",
+     "name": "Other",
+     "kind": "term",
+     "definition": "other def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check names",
+   "primaries": [
+    "r1",
+    "r2",
+    "s1",
+    "s2",
+    "o"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "retry one",
+     "under": "### Retry `r1`"
+    },
+    {
+     "text": "retry two",
+     "under": "### retry `r2`"
+    },
+    {
+     "text": "street one",
+     "under": "### Straße `s1`"
+    },
+    {
+     "text": "street two",
+     "under": "### STRASSE `s2`"
+    },
+    {
+     "text": "other def",
+     "under": "### Other"
+    }
+   ],
+   "drop": [
+    "`o`"
+   ],
+   "targets": "item 6c (case folding)",
+   "reason": "Case folding makes Retry/retry and Straße/STRASSE equal, so all four are labelled; Other is unique."
+  },
+  {
+   "id": "B25",
+   "workspace": [
+    {
+     "id": "cafe-a",
+     "name": "Café",
+     "kind": "term",
+     "definition": "nfc form",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "cafe-b",
+     "name": "Café",
+     "kind": "term",
+     "definition": "nfd form",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "lig-a",
+     "name": "ﬁle",
+     "kind": "term",
+     "definition": "ligature form",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "lig-b",
+     "name": "file",
+     "kind": "term",
+     "definition": "plain form",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "fw-a",
+     "name": "Ｒｕｌｅ",
+     "kind": "term",
+     "definition": "fullwidth form",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "fw-b",
+     "name": "Rule",
+     "kind": "term",
+     "definition": "ascii form",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check names",
+   "primaries": [
+    "cafe-a",
+    "cafe-b",
+    "lig-a",
+    "lig-b",
+    "fw-a",
+    "fw-b"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "nfc form",
+     "under": "### Café `cafe-a`"
+    },
+    {
+     "text": "nfd form",
+     "under": "### Café `cafe-b`"
+    },
+    {
+     "text": "ligature form",
+     "under": "### ﬁle `lig-a`"
+    },
+    {
+     "text": "plain form",
+     "under": "### file `lig-b`"
+    },
+    {
+     "text": "fullwidth form",
+     "under": "### Ｒｕｌｅ `fw-a`"
+    },
+    {
+     "text": "ascii form",
+     "under": "### Rule `fw-b`"
+    }
+   ],
+   "drop": [],
+   "targets": "item 6c (NFC/NFD, compatibility forms)",
+   "reason": "NFKC makes the NFC and NFD forms of Café, the fi ligature and 'fi', and fullwidth and ASCII 'Rule' equal, so all six are labelled. Headings write each name as the packet holds it (item 8 changes only whitespace)."
+  },
+  {
+   "id": "B26",
+   "workspace": [
+    {
+     "id": "zw-a",
+     "name": "Zero​Width",
+     "kind": "term",
+     "definition": "zw one",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "zw-b",
+     "name": "ZeroWidth",
+     "kind": "term",
+     "definition": "zw two",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "tw-a",
+     "name": "Two  Words",
+     "kind": "term",
+     "definition": "tw one",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "tw-b",
+     "name": "Two Words",
+     "kind": "term",
+     "definition": "tw two",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "pd-a",
+     "name": " Padded ",
+     "kind": "term",
+     "definition": "pd one",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "pd-b",
+     "name": "padded",
+     "kind": "term",
+     "definition": "pd two",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check names",
+   "primaries": [
+    "zw-a",
+    "zw-b",
+    "tw-a",
+    "tw-b",
+    "pd-a",
+    "pd-b"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "zw one",
+     "under": "### Zero​Width `zw-a`"
+    },
+    {
+     "text": "zw two",
+     "under": "### ZeroWidth `zw-b`"
+    },
+    {
+     "text": "tw one",
+     "under": "### Two Words `tw-a`"
+    },
+    {
+     "text": "tw two",
+     "under": "### Two Words `tw-b`"
+    },
+    {
+     "text": "pd one",
+     "under": "### Padded `pd-a`"
+    },
+    {
+     "text": "pd two",
+     "under": "### padded `pd-b`"
+    }
+   ],
+   "drop": [
+    "Two  Words"
+   ],
+   "targets": "items 6c (format characters, spaces), 8 (heading name)",
+   "reason": "Removing Cf characters makes Zero​Width equal ZeroWidth; whitespace runs and stripped ends make 'Two  Words' equal 'Two Words' and ' Padded ' equal 'padded' (with case folding). Heading names keep the zero-width space (not whitespace) but collapse spaces."
+  },
+  {
+   "id": "B27",
+   "workspace": [
+    {
+     "id": "rate-a",
+     "name": "Rate",
+     "kind": "term",
+     "definition": "rate plain",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "rate-b",
+     "name": "Rate.",
+     "kind": "term",
+     "definition": "rate dotted",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "rate-c",
+     "name": "Rate-limit",
+     "kind": "term",
+     "definition": "rate hyphen",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check names",
+   "primaries": [
+    "rate-a",
+    "rate-b",
+    "rate-c"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "rate plain",
+     "under": "### Rate"
+    },
+    {
+     "text": "rate dotted",
+     "under": "### Rate."
+    },
+    {
+     "text": "rate hyphen",
+     "under": "### Rate-limit"
+    }
+   ],
+   "drop": [
+    "`rate-a`",
+    "`rate-b`",
+    "`rate-c`"
+   ],
+   "targets": "item 6c (negative)",
+   "reason": "Names that differ by punctuation stay different under NFKC, Cf removal, whitespace collapse and case folding; nothing else names them, so no label is shown."
+  },
+  {
+   "id": "B28",
+   "workspace": [
+    {
+     "id": "blank-a",
+     "name": "",
+     "kind": "term",
+     "definition": "blank a def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "named",
+     "name": "Named",
+     "kind": "term",
+     "definition": "named def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check names",
+   "primaries": [
+    "blank-a",
+    "named"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "`blank-a`",
+     "under": null
+    },
+    {
+     "text": "blank a def",
+     "under": null
+    },
+    {
+     "text": "named def",
+     "under": "### Named"
+    }
+   ],
+   "drop": [
+    "`named`"
+   ],
+   "targets": "item 6d",
+   "reason": "An empty name gets its label (6d). The exact heading line for an empty name (one or two spaces after ###) is not pinned by the spec, so these keeps have no 'under'."
+  },
+  {
+   "id": "B29",
+   "workspace": [
+    {
+     "id": "blank-b",
+     "name": " \n\t ",
+     "kind": "term",
+     "definition": "blank b def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "named",
+     "name": "Named",
+     "kind": "term",
+     "definition": "named def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check names",
+   "primaries": [
+    "blank-b",
+    "named"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "`blank-b`",
+     "under": null
+    },
+    {
+     "text": "blank b def",
+     "under": null
+    },
+    {
+     "text": "named def",
+     "under": "### Named"
+    }
+   ],
+   "drop": [
+    "`named`",
+    "\t",
+    "\n\n",
+    " \n"
+   ],
+   "targets": "items 6d, 8",
+   "reason": "A name of whitespace only is empty as item 8 writes a heading's name, so it is labelled (6d); its line break and tab do not survive (heading name on one line). Exact heading line not pinned (see B28)."
+  },
+  {
+   "id": "B30",
+   "workspace": [
+    {
+     "id": "k",
+     "name": "Keys",
+     "kind": "term",
+     "definition": "reserved keys",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {
+      "Not ready": "x1",
+      "notary": "x2",
+      "Example": "x3",
+      "examples": "x4",
+      "ALSO  CALLED": "x5",
+      "attribute": "x6",
+      "clarified": "x7",
+      "constraints": "x8",
+      "Constraint x": "x9",
+      "not-a-key": "x10"
+     },
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check keys",
+   "primaries": [
+    "k"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- attribute \"Not ready\": x1",
+     "under": "### Keys"
+    },
+    {
+     "text": "- notary: x2",
+     "under": "### Keys"
+    },
+    {
+     "text": "- attribute \"Example\": x3",
+     "under": "### Keys"
+    },
+    {
+     "text": "- examples: x4",
+     "under": "### Keys"
+    },
+    {
+     "text": "- attribute \"ALSO  CALLED\": x5",
+     "under": "### Keys"
+    },
+    {
+     "text": "- attribute \"attribute\": x6",
+     "under": "### Keys"
+    },
+    {
+     "text": "- attribute \"clarified\": x7",
+     "under": "### Keys"
+    },
+    {
+     "text": "- constraints: x8",
+     "under": "### Keys"
+    },
+    {
+     "text": "- attribute \"Constraint x\": x9",
+     "under": "### Keys"
+    },
+    {
+     "text": "- not-a-key: x10",
+     "under": "### Keys"
+    }
+   ],
+   "drop": [
+    "- Not ready: x1",
+    "- Example: x3",
+    "- ALSO  CALLED: x5",
+    "- attribute: x6",
+    "- clarified: x7",
+    "- Constraint x: x9"
+   ],
+   "targets": "item 7 (reserved words)",
+   "reason": "Keys that, collapsed and case folded, are or start with (then a space) a reserved word are marked with the key as JSON: 'Not ready', 'Example', 'ALSO  CALLED' (collapses to 'also called'), 'attribute', 'clarified', 'Constraint x'. 'notary', 'examples', 'constraints', 'not-a-key' do not start with a reserved word followed by a space, so they stay plain."
+  },
+  {
+   "id": "B31",
+   "workspace": [
+    {
+     "id": "p",
+     "name": "Punct",
+     "kind": "term",
+     "definition": "punctuation keys",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {
+      "a:b": "y1",
+      "tick`key": "y2",
+      "x->y": "y3",
+      "tab\tkey": "y4",
+      "e-mail (work)": "y5",
+      "größe": "y6",
+      "zw​key": "y7",
+      "": "y8",
+      "   ": "y9",
+      "sep key": "y10",
+      "not x": "y11",
+      "count": 3,
+      "flags": true
+     },
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check keys",
+   "primaries": [
+    "p"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- attribute \"a:b\": y1",
+     "under": "### Punct"
+    },
+    {
+     "text": "- attribute \"tick`key\": y2",
+     "under": "### Punct"
+    },
+    {
+     "text": "- attribute \"x->y\": y3",
+     "under": "### Punct"
+    },
+    {
+     "text": "- attribute \"tab\\tkey\": y4",
+     "under": "### Punct"
+    },
+    {
+     "text": "- e-mail (work): y5",
+     "under": "### Punct"
+    },
+    {
+     "text": "- größe: y6",
+     "under": "### Punct"
+    },
+    {
+     "text": "- attribute \"zw",
+     "under": "### Punct"
+    },
+    {
+     "text": "\": y7",
+     "under": "### Punct"
+    },
+    {
+     "text": "- attribute \"\": y8",
+     "under": "### Punct"
+    },
+    {
+     "text": "- attribute \"   \": y9",
+     "under": "### Punct"
+    },
+    {
+     "text": "- attribute \"sep",
+     "under": "### Punct"
+    },
+    {
+     "text": "- attribute \"not",
+     "under": "### Punct"
+    },
+    {
+     "text": "- count: 3",
+     "under": "### Punct"
+    },
+    {
+     "text": "- flags: true",
+     "under": "### Punct"
+    }
+   ],
+   "drop": [
+    "- a:b: y1",
+    "- tick`key: y2",
+    "- x->y: y3",
+    "- tab\tkey: y4",
+    "- zw​key: y7",
+    "- : y8",
+    "-    : y9",
+    "\nkey: y10",
+    "- not x: y11"
+   ],
+   "targets": "item 7 (punctuation, control, format and separator characters, blank keys, non-ASCII, JSON values)",
+   "reason": "Marked: ':' , back quote, '->', a tab (Cc), a zero-width space (Cf), U+2028 (Zl), blank keys, and 'not<NBSP>x' (NBSP is whitespace, so it collapses to 'not x'). Plain: 'e-mail (work)', 'größe'. Non-string values as JSON (3, true). For keys with non-ASCII format/separator characters only a prefix and suffix are kept, since the spec does not say whether the JSON escapes them."
+  },
+  {
+   "id": "B32",
+   "workspace": [
+    {
+     "id": "ans",
+     "name": "Answered",
+     "kind": "term",
+     "definition": "has answers",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {
+      "answers": {
+       "Which region?": "eu-west",
+       "Retry count?": "three"
+      },
+      "owner": "ops"
+     },
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check answers",
+   "primaries": [
+    "ans"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- clarified: Which region? -> eu-west",
+     "under": "### Answered"
+    },
+    {
+     "text": "- clarified: Retry count? -> three",
+     "under": "### Answered"
+    },
+    {
+     "text": "- owner: ops",
+     "under": "### Answered"
+    }
+   ],
+   "drop": [
+    "- answers:",
+    "\"Which region?\""
+   ],
+   "targets": "item 7 (answers)",
+   "reason": "An answers object gives '- clarified: <question> -> <answer>' lines, not a JSON attribute line."
+  },
+  {
+   "id": "B33",
+   "workspace": [
+    {
+     "id": "idem",
+     "name": "Idem",
+     "kind": "term",
+     "definition": "must be idempotent",
+     "aliases": [],
+     "constraints": [
+      "must be idempotent",
+      "must log each call"
+     ],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check constraints",
+   "primaries": [
+    "idem"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "must be idempotent",
+     "under": "### Idem"
+    },
+    {
+     "text": "- constraint: must log each call",
+     "under": "### Idem"
+    }
+   ],
+   "drop": [
+    "- constraint: must be idempotent"
+   ],
+   "targets": "item 3 (constraint equal to the definition)",
+   "reason": "Only constraints that differ from the definition are written."
+  },
+  {
+   "id": "B34",
+   "workspace": [
+    {
+     "id": "m",
+     "name": "Markdown",
+     "kind": "term",
+     "definition": "**bold** and `code` and [link](x)\n## Fake section\nafter fake",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [
+      "- nested dash"
+     ],
+     "counterexamples": [
+      "## not heading"
+     ],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check markdown",
+   "primaries": [
+    "m"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "**bold** and `code` and [link](x)",
+     "under": "### Markdown"
+    },
+    {
+     "text": "\\## Fake section",
+     "under": "### Markdown"
+    },
+    {
+     "text": "after fake",
+     "under": "### Markdown"
+    },
+    {
+     "text": "- example: - nested dash",
+     "under": "### Markdown"
+    },
+    {
+     "text": "- not: ## not heading",
+     "under": "### Markdown"
+    }
+   ],
+   "drop": [
+    "\n## Fake section",
+    "`m`"
+   ],
+   "targets": "items 3, 8 (values that look like markdown)",
+   "reason": "Values are written as they are, except that a line starting with '#' gets a backslash (item 8), so 'after fake' stays under '### Markdown'. '- not: ## ...' starts with '-' and is not escaped."
+  },
+  {
+   "id": "B35",
+   "workspace": [
+    {
+     "id": "lb",
+     "name": "Breaks",
+     "kind": "term",
+     "definition": "def one\r\ndef two\rdef three def four def fivedef six\u000bdef seven\fdef eight",
+     "aliases": [],
+     "constraints": [
+      "co a\u001eco b"
+     ],
+     "attributes": {},
+     "examples": [
+      "ex a\u001cex b"
+     ],
+     "counterexamples": [
+      "ce a\u001dce b"
+     ],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check breaks",
+   "primaries": [
+    "lb"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "def one\ndef two\ndef three\ndef four\ndef five\ndef six\ndef seven\ndef eight",
+     "under": "### Breaks"
+    },
+    {
+     "text": "- example: ex a\nex b",
+     "under": "### Breaks"
+    },
+    {
+     "text": "- not: ce a\nce b",
+     "under": "### Breaks"
+    },
+    {
+     "text": "- constraint: co a\nco b",
+     "under": "### Breaks"
+    }
+   ],
+   "drop": [
+    "\r",
+    " ",
+    " ",
+    "",
+    "\u000b",
+    "\f",
+    "\u001c",
+    "\u001d",
+    "\u001e"
+   ],
+   "targets": "item 8 (line breaks inside fields)",
+   "reason": "Every line break str.splitlines knows (\\r\\n, \\r, U+2028, U+2029, U+0085, \\v, \\f, \\x1c-\\x1e) ends a line; lines are joined with \\n."
+  },
+  {
+   "id": "B36",
+   "workspace": [
+    {
+     "id": "bl",
+     "name": "Blanks",
+     "kind": "term",
+     "definition": "para one   \n\n\t\npara two\t\n\n",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [
+      "spaced example  "
+     ],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check blanks",
+   "primaries": [
+    "bl"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "para one\npara two\n",
+     "under": "### Blanks"
+    },
+    {
+     "text": "- example: spaced example\n",
+     "under": "### Blanks"
+    }
+   ],
+   "drop": [
+    "para one ",
+    "para two\t",
+    "\n\n",
+    "example  ",
+    " \n",
+    "\t\n"
+   ],
+   "targets": "item 8 (blank lines, trailing spaces and tabs)",
+   "reason": "Trailing whitespace is removed from every line and lines left empty are dropped."
+  },
+  {
+   "id": "B37",
+   "workspace": [
+    {
+     "id": "h",
+     "name": "Hashes",
+     "kind": "term",
+     "definition": "intro line\n   # spaced hash\n\t# tabbed hash\n#bare hash\n### fake heading\nafter fake heading",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check hashes",
+   "primaries": [
+    "h"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "   \\# spaced hash",
+     "under": "### Hashes"
+    },
+    {
+     "text": "\t\\# tabbed hash",
+     "under": "### Hashes"
+    },
+    {
+     "text": "\\#bare hash",
+     "under": "### Hashes"
+    },
+    {
+     "text": "\\### fake heading",
+     "under": "### Hashes"
+    },
+    {
+     "text": "after fake heading",
+     "under": "### Hashes"
+    }
+   ],
+   "drop": [
+    "   # spaced",
+    "\t# tabbed",
+    "\n#bare",
+    "\n### fake"
+   ],
+   "targets": "item 8 (lines starting with # after spaces or tabs)",
+   "reason": "A line whose first character other than a space or tab is '#' gets a backslash before that '#'; leading spaces and tabs stay (only trailing whitespace is removed)."
+  },
+  {
+   "id": "B38",
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Alpha",
+     "kind": "term",
+     "definition": "alpha def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check notes",
+   "primaries": [
+    "a"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [
+     "note one\nnote two",
+     "first\n# heading-like note",
+     "  # spaced note",
+     "trail note  "
+    ],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- note one\nnote two",
+     "under": "## Notes"
+    },
+    {
+     "text": "\\# heading-like note",
+     "under": "## Notes"
+    },
+    {
+     "text": "-   # spaced note",
+     "under": "## Notes"
+    },
+    {
+     "text": "- trail note\n",
+     "under": "## Notes"
+    }
+   ],
+   "drop": [
+    "\n# heading-like",
+    "trail note ",
+    "`a`"
+   ],
+   "targets": "items 5, 8 (notes)",
+   "reason": "Notes are the control's '- <note>' lines, then item 8: a line break ends a line, a continuation line starting with '#' is escaped, '-   # ...' starts with '-' so it is not, trailing spaces go, and the text ends with one newline."
+  },
+  {
+   "id": "B39",
+   "workspace": [
+    {
+     "id": "oq",
+     "name": "Open",
+     "kind": "term",
+     "definition": "open def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": [
+      "Line A?\r\nLine B?",
+      "NextPart"
+     ]
+    }
+   ],
+   "message": "Check questions",
+   "primaries": [
+    "oq"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- [oq] Line A?\nLine B?",
+     "under": "## Clarify before acting"
+    },
+    {
+     "text": "- [oq] Next\nPart",
+     "under": "## Clarify before acting"
+    },
+    {
+     "text": "open def",
+     "under": "### Open `oq`"
+    }
+   ],
+   "drop": [
+    "\r",
+    ""
+   ],
+   "targets": "items 2, 6b, 8 (open questions with line breaks)",
+   "reason": "Open questions are the control's Clarify lines; \\r\\n and U+0085 end lines (item 8); the bracketed source labels oq."
+  },
+  {
+   "id": "B40",
+   "workspace": [
+    {
+     "id": "n1",
+     "name": "Two\nLines",
+     "kind": "term",
+     "definition": "n1 def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "n2",
+     "name": "Tabbed\tName  Here",
+     "kind": "term",
+     "definition": "n2 def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "n3",
+     "name": "Sep Name",
+     "kind": "term",
+     "definition": "n3 def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "n4",
+     "name": "Crlf\r\nName",
+     "kind": "term",
+     "definition": "n4 def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check names",
+   "primaries": [
+    "n1",
+    "n2",
+    "n3",
+    "n4"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "n1 def",
+     "under": "### Two Lines"
+    },
+    {
+     "text": "n2 def",
+     "under": "### Tabbed Name Here"
+    },
+    {
+     "text": "n3 def",
+     "under": "### Sep Name"
+    },
+    {
+     "text": "n4 def",
+     "under": "### Crlf Name"
+    }
+   ],
+   "drop": [
+    " ",
+    "\r",
+    "\t",
+    "Two\nLines"
+   ],
+   "targets": "item 8 (names with line breaks)",
+   "reason": "A heading's name is written on one line with each whitespace run (\\n, \\t, double space, U+2028, \\r\\n) made one space. The names are distinct after normalisation, so no labels."
+  },
+  {
+   "id": "B41",
+   "workspace": [
+    {
+     "id": "regle",
+     "name": "Règle d'or",
+     "kind": "term",
+     "definition": "définition écrite à la main",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [
+      "日本語の例"
+     ],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Überprüfe die Regel\nzweite Zeile",
+   "primaries": [
+    "regle"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "Zoë",
+    "receiver": "Øyvind",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "définition écrite à la main",
+     "under": "### Règle d'or"
+    },
+    {
+     "text": "- example: 日本語の例",
+     "under": "### Règle d'or"
+    }
+   ],
+   "drop": [
+    "Überprüfe",
+    "zweite Zeile",
+    "Zoë",
+    "Øyvind",
+    "`regle`"
+   ],
+   "targets": "items 1, 3 (non-ASCII, multi-line intent, sender and receiver)",
+   "reason": "Non-ASCII values are kept as written; the multi-line intent and the from/to line are dropped."
+  },
+  {
+   "id": "B42",
+   "workspace": [
+    {
+     "id": "message",
+     "name": "Message",
+     "kind": "term",
+     "definition": "the message concept",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "other",
+     "name": "Other",
+     "kind": "term",
+     "definition": "other def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Fix the gizmo",
+   "primaries": [
+    "message",
+    "other"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [
+     {
+      "kind": "unresolved",
+      "text": "the gizmo",
+      "candidates": []
+     }
+    ],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "the message concept",
+     "under": "### Message `message`"
+    },
+    {
+     "text": "other def",
+     "under": "### Other"
+    }
+   ],
+   "drop": [
+    "`other`"
+   ],
+   "targets": "item 6b (bracketed source)",
+   "reason": "The mention's Clarify line is '- [message] ...'; by 6b's letter its bracketed source 'message' is the label of the concept with id 'message', so that concept is labelled. 'other' is named nowhere."
+  },
+  {
+   "id": "B43",
+   "workspace": [
+    {
+     "id": "retry",
+     "name": "Retry policy",
+     "kind": "term",
+     "definition": "how retries work",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Apply the retry policy to uploads.",
+   "primaries": null,
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "how retries work",
+     "under": "### Retry policy"
+    }
+   ],
+   "drop": [
+    "Apply the retry policy",
+    "`retry`"
+   ],
+   "targets": "items 1, 3 (compile_message)",
+   "reason": "Linker v1 picks the primary (options omit 'mentions', which compile_message supplies); no rule of item 6 holds, so the heading has no label."
+  },
+  {
+   "id": "B44",
+   "workspace": [
+    {
+     "id": "odd",
+     "name": "Odd attrs",
+     "kind": "term",
+     "definition": "odd def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": "plain text",
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check attrs",
+   "primaries": [
+    "odd"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "- attributes: \"plain text\"",
+     "under": "### Odd attrs"
+    },
+    {
+     "text": "odd def",
+     "under": "### Odd attrs"
+    }
+   ],
+   "drop": [
+    "- plain text",
+    "`odd`"
+   ],
+   "targets": "item 7 (non-object attributes value)",
+   "reason": "An attributes value that is not an object is one line '- attributes: <the value as JSON>'."
+  },
+  {
+   "id": "B45",
+   "workspace": [
+    {
+     "id": "nul",
+     "name": "Null attrs",
+     "kind": "term",
+     "definition": "nil-def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": null,
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Check attrs",
+   "primaries": [
+    "nul"
+   ],
+   "options": {
+    "mode": "self_contained",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": true
+   },
+   "keep": [
+    {
+     "text": "nil-def",
+     "under": "### Null attrs"
+    }
+   ],
+   "drop": [
+    "- attributes",
+    "null",
+    "`nul`"
+   ],
+   "targets": "item 7 (null attributes)",
+   "reason": "A null attributes value gives no line."
+  },
+  {
+   "id": "B46",
+   "packages": [
+    {
+     "name": "std",
+     "version": "1.0.0",
+     "concepts": [
+      {
+       "id": "rule",
+       "name": "Rule",
+       "definition": "the std rule"
+      }
+     ],
+     "exports": [
+      "rule"
+     ]
+    }
+   ],
+   "workspace": [
+    {
+     "id": "a",
+     "name": "Alpha",
+     "kind": "term",
+     "definition": "uses [[std:rule]] and [[b]]",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    },
+    {
+     "id": "b",
+     "name": "Beta",
+     "kind": "term",
+     "definition": "beta def",
+     "aliases": [],
+     "constraints": [],
+     "attributes": {},
+     "examples": [],
+     "counterexamples": [],
+     "relations": [],
+     "scope": [],
+     "open_questions": []
+    }
+   ],
+   "message": "Use alpha",
+   "primaries": [
+    "a"
+   ],
+   "options": {
+    "mode": "pinned",
+    "text_refs": true,
+    "depth": null,
+    "max_concepts": null,
+    "max_chars": null,
+    "mentions": [],
+    "notes": [],
+    "sender": "",
+    "receiver": "",
+    "with_resolution": false
+   },
+   "keep": [
+    {
+     "text": "- `std` 1.0.0 `",
+     "under": "## Imports"
+    },
+    {
+     "text": "beta def",
+     "under": "### Beta `b`"
+    },
+    {
+     "text": "uses [[std:rule]] and [[b]]",
+     "under": "### Alpha"
+    }
+   ],
+   "drop": [
+    "## Imported concepts",
+    "the std rule",
+    "`a`"
+   ],
+   "targets": "items 5, 6a (pinned import, report recomputed with the packages)",
+   "reason": "with_resolution false in pinned mode: the report is recomputed with the packages, as for the control; [[b]] resolves to b (6a), so b is labelled; the pinned import gives the control's Imports line."
+  }
+ ]
+}

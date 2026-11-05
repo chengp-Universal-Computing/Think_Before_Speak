@@ -1,0 +1,295 @@
+# Final research report: Think Before Speak (TBS)
+
+**Status: the Cycles 1 to 3 part, written by runner session 56 (Cycle 4 implementation,
+2026-11-04).** Cycles 1 to 3 (2026-11-03T06:51:46Z to 2026-11-04T18:51:46Z, run `run-976d7098`)
+are final, so ADR-0006 §8 has their part written now. Cycle 4's results are added in its
+self_improvement phase: the full draft is due by 05:10:58Z on 2026-11-05. Session 56 had a fresh
+fact-checker read this part once, and applied its findings (`reports/CYCLE_04.md`, session 56).
+ADR-0006 §8's own fact-check of this part comes in testing_verification, and the whole report is
+checked again before the run ends at 06:51:46Z. Nothing here is new evidence, except session 56's
+start check and its rebuilt usage audit (`reports/CYCLE_04.md`, session 56). Each other statement
+comes from a cycle report's summary (`reports/CYCLE_01.md`, `CYCLE_02.md`, `CYCLE_03.md`) or from
+the record it cites. Each summary was fact-checked: Cycle 1's by sessions 14 to 24, Cycle 2's by
+session 39, Cycle 3's by session 53. The figures in "Costs" were recomputed from the records by
+`python3 -m research.experiments.final_report_numbers`, which also checks them
+(`tests/test_final_report_numbers.py`). ADR-0004, ADR-0005 and ADR-0006, the plans of Cycles 2 to 4,
+are all still **proposed**: the owner has not reviewed any of them.
+
+## The question
+
+TBS's premise is to communicate concepts, not just words. Before a message is sent, the meaning
+it carries is elicited, pinned down as explicit concepts, and composed into a Concept Packet that
+the receiver can verify. The run asked whether that helps: **does a receiver given a TBS packet
+act on a message better, or as well at lower cost, than one given natural language?**
+
+- **Cycle 1** tested seven hypotheses (`research/hypotheses/H-0001-tbs-handoffs.md`). Six were
+  tested on handoffs, where the receiver also has the thread or a condensed handoff, and H-0005 on
+  elicitation. The central one, H-0001, is that a packet handoff is more accurate than prose of
+  similar length.
+- **Cycle 2** tested the case Cycle 1 left open (ADR-0004): a message that names context the
+  receiver has never seen (EXP-0024).
+- **Cycle 3** asked whether that result holds on fresh tasks, and whether it survives when a
+  model, not the task's author, builds the sender's workspace (EXP-0034).
+
+## What TBS is, as built
+
+- **Version 0.1** (Cycle 1, `tbs/`): concepts with relations and 64-bit content hashes; a
+  deterministic elicitor (`det_v1`, the gate's champion) and a model-backed one (opt-in);
+  versioned workspaces; a Composer with a one-hop closure that reports what it leaves out;
+  markdown and JSON packets, and an opt-in compact rendering. The CLI is `python3 -m tbs`
+  (`elicit`, `add`, `answer`, `list`, `compose`, `verify`, `render`).
+- **The 0.2 protocol** (Cycle 2; `docs/protocol/tbs-0.2.md`, draft 7): `[[id]]` references, a
+  resolver with lexical scope, a budgeted closure, recursive inlining, portable packages, and the
+  `tbs.packet/0.2` packet. A receiver's `load` replays the closure, so minimality, breadth-first
+  order and budgets are checked on the receiving side. For messages in prose, the mention linker
+  v1 (spec §3.4) proposes the concepts the message names. CLI: `compile`, `resolve`, `pack` and
+  the 0.2 `verify`. Decisions D1 to D8 and the spec's closure and packet choices run on draft
+  defaults that the owner has not reviewed.
+- **Renderings:** the 0.2 markdown rendering is the default. Values 0.2, a smaller rendering that
+  drops packet metadata by design (ADR-0006 §5), is a named candidate, proposed for promotion and
+  waiting for the owner.
+- **A Chrome MV3 extension** (`extension/`; `activeTab` and `scripting` only): an "ask the
+  assistant to clarify first" action, and the offline checker `det_v2p`. No JavaScript has been
+  parsed or run by any session.
+- **Research infrastructure:**
+  - the 48-hour runner (`orchestrator/`);
+  - 5 Trusted Evaluation Gates;
+  - the reproduction harness (`python3 -m research.reproduce`);
+  - the frozen registry (`research/frozen.json`) and the candidate pool;
+  - Reviewer records (`research/review/`);
+  - an in-process recovery drill (EXP-0038).
+
+## What was verified
+
+**The yardstick.** ADR-0005 §1 (proposed by session 38, for Cycle 3's results) set three
+conditions, and ADR-0006 §1 (session 53) added the harness case to the first. A result counts as
+verified only when three things hold:
+1. a committed command reproduces it from committed files, and the harness has a case for it;
+2. every evaluator it uses was frozen, by recorded sha256, before the data it scores was read;
+3. a Reviewer who was not given the Developer's conclusions reproduced it or found no problem.
+
+So a result can meet it only where the harness has a case for it. The harness has cases for
+every record from EXP-0023 to EXP-0043 except EXP-0037 (the harness itself) and EXP-0038 (the
+drill), and for no Cycle 1 experiment. It
+runs 41 cases: 33 match, 6 need this machine's local transcripts, and 2 are not reproducible
+(session 55's start check, and session 56's at 19:35:44Z to 19:36:58Z on 2026-11-04, both with
+`--require-committed`, `uncommitted inputs: 0`).
+
+Not every row below meets all three conditions. The last column gives what the records say about
+the evaluators and the reviews, gaps included.
+
+### Results with a reproduction case
+
+| Result | Records | Harness cases | Evaluators and review |
+|---|---|---|---|
+| **A closure of the referenced concepts matched full context at less than half the input tokens, on the authors' workspaces** (Q1 yes). With haiku receivers at G0, arm 3 passed 108 of 110 required checks against the full context's 106 of 110 (arm 2), at 0.482 of arm 2's mean input tokens (limit 0.5). **Q2, no form effect:** a prose digest of the same content at arm 3's length did as well (+0.009). The saving comes from what is selected, not from the packet form. **Q3:** no fabrication headroom; no arm fabricated a gap value. 8 held-out tasks. | EXP-0024 (Cycle 2) | EXP-0024/heldout, EXP-0024/dev | Pre-registered. Linker v1 was frozen before any task existed, and the analysis assembly was written before any held-out call (session 33). Its code review found 4 defects and 3 readings. A failure review of all 52 failed checks, which no harness case reproduces, found no wrong value: 21 are checker misses. |
+| **On 12 fresh held-out tasks, the author's closure kept full-context success at 0.531 of the input tokens:** Q1 is not replicated, on tokens only. Success was 0.976 against arm 2's 0.963, with no task worse. Net of the prompt overhead the ratio is 0.42. Q1s (sonnet): 0.982 against 0.982, ratio 0.529. **Q5 no, Q6 not matched:** a blind sender's workspace compiled by linker v1 (arm 3S) succeeded 0.378, against 0.982 for a natural-language digest (arm 5). Arm 3S's packets carry 31 of the 82 counted values, and the receivers pass what the packets carry (haiku 62 of the 62 carried results). | EXP-0034 (Cycle 3) | EXP-0034/heldout, EXP-0034/extra, EXP-0034/dev | Pre-registered. The analysis plan, prompts, analysis code and driver part 1 were fixed before any held-out reading. Before that reading, fresh Reviewers found 25 plan issues (6 high), 12 code findings (3 high) and 18 driver findings, and the assembly and reported-apart reviews found 12 (4 high). Afterwards, a fact-checker found 8 problems in the results text. Calls: USD 8.91 of a USD 15 cap. |
+| **Linker v1 finds the concepts a message names, but not at the registered precision.** On the authors' workspaces: recall 0.855 and precision 0.890 (EXP-0024 Q4), then recall 0.892 and precision 0.857 (EXP-0034 Q4). It clears the model bar both times, but misses the 0.950 precision bar that the surface rules set. By EXP-0024's failure review, which no harness case reproduces, 28 of arm 3L's 30 omitted values over G0 and G1 trace to linker v1: 20 to missed mentions and 8 to one mislink. On H12 (EXP-0034) it linked none of the message's mentions over the sender's workspace. | EXP-0024, EXP-0034 | EXP-0024/heldout (EXP-0024 Q4), EXP-0034/extra (EXP-0034 Q4) | As the two rows above |
+| **Values 0.2 showed no loss at about 22% fewer input tokens** (16% for sender-built packets; Q7, Q7s, Q8 and Q8s yes). Receivers read x0.7773 (haiku) and x0.7756 (sonnet) of the author-packet control's input tokens, and x0.8374 and x0.8360 for the sender-built packets, with no task worse. This reads as no loss at fewer tokens, not as a gain. | EXP-0042 (Cycle 3) | EXP-0042/analysis, EXP-0042/detail | Pre-registered. The driver's code review found 8 findings in version 1, and the same Reviewer's two checks of the fixes found 3 more (F9 to F11, all low). Version 4's fix of F11, about 10 lines, had no Reviewer check; only its two regression tests cover it. Calls: USD 1.74 of a USD 5 cap. |
+| **Values 0.2 passed its committed held-back batch** (REV-0007): 0 misses of 149 keep texts, 0 leaks of 141 drop texts, 0 faults. | EXP-0041 | EXP-0041/rev7 | A fresh Reviewer wrote the batch, and the runner committed it before the candidate's first run on it. Caveat: batch scorer version 3 was written after the batch existed, because version 2 stopped on 2 of its 46 items. That diff has had no independent review. REV-0006's 10 findings on values 0.2 are unfixed (F1 high: a line separator inside a marked key or a JSON value forges a line). None occurs on EXP-0039's 62 packets, the ones EXP-0042 measured (EXP-0040). The REV-0007 batch covered line separators in keys and values only where its writer knew the expected text (EXP-0041). |
+| **Rendering sizes, deterministic.** Of the existing renderings, the 0.2 markdown is the smallest: inlining is a no-op on EXP-0024's tasks, and canonical JSON is x2.03. On the 62 packets of both frozen task sets, values-only is x0.676 and compact x0.927 of the characters, and both keep every required value; values 0.2 is x0.684. | EXP-0036, EXP-0039, EXP-0040 | EXP-0036/sizes, EXP-0036/h02-k6, EXP-0039/sizes, EXP-0040/sizes | Deterministic measures. Values-only 0.1 and compact 0.1 had code reviews (REV-0003 and REV-0004: 8 and 12 findings, all reproduced). |
+| **The 0.2 protocol, verified deterministically on draft defaults.** Seeded generators against brute-force oracles, receiver parity, planted faults and hand-written shared cases found real defects that the first tests missed: the intent's references were never read (session 30), a budget defect misread a second reference (session 31), and a pinned-reference gap in spec §4.3 (sessions 31 and 32). Each is fixed or refused by `build`, and each fix has a test. Shared cases for a port: references 46, digests 10 plus 6 rejects, resolver 10 units, linker 27, packets 17 cases with 54 rejects and 2 accepts. | EXP-0023, EXP-0025, EXP-0027 to EXP-0029 | EXP-0023, EXP-0025, EXP-0027/conformance, /mutations, /fingerprint, EXP-0028/mutations, /defect-rate, /cases, EXP-0029/mutations, /sweep, /cases | Independent code reviews found 5 problems in session 31, all fixed, and 5 findings in session 32. Among session 32's, an older intent case is now refused by `build`, and spurious `cycle` flags are left for the owner. The defaults themselves are unreviewed. |
+| **The offline checker `det_v2p` equals `det_v2` in Python on 10,220 texts.** Its JavaScript is a line-by-line transcription that has never run. | EXP-0026 | EXP-0026 | The session 29 review found no transcription bug and 2 discrepancies, both fixed. |
+### The harness and the drill, which have no case of their own
+
+- **The reproduction harness** (EXP-0037) reruns the deterministic part of each record from
+  committed files and compares the output with a committed one. Each run also records the tree
+  files its Python processes open, and checks that they are all committed. Its evidence is its own
+  tests and its mutation check. That check caught 50 of 50 mutants on session 53's code, and 64
+  of 64 on session 60's final code. Four fresh Reviewers found 16, 15, 9 and 7 issues. R4 was
+  fixed in session 59. Session 60 closed the loose links of W1 to W3 and W11's last one, and froze
+  the last 9 captures, so all 20 are frozen. A fifth Reviewer then found 9 issues in those two sessions' changes. Five were
+  fixed the same session; four were recorded. Still open: Q2, Q4 and Q7, which are stated limits,
+  and parts of the captures that stay unlinked. Among those are the reject reasons' texts, and
+  two of them differ from their record.
+- **The in-process recovery drill** (EXP-0038) runs the real runner in a temporary repository with
+  a fake clock and a stand-in agent, kills it at five points, and resumes it. Every point resumes
+  to completion. Its evidence is its own 15 tests and 5 mutants, which are caught. It found runner
+  defects that only the owner can fix (Owner decisions).
+
+### Recorded, but not reproduced by the harness (Cycle 1)
+
+Cycle 1's experiments (EXP-0001 to EXP-0022) have committed records, and those that made model
+calls (EXP-0003 to EXP-0021) have committed per-call rows. None has a harness case, so none
+meets the yardstick's first condition. Their results:
+- **Elicitation** (EXP-0001, 0005, 0007): `det_v1` beat the frozen v0 control on v1 (dev F1 0.824
+  to 0.939, holdout 0.815 to 0.963), on data the same agent wrote. **Model elicitors beat
+  `det_v1` on two independent, blind-labelled sets** (H-0005 supported): F1 0.709 and 0.789 on
+  v2, and 0.648 and 0.657 on v3 (haiku, opus), against 0.286 and 0.140. The labels are model
+  labels.
+- **Handoff form, receiver side** (EXP-0003, 0004, 0006, 0008 to 0013): where forms were compared
+  (EXP-0003, 0004 and 0008, and EXP-0006's re-score), quiz accuracy is at the ceiling in every
+  arm. No prose-only pilot (EXP-0009 to 0011, 0013) found a design that leaves the ceiling.
+- **Handoff form, sender side** (EXP-0014 to 0016, 0018, 0019): senders lose values only under
+  tight budgets. At natural length every valid handoff carried 37 of 37 scored values (EXP-0018).
+- **Cost of the packet form** (EXP-0008, EXP-0015 to EXP-0018, EXP-0022): against a prose digest
+  of the same facts, the packet's handoff text is 1.75x the tokens (exploratory, EXP-0008).
+- **Elicitation before sending** (EXP-0020, 0021): no better than a plain revision pass, which
+  alone adds 1.17 values at the same length (p = 0.0005, replicated).
+
+## Negative and null results
+
+Each is stated in its record and in its cycle's summary.
+- **Form had no effect at matched length.** H-0001 is not supported on any stage measured
+  (Cycle 1). At 150 words the packet's lead over a note is its rendered length; it does not beat a
+  length-matched note (p = 0.72, EXP-0019; H-0007 not supported). In EXP-0024, a prose digest at
+  arm 3's length did as well as the packet (Q2, +0.009).
+- **The other Cycle 1 hypotheses:** H-0002 (fewer clarifications) is not supported; on blind gold
+  every arm asks every required question (EXP-0006, EXP-0008). H-0003's first half holds (the
+  packet costs more tokens, EXP-0008); its second half, fewer tokens per verified unit of work,
+  has no support and its controlled version was not run. H-0004 (elicitation before composing
+  reduces rework) and H-0006 (receivers fail mainly on uncued combination) are not supported
+  (EXP-0020, EXP-0021, EXP-0011).
+- **EXP-0034's main questions failed.** Q1 missed its token condition (0.531 against 0.5). The
+  automated sender path did not carry the values (Q5 no, Q6 not matched: 0.378 against 0.982).
+- **Rejected or not adopted candidates:**
+  - checker v2 0.2 failed its held-back batch REV-0002 (32 false readings of 36 false items) and
+    is `rejected` (EXP-0035);
+  - the forbidden-use rule 0.1 read 31 of 94 held-back uses as mentions, all in prose or
+    markdown, and was not adopted (EXP-0032);
+  - values-only 0.1 failed its held-back batch REV-0005 on one leak (B38) and is `rejected`
+    (EXP-0040);
+  - the standing package had 9 to 18% headroom and is not supported (EXP-0031).
+- **Compact is not the smallest rendering.** Values-only (x0.676) and values 0.2 (x0.684) are
+  smaller than compact (x0.927) on the same 62 packets. In Cycle 1, compact cut input by 7.2%, but
+  input plus output was flat (+0.6%) and dollars rose ($0.080 against $0.073 for 72 calls,
+  EXP-0017).
+- **No measured improvement in the sessions' own handoffs** (directive rule 5; EXP-0022,
+  EXP-0031, EXP-0043). No session outcome was flagged in any cycle, and no process change was
+  adopted. Only handoff size was ever flagged (Cycle 3, C1 and C2). Where one sender wrote both
+  forms, the TBS packet grew relative to that sender's prose: a median 1.07 times in Cycle 1 (four
+  senders, EXP-0022), 1.75 times in Cycle 2 (six, EXP-0031), and 3.39 times in Cycle 3 (two
+  senders, 4.97 and 1.82, EXP-0043's C3). Across Cycle 3's 9 delivered pairs, which set one
+  sender's packet against its neighbour's prose, every packet was longer, and the medians were
+  21,283 against 7,642 characters (2.8 times, EXP-0043).
+- **Two main results are not reproducible:** EXP-0031's and EXP-0043's. Their registered runs read
+  handoff files that later sessions overwrote, and EXP-0043's sources also hash the run state.
+  EXP-0043/c3-last reproduces the last sender's pair from committed copies.
+- **The gate's champion does not transfer.** `det_v1` scores F1 0.9388 on its own v1 set (the
+  research champion since Cycle 1), and 0.29 and 0.14 on the two independent sets.
+
+## Limitations
+
+- **Every author, labeller, sender, receiver and Reviewer was a Claude model.** There are no
+  human labels, and Reviewer independence is partial: the Developer and the Reviewers share a
+  model family.
+- **Pilots:** EXP-0024 has 8 held-out tasks and EXP-0034 has 12. Q1's token condition in EXP-0024
+  passed by 0.018, and EXP-0034 missed it by 0.031.
+- **Draft protocol defaults.** D1 to D8 and the spec's closure and packet choices are the
+  Developer's draft defaults, unreviewed by the owner.
+- **No JavaScript has run.** Sessions have no `node`, and `jsc` needs an approval. The extension's
+  behaviour, its owner checklist (`extension/INSTALL.md`) and the JavaScript parity runner wait
+  for the owner, so browser compatibility is unverified.
+- **The handoff comparisons are observational.** The runner alternates handoff modes by session
+  parity rather than at random, the tasks differ between sessions, and there is no size cap on
+  TBS handoffs.
+- **The ledger misses 49.2% of the tokens of sessions 1 to 54** (Costs): 13.3% of Cycle 1's,
+  58.3% of Cycle 2's and 54.1% of Cycle 3's. It keeps only the last result of a session that
+  emitted several, as a session that a background notification re-invoked does, and it never
+  counts subagents. Its dollars are complete.
+- **The owner has not reviewed anything.** No file in the repository records an owner decision
+  (the "Plan and owner input" sections of `reports/CYCLE_02.md` to `CYCLE_04.md`; Cycle 1's report
+  has no such section). The frozen registry is checked by a unit test,
+  which a change could edit too, so it is not pinned.
+
+## Costs
+
+**Sessions.** Each session's complete count is its cost state: its main transcript plus its
+subagent transcripts (`python3 -m research.experiments.session_usage`, rebuilt by session 56 with
+sessions 53 to 55; the 52 earlier entries are unchanged). The dollars are the cost state's, which
+equal each session's ledger row in every session counted here. The ledger column is what the
+runner's ledger (`orchestrator/token_ledger/ledger.jsonl`) holds for the same sessions.
+
+| Cycles | Sessions | Complete count (tokens) | Ledger (tokens) | Missed by the ledger | Dollars |
+|---|---|---|---|---|---|
+| 1 | 1 to 24 | 319,487,693 | 277,018,043 | 13.3% | $215.50 |
+| 2 | 25 to 40 | 647,732,580 | 269,916,810 | 58.3% | $321.38 |
+| 3 | 41 to 54 | 1,137,499,442 | 521,599,441 | 54.1% | $455.69 |
+| 1 to 3 | 1 to 54 | 2,104,719,715 | 1,068,534,294 | 49.2% | $992.57 |
+
+The ledger alone holds 1,068,534,294 tokens for sessions 1 to 54, 17.8% of the ceiling. That is
+the runner's "tokens used so far" at the start of session 55, and the figure its ceiling check
+reads.
+
+**Experiment calls** run as separate `claude -p` processes, so they are in neither count. They are
+summed from the committed per-call rows (`python3 -m research.experiments.call_costs`). Input
+tokens include cache reads and writes, as the drivers recorded them.
+
+| Cycles | Records | Experiments with calls | Calls | Errors | Input tokens | Output tokens | Dollars |
+|---|---|---|---|---|---|---|---|
+| 1 | EXP-0001 to EXP-0022 | EXP-0003 to EXP-0021 | 1,506 | 0 | 7,538,317 | 4,844,505 | $16.55 |
+| 2 | EXP-0023 to EXP-0032 | EXP-0024 | 225 | 0 | 622,785 | 505,264 | $2.07 |
+| 3 | EXP-0033 to EXP-0043 | EXP-0034 and EXP-0042 | 585 | 0 | 1,637,173 | 1,102,077 | $10.64 |
+| 1 to 3 | EXP-0001 to EXP-0043 | EXP-0003 to EXP-0042 | 2,316 | 0 | 9,798,275 | 6,451,846 | $29.26 |
+
+Smoke runs in EXP-0001 to EXP-0043 add 7 calls and $0.09; they are left out of the totals.
+
+**Total recorded use, sessions 1 to 54 and the calls of EXP-0001 to EXP-0043:** 2,120,969,836 tokens
+(35.3% of the 6B soft ceiling) and $1021.84. That is the sessions' complete count plus the
+experiment calls' input and output tokens, smoke runs excluded.
+
+- The 6B-token budget is a soft ceiling, not a target (CLAUDE.md, rule 7). The committed code
+  has two paths that start a `claude -p` model call besides the runner's own:
+  `research/benchmarks/paired_handoff.py` and `tbs/model_elicitor.py`. Both refuse to run with
+  `ANTHROPIC_API_KEY` set, so an experiment call could not spend paid API credits.
+- The subagent totals quoted in session sections are the Agent tool's reported figures, a smaller
+  measure than their transcripts' sums.
+
+## Owner decisions
+
+Sessions must not make these. Each cycle report lists its own (`reports/CYCLE_01.md`: items 1 to
+7; `CYCLE_02.md`: items 1 to 9; `CYCLE_03.md`: items 1 to 9), and ADR-0006 adds Cycle 4's. In
+short:
+1. **The plans:** approve or adjust ADR-0004, ADR-0005 and ADR-0006 (all proposed), and review
+   ADR-0003's addenda 2 to 5.
+2. **Promotions:** values 0.2 as the rendering receivers get (EXP-0042), or a values 0.3 later;
+   linker v2, if it is built and passes its steps. A `promoted` pool step needs your approval
+   reference.
+3. **The release:** merging the release candidate into `main`, and any release tag (ADR-0006 §2).
+4. **The final push:** after the run, check that the last push reached the remote (runner defect
+   E9: a push that fails at the end of the run is never retried).
+5. **The ledger fix** (Cycle 1 item 7): the ledger keeps only a session's last result and no
+   subagents, and the runner's ceiling check reads it.
+6. **Handoff measurement:** seeded random handoff modes instead of alternation, and a size cap on
+   TBS handoffs.
+7. **Runner defects from the drill** (EXP-0038): R1, R2, R4, R5, E6, E7, E9 and what remains of R3,
+   and a SIGKILL drill run outside any session (`docs/INSTALL.md`). Other runner changes: a guard
+   that marks a handoff not rewritten since the previous session as stale, whether sessions get
+   `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`, and whether the runner takes a standing package,
+   inlining or `tbs.packet/0.2` handoffs (Cycle 1 item 5, Cycle 2 item 9).
+8. **The gates and data:** pin the frozen registry, adopt or reject the evaluator rule (ADR-0005
+   §3), decide what the elicitation gate protects, and pin the unpinned Cycle 1 and Cycle 2 data.
+9. **JavaScript:** allow a local engine for `tests/js/det_v2p_parity.js`, or run the extension
+   checklist. Site adapters and publication stay yours.
+10. **The spec:** settle D1 to D8 and draft 7's choices, or confirm the draft defaults, including
+    the two refused protocol cases (a faithful form for an intent pin to a cut primary, and the
+    spurious `cycle` flags).
+11. **Smaller items carried from Cycles 2 and 3:** checker v2 0.3's batch rule (EXP-0035), the
+    pool's missing step for a second score, whether checker v2 and the forbidden-use rule may be
+    second scorers, and `packet02.load` accepting a non-object `attributes` value (`tbs/packet02.py`
+    is pinned by EXP-0034).
+
+## How to reproduce
+
+From a clone, with Python 3.11 or later and no installs (`docs/INSTALL.md`):
+
+```console
+python3 -m unittest discover -s tests -t .        # the suite
+python3 -m gates check                             # the 5 gates on the working tree
+python3 -m research.reproduce --require-committed  # every harness case, from committed files
+python3 -m research.reproduce --only EXP-0034/heldout
+python3 -m research.experiments.final_report_numbers reports/FINAL_RESEARCH_REPORT.md
+python3 -m research.install_check --ref HEAD       # the guide's commands in a git archive export
+```
+
+- The 6 cases that need local transcripts reproduce only on the machine that ran the sessions
+  (`--local`).
+- The model-call runs are not repeated by the harness: it rescores their committed rows. Rerunning
+  a driver makes new calls, costs dollars, and gives different text.
+
+## Cycle 4
+
+To be added in Cycle 4's self_improvement phase (ADR-0006 §8 and §11): the release candidate and
+its checks, `cross_context_v3` (EXP-0044, pre-registered by session 55) if it runs, linker v2 and
+values 0.3 if they are built, the EXP-0031 instrument on Cycle 4's sessions, the final comparison
+table (ADR-0006 §4), and Cycle 4's rows in Costs.

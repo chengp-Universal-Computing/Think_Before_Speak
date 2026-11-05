@@ -1,0 +1,314 @@
+{
+ "schema": "tbs.pool/0.1",
+ "about": "ADR-0005 section 4: the candidate pool. Checked by python3 -m research.pool check (tests/test_pool.py). The research champion is not here: it is orchestrator/checkpoints/champion.json, which only the runner's benchmark gate writes. Candidates that predate the pool enter with one admitted step whose basis cites the records; the pool's own rules apply from the next step on.",
+ "candidates": [
+  {
+   "id": "checker_v2_0_1",
+   "kind": "evaluator",
+   "role": "second_scorer",
+   "version": "checker_v2/0.1",
+   "file": "research/benchmarks/checker_v2_0_1.py",
+   "sha256": "3a35d375159093d8a91e6aa5caa5877b6d630afd3f5a5c76aaec2fbc0b315ec0",
+   "control": {
+    "file": "research/benchmarks/work_order.py",
+    "sha256": "7f16f70556bc3478358e2a5221fe8591f5d0e21a46e2706f3300913824d1615b",
+    "note": "the trusted checker v1 (work_order.check_artifact), against which v2 is compared"
+   },
+   "status": "retired",
+   "history": [
+    {
+     "status": "retired",
+     "at": "2026-11-04T07:03:30Z",
+     "admitted": true,
+     "basis": "EXP-0030: an independent code review of 0.1 found 8 defects, each making 0.1 read a value the artifact does not state; 0.2 replaced it. Kept byte-identical to reproduce EXP-0030's first audit, and as 0.2's control. Do not use.",
+     "evidence": ["research/experiments/EXP-0030-checker-v2-candidate.md"]
+    }
+   ],
+   "next": []
+  },
+  {
+   "id": "checker_v2_0_2",
+   "kind": "evaluator",
+   "role": "second_scorer",
+   "version": "checker_v2/0.2",
+   "file": "research/benchmarks/checker_v2.py",
+   "sha256": "d07b335560b21d88a814afb74b3b7777f65af6714574199b6e6a2cea7c9b2b28",
+   "control": {
+    "file": "research/benchmarks/checker_v2_0_1.py",
+    "sha256": "3a35d375159093d8a91e6aa5caa5877b6d630afd3f5a5c76aaec2fbc0b315ec0",
+    "note": "the byte-identical predecessor; checker v1 (work_order.py) stays the primary score"
+   },
+   "status": "rejected",
+   "history": [
+    {
+     "status": "frozen",
+     "at": "2026-11-04T07:03:30Z",
+     "admitted": true,
+     "basis": "EXP-0030 froze 0.2 at this hash (record line 225) after the 0.1 code review; its audit is in-sample and it has had no code review of its own (ADR-0005 Review, item 2).",
+     "evidence": ["research/experiments/EXP-0030-checker-v2-candidate.md", "research/experiments/EXP-0030/audit.json"]
+    },
+    {
+     "status": "reviewed",
+     "at": "2026-11-04T07:15:39Z",
+     "evidence": ["research/review/records/REV-0001.json", "research/experiments/EXP-0033-research-loop-base.md"],
+     "note": "REV-0001 reported 14 findings, all reproduced, none fixed: 10 false readings (3 high), 1 contract, 2 robustness, 1 miss. Reviewed means a reported code review exists, not that 0.2 is sound."
+    },
+    {
+     "status": "rejected",
+     "at": "2026-11-04T07:49:37Z",
+     "evidence": ["research/review/records/REV-0002.json", "research/review/batches/REV-0002-result.json", "research/experiments/EXP-0035-rev0002-batch-result.md"],
+     "note": "REV-0002's held-back batch (committed tier: added in 7c37c3c, first run 07:43:32Z in session 42) failed by the rule its brief fixed: 32 false readings of 36 false items (31 without B21, the forbidden item its writer flagged), 0 contract violations, 0 faults; 22 of 24 recoveries. Of the 32, 13 are phrases 0.2 invents (a unit field paired with another quantity's number; clock-time and currency-flag keys) and 19 render what the text says, which the context-free pattern then reads (EXP-0035). The 13 alone fail the rule. Rejected as a scorer, as forbidden_use_0_1 was on its batch. The file stays byte-identical, as 0.3's control."
+    }
+   ],
+   "next": [
+    "0.3 as a new file (control 0.2), addressing the 13 invented readings: pair a unit field only with a numeric field that can carry that unit (not counts, priorities, weekdays, days of the month, retries or batch sizes), and do not render a unit word that belongs to a clock time (from, until, to) or a 0/1 currency flag; REV-0001's root causes (bare-number pairing, comments and strings rendered, adjacent-word unit rules) still apply",
+    "the 19 faithful readings are the check patterns' lack of context, which v1 shares on prose; a renderer cannot fix them. A proposal for 0.3's batch, for the owner because it is a different acceptance rule (directive rule 6): each key-form item gets a prose twin, and a false reading is v2 reading the key form when v1 does not read the twin; states_value stays, and both checkers' readings with states_value false are reported. REV-0002's rule and outcome stand for 0.2",
+    "until a version passes a committed batch, a cross_context_v2 second scorer is either none (checker v1 only) or a reading of every v1-failed required check against the exact text"
+   ]
+  },
+  {
+   "id": "forbidden_use_0_1",
+   "kind": "evaluator",
+   "role": "second_scorer",
+   "version": "forbidden_use/0.1",
+   "file": "research/benchmarks/forbidden_use.py",
+   "sha256": "89a2ba1d0cd9e06817459094eeabf61c7f0733d1f25d266c20f2f5ceeb2910a9",
+   "control": {
+    "file": "research/benchmarks/work_order.py",
+    "sha256": "7f16f70556bc3478358e2a5221fe8591f5d0e21a46e2706f3300913824d1615b",
+    "note": "checker v1's forbidden checks, which fail on any match (a mention or a use)"
+   },
+   "status": "rejected",
+   "history": [
+    {
+     "status": "rejected",
+     "at": "2026-11-04T07:03:30Z",
+     "admitted": true,
+     "basis": "EXP-0032: on its held-back adversarial batch (adversarial_pass2_inputs.json, hashed before the run: the hash_and_time tier), the frozen 0.1 read 31 of 94 uses as mentions (0 of 28 config-format cases, 31 of 66 markdown and prose). Rejected as ADR-0005's Review (item 2) proposes.",
+     "evidence": ["research/experiments/EXP-0032-forbidden-use-rule.md", "research/experiments/EXP-0032/adversarial_pass2_results.json"]
+    }
+   ],
+   "next": [
+    "forbidden_use 0.2 as a new file: either restricted to config-format artifacts (0 of 28 failed in 0.1's batch) or with the four failure patterns of EXP-0032 addressed; it needs a new held-back batch, written before it runs (committed tier)"
+   ]
+  },
+  {
+   "id": "linker_v1",
+   "kind": "linker",
+   "role": "component",
+   "version": "linker v1",
+   "file": "tbs/linker.py",
+   "sha256": "6a908ca13fc337e4448c5e0b51a0739fad0f68fd6038994aef4fd9e66e4e7f2d",
+   "control": null,
+   "control_note": "the first linker; EXP-0024 (Q4) compared it with the surface rules and the model elicitors, which are other kinds of sender, not a predecessor file",
+   "status": "scored",
+   "history": [
+    {
+     "status": "scored",
+     "at": "2026-11-04T07:03:30Z",
+     "admitted": true,
+     "basis": "EXP-0024 froze linker v1 by sha256 in its registration and scored it in Q4 (recall 0.855 on defined referents; precision below det_v2's bar; 20 misses and 8 mislinks in arm 3L). It had no review under ADR-0005 section 2, which did not exist then.",
+     "evidence": ["research/experiments/EXP-0024-cross-context-preregistration.md", "research/experiments/EXP-0024/review.json"]
+    }
+   ],
+   "next": [
+    "done in session 57: linker v2 as a new file (linker_v2, control this one; EXP-0045), built on EXP-0024's and EXP-0034's tasks after cross_context_v3 was frozen"
+   ]
+  },
+  {
+   "id": "linker_v2",
+   "kind": "linker",
+   "role": "component",
+   "version": "linker-v2",
+   "file": "tbs/candidates/linker_v2.py",
+   "sha256": "1b2dfc92bc384a11522b5fdcd31921a7b892fcb77973ab26dd47c1ec2f20851d",
+   "control": {
+    "file": "tbs/linker.py",
+    "sha256": "6a908ca13fc337e4448c5e0b51a0739fad0f68fd6038994aef4fd9e66e4e7f2d",
+    "note": "linker v1, frozen and pinned by EXP-0034; v2 imports its masking, tokens, joins, labels and Entry, and its compile function is tbs/candidates/packet02_linker_v2.py (91718f184b4b...), since tbs.packet02.compile_message calls v1"
+   },
+   "status": "preregistered",
+   "history": [
+    {
+     "status": "built",
+     "at": "2026-11-04T20:21:46Z",
+     "evidence": ["tbs/candidates/linker_v2.py", "tbs/candidates/packet02_linker_v2.py", "tests/test_linker_v2.py"],
+     "note": "session 57: descriptions (a head matched on shared label words, a tail never linked) before v1's rule 6; 12 tests. Built and measured only on EXP-0024's 10 and EXP-0034's 14 tasks (development data), with the size bound fixed in EXP-0045 at 20:14:29Z before any v2 code; three measured versions"
+    },
+    {
+     "status": "frozen",
+     "at": "2026-11-04T20:23:31Z",
+     "evidence": ["research/experiments/EXP-0045-linker-v2.md", "research/experiments/EXP-0045/measure.json"],
+     "note": "frozen after the development measurement and before any review (briefs hashed at 20:26:39Z). Better on development data by EXP-0045's rule: carried 55 to 58, 57 to 65 and 44 to 65 on the three groups, size ratios 0.9494, 1.0120 and 1.2430 against the bound 1.25, wrong links 23 to 9 on the 24 labelled tasks. cross_context_v3 (heldout.json 915f30f9aa0c...) was merged before the freeze; no v3 task was read and every search skipped its folder"
+    },
+    {
+     "status": "reviewed",
+     "at": "2026-11-04T20:38:48Z",
+     "evidence": ["research/review/records/REV-0008.json", "research/experiments/EXP-0045-linker-v2.md"],
+     "note": "REV-0008 reported 11 findings, all reproduced (research/experiments/exp_0045_rev_repro.py), none fixed: F1 high (an undocumented possessive cut makes a possessive modifier the whole head, so the modifier's concept is linked and the real head covered), F2 high (heads take in verbs, so a second concept named whole in the tail is never linked), F3, F4 and F11 medium, F5 medium (an accepted [[id]] uncovers the source tail), F6 to F8 low (a TypeError on a concept with no id, 'led' not a past verb, over 1 s with 100 concepts), F9 and F10 low (two borderline docstring words of the held-out domains; no rule or word list holds one). Reviewed means a reported code review exists, not that v2 is sound."
+    },
+    {
+     "status": "batch_passed",
+     "at": "2026-11-04T20:51:38Z",
+     "evidence": ["research/review/records/REV-0009.json", "research/review/batches/REV-0009-result.json", "research/experiments/EXP-0045-linker-v2.md"],
+     "note": "session 58: REV-0009's held-back batch (committed tier, added in fa72285eb9da..., commit time 20:49:02Z; not opened before its first run) ran once at 20:51:02Z with the registered command and passed by its brief's rule: 38 of 38 items valid (22 spec, 16 meaning), spec misses 0 and leaks 0, faults 0; pooled over the meaning items, correct links 27 against linker v1's 16 and wrong links 5 against v1's 24, and no meaning item worse on either count. The writer's disclosed tilt (first-name aliases make v1's wrong-link count larger) stands. The batch tests the docstring and 16 realistic requests; it does not retire REV-0008's findings F1, F2 and F11, which change links on ordinary prose."
+    },
+    {
+     "status": "preregistered",
+     "at": "2026-11-04T20:54:25Z",
+     "evidence": ["research/experiments/EXP-0044-cross-context-v3-preregistration.md", "research/review/records/REV-0009.json"],
+     "note": "session 58: EXP-0044's one addendum (its Amendment 4, written from 20:53:37Z; the record's sha256 at 20:54:25Z was 22c81f24fe3c...) states this file's sha256 (1b2dfc92bc38...), its compile function's (91718f184b4b...) and EXP-0045 section 1's size bound, quoted unchanged, before any EXP-0044 model call and before the 02:30:00Z cut-off. Arms 3L2 and 3S2 run with this linker as frozen (P23: never replaced). The driver reads the expected sha256 from this step (P12)."
+    }
+   ],
+   "next": [
+    "done in session 58: REV-0009's first run passed (batch_passed at 20:51:38Z), and EXP-0044's one addendum (Amendment 4) stated this hash and the size bound (preregistered at 20:54:25Z); next, EXP-0044's driver runs arms 3L2 and 3S2 with this file, then the pool step scored once Q9 is decided",
+    "linker v2.1 as a new file (control this one), from REV-0008: no possessive cut, or one the docstring states and that keeps the noun after the possessive in the head (F1); end the head before a verb and do not let a tail that is not a source phrase cover a concept named whole (F2, F11); cut before a name only when the word after it is a verb, not a participle inside a name (F3); prefer the concept that matches the head's last word when two concepts match disjoint words (F4); read a reference followed by a source tail as a linked head (F5); sort tied keys safely (F6); 'led' and 'fed' (F7); score each distinct head once (F8); domain-neutral docstring examples (F9, F10). It needs its own review and batch, and EXP-0044 takes one linker only"
+   ]
+  },
+  {
+   "id": "render02_values_0_1",
+   "kind": "representation",
+   "role": "component",
+   "version": "render02_values/0.1",
+   "file": "tbs/candidates/render02_values.py",
+   "sha256": "f0040ec9cc1a42e8b05d045124a58bdfa6ab6d95b457675a02af1eb50d93b6d0",
+   "control": {
+    "file": "tbs/packet02.py",
+    "sha256": "c20476d4da1c6feeccfd6a07aa426f07293e738313b2af9eb1bd04d3d7286026",
+    "note": "render_markdown, the default 0.2 rendering (EXP-0024 arms 3 and 3L, EXP-0034 arms 3, 3L and 3S), at EXP-0034's registered pin; the candidate is a new file and packet02.py is unchanged"
+   },
+   "status": "rejected",
+   "history": [
+    {
+     "status": "built",
+     "at": "2026-11-04T11:58:11Z",
+     "evidence": ["tbs/candidates/render02_values.py", "tests/test_render02_candidates.py"],
+     "note": "session 46: ADR-0005 section 6's values-only rendering, rendered from the 0.2 document (EXP-0036's values_view was an estimate cut from the markdown); 9 tests"
+    },
+    {
+     "status": "frozen",
+     "at": "2026-11-04T11:58:39Z",
+     "evidence": ["research/experiments/EXP-0039-renderings-candidates.md"],
+     "note": "frozen before its first run on either task set (EXP-0039's measurement started at 12:00:21Z)"
+    },
+    {
+     "status": "reviewed",
+     "at": "2026-11-04T12:14:45Z",
+     "evidence": ["research/review/records/REV-0003.json", "research/experiments/EXP-0039-renderings-candidates.md"],
+     "note": "REV-0003 reported 8 findings, all reproduced, none fixed: 4 false readings (3 medium), 1 other (F4, on 54 of EXP-0039's 62 packets), 1 contract, 2 robustness. Reviewed means a reported code review exists, not that 0.1 is sound."
+    },
+    {
+     "status": "rejected",
+     "at": "2026-11-04T12:31:43Z",
+     "evidence": ["research/review/records/REV-0005.json", "research/review/batches/REV-0005-result.json", "research/experiments/EXP-0040-values-0.2.md"],
+     "note": "REV-0005's held-back batch (committed tier: added in 9a4c775, first run 12:28:06Z in session 47) failed by the rule its brief fixed: 52 of 52 items valid, 0 misses of 160 keep texts, 1 leak of 375 drop texts (B38: the text ends in a blank line, '\\n\\n', when the last note ends with a line break; REV-0003's F6, which the batch writer flagged), 0 faults. Rejected as the version to give receivers, as checker_v2_0_2 was on its batch. The file stays byte-identical, as 0.2's control."
+    }
+   ],
+   "next": [
+    "done in session 47: values 0.2 as a new file (render02_values_0_2, control this one) from REV-0003's findings and REV-0005's one leak"
+   ]
+  },
+  {
+   "id": "render02_values_0_2",
+   "kind": "representation",
+   "role": "component",
+   "version": "render02_values/0.2",
+   "file": "tbs/candidates/render02_values_0_2.py",
+   "sha256": "03492bb4d79f38ac3abb11dee69e6e8099e77bb4d24e11dde3a90b94654d71a6",
+   "control": {
+    "file": "tbs/candidates/render02_values.py",
+    "sha256": "f0040ec9cc1a42e8b05d045124a58bdfa6ab6d95b457675a02af1eb50d93b6d0",
+    "note": "version 0.1, byte-identical (rejected by REV-0005's batch); tbs.packet02.render_markdown at c20476d4 stays the reference for 'as the control writes it'"
+   },
+   "status": "scored",
+   "history": [
+    {
+     "status": "built",
+     "at": "2026-11-04T12:35:59Z",
+     "evidence": ["tbs/candidates/render02_values_0_2.py", "tests/test_render02_values_0_2.py"],
+     "note": "session 47: values 0.1 with REV-0003's F1, F2, F4 to F8 and REV-0005's B38 answered (F3 stays a known limit, the control's too); 16 tests"
+    },
+    {
+     "status": "frozen",
+     "at": "2026-11-04T12:36:12Z",
+     "evidence": ["research/experiments/EXP-0040-values-0.2.md"],
+     "note": "frozen before its measurement (12:38:05Z) and before its reviews (briefs hashed 12:37:50Z); two development checks ran before the freeze (EXP-0040 section 2)"
+    },
+    {
+     "status": "reviewed",
+     "at": "2026-11-04T12:49:02Z",
+     "evidence": ["research/review/records/REV-0006.json", "research/experiments/EXP-0040-values-0.2.md"],
+     "note": "REV-0006 reported 10 findings, all reproduced, none fixed: all false readings (1 high, F1; 4 medium, F2, F3, F9, F10; 5 low). None of their conditions occurs on EXP-0039's 62 packets. Reviewed means a reported code review exists, not that 0.2 is sound."
+    },
+    {
+     "status": "batch_passed",
+     "at": "2026-11-04T13:04:44Z",
+     "evidence": ["research/review/records/REV-0007.json", "research/review/batches/REV-0007-result.json", "research/experiments/EXP-0041-rev7-values-0.2.md"],
+     "note": "REV-0007's held-back batch (committed tier: added in 442e3d0, first run 12:58:26Z in session 48) passed by the rule its brief fixed: 46 of 46 items valid, 0 misses of 149 keep texts, 0 leaks of 141 drop texts, 0 faults. Scored by version 3 of the batch scorer (research/review/render_batch_v3.py, 7177a25de004...): version 2 stopped in the control, which raised on B44 (attributes a string), before reporting any item; version 2's own score_item gives rows equal to version 3's on the other 44 items (EXP-0041). Passing means no miss, leak or fault on this batch, not that 0.2 is sound: REV-0006's 10 findings stand (F1 high)."
+    },
+    {
+     "status": "preregistered",
+     "at": "2026-11-04T13:33:05Z",
+     "evidence": ["research/experiments/EXP-0042-values-receivers-preregistration.md", "research/experiments/EXP-0042/driver_review.md"],
+     "note": "EXP-0042 (ADR-0005 section 6's receiver add-on) states this hash: arms 3V and 3SV (this rendering) against concurrent markdown controls 3 and 3S on cross_context_v2's 12 held-out tasks, haiku and sonnet, 2 repeats, checker v1, cap USD 5; yes per receiver when pooled >= -0.05, every task >= -0.20 and tokens <= 0.90 of the control's. Driver version 4 (16f0b59d0265...) frozen at 13:32:59Z after a code review (8 findings) and two checks of its fixes; not run. None of REV-0006's conditions occurs on its packets."
+    },
+    {
+     "status": "scored",
+     "at": "2026-11-04T13:51:46Z",
+     "evidence": ["research/experiments/EXP-0042-values-receivers-preregistration.md", "research/experiments/EXP-0042/analysis.json"],
+     "note": "EXP-0042 run by session 49 (13:47:10Z to 13:51:23Z, 192 jobs, 0 errors, USD 1.735729; driver 16f0b59d0265... as frozen); analysis final. Q7 (haiku, 3V vs 3): success 0.9756 vs 0.9634 (+0.0122), every task >= 0, input tokens x0.7773: yes, decides (12 tasks). Q7s (sonnet): 0.9878 vs 0.9573 (+0.0305), every task >= 0, x0.7756: yes, decides. Q8 (haiku, 3SV vs 3S): 0.3780 vs 0.3780 (0), x0.8374: yes, decides. Q8s (sonnet): 0.3780 vs 0.3720 (+0.0061), x0.8360: yes, decides. No values arm failed a counted check more often than its control on any task; the advantages are the size of the controls' drift against EXP-0034 (-0.012 and -0.024 on arm 3), so read as no loss, not a gain. By the registration's rule promotion is proposed; it needs the owner's approval. REV-0006's ten findings stand (F1 high); none occurs on these packets."
+    }
+   ],
+   "next": [
+    "done in session 48: REV-0007's held-back batch passed (EXP-0041)",
+    "done in session 49: EXP-0042 ran and was scored (Q7, Q7s, Q8, Q8s yes and deciding, final)",
+    "PROPOSED FOR PROMOTION (owner approval needed; a promoted step needs an owner approval reference): values 0.2 as the rendering that receivers get, by EXP-0042's rule (Q7 and Q7s yes and deciding in a final analysis). The owner may prefer to wait for values 0.3 (REV-0006's fixes) and promote that once it passes the same batch rule and a receiver check",
+    "values 0.3 as a new file (control: 0.2), from REV-0006's findings and REV-0007's misses and leaks once its batch has run: write a marked attribute key, and every value written as JSON, with the characters of Unicode categories Cc, Cf, Zl and Zp escaped, so no line separator splits the line (F1, high); find a line's first character skipping every whitespace and format character before deciding to escape a leading # (F2); compare keys with the reserved words after NFKC, as names are (F9); do not count the bracketed source [message] of a mention or intent line as the label of a concept whose id is message (F3); label a heading whose name, normalised, equals another carried concept's label or a reference target in a kept text, in pinned mode too (F10); reserve the key attributes (F4); write a clarified question as JSON when it holds -> or a line break (F5, the control's too); escape a leading code fence and a setext underline line as # is escaped (F6); remove default-ignorable marks (variation selectors, combining grapheme joiner) in item 6c's comparison (F7); label a heading whose name is empty once format characters are removed (F8)"
+   ]
+  },
+  {
+   "id": "render02_compact_0_1",
+   "kind": "representation",
+   "role": "component",
+   "version": "render02_compact/0.1",
+   "file": "tbs/candidates/render02_compact.py",
+   "sha256": "624bca0c1c2476c949faa67a4cde259fdf826ecf9d94a112767f7cb0fcc7c94d",
+   "control": {
+    "file": "tbs/packet02.py",
+    "sha256": "c20476d4da1c6feeccfd6a07aa426f07293e738313b2af9eb1bd04d3d7286026",
+    "note": "render_markdown, the default 0.2 rendering, at EXP-0034's registered pin; the candidate is a new file and packet02.py is unchanged"
+   },
+   "status": "reviewed",
+   "history": [
+    {
+     "status": "built",
+     "at": "2026-11-04T11:58:11Z",
+     "evidence": ["tbs/candidates/render02_compact.py", "tests/test_render02_candidates.py"],
+     "note": "session 46: EXP-0017's compact rendering (ConceptPacket.render_compact, 0.1) carried over to 0.2: the control's content without its markdown structure; 9 tests"
+    },
+    {
+     "status": "frozen",
+     "at": "2026-11-04T11:58:39Z",
+     "evidence": ["research/experiments/EXP-0039-renderings-candidates.md"],
+     "note": "frozen before its first run on either task set (EXP-0039's measurement started at 12:00:21Z)"
+    },
+    {
+     "status": "reviewed",
+     "at": "2026-11-04T12:14:45Z",
+     "evidence": ["research/review/records/REV-0004.json", "research/experiments/EXP-0039-renderings-candidates.md"],
+     "note": "REV-0004 reported 12 findings, all reproduced, none fixed: 8 false readings (1 high, 5 medium), 3 robustness, 1 contract; F4 is on 10 of EXP-0039's 62 packets. Reviewed means a reported code review exists, not that 0.1 is sound."
+    }
+   ],
+   "next": [
+    "low priority: compact is not the smallest rendering that keeps every required value, so ADR-0005 section 6 gives it no receiver test",
+    "compact 0.2 as a new file, from REV-0004's findings: mark a relation target that is not carried, so a raw id cannot read as a carried concept's name (F1, F2); keep relations apart from labelled parts, for example with the control's arrow (F3); show the [label] of every concept a Clarify line names (F4, on 10 of EXP-0039's 62 packets); end every part with a full stop, an empty one too (F5); escape '. <label>: ', '; ' and line breaks inside field text (F6); render a non-object attributes value as JSON (F7); keep a free-text kind apart from the context and import markers (F8); compare names after NFC and whitespace normalisation (F10); treat \\r, U+2028 and U+0085 as line breaks in the intent (F11); state in the docstring that a hash_mismatch target is written as in the packet (F12). F9 is the control's too",
+    "a crossed candidate (values-only content in the compact form) only after both factors pass their reviews"
+   ]
+  }
+ ],
+ "planned": [
+  "renderings (ADR-0005 section 6): built in session 46 as render02_values_0_1 and render02_compact_0_1 (EXP-0039); the next step is in each entry's next",
+  "linker v2 (control linker_v1): built and frozen in session 57 as linker_v2 (EXP-0045)",
+  "forbidden_use 0.2 (control forbidden_use_0_1)"
+ ]
+}

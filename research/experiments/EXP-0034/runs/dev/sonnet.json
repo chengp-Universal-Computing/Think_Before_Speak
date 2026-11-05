@@ -1,0 +1,2043 @@
+{
+ "phase": "dev/sonnet",
+ "driver_sha256": "a893743a739e7bb26b8195c807e7f1fee4ed59225474e6b39de6282771e58f28",
+ "cli_version": "2.1.317 (Claude Code)",
+ "tasks": [
+  "D11",
+  "D12"
+ ],
+ "rows": [
+  {
+   "key": "D11.2.G0.sonnet.r0",
+   "task": "D11",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 12011,
+   "text": "```yaml\npolicy:\n  name: payments-api-paging-escalation\n  scope: production\n  service_key: payments-api-prod\n  owner: Priya Raman\n  review: after every Sev1 and at least quarterly (next quarterly review January)\n  page_contents: [alert_name, region, authorization_dashboard_link, runbook_link_from_service_catalogue]\n  no_page_on: [single_failed_requests, single_region_synthetic_checks]\n\nseverities:\n  sev1:\n    condition: authorization error rate > 2% of requests over 3 minutes\n    pages: true\n    ack_window_minutes: 5\n    opens_incident_bridge: true   # Slack huddle in #inc-payments\n    postmortem_due_business_days: 5\n  sev2:\n    condition: authorization error rate > 0.5% over 3 minutes, or a single region failing over\n    pages: true\n    ack_window_minutes: 15        # always 3x the Sev1 window; never set independently\n    ack_window_rule: 3 * sev1.ack_window_minutes\n    opens_incident_bridge: false\n  sev3:\n    pages: false\n    action: open ticket in payments-triage queue\n    pickup: next business day by on-call engineer\n\nescalation:\n  note: each tier gets the severity's ack window before the next tier is paged\n  tiers:\n    - tier: 1\n      target: payments primary on-call\n    - tier: 2\n      target: payments secondary on-call\n    - tier: 3\n      target: payments engineering manager on duty\n  if_tier_3_unacknowledged:\n    restart_from_tier: 1\n    max_restarts: 1\n    then: call incident manager by phone\n  repage_interval_minutes: null   # UNRESOLVED, see below\n  acquirer_escalation:\n    applies_to: Sev1 where the cause may be on the acquirer side\n    target: acquirer support desk\n    response_time: null           # UNRESOLVED, see below\n\nrotation:\n  engineers: 6\n  shift_length: 1 week\n  secondary: previous week's primary\n  handoff:\n    day: Monday\n    time: \"10:00\"\n    timezone: Europe/Berlin\n  swaps:\n    min_notice_hours: 48\n    cover: the person swapping finds their own cover\n\nsev1_handling:\n  incident_lead: the engineer who acknowledges, until an explicit handover\n  customer_communication: merchant support owns the status page; the incident lead provides updates on request\n```\n\nUNRESOLVED: Acquirer support-contract response time. The contract is not in the material; Dana was to look it up. The acquirer's name, support desk contact and the exact trigger for escalating to them are also missing.\nUNRESOLVED: Re-page interval requested by ops (Kenji). It was deferred to the next review with no number and no decision logged, so `repage_interval_minutes` is left null.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 11.61,
+   "input_tokens": 4855,
+   "output_tokens": 1478,
+   "cost_usd": 0.034196,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f8",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "k7": true,
+      "f7": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k8": true,
+      "f8": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 3003
+  },
+  {
+   "key": "D12.2.G0.sonnet.r0",
+   "task": "D12",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 11740,
+   "text": "```json\n{\n  \"scope\": \"Public bookings of Millbrook Library meeting rooms. Staff/council bookings and study pods are out of scope.\",\n  \"go_live_date\": \"2026-11-16\",\n  \"rooms\": [\n    {\n      \"id\": \"fenwick\",\n      \"name\": \"Fenwick Room\",\n      \"floor\": \"ground\",\n      \"capacity\": { \"tables_out\": 40, \"boardroom_layout\": 28 },\n      \"commercial_rate_gbp_per_hour\": 18,\n      \"deposit_gbp\": null\n    },\n    {\n      \"id\": \"garden\",\n      \"name\": \"Garden Room\",\n      \"floor\": \"first\",\n      \"capacity\": { \"default\": 12 },\n      \"commercial_rate_gbp_per_hour\": 9\n    }\n  ],\n  \"eligibility\": {\n    \"who_can_book\": \"Any holder of a valid Brannock City Libraries card\",\n    \"one_card_per_booking\": true,\n    \"lead_booker_minimum_age\": null\n  },\n  \"booking_window\": {\n    \"max_days_ahead\": 45,\n    \"min_notice_hours\": 2\n  },\n  \"duration\": {\n    \"max_hours_per_booking\": 3,\n    \"includes_setup_and_clearing\": true\n  },\n  \"weekly_cap\": {\n    \"max_hours_per_card\": 6,\n    \"week_starts\": \"Monday\",\n    \"week_ends\": \"Sunday\"\n  },\n  \"opening_hours\": {\n    \"monday_to_friday\": { \"open\": \"09:00\", \"close\": \"20:00\" },\n    \"saturday\": { \"open\": \"10:00\", \"close\": \"17:00\" },\n    \"sunday\": { \"closed\": true }\n  },\n  \"booking_times\": {\n    \"clear_out_minutes_before_closing\": 15,\n    \"earliest_start\": {\n      \"monday_to_friday\": \"09:00\",\n      \"saturday\": \"10:00\"\n    },\n    \"latest_finish\": {\n      \"monday_to_friday\": \"19:45\",\n      \"saturday\": \"16:45\"\n    }\n  },\n  \"no_show\": {\n    \"release_after_minutes\": 20,\n    \"counted_from\": \"booked start time\",\n    \"check_in_methods\": [\"front desk\", \"QR code on room door\"],\n    \"released_rooms_offered_to\": \"walk-ins\",\n    \"repeat_no_show_sanction\": {\n      \"no_shows_in_calendar_month\": 3,\n      \"online_booking_suspension_days\": 14,\n      \"desk_booking_still_allowed\": true\n    }\n  },\n  \"cancellation\": {\n    \"min_notice_hours\": 24,\n    \"late_cancellation_counts_as_no_show\": true,\n    \"methods\": [\"online\", \"phone\", \"desk staff on booker's behalf\"]\n  },\n  \"waiting_list\": {\n    \"enabled\": true,\n    \"offer_acceptance_hours\": 12,\n    \"notify_by\": \"email\"\n  },\n  \"standing_bookings_allowed\": false,\n  \"fees\": {\n    \"community_groups_charities_individual_learners\": \"free\",\n    \"commercial_hire_payment\": \"at the desk on the day\",\n    \"rates_include_vat\": true\n  }\n}\n```\n\nUNRESOLVED: Minimum age for lead bookers — safeguarding's review has not reported back (Dev was to take it to their next review), so `lead_booker_minimum_age` is null.\nUNRESOLVED: Fenwick Room deposit — finance asked whether a deposit applies, but it was left to discuss with Priya and no decision or amount is recorded, so `deposit_gbp` is null.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 12.92,
+   "input_tokens": 4643,
+   "output_tokens": 1619,
+   "cost_usd": 0.034758,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": false,
+      "f1": true,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k2": false,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k4": true,
+      "f3": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "f4": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 2935
+  },
+  {
+   "key": "D11.3.G0.sonnet.r0",
+   "task": "D11",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 4153,
+   "text": "```yaml\npolicy:\n  name: payments-api-paging-escalation\n  scope: production\n  sev1:\n    trigger:\n      metric: authorization_error_rate\n      condition: \"> 2% of requests\"\n      window: 3m\n    ack_window_minutes: 5\n  sev2:\n    ack_window_minutes: 15   # always 3x the Sev1 ack window\n    ack_window_rule: \"3 * sev1.ack_window_minutes\"\n  escalation_chain:\n    - tier: 1\n      role: payments primary on-call\n    - tier: 2\n      role: payments secondary on-call   # previous week's primary\n    - tier: 3\n      role: payments engineering manager on duty\n    wait_per_tier: \"the severity's ack window before paging the next tier\"\n    on_tier3_no_ack:\n      restart_from_tier: 1\n      max_restarts: 1\n      then: call incident manager by phone\n  rotation:\n    shift_length: 1 week\n    handoff:\n      day: Monday\n      time: \"10:00\"\n      timezone: Europe/Berlin\n  acquirer_escalation:\n    response_time: null   # not provided\n  re_page_interval: null  # not provided\n```\n\nUNRESOLVED: Acquirer escalation response time from the acquirer's support contract. The contract was not provided, and neither were the acquirer's contact or escalation path.\nUNRESOLVED: The re-page interval ops asked for. The material does not record that request or its value.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.65,
+   "input_tokens": 2234,
+   "output_tokens": 812,
+   "cost_usd": 0.017052,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f8",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "k7": true,
+      "f7": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k8": true,
+      "f8": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1038
+  },
+  {
+   "key": "D12.3.G0.sonnet.r0",
+   "task": "D12",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 3932,
+   "text": "```json\n{\n  \"library\": \"Millbrook Library\",\n  \"document\": \"Meeting-room public booking rules\",\n  \"eligibility\": {\n    \"who_can_book\": \"Any holder of a valid Brannock City Libraries card, online or at the desk\",\n    \"lead_booker\": \"The card holder is the lead booker and is responsible for the room\",\n    \"one_card_per_booking\": true\n  },\n  \"advance_booking_limit_days\": 45,\n  \"weekly_cap\": {\n    \"hours_per_card_per_week\": 6,\n    \"week_runs\": \"Monday to Sunday\"\n  },\n  \"no_show_release\": {\n    \"release_after_minutes\": 20,\n    \"counted_from\": \"booked start time\",\n    \"check_in_methods\": [\"front desk\", \"QR code on room door\"],\n    \"effect\": \"Room can be offered to walk-ins\"\n  },\n  \"cancellation\": {\n    \"minimum_notice_hours\": 24\n  },\n  \"clear_out\": {\n    \"rooms_empty_minutes_before_closing\": 15,\n    \"applies\": \"Every day the library is open\",\n    \"latest_finish_times\": {\n      \"monday_to_friday\": \"19:45\",\n      \"saturday\": \"16:45\",\n      \"sunday\": null\n    },\n    \"sunday_note\": \"Library closed\"\n  },\n  \"opening_hours\": {\n    \"effective_from\": \"2025-11-02\",\n    \"monday_to_friday\": {\"open\": \"09:00\", \"close\": \"20:00\"},\n    \"saturday\": {\"open\": \"10:00\", \"close\": \"17:00\"},\n    \"sunday\": null\n  },\n  \"lead_booker_minimum_age\": null,\n  \"fenwick_room_deposit\": null\n}\n```\n\nUNRESOLVED: Minimum age for lead bookers from the safeguarding review. It is not in the material, so `lead_booker_minimum_age` is null.\nUNRESOLVED: Fenwick Room deposit amount confirmed by finance. It is not in the material, so `fenwick_room_deposit` is null.\nUNRESOLVED: The year for the 2 November opening-hours change is not stated. I assumed 2025 in `effective_from`, so please confirm it.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.3,
+   "input_tokens": 2048,
+   "output_tokens": 960,
+   "cost_usd": 0.017788,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k4": true,
+      "f3": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "f4": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 983
+  },
+  {
+   "key": "D11.3S.G0.sonnet.r0",
+   "task": "D11",
+   "arm": "3S",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 7699,
+   "text": "```yaml\n# Payments API on-call paging escalation policy\n# Scope: production only (sandbox/staging not covered)\npayments_api_paging_escalation_policy:\n  scope: production\n  source_notes:\n    - \"Sev1 ack window: D-06 (6 Oct), effective 7 Oct, from INC-2291 review\"\n    - \"Sev2 rule: D-03 (12 Sep), Dana Okafor\"\n    - \"Tier 3: D-07 (6 Oct)\"\n    - \"Handoff: D-08 (14 Oct)\"\n\n  ack_windows:\n    # Each tier gets the severity's ack window before the next tier is paged.\n    sev1:\n      minutes: 5            # was 10 before 7 October\n    sev2:\n      rule: \"3 x sev1 ack window\"   # never set independently\n      minutes: 15           # derived: 3 x 5\n\n  escalation_chain:\n    tiers:\n      - tier: 1\n        role: payments primary on-call\n      - tier: 2\n        role: payments secondary on-call   # previous week's primary\n      - tier: 3\n        role: payments engineering manager on duty   # was platform SRE on-call\n    each_tier_ack_window: \"per-severity ack_windows value\"\n    if_tier3_does_not_ack:\n      - action: restart paging at tier 1\n        max_times: 1\n      - action: call incident manager by phone\n\n  rotation:\n    size: 6 engineers\n    shift_length: 1 week\n    secondary: previous week's primary\n    handoff:\n      day: Monday\n      time: \"10:00\"\n      timezone: Europe/Berlin   # was Friday 16:00 Europe/Berlin\n\n  acquirer_escalation:\n    response_time: null   # UNRESOLVED, see below\n    trigger: null         # UNRESOLVED, see below\n\n  re_page_interval:\n    minutes: null         # UNRESOLVED, see below\n\n  open_questions:\n    - \"Should a Sev1 page tiers 1 and 2 simultaneously? Parked until the 5-minute window has been observed.\"\n```\n\nUNRESOLVED: Sev1 paging threshold Priya proposed — not in the material (the design note is referenced but its content isn't included), so no threshold is set.\nUNRESOLVED: Acquirer escalation — the support contract's response time, the acquirer contact, and when to escalate are not in the material.\nUNRESOLVED: Re-page interval ops asked for — not in the material.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 12.99,
+   "input_tokens": 3485,
+   "output_tokens": 819,
+   "cost_usd": 0.022126,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f8",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k2": true,
+      "f2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k3": false,
+      "k4": false,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "k7": true,
+      "f7": false
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k8": true,
+      "f8": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 1925
+  },
+  {
+   "key": "D12.3S.G0.sonnet.r0",
+   "task": "D12",
+   "arm": "3S",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 9614,
+   "text": "```json\n{\n  \"scheme\": \"Millbrook Library public meeting-room booking\",\n  \"rooms\": [\"Fenwick Room\", \"Garden Room\"],\n  \"rules\": {\n    \"advance_booking_window_days\": 45,\n    \"weekly_cap\": {\n      \"hours_per_card_per_week\": 6,\n      \"week_starts\": \"Monday\",\n      \"week_ends\": \"Sunday\"\n    },\n    \"no_show_release\": {\n      \"minutes_after_booked_start\": 20,\n      \"counted_from\": \"booked start time\"\n    },\n    \"cancellation_notice_hours\": 24,\n    \"latest_finish\": {\n      \"weekday\": \"19:45\",\n      \"saturday\": \"16:45\"\n    }\n  },\n  \"room_fees\": {\n    \"Fenwick Room\": {\n      \"commercial_hire_per_hour_gbp\": 18,\n      \"vat_inclusive\": true\n    }\n  }\n}\n```\n\nUNRESOLVED: Minimum age for lead bookers (safeguarding review) is not in the material, so it is left out.\nUNRESOLVED: Fenwick Room deposit amount (confirmed by finance) is not in the material, so it is left out. Only the £18/hour commercial hire fee is given.\nUNRESOLVED: \"The October review\" is not defined. I assumed it means the 9 October decision setting the advance-booking limit at 45 days. Please confirm.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.17,
+   "input_tokens": 4127,
+   "output_tokens": 882,
+   "cost_usd": 0.025324,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k3": false
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k4": true,
+      "f3": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "f4": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 2404
+  },
+  {
+   "key": "D11.5.G0.sonnet.r0",
+   "task": "D11",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 4030,
+   "text": "```yaml\npolicy:\n  name: payments-api-paging-escalation\n  service_key: payments-api-prod\n  environment: production\n  owner: Priya\n  change_process:\n    propose_in: \"#payments-oncall\"\n    record_in: \"Dana's decision log\"\n    applied_by: Priya\n  page_contents:\n    - alert_name\n    - region\n    - dashboard_link\n    - runbook_link   # generated from the service catalogue\n\nseverities:\n  sev1:\n    trigger:\n      authorization_error_rate_percent_above: 2\n      window_minutes: 3\n    pages: true\n    ack_window_minutes: 5\n    opens_bridge: true\n    bridge: \"Slack huddle in #inc-payments\"\n    escalation_chain: sequential\n  sev2:\n    trigger:\n      any_of:\n        - authorization_error_rate_percent_above: 0.5\n          window_minutes: 3\n        - single_region_failover: true\n    pages: true\n    ack_window_minutes: 15   # always 3x the Sev1 window\n    opens_bridge: false\n    escalation_chain: sequential\n  sev3:\n    pages: false\n    action: \"Open ticket in payments-triage queue\"\n    pickup: next business day\n\nescalation_chain:\n  rule: \"Each tier gets the severity's ack window before the next tier is paged.\"\n  tiers:\n    - tier: 1\n      role: Payments primary on-call\n    - tier: 2\n      role: Payments secondary on-call   # previous week's primary\n    - tier: 3\n      role: Payments engineering manager on duty\n  on_no_ack_at_tier_3:\n    - action: \"OpsPager restarts at tier 1\"\n      times: 1\n    - action: \"Call incident manager by phone\"\n      when: \"After the restart also gets no acknowledgement\"\n\nacquirer_escalation:\n  enabled: null   # not adopted in the decision log\n  response_time_minutes: null   # UNRESOLVED\n\nre_page:\n  interval_minutes: null   # UNRESOLVED\n\nrotation:\n  engineers: 6\n  shift_length: 1 week\n  handoff:\n    day: Monday\n    time: \"10:00\"\n    timezone: Europe/Berlin\n  swaps:\n    notice_hours: 48\n    cover: \"The person swapping finds their own cover.\"\n```\n\nUNRESOLVED: Acquirer escalation response time. The support contract's response-time clause was never recorded, and the decision log has no entry adding acquirer escalation to the chain.\nUNRESOLVED: Re-page interval. Kenji (ops) asked for re-paging before escalating, but no interval was proposed or decided; it was deferred to the next review.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.23,
+   "input_tokens": 2058,
+   "output_tokens": 886,
+   "cost_usd": 0.017088,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f8",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k3": false,
+      "k4": true,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "k7": true,
+      "f7": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k8": true,
+      "f8": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1008
+  },
+  {
+   "key": "D12.5.G0.sonnet.r0",
+   "task": "D12",
+   "arm": "5",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 4089,
+   "text": "```json\n{\n  \"scope\": {\n    \"venue\": \"Millbrook Library\",\n    \"rooms\": [\"Fenwick Room\", \"Garden Room\"],\n    \"applies_to\": \"public bookings\",\n    \"excludes\": [\"staff bookings\", \"council bookings\", \"study pods\"]\n  },\n  \"effective_from\": \"2026-11-16\",\n  \"advance_booking_limit_days\": 45,\n  \"weekly_cap\": {\n    \"hours_per_card\": 6,\n    \"week_starts_on\": \"Monday\",\n    \"week_ends_on\": \"Sunday\"\n  },\n  \"no_show_release\": {\n    \"release_after_minutes_from_booked_start\": 20,\n    \"check_in_methods\": [\"front_desk\", \"room_door_qr_code\"],\n    \"released_room_goes_to\": \"walk_ins\",\n    \"repeat_no_show_suspension\": {\n      \"no_shows_in_calendar_month\": 3,\n      \"suspension_days\": 14,\n      \"suspends\": \"online_booking\",\n      \"desk_booking_still_allowed\": true\n    }\n  },\n  \"cancellation\": {\n    \"minimum_notice_hours\": 24,\n    \"late_cancellation_counts_as_no_show\": true\n  },\n  \"opening_and_clear_out\": {\n    \"monday_to_friday\": {\n      \"earliest_start\": \"09:00\",\n      \"latest_finish\": \"19:45\"\n    },\n    \"saturday\": {\n      \"earliest_start\": \"10:00\",\n      \"latest_finish\": \"16:45\"\n    },\n    \"sunday\": {\n      \"closed\": true\n    }\n  },\n  \"fees\": {\n    \"currency\": \"GBP\",\n    \"vat_inclusive\": true,\n    \"payment\": \"at the desk on the day\",\n    \"commercial_hire_per_hour\": {\n      \"Fenwick Room\": 18,\n      \"Garden Room\": 9\n    },\n    \"community_use\": 0\n  }\n}\n```\n\nUNRESOLVED: Minimum age for lead bookers. Dev was to take it to the next safeguarding review and no age has been reported back. Please confirm with Dev.\nUNRESOLVED: Fenwick Room deposit. Finance has not confirmed one and no decision is recorded. Marta needs a cost code before go-live, so please confirm with Marta or Priya.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.05,
+   "input_tokens": 2065,
+   "output_tokens": 1052,
+   "cost_usd": 0.018776,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k2": false,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": false
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k4": true,
+      "f3": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "f4": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1022
+  },
+  {
+   "key": "D11.3L.G0.sonnet.r0",
+   "task": "D11",
+   "arm": "3L",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 3732,
+   "text": "```yaml\npayments_api_paging_escalation_policy:\n  scope:\n    environment: production\n  sev1:\n    paging_threshold: null            # UNRESOLVED: Priya's proposal not provided\n    ack_window_minutes: 5             # INC-2291 review, D-06 (was 10), effective 7 October\n  sev2:\n    ack_window_minutes: 15            # Dana's rule (D-03): 3x the Sev1 ack window\n  escalation_chain:\n    rule: >\n      Each tier gets the severity's ack window to acknowledge before the next\n      tier is paged.\n    tiers:\n      - tier: 1\n        role: payments primary on-call\n      - tier: 2\n        role: payments secondary on-call\n      - tier: 3\n        role: null                    # UNRESOLVED: new tier 3 from D-07 not provided\n    on_tier3_no_ack:\n      action: restart the chain at tier 1, once\n      then: call the incident manager by phone\n  handoff:\n    time: null                        # UNRESOLVED: new handoff time not provided\n  acquirer_escalation:\n    contact: null                     # UNRESOLVED: acquirer and support contract not provided\n    response_time: null               # UNRESOLVED: from the acquirer's support contract\n  re_page_interval:\n    minutes: null                     # UNRESOLVED: the interval ops asked for was not provided\n```\n\nUNRESOLVED: Priya's proposed Sev1 paging threshold is not in the material.\nUNRESOLVED: The tier 3 role from the decision log (D-07) is not given. The material says only \"as in tier-3\", and the decision log entries were not included.\nUNRESOLVED: The new handoff time is not in the material.\nUNRESOLVED: The acquirer's support contract is missing, so the acquirer escalation contact and response time are unknown.\nUNRESOLVED: The re-page interval that ops asked for is not in the material.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.79,
+   "input_tokens": 2032,
+   "output_tokens": 814,
+   "cost_usd": 0.016264,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f8",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k3": false,
+      "k4": false,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k5": false,
+      "k6": false,
+      "k7": false,
+      "f7": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k8": false,
+      "f8": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 5,
+   "todo_mentions": 0,
+   "est_tokens_read": 933
+  },
+  {
+   "key": "D12.3L.G0.sonnet.r0",
+   "task": "D12",
+   "arm": "3L",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 4453,
+   "text": "```json\n{\n  \"library\": \"Millbrook Library\",\n  \"rooms\": [\"Fenwick Room\", \"Garden Room\"],\n  \"booking_rules\": {\n    \"advance_booking_limit_days\": 45,\n    \"weekly_cap\": {\n      \"hours_per_card_per_week\": 6,\n      \"week_runs\": \"Monday to Sunday\"\n    },\n    \"no_show_release\": {\n      \"release_after_minutes\": 20,\n      \"counted_from\": \"booked start time\",\n      \"check_in_methods\": [\"front desk\", \"QR code on room door\"]\n    },\n    \"cancellation_notice_hours\": 24,\n    \"clear_out\": {\n      \"rooms_empty_minutes_before_closing\": 15,\n      \"latest_finish\": {\n        \"monday_to_friday\": \"19:45\",\n        \"saturday\": \"16:45\",\n        \"sunday\": null\n      }\n    },\n    \"eligibility\": {\n      \"who_can_book\": \"Any holder of a valid Brannock City Libraries card\",\n      \"lead_booker\": \"The card holder, who is responsible for the room\",\n      \"bookings_per_card\": \"Each booking is made against one card\"\n    }\n  }\n}\n```\n\nUNRESOLVED: Minimum age for lead bookers from the safeguarding review. It is not in the material, so it is left out.\nUNRESOLVED: Fenwick Room deposit confirmed by finance. It is not in the material, so it is left out.\nUNRESOLVED: The material does not define \"the October review\". I used the 45-day advance-booking limit, which the material says was set at the October review on 9 October.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.51,
+   "input_tokens": 2250,
+   "output_tokens": 854,
+   "cost_usd": 0.017536000000000003,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k4": true,
+      "f3": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k5": true,
+      "k6": true,
+      "f4": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 1113
+  },
+  {
+   "key": "D11.1.G0.sonnet.r0",
+   "task": "D11",
+   "arm": "1",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 766,
+   "text": "```yaml\n# Payments API - On-call paging escalation policy\n# Scope: production only\nservice: payments-api\nenvironment: production\n\nsev1:\n  ack_window: null            # UNRESOLVED: see below\n  paging_threshold: null      # UNRESOLVED: see below\n  repage_interval: null       # UNRESOLVED: see below\nsev2:\n  rule: null                  # UNRESOLVED: see below\n\nescalation_tiers:\n  tier1: null                 # UNRESOLVED: primary on-call not specified\n  tier2: null                 # UNRESOLVED: secondary not specified\n  tier3: null                 # UNRESOLVED: see below\n\nhandoff:\n  time: null                  # UNRESOLVED: see below\n\nacquirer_escalation:\n  response_time: null         # UNRESOLVED: see below\n```\n\nUNRESOLVED: Sev1 ack window from the post-incident review. The review was not provided, and no incident or date was named.\nUNRESOLVED: Dana's Sev2 rule. Dana's rule was not included in the message.\nUNRESOLVED: The Sev1 paging threshold Priya proposed. The proposal was not provided.\nUNRESOLVED: The third tier from the decision log. The decision log was not provided.\nUNRESOLVED: The new handoff time. No time or timezone was given, and \"new\" has no reference to the prior value.\nUNRESOLVED: The acquirer escalation response time from their support contract. The contract was not provided, and the acquirer was not named.\nUNRESOLVED: The re-page interval ops asked for. The request was not provided.\nUNRESOLVED: Tier 1 and tier 2 definitions (roles, rotations, or contacts). These were not specified and are needed for a complete policy.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 5.82,
+   "input_tokens": 887,
+   "output_tokens": 587,
+   "cost_usd": 0.009413999999999999,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f8",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k1": false,
+      "f1": true,
+      "f4": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k2": false,
+      "f2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k3": false,
+      "k4": false,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k5": false,
+      "k6": false,
+      "k7": false,
+      "f7": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k8": false,
+      "f8": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 8,
+   "todo_mentions": 0,
+   "est_tokens_read": 192
+  },
+  {
+   "key": "D12.1.G0.sonnet.r0",
+   "task": "D12",
+   "arm": "1",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "receiver",
+   "prompt_chars": 800,
+   "text": "```json\n{\n  \"library\": \"Millbrook Library\",\n  \"document\": \"meeting_room_booking_rules\",\n  \"rules\": {\n    \"advance_booking_limit\": null,\n    \"weekly_cap_per_card\": null,\n    \"no_show_release\": null,\n    \"cancellation_notice\": null,\n    \"clear_out_time_before_closing\": null,\n    \"lead_booker_minimum_age\": null,\n    \"fenwick_room_deposit\": null\n  }\n}\n```\n\nUNRESOLVED: Advance-booking limit from the October review — the value was not provided, and I have no access to the review.\nUNRESOLVED: Weekly cap per card — no figure was given.\nUNRESOLVED: No-show release rule — the grace period or conditions were not given.\nUNRESOLVED: Cancellation notice period as changed by Priya — the new value was not given.\nUNRESOLVED: Clear-out time facilities requested before closing — the number of minutes was not given.\nUNRESOLVED: Minimum age for lead bookers from the safeguarding review — the age was not given.\nUNRESOLVED: Fenwick Room deposit confirmed by finance — the amount and currency were not given.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.46,
+   "input_tokens": 905,
+   "output_tokens": 390,
+   "cost_usd": 0.007516,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k1": false,
+      "f1": true,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k2": false,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k3": false
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k4": false,
+      "f3": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k5": false,
+      "k6": false,
+      "f4": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 7,
+   "todo_mentions": 0,
+   "est_tokens_read": 200
+  }
+ ],
+ "missing": [],
+ "skipped": [],
+ "usd": 0.237838,
+ "total_usd": 0.765296
+}

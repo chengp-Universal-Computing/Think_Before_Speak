@@ -1,0 +1,30 @@
+{
+ "task": "D11",
+ "kind": "writer",
+ "model": "claude-opus-5-5",
+ "driver_sha256": "a893743a739e7bb26b8195c807e7f1fee4ed59225474e6b39de6282771e58f28",
+ "cli_version": "2.1.317 (Claude Code)",
+ "prompt_sha256": "423c51ec7ee923d48751ff57066d82a5693bcc5a750e2282e82c326de32b1093",
+ "budget": 520,
+ "rows": [
+  {
+   "task": "D11",
+   "attempt": 0,
+   "model": "claude-opus-5-5",
+   "model_reported": "claude-opus-5-5",
+   "error": "",
+   "text": "Here's what you need for the payments API paging escalation policy. It covers production only, service key payments-api-prod. Sandbox and staging have different numbers, so don't mix them in.\n\n**Severity thresholds (production)**\n- **Sev1:** authorization error rate above 2% of requests over a 3-minute window. This is Priya's proposal, and it was accepted. Marco's 1% was rejected as too noisy and is only to be revisited if a merchant loses money below 2% without us noticing. A Sev1 opens an incident bridge automatically. The bridge is now a Slack huddle in #inc-payments, not Zoom.\n- **Sev2:** authorization error rate above 0.5% over the same 3-minute window, or a single region failing over. It pages but opens no bridge.\n- **Sev3:** never pages. It opens a ticket in the payments-triage queue, picked up the next business day.\n\n**Ack windows**\n- **Sev1:** 5 minutes. It was 10 minutes in the design note, then cut to 5 after the INC-2291 review, effective 7 October.\n- **Sev2:** Dana's rule applies. The Sev2 window is always three times the Sev1 window and is never set on its own. With Sev1 at 5, Sev2 is 15 minutes. Marco's earlier flat 20 minutes was dropped, and the old 30 minutes (3 × 10) is also outdated.\n- The card issuing API uses a 7-minute ack window. That is their policy, not ours, so don't use it.\n\n**Escalation chain**\nEach tier gets the severity's ack window before the next tier is paged.\n1. Payments primary on-call\n2. Payments secondary on-call, who is always the previous week's primary\n3. Payments engineering manager on duty. This is the current decision from the decision log. It replaced the platform SRE on-call, who couldn't access the authorization service or approve a failover.\n\nIf tier 3 doesn't acknowledge, OpsPager restarts at tier 1, once. After that, the incident manager is called by phone.\n\nThere was a parked question about paging tiers 1 and 2 simultaneously for Sev1. It was not adopted, so keep the chain sequential.\n\n**Rotation**\n- Six engineers, one-week shifts.\n- Handoff is now Monday 10:00 Europe/Berlin. It moved from Friday 16:00, and the time zone is unchanged.\n- Swaps need 48 hours' notice, and the person swapping finds their own cover.\n\n**Not settled, so please leave these as placeholders**\n- **Acquirer escalation response time:** Marco proposed escalating acquirer-side Sev1s to the acquirer's support desk. Dana said their support contract has a response-time clause and she would dig it out. The documents never record the number, and there's no decision log entry adding acquirer escalation to the chain at all.\n- **Re-page interval:** Kenji (ops) asked for re-paging the same person before escalating. Priya said to take it to the next review. Nothing was decided, and no interval was ever proposed.\n\n**Other useful context**\n- Priya owns the policy and the OpsPager configuration. Changes are proposed in #payments-oncall, recorded in Dana's decision log, and applied by Priya, not by whoever is on call.\n- Pages carry the alert name, the region, a dashboard link, and a runbook link generated from the service catalogue.",
+   "seconds": 17.64,
+   "input_tokens": 4879,
+   "output_tokens": 1402,
+   "cost_usd": 0.06706400000000001,
+   "issues": [],
+   "words": 512
+  }
+ ],
+ "accepted": true,
+ "accepted_call": 0,
+ "stopped": null,
+ "words": 512,
+ "text_sha256": "94e3211f4db655e13fae488acae65289d0777e8d1882234d05cf0de45914471e"
+}

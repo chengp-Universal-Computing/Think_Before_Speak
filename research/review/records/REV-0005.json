@@ -1,0 +1,62 @@
+{
+ "schema": "tbs.review/0.1",
+ "id": "REV-0005",
+ "duty": "batch",
+ "candidate": {
+  "pool_id": "render02_values_0_1",
+  "file": "tbs/candidates/render02_values.py",
+  "sha256": "f0040ec9cc1a42e8b05d045124a58bdfa6ab6d95b457675a02af1eb50d93b6d0"
+ },
+ "brief": {
+  "template": "research/review/BRIEF.md",
+  "template_version": "tbs.review-brief/0.1",
+  "template_sha256": "8f8e4d57e98f1e83fa9b22efd0b9e004156f8d39ffc7c4bab127c4bc7a6024d6",
+  "file": "research/review/briefs/REV-0005.md",
+  "sha256": "269031f3cbe9aa3732fa087d1932a5c9c936a63e111ba0c48b87f92b30264e39"
+ },
+ "reviewer": {
+  "kind": "subagent",
+  "subagent_type": "general-purpose",
+  "launched_at": "2026-11-04T12:04:23Z",
+  "launched_note": "launched just after 12:04:23Z, the time the brief was hashed",
+  "reported_at": "2026-11-04T12:18:42Z",
+  "tokens": 188167,
+  "tool_uses": 47,
+  "duration_s": 846,
+  "tokens_source": "the Agent tool's completion report (subagent transcript total); the ledger misses it"
+ },
+ "status": "reported",
+ "findings": [],
+ "batch": {
+  "file": "research/review/batches/REV-0005-render02-values-0.1.json",
+  "sha256": "ae699cb9693abc26fab6bfea640c12c41339a53ed638ef434bddff0487f24458",
+  "tier": "committed",
+  "fixed_at": "2026-11-04T12:18:42Z",
+  "fixed_note": "hashed by the Developer at fixed_at; the runner commits it when session 46 ends; the commit is named here before the first run, in a later session",
+  "commit": "9a4c77554d38c64fe85c805db459a9088b7a8ca5",
+  "first_run_at": "2026-11-04T12:28:06Z",
+  "outcome": "failed",
+  "result": "research/review/batches/REV-0005-result.json",
+  "items": 52,
+  "keep": 160,
+  "keep_under": 147,
+  "drop": 375,
+  "primaries_null": 2,
+  "with_packages": 10,
+  "pass_rule": "research/review/briefs/REV-0005.md, section 'The pass rule'",
+  "scorer": "research/review/render_batch.py version 2 (sha256 80eee7f27ac41e3fe214eb1b92de286f6f4540a330ff57c353f8357b0bf4e2d2), written from the brief before the batch existed, hardened at 12:17:50Z before any run and before the Developer opened the batch, and listed in research/frozen.json",
+  "read_by_developer": "no: the Developer hashed the file and counted its items with a script that prints only counts"
+ },
+ "independence": "partial: the batch writer is a fresh general-purpose subagent of the same model family as the Developer (the session's main thread), with a different prompt and inputs; it never ran the candidate; no promotion rests on its opinion alone",
+ "notes": [
+  "The writer's final reply: 52 items, 160 keep texts (147 with under), 375 drop texts, every item built and loaded by its own check script (0 invalid); it never imported or ran the candidate, and wrote the expectations from the docstring (it saw the code in the same file).",
+  "Its reply flags B38 as the item most likely to be disputed: it reads item 7 ('the text ends with one newline') as exactly one, with a last note that ends in a line break, so a renderer that adds a newline after it leaks the drop text '\\n\\n'. Left out as unclear: whether '## Concepts' appears when the only carried concept is imported (B33), and how a CR inside a value is written (B30)."
+ ],
+ "developer_notes": [
+  "The Developer did not open the batch before its first run: it hashed the file and counted items, keep, keep_under, drop, primaries-null and packages items with orchestrator/state/s46_make_rev5.py, which prints only counts (52, 160, 147, 375, 2, 10).",
+  "The writer's reply (quoted in notes) describes some items. The Developer read that reply. Its B38 tests the same behaviour as REV-0003's F6 (a doubled final newline when the last field ends with one), which the Developer had already reproduced on 0.1. The batch and the pass rule are unchanged by it.",
+  "reported_at is an upper bound: the Developer's first command after the reply arrived (launch plus the reported 846 s is about 12:18:29Z). fixed_at is the time the Developer hashed the file.",
+  "The scorer, research/review/render_batch.py version 2 (sha256 80eee7f2...), was written from the brief before the batch existed and hardened at 12:17:50Z, while the writer was still working, before any run and before the Developer opened the batch. It is listed in research/frozen.json, and so is the batch.",
+  "Tier committed: the runner commits the batch when session 46 ends; the first run is for a later session, which names that commit here first (python3 -m research.review check --git verifies it)."
+ ]
+}
