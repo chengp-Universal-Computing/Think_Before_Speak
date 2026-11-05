@@ -4,7 +4,8 @@
 2026-11-04); session 60 updated its harness paragraph.**
 - **Scope.** Cycles 1 to 3 (2026-11-03T06:51:46Z to 2026-11-04T18:51:46Z, run `run-976d7098`) are
   final, so ADR-0006 §8 has their part written now. Cycle 4's results are added in its
-  self_improvement phase; the full draft is due by 05:10:58Z on 2026-11-05.
+  self_improvement phase; the full draft is due by 05:10:58Z on 2026-11-05. Session 62 drafted
+  the Cycle 4 results already settled, in the last section. That draft is not yet fact-checked.
 - **Checks.**
   - Session 56 had a fresh fact-checker read this part once, and applied its findings
     (`reports/CYCLE_04.md`, session 56).
@@ -301,7 +302,102 @@ python3 -m research.install_check --ref HEAD       # the guide's commands in a g
 
 ## Cycle 4
 
-To be added in Cycle 4's self_improvement phase (ADR-0006 §8 and §11): the release candidate and
-its checks, `cross_context_v3` (EXP-0044, pre-registered by session 55) if it runs, linker v2's results,
-values 0.3 if it is built, the EXP-0031 instrument on Cycle 4's sessions, the final comparison
-table (ADR-0006 §4), and Cycle 4's rows in Costs.
+**A draft of the results already settled, by runner session 62 (2026-11-05, before EXP-0044's
+held-out run). It is not yet fact-checked.** Each statement comes from `reports/CYCLE_04.md`, from
+the session it names, and from the record that session cites.
+
+Still to be added in self_improvement (ADR-0006 §8 and §11):
+- the release candidate and its checks;
+- `cross_context_v3` (EXP-0044), with linker v2's held-out test (Q9);
+- the EXP-0031 instrument on Cycle 4's sessions;
+- the comparison table's last two rows (EXP-0044 and Cycle 4's rerun), and the rerun of every
+  row's harness case on the release candidate (ADR-0006 §4, step 1);
+- Cycle 4's rows in Costs.
+
+**Draft of the final comparison table** (ADR-0006 §4, step 2), from committed results only. Its
+numbers are copied from the fact-checked Cycles 1 to 3 part of this report. Q5's pairing (arm 3S
+against arm 2: 0.3780 against 0.9634) is from EXP-0034's table of registered questions. A row
+without a matching harness case is marked unverified.
+
+| Line | TBS arm | Comparison arm | Numbers | Registered verdict | Harness case |
+|---|---|---|---|---|---|
+| EXP-0024 Q1 (8 held-out tasks; haiku, G0) | Arm 3: the closure of the referenced concepts, on the authors' workspaces | Arm 2: the full context | 108 of 110 required checks, against 106 of 110; 0.482 of arm 2's mean input tokens (limit 0.5) | Q1 yes | EXP-0024/heldout |
+| EXP-0024 Q2 | Arm 3's packet | A prose digest of the same content, at arm 3's length | The digest did as well (+0.009) | No form effect | EXP-0024/heldout |
+| EXP-0034 Q1 (12 held-out tasks; haiku) | Arm 3: the author's closure | Arm 2: the full context | Success 0.976 against 0.963, no task worse; 0.531 of the input tokens (0.42 net of the prompt overhead). Sonnet (Q1s): 0.982 against 0.982, ratio 0.529 | Not replicated, on tokens only | EXP-0034/heldout |
+| EXP-0034 Q5 | Arm 3S: a blind sender's workspace, compiled by linker v1 | Arm 2: the full context | 0.378 against 0.963 | No | EXP-0034/heldout |
+| EXP-0034 Q6 | Arm 3S | Arm 5: a natural-language digest | 0.378 against 0.982 | Not matched | EXP-0034/heldout |
+| EXP-0042 Q7, Q7s, Q8, Q8s | The values 0.2 rendering | The author-packet control, in the default rendering (no natural-language arm) | Input tokens x0.7773 (haiku) and x0.7756 (sonnet) of the control's on the author packets, x0.8374 and x0.8360 on the sender-built packets; no task worse | Yes: no loss at fewer tokens | EXP-0042/analysis, EXP-0042/detail |
+| EXP-0022 (Cycle 1, four senders) | Each session's TBS handoff packet | The same sender's prose handoff | The packet a median 1.07 times the prose | No outcome flagged | None: unverified |
+| EXP-0031 (Cycle 2, six senders) | As above | As above | 1.75 times | No outcome flagged | EXP-0031/results: not reproducible |
+| EXP-0043 (Cycle 3, two senders) | As above | As above | 3.39 times (4.97 and 1.82). Over the 9 delivered pairs, medians 21,283 against 7,642 characters (2.8 times) | Only size flagged (C1, C2); no process change | EXP-0043/results: not reproducible. EXP-0043/c3-last reproduces the last sender's pair |
+| Cycle 4's rerun (ADR-0006 §9) | To be added | | | | |
+| EXP-0044 (`cross_context_v3`, 8 held-out tasks) | To be added: arm 3; arms 3L and 3S (linker v1); arms 3L2 and 3S2 (linker v2) | To be added: arms 2 and 5 | | Q1r, Q1s, Q5r, Q5v2, Q6r, Q6v2, Q9 and Q9L | |
+
+**Linker v2, the demonstrated bottleneck** (ADR-0006 §3; EXP-0045, REV-0008 and REV-0009;
+sessions 57 and 58).
+- **Built on development data only:** EXP-0024's 10 tasks and EXP-0034's 14. Its size bound was
+  fixed and hashed before any v2 code: pooled rendered characters at most 1.25 times linker v1's.
+  It was frozen at 20:23:31Z.
+- **Development numbers, not a test:**
+  - carried values rose from 44 to 65 over the 14 blind senders' workspaces, at 1.243 times
+    v1's characters;
+  - over the authors' workspaces, they rose from 55 to 58 (EXP-0024) and from 57 to 65 (EXP-0034);
+  - on the 24 labelled tasks, correct links rose from 87 to 96 and wrong links fell from 23 to 9.
+- **The code review (REV-0008)** found 11 issues. None is fixed in the frozen file. Two are high:
+  a possessive cut (F1), and heads that take in verbs, so a second concept named in the tail is
+  never linked (F2).
+- **The held-back batch (REV-0009) passed on its first run.**
+  - 38 of 38 items were valid.
+  - On the 22 spec items there were no misses, leaks or faults.
+  - On the 16 meaning items, correct links were 27 against linker v1's 16, and wrong links 5
+    against 24.
+  - The batch's writer disclosed a tilt that favours any linker that covers descriptions.
+- **Status:** the pool entry took the step `batch_passed`, then `preregistered` for EXP-0044
+  (Amendment 4). Promotion is the owner's (ADR-0006 §2).
+
+**The fidelity properties of the 0.2 renderings** (ADR-0006 §5, step 2; EXP-0046; session 61).
+- **The method.** Deterministic, with no model calls. Each rendering's kept fields were hashed
+  before any property code existed. The packets were 810 seeded 0.2 packets (27 ingredients, 30
+  packets each) and REV-0006's 23 inputs.
+- **The two properties.** P1: every kept value appears. P2: a strict reader finds no heading or
+  field line the packet does not have there, and every label reads as the right concept.
+- **Values 0.2:**
+  - P1 holds on all 810 packets, and P2 on all 30 plain packets.
+  - Its 331 P2 failures all fall in REV-0006's ten known classes, or in its stated limit. **No new
+    failure class was found.**
+  - On REV-0006's own 23 inputs, 21 fail P2.
+- **The controls:**
+  - the markdown rendering has 30 faults and 410 P2 failures out of 780 packets;
+  - values 0.1 fails P2 on 19 of the 30 plain packets;
+  - compact holds P1 on 780 packets, with 30 faults; its P2 was not checked.
+- **The review.** A fresh Reviewer found 8 issues in the instrument. Seven were fixed in its v4,
+  each with a test, and F5 was fixed in the record. Part of F3 remains a stated limit.
+
+**The wrong-value review** (ADR-0006 §5, step 1; EXP-0047; session 61).
+- Two blind readers classed all 32 of EXP-0034 arm 3S's wrong values (16 per receiver) as
+  **checker misses**, and agreed on 32 of 32.
+- In each artifact, the right value is used. The old or rejected value is only mentioned, under
+  the packet's own "previous" or "rejected" framing, and checker v1's forbidden pattern matches
+  the mention.
+- EXP-0034's registered results stand. Its "forbidden kept out" counts understate arm 3S.
+
+**Values 0.3 was not built** (ADR-0006 §5). Session 61 judged that it could not be built, frozen,
+reviewed and batch-tested before implementation ended at 01:27:46Z (EXP-0046 §6), so it was not
+started. Values 0.2 stays a named candidate, and its promotion (EXP-0042) is the owner's.
+
+**Installation and recovery, as rehearsed before the freeze** (ADR-0006 §6; sessions 55, 59 and
+62). These were rehearsals on HEAD `2c925c4`, not the release checks.
+- **The installation check** (`docs/INSTALL.md`, `research/install_check.py`) ran on
+  `git archive HEAD`:
+  - 10 of 10 commands match;
+  - the export's suite ran 1,380 tests, OK, with 3 skips, each named.
+- **The in-process recovery drill** (EXP-0038 version 3): all 5 kill points resume. The known
+  runner defects (R1, the rest of R3, and E7) show as the drill pins them.
+- **Not run by any session:**
+  - the extension's install;
+  - the guide's runner drill;
+  - any JavaScript, so browser compatibility is unverified.
+
+**The release's version** is `tbs.__version__` `0.2.0rc1` (session 59). `RELEASE_NOTES.md` was
+drafted in session 57. Cycle 4's harness work (sessions 59 and 60) is in "The harness and the
+drill" above.

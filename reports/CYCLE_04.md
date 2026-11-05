@@ -818,3 +818,108 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
   - Four subagents reported 155,997, 106,897, 111,990 and 140,269 tokens, 515,153 in all; the
     ledger misses them.
   - The session never ended its turn before its final reply, so its ledger row should be whole.
+
+## Runner session 62 (implementation, from about 00:31:30Z)
+
+- **Start.** Session 61's commit `2c925c4` was on top, at the remote-tracking ref, and the tree was
+  clean. **Owner input: none.** Line 3 of ADR-0004, ADR-0005 and ADR-0006 still says proposed;
+  no approval file exists.
+- **The start check:** `python3 -m research.reproduce --require-committed`, 00:33:51Z to
+  00:35:04Z, exit 0. It printed 41 cases: 33 match, 6 needs local transcripts and 2 not
+  reproducible. There were 279 run-time inputs and 0 uncommitted inputs.
+- **EXP-0044's driver, checked without a model call:** `python3 -m research.experiments.exp_0044
+  pins` at 00:37:35Z printed `"problems": []`, `"registration": []` and the registered driver
+  sha256 (`90cfb5ab014e…`). So the held-out commands pass the registration gate.
+  `EXP-0044/runs/` held only the dev run's files.
+- **The held-out chain's time, from measured runs.** Session 61 planned 45 to 60 minutes, which
+  assumed one call at a time. The driver runs up to 8 calls at once (`exp_0024_runs.MAX_PARALLEL`,
+  used by `exp_0034.run_material` and `run_chunk`), and the measured runs agree:
+  - EXP-0034: 12 held-out senders and writers from 09:44:04Z to 09:46:54Z; 24 gold calls in
+    78 s; 288 held-out receivers from 10:18:52Z to 10:28:21Z.
+  - EXP-0044's dev run: 2 senders in 52 s, 2 writers in 17 s, 28 receivers in 57 s.
+
+  So the calls before the gold worksheet should take about 5 minutes, and the 224 receivers about
+  8 to 10.
+- **Decision: session 63 runs the chain.** This session's limit, about 02:01Z, left too little
+  room after 01:27:46Z for the worksheet, the verdicts, the receivers and the records, with 10
+  minutes to spare. So it followed session 61's plan: it ends at about 01:20Z, and the runner
+  starts session 63 at once.
+  - The two commands are written out in both handoff forms and in
+    `orchestrator/state/s62/part1_command.txt` and `part2_command.txt` (git-ignored).
+  - The same command shape ran unattended at 00:40:35Z, with only the `pins` command in it: the
+    wait script, the appended log and the exit markers.
+- **Nothing was built.** No model call was made, and no subagent was used.
+- **Searches.** Every content search skipped `research/benchmarks/cross_context_v3/`. Grep ran on
+  named files, on folders without it, or with the negated glob `!**/cross_context_v3/**`.
+  - The session opened no v3 task, no author reply, not `exp_0044_briefs.py` and no author brief.
+  - It opened no held-out run file; none exists yet.
+- **Final checks, on the final tree** (this session's section uncommitted until the runner commits
+  it), 00:43:07Z to 00:48:09Z, all passed:
+  - `python3 -m research.reproduce`, to 00:44:20Z, exit 0: 41 cases, 33 match, 279 run-time
+    inputs, 0 uncommitted inputs.
+  - `python3 -m gates check`, to 00:48:08Z, exit 0: all 5 gates, `unit_tests` 1,380 OK
+    (skipped=1), F1 0.9388, equal to the champion.
+  - `research.frozen check` (194 entries), `research.pool check` (8 candidates) and
+    `research.review check --git` (9 records): ok.
+  - `final_report_numbers`: 11 claims, consistent. `handoff_fresh`: both forms fresh.
+- **Two of the release checks, rehearsed early** (ADR-0006 §2 and §6). HEAD `2c925c4` is not the
+  release candidate; the real checks run at the freeze. Both ran in temporary folders, so the
+  tree was untouched. Neither had run in Cycle 4, and a failure found now could still be fixed
+  before 03:30:10Z.
+  - **The recovery drill** (EXP-0038 version 3),
+    `python3 -m research.experiments.exp_0038_recovery_drill --json orchestrator/state/s62/drill.json`,
+    00:49:12Z to 00:49:38Z, exit 0.
+    - All 5 kill points (session, gates, push, checkpoint_tag, candidate) were killed and
+      resumed. Each ends on the dev branch with 8 agent calls and all 8 work files on the remote
+      dev branch.
+    - The known runner defects show as EXP-0038 pins them:
+      - at the gates and candidate points, session number 2 appears twice in the ledger (R1);
+      - the session, gates and candidate points end with 7 state sessions for 8 agent calls;
+      - at the push point, Cycle 1's report reads `Sessions: 4 (3 committed after passing
+        gates)` (E7).
+  - **The installation check on the release form,** `python3 -m research.install_check --suite`
+    (source `git archive HEAD`), 00:49:38Z to 00:53:29Z, exit 0.
+    - 10 of 10 commands match.
+    - The suite in the export ran 1,380 tests, `OK (skipped=3)`, each skip named: the
+      JavaScript mirror (no engine), and two tests that need git history
+      (`test_committed_pool_holds`, `test_every_listed_file_is_git_ignored`).
+    - The check states what it did not check: the no_secrets and file_size gates (an export has
+      no `.git`), the extension, and the runner drill of guide section 6.
+- **The final report's Cycle 4 section, drafted early** (ADR-0006 §8 puts it in self_improvement,
+  whose 100 minutes also hold the release checks, the EXP-0031 rerun and the comparison table).
+  - `reports/FINAL_RESEARCH_REPORT.md`'s placeholder now holds a draft of the results already
+    settled: linker v2's development numbers, review and batch; EXP-0046; EXP-0047; values 0.3
+    not built; the two rehearsals above; and the version.
+  - Each figure was taken from this report's session sections (57, 58, 59 and 61, and this one).
+    The draft says it is not yet fact-checked, and lists what self_improvement still adds.
+  - The status paragraph says so in one sentence. The Costs section, the only part that
+    `final_report_numbers` reads, is unchanged.
+- **The last checks, on the final tree**, 00:56:59Z to 01:02:00Z, all passed:
+  - `python3 -m research.reproduce`, to 00:58:11Z, exit 0: 41 cases, 33 match, 0 uncommitted
+    inputs;
+  - `python3 -m gates check`, exit 0: `unit_tests` 1,380 OK (skipped=1), F1 0.9388;
+  - `research.frozen check` (194 entries), `final_report_numbers` (consistent) and
+    `handoff_fresh` (both forms fresh).
+
+  After them, only this bullet, two wording fixes in the final report's Cycle 4 draft (values
+  0.3's reason, the pool steps), the draft comparison table below and the two handoff forms
+  changed.
+- **A draft of ADR-0006 §4's comparison table**, in the same Cycle 4 section, from committed
+  results only.
+  - It has rows for EXP-0024 Q1 and Q2, EXP-0034 Q1, Q5 and Q6, EXP-0042 Q7 and Q8, and the
+    handoff comparisons EXP-0022, EXP-0031 and EXP-0043. Each row gives the arms, the numbers, the
+    registered verdict and the harness case, or "unverified" / "not reproducible".
+  - Its numbers are copied from the report's fact-checked Cycles 1 to 3 part. Q5's pairing was
+    checked against EXP-0034's table of registered questions.
+  - The EXP-0044 and Cycle 4 rerun rows, and the harness rerun on the release candidate (§4,
+    step 1), are left for self_improvement.
+- **Cost.** No model call was made and no subagent was used. The session never ended its turn
+  before its final reply, so its ledger row should be whole.
+- **The checks after the table**, on the final tree, 01:05:48Z to 01:10:48Z, all passed:
+  - `python3 -m research.reproduce`, to 01:07:00Z, exit 0: 41 cases, 33 match, 0 uncommitted
+    inputs;
+  - `python3 -m gates check`, exit 0: `unit_tests` 1,380 OK (skipped=1), F1 0.9388;
+  - `research.frozen check` (194 entries), `final_report_numbers` (consistent) and
+    `handoff_fresh`.
+
+  After them, only this bullet and the two handoff forms changed.
