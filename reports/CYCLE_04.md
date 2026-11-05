@@ -673,3 +673,148 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
     brief.
   - The fifth Reviewer's brief forbade the same paths, and it reports that it opened nothing
     under `cross_context_v3`.
+
+## Runner session 61 (implementation, from 23:19:33Z)
+
+- **Start.** Session 60's commit `b648663` was on top, at the remote-tracking ref, and the tree was
+  clean. **Owner input: none.** Line 3 of ADR-0004, ADR-0005 and ADR-0006 still says proposed;
+  no approval file exists.
+- **The start check:** `python3 -m research.reproduce --require-committed`, 23:19:50Z to
+  23:21:03Z, exit 0. It printed 41 cases: 33 match, 6 needs local transcripts and 2 not
+  reproducible. There were 279 run-time inputs and 0 uncommitted inputs.
+- **The fidelity properties (ADR-0006 §5, step 2): EXP-0046**
+  (`research/experiments/EXP-0046-fidelity-properties.md`). No model calls.
+  - **Before the first run:** each rendering's kept fields were listed in
+    `research/experiments/EXP-0046/kept_fields.json` and hashed at 23:26:11Z (sha256
+    `22360a316320…`). The module refuses any other listing.
+  - **The instrument:** `research/experiments/exp_0046_fidelity.py`. P1 checks that every kept value
+    appears. P2 runs a strict reader (rules R1 to R7) and checks that no line reads as a heading
+    or field line the packet does not have there, and that labels read as the right concept.
+  - **The packets:** 810 seeded 0.2 packets, each with one of 27 ingredients (30 each, `plain`
+    among them) taken from REV-0003's and REV-0006's inputs, plus REV-0006's 23 inputs. All 810
+    were built and loaded.
+  - **Development:** the module changed three times after its first run (23:30:22Z). First, the
+    generator put one ingredient in each packet. Then one reader rule (R7) was made stricter.
+    Last, v4 answered the instrument review. Each version is recorded with its hash and numbers.
+    The listing never changed.
+  - **The instrument review:** a fresh Reviewer read v3. Its brief, `EXP-0046/review_brief.md`,
+    was hashed at 23:38:38Z, and the Reviewer reported at about 23:50:46Z (721 s, 45 tool uses,
+    155,997 tokens). It found **no false failure for values 0.2**, and the record's numbers were
+    right for v3. It reported 8 findings: F1 and F2 medium, F3 to F8 low.
+    - **F1:** in markdown and values 0.1, `- attributes:` was read as a non-object line.
+      Neither rendering writes one, so these were false failures.
+    - **F2:** 19 packets lacked their ingredient, through budget cuts and the `message` rename.
+    - **F3:** P1 accepted a value found inside a longer word.
+    - **F4:** a literal `\#` in a value gave a false P1 failure.
+    - **F5:** a cause in the record was misstated.
+    - **F6:** some tests would pass with a broken instrument.
+    - **F7:** the reader was too lenient on some line starts.
+    - **F8:** a printed union was wrong.
+    - **Fixed in v4** (sha256 `8eb8e2b4dd81…`), each with a test: every finding but F5, which was
+      fixed in the record. Part of F3 remains a stated limit: labels that another line also shows.
+  - **Results (v4, 23:51:18Z; `EXP-0046/results.json` sha256 `46c327faf9e7…`):**
+    - **Values 0.2:** P1 holds on all 810 packets. P2 holds on all 30 plain packets, and on every
+      ingredient its docstring claims to handle. Its 331 P2 failures all fall in REV-0006's ten
+      classes or in its stated known limit (a later line starting `- `). On REV-0006's own 23
+      inputs, 21 fail.
+    - **The markdown control:** 30 faults (a non-object attributes value) and 410 P2 failures out of
+      780 packets. It labels every heading, so F7, F8 and F10 do not arise; F3 does, 30 of 30. Its
+      line-separator rows depend on R1: with CommonMark line breaks, separator_line and
+      separator_json fall to 0 of 30 each, while values 0.2's stay at 28 and 30 (`sens_commonmark.py`).
+    - **Values 0.1:** P2 fails on 19 of 30 plain packets, each a label that no heading shows
+      (REV-0003 F4).
+    - **Compact:** P1 holds on 780 packets, with 30 faults; its P2 was not checked.
+    - P1 never failed.
+  - **Tests:** `tests/test_exp_0046_fidelity.py` has 22 tests. One recomputes the results file
+    (about 4 s).
+- **Values 0.3 was not built.** It could not be built, frozen, reviewed and batch-tested before
+  01:27:46Z (EXP-0046 §6). These properties are ready as its pool test.
+- **Final checks, on the final tree** (this session's files uncommitted until the runner commits
+  them), 23:54:03Z to 23:59:06Z:
+  - `python3 -m research.reproduce`, to 23:55:16Z, exit 0. It printed 41 cases: 33 match, 6 needs
+    local transcripts and 2 not reproducible. There were 279 run-time inputs and 0 uncommitted
+    inputs; no harness case reads this session's files.
+  - `python3 -m gates check`, exit 0. All 5 gates passed, with `unit_tests` at 1,374 tests OK
+    (skipped=1) and `benchmark_non_regression` at F1 0.9388, equal to the champion.
+  - The registry checks were all ok: `research.frozen check` (194 entries), `research.pool check`
+    (8 candidates) and `research.review check --git` (9 records).
+  - `python3 -m research.install_check --worktree`: 10 of 10 commands match, on 797 files.
+  - `python3 -m research.experiments.exp_0044 pins` printed `"problems": []` and
+    `"registration": []`.
+  - `python3 -m research.experiments.exp_0046_fidelity --check research/experiments/EXP-0046/results.json`
+    printed `results match`.
+  - `python3 -m research.experiments.final_report_numbers` (23:41:34Z) printed `11 claims checked
+    ... consistent`.
+  - No harness file and no `tests/test_reproduce.py` changed, so the mutation check was not rerun.
+- **Cost.**
+  - No model call was made.
+  - One subagent, the instrument Reviewer, reported 155,997 tokens; the ledger misses them.
+  - The session never ended its turn before its final reply, so its ledger row should be whole.
+- **Searches.** Every content search skipped `research/benchmarks/cross_context_v3/`. Grep ran with
+  no glob, on named files, or with the negated glob `!**/cross_context_v3/**`. Glob and `ls`
+  listed file names only.
+  - The session opened no v3 task, no author reply, not `exp_0044_briefs.py` and no author
+    brief.
+  - The Reviewer's brief forbade the same paths, and it reports opening none of them.
+- **The wrong-value review (ADR-0006 §5, step 1): EXP-0047**
+  (`research/experiments/EXP-0047-wrong-value-review.md`). No model calls. It ran early, in
+  implementation, because the next session's critical path from 01:27:46Z is EXP-0044's held-out
+  chain. Its §3 gives the reason.
+  - **The worksheet:** `research/experiments/exp_0047_wrong_values.py` (6 tests) lists EXP-0034
+    arm 3S's wrong values. There are 16 per receiver, over 7 tasks, as EXP-0034 states. The classes
+    were fixed before any item was read.
+    - The check verdicts alone show that in all 32 items every required check of the referent
+      passes, and a superseded or distractor check fails.
+  - **Two blind readers:** brief `EXP-0047/reader_brief.md` (sha256 `ec70e25e87d2…`, hashed at
+    00:04:54Z), launched at about 00:05Z, reported in 197 s and 232 s (106,897 and 111,990 tokens).
+    Both classed **all 32 as `checker_miss`, with the forbidden value in the packet in each**: 32 of
+    32 agreement on the class and on `in_packet`.
+    - Each artifact uses the right value. It mentions the old or rejected value under the packet's
+      own "previous" or "rejected" framing, and checker v1's forbidden pattern matches the mention.
+    - Both flagged haiku H16 r0 r1 as the hardest item, and both kept it a checker miss.
+  - **What it changes:** EXP-0034's "16 of 120 wrong values" are mentions beside the right value,
+    not uses. Its registered results stand, and its "forbidden kept out" counts understate arm 3S.
+- **Final checks, rerun after EXP-0047's code and tests**, 00:05:44Z to 00:10:51Z:
+  - `python3 -m research.reproduce`, exit 0: 41 cases (33 match) and 0 uncommitted inputs.
+  - `python3 -m gates check`, exit 0: all 5 gates, `unit_tests` 1,380 OK (skipped=1), F1
+    0.9388.
+  - Frozen 194, pool 8 and review 9 are all ok.
+  - `install_check --worktree`: 10 of 10 on 801 files.
+  - The `exp_0044 pins` are clean, and `exp_0046 --check` printed `results match`.
+  - After it, only records and data copies were added: the EXP-0047 record's results, the
+    readers' class files, and `agreement.py` with its output.
+- **Cost, updated:** the three subagents reported 155,997, 106,897 and 111,990 tokens; the ledger
+  misses them.
+- **The final report's fact-check (ADR-0006 §8, its Cycles 1 to 3 part), run early.**
+  - A fresh fact-checker worked from `orchestrator/state/s61/fc_brief.md` (git-ignored; sha256
+    `1967c28cb177…`). The brief is session 56's, adapted, and it forbids opening session 56's
+    working files. The checker was launched at about 00:13:45Z and reported at about 00:21Z
+    (426 s, 67 tool uses, 140,269 tokens). It checked every section except Costs.
+  - **Findings: 6 (K1 to K6).** Each was verified against its source and applied at 00:21Z, through
+    a git-ignored copy that was copied back after the report:
+    - **K1:** the 62 packets are the ones EXP-0040 measured; EXP-0042's own packets are checked
+      against EXP-0040's hashes.
+    - **K2:** the status paragraph's list of new evidence now names session 55's start check and
+      sessions 59 and 60's harness results, and it says that session 60 updated the harness
+      paragraph.
+    - **K3:** session 60 worked on W1 to W3 and W11. The fifth Reviewer judged W3 and W11's last
+      probe fixed, but W1 and W2 only partly, and two of F1's probes still pass.
+    - **K4:** linker v2 is built, frozen and batch-passed (REV-0009).
+    - **K5:** 16 of EXP-0003 to EXP-0021 have per-call rows; EXP-0006, EXP-0012 and EXP-0014
+      have none.
+    - **K6:** REV-0007's batch covered U+2028 only.
+  - **Kept as files:** the findings, `orchestrator/state/s61_fc_findings.md` (sha256
+    `85c4c2692129…`), and the report after the fixes (sha256 `a602692b5ace…`).
+  - `python3 -m research.experiments.final_report_numbers` printed `consistent`, and
+    `tests.test_final_report_numbers` ran 18 tests OK.
+- **The last checks, on the final tree**, 00:21:44Z to 00:26:45Z, all passed:
+  - `python3 -m research.reproduce`, exit 0: 41 cases, 33 match, 0 uncommitted inputs.
+  - `python3 -m gates check`, exit 0: `unit_tests` 1,380 OK (skipped=1), F1 0.9388.
+  - `research.frozen check`: 194 entries.
+  - `final_report_numbers`: consistent.
+  - After them, only this section was added.
+- **Cost, final:**
+  - No model call was made.
+  - Four subagents reported 155,997, 106,897, 111,990 and 140,269 tokens, 515,153 in all; the
+    ledger misses them.
+  - The session never ended its turn before its final reply, so its ledger row should be whole.
