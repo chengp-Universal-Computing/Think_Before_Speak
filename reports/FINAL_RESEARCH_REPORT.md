@@ -1,30 +1,45 @@
 # Final research report: Think Before Speak (TBS)
 
-**Status: the Cycles 1 to 3 part, written by runner session 56 (Cycle 4 implementation,
-2026-11-04); session 60 updated its harness paragraph.**
+**Status: complete.** Runner session 56 (Cycle 4 research_planning, 2026-11-04) wrote the Cycles 1
+to 3 part, and session 60 updated its harness paragraph. Sessions 62 to 65 wrote the last section,
+"Cycle 4", and Cycle 4's rows in Costs; session 65's commit holds the full draft, before the
+05:10:58Z due time on 2026-11-05 (ADR-0006 §8). Session 66 brought this status up to date,
+answered two fresh fact-checks, and added two marked notes (in Costs and in Owner decisions item
+2).
 - **Scope.** Cycles 1 to 3 (2026-11-03T06:51:46Z to 2026-11-04T18:51:46Z, run `run-976d7098`) are
-  final, so ADR-0006 §8 has their part written now. Cycle 4's results are added in its
-  self_improvement phase; the full draft is due by 05:10:58Z on 2026-11-05. Session 62 drafted
-  the Cycle 4 results already settled, in the last section. That draft is not yet fact-checked.
+  final. Cycle 4 runs to 06:51:46Z on 2026-11-05, and this report gives its results through
+  session 65.
 - **Checks.**
-  - Session 56 had a fresh fact-checker read this part once, and applied its findings
-    (`reports/CYCLE_04.md`, session 56).
-  - ADR-0006 §8's own fact-check of this part was run by session 61, with a second fresh
-    fact-checker. Its 6 findings were applied (`reports/CYCLE_04.md`, session 61).
-  - The whole report is checked again before the run ends at 06:51:46Z.
-- **What is new evidence.** Only these:
+  - The Cycles 1 to 3 part: session 56 had a fresh fact-checker read it once, and applied its
+    findings. ADR-0006 §8's own fact-check of it was run by session 61, with a second fresh
+    fact-checker, whose 6 findings were applied (`reports/CYCLE_04.md`, sessions 56 and 61).
+    Neither read Costs: its Cycles 1 to 3 figures are checked by `final_report_numbers` (below),
+    and session 65's second checker read its "Sessions." paragraph.
+  - The "Cycle 4" section, Cycle 4's Costs text and the two Limitations sentences on Cycle 4:
+    fresh fact-checkers in sessions 63, 64, 65 (two) and 66 (two). The section's opening lists
+    what each covered.
+- **What is new evidence.** In the Cycles 1 to 3 part, only these:
   - session 55's and session 56's start checks;
   - session 56's rebuilt usage audit;
   - the harness paragraph's Cycle 4 results from sessions 59 and 60: R4's fix, the links, the
-    freeze, the fifth review and the 64-mutant run.
+    freeze, the fifth review and the 64-mutant run;
+  - the Cycle 4 sentences later sessions added to it: Limitations' two (the ledger's whole rows
+    in Cycle 4, from EXP-0048; the cost checker's defect, session 65), Costs' second audit
+    rebuild and its Cycle 4 tables (session 65), Owner decisions item 2's REV-0009 (session 58),
+    and session 66's two marked notes (Costs, on session 65's row; Owner decisions item 2, on
+    EXP-0044).
 
-  These are in `reports/CYCLE_04.md`, sessions 55, 56, 59 and 60. Each other statement comes from
-  a cycle report's summary (`reports/CYCLE_01.md`, `CYCLE_02.md`, `CYCLE_03.md`) or from
-the record it cites. Each summary was fact-checked: Cycle 1's by sessions 14 to 24, Cycle 2's by
-session 39, Cycle 3's by session 53. The figures in "Costs" were recomputed from the records by
-`python3 -m research.experiments.final_report_numbers`, which also checks them
-(`tests/test_final_report_numbers.py`). ADR-0004, ADR-0005 and ADR-0006, the plans of Cycles 2 to 4,
-are all still **proposed**: the owner has not reviewed any of them.
+  These are in `reports/CYCLE_04.md`, sessions 55, 56, 58, 59, 60, 63, 65 and 66, in EXP-0048
+  and in `research/candidates/pool.json`.
+  Each other statement comes from a cycle report's summary (`reports/CYCLE_01.md`, `CYCLE_02.md`,
+  `CYCLE_03.md`) or from the record it cites. Each summary was fact-checked: Cycle 1's by sessions
+  14 to 24, Cycle 2's by session 39, with a whole-report read in session 40, and Cycle 3's by
+  session 53, with a further read in session 54. The "Cycle 4" section's statements come from
+  `reports/CYCLE_04.md` and the records its sessions cite. The Cycles 1 to 3 figures in "Costs"
+  were recomputed from the records by `python3 -m research.experiments.final_report_numbers`,
+  which also checks them (`tests/test_final_report_numbers.py`); Cycle 4's rows there are that
+  script's printout, which nothing checks (Limitations). ADR-0004, ADR-0005 and ADR-0006, the
+  plans of Cycles 2 to 4, are all still **proposed**: the owner has not reviewed any of them.
 
 ## The question
 
@@ -275,7 +290,9 @@ of 20 experiments is written as a range, as the 1-to-3 row's is. The plain check
 - **The ledger in Cycle 4.** Every Cycle 4 ledger row equals its session's main transcript
   (EXP-0048), so the 11.1% the ledger misses there is the subagents' transcripts. With Cycle 4 the
   ledger holds 1,523,467,310 tokens for sessions 1 to 64 (25.4% of the ceiling), the runner's
-  "tokens used so far" at the start of session 65. Session 65 has no row yet.
+  "tokens used so far" at the start of session 65. Session 65 has no row yet. (Note by session
+  66: session 65's row came at its end, 46,990,091 tokens and USD 21.08, and no audit holds it;
+  `reports/CYCLE_04.md`, "Cycle 4 summary".)
 - **EXP-0044's calls.** `call_costs` counts one call per committed row, so EXP-0044's 289 are its
   rows. 296 calls were made; its 7 receiver retries are inside their rows (EXP-0044's record). Its
   5 errors are the haiku rows on H38 that the API's usage policy refused. EXP-0044 had no smoke
@@ -300,7 +317,10 @@ short:
 2. **Promotions:** values 0.2 as the rendering receivers get (EXP-0042), or a values 0.3 later;
    linker v2 (built and frozen, EXP-0045; it passed its held-back batch, REV-0009, in session 58), if it
    passes its remaining steps. A `promoted` pool step needs your approval
-   reference.
+   reference. (Note by session 66: EXP-0044's held-out test, linker v2's last registered step, found
+   it not better by the registered rule, its size and forbidden conditions failing, session 63.
+   Its pool entry is still at `preregistered`:
+   no session took the `scored` step that its `next` names for after Q9.)
 3. **The release:** merging the release candidate into `main`, and any release tag (ADR-0006 §2).
 4. **The final push:** after the run, check that the last push reached the remote (runner defect
    E9: a push that fails at the end of the run is never retried).
@@ -349,21 +369,32 @@ python3 -m research.install_check --ref HEAD       # the guide's commands in a g
 held-out run), with EXP-0044's results added by session 63, the release checks by session 64,
 and EXP-0048 and Cycle 4's costs by session 65.** Each statement comes from `reports/CYCLE_04.md`,
 from the session it names, and from the record that session cites.
-- **Fact-checks.** Four fresh fact-checkers, each read-only:
+- **Fact-checks.** Six fresh fact-checkers, each read-only:
   - session 63's covered the opening as it then stood, EXP-0044's paragraph and its table row;
   - session 64's covered the rest of the section as it stood at `d550233`: 8 problems, 1 medium
     (F4, the EXP-0046 review's tests) and 7 low, all fixed;
   - session 65's first covered session 65's text: the EXP-0048 paragraph, its table row and the
     sentence before the table, the Costs block on Cycle 4, the two Limitations sentences, the
-    release notes' three new bullets, EXP-0048's record from its Runs on, and
+    opening's "Not yet fact-checked" and "Added in self_improvement" bullets as they then stood,
+    the release notes' three new bullets, EXP-0048's record from its Runs on, and
     `reports/CYCLE_04.md`'s session 65 section. 13 problems (F1 high: the record gave the Agent
     tool's subagent figure, 3.59M, as Cycle 4's subagent tokens, which the audit counts at
     56.6M), all answered;
-  - session 65's second covered what was still unchecked: session 64's opening and the
-    release-candidate paragraph below, the Costs "Sessions." paragraph, and the first check's
-    13 fixes. 5 problems (1 medium, 4 low; no wrong number), all answered.
-- **Not yet fact-checked:** the second check's fixes, which are wording only, and this bullet
-  list as session 65 last rewrote it.
+  - session 65's second covered what was still unchecked: the opening as it then stood (session
+    64's text and session 65's additions) and the release-candidate paragraph below, the Costs
+    "Sessions." paragraph, and the first check's 13 fixes. 5 problems (1 medium, 4 low; no wrong number), all answered;
+  - session 66's first covered the second check's fixes (G1 and G2 added the rerun's report, the
+    second check's bullet and its cost; G3 to G5 are wording), this bullet list as session 65
+    left it, this report's status header, and `reports/CYCLE_04.md`'s summary, then read this
+    whole section once more. 19 problems (1 high, 8 medium, 10 low), none a wrong figure in this
+    report; the high one, F3, corrected `reports/CYCLE_04.md`'s count of the second check's
+    confirmed fixes (11 of 13, not 13). All answered;
+  - session 66's second covered those 19 answers, the notes session 66 added with them (in
+    Costs, on session 65's ledger row; in Owner decisions item 2, on EXP-0044's verdict and
+    linker v2's pool entry) and `reports/CYCLE_04.md`'s session 66 section. 9 problems (1 medium,
+    8 low), none a wrong number, verdict or state, all answered.
+- **Not yet fact-checked:** session 66's answers to its second check (`reports/CYCLE_04.md`,
+  session 66, lists them).
 
 Added in self_improvement by session 65 (ADR-0006 §8, §9 and §11): EXP-0048's run, the
 comparison table's Cycle 4 rerun row, and Cycle 4's rows in Costs, in tables of their own (Costs
@@ -460,7 +491,8 @@ sessions 57 and 58).
     against 24.
   - The batch's writer disclosed a tilt that favours any linker that covers descriptions.
 - **Status:** the pool entry took the step `batch_passed`, then `preregistered` for EXP-0044
-  (Amendment 4). Promotion is the owner's (ADR-0006 §2).
+  (Amendment 4). Promotion is the owner's (ADR-0006 §2). EXP-0044 then found it not better
+  (session 63, below), and no pool step records that result.
 
 **`cross_context_v3`, linker v2's held-out test** (ADR-0006 §3; EXP-0044; session 63). This is
 session 63's draft. A fresh fact-checker found no problem in it or in its table row: its 5
@@ -536,5 +568,7 @@ started. Values 0.2 stays a named candidate, and its promotion (EXP-0042) is the
   - any JavaScript, so browser compatibility is unverified.
 
 **The release's version** is `tbs.__version__` `0.2.0rc1` (session 59). `RELEASE_NOTES.md` was
-drafted in session 57. Cycle 4's harness work (sessions 59 and 60) is in "The harness and the
-drill" above.
+drafted in session 57. Cycle 4's harness work by sessions 59 and 60 is in "The harness and the
+drill" above. Session 63 added the case `EXP-0044/heldout`, and session 65 the case
+`EXP-0048/c4-last`, after which the mutation check caught 64 of 64 mutants again
+(`research/experiments/EXP-0037/mutations_s65.txt`).

@@ -1,11 +1,14 @@
 # Cycle 04 report: Intensive Research, Stabilization & Delivery
 
-**Status: in progress.** Cycle 4, the last cycle of the 48-hour run, runs from
-2026-11-04T18:51:46Z to 2026-11-05T06:51:46Z (run `run-976d7098`). No session runs past
-06:51:46Z. Its plan is `research/decisions/ADR-0006-cycle4-plan.md` (proposed). Each runner
-session adds a "Runner session N" section below. ADR-0006 §8 asks for the summary to be written
-once, near the end of the cycle, and checked. At the cycle boundary the runner appends its
-measured record between `runner:begin` and `runner:end` markers.
+**Status: summary written; the runner's record follows at the boundary.** Cycle 4, the last cycle
+of the 48-hour run, runs from 2026-11-04T18:51:46Z to 2026-11-05T06:51:46Z (run `run-976d7098`).
+No session runs past 06:51:46Z. Its plan is `research/decisions/ADR-0006-cycle4-plan.md`
+(proposed). Each runner session adds a "Runner session N" section below. ADR-0006 §8 asks for the
+summary to be written once, near the end of the cycle, and checked. Runner session 66 wrote the
+**Cycle 4 summary** below, and the states in the Objectives and Deliverables tables, with the
+states at the end of self_improvement (05:10:58Z), and had them checked by a fresh fact-checker
+(session 66's section). At the cycle boundary the runner appends its measured record between
+`runner:begin` and `runner:end` markers.
 
 Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-hour window that
 `orchestrator/state/run_state.json` records for Cycle 4, 18:51:46Z to 06:51:46Z):
@@ -19,10 +22,12 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
 ## Plan and owner input
 
 - **The plan** is ADR-0006. It is still **proposed** (line 3), and so are ADR-0004 and ADR-0005.
-  At 18:52Z on 2026-11-04 no file in the repository recorded an owner decision. Nothing approves
-  the values 0.2 promotion proposal (EXP-0042), so nothing owner-gated moves.
+  At 18:52Z on 2026-11-04 no file in the repository recorded an owner decision, and none did at
+  session 66's start (about 04:54Z on 2026-11-05). Nothing approves the values 0.2 promotion
+  proposal (EXP-0042), so nothing owner-gated moved in Cycle 4.
 - **Owner decisions pending:** the lists in `reports/CYCLE_03.md`'s "Owner decisions pending" and
-  ADR-0006's "Owner decisions this plan needs" (items 1 to 10).
+  ADR-0006's "Owner decisions this plan needs" (items 1 to 10). The final report's "Owner
+  decisions" gathers them in 11 items.
 - **`cross_context_v3`: go** (session 55, about 18:55Z; ADR-0006 §3 gives the decision to the
   research_planning session). Its 8 blind authors were launched by 18:59:00Z, 46 minutes before
   the 19:45Z limit. It is pre-registered as EXP-0044. Session 63 ran it whole; its verdicts are in
@@ -30,30 +35,137 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
 
 ## Objectives (`orchestrator/cycles.json`, "4")
 
-States as of runner session 64 (2026-11-05, at the code freeze), updated from the sections below
-after a fresh reader found the session 55 and 56 states overtaken. The cycle's summary is still
-to be written (ADR-0006 §8).
+States at the end of self_improvement (05:10:58Z on 2026-11-05), written by runner session 66
+from the sections below. Session 64 had brought them to the code freeze, after a fresh reader
+found the session 55 and 56 states overtaken; session 66 added what sessions 64 to 66 changed.
 
 | Objective | Where | State |
 |---|---|---|
-| Independent experiments | ADR-0006 §3; EXP-0044 | `cross_context_v3` pre-registered (session 55), with its analysis plan hashed before any author was launched and a fresh Reviewer's 23 findings answered as amendments. 8 held-out tasks authored blind and frozen by 19:18:24Z. Dev run in session 59 (32 calls). Held-out chain run whole and analysed in session 63 (264 calls, USD 5.70): Q9, linker v2, not better (its size and forbidden conditions fail); Q1r no, on tokens only; Q5r and Q5v2 no; Q6r and Q6v2 not matched |
+| Independent experiments | ADR-0006 §3; EXP-0044 | `cross_context_v3` pre-registered (session 55), with its analysis plan hashed before any author was launched and a fresh Reviewer's 23 ids (22 findings and one withdrawn) answered as amendments. 8 held-out tasks authored blind and frozen by 19:18:24Z. Dev run in session 59 (32 calls). Held-out chain run whole and analysed in session 63 (264 calls, USD 5.70): Q9, linker v2, not better (its size and forbidden conditions fail); Q1r no, on tokens only; Q5r and Q5v2 no; Q6r and Q6v2 not matched |
 | Optimize demonstrated bottlenecks | ADR-0006 §3 (linker v2); EXP-0045 | Linker v2 built on development data and frozen (session 57). Over the blind senders' workspaces it carried 65 values against linker v1's 44, at 1.243 times v1's characters (bound 1.25, fixed first). On the 24 labelled development tasks, wrong links fell from 23 to 9. Code review REV-0008: 11 findings, none fixed. Held-back batch REV-0009 passed on its first run (session 58). Held-out (EXP-0044, session 63): not better, so linker v1 stays the release's linker |
 | Search for semantic fidelity failures | ADR-0006 §5 | EXP-0046 (session 61): values 0.2's fidelity failures all fall in REV-0006's ten classes or its stated limit, over ingredients drawn from REV-0003's and REV-0006's own inputs. EXP-0047 (session 61): two blind readers class all 32 of EXP-0034 arm 3S's wrong values as checker misses. Values 0.3 not built |
-| Fix regressions | ADR-0006 §7 | The start checks of sessions 55 to 62 and 64 each exited 0 with no case differing (session 63 did not rerun it). Harness defect R4 fixed (session 59). W1 to W3 and W11's last links worked on and the last 9 captures frozen (session 60): the fifth review judged W3 and W11's last probe fixed, W1 and W2 only partly. §7's one full mutation run: 64 of 64 caught (session 60). At the freeze: 42 cases, 34 match, uncommitted inputs 0 |
+| Fix regressions | ADR-0006 §7 | The start checks of sessions 55 to 62, 64 and 66 each exited 0 with no case differing (sessions 63 and 65 ran none first; session 65's three harness runs in its checks each exited 0). Harness defect R4 fixed (session 59). W1 to W3 and W11's last links worked on and the last 9 captures frozen (session 60): the fifth review judged W3 and W11's last probe fixed, W1 and W2 only partly. §7's mutation run: 64 of 64 caught (session 60), and 64 of 64 again after the 43rd case was added (session 65). At the freeze: 42 cases, 34 match, uncommitted inputs 0. At session 66's start: 43 cases, 35 match, 6 need local transcripts, 2 not reproducible, uncommitted inputs 0 |
 | Browser compatibility | ADR-0006 §6 | Cannot be verified by a session (no JavaScript engine); static checks only |
 | Verify installation and recovery | ADR-0006 §6 | `docs/INSTALL.md` and the installation check `research/install_check.py` (session 55); the git-history test skips without `.git` (session 59). Rehearsed on `2c925c4` (session 62), both exit 0. At the freeze both reran on `d550233` as release checks and passed (session 64) |
-| Final benchmark comparison | ADR-0006 §4 | Draft table in the final report's Cycle 4 section (session 62), with EXP-0044's row (session 63). The release checks reran every harness case on the release candidate (session 64). The Cycle 4 rerun row waits for EXP-0048 (registered by session 64) |
-| Document negative results and limitations | ADR-0006 §8 | The final report's Cycles 1 to 3 part written (session 56) and fact-checked (session 61). Its Cycle 4 part drafted (sessions 62 to 64) and fact-checked (sessions 63 and 64), except the paragraphs session 64 added after its check. Cycle 4's Costs rows and rerun row to come |
+| Final benchmark comparison | ADR-0006 §4 | The table in the final report's Cycle 4 section, from committed results only: drafted by session 62, with EXP-0044's row (session 63) and the Cycle 4 rerun row, EXP-0048's (session 65). The release checks reran every harness case on the release candidate (session 64); the table's one later case, EXP-0048/c4-last, was added after the freeze (session 65) |
+| Document negative results and limitations | ADR-0006 §8 | The final report is complete. Its Cycles 1 to 3 part was written by session 56 and fact-checked by sessions 56 and 61, Costs excepted (its Cycles 1 to 3 figures are checked by `final_report_numbers`, and session 65's second checker read its "Sessions." paragraph). Its Cycle 4 section was drafted by sessions 62 to 65 and fact-checked by sessions 63, 64 and 65 (twice), and session 66's checker read what was still unchecked. Cycle 4's Costs rows stand in tables of their own: the cost checker's tests cannot take Cycle 4 rows, a defect found after the freeze and recorded, not fixed (session 65) |
 
 ## Deliverables
 
 | Deliverable | Where | State |
 |---|---|---|
-| Final verified candidate | ADR-0006 §2 | Named component by component in the final report's Cycle 4 section (session 64): the protocol on draft defaults; the 0.2 markdown rendering (values 0.2 a named candidate); linker v1 (linker v2 a named candidate); the research champion `elicitation_v1` |
-| `reports/CYCLE_04.md` | this file | In progress |
-| `reports/FINAL_RESEARCH_REPORT.md` | ADR-0006 §8 | Cycles 1 to 3 part written (session 56). Cycle 4 part drafted (sessions 62 to 64). Its token and cost figures are checked by `research/experiments/final_report_numbers.py`, which the suite runs. Cycle 4's Costs rows are to come; the full draft is due 05:10:58Z |
+| Final verified candidate | ADR-0006 §2 | Named component by component in the final report's Cycle 4 section (session 64): the protocol on draft defaults; the 0.2 markdown rendering (values 0.2 a named candidate); linker v1 (linker v2 a named candidate, not better on EXP-0044's held-out tasks); the research champion `elicitation_v1` (F1 0.9388) |
+| `reports/CYCLE_04.md` | this file | Sessions 55 to 66 each have a section. The summary below was written by session 66 and checked by a fresh fact-checker (session 66's section). The runner's record follows at the boundary |
+| `reports/FINAL_RESEARCH_REPORT.md` | ADR-0006 §8 | Complete: session 65's commit, pushed at 04:54:26Z, holds the full draft, before the 05:10:58Z due time. Its Cycles 1 to 3 token and cost figures are checked by `research/experiments/final_report_numbers.py`, which the suite runs; Cycle 4's Costs rows are that script's printout, which nothing checks (the defect above) |
 | Installation guide | `docs/INSTALL.md`, ADR-0006 §6 | Written and checked (session 55). Sections 5 and 6 (the extension, the guide's runner drill) were not run by any session |
-| Release candidate | ADR-0006 §2 | `d550233` (`d5502334d0e4…`, session 63's commit), HEAD at the 03:30:10Z freeze. Its release checks passed, 03:30:10Z to 03:39:29Z (session 64) |
+| Release candidate | ADR-0006 §2 | `d550233` (`d5502334d0e4…`, session 63's commit), HEAD at the 03:30:10Z freeze. Its release checks passed, 03:30:10Z to 03:39:29Z (session 64). Since then only the files session 66's section lists changed: records, reports and the release notes, one harness case under ADR-0006 §2's allowance (EXP-0048/c4-last, session 65) with its freeze entry and tests, and data files the runner and the records keep |
+
+## Cycle 4 summary
+
+Written by runner session 66 (from about 04:54Z on 2026-11-05) from the session sections below and the
+records they cite. Its only new evidence is session 66's start check and its reading of the
+runner's state and ledger. Directive §5's items 1 to 3 (the times, the active and paused time,
+and the commits and pushes) are the runner's record at the boundary; this summary gives items 4
+to 10 (ADR-0006 §8). The final report (`reports/FINAL_RESEARCH_REPORT.md`) has the details,
+fact-checked, in its "Cycle 4", "Negative and null results", "Limitations", "Costs" and "Owner
+decisions" sections.
+
+**Built in Cycle 4** (item 4), all before the 03:30:10Z code freeze except two things. One is a
+harness case, EXP-0048/c4-last, under ADR-0006 §2's allowance; it came with its driver, its
+freeze entry, a new test file and edits to two others, and session 65 listed those four files as
+outside §2's paths. The other is the release notes' later edits, which §2 allows:
+- `cross_context_v3`'s 8 blind held-out tasks, with EXP-0044's brief generator and freeze tool
+  (session 55);
+- linker v2 (EXP-0045; session 57), frozen, and kept as a named candidate;
+- the installation guide `docs/INSTALL.md` and its check `research/install_check.py` (session 55);
+- the final report's cost checker, `research/experiments/final_report_numbers.py` (session 56);
+- the records manifest, `research/records_manifest.py` (session 59);
+- the fidelity-property instrument of EXP-0046 (session 61);
+- harness work: R4 fixed (session 59); W1 to W3 and W11's last links, and the last 9 captures
+  frozen (session 60). The harness had 41 cases at the cycle's start and 42 at the freeze, and
+  has 43 since EXP-0048/c4-last (session 65, under ADR-0006 §2's allowance);
+- the release: `tbs.__version__` `0.2.0rc1` (session 59) and `RELEASE_NOTES.md` (drafted in
+  session 57).
+
+**Tests** (item 5).
+- The full suite grew from 1,212 tests (session 55's gates) to 1,385 (session 65's). Every
+  `unit_tests` run reported here was OK with 1 skipped, the JavaScript parity test.
+- All 11 sessions from 55 to 65 passed the runner's gates, were committed to
+  `dev/tbs-autonomous-research`, and had their pushes read back as verified (the runner's events
+  in `orchestrator/state/run_state.json`, git-ignored, read by session 66).
+- The release checks on `d550233` all passed (session 64; Deliverables). §7's mutation run caught
+  64 of 64 mutants twice (sessions 60 and 65).
+- Session 66's start check, 04:55:09Z to 04:56:22Z, exit 0: 43 cases, 35 match, 6 need local
+  transcripts, 2 not reproducible; 324 tree files opened by 35 runs; uncommitted inputs 0.
+
+**Experiments** (item 6): EXP-0044 to EXP-0048.
+- EXP-0044, `cross_context_v3` (sessions 55 to 63): pre-registered, with a dev run of 32 calls
+  (session 59) and the held-out chain of 264 calls (session 63). Its calls are the cycle's only
+  experiment calls (item 9).
+- EXP-0045, linker v2 (sessions 57 and 58), with its code review REV-0008 and its held-back batch
+  REV-0009.
+- EXP-0046, the fidelity properties of the 0.2 renderings, and EXP-0047, the blind review of
+  EXP-0034 arm 3S's wrong values (both session 61). EXP-0046 is deterministic; EXP-0047's two
+  readers were subagents.
+- EXP-0048, the EXP-0031 instrument on sessions 55 to 64 (registered by session 64, run by
+  session 65, no model calls).
+
+**Verified improvements** (item 7): **none was promoted.** The research champion is still
+`elicitation_v1` (F1 0.9388), and the release's linker and rendering are those Cycle 4 started
+with: linker v1 and the 0.2 markdown rendering. What Cycle 4 verified is the release candidate:
+its release checks, the harness (34 committed cases matched at the release checks, 35 since
+session 65) and the mutation check. Linker v2 gained on its development and batch numbers
+(EXP-0045, REV-0009) and in held-out success (0.597 against 0.287), but by the registered rule it
+was not better on the held-out tasks, since its size and forbidden conditions failed.
+
+**Failed hypotheses and negative results** (item 8).
+- **EXP-0044 Q9: linker v2 is not better.** Its success was 0.597 against linker v1's 0.287, but
+  its packets were 1.534 times v1's characters (bound 1.25) and matched 26 forbidden checks'
+  patterns against 14.
+- **EXP-0044 Q1r: no, on tokens only.** The author's closure matched full context (1.000 against
+  1.000) at 0.571 of its input tokens (limit 0.5). Q5r and Q5v2: no. Q6r and Q6v2: not matched
+  (arm 5's digest 0.992).
+- **EXP-0048: no improvement in the sessions' own handoffs is measured,** for the fourth cycle
+  running. Only the handoff's size is flagged (C1, C2); no session outcome is flagged, and no
+  process change is adopted.
+- **EXP-0046 found no new failure class** in values 0.2, but its search drew on REV-0003's and
+  REV-0006's own inputs, so it could not find a class outside them.
+- **EXP-0047:** all 32 of arm 3S's wrong values are checker misses, so EXP-0034's "forbidden kept
+  out" counts understate arm 3S.
+- **Values 0.3 was not built** (session 61).
+
+**Token use** (item 9). The figures for sessions 55 to 64 are the cost checker's printout in the
+final report's Costs, which nothing checks (the defect above):
+- sessions 55 to 64: 511,527,025 tokens in the complete count and 454,933,016 in the ledger (11.1%
+  missed, the subagents' share), USD 227.10. Each of these ledger rows equals its session's main
+  transcript (EXP-0048);
+- EXP-0044's calls: 289 committed rows (296 calls made), 5 errors (the usage-policy refusals),
+  USD 6.52;
+- sessions 1 to 64 with the calls of EXP-0001 to EXP-0048: 2,634,054,006 tokens (43.9% of the
+  6B soft ceiling) and USD 1,255.46.
+- Session 65's ledger row (46,990,091 tokens, USD 21.08) has no audit entry yet. With it, the
+  ledger holds 1,570,457,401 tokens for sessions 1 to 65 (26.2% of the ceiling), the runner's
+  "tokens used so far" at session 66's start, and 501,923,107 tokens and USD 248.19 for sessions
+  55 to 65. The runner's record at the boundary gives the ledger's figure for all of Cycle 4's
+  sessions.
+
+**What remains after the run** (item 10; there is no next cycle).
+1. **The owner decisions:** the final report's "Owner decisions", items 1 to 11. The most pressing
+   are items 3 and 4: the release (merging `d550233` into `main`, and any tag) and the check of the
+   final push after the run (runner defect E9).
+2. **The cost checker's defect** (session 65). A fix to its tests and to `REQUIRED` would let
+   Cycle 4's cost rows join the checked tables. It is a code change, so it waits until after the
+   run.
+3. **Known defects left in the code:** REV-0008's 11 findings in linker v2, REV-0006's 10 in
+   values 0.2 (F1 high), the parts of W1 and W2 the fifth harness review judged still open, that
+   review's four recorded findings (F4, F6, F7 and F9; session 60), and `render --compact`'s
+   no-op on 0.2 packets (session 55).
+4. **Never run by any session:** JavaScript (so browser compatibility is unverified), the
+   extension's install (the guide's section 5) and the guide's runner drill (section 6).
+5. **Not reproducible:** EXP-0031's and EXP-0043's main results.
+6. **A pool entry behind its result:** `linker_v2` is still at `preregistered`. No session took the
+   `scored` step that its `next` names for after Q9, and session 66 left
+   `research/candidates/pool.json` unchanged after the freeze.
 
 ## Runner session 55 (research_planning, from 18:51:55Z)
 
@@ -1372,12 +1484,16 @@ to be written (ADR-0006 §8).
   `research.frozen check` 240 entries, `research.pool check` 8 candidates, `research.review check
   --git` 9 records, each 0 problems; `final_report_numbers` consistent.
 - **A second fresh fact-check** (brief `orchestrator/state/s65/fc2_brief.md`, git-ignored; the
-  same rules) was launched at about 04:36Z on what was still unchecked: the final report's Cycle 4
+  same rules) was launched at about 04:33Z on what was still unchecked: the final report's Cycle 4
   opening and release-candidate paragraph (session 64's), the Costs "Sessions." paragraph, the
   fixes of the first check's 13 findings, and this section's last bullets. It reported at about
-  04:42Z (415 s, 47 tool uses, 130,393 tokens).
-  - **It found 5 problems and no wrong number, verdict or rule,** and it found all 13 earlier
-    fixes true and supported. **G1 (medium):** the checks bullet above said "after every file
+  04:40Z (415 s, 47 tool uses, 130,393 tokens). (Corrected by session 66, from "about 04:36Z" and
+  "about 04:42Z": its findings file starts at 04:33:31Z. Also noted by session 66: its brief
+  covered the opening as it then stood, session 65's additions included, not only session 64's
+  text.)
+  - **It found 5 problems and no wrong number, verdict or rule,** and it found 11 of the 13
+    earlier fixes true and supported (corrected by session 66, from "all 13": G4 and G5 were in
+    the fixes of F8 and F7). **G1 (medium):** the checks bullet above said "after every file
     above was written", but the fixes were copied in at 04:32:02Z, after those checks; the rerun
     on the final tree is now reported (above). G2 to G5 (low): this bullet and the Cost bullet were
     still to come (G2); the final report's opening called its bullets session 64's, but session 65
@@ -1398,4 +1514,136 @@ to be written (ADR-0006 §8).
   `research.review check --git` 9 records, each 0 problems; `final_report_numbers` consistent.
   After them, only this bullet, the first words of the bullet on the checks after the first
   fact-check's fixes (which had called that tree final), and the two handoff forms changed.
+
+## Runner session 66 (self_improvement into git_checkpoint and report_next_cycle, from about 04:54Z)
+
+- **Start.** The first `date -u` read 04:54:42Z. Session 65's commit `4717049` was on top, at the
+  remote-tracking ref, and the tree was clean. The runner's last event was session 65's push,
+  read back as verified at 04:54:26Z.
+- **Owner input: none.** Line 3 of ADR-0004, ADR-0005 and ADR-0006 still says proposed, and no
+  approval file exists.
+- **Handoff check.** Session 65's prose note (mode nl) matched the tree, the commits and the run's
+  times. It planned this session's start at about 04:59Z, at the latest about 05:22Z; the session
+  started at about 04:54Z, inside the bound, since session 65 ended at 04:50:28Z (its ledger row),
+  a few minutes before its planned 04:55Z. One statement in it was wrong: that the second checker
+  confirmed "all 13 earlier fixes", the same error as F3 below.
+- **The start check** (ADR-0006 §7): `python3 -m research.reproduce --require-committed`,
+  04:55:09Z to 04:56:22Z, exit 0. It printed 43 cases: 35 match, 6 needs local transcripts and 2
+  not reproducible (EXP-0031/results and EXP-0043/results). Run-time inputs were 324 tree files
+  opened by 35 runs, and uncommitted inputs 0. No regression.
+- **The cycle's summary** (ADR-0006 §8), written once, at the end of self_improvement:
+  - the status paragraph, the plan bullet, and the Objectives and Deliverables tables, brought to
+    the states at the end of self_improvement;
+  - a new "## Cycle 4 summary" with directive §5's items 4 to 10 (ADR-0006 §8: items 1 to 3 are
+    the runner's record), from the sections above and the records they cite.
+
+  Its only new evidence is the start check above, and two readings of the runner's files: the
+  events in `orchestrator/state/run_state.json` (git-ignored), where each of sessions 55 to 65 is
+  `integrated` and `pushed` with "(verified)", and session 65's ledger row (46,990,091 tokens, USD
+  21.08).
+- **The final report's status header** (its lines 3 to 42) still called the report "the Cycles 1
+  to 3 part" and the Cycle 4 draft "not yet fact-checked". It now says the report is complete,
+  names who wrote and checked each part, and says that Cycle 4's Costs rows are the cost checker's
+  printout, which nothing checks.
+- **A fresh fact-check** (ADR-0006 §8). A read-only general-purpose subagent, whose prompt named
+  only its brief (`orchestrator/state/s66/fc_brief.md`, git-ignored; told to start no subagents,
+  make no model calls, run no tests, gates, harness or drivers, and edit only its findings file),
+  checked this file's lines 1 to 160 (the status, the plan bullets, the two tables and the new
+  summary) against the sections and the records; the final report's status header; what the
+  final report's Cycle 4 section still listed as unchecked (the second check's fixes and the
+  opening's bullet list); and then the whole Cycle 4 section once more. It ran from 05:03:53Z (its
+  findings file) to about 05:15Z (673 s, 71 tool uses, 176,635 tokens).
+  - **It found 19 problems: 1 high, 8 medium and 10 low.** With no finding, it verified the start
+    check, every ledger and Costs figure the summary gives, the pushes, the figures of EXP-0044 to
+    EXP-0048, the release checks, the phase times and the mapping to directive §5's items.
+    - **F3 (high):** session 65's section said its second checker "found all 13 earlier fixes
+      true"; its G4 and G5 were against the fixes of F8 and F7, so it was 11 of 13. Corrected
+      there with a marked note, as was F4, the same bullet's times (launched at about 04:33Z, not
+      04:36Z; reported at about 04:40Z, not 04:42Z).
+    - **In this file's summary:** F1 (it cited this section before the section existed), F6
+      (linker v2's held-out gain, 0.597 against 0.287, which "only" left out), F9 (the start
+      time), F11 (session 56's own check of the Cycles 1 to 3 part; neither check read Costs), F12
+      (23 ids, 22 findings), F13 (the release notes' edits and the case's driver and test came
+      after the freeze), F14 (the release and the final push are owner items 3 and 4) and F18
+      (two more known defects: `render --compact` on 0.2 packets, and the fifth review's recorded
+      F4, F6, F7 and F9).
+    - **In the final report:** F2 and F5 (the Cycle 4 opening now lists this check, and the second
+      check's fixes were not wording only), F7 (the Cycle 4 sentences in the Cycles 1 to 3 part,
+      now in the status header's list of new evidence), F8 (session 56 wrote in
+      research_planning), F10 and F17 (linker v2's owner item and its status now give EXP-0044's
+      verdict), F15 (the scope of session 65's first checker), F16 (the cases sessions 63 and 65
+      added, and the second 64-of-64 mutation run) and F19 (the whole-report reads of sessions 40
+      and 54).
+  - **All 19 were answered,** each checked against its source first, in git-ignored copies
+    (`orchestrator/state/s66/CYCLE_04.md` and `FINAL_RESEARCH_REPORT.md`) that were copied back
+    after the report. The findings file is `orchestrator/state/s66_fc_findings.md` (git-ignored).
+  - **One more, found by this session while answering F7,** is a marked note by session 66 in the
+    final report's Costs, which said "Session 65 has no row yet" (its row came at its end,
+    46,990,091 tokens and USD 21.08). F17's point, that linker v2's pool entry is still at
+    `preregistered` because no session took the `scored` step its `next` names for after Q9, is
+    also a marked note in Owner decisions item 2 (with F10's answer) and the summary's item 6. The
+    pool file is unchanged after the freeze.
+- **A second fresh fact-check, of those answers** (brief `orchestrator/state/s66/fc2_brief.md`,
+  git-ignored; the same rules). It checked every changed line of the two reports since the first
+  check, from two saved diffs (`orchestrator/state/s66/post_fc_cycle04.diff` and
+  `post_fc_final.diff`), and this section, then the final report's status header and Cycle 4
+  opening as they stood. It ran from 05:18:37Z (its findings file) to about 05:26Z (424 s, 42
+  tool uses, 124,303 tokens).
+  - **It found 9 problems, 1 medium and 8 low, none a wrong number, verdict or state,** and it
+    found the answers to F3, F4, F6, F8, F9, F11, F12 and F14 to F19 right.
+    - **H3 (medium):** F13's answer said the late harness case came "with its driver and test",
+      as ADR-0006 §2 allows; but its freeze entry and three test files are outside §2's paths, as
+      session 65 listed them. The summary and the Deliverables row now say so.
+    - **The other eight (low):** this bullet and the Cost bullet were still to come (H1); this
+      section's changed-files list put the allowance under "outside the allowance", and called
+      the runner's ledger rows session 65's (H2); the final report's header ran to its line 39,
+      not 30 (H4; to line 42 after the answers to H6 and H8); session 65's second checker covered the opening as it then stood, session 65's
+      additions included (H5, also noted in session 65's section); the header's source list
+      lacked session 63 and `research/candidates/pool.json` (H6); the pool-entry note was F17's
+      point, not this session's own find (H7); the header's status left out session 66's edits
+      in the Cycle 4 section (H8); and a grammar slip in F16's answer (H9).
+  - **All 9 were answered,** each checked against its source first, in git-ignored copies
+    (`orchestrator/state/s66/CYCLE_04_v2.md` and `FINAL_v2.md`) copied back after the report. The
+    findings file is `orchestrator/state/s66_fc2_findings.md` (git-ignored).
+- **Changed files since the release candidate** (ADR-0006 §2; `git diff --name-only d550233 HEAD`
+  at about 05:00Z, and this session's files from `git status`).
+  - **At HEAD,** outside `reports/`, `research/experiments/`, `research/review/records/` and
+    `RELEASE_NOTES.md`:
+    - session 65's case under §2's allowance: `research/reproduce/__init__.py` (the `Case` and
+      `REC[48]`) and `research/reproduce/expected/EXP-0048_c4-last.txt` (its capture);
+    - session 65's freeze entry and tests for that case, outside the allowance:
+      `research/frozen.json`, `tests/test_frozen_registry.py`, `tests/test_reproduce.py` and
+      `tests/test_exp_0048_c4_last.py`;
+    - session 65's rebuilt usage audit, `orchestrator/token_ledger/cost_state_audit.json`;
+    - the runner's ledger rows for sessions 64 and 65, `orchestrator/token_ledger/ledger.jsonl`.
+  - **This session's:** outside those paths, `research/records_manifest.json` (the rebuilt
+    records manifest, below: sizes and sha256 of git-ignored files, no content); inside them,
+    `reports/CYCLE_04.md` and `reports/FINAL_RESEARCH_REPORT.md`.
+- **The records manifest rebuilt** (ADR-0006 §10):
+  `python3 -m research.records_manifest build --session 66`, as its module says the final session
+  does. Session 59's snapshot listed 570 files; before the rebuild (about 05:04Z), `check`
+  printed 565 same, 5 changed, 0 missing and 72 not listed. The new snapshot lists 645 files (runner 132,
+  handoff 15, authoring 1, review 497). It was built after both checkers had reported and both
+  handoff forms were written, so a later write to the run state or the handoff pair is not in it.
+- **Cost.** No model call. Two subagents, the two fact-checkers (176,635 and 124,303 tokens,
+  300,938 in all), which the ledger misses. The session never ended its turn before its final
+  reply, so its ledger row should be whole.
+- **Final checks, on the final tree** (05:28:26Z to 05:33:28Z), after every file above was
+  written, all passed:
+  - `python3 -m research.reproduce`, exit 0: 43 cases, 35 match, 6 needs local transcripts and 2
+    not reproducible; 324 tree files opened by 35 runs; uncommitted inputs 0, so no case reads a
+    file this session changed;
+  - `python3 -m gates check`, exit 0: all 5 gates passed (`unit_tests` 1,385 tests OK,
+    skipped=1; F1 0.9388, equal to the champion);
+  - `research.frozen check` (240 entries), `research.pool check` (8 candidates) and
+    `research.review check --git` (9 records), each with 0 problems; `final_report_numbers`, 11
+    claims, consistent.
+
+  After them, three wording fixes went into this section (the header's lines 3 to 42, "The other
+  eight", the time of the manifest's check), and both handoff forms were edited (the same line
+  range, the final checks, an attribution). The records manifest was then rebuilt once more
+  (05:34:30Z, 645 files), and these were rerun by 05:34:33Z: `tests.test_records_manifest`,
+  `test_final_report_numbers` and `test_summary_numbers` (41 tests OK), `research.frozen check`
+  (240 entries, 0 problems), `final_report_numbers` (consistent) and `handoff_fresh` (both forms
+  fresh). Only this bullet changed after that.
 
