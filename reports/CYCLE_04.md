@@ -923,3 +923,148 @@ Phase boundaries (`PHASES` in `orchestrator/runner.py`, as fractions of the 12-h
     `handoff_fresh`.
 
   After them, only this bullet and the two handoff forms changed.
+
+## Runner session 63 (implementation into testing_verification, from about 01:22Z)
+
+- **Start.** The first `date -u` read 01:23:07Z. Session 62's commit `572e1bf` was on top, at the
+  remote-tracking ref, and the tree was clean.
+- **Owner input: none.** Line 3 of ADR-0004, ADR-0005 and ADR-0006 still says proposed, and no
+  approval file exists.
+- **The start check was not rerun** (session 62's handoff). `research.reproduce` cannot run beside
+  the chain, which writes untracked files under `EXP-0044/runs/`. Session 62 had run it on the
+  same commit's tree, and its driver pins were clean.
+- **EXP-0044's held-out chain, run whole** (ADR-0006 §3 and §11; the record
+  `research/experiments/EXP-0044-cross-context-v3-preregistration.md`, its last four sections). It
+  used session 62's two commands unchanged, both in the background, logged to
+  `EXP-0044/runs/heldout_log.txt`.
+  - **Part 1** was launched at about 01:23Z, slept until 01:27:46Z, and ran to 01:30:38Z. Every
+    step exited 0.
+    - **Validity:** none of the 8 tasks fails. 62 required checks, 11 of them derived; arm 3
+      carries 51.
+    - **Senders:** all 8 accepted on the first call.
+    - **Writers:** all 8 accepted, H35's on its second call. No task took more than 2 calls, so
+      pipeline review V6 did not bind.
+    - **Gold:** 16 calls, 0 errors. All 62 required checks confirmed; 0 suspect, 0 pending.
+    - Before the worksheet, only the log's counts were read, and a scratch script summed
+      `validity_heldout.json`, `material_heldout.json` and `spend.json`. The 20 run files were
+      hashed at 01:30:54Z.
+  - **The gold check's verdict, the first held-out reading, at 01:30:57Z.** The worksheet printed
+    `[]`. No check was kept or dropped, and no `gold_verdicts.json` was needed. **Amendments
+    closed then.** The reader saw no per-check carried list (P17).
+  - **Part 2**, from 01:32:29Z: 224 receiver rows by 01:41:17Z, then the registered analysis by
+    01:41:22Z, both exit 0.
+    - There were 231 calls, including 7 retries.
+    - **5 haiku rows on H38 failed both calls with `is_error`.** Each one's stored reply, its last
+      attempt's, is the API's usage-policy refusal ("Haiku 5.5 can't help with this", details
+      `[bio]`). H38 is germination testing at a seed bank, a benign task.
+    - By EXP-0034's frozen rule, those 5 rows are left out of success and tokens, and counted.
+      Nothing was rerun. Sonnet had no refusal.
+  - **Spend:** USD 6.51724 of the USD 10 cap, as the driver printed it (`spend.json`: 6.517241).
+    The held-out run cost USD 5.702681 for 264 calls: senders 1.299548, writers 0.699515, gold
+    1.028826 and receivers 2.674792. The dev run cost 0.814559.
+- **The registered verdicts** (`EXP-0044/analysis_heldout.json`). Every question was decided, each
+  on at least `MIN_TASKS` = 7 tasks. Haiku's comparisons with arms 2 and 3S have 7, because of
+  H38's refusals.
+  - **Q9, linker v2 (decides): not better.** Arm 3S2's success was 0.597 against arm 3S's 0.287
+    (+0.310; bootstrap 95% 0.145 to 0.491), with no task worse. But it fails two conditions:
+    - condition 3: its packets are 1.534 times arm 3S's rendered characters (39,028 against
+      25,435), above the 1.25 bound fixed before linker v2's first measurement;
+    - condition 4: its packets match 26 forbidden checks' patterns, against 14, as P18 expected.
+  - **Q9L (reported): not better.** 0.694 against 0.645, but H38 is 0.25 below; the size ratio is
+    1.014.
+  - **Q1r (decides): no, on tokens only.** Arm 3 matched arm 2 at 1.000 against 1.000 on 7 tasks,
+    at 0.571 of its input tokens (the limit is 0.5). So EXP-0034's Q1 outcome replicates.
+  - **Q1s (sonnet, reported): no, on tokens only:** 0.976 against 1.000, tokens 0.563.
+  - **Q5r and Q5v2 (decide): no.** Arm 3S's 0.287 and arm 3S2's 0.597 are both far below arm 2's
+    1.000, and both fail the token condition at M = 10.
+  - **Q6r and Q6v2 (decide): not matched.** Arm 5's 0.992 is far above both. Arm 5 has the higher
+    success.
+  - **Reported:** haiku passed every carried value in arms 3, 3S2, 3L and 3L2, and 27 of 28 in arm
+    3S. So the loss is in what the packet carries, as in EXP-0034. Linker v2 carries
+    35 of 62 values, against v1's 19.
+  - **So linker v1 stays the release's linker** (ADR-0006 §2). Linker v2 stays a candidate, with a
+    measured gain and two failed conditions.
+- **The run's files, frozen and reproducible.** Both changes are made before the 03:30:10Z code
+  freeze.
+  - **A new harness case**, `EXP-0044/heldout`, is in `research/reproduce/__init__.py`. Like
+    `EXP-0034/heldout`, it reruns the frozen analysis on the committed rows. It printed `match`
+    (5.5 s), and a direct rerun of the analysis was byte-identical.
+  - **No dev case:** `dev_summary.json` holds the spend file's total, which the held-out run
+    changed.
+  - **45 files were added to `research/frozen.json`** (now 239 entries; `tests/test_frozen_registry.py`
+    updated): the held-out and dev run files, the counts files, the spend file and both summaries.
+    Their sha256 are in the EXP-0044 record. `research.frozen check` printed `ok: 239 entries, 0
+    problems`.
+  - **The mutation check was not rerun.** The harness gained one `CASES` entry and one `REC` key,
+    and no function changed. All 49 harness mutants still match their target text exactly once,
+    and the 15 test mutants target unchanged files. Session 60's run (64 of 64 caught) covers this
+    harness logic.
+  - `tests.test_frozen_registry`, `test_reproduce` and the three EXP-0044 test modules ran 157
+    tests, OK (01:47:47Z).
+- **Searches.** Until the gold verdicts at 01:30:57Z, every content search skipped
+  `research/benchmarks/cross_context_v3/`. The session read no v3 task, no author reply, not
+  `exp_0044_briefs.py` and no author brief. After the verdicts it opened only run files.
+- **Cost.** Its model calls are EXP-0044's, above. One subagent: the fact-checker below (180,067
+  tokens, which the ledger misses). The session never ended its turn before its final reply, so
+  its ledger row should be whole.
+- **A fresh fact-check of this session's EXP-0044 text** (ADR-0006 §8).
+  - **What it checked:** the record's status bullet and its last four sections, this section, and
+    the final report's EXP-0044 paragraph, table row and Cycle 4 opening.
+  - **How it ran.** It was a read-only general-purpose subagent working from
+    `orchestrator/state/s63/fc_brief.md` (sha256 `48c49615a27f…`, hashed at 01:56:48Z). It was
+    told to make no model calls and start no subagents. It was launched at about 01:57Z and
+    reported at about 02:05Z (524 s, 80 tool uses).
+  - **It found 5 problems, 2 medium and 3 low.** It found no wrong verdict, rate, condition,
+    interval, size ratio, carried value or table cell. It recomputed all 45 stated sha256, and
+    each matches.
+    - **F1 and F2 (medium):** a row keeps only its last attempt's reply. So the usage-policy text
+      is stored for the 5 error rows only, and the cause of the other 7 failed attempts is not
+      recorded. "Refused twice" and "12 refused" overstated this.
+    - **F3:** `spend.json`'s total is 6.517241, while the driver printed 6.51724; the per-chunk
+      dollars also round.
+    - **F4:** this section left out the scratch script that summed the counts files.
+    - **F5:** no concept count exists for H31's 3L packet.
+  - **All 5 were fixed** in the record and this section. The findings file is
+    `orchestrator/state/s63_fc_findings.md` (git-ignored).
+- **Final checks, on the final tree** (this session's files uncommitted until the runner commits
+  them), 01:50:28Z to 01:55:32Z, all passed:
+  - `python3 -m research.reproduce`, to 01:51:41Z, exit 0. It printed 42 cases: 34 match, 6
+    needs local transcripts and 2 not reproducible. There were 318 run-time inputs, opened by 34
+    runs.
+    - Uncommitted inputs were 35: the EXP-0044 record and the new EXP-0044 files that
+      `EXP-0044/heldout` reads. Each is untracked or modified and not ignored, so each clears when
+      the runner commits.
+  - `python3 -m gates check`, to 01:55:31Z, exit 0. All 5 gates passed: `unit_tests` 1,380 tests
+    OK (skipped=1), and F1 0.9388, equal to the champion.
+  - `research.frozen check` printed `ok: 239 entries`, `research.pool check` 8 candidates and
+    `research.review check --git` 9 records, each with 0 problems.
+  - `final_report_numbers`: 11 claims, consistent.
+- **The same checks after the fact-check fixes**, on the final tree, 02:07:53Z to 02:12:54Z, all
+  passed:
+  - `research.reproduce`, to 02:09:05Z, exit 0: 42 cases, 34 match, and the same 35 uncommitted
+    inputs;
+  - `gates check`, exit 0: `unit_tests` 1,380 OK (skipped=1), F1 0.9388;
+  - the frozen (239), pool (8) and review (9) checks, and `final_report_numbers` (consistent).
+
+  Before them, `RELEASE_NOTES.md` was updated with EXP-0044's linker v2 result and two known
+  limits. After them, only this bullet, the next one, the Cost bullet's last sentence and the two
+  handoff forms changed.
+- **For session 64.** `orchestrator/state/s63/release_command.txt` (git-ignored) holds ADR-0006
+  §2's release checks as one background command. It sleeps until 03:30:10Z, then logs `git
+  rev-parse HEAD` and runs each check with an exit marker. Its shape was dry-run unattended at
+  02:08:35Z, with only the frozen check.
+- **The call-cost audit.** `python3 -m research.experiments.call_costs` (02:14:40Z) reports
+  EXP-0044 as 289 calls, 5 errors and USD 6.52, and its audit is clean. It counts one call per
+  row, so the 7 receiver retries are inside their rows; 296 calls were made. This note was then
+  added to the EXP-0044 record.
+- **The last checks**, 02:15:12Z to 02:16:59Z, all passed:
+  - `research.reproduce` exit 0: 42 cases, 34 match;
+  - `research.frozen check`: 239 entries;
+  - `final_report_numbers`: consistent;
+  - `tests.test_frozen_registry` and the three EXP-0044 test modules: 91 tests, OK.
+
+  After them, only this bullet, two sentences of the final report's Cycle 4 section and the two
+  handoff forms changed. The two sentences say what the fact-check covered: no problem in
+  EXP-0044's paragraph and row, and the rest of the section still unchecked.
+  After that edit, `final_report_numbers` printed consistent again, and
+  `tests.test_final_report_numbers` ran 18 tests, OK (by 02:18:29Z).

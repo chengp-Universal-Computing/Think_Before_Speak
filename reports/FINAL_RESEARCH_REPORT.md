@@ -303,15 +303,17 @@ python3 -m research.install_check --ref HEAD       # the guide's commands in a g
 ## Cycle 4
 
 **A draft of the results already settled, by runner session 62 (2026-11-05, before EXP-0044's
-held-out run). It is not yet fact-checked.** Each statement comes from `reports/CYCLE_04.md`, from
-the session it names, and from the record that session cites.
+held-out run), with EXP-0044's results added by session 63. It is not yet fact-checked.** Each
+statement comes from `reports/CYCLE_04.md`, from the session it names, and from the record that
+session cites.
 
 Still to be added in self_improvement (ADR-0006 §8 and §11):
 - the release candidate and its checks;
-- `cross_context_v3` (EXP-0044), with linker v2's held-out test (Q9);
+- the fact-check of the rest of this section (session 63's checker covered only this opening,
+  EXP-0044's paragraph and its table row);
 - the EXP-0031 instrument on Cycle 4's sessions;
-- the comparison table's last two rows (EXP-0044 and Cycle 4's rerun), and the rerun of every
-  row's harness case on the release candidate (ADR-0006 §4, step 1);
+- the comparison table's Cycle 4 rerun row, and the rerun of every row's harness case on the
+  release candidate (ADR-0006 §4, step 1);
 - Cycle 4's rows in Costs.
 
 **Draft of the final comparison table** (ADR-0006 §4, step 2), from committed results only. Its
@@ -331,7 +333,7 @@ without a matching harness case is marked unverified.
 | EXP-0031 (Cycle 2, six senders) | As above | As above | 1.75 times | No outcome flagged | EXP-0031/results: not reproducible |
 | EXP-0043 (Cycle 3, two senders) | As above | As above | 3.39 times (4.97 and 1.82). Over the 9 delivered pairs, medians 21,283 against 7,642 characters (2.8 times) | Only size flagged (C1, C2); no process change | EXP-0043/results: not reproducible. EXP-0043/c3-last reproduces the last sender's pair |
 | Cycle 4's rerun (ADR-0006 §9) | To be added | | | | |
-| EXP-0044 (`cross_context_v3`, 8 held-out tasks) | To be added: arm 3; arms 3L and 3S (linker v1); arms 3L2 and 3S2 (linker v2) | To be added: arms 2 and 5 | | Q1r, Q1s, Q5r, Q5v2, Q6r, Q6v2, Q9 and Q9L | |
+| EXP-0044 (`cross_context_v3`, 8 held-out tasks; haiku; session 63's draft row) | Arm 3: the author's closure. Arm 3S2 (linker v2) against arm 3S (linker v1), on the same sender workspaces | Arm 2: the full context. Arm 5: a natural-language digest | Q1r: 1.000 against 1.000 on 7 tasks, at 0.571 of the input tokens. Q9: 0.597 against 0.287, but 1.534 times the characters (bound 1.25), and 26 forbidden matches in the packets against 14. Q5r and Q5v2: 0.287 and 0.597 against 1.000. Q6r and Q6v2: against arm 5's 0.992 | Q1r: no, on tokens only. Q9: not better (size and forbidden conditions). Q5r and Q5v2: no. Q6r and Q6v2: not matched | EXP-0044/heldout |
 
 **Linker v2, the demonstrated bottleneck** (ADR-0006 §3; EXP-0045, REV-0008 and REV-0009;
 sessions 57 and 58).
@@ -354,6 +356,29 @@ sessions 57 and 58).
   - The batch's writer disclosed a tilt that favours any linker that covers descriptions.
 - **Status:** the pool entry took the step `batch_passed`, then `preregistered` for EXP-0044
   (Amendment 4). Promotion is the owner's (ADR-0006 §2).
+
+**`cross_context_v3`, linker v2's held-out test** (ADR-0006 §3; EXP-0044; session 63). This is
+session 63's draft. A fresh fact-checker found no problem in it or in its table row: its 5
+findings were in the record and in `reports/CYCLE_04.md`, and were fixed there.
+- **The run.** The registered chain ran from 01:27:46Z to 01:41:22Z: 264 held-out calls, USD
+  5.70, or USD 6.52 with the dev run (cap USD 10).
+- **The gold check.** All 62 required checks were confirmed, and none was suspect.
+- **Q9: linker v2 is not better** by the registered rule.
+  - Arm 3S2's success was 0.597 against arm 3S's 0.287, with no task worse.
+  - But its packets were 1.534 times arm 3S's characters, above the 1.25 bound fixed before its
+    first measurement.
+  - And they matched 26 forbidden checks' patterns against 14, which P18 had expected.
+  - Linker v1 stays.
+- **EXP-0034's results replicate:**
+  - arm 3 matched full context (1.000 against 1.000) at 0.571 of the tokens, so Q1r is no on
+    tokens only;
+  - the sender-built packets lost to full context and to arm 5's digest (Q5r, Q5v2 no; Q6r and
+    Q6v2 not matched).
+- **The receivers pass what the packet carries;** the loss is in what it carries. Linker v2
+  carries 35 of the 62 values, against v1's 19.
+- **Refusals.** The API's usage policy refused 5 of haiku's rows on H38 (details `[bio]`; a seed
+  bank's germination tests). They are left out by EXP-0034's rule, so haiku's comparisons with
+  arms 2 and 3S rest on 7 tasks, the registered minimum.
 
 **The fidelity properties of the 0.2 renderings** (ADR-0006 §5, step 2; EXP-0046; session 61).
 - **The method.** Deterministic, with no model calls. Each rendering's kept fields were hashed

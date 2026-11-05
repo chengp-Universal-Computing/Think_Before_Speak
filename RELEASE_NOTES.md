@@ -27,8 +27,12 @@ cites. These notes only point to it.
 - **Linker v2** (`tbs/candidates/linker_v2.py`, EXP-0045) is a named candidate. Session 57
   froze it and had it reviewed (REV-0008: 11 findings, none fixed, two high). Its held-back
   batch, REV-0009, passed on its first run in session 58 (38 of 38 items; wrong links 5 against
-  linker v1's 24), and EXP-0044's held-out run is to test it. Linker v1 stays what
-  `tbs.packet02.compile_message` and the CLI use.
+  linker v1's 24).
+  - **EXP-0044's held-out test (session 63) found it not better** by its pre-registered rule.
+  - Its packets raised haiku's success from 0.287 to 0.597.
+  - But they were 1.534 times linker v1's size, above the 1.25 bound fixed in advance, and they
+    matched more superseded or distractor values (26 against 14).
+  - Linker v1 stays what `tbs.packet02.compile_message` and the CLI use.
 - **A Chrome MV3 extension** (`extension/`, version `0.1.0`; Chrome takes integer versions only):
   unverified (below).
 - **The research tooling:** the 48-hour runner, the Trusted Evaluation Gates, the reproduction
@@ -61,7 +65,7 @@ against a reviewed standard.
 - Values 0.2 has 10 unfixed code-review findings (REV-0006; F1 is high: a line separator inside a
   marked key or a JSON value forges a line). None occurs on the 62 packets EXP-0042 measured.
 - Linker v1 misses descriptions that do not repeat a concept's name. Over a blind sender's
-  workspace, EXP-0034's arm 3S packets carried 31 of 82 counted values.
+  workspace, EXP-0034's arm 3S packets carried 31 of 82 counted values, and EXP-0044's 19 of 62.
 - In a `git archive` export, one test cannot run: it needs git history.
   - The test is `tests.test_pool.RepositoryPoolTest.test_committed_pool_holds`.
   - Since session 59 it is skipped there, with that reason. The installation check
@@ -69,8 +73,10 @@ against a reviewed standard.
     test failed there.
   - An export also gives the secrets and file-size gates no files to check, and the check says
     so.
-- Every author, labeller, sender and receiver in the experiments was a Claude model, and the
-  held-out pilots had 8 and 12 tasks (EXP-0024 and EXP-0034).
+- Every author, labeller, sender and receiver in the experiments was a Claude model. The
+  held-out tests had 8, 12 and 8 tasks (EXP-0024, EXP-0034 and EXP-0044).
+- In EXP-0044 the API's usage policy refused 5 of haiku's rows on a benign task (H38), so some
+  of haiku's comparisons there rest on 7 tasks.
 
 ## Installing
 

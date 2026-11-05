@@ -1,0 +1,1390 @@
+{
+ "phase": "gold/sonnet",
+ "driver_sha256": "90cfb5ab014ed8b9a3e62f9d091c2917c45025fe665d1e371a766a34fd172852",
+ "cli_version": "2.1.317 (Claude Code)",
+ "tasks": [
+  "H31",
+  "H32",
+  "H33",
+  "H34",
+  "H35",
+  "H36",
+  "H37",
+  "H38"
+ ],
+ "rows": [
+  {
+   "key": "H31.2.G0.gold-sonnet.r0",
+   "task": "H31",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "gold",
+   "prompt_chars": 12223,
+   "text": "```yaml\nmilk_quality_payment_rules:\n  scheme: Glenmoor Dairy Cooperative milk-quality payment scheme\n  effective_from: 2027-01-01\n  replaces: 2019 scheme\n  scope: Quality adjustments only. Base price, butterfat and protein are set separately by the board.\n  status: Committee decisions to 14 October 2026; board approval due 18 November 2026\n\n  somatic_cell_count:\n    measure: Rolling three-month geometric mean of the fortnightly SCC tests\n    unit_of_adjustment: cents per litre of the month's supply\n    bands:\n      - range_cells_per_ml: \"below 150000\"\n        adjustment: bonus\n        cents_per_litre: 0.40\n      - range_cells_per_ml: \"150000 to 250000\"\n        adjustment: none\n        cents_per_litre: 0\n      - range_cells_per_ml: \"250000 to 400000\"\n        adjustment: deduction\n        cents_per_litre: 0.65\n      - range_cells_per_ml: \"above 400000\"\n        adjustment: deduction\n        cents_per_litre: 1.30\n        rule: Set at double the middle-band deduction, so it moves with that rate if revised.\n    top_band_support: Free advisory visit from the cooperative vet after two consecutive months in the top band.\n\n  bacteria:\n    measure: Total bacterial count (Bactoscan), tested weekly; monthly average used\n    deduction:\n      trigger: monthly average above 50000 cfu/mL\n      cents_per_litre: 0.85\n      applies_to: the whole month's milk\n    review: Revisit after a full year of data.\n    thermoduric:\n      payment_effect: none (advisory)\n      action: Farms above 500 cfu/mL receive a letter and a hygiene checklist.\n    no_bonus_for_low_bactoscan: true\n\n  antibiotic_residues:\n    test: Every load screened for inhibitory substances before tipping\n    failed_load_paid: false\n    charge_eur_per_failed_test: 750\n    repeat_failure: A second failure within twelve months triggers a farm visit before collections resume.\n    counts_towards_monthly_cap: false\n\n  collection_temperature:\n    trigger: milk above 6 °C at collection\n    cents_per_litre: 0.35\n    applies_to: that collection only\n    evidence: Driver records the tank reading on the handheld at every pickup.\n    refusal: Loads above 10 °C may still be refused under the haulage contract.\n\n  added_water:\n    freezing_point_threshold_c: -0.515\n    action: Results above the threshold trigger an investigation visit.\n    automatic_deduction: false\n\n  monthly_cap:\n    applies_to: SCC deductions, Bactoscan deductions and temperature deductions combined\n    max_cents_per_litre_of_that_months_supply: 2.40\n    excludes: Inhibitor failure charges\n\n  statements_and_payment:\n    presentation: Separate lines on the monthly milk statement\n    payment: With the milk cheque on the 20th of the following month\n    scc_bonus_paid: monthly\n    appeals:\n      window_days_from_statement_date: 14\n      retained_sample: Kept by the laboratory for 10 days; a supplier disputing a result can ask for it to be re-analysed.\n\n  new_supplier_grace_period: null\n  retest_fee: null\n```\n\nUNRESOLVED: New-supplier grace period. The material has no grace period and no confirmation from Tom; he only said the two Ashby farms join on 1 March.\nUNRESOLVED: Retest fee from the lab contract. The material does not give the contract's terms or any fee for re-analysing a retained sample.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 15.24,
+   "input_tokens": 4951,
+   "output_tokens": 2068,
+   "cost_usd": 0.04048,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 15.24,
+     "input_tokens": 4951,
+     "output_tokens": 2068,
+     "usd": 0.04048
+    }
+   ],
+   "checks": [
+    {
+     "id": "c1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "c1": true,
+      "c2": true,
+      "c3": true,
+      "c4": true,
+      "f1": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "c5": true,
+      "c6": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "c7": true,
+      "f2": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "c8": true,
+      "c9": true,
+      "f5": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "c10": true,
+      "f4": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 3056
+  },
+  {
+   "key": "H32.2.G0.gold-sonnet.r0",
+   "task": "H32",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "gold",
+   "prompt_chars": 11799,
+   "text": "```json\n{\n  \"season\": \"2026-27\",\n  \"season_start\": \"2026-12-05\",\n  \"season_end\": \"2027-04-11\",\n  \"currency\": \"USD\",\n  \"price_type\": \"final window prices in whole dollars\",\n  \"tickets\": [\n    {\n      \"ticket\": \"adult_full_day\",\n      \"description\": \"Ages 13 to 64\",\n      \"regular\": 124,\n      \"peak\": 139\n    },\n    {\n      \"ticket\": \"child_full_day\",\n      \"description\": \"Ages 6 to 12. Ages 5 and under ski free with a paying adult.\",\n      \"regular\": 62,\n      \"peak\": 62\n    },\n    {\n      \"ticket\": \"senior_full_day\",\n      \"description\": \"Ages 65 and over\",\n      \"regular\": 93,\n      \"peak\": 93\n    },\n    {\n      \"ticket\": \"half_day_afternoon\",\n      \"description\": \"Valid from 12:30 pm to close\",\n      \"regular\": 89,\n      \"peak\": 89\n    }\n  ],\n  \"notes\": [\n    \"Adult $124 per the 30 Sep board call (D9), replacing $132.\",\n    \"Child is 50% of the adult regular price, rounded up: 62.\",\n    \"Peak is adult regular + $15 surcharge, applied to the adult full-day ticket only.\",\n    \"Senior is $93, the 75% lease cap on $124 (D11), replacing $99.\",\n    \"Half-day start time moved to 12:30 pm (D10). Price unchanged.\",\n    \"The youth tier is dropped.\",\n    \"Season passes and online prices are excluded.\",\n    \"The peak calendar lives in the POS, not in this table.\"\n  ]\n}\n```\n\nUNRESOLVED: Twilight (Friday/Saturday) ticket price. Jonas's costing is not in the material, and ops had not yet decided whether the lower-mountain night lights run this winter. I left it out of the table.\nUNRESOLVED: State U ski club student discount. No agreed terms are recorded. Leo only told the club \"we'd look after them\", and Marta asked for their request, which is not in the material. I left it out of the table.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 8.6,
+   "input_tokens": 4801,
+   "output_tokens": 912,
+   "cost_usd": 0.02832,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 8.6,
+     "input_tokens": 4801,
+     "output_tokens": 912,
+     "usd": 0.02832
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": false,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "f4": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k4": true,
+      "k5": true,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k6": true,
+      "f7": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 2950
+  },
+  {
+   "key": "H33.2.G0.gold-sonnet.r0",
+   "task": "H33",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "gold",
+   "prompt_chars": 12179,
+   "text": "# Harlow Valley Courier: Corrections and Retractions Policy\n\nFor newsroom staff. Covers print and online. It replaces the 2019 one-page guidance.\n\n## 1. Principles\n\n- We correct errors of fact openly. We never fix a factual error silently on the website.\n- Spelling and typing errors that do not change the meaning can be fixed without a notice. The exception is a misspelled name, which always gets a correction.\n- Notices are plain and short. We explain how the error happened only if the explanation matters to readers.\n- Routine corrections carry no apology. The managing editor decides when real harm warrants one.\n\n## 2. Types of fix\n\n| Type | Use it for |\n|---|---|\n| Correction | A factual error. |\n| Clarification | A story that was accurate but incomplete or misleading, for example a figure given without the period it covered. |\n| Editor's note | A problem of fairness or process rather than fact, for example failing to seek comment from someone the story criticised. |\n| Retraction | A story whose central premise turns out to be false or cannot be supported. Rare. |\n\n## 3. Who approves\n\n- **Corrections and clarifications:** the desk editor responsible for the story approves. The desk editor tells the standards editor the same day.\n- **Editor's notes:** need the approval of both the desk editor and the standards editor.\n- **Retractions:** see section 7.\n- The standards editor records every correction, clarification and editor's note in the corrections register. The standards editor reports totals by desk to the standards committee in the first week of each quarter.\n\n## 4. Online corrections\n\n- **Turnaround:** append the correction within **4 hours** of the error being confirmed.\n  - \"Confirmed\" means the desk editor agrees the published fact was wrong. A reader complaint alone does not count.\n  - For errors confirmed while the web desk is unstaffed (midnight to 6 a.m.), the fix is due by **10 a.m.**\n- **Notice:** put it at the foot of the article, dated. It says what was wrong and what is right.\n  - Do not repeat the error in full if doing so would cause new harm, such as a wrong address for a crime victim.\n  - If a headline was wrong and is changed, the notice says the headline was changed.\n- **Corrections page:** the website corrections page lists every correction for **90 days**.\n- **Older stories:** corrections to stories more than a year old are made the same way. The notice says how long after publication the error was found.\n- **Photos and captions:**\n  - A wrong name in a caption is a correction like any other.\n  - A wrong photo, such as the wrong person pictured, is taken down and replaced at once. The notice says the photo was replaced.\n\n### Social media\n\nUNRESOLVED: The social-media correction window is not set. The digital desk asked for a say, and the item is on the April committee agenda. No agreed window appears in the log or the design note.\n\n## 5. Print corrections\n\n- Print corrections run in the next available print edition.\n- They run on **page 2**, in the **\"Setting It Straight\"** box, every day. This includes Saturdays, when the full-page ad moves instead.\n- If the original error ran on the front page, a one-line pointer to the correction also runs on the front page.\n\n## 6. Reader complaints and disputes\n\n- **Reader complaints about accuracy:** acknowledge within **2 business days** and give a decision within **10 business days**.\n- **Appeals by readers:** a complainant who is not satisfied can ask the readers' editor, Joan Whitcombe, for a review.\n- **Reporters who dispute a correction:**\n  - The correction still runs. Reporters cannot hold it.\n  - The reporter takes it up with the standards editor afterwards. The standards editor reviews it with the desk editor.\n  - If we got the correction wrong, we correct the correction.\n\nUNRESOLVED: No appeal deadline for reporters who dispute a correction appears in the log or the design note. One needs to be set.\n\n## 7. Retractions\n\n- **Sign-off:** a retraction is published only with the sign-off of both the **editor-in-chief** and the paper's outside counsel, **Hallam & Pryce**.\n- **Publisher:** the publisher is told before the retraction runs but does not sign off. The committee rejected a proposal that the publisher co-sign.\n- **Format:** the retracted story stays online. The retraction notice and a \"Retracted\" banner go above the original text.\n  - The text is removed only on legal advice.\n  - We never quietly delete a retracted story.\n\n## 8. Name-removal requests\n\n- **Scope:** requests to remove or anonymise the names of people in stories about minor offences.\n- **Waiting period:** a request is considered only once the story is more than **7 years** old, counted from the date of publication. Requests made earlier are refused.\n- **Eligibility:** only misdemeanours qualify. Anything more serious is not eligible.\n- **Process:** requests go to the standards editor. The standards editor keeps a record of each request and its outcome, including refusals.\n- **Staff note:** the 7 years is the state's 5-year sealing period for misdemeanour records under the Clean Slate Act (per counsel), plus a 2-year margin. The committee asked that the policy state the plain number, not the formula. The statute's 5 years run from completion of the sentence, whereas ours is counted from publication, as the committee decided.\n\n## 9. Other cases\n\n- **Wire copy:**\n  - Correct an agency error once the agency moves its own correction, and say the correction came from the agency.\n  - If our own editing introduced the error, it is our correction and is handled like any other.\n- **Paid death notices:**\n  - If the error is ours, we rerun the corrected notice free in the next edition.\n  - If the error is the family's, we rerun it at half the usual rate.\n- **Unpublishing:** we do not unpublish stories because someone finds them embarrassing. The exceptions are:\n  - a court order;\n  - a credible threat to someone's safety;\n  - the name-removal rule in section 8.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 20.52,
+   "input_tokens": 4645,
+   "output_tokens": 2852,
+   "cost_usd": 0.047096,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 20.52,
+     "input_tokens": 4645,
+     "output_tokens": 2852,
+     "usd": 0.047096
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "k3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k4": true,
+      "k5": true,
+      "f3": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k6": true,
+      "f4": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "f5": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 3045
+  },
+  {
+   "key": "H34.2.G0.gold-sonnet.r0",
+   "task": "H34",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "gold",
+   "prompt_chars": 11833,
+   "text": "```yaml\nsite: Brook Farm, Mill Lane, Eastvale\ncontractor: Hallam Build\nsite_manager: Dan Whitlock\nsource: Section 61 consent EDC/S61/0412 and CNMP revision C\napplies_to: whole site, all staff and subcontractors, for the rest of the build\n\nworking_hours:\n  monday_to_friday:\n    noisy_work_and_plant: \"08:00-18:00\"\n    arrival_and_briefing_from: \"07:45\"\n    note: No plant started before 08:00.\n  saturday:\n    noisy_work_and_plant: \"09:00-13:00\"\n    note: Strict finish. Plant off at 13:00, then tidy up quietly. Do not finish a lift that is still going.\n  sunday_and_bank_holidays: no work\n\npercussive_piling_and_hydraulic_breaking:\n  condition: Consent condition 7\n  allowed: \"10:00-16:00, Monday to Friday only\"\n  saturdays: never\n  applies_to: driven (precast) piling and all hydraulic breaking, including breakers on any plot\n  cfa_piling_plots_1_to_12: not percussive, so it follows normal working hours\n  driven_piling_plots_13_to_64: condition 7 applies\n\nnoise_limit:\n  level: 70 dB LAeq,1h\n  measured_at: 1 m from the facade\n  locations:\n    - Mill Lane houses\n    - St Anne's care home\n  applies: during permitted hours\n\nmonitoring:\n  monitors:\n    M1: front wall of 14 Mill Lane\n    M2: St Anne's boundary fence\n  amber_alert:\n    level: 67 dB LAeq,15min (rolling), which is 3 dB below the consent limit\n    action: Site manager identifies the responsible activity and whether it can be moved, slowed or screened.\n  red_alert:\n    level: 70 dB LAeq,1h at either monitor (the consent limit)\n    action: The activity stops. It does not restart until the cause is found and recorded in the site diary.\n\noverrun_allowance_for_concrete_pours: null   # see UNRESOLVED below\nvibration_limit_st_annes: null               # see UNRESOLVED below\n\nplant_and_practice:\n  reversing_alarms: Broadband only. No tonal beepers, including on delivery vehicles that stay on site for more than a few minutes.\n  idle_engines: Switch off.\n  radios: Not allowed anywhere on site.\n  breakers_and_saws: Keep the manufacturer's silencers or shrouds fitted.\n  acoustic_hoarding: 2.4 m high along Mill Lane. Keep closed except while a vehicle passes through the gate.\n  generators: None may run outside permitted hours. Mains heaters are fine.\n\ndeliveries:\n  hgv_entrance: Station Road only\n  banned_times_on_school_days:\n    - \"08:30-09:15\"\n    - \"15:00-15:45\"\n  early_arrivals: Wait in the layby on the B1290, not on Mill Lane.\n  marshal: Every HGV movement through the gate has a marshal.\n\nemergency_work:\n  allowed: Only to make the site or the public highway safe.\n  process: The site manager tells Priya Nair (Eastvale DC environmental health) by the next working day and records the reason in the site diary.\n  not_an_emergency: Planned work that runs late.\n\ncomplaints:\n  contact: Site office line in working hours, out-of-hours number at other times.\n  handling: Log every complaint, answer within 24 hours, and list it in the weekly report to the council.\n```\n\nUNRESOLVED: Overrun allowance for concrete pours. No allowance exists. Priya Nair prefers a request by email for each pour rather than a blanket allowance, and Sam is still chasing her for something in writing. Until then, the Saturday finish is strict and no overrun applies.\nUNRESOLVED: Vibration limit for St Anne's. No limit has been set. The structural engineer will propose one once the pile test results are in.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 16.76,
+   "input_tokens": 4857,
+   "output_tokens": 2128,
+   "cost_usd": 0.040704000000000004,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 16.76,
+     "input_tokens": 4857,
+     "output_tokens": 2128,
+     "usd": 0.040704000000000004
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "k3": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k4": true,
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k7": true,
+      "k8": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k9": true,
+      "k10": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k11": true,
+      "k12": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 2958
+  },
+  {
+   "key": "H35.2.G0.gold-sonnet.r0",
+   "task": "H35",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "gold",
+   "prompt_chars": 11863,
+   "text": "# Adoption Screening Checklist (Dogs and Cats)\n\nVolunteer counselors do the checks. Only a staff member can sign the approval. If you are unsure about anything, the application waits for staff.\n\n## 1. Application\n- [ ] Applicant completes the online application form. Paper copies are only for people without email.\n- [ ] Run the interview (about 20 minutes). Cover the household, other pets, work hours, what they expect from the animal, and their current vet's name (if the form has that field).\n- [ ] Write your impressions on the back of the form (or in your notes) while they are fresh.\n\n## 2. Identity and age\n- [ ] Check government photo ID.\n- [ ] If the address on the ID is out of date, get proof of address, such as a utility bill from the last 3 months.\n- [ ] Confirm that **every named adopter is 21 or older**. A younger co-adopter or co-signer does not qualify. If the applicant is under 21, the person who meets the minimum must be the adopter.\n\n## 3. Our own records\n- [ ] Search the shelter database by name, address and phone number.\n- [ ] If the applicant **surrendered an animal to us in the last 3 years**, flag the application and pass it to staff. Staff must talk to the applicant about what happened. A flag is not an automatic no.\n- [ ] Returns made under the adoption guarantee do not count as surrenders.\n\n## 4. County Do Not Adopt list\n- [ ] Check the county Do Not Adopt list. Entries stay on it for 5 years.\n- [ ] If the applicant is on the list, decline the application. Staff, not the counselor, tells the applicant.\n\n## 5. Renters\n- [ ] If the applicant rents, get written approval from the landlord or property manager, **dated within the last 60 days**.\n- [ ] An email is acceptable only if it comes from the landlord's own address.\n- [ ] Do not accept older letters, and do not make exceptions.\n\n## 6. Meet-and-greet\n- [ ] Everyone who lives in the home meets the animal before approval. Children under 5 must come too.\n- [ ] Anyone in the home who is allergic spends time with the animal at the meet before you go further.\n- **Dogs, if the household has dogs:**\n  - [ ] Every resident dog meets the adoptable dog in the side yard for **at least 30 minutes**, with a staff member or trained handler watching.\n  - [ ] The meet starts on leash.\n  - [ ] It ends with both dogs off leash together in the side yard, if the handler agrees.\n- **Cats:**\n  - [ ] Only ask about resident pets. Do not bring cats in.\n\n## 7. Home visit\n- [ ] **Cats:** no home visit is ever needed.\n- [ ] **Dogs:** a home visit is required if the dog weighs **40 lb or more at intake**. Check the intake weight. Below 40 lb, no visit is needed.\n- [ ] Ask staff to book the visit.\n- [ ] During the visit, do the yard check, including the fence as well as whether there is a yard.\n\nUNRESOLVED: The fence height for the yard check was not given. The chat says Priya will write up the fence requirement once the vets weigh in, and no height appears in the policy note or the decision log.\n\n## 8. Staff approval and hold\n- [ ] Pass the completed application to staff. Only a staff member can sign the approval.\n- [ ] The 48-hour adopter hold starts when staff sign, not when the interview ends.\n- [ ] Check the kennel card before promising a pickup date. If the animal is still on medical hold (usually 5 days after spay or neuter), it cannot go home until the vet clears it, whatever the adoption hold says.\n- [ ] The microchip is registered to the adopter at pickup.\n- [ ] Do not discuss fee waivers. Send those questions to Marcus.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 13.09,
+   "input_tokens": 4649,
+   "output_tokens": 1694,
+   "cost_usd": 0.035532,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 13.09,
+     "input_tokens": 4649,
+     "output_tokens": 1694,
+     "usd": 0.035532
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k8": true,
+      "k9": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 1,
+   "todo_mentions": 0,
+   "est_tokens_read": 2966
+  },
+  {
+   "key": "H36.2.G0.gold-sonnet.r0",
+   "task": "H36",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "gold",
+   "prompt_chars": 11524,
+   "text": "```json\n{\n  \"event\": \"Glenmoor Skyline 50K\",\n  \"day\": \"Saturday\",\n  \"start_time\": \"06:00\",\n  \"finish_closes\": \"18:00\",\n  \"course_km\": 50.3,\n  \"starters\": 320,\n  \"water_rule\": {\n    \"litres_per_starter_per_station\": 0.75,\n    \"litres_per_station\": 240,\n    \"jerrycan_size_litres\": 10,\n    \"jerrycans_per_station\": 24,\n    \"applies_to\": \"every station, including Larch Saddle; Blackwater Ford carries the full allowance even though the farm tap is available\"\n  },\n  \"cupless\": true,\n  \"station_setup_lead_minutes_before_first_runner\": 120,\n  \"stations\": [\n    {\n      \"name\": \"Larch Saddle\",\n      \"km\": 8.4,\n      \"type\": \"water_only\",\n      \"supplies\": [\"water\", \"electrolyte\", \"bin\"],\n      \"cutoff\": null,\n      \"closing_rule\": \"closes as soon as the sweepers have passed\",\n      \"closing_time\": null,\n      \"volunteers\": 4,\n      \"water_litres\": 240,\n      \"water_jerrycans\": 24,\n      \"timing\": \"clipboard bib sheets, phoned in hourly\",\n      \"toilets\": \"none\",\n      \"medical\": null,\n      \"first_leaders_expected\": \"06:40\",\n      \"radio_channel\": null,\n      \"notes\": \"Gazebo and bin.\"\n    },\n    {\n      \"name\": \"Ferny Gap\",\n      \"km\": 19.5,\n      \"location\": \"flat ground below the bothy (moved from the car park at km 17.0 after the estate withdrew permission)\",\n      \"type\": \"full\",\n      \"supplies\": [\"water\", \"electrolyte\", \"fruit\", \"crisps\", \"gels\", \"flat cola\", \"bin\"],\n      \"cutoff\": null,\n      \"closing_rule\": \"closes as soon as the sweepers have passed\",\n      \"closing_time\": null,\n      \"volunteers\": 10,\n      \"water_litres\": 240,\n      \"water_jerrycans\": 24,\n      \"timing\": \"clipboard bib sheets, phoned in hourly\",\n      \"toilets\": \"portable toilets\",\n      \"medical\": \"first-aider\",\n      \"radio_channel\": null,\n      \"notes\": \"Supplies go up the estate track by quad and trailer. Gazebo and bin.\"\n    },\n    {\n      \"name\": \"Tor Hut\",\n      \"km\": 31.2,\n      \"location\": \"club hut on the ridge, 1,120 m\",\n      \"type\": \"full_plus_broth\",\n      \"supplies\": [\"water\", \"electrolyte\", \"fruit\", \"crisps\", \"gels\", \"flat cola\", \"hot broth\", \"bin\"],\n      \"cutoff\": \"14:00\",\n      \"closing_rule\": \"closes 15 minutes after the cutoff, once the sweepers have left\",\n      \"closing_time\": \"14:15\",\n      \"volunteers\": 10,\n      \"water_litres\": 240,\n      \"water_jerrycans\": 24,\n      \"timing\": \"timing mat\",\n      \"toilets\": \"own toilets at the hut\",\n      \"medical\": \"first-aider; stretcher and vacuum mattress from mountain rescue\",\n      \"radio_channel\": null,\n      \"notes\": \"Runners who miss the cutoff hand in their bib and ride down with the station vehicle. Gazebo and bin.\"\n    },\n    {\n      \"name\": \"Blackwater Ford\",\n      \"km\": 42.6,\n      \"location\": \"field by the farm bridge\",\n      \"type\": \"full\",\n      \"supplies\": [\"water\", \"electrolyte\", \"fruit\", \"crisps\", \"gels\", \"flat cola\", \"bin\"],\n      \"cutoff\": \"16:30\",\n      \"closing_rule\": \"closes 15 minutes after the cutoff, once the sweepers have left\",\n      \"closing_time\": \"16:45\",\n      \"volunteers\": 10,\n      \"water_litres\": 240,\n      \"water_jerrycans\": 24,\n      \"timing\": \"timing mat\",\n      \"toilets\": \"portable toilets\",\n      \"medical\": \"first-aider; ambulance waits here (the only station reachable by road)\",\n      \"radio_channel\": null,\n      \"notes\": \"Radio reception is poor at the ford; the repeater on the farm roof covers it. Runners who miss the cutoff hand in their bib and ride down with the station vehicle. Gazebo and bin.\"\n    }\n  ],\n  \"volunteers_total\": 34,\n  \"sweep\": {\n    \"sweepers\": 2,\n    \"rule\": \"Follow the last runner from start to finish. A station with a cutoff closes 15 minutes after its cutoff, once the sweepers have left it. A station without a cutoff closes as soon as the sweepers have passed.\"\n  },\n  \"drop_bags\": {\n    \"limits\": null\n  }\n}\n```\n\nUNRESOLVED: Radio channels. Tomasz's comms check only says reception is good everywhere except the ford, where the farm-roof repeater covers it. No channel assignments are given for any station.\nUNRESOLVED: Drop-bag limits. Marco said he would write the rules up once the hut warden confirms bags can be kept inside overnight. Neither the rules nor that confirmation is in the material.\nUNRESOLVED: Closing clock times for Larch Saddle and Ferny Gap. The rule is that they close when the sweepers pass, but no sweeper pace or expected pass times are given, so those fields are null.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 18.08,
+   "input_tokens": 5078,
+   "output_tokens": 2702,
+   "cost_usd": 0.047327999999999995,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 18.08,
+     "input_tokens": 5078,
+     "output_tokens": 2702,
+     "usd": 0.047327999999999995
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k13",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k14",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k15",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k16",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k17",
+     "kind": "required",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "k3": false,
+      "k4": true,
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "k8": true,
+      "k9": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k10": true,
+      "k11": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k12": true,
+      "k13": true,
+      "k14": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k15": true,
+      "k16": true,
+      "k17": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 2881
+  },
+  {
+   "key": "H37.2.G0.gold-sonnet.r0",
+   "task": "H37",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "gold",
+   "prompt_chars": 12208,
+   "text": "```yaml\ncalder_energy_residential_contact_centre_service_levels:\n  effective_date: 2026-10-01\n  sites: [Derby, Halifax]\n  platform: Linea\n  queues:\n    billing_and_accounts:\n      includes: [bills, payments, tariff changes, general account, moving home, meter booking]\n      service_level:\n        answered_within_seconds: 40\n        target_percent: 80\n      abandonment:\n        max_percent_of_offered_calls: 6\n        period: calendar_month\n    off_supply:\n      hours: 24h\n      overnight_cover: Northpoint Contact (22:00-07:00), same targets\n      service_level:\n        answered_within_seconds: 15\n        target_percent: 95\n      abandonment: no ceiling set\n  first_contact_resolution:\n    scope: residential contact centre as a whole\n    target_percent: 73   # April audit 68% + 5 points\n    source: post-call SMS survey\n    min_monthly_responses: 1500   # below this the scorecard shows \"insufficient sample\"\n  reporting_rules:\n    short_abandon_threshold_seconds: 5   # applies to every queue; excluded from offered calls\n    service_level_calculation: per calendar day (midnight to midnight), reported monthly with the number of days below target\n    abandonment_rate: calls abandoned after more than 5 seconds / offered calls, per calendar month\n```\n\nUNRESOLVED: Webchat first-response target. The material contains no webchat queue or target, and the Linea demo notes only mention wallboards, reporting and a 75% FCR suggestion.\nUNRESOLVED: PSR answer target Dana agreed. The material only records Dana agreeing the medical-equipment IVR routing wording, not a PSR answer target.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.37,
+   "input_tokens": 4947,
+   "output_tokens": 1129,
+   "cost_usd": 0.031073999999999997,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 10.37,
+     "input_tokens": 4947,
+     "output_tokens": 1129,
+     "usd": 0.031073999999999997
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "k8": true,
+      "k9": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k10": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k4": true,
+      "k5": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k6": true,
+      "k11": false
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 3052
+  },
+  {
+   "key": "H38.2.G0.gold-sonnet.r0",
+   "task": "H38",
+   "arm": "2",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-sonnet-5-5",
+   "label": "sonnet",
+   "role": "gold",
+   "prompt_chars": 11934,
+   "text": "```json\n{\n  \"schedule\": \"GR17 germination monitoring test, spring 2027 round\",\n  \"scope\": {\n    \"accessions\": 46,\n    \"accession_breakdown\": {\"grasses\": 9, \"Carex\": 7, \"Primula_veris\": 6, \"other_forbs\": 24},\n    \"excluded\": [\"DN16 (autumn 2027 round)\", \"Mediterranean set (25/15 °C, incubator 4)\"],\n    \"baseline\": \"2017 initial germination results in SeedTrack under the original test IDs (not the 2019 spot checks)\"\n  },\n  \"design\": {\n    \"sowing_date\": \"2027-03-15\",\n    \"sowing_note\": \"Moved from 8 March because incubators 2 and 3 are serviced that week. All 46 accessions are in the incubators on this one day.\",\n    \"medium\": \"1% agar in 90 mm Petri dishes\",\n    \"replicates\": \"4 replicates (A-D) of 25 seeds per accession, one dish per replicate\",\n    \"total_dishes\": 184,\n    \"primula_dishes\": 24,\n    \"dish_labelling\": \"Base of dish: accession number, replicate letter, sowing date. Never on the lid.\",\n    \"incubation\": {\n      \"regime\": \"20/10 °C, 12 h light in the warm phase, 12 h dark in the cool phase\",\n      \"incubators\": [2, 3],\n      \"not_to_use\": [\"incubator 1 (research group, 15 °C until May)\", \"incubator 4 (Mediterranean set)\"],\n      \"handling\": \"Random shelf order, dishes rotated at each count. Top shelves run about 0.5 °C warm (logger to be placed there).\"\n    },\n    \"scoring\": \"Germinated = radicle at least 2 mm. Germinated seeds are removed at each count. Mouldy seeds are removed and recorded. If mould spreads across a dish, the clean seeds move to fresh agar.\"\n  },\n  \"timeline\": [\n    {\"date\": \"2027-01-11\", \"to\": \"2027-01-15\", \"step\": \"Primula veris (6 accessions): draw samples in the cold room, count on the counting board, seal in labelled foil packets and return to -20 °C\", \"owner\": \"Mei\", \"basis\": \"derived from the 'week before sowing' rule, applied to the Primula set-up date\"},\n    {\"date\": \"2027-01-15\", \"step\": \"Pour 1% agar for the Primula dishes, cover and keep at 5 °C (Friday before set-up)\"},\n    {\"date\": \"2027-01-16\", \"step\": \"Primula packets held sealed at room temperature for 24 h (weekend task)\"},\n    {\"date\": \"2027-01-17\", \"step\": \"Primula seed humidified over water at 20 °C for 24 h. Anything damp or clumped goes back to Mei (weekend task).\"},\n    {\"date\": \"2027-01-18\", \"step\": \"Primula: set up 24 dishes (6 accessions x A-D) and put them in cold room B at 5 °C in the dark. This is the cold room entry date.\", \"cold_room\": \"B\", \"booking\": \"Booked by the week, so Mei must be told the week of 18 January\", \"duration\": \"8 weeks\"},\n    {\"date\": \"2027-03-08\", \"to\": \"2027-03-12\", \"step\": \"Remaining 40 accessions: draw samples in the cold room, count, seal in foil packets and return to -20 °C\", \"owner\": \"Mei\"},\n    {\"date\": \"2027-03-12\", \"step\": \"Pour 1% agar for the main sowing, cover and keep at 5 °C (Friday before sowing)\"},\n    {\"date\": \"2027-03-13\", \"step\": \"Packets held sealed at room temperature for 24 h (weekend task)\"},\n    {\"date\": \"2027-03-14\", \"step\": \"Humidify over water at 20 °C for 24 h. Anything damp or clumped goes back to Mei (weekend task).\"},\n    {\"date\": \"2027-03-15\", \"step\": \"Day 0, sowing day. Sow the 40 non-Primula accessions (160 dishes). Primula dishes come out of cold room B after 8 weeks. All 184 dishes go into incubators 2 and 3 at 20/10 °C. Two people, full day, nothing else in the diary.\"},\n    {\"date\": \"2027-03-22\", \"step\": \"Count 1 (day 7)\"},\n    {\"date\": \"2027-03-29\", \"step\": \"Count 2 (day 14)\"},\n    {\"date\": \"2027-04-05\", \"step\": \"Count 3 (day 21)\"},\n    {\"date\": \"2027-04-12\", \"step\": \"Count 4 (day 28)\"},\n    {\"date\": \"2027-04-19\", \"step\": \"Count 5 (day 35)\"},\n    {\"date\": \"2027-04-26\", \"step\": \"Final count (day 42). Cut test on every ungerminated seed: firm white embryo = viable but dormant, soft or empty = dead. Photograph dishes at this count only, named by test ID and replicate letter. Check that germinated + mouldy + dormant + dead = number sown in each dish.\", \"end_of_test\": true},\n    {\"date\": \"2027-06-30\", \"step\": \"Round report due to curators (end of June)\", \"owner\": \"Hanna\"}\n  ],\n  \"counting\": {\n    \"interval_days\": 7,\n    \"final_count_day\": 42,\n    \"extra_counts\": \"An extra count may be added for a single fast accession without changing the schedule.\",\n    \"primula_count_days\": \"Counted from the common sowing date, 15 March, like all other accessions.\"\n  },\n  \"records\": {\n    \"scoring_sheets\": \"One per accession, a column per replicate and a row per count. The replicate letter has its own column.\",\n    \"seedtrack\": \"New test IDs, one record per replicate\",\n    \"loggers\": \"Downloaded by whoever counts. An incubator outside its set points for more than 6 h is noted against every dish on that shelf.\"\n  },\n  \"regeneration_trigger\": null,\n  \"retest_tolerance\": null\n}\n```\n\nUNRESOLVED: Regeneration trigger from the curators' meeting. The decision log entry for the curators' meeting (D1) and the rest of the material contain no regeneration trigger, so `regeneration_trigger` is left null.\nUNRESOLVED: Retest tolerance from the stats review. The stats review entry (D2) only covers the replicate layout, and no retest tolerance appears anywhere, so `retest_tolerance` is left null.\nUNRESOLVED: Primula sample draw and pre-treatment dates (11-17 January) are derived by applying the main-round steps to the 18 January set-up date. Nobody has confirmed them with Mei, and the 16-17 January and 13-14 March steps fall on weekends.\nUNRESOLVED: Mei still needs the cold room B entry week (18 January 2027), before the Christmas closure.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 31.96,
+   "input_tokens": 5001,
+   "output_tokens": 4506,
+   "cost_usd": 0.06505999999999999,
+   "model_reported": "claude-sonnet-5-5",
+   "models_reported": [
+    "claude-sonnet-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-sonnet-5-5",
+     "error": "",
+     "seconds": 31.96,
+     "input_tokens": 5001,
+     "output_tokens": 4506,
+     "usd": 0.06505999999999999
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k13",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": true,
+      "k5": true,
+      "k13": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k6": true,
+      "k7": true,
+      "k8": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k9": true,
+      "k10": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k11": true,
+      "k12": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 4,
+   "todo_mentions": 0,
+   "est_tokens_read": 2984
+  }
+ ],
+ "missing": [],
+ "skipped": [],
+ "calls_made": 8,
+ "input_tokens_all": 38929,
+ "output_tokens_all": 17991,
+ "interrupted": [],
+ "usd": 0.335594,
+ "total_usd": 3.842448
+}
