@@ -1647,3 +1647,187 @@ final report's Costs, which nothing checks (the defect above):
   (240 entries, 0 problems), `final_report_numbers` (consistent) and `handoff_fresh` (both forms
   fresh). Only this bullet changed after that.
 
+## Runner session 67 (report_next_cycle, the run's last session, from about 05:44Z)
+
+- **Start.** The first `date -u` read 05:44:18Z. Session 66's commit `5d4032a` was on top, at the
+  remote-tracking ref, and the tree was clean. The runner's last events were session 66's gates
+  and commit at 05:44:11Z and its push, read back as verified at 05:44:13Z. Session 66 ran from
+  04:54:26Z to 05:40:17Z (`orchestrator/state/sessions/session_0066.json`, git-ignored), so it did
+  run into report_next_cycle, which began at 05:39:46Z, as its heading says; its second checker
+  had left that open.
+- **Owner input: none.** Line 3 of ADR-0004, ADR-0005 and ADR-0006 still says proposed.
+- **Handoff check.** Session 66's packet (mode tbs) matched the tree, the commits and the run's
+  times, and the start-check counts it gave held. It planned this session's start at about
+  05:49Z, at the latest about 06:28Z; the session started at about 05:44Z, inside the bound,
+  since session 66 ended at 05:40:17Z, before its planned 05:45Z.
+- **The start check** (ADR-0006 §7): `python3 -m research.reproduce --require-committed`,
+  05:44:45Z to 05:45:58Z, exit 0. It printed 43 cases: 35 match, 6 needs local transcripts and 2
+  not reproducible (EXP-0031/results and EXP-0043/results). Run-time inputs were 324 tree files
+  opened by 35 runs, and uncommitted inputs 0. No regression.
+- **A last read of what session 66 changed after its second checker reported,** which no checker
+  read. The copies that checker read (`orchestrator/state/s66/CYCLE_04.md` and
+  `FINAL_RESEARCH_REPORT.md`, written at 05:18:02Z and 05:16:59Z, before its 05:18:37Z start) were diffed
+  against the two reports with `git diff --no-index -U2` (`orchestrator/state/s67_last_cycle04.diff`,
+  130 lines, and `s67_last_final.diff`, 75 lines; git-ignored), and every plus line was read
+  against its source:
+  - **the answers to H1 to H9** (`orchestrator/state/s66_fc2_findings.md`): each answers its
+    finding, and each holds against the finding's source. The two checkers' tokens sum as given
+    (176,635 and 124,303, 300,938 in all); the final report's status header runs from its line 3
+    to line 42 (H4); the Cycle 4 opening's sixth "Fact-checks." bullet, the header's source list
+    (H6) and its status sentence (H8) say what session 66 did; session 65's second brief did cover
+    the opening as it then stood (H5; `orchestrator/state/s65/fc2_brief.md` lines 24 to 26); F17 is
+    the first checker's (H7; `orchestrator/state/s66_fc_findings.md` line 156);
+  - **the changed-files entry** matches `git diff --name-only d550233 HEAD` (below). Its "the
+    runner's ledger rows for sessions 64 and 65" was right when written:
+    `git diff -U0 d550233 HEAD -- orchestrator/token_ledger/ledger.jsonl` now adds three rows, at
+    03:44:39Z, 04:50:28Z and 05:40:17Z, the last one session 66's own, written after it ended;
+  - **the manifest bullet:** "565 same, 5 changed, 0 missing and 72 not listed" is line 1 of
+    `orchestrator/state/s66/manifest_check_before.txt`, and 645 files (runner 132, handoff 15,
+    authoring 1, review 497) is the build's printout;
+  - **the final-checks bullet:** each time, exit status and count is in session 66's logs
+    (`orchestrator/state/s66/final_log.txt`, `final_reproduce.txt`, `final_gates.txt` and
+    `post_log.txt`): 05:28:26Z to 05:33:28Z; reproduce, gates, frozen, pool, review and
+    `final_report_numbers` each exit 0; 1,385 tests OK, skipped=1; F1 0.9388; then the rebuild at
+    05:34:30Z (645 files), 41 tests OK, and both handoff forms fresh at 05:34:33Z.
+
+  **No clear error, so nothing session 66 wrote was changed.** One omission is left as written:
+  the second checker also found the answers to F5 and F7 right (its "Checked and right" list),
+  which session 66's list of the answers it found right leaves out.
+- **Changed files since the release candidate** (ADR-0006 §2): `git diff --name-only d550233 HEAD`
+  (run at about 05:46Z, HEAD `5d4032a`) lists 23 files. Outside `reports/`,
+  `research/experiments/`, `research/review/records/`, `RELEASE_NOTES.md` and §2's allowance
+  (session 65's `research/reproduce/__init__.py` and `research/reproduce/expected/EXP-0048_c4-last.txt`):
+  - session 65's freeze entry and tests for EXP-0048/c4-last: `research/frozen.json`,
+    `tests/test_frozen_registry.py`, `tests/test_reproduce.py` and `tests/test_exp_0048_c4_last.py`;
+  - session 65's rebuilt usage audit, `orchestrator/token_ledger/cost_state_audit.json`;
+  - session 66's rebuilt records manifest, `research/records_manifest.json`;
+  - the runner's ledger rows for sessions 64 to 66, `orchestrator/token_ledger/ledger.jsonl`.
+
+  That is session 66's list, plus session 66's own ledger row.
+- **A fresh read of the final report as a whole** (the handoff's suggestion for the time left). A
+  read-only general-purpose subagent, whose prompt named only its brief
+  (`orchestrator/state/s67/fc_brief.md`, git-ignored; told to start no subagents, make no model
+  calls, run no tests, gates, harness or drivers, and write only its findings file and scratch
+  scripts), read `reports/FINAL_RESEARCH_REPORT.md` front to back, and this file's "Cycle 4
+  summary", for contradictions and stale statements, and spot-checked 12 groups of figures and
+  verdicts against their records. It ran from 05:47:22Z (its findings file) to about 05:55Z (497
+  s, 60 tool uses, 119,080 tokens).
+  - **All 12 spot checks held:** the ledger's sums for sessions 1 to 54, 55 to 64, 1 to 64, 65,
+    1 to 65 and 55 to 65 (its script, `orchestrator/state/s67_fc_ledger.py`), Cycle 4's cost
+    arithmetic, the figures of EXP-0044 to EXP-0048 and the pool, the 64-of-64 mutation run, the
+    release candidate's checks, the champion, the status header and the fact-check counts.
+  - **It found 12 problems, 3 medium and 9 low:**
+    - **K1 (medium):** "What was verified" said, in the present tense, that the harness "runs 41
+      cases: 33 match"; it runs 43 (35 match). That line now dates the figure ("At Cycle 4's
+      start (...), it ran 41 cases"), and a marked note gives the run's end. The note also names the two cases that are not
+      reproducible, and answers K4 (Cycle 4's EXP-0045 to EXP-0047 have no case, so by the
+      yardstick their results are recorded, not verified; the consequence was added after the
+      second check's L5). K2 is answered by moving the sentence's source to its front (after
+      the second check's L3; the first answer, the note alone, left the misreading).
+    - **K3 (medium):** this file's summary says the final report has Cycle 4's details in its
+      "Negative and null results", which had no Cycle 4 result. Answered with a marked "Cycle
+      4's" bullet there, from the report's own "Cycle 4" section: EXP-0044's Q9, Q1r, Q5r, Q5v2,
+      Q6r and Q6v2, EXP-0048 (which answers K5: again only size flagged) and values 0.3 not
+      built. The summary's sentence now holds, so it is unchanged.
+    - **K6 (medium):** Limitations and Costs said every Cycle 4 ledger row was whole
+      (EXP-0048), but EXP-0048 covers sessions 55 to 64; the rows of sessions 65 and 66 came
+      later, and no check covers them. Both sentences are now scoped to sessions 55 to 64, each
+      with a marked note.
+    - **Answered with edits (low):** K9 (two different R4s; the harness's is now named as such,
+      apart from the runner's R4 in Owner decisions item 7), K10 (EXP-0044 in Limitations'
+      "Pilots": 8 tasks, 7 for haiku's comparisons with arms 2 and 3S, and Q1r's miss of the
+      token condition by 0.071, at 0.571; EXP-0044's record, Q1r's row), K11 (Q5's 0.378
+      against 0.963 given apart from Q6's 0.378 against 0.982, as the report's table has them)
+      and K12 (the status header, its checks and its new-evidence list, and the Cycle 4
+      opening's "Fact-checks." list now include this check; the opening's "Not yet
+      fact-checked" bullet names this session's answers).
+    - **Recorded, not changed (low):** K7 ("Session 65 has no row yet", which session 66's note
+      right after it already corrects) and K8 (the Cycle 4 section still calls some of its
+      parts drafts; the status header says the report is complete, and nothing replaced them).
+  - **Each answer was checked against its source first,** in a git-ignored copy
+    (`orchestrator/state/s67/FINAL_next.md`; `FINAL_as_checked.md` is the report as the checker
+    read it), copied back at about 05:55Z, after the checker had written DONE. Then
+    `final_report_numbers` printed consistent (11 claims), and `tests.test_final_report_numbers`
+    and `tests.test_summary_numbers` ran 35 tests, OK (05:55:37Z). The findings file is
+    `orchestrator/state/s67_fc_findings.md` (git-ignored).
+- **A second fresh fact-check, of those answers** (brief `orchestrator/state/s67/fc2_brief.md`,
+  git-ignored; the same rules). It checked every `+` line of the final report's diff
+  (`orchestrator/state/s67/final_edits.diff`) and this section as it then stood, without its last
+  bullets. It ran from 05:56:53Z (its findings file) to about 06:03Z (370 s, 45 tool uses,
+  102,094 tokens).
+  - **It found 6 problems, all low, none a wrong number, verdict or state.** L1: the header's
+    "read by no checker" and the opening's "Not yet fact-checked" would go stale with this check;
+    L2: the header said all 12 findings were answered, while two were recorded; L3: K2 was only
+    partly answered; L4: the handoff bullet in "Negative and null results" still names Cycle 3
+    alone as flagged; L5: K4's answer did not say what follows from no case; L6: the two copies'
+    times in this section's last-read bullet.
+  - **Five answered with edits** (L1, L2, L3, L5 in the final report; L6 here; the copies' times
+    are their file times), and **L4 recorded, not changed:** the new "Cycle 4's" bullet at the end
+    of the same section says that EXP-0048 again flagged only size, so nothing contradicts. Its findings file
+    is `orchestrator/state/s67_fc2_findings.md` (git-ignored). A third checker read these answers
+    (below).
+- **This session's files:** `reports/CYCLE_04.md` (this section) and
+  `reports/FINAL_RESEARCH_REPORT.md` (the answers above), both inside the allowed paths, and,
+  outside them, `research/records_manifest.json`, rebuilt as the final session (below). No code,
+  test, record under `research/experiments/` or release-notes line changed.
+- **Cost.** No model call. Three subagents, the three fact-checkers (119,080, 102,094 and 65,849
+  tokens, 287,023 in all, the Agent tool's figures), which the ledger misses. The session never ended its
+  turn before its final reply, so its ledger row should be whole.
+- **Final checks, on the tree as it stood at 06:04:22Z** (06:04:22Z to 06:09:24Z): every answer
+  above was written, but the records manifest's rebuild and the last wording edits (below) came
+  after, so the full suite ran on the rebuilt manifest only in the runner's own gates when it
+  integrates this session. All passed:
+  - `python3 -m research.reproduce`, exit 0: 43 cases, 35 match, 6 needs local transcripts and 2
+    not reproducible; 324 tree files opened by 35 runs; uncommitted inputs 0, so no case reads
+    either report;
+  - `python3 -m gates check`, exit 0: all 5 gates passed (`unit_tests` 1,385 tests OK,
+    skipped=1; F1 0.9388, equal to the champion);
+  - `research.frozen check` (240 entries), `research.pool check` (8 candidates) and
+    `research.review check --git` (9 records), each with 0 problems; `final_report_numbers`, 11
+    claims, consistent.
+
+  Logs: `orchestrator/state/s67/final_log.txt`, `final_reproduce.txt` and `final_gates.txt`
+  (git-ignored).
+- **After the final checks** only wording changed in the two reports: this bullet, the one
+  before, the manifest bullet below, the final report's Scope line, which now says it gives
+  Cycle 4's results through session 65 "with the checks of sessions 66 and 67", and its "Not yet
+  fact-checked" bullet, which now names that edit too. Both handoff forms were also written
+  after the final checks (the packet verifies: `sha256:8b71a185bb6c0279`, status ready).
+- **The records manifest rebuilt** (ADR-0006 §10), as its module says the final session does:
+  `python3 -m research.records_manifest build --session 67` at 06:10:48Z, after both handoff
+  forms were written. It lists 655 files (runner 134, handoff 15, authoring 1, review 505),
+  against session 66's 645: the 10 more are session 66's two runner records
+  (`sessions/session_0066.json` and `session_0066_gates.json`) and the two checkers' 8 working
+  files. Later writes to the run state, the runner's own, are not in it. Then, by 06:10:51Z,
+  these passed: `tests.test_records_manifest`, `test_final_report_numbers` and
+  `test_summary_numbers` (41 tests OK), `research.frozen check` (240 entries, 0 problems),
+  `final_report_numbers` (consistent) and `handoff_fresh` (both forms fresh). Log:
+  `orchestrator/state/s67/post_log.txt`. After the last edit of the final report (its "Not yet
+  fact-checked" bullet), `final_report_numbers` (consistent), the same 41 tests (OK) and
+  `handoff_fresh` (both fresh) passed again, 06:12:01Z to 06:12:04Z
+  (`orchestrator/state/s67/last_log.txt`). Only this sentence changed after that, until the
+  third check below.
+- **A third fresh fact-check, of the lines no checker had read** (brief
+  `orchestrator/state/s67/fc3_brief.md`, git-ignored; the same rules): every `+` line of both
+  reports since the second checker read them (`orchestrator/state/s67/post_fc2_final.diff` and
+  `post_fc2_cycle04.diff`), that is, the answers to L1 to L6, the Scope line's edit and this
+  section's last bullets. It ran from 06:14:15Z (its findings file) to 06:18:08Z (259 s, 35 tool
+  uses, 65,849 tokens). One of its own Bash calls, `git -C <path> status --short`, was refused,
+  and it ran `git status` through a scratch script instead.
+  - **It found 5 problems, all low, none a wrong number, verdict or state.** M1: the "read by no
+    checker" lines would go stale with this check; M2: the cost bullet counted two subagents; M3:
+    the manifest's snapshot missed this checker's three files; M4: a quote of the K1 line was no
+    longer exact; M5: "on the final tree" overstated, since the manifest's rebuild and the last
+    wording edits came after the final checks.
+  - **All 5 answered with edits:** M1 in the final report's status sentence, its checks bullet,
+    the opening's list ("Nine") and its "Not yet fact-checked" bullet, and above; M2, M4 and M5
+    above; M3 by rebuilding the manifest once more (below). Its findings file is
+    `orchestrator/state/s67_fc3_findings.md` (git-ignored). No checker read these answers.
+- **After the third check,** both handoff forms were rewritten (the packet now verifies as
+  `sha256:fa6877cff9759a8b`, status ready, in place of `sha256:8b71a185bb6c0279` above), and the
+  records manifest was rebuilt once more at 06:19:18Z: 658 files (runner 134, handoff 15,
+  authoring 1, review 508), the 3 more being the third checker's files; `check` then printed 658
+  same, 0 changed. By 06:19:21Z these passed: the same 41 tests (OK), `research.frozen check`
+  (240 entries, 0 problems), `final_report_numbers` (consistent) and `handoff_fresh` (both
+  fresh) (`orchestrator/state/s67/end_log.txt`). Only this bullet changed after that.
+

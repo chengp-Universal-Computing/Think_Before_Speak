@@ -5,10 +5,12 @@ to 3 part, and session 60 updated its harness paragraph. Sessions 62 to 65 wrote
 "Cycle 4", and Cycle 4's rows in Costs; session 65's commit holds the full draft, before the
 05:10:58Z due time on 2026-11-05 (ADR-0006 §8). Session 66 brought this status up to date,
 answered two fresh fact-checks, and added two marked notes (in Costs and in Owner decisions item
-2).
+2). Session 67, the run's last, had a fresh checker read the whole report once, answered 10 of
+its 12 findings with edits and recorded the other 2, and had two more fresh checkers read its
+answers in turn (`reports/CYCLE_04.md`, session 67, lists each answer).
 - **Scope.** Cycles 1 to 3 (2026-11-03T06:51:46Z to 2026-11-04T18:51:46Z, run `run-976d7098`) are
   final. Cycle 4 runs to 06:51:46Z on 2026-11-05, and this report gives its results through
-  session 65.
+  session 65, with the checks of sessions 66 and 67.
 - **Checks.**
   - The Cycles 1 to 3 part: session 56 had a fresh fact-checker read it once, and applied its
     findings. ADR-0006 §8's own fact-check of it was run by session 61, with a second fresh
@@ -18,6 +20,12 @@ answered two fresh fact-checks, and added two marked notes (in Costs and in Owne
   - The "Cycle 4" section, Cycle 4's Costs text and the two Limitations sentences on Cycle 4:
     fresh fact-checkers in sessions 63, 64, 65 (two) and 66 (two). The section's opening lists
     what each covered.
+  - The whole report, once, front to back: session 67's fresh checker, for contradictions and
+    stale statements, with 12 spot checks against the records, all of which held. A second
+    fresh checker read session 67's answers to it (6 problems, all low), and a third read the
+    answers to those and the last bullets of session 67's section (5 problems, all low); neither
+    found a wrong number, verdict or state. Session 67's answers to the third were read by no
+    checker.
 - **What is new evidence.** In the Cycles 1 to 3 part, only these:
   - session 55's and session 56's start checks;
   - session 56's rebuilt usage audit;
@@ -26,11 +34,14 @@ answered two fresh fact-checks, and added two marked notes (in Costs and in Owne
   - the Cycle 4 sentences later sessions added to it: Limitations' two (the ledger's whole rows
     in Cycle 4, from EXP-0048; the cost checker's defect, session 65), Costs' second audit
     rebuild and its Cycle 4 tables (session 65), Owner decisions item 2's REV-0009 (session 58),
-    and session 66's two marked notes (Costs, on session 65's row; Owner decisions item 2, on
-    EXP-0044).
+    session 66's two marked notes (Costs, on session 65's row; Owner decisions item 2, on
+    EXP-0044), and session 67's answers to its whole-report check: the harness's count at the
+    run's end ("What was verified"), Cycle 4's bullet in "Negative and null results", EXP-0044 in
+    Limitations' "Pilots", the two ledger sentences' scope (Limitations, Costs), and two wording
+    clarifications (the harness's R4; Q5's and Q6's numbers).
 
-  These are in `reports/CYCLE_04.md`, sessions 55, 56, 58, 59, 60, 63, 65 and 66, in EXP-0048
-  and in `research/candidates/pool.json`.
+  These are in `reports/CYCLE_04.md`, sessions 55, 56, 58, 59, 60, 63, 65, 66 and 67, in
+  EXP-0048 and in `research/candidates/pool.json`.
   Each other statement comes from a cycle report's summary (`reports/CYCLE_01.md`, `CYCLE_02.md`,
   `CYCLE_03.md`) or from the record it cites. Each summary was fact-checked: Cycle 1's by sessions
   14 to 24, Cycle 2's by session 39, with a whole-report read in session 40, and Cycle 3's by
@@ -96,10 +107,15 @@ verified only when three things hold:
 
 So a result can meet it only where the harness has a case for it. The harness has cases for
 every record from EXP-0023 to EXP-0043 except EXP-0037 (the harness itself) and EXP-0038 (the
-drill), and for no Cycle 1 experiment. It
-runs 41 cases: 33 match, 6 need this machine's local transcripts, and 2 are not reproducible
-(session 55's start check, and session 56's at 19:35:44Z to 19:36:58Z on 2026-11-04, both with
-`--require-committed`, `uncommitted inputs: 0`).
+drill), and for no Cycle 1 experiment. At Cycle 4's start (session 55's start check, and
+session 56's at 19:35:44Z to 19:36:58Z on 2026-11-04, both with `--require-committed`,
+`uncommitted inputs: 0`), it ran 41 cases: 33 match, 6 need this machine's local transcripts,
+and 2 are not reproducible. (Added by session 67: sessions 63 and 65 then
+added the cases EXP-0044/heldout and EXP-0048/c4-last, so at the run's end it runs 43 cases: 35
+match, 6 need local transcripts, and 2 are not reproducible, EXP-0031/results and
+EXP-0043/results, by session 67's start check. The "Cycle 4" section gives both cases; Cycle
+4's other records, EXP-0045 to EXP-0047, have none, so by this yardstick their results are
+recorded, not verified.)
 
 Not every row below meets all three conditions. The last column gives what the records say about
 the evaluators and the reviews, gaps included.
@@ -122,8 +138,8 @@ the evaluators and the reviews, gaps included.
   committed files and compares the output with a committed one. Each run also records the tree
   files its Python processes open, and checks that they are all committed. Its evidence is its own
   tests and its mutation check. That check caught 50 of 50 mutants on session 53's code, and 64
-  of 64 on session 60's final code. Four fresh Reviewers found 16, 15, 9 and 7 issues. R4 was
-  fixed in session 59. Session 60 worked on the loose links of W1 to W3 and W11's last one, and froze
+  of 64 on session 60's final code. Four fresh Reviewers found 16, 15, 9 and 7 issues. Their R4
+  (the harness's, not the runner's R4 in Owner decisions item 7) was fixed in session 59. Session 60 worked on the loose links of W1 to W3 and W11's last one, and froze
   the last 9 captures, so all 20 are frozen. A fifth Reviewer then found 9 issues in those two sessions' changes, and judged
   W3 and W11's last probe fixed but W1 and W2 only partly. Five were fixed the same session (two of F1's probes still
   pass); four were recorded. Still open: Q2, Q4 and Q7, which are stated limits,
@@ -168,7 +184,8 @@ Each is stated in its record and in its cycle's summary.
   reduces rework) and H-0006 (receivers fail mainly on uncued combination) are not supported
   (EXP-0020, EXP-0021, EXP-0011).
 - **EXP-0034's main questions failed.** Q1 missed its token condition (0.531 against 0.5). The
-  automated sender path did not carry the values (Q5 no, Q6 not matched: 0.378 against 0.982).
+  automated sender path did not carry the values (Q5 no: 0.378 against 0.963; Q6 not matched:
+  0.378 against 0.982).
 - **Rejected or not adopted candidates:**
   - checker v2 0.2 failed its held-back batch REV-0002 (32 false readings of 36 false items) and
     is `rejected` (EXP-0035);
@@ -194,6 +211,11 @@ Each is stated in its record and in its cycle's summary.
   EXP-0043/c3-last reproduces the last sender's pair from committed copies.
 - **The gate's champion does not transfer.** `det_v1` scores F1 0.9388 on its own v1 set (the
   research champion since Cycle 1), and 0.29 and 0.14 on the two independent sets.
+- **Cycle 4's** (added by session 67, from the "Cycle 4" section below). In EXP-0044, linker v2 is
+  not better (Q9: success 0.597 against 0.287, but 1.534 times the characters, above the 1.25
+  bound, and 26 forbidden matches against 14); Q1r is no, on tokens only; Q5r and Q5v2 are no, and
+  Q6r and Q6v2 not matched. EXP-0048 measured no improvement in the sessions' own handoffs, for
+  the fourth cycle running, and again flagged only size (C1 and C2). Values 0.3 was not built.
 
 ## Limitations
 
@@ -201,7 +223,9 @@ Each is stated in its record and in its cycle's summary.
   human labels, and Reviewer independence is partial: the Developer and the Reviewers share a
   model family.
 - **Pilots:** EXP-0024 has 8 held-out tasks and EXP-0034 has 12. Q1's token condition in EXP-0024
-  passed by 0.018, and EXP-0034 missed it by 0.031.
+  passed by 0.018, and EXP-0034 missed it by 0.031. (Added by session 67: EXP-0044 has 8, and
+  haiku's comparisons with arms 2 and 3S rest on 7; its Q1r missed the same condition by 0.071, at
+  0.571.)
 - **Draft protocol defaults.** D1 to D8 and the spec's closure and packet choices are the
   Developer's draft defaults, unreviewed by the owner.
 - **No JavaScript has run.** Sessions have no `node`, and `jsc` needs an approval. The extension's
@@ -213,8 +237,9 @@ Each is stated in its record and in its cycle's summary.
 - **The ledger misses 49.2% of the tokens of sessions 1 to 54** (Costs): 13.3% of Cycle 1's,
   58.3% of Cycle 2's and 54.1% of Cycle 3's. It keeps only the last result of a session that
   emitted several, as a session that a background notification re-invoked does, and it never
-  counts subagents. Its dollars are complete. In Cycle 4 every row was whole (EXP-0048), and the
-  ledger missed 11.1%, the subagents' share.
+  counts subagents. Its dollars are complete. In Cycle 4 every row of sessions 55 to 64 was whole
+  (EXP-0048), and the ledger missed 11.1% of their tokens, the subagents' share (scoped by session
+  67: the rows of sessions 65 and later came after EXP-0048, and no check covers them).
 - **The cost checker's tests cannot take Cycle 4 rows** (found by session 65, after the freeze).
   ADR-0006 §2 allows no code change for it, and ADR-0006's risk list (line 372) says a defect
   found after the freeze is recorded, not fixed. `final_report_numbers` checks the two cost tables
@@ -287,8 +312,9 @@ of 20 experiments is written as a range, as the 1-to-3 row's is. The plain check
 | 4 | EXP-0044 to EXP-0048 | EXP-0044 | 289 | 5 | 927,713 | 629,432 | $6.52 |
 | 1 to 4 | EXP-0001 to EXP-0048 | EXP-0003 to EXP-0044 | 2,605 | 5 | 10,725,988 | 7,081,278 | $35.78 |
 
-- **The ledger in Cycle 4.** Every Cycle 4 ledger row equals its session's main transcript
-  (EXP-0048), so the 11.1% the ledger misses there is the subagents' transcripts. With Cycle 4 the
+- **The ledger in Cycle 4.** Every ledger row of sessions 55 to 64 equals its session's main
+  transcript (EXP-0048), so the 11.1% the ledger misses there is the subagents' transcripts
+  (scoped by session 67: EXP-0048 covers sessions 55 to 64 only). With Cycle 4 the
   ledger holds 1,523,467,310 tokens for sessions 1 to 64 (25.4% of the ceiling), the runner's
   "tokens used so far" at the start of session 65. Session 65 has no row yet. (Note by session
   66: session 65's row came at its end, 46,990,091 tokens and USD 21.08, and no audit holds it;
@@ -369,7 +395,7 @@ python3 -m research.install_check --ref HEAD       # the guide's commands in a g
 held-out run), with EXP-0044's results added by session 63, the release checks by session 64,
 and EXP-0048 and Cycle 4's costs by session 65.** Each statement comes from `reports/CYCLE_04.md`,
 from the session it names, and from the record that session cites.
-- **Fact-checks.** Six fresh fact-checkers, each read-only:
+- **Fact-checks.** Nine fresh fact-checkers, each read-only:
   - session 63's covered the opening as it then stood, EXP-0044's paragraph and its table row;
   - session 64's covered the rest of the section as it stood at `d550233`: 8 problems, 1 medium
     (F4, the EXP-0046 review's tests) and 7 low, all fixed;
@@ -392,9 +418,23 @@ from the session it names, and from the record that session cites.
   - session 66's second covered those 19 answers, the notes session 66 added with them (in
     Costs, on session 65's ledger row; in Owner decisions item 2, on EXP-0044's verdict and
     linker v2's pool entry) and `reports/CYCLE_04.md`'s session 66 section. 9 problems (1 medium,
-    8 low), none a wrong number, verdict or state, all answered.
-- **Not yet fact-checked:** session 66's answers to its second check (`reports/CYCLE_04.md`,
-  session 66, lists them).
+    8 low), none a wrong number, verdict or state, all answered;
+  - session 67's read the whole report once, front to back, for contradictions and stale
+    statements, and spot-checked 12 groups of figures and verdicts against their records, all of
+    which held. 12 problems: 3 medium (the harness's case count, 41, and two sentences that gave
+    EXP-0048's whole ledger rows as all of Cycle 4's, were stale at the run's end; "Negative and
+    null results" had no Cycle 4 result) and 9 low. Ten were answered with edits and two
+    recorded (`reports/CYCLE_04.md`, session 67);
+  - session 67's second covered those answers, every changed line, and `reports/CYCLE_04.md`'s
+    session 67 section. 6 problems, all low, none a wrong number, verdict or state; five
+    answered with edits and one recorded;
+  - session 67's third covered the answers to the second check, the Scope line's later edit and
+    the last bullets of `reports/CYCLE_04.md`'s session 67 section (its files, its cost, the
+    final checks and the records manifest). 5 problems, all low, none a wrong number, verdict or
+    state; all answered.
+- **Not yet fact-checked:** session 67's answers to its third check (`reports/CYCLE_04.md`,
+  session 67, lists them). Session 66's answers to its second check were read against their
+  sources by session 67, which found no clear error.
 
 Added in self_improvement by session 65 (ADR-0006 §8, §9 and §11): EXP-0048's run, the
 comparison table's Cycle 4 rerun row, and Cycle 4's rows in Costs, in tables of their own (Costs
