@@ -127,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
             "usage_totals": totals.to_dict(), "gates": gates and {"passed": gates["passed"],
                                                                    "results": [(r["name"], r["passed"]) for r in gates["results"]]},
             "settings_written": [str(p.relative_to(tmp)) for p in settings], "snapshot": [str(p.relative_to(tmp)) for p in snap],
-            "head": head, "remote_head": remote_head, "commit_files": files,
+            "clone_head": head, "remote_head": remote_head, "commit_files": files,  # "head" stays the code under test
             "events": [f"{e['kind']}: {e['detail'][:160]}" for e in st["events"]][-12:],
             "prompt_chars": len(prompt_seen), "suite_in_sandbox_tail": suite_tail,
         })
