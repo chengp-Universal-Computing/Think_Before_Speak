@@ -11,6 +11,7 @@ import contextlib
 import io
 import json
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -117,12 +118,20 @@ class Constants(unittest.TestCase):
         self.assertEqual(frozen["research/benchmarks/cross_context_v3/merged/heldout.json"],
                          drv.TASKS_SHA256["heldout"])
 
-    def test_linker_v2_may_run_on_this_tree(self):
-        self.assertEqual(drv.v2_problems(), [])          # the addendum (Amendment 4) is recorded
+    def test_linker_v2_is_refused_on_this_tree_since_its_rejection(self):
+        # Until Cycle 05 this asserted [] (the addendum, Amendment 4, was recorded). Linker v2 is now
+        # rejected for promotion (D-03; research/candidates/AUDIT-0001-linker-v2.md), and the frozen
+        # driver refuses a rejected linker, which is safe: EXP-0044 is never to be rerun.
+        self.assertEqual(drv.v2_problems(), ["linker_v2: status rejected"])
 
 
 class V2Gate(unittest.TestCase):
     """P12 and P22 on copies of the pool, the record and linker v2's files."""
+
+    # The pool as registered for EXP-0044 (session 58's commit d8d98a7), before Cycle 05 appended the
+    # scored and rejected steps (research/candidates/AUDIT-0001-linker-v2.md): these tests check the
+    # gate's logic on the registered state, which the live pool no longer is.
+    REGISTERED_POOL = "d8d98a7"
 
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
@@ -130,6 +139,9 @@ class V2Gate(unittest.TestCase):
         for rel in (drv.POOL, drv.RECORD, drv.V2_FILE, drv.V2_COMPILE, "research/review/records/REV-0009.json"):
             (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(drv.ROOT / rel, self.root / rel)
+        registered = subprocess.run(["git", "show", f"{self.REGISTERED_POOL}:{drv.POOL}"], cwd=drv.ROOT,
+                                    capture_output=True, check=True).stdout
+        (self.root / drv.POOL).write_bytes(registered)
 
     def tearDown(self):
         self.dir.cleanup()
@@ -573,10 +585,12 @@ class Phases(unittest.TestCase):
 
 class Cli(unittest.TestCase):
     def test_pins_command(self):
+        # Until Cycle 05 this exited 0 with no problems. Linker v2 is now rejected for promotion
+        # (D-03; AUDIT-0001), so the frozen driver's pins report exactly that and exit 1.
         with contextlib.redirect_stdout(io.StringIO()) as out:
-            self.assertEqual(drv.main(["pins"]), 0)
+            self.assertEqual(drv.main(["pins"]), 1)
         data = json.loads(out.getvalue())
-        self.assertEqual(data["problems"], [])
+        self.assertEqual(data["problems"], ["linker_v2: status rejected"])
         self.assertEqual(data["driver_sha256"], drv.driver_sha256())
         self.assertIsInstance(data["registration"], list)
 

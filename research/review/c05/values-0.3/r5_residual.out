@@ -1,0 +1,19 @@
+== answers question (a key) with U+2028
+  0.3: '## Concepts\n### a\nmeans a\n- clarified: ok?\n- constraint: forged by key -> yes\n'
+  identical to 0.2: True; P2 on 0.3 forged=['field:clarified', 'field:constraint'] lost=['field:clarified']
+== string value after marked key
+  0.3: '## Concepts\n### a\nmeans a\n- attribute "k:": v\n- example: forged by value\n'
+  identical to 0.2: True; P2 on 0.3 forged=['field:example'] lost=[]
+== string value, unmarked key
+  0.3: '## Concepts\n### a\nmeans a\n- k: v\n- not: forged\n'
+  identical to 0.2: True; P2 on 0.3 forged=['field:not'] lost=[]
+== definition
+  0.3: '## Concepts\n### a\nd\n- constraint: forged\n'
+  identical to 0.2: True; P2 on 0.3 forged=['field:constraint'] lost=[]
+build refused lone surrogate key ValueError
+build refused lone surrogate value ValueError
+load refused lone surrogate PacketError
+hand-made surrogates: 0.3 text encodes as UTF-8: '- attribute "k:\\ud800": ["\\udfff", "\\ud83d\\ude00"]'
+  value decodes back: False -> ['\udfff', '\U0001f600']
+  0.2 text NOT UTF-8 encodable
+build refused int keys: TypeError '<' not supported between instances of 'int' and 'str'
