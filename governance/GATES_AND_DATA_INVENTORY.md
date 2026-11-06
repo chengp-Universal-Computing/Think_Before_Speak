@@ -71,7 +71,7 @@ reads only `elicitation_v1.jsonl`; the pinned `elicitation_holdout_v1.jsonl` is 
 | Review validator | `python3 -m research.review check [--git]` | (c) unpinned | Review records and held-back batch timing. |
 | Reproduction harness | `python3 -m research.reproduce [--require-committed]` | (c) unpinned (its 21 captures are registered) | Reruns each record's deterministic part. |
 | REV-0002 batch scorer | `python3 -m research.review.batch_score` | (c) unpinned | REV-0002's held-back batch. |
-| Cycle 1 instruments | `research/benchmarks/blind_sender.py`, `clar_relabel.py`, `combine_check.py`, `cue_ablation.py`, `elicitation_v2_bench.py`, `multi_artifact.py`, `prose_digest.py` | (c) unpinned | Cycle 1 records. |
+| Cycle 1 instruments | `research/benchmarks/blind_sender.py`, `clar_relabel.py`, `combine_check.py`, `cue_ablation.py`, `elicitation_v2_bench.py`, `multi_artifact.py`, `prose_digest.py` | (c) unpinned | Cycle 1 records (each is named in records between EXP-0004 and EXP-0020). |
 
 Each file's sha256 is in the JSON (`evaluators`) and, for the proposal, in
 `governance/PIN_PROPOSAL_C05.md` §4.

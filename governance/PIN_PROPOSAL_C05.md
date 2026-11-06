@@ -280,7 +280,7 @@ command (`orchestrator/runner.py:62-74`).
 | # | Loophole | Evidence | Proposed mitigation |
 |---|---|---|---|
 | L1 | `pin`'s only guard is `TBS_RUNNER_CHILD`. A child process can unset it in its own environment (for example inside `python3 -c`) and then run the pin code. | `gates/__main__.py:18`; `orchestrator/agent.py:101` | Treat the variable as an accident guard only. Trust comes from M2 and M4: a pin counts only at a founder-signed commit the runner recorded. |
-| L2 | The agent may run any `python3` command (`Bash(python3:*)`), so it can write `gates/`, the manifest or `research/benchmarks/data/` through Python although the Edit and Write tools are denied there. The same route runs `git commit`, `push`, `tag` or `reset` through `subprocess` despite the Bash deny rules, with the owner's git credentials. | `orchestrator/runner.py:67-73` | M3: an OS-level sandbox for every agent command. |
+| L2 | The agent may run any `python3` command (`Bash(python3:*)`), so it can write `gates/`, the manifest or `research/benchmarks/data/` through Python although the Edit and Write tools are denied there. The same route runs `git commit`, `push`, `tag` or `reset` through `subprocess` despite the Bash deny rules, with the git credentials of the user the runner runs as (the runner pushes as that user; which credential files exist on this machine was not checked). | `orchestrator/runner.py:67-73` | M3: an OS-level sandbox for every agent command. |
 | L3 | `python3 -m gates check` passes `None` as the expected manifest hash, so it only compares files with whatever manifest is in the tree. Editing a protected file and the manifest together passes. | `gates/__main__.py:31`; `gates/gates.py:98` | M2: `check` compares the manifest with its content at a recorded trusted commit. |
 | L4 | The runner imports the gate code from the agent-writable working tree, at the first gate run of each runner process, which comes after a session has ended. A session that rewrites `gates/gates.py` before that first gate run has its own code judge it, and the integrity gate checks itself. | `orchestrator/runner.py:431` | M1: run gates from a snapshot of a trusted commit, outside the working tree. |
 | L5 | `orchestrator/state/run_state.json`, which holds `trusted_manifest_hash`, is in the agent's tree. The live runner overwrites the file at its next save, so an edit counts only if the runner later starts from the file (a crash, or a process that outlives the session). Narrow, but the anchor is in agent reach. | `orchestrator/runner.py:92`, `:159`, `:226` | Keep the trusted hash and commit outside the repository (or recompute them from M2's commit at each gate run). |
@@ -297,9 +297,10 @@ command (`orchestrator/runner.py:62-74`).
 - **M1. Run the gates from a trusted snapshot.** Before each gate run, extract the protected
   files from the recorded trusted commit into a directory outside the working tree (for example
   `git archive <trusted_sha> gates tests/test_gates.py research/benchmarks/elicitation_bench.py
-  research/benchmarks/data | tar -x -C <dir>`), and run the gate code from there with `python3 -I`
-  (isolated mode, so nothing is imported from the working tree), passing the working tree only as
-  the thing to check. Never `import gates` from the tree.
+  research/benchmarks/data | tar -x -C <dir>`), and run the gate code from there in isolated mode (`python3 -I`, through a small launcher that
+  puts the snapshot first on `sys.path`, because `-I` ignores `PYTHONPATH`), passing the working tree
+  only as the thing to check. The benchmark then runs the snapshot's `elicitation_bench.py` and data
+  against the working tree's `tbs/`, the code under test. Never `import gates` from the tree.
 - **M2. Compare the manifest with its content at a recorded trusted commit.** Record the trusted
   commit's SHA outside the repository when the founder approves a pin. At each gate run, compare
   the tree's manifest bytes with `git show <trusted_sha>:gates/TRUSTED_MANIFEST.json`, and hash the
@@ -347,7 +348,9 @@ Two decisions, which can be taken separately:
 2. `git status --porcelain` prints nothing; `git rev-parse HEAD` is the commit you reviewed.
 3. `python3 -m research.frozen check` prints `ok: 240 entries, 0 problems` (or the count at that commit).
 4. `python3 research/experiments/C05/governance_inventory.py --check` passes, and the sha256 values
-   in §3 and §4 match `shasum -a 256 <file>` for the files you are about to pin.
+   in §3 and §4 match `shasum -a 256 <file>` for the files you are about to pin. (`--check` holds at
+   the commit this proposal was written on; if later commits changed listed files, rebuild with
+   `--write` and review the diff first.)
 5. `python3 -m unittest discover -s tests -t .` and `python3 -m research.reproduce --require-committed`
    pass (exit 0), then `python3 -m gates check` passes.
 
@@ -358,7 +361,8 @@ Two decisions, which can be taken separately:
    Write down `<hash>`.
 
 **After.**
-8. `git diff --stat` shows only `gates/gates.py` and `gates/TRUSTED_MANIFEST.json`.
+8. `git diff --stat` shows only `gates/gates.py`, `gates/TRUSTED_MANIFEST.json` and any other gate
+   file whose change you approved in P1.
 9. Every entry of the new manifest equals the sha256 in this proposal (or, for a file that changed
    since, a value you reviewed); no entry is `null`.
 10. `python3 -m gates check` passes (all 5 gates; `tests/test_gates.py:66-67` checks the pin).
@@ -383,3 +387,9 @@ A throwaway stdlib script in the session's scratchpad compared every `> "…" �
 (whitespace collapsed, `\"` read as `"`) and every "Verbatim" block (line for line) with the cited
 lines at `85dbf86`. The hashes were recomputed by `research/experiments/C05/governance_inventory.py`
 and by `shasum -a 256`.
+
+**Gates on the package's own commit.** On `2cd8e19`, the commit that added this package,
+`python3 -m gates check` passed all five gates (`unit_tests`: 1,385 tests, OK, 1 skipped;
+`benchmark_non_regression`: F1 0.9388, equal to the champion; 3 min 59 s). On a clean tree `check`
+scans no file for secrets or size, so those two gate functions were also run directly on the five
+added files; both passed. Later commits of this package change only its text.
