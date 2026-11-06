@@ -2,7 +2,8 @@
 
 Rules this module enforces:
 * never force-push, never rewrite history, never delete branches;
-* tags are created only if absent locally and on the remote;
+* tags are created only if absent locally and on the remote, and never moved; a tag that exists
+  only locally at the expected commit is pushed (runner defect R2, Cycle 05);
 * a push is only reported as done after the remote ref is read back and
   matches the local commit.
 """
@@ -35,8 +36,10 @@ class Git:
         self._sleep = sleep or (lambda s: None)
 
     def run(self, *args: str, check: bool = True, timeout: int = 120) -> subprocess.CompletedProcess:
-        if any(a in ("--force", "-f", "--force-with-lease", "--mirror") for a in args) and args[0] == "push":
-            raise GitError("force push is forbidden")
+        if args and args[0] == "push" and any(
+                a in ("--force", "-f", "--force-with-lease", "--mirror", "--delete", "-d", "--prune")
+                or a.startswith(("+", ":", "--force")) for a in args[1:]):
+            raise GitError("force push, deleting refspecs and pruning are forbidden")
         cp = subprocess.run(["git", *args], cwd=self.repo, capture_output=True, text=True, timeout=timeout)
         if check and cp.returncode != 0:
             raise GitError(f"git {' '.join(args)} failed: {cp.stderr.strip() or cp.stdout.strip()}")
@@ -106,10 +109,14 @@ class Git:
         return self.head()
 
     def commit_to_candidate(self, candidate: str, message: str, exclude: list[str] | None = None) -> str | None:
-        """Move uncommitted work onto a new candidate branch, then return to the
-        original branch with a clean tree. Nothing is discarded."""
+        """Move uncommitted work onto a candidate branch, then return to the original branch with a
+        clean tree. Nothing is discarded. An existing branch (one a killed runner had already
+        created) is reused, not recreated."""
         base = self.branch()
-        self.run("checkout", "-b", candidate)
+        if self.branch_exists(candidate):
+            self.run("checkout", candidate)
+        else:
+            self.run("checkout", "-b", candidate)
         try:
             sha = self.commit_all(message, exclude)
         finally:
@@ -137,7 +144,50 @@ class Git:
                 delay *= 2
         return PushResult(False, local, self.remote_sha(f"refs/heads/{branch}"), attempt, err)
 
+    def tip_message(self, ref: str) -> tuple[str, str] | None:
+        """(sha, full message) of ``ref``'s tip commit, or None if ``ref`` does not exist."""
+        cp = self.run("log", "-1", "--format=%H%n%B", ref, "--", check=False)
+        if cp.returncode != 0 or not cp.stdout.strip():
+            return None
+        sha, _, msg = cp.stdout.partition("\n")
+        return sha.strip(), msg
+
     # ---- tags ----------------------------------------------------------
+    def local_tag_commit(self, tag: str) -> str | None:
+        cp = self.run("rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}", check=False)
+        return cp.stdout.strip() or None if cp.returncode == 0 else None
+
+    def remote_tag_commit(self, tag: str) -> str | None:
+        """The commit a remote tag points at (peeled), or None if the remote has no such tag."""
+        cp = self.run("ls-remote", self.remote, f"refs/tags/{tag}", f"refs/tags/{tag}^{{}}", check=False, timeout=60)
+        if cp.returncode != 0:
+            raise GitError(f"ls-remote failed: {cp.stderr.strip()}")
+        found = dict(reversed(line.split("\t", 1)) for line in cp.stdout.splitlines() if "\t" in line)
+        return found.get(f"refs/tags/{tag}^{{}}") or found.get(f"refs/tags/{tag}")
+
+    def ensure_tag(self, tag: str, commit: str, message: str) -> str:
+        """Make ``tag`` exist on the remote at ``commit`` without ever moving a tag.
+
+        Returns ``verified`` (the remote tag points at ``commit``), or raises GitError naming the
+        conflict or the push failure. A tag that exists locally at ``commit`` but not on the
+        remote is pushed (R2); a tag at another commit, locally or remotely, is left alone."""
+        remote = self.remote_tag_commit(tag)
+        if remote is not None:
+            if remote != commit:
+                raise GitError(f"tag {tag} exists on the remote at {remote[:10]}, not {commit[:10]}; not moved")
+            return "verified"
+        local = self.local_tag_commit(tag)
+        if local is None:
+            self.run("tag", "-a", tag, "-m", message, commit)
+        elif local != commit:
+            raise GitError(f"tag {tag} exists locally at {local[:10]}, not {commit[:10]}; not moved")
+        cp = self.run("push", self.remote, f"refs/tags/{tag}", check=False, timeout=120)
+        if cp.returncode != 0:
+            raise GitError(f"tag {tag} push failed: {(cp.stderr or cp.stdout).strip()[:300]}")
+        if self.remote_tag_commit(tag) != commit:
+            raise GitError(f"tag {tag} pushed but the remote does not show it at {commit[:10]}")
+        return "verified"
+
     def tag_exists(self, tag: str) -> bool:
         local = self.run("rev-parse", "--verify", "--quiet", f"refs/tags/{tag}", check=False).returncode == 0
         return local or self.remote_sha(f"refs/tags/{tag}") is not None
