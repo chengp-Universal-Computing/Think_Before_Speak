@@ -596,3 +596,21 @@ session's scratchpad, with the cited lines of the file at `85dbf86` (whitespace 
 splitting a quote into pieces that must appear in order, `\"` read as `"`). The line numbers in
 tables and prose were read from the same tree. Nothing in this file was produced by running a
 model on the protocol.
+
+---
+
+## Addendum, 2026-11-06 (added by runner session 3; the text above is unchanged)
+
+**Status: PENDING.** No human decision is recorded in `governance/FOUNDER_DECISIONS_C05.md` on any of
+D1 to D8 or draft 7's choices; every recommendation above is a proposal.
+
+The independent governance review found all 33 quotes verbatim and all six fields present (G1 PASS,
+`research/review/c05/governance/REVIEW.md`). Its finding F3: the "Original wording" of D5 and D8
+leaves out parts of their rows without marking the cut (D5 quotes 492 of 873 characters, and the
+omitted part holds the draft's stated reasons; D8 leaves out 162 of 766). The full rows, copied from
+`docs/protocol/tbs-0.2.md` lines 1041 and 1044 at `bf3ad7f` by session 3:
+
+```text
+| D5 | How a message written in prose gets references: sender-side linking or a deterministic mention linker (ADR-0004 section 5) | Not decided; it has to be decided before the cross-context benchmark is registered. Draft 1 recommends, pending the owner, a deterministic mention linker over concept names and D7 aliases. The CLI and the extension would offer its matches for the sender to accept as `[[id]]`, so sender-side linking becomes a UI on the linker's output. Reasons: the linker runs without a model, which is the property ADR-0004 section 5 names as TBS's distinct contribution (only the gold labels need labellers); and the measure is then the linker itself, not how diligent a sender is. Draft 3 specifies the rule as §3.4 (linker v1): case, word boundaries, plurals and which definite descriptions count as unresolved. EXP-0024 registered it as provisional. |
+| D8 | Where a packet carries the linker's questions about its message (§3.4 rule 9). §9's `open_questions` are derived from concepts, and an unresolved mention in the intent belongs to no concept. Found in draft 3, while EXP-0024's arm 3L was designed. | Not decided. Proposal: a hashed packet field `mentions`, which holds the linker's `ambiguous` and `unresolved` entries over the intent as `{kind, text, candidates}`. A non-empty `mentions` makes the packet `needs_clarification`. Receivers recompute it only if they hold the same workspace, so it is a sender claim, like `notes`. **Draft 4 implements this proposal as the draft default** (§9, packet choice 4), because EXP-0024's arm 3L needs a place for these questions. The owner may still choose otherwise. |
+```

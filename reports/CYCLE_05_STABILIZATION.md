@@ -163,6 +163,41 @@ python3 -m orchestrator.supervisor stop-now    # SIGTERM: end the agent's turn, 
 python3 -m orchestrator.supervisor uninstall   # after the run has ended
 ```
 
+### Launch incident and relaunch (added by runner session 3, 2026-11-06 at about 06:55Z)
+
+The table above was written before the runner started. What happened next, from the runner's own
+records (`orchestrator/state/runner/runner.log`, `run_state.json`, `sessions/session_0001.json` and
+`session_0002.json`; conversions in `research/experiments/C05/session03/README.md` §1):
+
+| Time (UTC) | Event |
+|---|---|
+| 06:28:30 | runner started under launchd; cycle 5 window 06:28:01 to 18:28:01; session 1 started |
+| 06:28:33 | session 1 failed, exit 1. Its result text: "Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs". Backoff 300 s |
+| 06:34:02 to 06:34:03 | session 1's records passed the gates, committed as `da8aa56`, push verified |
+| 06:34:03 to 06:34:05 | session 2 started and failed the same way (same result text). Backoff 600 s |
+| 06:39:33 to 06:39:35 | session 2's records committed as `bf3ad7f`, push verified; then a graceful stop |
+| 06:41:48 | the operator relaunched the same run detached from the SSH session (`/usr/local/bin/python3 -m orchestrator --repo /Users/user/Think_Before_Speak --config .../orchestrator/config.cycle05.json run`); the runner logged "resumed 133s after the last recorded activity" |
+| 06:44:05 | the failure pause ended; session 3, the cycle's first working session, started (limit 90 min) |
+
+- **Recorded pauses:** 300 s (06:28:33 to 06:33:33) and 600 s (06:34:05 to 06:44:05), both
+  `session_failure`. The 133 s between the stop and the relaunch fall inside the second. No working
+  session ran from 06:28:01 to 06:44:05 (16 min 4 s of the window); the window is not extended.
+- **Commits `da8aa56` and `bf3ad7f`** each add one row to `orchestrator/token_ledger/ledger-run-28617b6b.jsonl`
+  and two to `usage-run-28617b6b.jsonl`, and nothing else. Their titles ("Cycle 5 session N: verified
+  progress") are the runner's default title for a session that wrote no `commit_message.txt`. For a
+  session that failed in 2 s that title is misleading: a runner defect for the founder (proposed
+  patch under `research/proposals/runner_patches/`).
+- **Cause**, as diagnosed by the preflight session (its handoff; this session did not re-check it): a
+  Claude CLI started by launchd in the GUI domain saw no valid login, while one started from the
+  owner's SSH session did. The launchd job was removed at the relaunch, so the runner now runs as a
+  detached process with no automatic restart; it survives an SSH disconnect but not a reboot or a
+  logout. For future runs under launchd, the login has to be provided to that context
+  (`claude setup-token` and CLAUDE_CODE_OAUTH_TOKEN in the job's environment, kept out of agent
+  sandboxes, or a fresh `claude auth login` in the GUI session): **PENDING the founder**.
+- **The pid.** `launch.json` has no pid field (the Supervisor row above expected one). The relaunched
+  runner's lock file `orchestrator/state/runner/runner.lock` holds `79943`; this session could not
+  confirm the process behind it, because the sandbox refuses `ps`.
+
 
 ## Acceptance matrix
 
@@ -187,3 +222,48 @@ The founder's open decisions: the gate pin (`governance/PIN_PROPOSAL_C05.md`); D
 7's choices (`governance/PROTOCOL_D1_D8_REVIEW.md`); ADR-0004 to ADR-0006; values 0.3's frozen P1
 question and any promotion (`reports/VALUES_02_SECURITY_REVIEW.md` §9); whether to delete the crash
 dump the test Chrome uploaded (`reports/JS_BROWSER_VALIDATION.md`).
+
+## Work log (unattended cycle)
+
+- **Sessions 1 and 2** (06:28:30Z to 06:39:35Z): failed authentication; no work (§ Launch incident).
+- **Session 3** (from 06:44:05Z): objective 1, the independent reviews of the preflight deliverables.
+  Six fresh Reviewers on clean copies, briefs hashed before they started (06:50:42Z and 06:59:42Z):
+  ledger, runner, sandbox and trusted gates, JavaScript and browser, governance and Linker v2, and a
+  values 0.3 follow-up. All six reported between 07:04Z and 07:16Z. Outcomes and findings:
+  `reports/INDEPENDENT_REVIEW_C05.md`; the session's commands and checks:
+  `research/experiments/C05/session03/README.md`; runner patch proposals and the index of defects for
+  the founder: `research/proposals/runner_patches/README.md`.
+
+## Acceptance matrix after the independent reviews (session 3, 2026-11-06, about 07:20Z)
+
+The matrix above is the status at launch and stays as it was. This one adds the outcomes of the
+reviews (`reports/INDEPENDENT_REVIEW_C05.md`); the cycle's last session completes it.
+
+| Gate | Evidence now | Outcome now |
+|---|---|---|
+| G01 Historical Integrity | the launch check; the governance review confirmed `pool.json` changed append-only and no EXP-0044 or EXP-0045 file changed since `dde1634` (its G4); the other historical records were not re-reviewed | PASS (deterministic check; partly reviewed) |
+| G02 Ledger | review FAIL: one high finding (ledger F4: a lineage-span report hides open or later resumes, so fail-closed breaks for that form); EXP-0050 reproduces byte for byte; no current caller writes the broken form, so this run and EXP-0050 are unaffected | **FAIL** |
+| G03 Runner Recovery | review FAIL: paused time is counted twice when an outage overlaps a backoff pause (runner F5, high; reproduced by session 3); R4's reattach has no test (F6); the real SIGKILL exercise refuses to run inside a runner session, so it was not reproduced (U3 UNKNOWN) | **FAIL** |
+| G04 GitHub Delivery | review U4 PASS for the branch (failed final push recorded, bounded retries, no rewritten commits, `ls-remote` verification); live pushes verified at 06:34:03Z and 06:39:35Z; the tag retry is untested (runner F7) | PASS (branch); tag retry UNKNOWN |
+| G05 Values F1 | the fix: pre-launch review PASS, follow-up V5 PASS (31 tests, three new mutants caught); the records: follow-up UNKNOWN (three findings without a disposition; the protocol defines no valid input domain) | PASS for the fix (not promoted); records UNKNOWN |
+| G06 JavaScript | independently reproduced: Node.js v24.22.2 and jsc, parity 415/415 (js-browser J1, J2); the fixture misses 5 of 8 mutants (F1, medium) | PASS |
+| G07 Browser Extension | the headless Chrome 156 record reviewed (J5a PASS: a real browser, 7 of 7 steps, with the approximations listed); the re-run was blocked by the sandbox (J5b UNKNOWN); a physical toolbar click, the real shortcut, chat sites and other browsers never tested | PASS for the automated headless steps (not reproduced); the rest UNKNOWN |
+| G08 Trusted Evaluation | review FAIL: a root-level `json.py` or a planted `.pyc` can forge the trusted gates, and gating runs agent-written code unsandboxed (sandbox F1 to F3, high; F1 and F2 reproduced by session 3). No planted file found in the working tree at 07:18Z. The governance review passed the pin proposal's hashes and description | **FAIL** |
+| G09 Governance | no human decision recorded on the pin, D1 to D8, the plans or any promotion | PENDING |
+| G10 Research Readiness | the preregistration is not written yet (objective 4) | UNKNOWN |
+
+**Founder's open decisions added by the reviews** (all PENDING; the earlier list above still holds):
+the runner, ledger and trusted-gate fixes (index with proposed fixes and patch P01:
+`research/proposals/runner_patches/README.md`); how a pin commit is to be authenticated, since the
+manifest's commit carries an SSH signature git cannot verify (governance F4); whether the pool gets an
+append-only check inside the pinned gates (governance F5); the protocol's valid input domain for keys
+and values, which taskbook §5 requires and `docs/protocol/tbs-0.2.md` does not define (values
+follow-up F2); Chrome's crash-folder upload setting before any further browser test (js-browser F7);
+and the login for any future launchd run (§ Launch incident).
+
+**Record addenda written by session 3** (dated, appended; the reviewed text is unchanged): the
+Reviewer decision, push status and corrections at the end of `reports/TOKEN_LEDGER_AUDIT.md`,
+`reports/RUNNER_RECOVERY_AUDIT.md`, `reports/JS_BROWSER_VALIDATION.md` and
+`reports/VALUES_02_SECURITY_REVIEW.md`, and to the three governance packages (a PENDING status line
+in each; each loophole's status at `bf3ad7f` in the pin proposal; the full D5 and D8 rows). Still to
+do: a pool step recording D-02 for values 0.2 (values follow-up F5).

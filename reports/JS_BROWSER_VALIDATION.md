@@ -310,3 +310,45 @@ note first.
   Enter-to-send imitates chat sites; it is not one.
 - The condensed "clarify first" instruction is still untested with any model (as the popup says).
   This work tested only that the text is inserted.
+
+---
+
+## Addendum, 2026-11-06: independent review (added by runner session 3; the text above is unchanged)
+
+**Reviewer decision (taskbook §14, field 9): UNKNOWN.** A fresh Reviewer on a clean copy of `bf3ad7f`
+(`research/review/c05/js-browser/REVIEW.md`; summary `reports/INDEPENDENT_REVIEW_C05.md`).
+
+- **Reproduced (PASS):** Node.js v24.22.2 and jsc parity, `det_v2p parity: 415/415 equal` under both,
+  and the opt-in Python test (15 tests OK) (J1, J2); the parity test is a real case-by-case comparison
+  and a broken port fails it (J3); two package builds are byte-identical with sha256 `e9be8ad5…`, the
+  manifest is Manifest V3 with only `activeTab` and `scripting`, and nothing extra is packed (J4); the
+  Chrome record shows a real Chrome 156 (headless) loading the packaged extension and passing all 7
+  steps (J5a).
+- **Not reproduced (UNKNOWN):** the Chrome re-run (J5b): Chrome quit at startup (exit 21) because the
+  review's sandbox blocked its single-instance socket folder, its crash reporter and writes to the
+  owner's Chrome crash folder. And 6 of the report's 35 claims cannot be fully checked offline (J6).
+- **Approximations the Reviewer lists for the browser test:** the action was started by
+  `Extensions.triggerAction`, not a toolbar click or the real shortcut; the extension was loaded
+  through the protocol, not the Load unpacked dialog; typing went through protocol input commands;
+  no screenshot was taken; the disable toggle was clicked by script.
+
+**Findings.** F1 (medium): the committed 415-case fixture misses 5 of 8 one-line mutants of
+`extension/det_v2p.js`, all caught by a 6,014-case set on which the unmutated port passes 6014/6014.
+**F7 (medium, for the founder):** the `--disable-breakpad --disable-crash-reporter` flags do not keep
+Chrome away from the owner's crash folder, which still has uploads on, so re-running the documented
+smoke command outside a sandbox could upload another crash report. Low: F2 (the parity script exits 0
+even when cases differ; the reported `exit=0` lines are not a pass signal, the printed N/M line is);
+F3 (line 137's "76,170 bytes" is the total of the six files; the Reviewer measured the zip at 76,790
+bytes; not re-checked by session 3); F4 (the step-1 permission summary leaves out
+`hostAccess: "ON_ALL_SITES"`); F5 (the "no other URLs" statement leaves out 9 `data:` URLs and one
+Chrome built-in extension, none external); F6 (the step-7 event list leaves out the recorded focus and
+blur events).
+
+**Reproducibility note.** Node.js is not installed on the machine: the binary used is in the
+preflight session's temporary scratch folder (`research/experiments/C05/js/parity_runs.txt:2`), which
+may be cleaned up.
+
+**Commit and push (field 10):** this report was committed in `16afd47`, an ancestor of `bf3ad7f`,
+which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
+(`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
+end of session 3.

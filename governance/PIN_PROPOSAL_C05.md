@@ -393,3 +393,42 @@ and by `shasum -a 256`.
 `benchmark_non_regression`: F1 0.9388, equal to the champion; 3 min 59 s). On a clean tree `check`
 scans no file for secrets or size, so those two gate functions were also run directly on the five
 added files; both passed. Later commits of this package change only its text.
+
+---
+
+## Addendum, 2026-11-06: status at `bf3ad7f` (added by runner session 3; the text above, written at `85dbf86`, is unchanged)
+
+**Status: PENDING.** No human decision is recorded in `governance/FOUNDER_DECISIONS_C05.md`. Nothing
+here is approved, and the pin has not been run.
+
+**Why this addendum.** The independent governance review (`research/review/c05/governance/REVIEW.md`,
+F1) found that §2 and the loophole table describe runner v1 as it was at `85dbf86`; runner v2 at
+`bf3ad7f` changed several of the cited lines. The sandbox review (`research/review/c05/sandbox/REVIEW.md`)
+then found new ways around the mitigations runner v2 added. Below is each loophole's status at
+`bf3ad7f`. `gates/`, `research/pool.py` and `research/frozen.py` are unchanged between `85dbf86` and
+`bf3ad7f` (`git diff --stat 85dbf86 bf3ad7f -- gates/ research/pool.py research/frozen.py` printed
+nothing), so their line references above still hold.
+
+| Loophole | Status at `bf3ad7f` | Evidence |
+|---|---|---|
+| L1 `pin` guarded only by `TBS_RUNNER_CHILD` | **Open in the gates code.** For the agent's own commands the OS sandbox denies writes to `gates/` (so a pin cannot write the manifest) and a deny rule refuses `python3 -m gates pin`; code the runner runs unsandboxed while gating could still run the pin code | sandbox review S2 (EPERM in all 5 protected directories) and F2 |
+| L2 agent `python3` can write protected paths and run git through `subprocess` | **Closed for the agent's own commands** by the OS sandbox (no writes to protected paths, no network); **reopened after the session** by sandbox F2: the gates run agent-written tests and `tbs/` code unsandboxed with the runner's privileges | sandbox review S2, F2 |
+| L3 `gates check` passes no expected manifest hash | **Open for a manual `python3 -m gates check`** (unchanged gates code). The runner's own gating passes the trusted hash, which it re-derives from git at the recorded trusted commit (`orchestrator/runner.py:379-381`, `:427-436`, recorded at init `:293-294`) | read by session 3 |
+| L4 the runner imports gate code from the working tree | **Closed as written**: the runner runs the gates in a separate process from a snapshot of the trusted commit and refuses gate code that did not load from it (`runner.py:84-92`, `:903-919`). **A variant is open**: the snippet runs `import json` before it puts the snapshot on `sys.path`, with `cwd` the repository and without `-I`, so a root-level `json.py` forges every gate (sandbox F1, reproduced by session 3); and a planted `.pyc` in a writable `__pycache__` folder passes integrity (sandbox F3). The inventory's G5 proposed the snapshot *with* `python3 -I`; runner v2 implemented it without | `research/experiments/C05/session03/verify_sandbox_F1_F3.out` |
+| L5 the trusted hash lives in agent-writable state | **Closed for the agent's own commands**: the runner's state is `orchestrator/state/runner/`, which the sandbox makes read-only for agents, and the runner re-derives the hash from git before gating (`_check_trust`, `runner.py:427-436`). Code run unsandboxed while gating could still write it (sandbox F2) | read by session 3 |
+| L6 the frozen registry is checked only by an unpinned test | **Open** (unchanged code) | governance review G6, F5 |
+| L7 the champion file is in the tree | **Closed for the agent's own commands** (the sandbox denies writes to `orchestrator/checkpoints/`); open to code run while gating (sandbox F2) | `runner.py:204`, `:376-377` |
+| L8 a protected file missing at pin time pins as `null` | **Open** (unchanged code) | |
+| L9 the pool's `promoted` step accepts any approval text | **Open**: the governance review's F5 shows `research.pool check` still passes when linker v2's rejection is removed or replaced by `promoted` | governance review F5 |
+| L10 `unit_tests` runs whatever is in `tests/` | **Open, and wider than stated**: the gate also passes on exit status alone, so `os._exit(0)` in `tests/__init__.py` passes it with no tests run (sandbox F4), and the tests run unsandboxed (F2) | sandbox review F2, F4 |
+
+**M1 to M4 at `bf3ad7f`.** M1 (trusted snapshot) and M2 (manifest compared at a recorded trusted
+commit) are implemented in runner v2 for the runner's gating, with the gaps in L4 above. M3 (an OS
+sandbox for the agent's commands) is implemented and held in every live probe (sandbox review S2),
+but covers only the agent's own commands, not the code the runner runs for it (F2). M4's premise is
+qualified by governance F4: the manifest's commit `a962713` carries an SSH signature by a key git
+cannot verify here, so a signature alone does not show who made a pin commit; the founder has to
+name the key (for example in an allowed-signers file) for M4 to work. The inventory's G1 to G9 are
+not re-assessed here.
+
+The fixes are runner and gate changes and need the founder: `research/proposals/runner_patches/README.md`.

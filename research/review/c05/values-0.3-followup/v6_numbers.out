@@ -1,0 +1,39 @@
+python 3.14.10 unidata 16.0.0
+byte_identity exp_0039_62 {'packets': 62, 'identical': 62, 'differ': 0, 'affected': 0} differ_by_tag {}
+byte_identity exp_0042 {'packets': 24, 'identical': 24, 'differ': 0, 'affected': 0} differ_by_tag {}
+byte_identity exp_0046_seeded {'packets': 810, 'identical': 750, 'differ': 60, 'affected': 60} differ_by_tag {'separator_json': 30, 'separator_key': 30}
+byte_identity rev0006 {'packets': 23, 'identical': 19, 'differ': 4, 'affected': 4} differ_by_tag {'REV-0006/F1': 4}
+values_0_2 P1 hold 810 / 810 P2 hold 479 / 810 faults 0
+    separator_key {'cases': 30, 'faults': 0, 'p1_fail': 0, 'p2_fail': 30, 'fail': 30}
+    separator_json {'cases': 30, 'faults': 0, 'p1_fail': 0, 'p2_fail': 30, 'fail': 30}
+values_0_3 P1 hold 750 / 810 P2 hold 539 / 810 faults 0
+    separator_key {'cases': 30, 'faults': 0, 'p1_fail': 30, 'p2_fail': 0, 'fail': 30}
+    separator_json {'cases': 30, 'faults': 0, 'p1_fail': 30, 'p2_fail': 0, 'fail': 30}
+values_0_2_equals_exp_0046_committed True
+p1 misses in 0.3 json form {'missed': 60, 'in_0_3_json_form': 60}
+compression v1 packets 20 md 82756 v02 {'chars': 53587, 'est_tokens': 13397, 'vs_control_chars': 0.6475} v03 {'chars': 53587, 'est_tokens': 13397, 'vs_control_chars': 0.6475}
+compression v2 packets 42 md 188459 v02 {'chars': 132019, 'est_tokens': 33005, 'vs_control_chars': 0.7005} v03 {'chars': 132019, 'est_tokens': 33005, 'vs_control_chars': 0.7005}
+compression all packets 62 md 271215 v02 {'chars': 185606, 'est_tokens': 46402, 'vs_control_chars': 0.6844} v03 {'chars': 185606, 'est_tokens': 46402, 'vs_control_chars': 0.6844}
+185606/271215 = 0.6844 exact 0.6843500543848976
+exp_0040_stored_all {'md_chars': 271215, 'values02_chars': 185606, 'values02_vs_control_chars': 0.6844}
+   EXP-0040/sizes.json /summary/all/md/chars = 271215
+   EXP-0040/sizes.json /summary/all/values02/chars = 185606
+   EXP-0040/sizes.json /summary/all/values02/vs_control_chars = 0.6844
+ESCAPED_CATEGORIES ('Cc', 'Cf', 'Zl', 'Zp', 'Cs')
+Cc+Cf+Zl+Zp code points (current db): 237 above U+FFFF: 127
+escape status differs between 3.2.0 and 16.0.0 : 39 e.g. U+00AD Cf vs Pd
+splitlines boundary characters: 10 ['U+000A', 'U+000B', 'U+000C', 'U+000D', 'U+001C', 'U+001D', 'U+001E', 'U+0085', 'U+2028', 'U+2029'] all escaped under both dbs: True
+json.dumps(ensure_ascii=False) escapes: {'U+000A': True, 'U+000B': True, 'U+000C': True, 'U+000D': True, 'U+001C': True, 'U+001D': True, 'U+001E': True, 'U+0085': False, 'U+2028': False, 'U+2029': False}
+property test seeds that build: 400 of 400
+rev_repro F1 lines: 4 sha256 of all output c67b06347c18fac6
+report's F1 [0] line reproduced exactly: True
+report's F1 [3] tail reproduced: True
+each F1 line also in prefix_repro.txt: True
+frozen.json entries: 242
+   frozen: {"path": "tbs/candidates/render02_values_0_2.py", "sha256": "03492bb4d79f38ac3abb11dee69e6e8099e77bb4d24e11dde3a90b94654d71a6"}
+   frozen: {"path": "tbs/candidates/render02_values_0_3.py", "sha256": "c6adec6f3326bfacba626103f345572b7fa0a0b0efe33f98ad00f8794dafed6b"}
+   frozen: {"path": "research/experiments/EXP-0049/f1_inputs.json", "sha256": "5681e70fefee008f11d8ffbdf59c906fb0a66a4003be8324e093cbaf474b408b"}
+pool candidates: 9
+   pool: {"id": "render02_values_0_1", "status": "rejected"}
+   pool: {"id": "render02_values_0_2", "status": "scored"}
+   pool: {"id": "render02_values_0_3", "status": "frozen"}

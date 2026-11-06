@@ -1,0 +1,10 @@
+module under test: /tmp/claude-501/s03verify/c05rev-ledger/tree/orchestrator/usage_ledger.py
+control (span=invocation, resume open): total_tokens=110 complete=False open_items=1 unknown=['r/s0002'] partial=[] conflicts=0 duplicates=0 may_dispatch=False
+R1 (span=lineage report by s0001, resume s0002 open): total_tokens=110 complete=True open_items=0 unknown=[] partial=[] conflicts=0 duplicates=0 may_dispatch=True
+R1b (span=lineage report by s0001, resume s0002 partial 550): total_tokens=110 complete=True open_items=0 unknown=[] partial=[] conflicts=0 duplicates=0 may_dispatch=True
+R2 (span=lineage 110, later per-run final 45; expected 155): total_tokens=110 complete=True open_items=0 unknown=[] partial=[] conflicts=0 duplicates=0 may_dispatch=True
+R3 (two different finals, same event_id): total_tokens=11 complete=True open_items=0 unknown=[] partial=[] conflicts=0 duplicates=1 may_dispatch=True
+   lines stored: 2 corrupt: 0
+R4 live ledger lines 1-5: validate problems: [None, None, None, None, None]
+R4 reduce: tokens_used = 0 (a lower bound: 1 open item(s)) | unknown = [{'invocation_id': 'run-28617b6b/s0003', 'reason': 'started, never closed (killed, crashed or no final response)'}]
+R4 per invocation phases: [('run-28617b6b/s0001', 'started', 0), ('run-28617b6b/s0001', 'final', 0), ('run-28617b6b/s0002', 'started', 0), ('run-28617b6b/s0002', 'final', 0), ('run-28617b6b/s0003', 'started', 0)]

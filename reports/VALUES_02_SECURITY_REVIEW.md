@@ -129,3 +129,50 @@ founder would need to decide:
    context selection, and EXP-0024 Q2 found no form effect at matched content.
 
 Founder decision: ___  Date: ___
+
+---
+
+## Addendum, 2026-11-06: follow-up review and dispositions (added by runner session 3; the text above, including §9's founder line, is unchanged)
+
+**Reviewer decision on the follow-up (taskbook §14, field 9): UNKNOWN.** A fresh Reviewer checked
+commit `a6f6d64` and this report at `bf3ad7f` (`research/review/c05/values-0.3-followup/REVIEW.md`;
+summary `reports/INDEPENDENT_REVIEW_C05.md`). The fix holds: provenance (V1), the promotion proposal
+(V4) and the tests (V5: 31 tests OK; three new mutants of the fix caught) PASS, and every §5 input
+class has a named test. Not PASS: three pre-launch findings had no disposition (V2), and the valid
+input domain is not defined by the protocol (V3). The pre-launch review's PASS (§6) stands.
+
+**Dispositions proposed by session 3 for the pre-launch findings that had none** (all three are low;
+each stays open and goes to the promotion review, PENDING the founder):
+
+- **F3, rendering collisions** (for example `{"k": ["p q"]}` and a string holding a literal
+  backslash render alike on 0.3): open; values 0.2 already has collisions of this kind. A promotion
+  review should decide whether the rendering must be injective.
+- **F4, the docstring** (`tbs/candidates/render02_values_0_3.py` on `candidate/values-0.3-f1`, a
+  frozen file; lines 44 to 46 read "no format character (a bidirectional override such as U+202E, a
+  zero-width space, a tag character) stands raw inside a token, so none can reorder or hide part of a
+  key or value written as JSON", printed by session 3 with `git show a6f6d64:...`): open. As written
+  the sentence is about format (Cf) characters, and for them it holds. It must not be read as "no
+  invisible character": characters of other categories stay raw inside tokens (the pre-launch review
+  names U+034F, U+FE0F, U+E0100, U+3164 and U+115F), though no line is forged by them. The file is
+  frozen, so this clarification lives here.
+- **F5, output depends on the Unicode database**: open and documented; all 10 line boundaries are
+  escaped under both databases the pre-launch review compared, so the F1 guarantee holds.
+
+**Correction to §3, lines 52 and 53 (follow-up finding F2, medium).** "The protocol allows every
+string in keys and values (`docs/protocol/tbs-0.2.md` §2 and §7.2)" is not what those sections say.
+Session 3 read them: §2 ("Names", lines 148 to 157) gives rules only for ids, scope paths and package
+versions; §7.2 ("The 0.2 rule", lines 667 to 687) defines the hashes and rejects NaN, infinities and
+lone surrogates. The protocol defines no valid input domain for keys and values, which taskbook §5
+requires ("The precise valid input domain must be defined by the protocol"). Defining it is a
+protocol decision: **added to the founder's open decisions (PENDING)**.
+
+**Other follow-up findings (low).** F3: the re-measured packets (§5) never differ from 0.2, so the
+escape cost does not show; on the 60 packets that do differ the Reviewer measured +300 characters
+(x1.0116). F4: wording ("one decision is the founder's", while §9 lists four). F5: on `dev`, values
+0.2's registry entry still says "PROPOSED FOR PROMOTION" and `research/candidates/pool.json` never
+mentions D-02; an appended pool step recording D-02 (as AUDIT-0001 did for Linker v2) is still to do.
+
+**Commit and push (field 10):** this report was committed in `a302fe6`, an ancestor of `bf3ad7f`,
+which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
+(`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
+end of session 3. Values 0.3 itself stays on `candidate/values-0.3-f1` (`a6f6d64`), not merged and not promoted.

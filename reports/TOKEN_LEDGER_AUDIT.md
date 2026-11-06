@@ -146,3 +146,38 @@ Full suite after these changes: 1,444 tests OK (skipped=1) at commit `cba8a18`.
 **Reviewer decision:** PENDING (independent review in the Cycle 05 runner sessions).
 **Commit and push:** ledger code and tests in `cba8a18`, verified on `origin/dev/tbs-stabilization-cycle-05`;
 EXP-0050 data and this report in the following commit.
+
+---
+
+## Addendum, 2026-11-06: independent review (added by runner session 3; the text above is unchanged)
+
+**Reviewer decision (taskbook §14, field 9): FAIL.** A fresh Reviewer on a clean copy of `bf3ad7f`
+(`research/review/c05/ledger/REVIEW.md`; summary `reports/INDEPENDENT_REVIEW_C05.md`). EXP-0050
+reproduces byte for byte (L6 PASS), the ten required test cases exist and pass (L3 PASS), and 12 of
+14 mutants are caught (L4 PASS). The FAIL rests on one high finding:
+
+- **F4 (high).** A usage report that covers a whole lineage (`usage_span: lineage`) hides every other
+  invocation of that lineage, including a resume still open and a resume's own later report
+  (`orchestrator/usage_ledger.py:314-315`): the totals then say complete and dispatch is allowed.
+  Session 3 reproduced it on its own copy (`research/experiments/C05/session03/verify_ledger_F4.out`)
+  and found no caller that writes `usage_span="lineage"`, so this run and EXP-0050 are unaffected.
+  Until it is fixed, the lineage form that §1 (line 21) and §5 (line 100) describe is not
+  fail-closed, and §6's "resumed session ... pass" row (line 118) holds only for the cases its test
+  covers. The ledger code is write-protected for this run: fix PENDING the founder
+  (`research/proposals/runner_patches/README.md`).
+- Also open: F5 (medium: the runner's `started` event and its no-result `unknown` path have no
+  test), F1, F2, F3, F6, F7 (low); see the review.
+
+**Correction to §1, lines 29 to 31 (ledger Reviewer finding F8; the sandbox Reviewer's F5 is a
+mismatch of the same kind in `reports/RUNNER_RECOVERY_AUDIT.md` and the EXP-0051 record).**
+The figures 196,410 (`modelUsage`), 152,124 (`usage`) and 56,901 (the SIGINT session) are not in the
+file the text cites. The only committed `research/experiments/EXP-0051/sandbox_probe.json`, a later
+run (06:13:46Z to 06:14:42Z), records 178,785, 133,206 and 58,201
+(`research/experiments/C05/session03/record_figures_check.out`, printed by session 3). The equalities
+the text draws hold in that run (`model_usage_equals_transcripts: True`; SIGINT `modelUsage` 58,201
+equal to its transcripts' 58,201).
+
+**Commit and push (field 10):** this report was committed in `a302fe6`, an ancestor of `bf3ad7f`,
+which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
+(`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
+end of session 3.

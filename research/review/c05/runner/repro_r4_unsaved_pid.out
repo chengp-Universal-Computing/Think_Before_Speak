@@ -1,0 +1,29 @@
+  runner: init: run window 2026-11-06T07:00:34Z .. 2026-11-06T08:00:34Z; start commit e8adf388a3; config 1c430c6320e6
+case: no pid saved (kill between spawn and on_spawn)
+  watchdog.json names watchdog_pid=True (the real pid); inflight pid=None
+  _reattach returned after 0.0s; agent group still alive afterwards: True; result interrupted=True exit_code=None
+  the stand-in group ended by itself; watchdog exit 0
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/research/review/c05/runner/repro_r4_unsaved_pid.py", line 63, in <module>
+    res = r._reattach(inf)
+  File "/private/tmp/claude-501/c05rev-runner/tree/orchestrator/runner.py", line 848, in _reattach
+    if pid and self._is_our_watchdog(pid, inf):
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/private/tmp/claude-501/c05rev-runner/tree/orchestrator/runner.py", line 872, in _is_our_watchdog
+    cp = subprocess.run(["ps", "-o", "command=", "-p", str(pid)], capture_output=True, text=True)
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1990, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+PermissionError: [Errno 1] Operation not permitted: 'ps'

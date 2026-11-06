@@ -1,0 +1,25 @@
+.......E...completed
+error: the remote is behind (pending pushes); run `python -m orchestrator run` again to retry, or check the network and credentials
+...................................refusing: supervising the runner is the operator's action, not an agent session's
+refusing: supervising the runner is the operator's action, not an agent session's
+refusing: supervising the runner is the operator's action, not an agent session's
+refusing: supervising the runner is the operator's action, not an agent session's
+.........
+======================================================================
+ERROR: test_the_v1_control_is_byte_identical_to_dde1634 (tests.test_runner_v2.Controls.test_the_v1_control_is_byte_identical_to_dde1634)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/c05rev-runner/tree/tests/test_runner_v2.py", line 382, in test_the_v1_control_is_byte_identical_to_dde1634
+    want = subprocess.run(["git", "show", f"dde1634:orchestrator/{f}"], cwd=root, capture_output=True, check=True).stdout
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', 'show', 'dde1634:orchestrator/runner.py']' returned non-zero exit status 128.
+
+----------------------------------------------------------------------
+Ran 55 tests in 111.718s
+
+FAILED (errors=1)
+python3 -m unittest tests.test_runner_v2 tests.test_runner tests.test_agent    54.82s user 48.57s system 92% cpu 1:52.01 total
+exit=1

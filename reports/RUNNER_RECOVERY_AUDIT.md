@@ -137,3 +137,59 @@ sandbox broke no test (1,451 of 1,454 passed inside it, as outside). Run 2 on th
   idle sleep with `caffeinate`.
 
 **Reviewer decision:** PENDING (independent review in the Cycle 05 runner sessions).
+
+---
+
+## Addendum, 2026-11-06: independent review (added by runner session 3; the text above is unchanged)
+
+**Reviewer decisions (taskbook §14, field 9).** Two fresh Reviewers on clean copies of `bf3ad7f`;
+summary in `reports/INDEPENDENT_REVIEW_C05.md`.
+
+- **Runner recovery and delivery: FAIL** (`research/review/c05/runner/REVIEW.md`). All eight defects
+  (R1 to R5, E6, E7, E9) are repaired and every cited source line matches; delivery of the branch
+  passes (U4). But: **F5 (high)** paused time is counted twice when a runner outage overlaps a
+  recorded backoff pause (`_record_outage`, `runner.py:462-471`; `cycle_accounting`, `:364-371`), so
+  active plus paused time can exceed the wall-clock time (reproduced by session 3:
+  `research/experiments/C05/session03/verify_runner_F3_F5.out`); **F3 (medium)** a failed session is
+  gated, committed as "verified progress" and counted as committed (the live `da8aa56` and
+  `bf3ad7f`; title patch P01 in `research/proposals/runner_patches/`); **F6, F7 (medium)** R4's
+  reattach and R2's tag retry have no test. The real SIGKILL exercise refuses to run inside a runner
+  session (`TBS_RUNNER_CHILD=1`), so it was not reproduced (U3 UNKNOWN).
+- **Permissions, sandbox and trusted gates: FAIL** (`research/review/c05/sandbox/REVIEW.md`). Every live
+  probe of the agent's own Bash sandbox held (S2 PASS). But **F1 (high)** a root-level `json.py` runs
+  inside the trusted gate process and forged all 5 gates on a tree with a changed gate file; **F2
+  (high)** gating runs agent-written tests and `tbs/` code unsandboxed with the runner's privileges;
+  **F3 (high)** a planted `.pyc` in a writable `__pycache__` folder passes integrity and can change gate
+  results; **F4 (medium)** `unit_tests` passes on exit status alone. Session 3 reproduced F1 and F2,
+  and F3's mechanism, on its own copy (`verify_sandbox_F1_F3.out`), and found no planted file in the
+  working tree at 07:18Z (`pyc_and_shadow_check.out`).
+
+**§4's "Remaining limits" (lines 113 to 116) is incomplete.** It names the gates as the control
+("the gates, the reviewers and git history are the control") but does not list the sandbox findings
+F1 to F4 above, under which the gates themselves can be forged or run agent code unsandboxed: §4's
+sandbox bounds the agent's own commands, not the code the runner runs for the agent when it gates
+the session.
+
+**Corrections (the text above stays as written).**
+
+- §3, lines 58 and 64 (runner finding F1): the only committed `research/experiments/EXP-0051/sigkill.json`
+  records `started_at` 2026-11-06T06:04:26Z, `ended_at` 06:08:26Z, and accounting active 206.5 s,
+  paused 0, wall 234.0 (printed by session 3, `research/experiments/C05/session03/record_figures_check.out`),
+  not 05:55:01Z to 05:59:01Z and 206.6 s.
+- §4, line 104 (sandbox finding F5): the committed `research/experiments/EXP-0051/sandbox_probe.json`
+  records 06:13:46Z to 06:14:42Z and a cost estimate of 0.1944 for the first session (same output),
+  not 05:57:11Z to 05:58:16Z. The 20 PASS verdicts are not affected.
+- The same earlier-run figures are in `research/experiments/EXP-0051-runner-recovery.md` (lines 40,
+  67, 73, 84 and 92: 05:55:01Z to 05:59:01Z; "At 05:58:41Z" against the file's
+  `remote_made_unwritable_at` 06:08:06Z; 206.6 s; 05:57:11Z to 05:58:16Z with USD 0.23; and 622,950
+  tokens against the file's 178,785). That record is not edited; this addendum is the correction.
+- Runner finding F2 (low; not re-checked by session 3): the recorded code hashes equal `1837fa6`'s for
+  13 of 14 files; `supervisor.py` matches `b0d4cd6`.
+
+All runner and gate fixes are PENDING the founder; the runner's code is write-protected for this run
+(`research/proposals/runner_patches/README.md`).
+
+**Commit and push (field 10):** this report was committed in `6103048`, an ancestor of `bf3ad7f`,
+which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
+(`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
+end of session 3.
