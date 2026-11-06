@@ -1,0 +1,117 @@
+# Run 3 (headless, 2026-11-06T05:08Z): stdout of an EARLIER version of chrome_smoke.py (not committed).
+# Steps 1-6 PASS. Step 7: Chrome 156 crashed (exit -11, SIGSEGV) right after Extensions.triggerAction was sent for the DISABLED extension.
+# Chrome's crash reporter wrote and uploaded a report from the default macOS Crashpad folder: see reports/JS_BROWSER_VALIDATION.md.
+observation browser: {"product": "Chrome/156.0.8078.81", "protocol": "1.3", "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36", "mode": "headless=new"}
+step 1 load: PASS  {"id": "kcdegjncpbijpfdfnmjkihodaoaiaehk", "state": "ENABLED", "location": "UNPACKED", "manifestErrors": [], "runtimeErrors": [], "installWarnings": [], "permissions": {"runtimeHostPermissions": {"hasAllHosts": false, "hostAccess": "ON_ALL_SITES", "hosts": []}, "simplePermissions": []}, "commands": [{"description": "Activate the extension", "isActive": true, "isExtensionAction": true, "keybinding": "⇧⌘Y", "name": "_execute_action", "scope": "CHROME"}], "getExtensions": [{"id": "kcdegjncpbijpfdfnmjkihodaoaiaehk", "name": "Think Before Speak (prototype)", "version": "0.1.0", "path": "/private/tm
+step 2 open fixture: PASS  {"url": "http://127.0.0.1:50668/tbs_fixture.html?tab=2", "initial": {"plain": "Make the export faster and use the budget we agreed.", "rich": "Tidy up the report for the client by Friday.", "active": "BODY", "sent": []}, "note": "instrumented copy of extension/test_page.html served from 127.0.0.1 only"}
+step 3 enter message: PASS  {"value": "Make the export faster and use the budget we agreed.", "focused": "plain", "route": "mouse click into the textarea, then Input.insertText"}
+step 4 invoke: PASS  {"route": "Extensions.triggerAction (runs the extension's default action for the fixture tab)", "popup_target": "chrome-extension://kcdegjncpbijpfdfnmjkihodaoaiaehk/popup.html", "elicit_click": "mouse", "popup_after_check": {"status": "2 question(s). Answer any that apply, then add the answers to your message.", "questions": ["\"the budget we agreed\" points to a decision or source the receiver has not seen. What exactly is it?", "\"faster\" has no target. How much, measured how?"], "insertHidden": false}, "insert_click": "mouse", "status_after_insert": "Added. Read it over, then send."}
+step 5 preview correct: PASS  {"popup_questions": ["\"the budget we agreed\" points to a decision or source the receiver has not seen. What exactly is it?", "\"faster\" has no target. How much, measured how?"], "python_det_v2p_questions": ["\"the budget we agreed\" points to a decision or source the receiver has not seen. What exactly is it?", "\"faster\" has no target. How much, measured how?"], "page_unchanged_by_check": true, "textarea_after_insert": "Make the export faster and use the budget we agreed.\n\nClarifications:\n- \"faster\": under 2 seconds", "expected_textarea": "Make the export faster and use the budget we
+step 6 user keeps control of sending: PASS  {"fixture_events_during_extension": ["input:plain:False"], "forbidden_events": [], "fixture_network_requests": [], "popup_non_extension_requests": [], "popup_own_file_loads": ["chrome-extension://kcdegjncpbijpfdfnmjkihodaoaiaehk/popup.html", "chrome-extension://kcdegjncpbijpfdfnmjkihodaoaiaehk/popup.css", "chrome-extension://kcdegjncpbijpfdfnmjkihodaoaiaehk/popup.js", "chrome-extension://kcdegjncpbijpfdfnmjkihodaoaiaehk/generated/tbs_data.js", "chrome-extension://kcdegjncpbijpfdfnmjkihodaoaiaehk/det_v2p.js"], "sent_before_user_click": [], "sent_after_user_click": [{"plain": "Make the export fa
+observation contenteditable + clarify first: {"result": "PASS", "click": "mouse", "status": "Added. Read it over, then send.", "rich_innerText": "Tidy up the report for the client by Friday.\n\n\nBefore you answer, check my request above for anything you would have to guess. Look for:\n- a quality, amount or goal with no criterion you could check (\"fast\", \"tidy up\");\n- a limit, budget, deadline or target that I name without giving its value;\n- something you have not seen and cannot look up: an earlier decision or conversation, an unnamed person or group, or a pronoun with nothing before it;\n- an unfilled slot (\"TBD\", \"[date]\",
+observation no focus: {"result": "PASS", "active": "BODY", "status": "No message box has focus. Click in the box, then try again.", "page_unchanged": true}
+observation pasted text: {"result": "PASS", "popup_questions": ["\"[DATE]\" is a placeholder. What value should replace it?", "\"the audit deadline\" has no value in the text. What is it exactly?", "What does \"QBR\" stand for here?"], "python_det_v2p_questions": ["\"[DATE]\" is a placeholder. What value should replace it?", "\"the audit deadline\" has no value in the text. What is it exactly?", "What does \"QBR\" stand for here?"], "status": "3 question(s). Answer any that apply, then add the answers to your message."}
+observation route: popup.html as a tab: {"status": "This page cannot be read by extensions. Paste the text below instead.", "meaning": "the tab's own page is the active tab, so this route cannot read the fixture"}
+observation route: chrome.action.openPopup(): {"opened": true, "status": "This page cannot be read by extensions. Paste the text below instead.", "questions": [], "page": "Make the export faster and use the budget we agreed."}
+observation route: Command+Shift+Y as Input.dispatchKeyEvent: {"popup_opened": false, "meaning": "a synthetic page key event; says nothing about a real key press"}
+step 7 disable restores ordinary behaviour: UNKNOWN  {"error": "BrokenPipeError(32, 'Broken pipe')", "trace": "Traceback (most recent call last):\n  File \"/private/tmp/claude-501/-Users-user-Think-Before-Speak/06973bac-e110-4601-adb4-f38e456658af/scratchpad/wt/jsbrowser/research/experiments/C05/js/chrome_smoke.py\", line 759, in step7\n    popups = [t for t in self.cdp.send(\"Target.getTargets\")[\"targetInfos\"]\n                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/claude-501/-Users-user-Think-Before-Speak/06973bac-e110-4601-adb4-f38e456658af/scratchpad/wt/jsbrowser/research/experiments/C05/js/chrome_smoke.py\", l
+observation load unpacked with __pycache__: {"error": "BrokenPipeError(32, 'Broken pipe')"}
+observation cleanup: {"chrome_exit": -11, "leftover_chrome_pids": [], "server_requests": ["05:08:04 \"GET /tbs_fixture.html?tab=1 HTTP/1.1\" 200 -", "05:08:04 code 404, message File not found", "05:08:04 \"GET /favicon.ico HTTP/1.1\" 404 -", "05:08:04 \"GET /tbs_fixture.html?tab=2 HTTP/1.1\" 200 -", "05:08:05 \"GET /tbs_fixture.html?tab=2 HTTP/1.1\" 304 -", "05:08:06 \"GET /tbs_fixture.html?tab=2 HTTP/1.1\" 304 -", "05:08:07 \"GET /tbs_fixture.html?tab=3 HTTP/1.1\" 200 -", "05:08:08 \"GET /tbs_fixture.html?tab=4 HTTP/1.1\" 200 -", "05:08:13 \"GET /tbs_fixture.html?tab=5 HTTP/1.1\" 200 -"]}
+{
+ "steps": {
+  "1 load": "PASS",
+  "2 open fixture": "PASS",
+  "3 enter message": "PASS",
+  "4 invoke": "PASS",
+  "5 preview correct": "PASS",
+  "6 user keeps control of sending": "PASS",
+  "7 disable restores ordinary behaviour": "UNKNOWN"
+ },
+ "observations": [
+  {
+   "name": "browser"
+  },
+  {
+   "name": "contenteditable + clarify first",
+   "result": "PASS",
+   "status": "Added. Read it over, then send."
+  },
+  {
+   "name": "no focus",
+   "result": "PASS",
+   "status": "No message box has focus. Click in the box, then try again."
+  },
+  {
+   "name": "pasted text",
+   "result": "PASS",
+   "status": "3 question(s). Answer any that apply, then add the answers to your message."
+  },
+  {
+   "name": "route: popup.html as a tab",
+   "status": "This page cannot be read by extensions. Paste the text below instead."
+  },
+  {
+   "name": "route: chrome.action.openPopup()",
+   "opened": true,
+   "status": "This page cannot be read by extensions. Paste the text below instead."
+  },
+  {
+   "name": "route: Command+Shift+Y as Input.dispatchKeyEvent",
+   "popup_opened": false
+  },
+  {
+   "name": "load unpacked with __pycache__",
+   "error": "BrokenPipeError(32, 'Broken pipe')"
+  },
+  {
+   "name": "cleanup"
+  }
+ ]
+}
+
+# Last 45 lines of run 3's JSONL protocol log (the crash):
+{"t": "2026-11-06T05:08:13Z", "kind": "send", "method": "Runtime.evaluate", "id": 305, "session": "D10C9C71C5E26CFFA06E2598F0C761B8", "params": {"expression": "!!(document.querySelector('extensions-manager').shadowRoot.querySelector('extensions-item-list').shadowRoot.querySelector('extensions-item#kcdegjncpbijpfdfnmjkihodaoaiaehk').shadowRoot.querySelector('#enableToggle'))", "returnByValue": true, "awaitPromise": false}}
+{"t": "2026-11-06T05:08:13Z", "kind": "reply", "method": "Runtime.evaluate", "id": 305, "reply": {"id": 305, "result": {"result": {"type": "boolean", "value": true}}, "sessionId": "D10C9C71C5E26CFFA06E2598F0C761B8"}}
+{"t": "2026-11-06T05:08:13Z", "kind": "send", "method": "Runtime.evaluate", "id": 306, "session": "D10C9C71C5E26CFFA06E2598F0C761B8", "params": {"expression": "document.querySelector('extensions-manager').shadowRoot.querySelector('extensions-item-list').shadowRoot.querySelector('extensions-item#kcdegjncpbijpfdfnmjkihodaoaiaehk').shadowRoot.querySelector('#enableToggle').click()", "returnByValue": true, "awaitPromise": false}}
+{"t": "2026-11-06T05:08:13Z", "kind": "reply", "method": "Runtime.evaluate", "id": 306, "reply": {"id": 306, "result": {"result": {"type": "undefined"}}, "sessionId": "D10C9C71C5E26CFFA06E2598F0C761B8"}}
+{"t": "2026-11-06T05:08:13Z", "kind": "send", "method": "Runtime.evaluate", "id": 307, "session": "D10C9C71C5E26CFFA06E2598F0C761B8", "params": {"expression": "new Promise(r => chrome.developerPrivate.getExtensionInfo(\"kcdegjncpbijpfdfnmjkihodaoaiaehk\", r))", "returnByValue": true, "awaitPromise": true}}
+{"t": "2026-11-06T05:08:13Z", "kind": "reply", "method": "Runtime.evaluate", "id": 307, "reply": {"id": 307, "result": {"result": {"type": "object", "value": {"canShowReviewPrompt": false, "canUploadAsAccountExtension": false, "commands": [], "dependentExtensions": [], "description": "Ask the assistant to clarify your request before it answers. Works offline: no network calls, no remote code.", "disableReasons": {"blockedByPolicy": false, "corruptInstall": false, "custodianApprovalRequired": false, "disabledByAnotherExtension": false, "parentDisabledPermissions": false, "publishedInStoreRequired": false, "reloading": false, "suspiciousInstall": false, "unsupportedDeveloperExtension": false, 
+{"t": "2026-11-06T05:08:13Z", "kind": "send", "method": "Target.createTarget", "id": 308, "session": null, "params": {"url": "http://127.0.0.1:50668/tbs_fixture.html?tab=5", "newWindow": false}}
+{"t": "2026-11-06T05:08:13Z", "kind": "event", "method": "Target.targetCreated", "session": null, "params": {"targetInfo": {"targetId": "AC02D16641D5D24861FF2D6FB71DB7A7", "type": "page", "title": "", "url": "http://127.0.0.1:50668/tbs_fixture.html?tab=5", "attached": false, "canAccessOpener": false, "browserContextId": "939DB5659B2805017636211593B9F702"}}}
+{"t": "2026-11-06T05:08:13Z", "kind": "event", "method": "Target.targetInfoChanged", "session": null, "params": {"targetInfo": {"targetId": "AC02D16641D5D24861FF2D6FB71DB7A7", "type": "page", "title": "", "url": "http://127.0.0.1:50668/tbs_fixture.html?tab=5", "attached": true, "canAccessOpener": false, "browserContextId": "939DB5659B2805017636211593B9F702"}}}
+{"t": "2026-11-06T05:08:13Z", "kind": "send-auto", "method": "Network.enable", "id": 309, "session": "980E99B29F064A81C01A09E0FCE97D9F"}
+{"t": "2026-11-06T05:08:13Z", "kind": "send-auto", "method": "Runtime.enable", "id": 310, "session": "980E99B29F064A81C01A09E0FCE97D9F"}
+{"t": "2026-11-06T05:08:13Z", "kind": "send-auto", "method": "Log.enable", "id": 311, "session": "980E99B29F064A81C01A09E0FCE97D9F"}
+{"t": "2026-11-06T05:08:13Z", "kind": "send-auto", "method": "Runtime.runIfWaitingForDebugger", "id": 312, "session": "980E99B29F064A81C01A09E0FCE97D9F"}
+{"t": "2026-11-06T05:08:13Z", "kind": "event", "method": "Target.attachedToTarget", "session": null, "params": {"sessionId": "980E99B29F064A81C01A09E0FCE97D9F", "targetInfo": {"targetId": "AC02D16641D5D24861FF2D6FB71DB7A7", "type": "page", "title": "", "url": "http://127.0.0.1:50668/tbs_fixture.html?tab=5", "attached": true, "canAccessOpener": false, "browserContextId": "939DB5659B2805017636211593B9F702"}, "waitingForDebugger": true}}
+{"t": "2026-11-06T05:08:13Z", "kind": "reply", "method": "Target.createTarget", "id": 308, "reply": {"id": 308, "result": {"targetId": "AC02D16641D5D24861FF2D6FB71DB7A7"}}}
+{"t": "2026-11-06T05:08:13Z", "kind": "send", "method": "Runtime.evaluate", "id": 313, "session": "980E99B29F064A81C01A09E0FCE97D9F", "params": {"expression": "[document.readyState, location.href]", "returnByValue": true, "awaitPromise": false}}
+{"t": "2026-11-06T05:08:13Z", "kind": "event", "method": "Target.targetInfoChanged", "session": null, "params": {"targetInfo": {"targetId": "AC02D16641D5D24861FF2D6FB71DB7A7", "type": "page", "title": "127.0.0.1:50668/tbs_fixture.html?tab=5", "url": "http://127.0.0.1:50668/tbs_fixture.html?tab=5", "attached": true, "canAccessOpener": false, "browserContextId": "939DB5659B2805017636211593B9F702"}}}
+{"t": "2026-11-06T05:08:13Z", "kind": "reply", "method": "Runtime.evaluate", "id": 313, "reply": {"id": 313, "result": {"result": {"type": "object", "value": ["loading", "http://127.0.0.1:50668/tbs_fixture.html?tab=5"]}}, "sessionId": "980E99B29F064A81C01A09E0FCE97D9F"}}
+{"t": "2026-11-06T05:08:13Z", "kind": "send", "method": "Runtime.evaluate", "id": 314, "session": "980E99B29F064A81C01A09E0FCE97D9F", "params": {"expression": "[document.readyState, location.href]", "returnByValue": true, "awaitPromise": false}}
+{"t": "2026-11-06T05:08:13Z", "kind": "reply", "method": "Runtime.evaluate", "id": 314, "reply": {"id": 314, "result": {"result": {"type": "object", "value": ["complete", "http://127.0.0.1:50668/tbs_fixture.html?tab=5"]}}, "sessionId": "980E99B29F064A81C01A09E0FCE97D9F"}}
+{"t": "2026-11-06T05:08:13Z", "kind": "send", "method": "Runtime.evaluate", "id": 315, "session": "980E99B29F064A81C01A09E0FCE97D9F", "params": {"expression": "(() => { const e = document.getElementById('plain'); if (e.tagName === 'TEXTAREA') e.value = ''; else e.textContent = ''; })()", "returnByValue": true, "awaitPromise": false}}
+{"t": "2026-11-06T05:08:13Z", "kind": "reply", "method": "Runtime.evaluate", "id": 315, "reply": {"id": 315, "result": {"result": {"type": "undefined"}}, "sessionId": "980E99B29F064A81C01A09E0FCE97D9F"}}
+{"t": "2026-11-06T05:08:13Z", "kind": "send", "method": "Runtime.evaluate", "id": 316, "session": "980E99B29F064A81C01A09E0FCE97D9F", "params": {"expression": "(() => { const e = document.querySelector(\"#plain\"); if (!e) return null; e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height}; })()", "returnByValue": true, "awaitPromise": false}}
+{"t": "2026-11-06T05:08:13Z", "kind": "reply", "method": "Runtime.evaluate", "id": 316, "reply": {"id": 316, "result": {"result": {"type": "object", "value": {"x": 300, "y": 161.875, "w": 584, "h": 96}}}, "sessionId": "980E99B29F064A81C01A09E0FCE97D9F"}}
+{"t": "2026-11-06T05:08:13Z", "kind": "send", "method": "Input.dispatchMouseEvent", "id": 317, "session": "980E99B29F064A81C01A09E0FCE97D9F", "params": {"type": "mouseMoved", "x": 300, "y": 161.875}}
+{"t": "2026-11-06T05:08:13Z", "kind": "reply", "method": "Input.dispatchMouseEvent", "id": 317, "reply": {"id": 317, "result": {}, "sessionId": "980E99B29F064A81C01A09E0FCE97D9F"}}
+{"t": "2026-11-06T05:08:13Z", "kind": "send", "method": "Input.dispatchMouseEvent", "id": 318, "session": "980E99B29F064A81C01A09E0FCE97D9F", "params": {"type": "mousePressed", "x": 300, "y": 161.875, "button": "left", "clickCount": 1}}
+{"t": "2026-11-06T05:08:13Z", "kind": "reply", "method": "Input.dispatchMouseEvent", "id": 318, "reply": {"id": 318, "result": {}, "sessionId": "980E99B29F064A81C01A09E0FCE97D9F"}}
+{"t": "2026-11-06T05:08:13Z", "kind": "send", "method": "Input.dispatchMouseEvent", "id": 319, "session": "980E99B29F064A81C01A09E0FCE97D9F", "params": {"type": "mouseReleased", "x": 300, "y": 161.875, "button": "left", "clickCount": 1}}
+{"t": "2026-11-06T05:08:13Z", "kind": "reply", "method": "Input.dispatchMouseEvent", "id": 319, "reply": {"id": 319, "result": {}, "sessionId": "980E99B29F064A81C01A09E0FCE97D9F"}}
+{"t": "2026-11-06T05:08:13Z", "kind": "send", "method": "Input.insertText", "id": 320, "session": "980E99B29F064A81C01A09E0FCE97D9F", "params": {"text": "Make the export faster and use the budget we agreed."}}
+{"t": "2026-11-06T05:08:13Z", "kind": "reply", "method": "Input.insertText", "id": 320, "reply": {"id": 320, "result": {}, "sessionId": "980E99B29F064A81C01A09E0FCE97D9F"}}
+{"t": "2026-11-06T05:08:13Z", "kind": "send", "method": "Target.getTargetInfo", "id": 321, "session": null, "params": {"targetId": "AC02D16641D5D24861FF2D6FB71DB7A7"}}
+{"t": "2026-11-06T05:08:13Z", "kind": "reply", "method": "Target.getTargetInfo", "id": 321, "reply": {"id": 321, "result": {"targetInfo": {"targetId": "AC02D16641D5D24861FF2D6FB71DB7A7", "type": "page", "title": "Think Before Speak: test page", "url": "http://127.0.0.1:50668/tbs_fixture.html?tab=5", "attached": true, "canAccessOpener": false, "browserContextId": "939DB5659B2805017636211593B9F702"}}}}
+{"t": "2026-11-06T05:08:13Z", "kind": "send", "method": "Target.getTargets", "id": 322, "session": null, "params": {"filter": [{"type": "tab"}]}}
+{"t": "2026-11-06T05:08:13Z", "kind": "reply", "method": "Target.getTargets", "id": 322, "reply": {"id": 322, "result": {"targetInfos": [{"targetId": "E4649AC3E237B7B047211DB310E824F0", "type": "tab", "title": "about:blank", "url": "about:blank", "attached": false, "canAccessOpener": false, "browserContextId": "939DB5659B2805017636211593B9F702", "embedderData": {"tabActive": false, "tabPinned": false, "tabStripIndex": 0}}, {"targetId": "F2653DAB80766B13BD7DF09D7B0FF939", "type": "tab", "title": "Think Before Speak: test page", "url": "http://127.0.0.1:50668/tbs_fixture.html?tab=5", "attached": false, "canAccessOpener": false, "browserContextId": "939DB5659B2805017636211593B9F702", "embedderD
+{"t": "2026-11-06T05:08:13Z", "kind": "send", "method": "Extensions.triggerAction", "id": 323, "session": null, "params": {"id": "kcdegjncpbijpfdfnmjkihodaoaiaehk", "targetId": "F2653DAB80766B13BD7DF09D7B0FF939"}}
+{"t": "2026-11-06T05:08:14Z", "kind": "send", "method": "Target.getTargets", "id": 324, "session": null, "params": {}}
+{"t": "2026-11-06T05:08:14Z", "kind": "step", "step": "7 disable restores ordinary behaviour", "outcome": "UNKNOWN", "evidence": {"error": "BrokenPipeError(32, 'Broken pipe')", "trace": "Traceback (most recent call last):\n  File \"/private/tmp/claude-501/-Users-user-Think-Before-Speak/06973bac-e110-4601-adb4-f38e456658af/scratchpad/wt/jsbrowser/research/experiments/C05/js/chrome_smoke.py\", line 759, in step7\n    popups = [t for t in self.cdp.send(\"Target.getTargets\")[\"targetInfos\"]\n                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/claude-501/-Users-user-Think-Before-Speak/06973bac-e110-4601-adb4-f38e456658af/scratchpad/wt/jsbrowser/research/experiment
+{"t": "2026-11-06T05:08:14Z", "kind": "send", "method": "Extensions.loadUnpacked", "id": 325, "session": null, "params": {"path": "/private/tmp/claude-501/-Users-user-Think-Before-Speak/06973bac-e110-4601-adb4-f38e456658af/scratchpad/jsb/smoke-20261106T050803Z/with_pycache"}}
+{"t": "2026-11-06T05:08:14Z", "kind": "observation", "name": "load unpacked with __pycache__", "data": {"error": "BrokenPipeError(32, 'Broken pipe')"}}
+{"t": "2026-11-06T05:08:14Z", "kind": "send", "method": "Browser.close", "id": 326, "session": null, "params": {}}
+{"t": "2026-11-06T05:08:14Z", "kind": "note", "text": "Browser.close: [Errno 32] Broken pipe"}
+{"t": "2026-11-06T05:08:16Z", "kind": "observation", "name": "cleanup", "data": {"chrome_exit": -11, "leftover_chrome_pids": [], "server_requests": ["05:08:04 \"GET /tbs_fixture.html?tab=1 HTTP/1.1\" 200 -", "05:08:04 code 404, message File not found", "05:08:04 \"GET /favicon.ico HTTP/1.1\" 404 -", "05:08:04 \"GET /tbs_fixture.html?tab=2 HTTP/1.1\" 200 -", "05:08:05 \"GET /tbs_fixture.html?tab=2 HTTP/1.1\" 304 -", "05:08:06 \"GET /tbs_fixture.html?tab=2 HTTP/1.1\" 304 -", "05:08:07 \"GET /tbs_fixture.html?tab=3 HTTP/1.1\" 200 -", "05:08:08 \"GET /tbs_fixture.html?tab=4 HTTP/1.1\" 200 -", "05:08:13 \"GET /tbs_fixture.html?tab=5 HTTP/1.1\" 200 -"]}}
+{"t": "2026-11-06T05:08:16Z", "kind": "summary", "steps": {"1 load": "PASS", "2 open fixture": "PASS", "3 enter message": "PASS", "4 invoke": "PASS", "5 preview correct": "PASS", "6 user keeps control of sending": "PASS", "7 disable restores ordinary behaviour": "UNKNOWN"}, "observations": [{"name": "browser"}, {"name": "contenteditable + clarify first", "result": "PASS", "status": "Added. Read it over, then send."}, {"name": "no focus", "result": "PASS", "status": "No message box has focus. Click in the box, then try again."}, {"name": "pasted text", "result": "PASS", "status": "3 question(s). Answer any that apply, then add the answers to your message."}, {"name": "route: popup.html as a t

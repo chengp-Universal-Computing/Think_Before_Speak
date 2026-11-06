@@ -1,0 +1,40 @@
+# Raw log: JavaScript parity runs (Cycle 05, c05/js-browser)
+# NODE=/private/tmp/claude-501/-Users-user-Think-Before-Speak/06973bac-e110-4601-adb4-f38e456658af/scratchpad/node/node-v24.22.2-darwin-x64/bin/node
+# JSC=/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc
+$ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-11-06T04:54:40Z
+$ git rev-parse HEAD; git status --porcelain | wc -l
+85dbf86178a8015739b4e848077566822002009d
+       1
+$ sw_vers; uname -m
+ProductName:		macOS
+ProductVersion:		15.8.1
+BuildVersion:		24H32
+x86_64
+$ $NODE --version
+v24.22.2
+exit=0
+$ $NODE -p 'process.versions.v8'
+13.6.233.17-node.63
+$ shasum -a 256 $NODE
+bdcd4500054d48c9ec6058706795d91cac83e3e3eaced218434294d8f2fbf7fa  $NODE
+$ shasum -a 256 $JSC
+dfd7a12e459c0487f30c09714beb80b54a3ade6ef8321ed633eb18af9df66cea  $JSC
+$ defaults read /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Resources/Info.plist CFBundleVersion
+20621.3.11.11.3
+$ defaults read /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Resources/Info.plist CFBundleShortVersionString
+20621
+$ shasum -a 256 tests/js/*.js extension/*.js extension/generated/*.js
+90698ff0cb1bf9c441db9e36d06c98326f9d6af78db1b2e4091c957cd11f3367  tests/js/det_v2p_cases.js
+2829a0f2e7746cc8b24f02137e058a6e1c7e5d5444aac755ff33ca8f2f8f298b  tests/js/det_v2p_parity.js
+ad7532780668cfd92192beefc5563149a299e6ae0c66e51efc4d59e6a01863ea  extension/det_v2p.js
+468dcc0757073c3f16475c33f7a5419d291dc6a397c074d1629ecc1907dfb032  extension/popup.js
+0af76edf7f2d4a8f05dfc12b6990ed9e32d43c8d00bee557db049380393cc596  extension/generated/tbs_data.js
+$ $NODE tests/js/det_v2p_parity.js
+det_v2p parity: 415/415 equal
+exit=0
+$ $JSC -m tests/js/det_v2p_parity.js
+det_v2p parity: 415/415 equal
+exit=0
+$ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-11-06T04:54:41Z

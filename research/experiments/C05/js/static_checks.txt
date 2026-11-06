@@ -1,0 +1,57 @@
+$ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-11-06T04:58:08Z
+$ python3 research/experiments/C05/js/static_checks.py --node $NODE
+== 1. JavaScript syntax (each file parsed as an ES module by node --check on a .mjs copy)
+node: v24.22.2
+PASS syntax extension/det_v2p.js (exit 0) 
+PASS syntax extension/generated/tbs_data.js (exit 0) 
+PASS syntax extension/popup.js (exit 0) 
+PASS syntax tests/js/det_v2p_cases.js (exit 0) 
+PASS syntax tests/js/det_v2p_parity.js (exit 0) 
+PASS negative control: a deliberate syntax error is rejected (exit 1)
+== 2. manifest.json
+keys: ['action', 'commands', 'description', 'manifest_version', 'minimum_chrome_version', 'name', 'permissions', 'version']
+PASS manifest_version is 3
+PASS only expected top-level keys (extra: [])
+PASS version '0.1.0' is 1-4 dot-separated integers
+PASS name 'Think Before Speak (prototype)' (<= 75 chars)
+PASS description length 109 (<= 132 chars, Web Store limit)
+PASS minimum_chrome_version '102'
+PASS permissions ['activeTab', 'scripting']
+PASS no host_permissions
+PASS no optional_host_permissions
+PASS no optional_permissions
+PASS no content_scripts
+PASS no background
+PASS no web_accessible_resources
+PASS no externally_connectable
+PASS no content_security_policy
+PASS no update_url
+PASS no key
+commands: {"_execute_action": {"suggested_key": {"default": "Ctrl+Shift+Y", "mac": "Command+Shift+Y"}, "description": "Open Think Before Speak"}}
+PASS command _execute_action default=Ctrl+Shift+Y
+PASS command _execute_action mac=Command+Shift+Y
+icons: None action.default_icon: None (none declared: Chrome draws a default letter icon; cosmetic, not an error)
+== 3. files the extension needs at runtime (manifest -> popup.html -> imports)
+PASS present det_v2p.js sha256=ad7532780668cfd92192beefc5563149a299e6ae0c66e51efc4d59e6a01863ea
+PASS present generated/tbs_data.js sha256=0af76edf7f2d4a8f05dfc12b6990ed9e32d43c8d00bee557db049380393cc596
+PASS present manifest.json sha256=135d08f89eb63c749e876082f759b688661715842dcb681bd7a86f654a405e3b
+PASS present popup.css sha256=3694f361afe015b91bf98da9eed0cc89b4c92be7200a9bccaa5251003f48c5d9
+PASS present popup.html sha256=675f62e8f14506e9c3f249149b2007a5c840d541d9db86ecc3177cc67eaaf29a
+PASS present popup.js sha256=468dcc0757073c3f16475c33f7a5419d291dc6a397c074d1629ecc1907dfb032
+not shipped: ['INSTALL.md', 'test_page.html']
+== 4. no remote code or network APIs (every file in extension/ except INSTALL.md and test_page.html)
+PASS scan det_v2p.js: no matches
+PASS scan generated/tbs_data.js: no matches
+PASS scan manifest.json: no matches
+PASS scan popup.css: no matches
+PASS scan popup.html: no matches
+PASS scan popup.js: no matches
+test_page.html (fixture, not shipped): no matches
+== 5. generated/tbs_data.js equals a fresh export
+fresh export sha256: 0af76edf7f2d4a8f05dfc12b6990ed9e32d43c8d00bee557db049380393cc596
+committed    sha256: 0af76edf7f2d4a8f05dfc12b6990ed9e32d43c8d00bee557db049380393cc596
+PASS committed data equals the fresh export
+PASS python3 -m tbs.extension_export --check -> exit 0: ok
+== 0 failure(s)
+exit=0
