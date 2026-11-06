@@ -179,3 +179,18 @@ place and before the final report was appended (`gates_check.txt`). All 5 gates 
 No test reads `reports/CYCLE_05_STABILIZATION.md` or `reports/INDEPENDENT_REVIEW_C05.md` in the real
 repository. A search of `tests/` finds the cycle report's name only in `tests/test_runner_v2.py`
 line 286, which reads a temporary repository's copy. The runner gates the committed tree again.
+
+## Note (added by runner session 12, 2026-11-06; the text above is unchanged)
+
+The `final-report-post` check (`research/review/c05/final-report-post/REVIEW.md`) found these gaps in
+this README, among others:
+- **M6:** §6 (line 162) comes before §5 (line 171). Nothing is renumbered.
+- **M2:** line 98 says the draft was started "from about 15:22Z", and the cycle report's work-log
+  entry says "from about 15:23Z". No committed output shows either time, so read both as about 15:22Z
+  to 15:23Z.
+- **M1:** §4 (lines 154 to 155) gives the review's summary as "appended at 15:51:24Z" and leaves out an
+  edit made after that append: one sentence added at the start of the summary's first bullet. At
+  `166aa43`, `reports/INDEPENDENT_REVIEW_C05.md` is 74,347 bytes, sha256 `f5a2fae3…5b0a`
+  (`research/experiments/C05/session12/source_checks.out`).
+
+The answers to all seven findings are at the end of `reports/CYCLE_05_STABILIZATION.md`.

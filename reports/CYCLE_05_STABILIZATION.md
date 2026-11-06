@@ -1029,3 +1029,101 @@ Remaining time or tokens are not a reason for this recommendation. At 15:49:39Z 
 - **The exact changes** between the text the Reviewer read and this text are in
   `research/review/c05/final-report/post_review.diff`. **They have had no check of their own.**
 - **The acceptance matrix and the recommendation are unchanged by the check.**
+
+### The check of the post-review changes (added by runner session 12, 2026-11-06)
+
+- **The check.** A fresh Claude context (topic `final-report-post`) checked what had no check of its
+  own:
+  - `research/review/c05/final-report/post_review.diff`;
+  - the subsection above;
+  - session 11's README §4 to §6;
+  - the `final-report` summary in `reports/INDEPENDENT_REVIEW_C05.md`;
+  - this file as a change from `8e4b28f`.
+- **How it ran.**
+  - The clean copy was `git archive` of `166aa43`, session 11's commit: 1,605 files, none missing,
+    different or extra.
+  - Its brief, `research/review/c05/final-report-post/BRIEF.md`, was hashed with the common brief and
+    both patches at 16:12:25Z (`research/experiments/C05/session12/brief_hashes.txt`).
+  - The Reviewer printed matching hashes at 16:12:43Z and finished at 16:19:55Z.
+  - Its reply is `research/review/c05/final-report-post/REVIEW.md`: the reply plus one final newline,
+    which the saving script added. The supporting files its §5 lists are in `scratch/` beside it; the
+    rest of its scratch (its rebuilt trees, copies of committed files and mutants) is not.
+- **Outcome: UNKNOWN**, with M1 to M7 all low. N1 (the tree after the review) and N2 (the diff and
+  the append) PASS. N3, N4 and N5 FAIL, on low findings only. What holds:
+  - `post_review.diff` is exactly the change from the text the `final-report` Reviewer read to the
+    committed text: its body is byte-identical to the Reviewer's own `git diff --no-index -U2`.
+  - This file is `8e4b28f`'s report followed by 367 added lines, with no HTML comment opener. The
+    Reviewer's negative controls (one edited byte, one appended comment) were caught.
+  - After the review, every other change was lines appended, a new file or the token ledger, with one
+    exception: session 11's own README, where §4's heading and a placeholder line were replaced (N1).
+  - All ten gate outcomes and the recommendation are the same before and after the changes, and
+    nothing proposed is called approved (N5).
+- **Answers.** Session 12 checked each finding against its source before answering it. Its script
+  rebuilt the reviewed tree itself (`research/experiments/C05/session12/source_checks.out`,
+  16:25:04Z).
+  - **M1:** `reports/INDEPENDENT_REVIEW_C05.md` was edited in place after its recorded append, and no
+    record said so.
+    - `append_notes.out` line 5 (15:51:24Z) gives 74,270 bytes, 987 lines and sha256 `4064c7e4…9f53`.
+      The reviewed file plus the appended notes reproduce this exactly.
+    - The committed file is 74,347 bytes, 988 lines, sha256 `f5a2fae3…5b0a`.
+    - The one change is a sentence at the start of the `final-report` summary's first bullet (its line
+      951): "Unlike the check above, this one covers text that session 11 wrote itself." The sentence
+      is true: the check above it covers session 10's answers.
+    - `append_notes.out` stays as it is, and a note at the end of that file records the edit.
+  - **M2:** an unlisted change of the draft's start time.
+    - The work-log entry above says the draft was started "from about 15:23Z". The draft the Reviewer
+      read, and session 11's README (line 98), say "about 15:22Z". The change was not among the edits
+      the check record lists.
+    - No committed output shows either time, and the birth times of session 11's scratch files
+      (15:34:38Z and later) are later than both. So the time is UNKNOWN to the minute: read both as
+      "about 15:22Z to 15:23Z".
+  - **M3:** read G01's sentence on the changes since `1087174` as its source gives them
+    (`research/experiments/C05/session11/history_diff_1087174_8e4b28f.out`). 356 paths changed and
+    none was deleted:
+    - 336 were added;
+    - 11 had lines appended (the records and the two ledgers);
+    - 2 test modules had lines inserted (`tests/test_selected_fact_set.py`, `tests/test_vnext_harness.py`);
+    - 7 were edited (the 2 benchmark modules and the 5 review briefs).
+
+    G01 is unchanged, because the inserted lines are test code under development, not a historical
+    record.
+  - **M4:** the §14 table's L8 cell ties "2 claims" to the three figures alone. Ledger F8, the finding
+    behind L8's "2 not supported", names two things:
+    - the probe's three token figures (196,410, 152,124 and 56,901);
+    - the run they are said to come from (05:07:48Z to 05:08:32Z).
+
+    Read the cell as "L8 FAIL: claims not supported by the file they cite (ledger F8: the probe's
+    three token figures and the run they are said to come from)". The committed probe records a later
+    run, 06:13:46Z to 06:14:42Z, with 178,785, 133,206 and 58,201. The addendum
+    (`reports/TOKEN_LEDGER_AUDIT.md` lines 171 to 178) gives both the later run and its figures.
+  - **M5:** the check record above says the files the `final-report` Reviewer named are in `scratch/`
+    beside it. These were not copied:
+    - its two mutated copies of the draft (`mut_edit.md`, `mut_comment.md`);
+    - its copies of committed files (`cycle_base.md` and the folder `base/`).
+
+    Session 11's README (§4) and the summary in `reports/INDEPENDENT_REVIEW_C05.md` say so.
+  - **M6:** session 11's README has §6 (line 162) before §5 (line 171). Nothing is renumbered; a note at
+    the end of that README says so.
+  - **M7:** the fourth fact under "Why not NO-GO" rests on snapshots, not on a check covering the run.
+    Read it as: no link, FIFO or directory in place of an agent file at two times.
+    - At 15:36:08Z: session 11, `agent_files_check.txt`.
+    - At 16:25:04Z: session 12, `source_checks.out`. No link or FIFO was in the working tree, and the
+      four agent files present were regular files with one link each.
+
+    For directories there is also indirect evidence:
+    - a directory at `commit_message.txt`, `handoff.md`, `handoff.json` or `REQUEST_FINISH` stops the
+      runner's dispatch (the per-path results in `research/review/c05/p02/scratch/probe_events_base.out`);
+    - `orchestrator/state/runner/runner.log` shows sessions 1 to 11 integrated and pushed, each push
+      verified, and sessions 2 to 12 started.
+
+    Nothing shows the state at other times for links or FIFOs.
+- **No outcome in the acceptance matrix changes, and the recommendation stays CONDITIONAL GO.**
+  - M1 to M7 concern records and wording.
+  - M3 concerns test code, not historical records (G01).
+  - M7 narrows what the fourth fact under "Why not NO-GO" shows. The first fact (no planted file)
+    also rests on snapshots, the ones the G08 row lists. The reason the recommendation gives first
+    stands: every FAIL rests on a reproduced defect with a described fix, and the blockers name them.
+- **These answers have had no check of their own.**
+- **The close.** No useful work is left in the cycle, so session 12 wrote its reason to
+  `orchestrator/state/REQUEST_FINISH` before finishing. The runner then checkpoints, appends its record
+  block after this section, pushes and tags (`research/experiments/C05/session12/README.md`).

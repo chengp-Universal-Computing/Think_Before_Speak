@@ -986,3 +986,51 @@ this check covers.
   `research/review/c05/final-report/post_review.diff`. They have had no check of their own: that is
   the last session's to do.
 - **No outcome in the acceptance matrix, and not the recommendation, changes.**
+
+## Final phase, continued: the check of session 11's post-review changes (added by runner session 12, 2026-11-06; the text above is unchanged)
+
+Commands and checks: `research/experiments/C05/session12/README.md`. Session 12 wrote none of the text
+this check covers.
+
+### `final-report-post` (session 11's changes after the `final-report` review): UNKNOWN
+
+- **How it ran.** One fresh general-purpose Agent-tool context reviewed `git archive 166aa43` (session
+  11's commit). Session 12 checked that copy: 1,605 files, none missing, different or extra.
+  - The brief is `research/review/c05/final-report-post/BRIEF.md`. Session 12 hashed it with the
+    common brief and the two patches at 16:12:25Z
+    (`research/experiments/C05/session12/brief_hashes.txt`).
+  - The Reviewer printed matching hashes at 16:12:43Z and finished at 16:19:55Z. The Agent tool
+    reported 473,303 ms, 39 tool uses and 115,957 tokens; no committed output holds these figures.
+  - The reply is saved as `research/review/c05/final-report-post/REVIEW.md`: 10,578 characters plus
+    one final newline, which the saving script added. The supporting files its §5 lists are in
+    `scratch/` beside it.
+- **What holds:**
+  - N1: after the reviewed patch, every change was one of four kinds: a change to the cycle report,
+    lines appended to another file, one of 16 new files, or the token ledger. The one exception is
+    session 11's own README, where §4's heading and a placeholder line were replaced.
+  - N2: `post_review.diff` is exactly the change from the reviewed text to the committed text. The
+    cycle report is `8e4b28f`'s followed by 367 added lines, with no HTML comment opener.
+  - N5: the ten gate outcomes and the recommendation are the same before and after the changes, and
+    nothing proposed is called approved.
+- **M1 to M7, all low.** N3, N4 and N5 FAIL, on low findings only.
+  - M1: this file's `final-report` summary was edited in place after its recorded append.
+  - M2: an unlisted change of the draft's start time (from about 15:22Z to about 15:23Z).
+  - M3: G01's sentence on the changes since `1087174` leaves out the 2 test modules with lines
+    inserted and the 336 added files.
+  - M4: the L8 cell ties 2 claims to three figures, and leaves out the run that ledger F8 also names.
+  - M5: "the files it named are in `scratch/`" leaves out the ones that were not copied.
+  - M6: session 11's README has §6 before §5.
+  - M7: the fourth fact under "Why not NO-GO" rests on one snapshot.
+- **Answers.** Each was checked against its source first. They are in the subsection "The check of
+  the post-review changes" at the end of `reports/CYCLE_05_STABILIZATION.md`.
+  - **M1, here:**
+    - The `final-report` summary above (from its heading at line 949) is not the text that
+      `research/experiments/C05/session11/append_notes.out` line 5 records (74,270 bytes, sha256
+      `4064c7e4…9f53`).
+    - After that append, session 11 added one sentence at the start of the summary's first bullet:
+      "Unlike the check above, this one covers text that session 11 wrote itself." The sentence is
+      true.
+    - At `166aa43` this file is 74,347 bytes, 988 lines, sha256 `f5a2fae3…5b0a`
+      (`research/experiments/C05/session12/source_checks.out`).
+  - M2 and M6: a note at the end of session 11's README.
+- **No outcome in the acceptance matrix, and not the recommendation, changes.**
