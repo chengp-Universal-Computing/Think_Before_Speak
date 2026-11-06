@@ -42,6 +42,21 @@ def git(cwd: Path, *args: str) -> str:
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
 
 
+def call_row(result: dict, session_id: str, model: str, what: str) -> dict:
+    """One call_costs row for a real ``claude -p`` session (research/experiments/call_costs.py counts
+    ``rows[]``): cost from the result's ``total_cost_usd`` (a list-price estimate), input counted with
+    the cache as the EXP drivers did (input + cache writes + cache reads), output from ``modelUsage``."""
+    mu = (result or {}).get("modelUsage") or {}
+    inp = sum(int(u.get(k) or 0) for u in mu.values() for k in ("inputTokens", "cacheCreationInputTokens",
+                                                                 "cacheReadInputTokens"))
+    out = sum(int(u.get("outputTokens") or 0) for u in mu.values())
+    cost = result.get("total_cost_usd") if result else None
+    return {"what": what, "session_id": session_id, "model": model,
+            "cost_usd": float(cost) if isinstance(cost, (int, float)) else 0.0,
+            "input_tokens": inp, "output_tokens": out,
+            "error": None if result and not result.get("is_error") else "no result or an error result"}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--json", type=Path, required=True)
@@ -96,6 +111,11 @@ def main(argv: list[str] | None = None) -> int:
         head = git(clone, "rev-parse", "HEAD")
         remote_head = git(remote, "rev-parse", f"refs/heads/{branch}")
         files = git(clone, "show", "--name-only", "--format=", "HEAD").splitlines()
+        from orchestrator.usage_sources import results as _results
+        agent_out = (clone / "orchestrator/state/runner/agent/s0001/stdout.jsonl").read_text(errors="replace")
+        found = _results(agent_out)
+        out["rows"] = [call_row(found[-1] if found else {}, s1.get("session_id") or "", a.model,
+                                "e2e smoke: one session through the runner")]
         suite = clone / "orchestrator/state/c05_suite.txt"
         suite_tail = suite.read_text(errors="replace").strip().splitlines()[-3:] if suite.exists() else []
         settings = sorted((tmp / "trusted").rglob("agent_settings.json"))

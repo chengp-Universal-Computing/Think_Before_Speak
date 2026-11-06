@@ -55,6 +55,8 @@ def job(config: Path, repo: Path = REPO, python: str | None = None, home: Path |
         "ProgramArguments": [python, "-m", "orchestrator", "--repo", str(repo), "--config", str(config), "run"],
         "WorkingDirectory": str(repo),
         "EnvironmentVariables": {"PATH": path, "HOME": str(home), "LANG": "en_US.UTF-8", "PYTHONUNBUFFERED": "1",
+                                 "TMPDIR": os.environ.get("TMPDIR") or "/tmp", "SHELL": os.environ.get("SHELL") or "/bin/zsh",
+                                 "USER": os.environ.get("USER") or home.name, "LOGNAME": os.environ.get("USER") or home.name,
                                  "TBS_SUPERVISOR": f"launchd:{LABEL}"},
         "RunAtLoad": True,
         "KeepAlive": {"Crashed": True},

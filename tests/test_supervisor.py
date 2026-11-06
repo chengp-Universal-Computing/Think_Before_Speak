@@ -20,6 +20,8 @@ class Job(unittest.TestCase):
         path = j["EnvironmentVariables"]["PATH"].split(":")
         self.assertEqual(path[:2], ["/h/.local/bin", "/usr/local/bin"])
         self.assertNotIn("ANTHROPIC_API_KEY", j["EnvironmentVariables"])
+        for k in ("TMPDIR", "SHELL", "USER", "HOME", "LANG"):  # the agent's Bash, sandbox and temp files need them
+            self.assertTrue(j["EnvironmentVariables"][k], k)
         self.assertEqual(j["StandardOutPath"], "/r/orchestrator/state/runner/runner.log")
         plistlib.loads(plistlib.dumps(j))  # a valid plist
 
