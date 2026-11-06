@@ -307,3 +307,48 @@ records cite above stay valid.
 - **Acceptance matrix:** no outcome changes in session 4. The matrix after the reviews (above) still
   holds. G05's records stay UNKNOWN until a Reviewer checks session 3's dispositions and AUDIT-0002;
   G09 is PENDING; G10 is UNKNOWN until the benchmark preregistration exists.
+- **Session 5** (from 08:34:45Z; limit 10:04:45Z): objective 4's deterministic benchmark
+  infrastructure, PROPOSED and PENDING the founder. Stdlib only, no model calls, no benchmark data
+  read or written, no benchmark run.
+  - `research/benchmarks/selected_fact_set.py` holds the Selected Fact Set of
+    `research/proposals/CONTEXT_SELECTION_VNEXT.md` §4.1 as schema `tbs.sfs/0.1`. It provides:
+    - the schema and §4.2's deterministic checks;
+    - an input domain for rendered text that refuses every line break `str.splitlines` knows
+      (U+2028 and U+2029 included), every control character and every invisible format character,
+      the lesson of the values 0.2 F1 defect;
+    - exact span checks and a canonical digest;
+    - arm C (prose) and arm D (a `tbs.packet/0.2` built by the product's `packet02.build`), both
+      rendered from one set;
+    - the C/D fact-identity check. It reads the facts back from the delivered texts alone and
+      requires both to equal the set's facts, in order, with nothing added.
+  - `research/benchmarks/vnext_harness.py` provides:
+    - arm assembly for A to D (B only when a summary text is supplied, since it needs a model call);
+    - a seeded assignment from SHA-256 ranks and a Williams design, balanced for slot and
+      carryover, which does not depend on the Python version, with a verifier;
+    - dataset manifests with a verifier;
+    - a CLI.
+  - Tests: `tests/test_selected_fact_set.py` and `tests/test_vnext_harness.py`, 101 OK at the end.
+  - A diagnostic smoke test without model calls passed on the synthetic test example. Commands and
+    outputs: `research/experiments/C05/session05/README.md`. The choices the code makes where the
+    proposal is open are listed in its docstring as decisions for the founder.
+  - **A fresh-context check** ran on a clean copy (brief hashed before it started;
+    `research/review/c05/session05-infra/`). Its answers: identity soundness FAIL, validation FAIL,
+    canonical hash PASS, assignment PASS, manifests FAIL, tests PASS with gaps.
+  - It reported 20 findings: 1 high, 5 medium, 3 "low to medium" and 11 low.
+    - The high one: a packet's sender and receiver fields could carry text the check did not read.
+      The session had found and fixed it independently while the check ran.
+    - Every finding is answered in the record's §5. 17 are fixed. One was fixed in part at first
+      (F7), and is fixed in full after the second check. Two are recorded for the founder and the
+      preregistration (F17, empty directories; F20, the arms' wording).
+    - The main fix: the identity check now also requires each arm to be byte for byte the canonical
+      rendering of the set.
+  - **A second fresh context checked the fixes** (`research/review/c05/session05-fixcheck/`): 7
+    findings, none high. The two medium ones showed that a derived fact could still skip both source
+    rules. Now only a fact labelled as the sender's inference may go without a source, and values
+    must match as whole tokens. Five low ones are fixed, and one (which invisible characters to
+    refuse) is left to the founder. Answers: the record's §11.
+  - A rerun of the first checker's mutants, with 15 more for the fixes, kills 30 of 33. The 3
+    survivors are redundant guards.
+  - Both were development checks by other contexts of the same model. They are not the cycle's
+    independent review of the infrastructure, which the review phase does.
+  - G10 stays UNKNOWN: it needs the preregistration, which is next.

@@ -1,0 +1,118 @@
+{
+  "schema": "tbs.sfs/0.1",
+  "task_id": "t01",
+  "intent": "Ship the fix.",
+  "facts": [
+    {
+      "id": "release-now",
+      "statement": "The release date is 2026-11-10.",
+      "key": "release date",
+      "value": "2026-11-10",
+      "status": "current",
+      "role": "essential",
+      "source": [
+        {
+          "document": "thread.md",
+          "span": "the release date is now 2026-11-10"
+        }
+      ],
+      "derived_from": [],
+      "uncertain": false,
+      "question": ""
+    },
+    {
+      "id": "release-old",
+      "statement": "The release date was 2026-11-03.",
+      "key": "release date",
+      "value": "2026-11-03",
+      "status": "superseded",
+      "role": "essential",
+      "source": [
+        {
+          "document": "thread.md",
+          "span": "the release date was 2026-11-03"
+        }
+      ],
+      "derived_from": [],
+      "uncertain": false,
+      "question": ""
+    },
+    {
+      "id": "api",
+      "statement": "Do not change the public API.",
+      "key": "",
+      "value": "",
+      "status": "current",
+      "role": "constraint",
+      "source": [
+        {
+          "document": "thread.md",
+          "span": "Do not change the public API."
+        }
+      ],
+      "derived_from": [],
+      "uncertain": false,
+      "question": ""
+    },
+    {
+      "id": "reviewer",
+      "statement": "Dana reviews the fix.",
+      "key": "reviewer",
+      "value": "Dana",
+      "status": "current",
+      "role": "dependency",
+      "source": [
+        {
+          "document": "answers.md",
+          "span": "Dana reviews the fix."
+        }
+      ],
+      "derived_from": [],
+      "uncertain": false,
+      "question": ""
+    },
+    {
+      "id": "days",
+      "statement": "The fix needs about two days.",
+      "key": "",
+      "value": "",
+      "status": "current",
+      "role": "inference",
+      "source": [],
+      "derived_from": [
+        "release-now"
+      ],
+      "uncertain": true,
+      "question": ""
+    },
+    {
+      "id": "approver",
+      "statement": "Who signs off the release is not known.",
+      "key": "approver",
+      "value": "",
+      "status": "unknown",
+      "role": "missing",
+      "source": [],
+      "derived_from": [],
+      "uncertain": false,
+      "question": "Who signs off the release?"
+    },
+    {
+      "id": "weekly",
+      "statement": "The team moved to weekly releases in October.",
+      "key": "",
+      "value": "",
+      "status": "historical",
+      "role": "background",
+      "source": [
+        {
+          "document": "thread.md",
+          "span": "moved to weekly releases in October"
+        }
+      ],
+      "derived_from": [],
+      "uncertain": false,
+      "question": ""
+    }
+  ]
+}
