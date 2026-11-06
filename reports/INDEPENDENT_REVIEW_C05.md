@@ -752,3 +752,148 @@ records the first review covers; it wrote the code change the second one checks.
   session 9 entry, and `fixes3.diff` (the narrow check covered `fixes2.diff`).
 - **For the founder (PENDING).** As listed under `records-s08` F7 above, plus the preregistration's
   new §12 items 27 (arm A's layout) and 28 (the Unicode version).
+
+## Review phase, continued: session 9's work, and runner defect P02 (added by runner session 10, 2026-11-06; the text above is unchanged)
+
+Commands and checks: `research/experiments/C05/session10/README.md`. Session 10 wrote none of the work
+the first two reviews cover. It wrote the answers `fixes4.diff` and the P02 proposal, which the last
+two checks cover.
+
+### How they were run
+
+- **Two independent reviews of session 9's commit `ba8c39c`** (HEAD, pushed and verified at 14:20:16Z
+  by `orchestrator/state/runner/runner.log`), each from its own `git archive` copy, which session 10
+  checked against the commit's 1,417 blobs (none missing, different or extra). Briefs
+  `research/review/c05/records-s09/BRIEF.md` and `research/review/c05/vnext-infra-fixes3/BRIEF.md`,
+  hashed at 14:23:31Z with the common brief (`research/experiments/C05/session10/brief_hashes.txt`);
+  both Reviewers printed matching hashes (14:24:04Z and 14:24:09Z). Two fresh general-purpose
+  Agent-tool contexts, launched in one message. Reading rule as before; neither read a handoff.
+- **Saving.** Each reply was extracted from the Agent tool's transcript by a script that printed only
+  its length, hash and markers. **A correction to the wording of the sections above** (the
+  `records-s09` review's F5, low): the replies of `records-s08`, `vnext-infra-fixes` and its narrow
+  check, called "byte for byte" above, are each the reply plus one final newline, which the saving
+  script adds when a reply has none (the committed files are one character longer than the printed
+  lengths: 17,335, 14,590 and 7,367). Session 10's saves are the same and say so.
+
+### `vnext-infra-fixes3` (the code: `fixes3.diff` and the patch chain): UNKNOWN
+
+- **What holds.** `ec49e32` with `fixes.diff`, `fixes2.diff` and `fixes3.diff` applied gives the five
+  committed files byte for byte, and no other code changed (C1). FY2 and FY3 are answered (C3, C4: the
+  mode-000 test skips with its reason where the file stays readable, and fails under a mutant). The
+  module tests ("Ran 131 tests", OK) and all three mutation checks reproduce session 9's numbers (C5).
+  `fixes3.diff` changed nothing beyond FY1 to FY3 (C6).
+- **F1 (medium).** FY1 was only partly answered: `identity` still raised through the packet JSON. A
+  packet that `packet02.load` accepts, with digests recomputed, whose concept `attributes` is not an
+  object or whose `definition` is not text made `render_markdown` raise `AttributeError` outside the new
+  `try`. It failed closed, and the harness cannot reach it (`assemble` passes only its own rendering).
+  The Reviewer also found the product side: `python3 -m tbs verify` accepts such a file and `tbs
+  render` fails on it (`tbs/packet02.py`), outside this topic.
+- **F2 to F4 (low).** The `RecursionError` arm of FY1's fix was untested (mutant X1 survived); non-text
+  keys and a non-text packet argument raised `TypeError`; `parse_packet`'s docstring claimed a
+  comparison of fields it does not compare.
+- **Answers:** `research/review/c05/vnext-infra-fixes3/fixes4.diff` (sha256 `e3237e0a…23e8`): a type
+  check and a last guard in `parse_packet`, key-type guards, a docstring, five tests (136 tests OK) and
+  a mutation check of 11 mutants, one per new guard plus X1 ("survivors: 0 of 11"); sessions 9, 7 and 5's
+  checks unchanged (0 of 46; 1 of 35, N5; 3 of 33, M20, M22, M29).
+
+### `records-s09` (session 9's records): UNKNOWN
+
+- **What holds.** All seven records only add lines at their ends (B3); nothing proposed is called
+  approved, and the new founder items 27 and 28 are PENDING (B4); every finding is answered or open with
+  a reason (B5); every hash, count and printed time the Reviewer could recompute matches (B2); the
+  AUDIT-0002 correction reproduces at `ba8c39c`, and the whole suite passes with m5 and with m6 in place
+  ("Ran 1585 tests ... OK (skipped=1)"), so nothing repeatable protects the note (B6); the G01 and G10
+  statements each give one outcome with supporting evidence (B8).
+- **F1 to F5 (all low):** AUDIT-0002's "the right before file" is not named (against `13062db`, m5 and
+  m6 pass the hand check); the cycle report's session 9 entry puts six answers in one place (F2) and
+  attributes founder item 27 to the wrong findings (F3), and understates FX2's survivors (F4); "byte for
+  byte" saves had a final newline added (F5). The Reviewer notes that on the `integrity` review's reading
+  of common brief §4 (low findings do not fail a check) every check would be PASS.
+- **Answers:** a dated note at the end of `research/candidates/AUDIT-0002-values-0.2.md` (F1); session
+  10's entry in `reports/CYCLE_05_STABILIZATION.md` (F2, F3, F4); the correction above and a note at the
+  end of `research/experiments/C05/session09/README.md` (F5).
+
+### A narrow fresh check of the code answers (`fixes4.diff`): UNKNOWN
+
+- One fresh general-purpose context, on `git archive ba8c39c` with `fixes4.diff` applied (brief
+  `research/review/c05/vnext-infra-fixes3/BRIEF_FIXES4.md`, hashed with the patch at 14:46:27Z; its
+  first printed time 14:46:46Z, its last 14:50:55Z; the Agent tool reported 278,458 ms, 26 tool uses,
+  100,918 tokens). Reply: `research/review/c05/vnext-infra-fixes3/REVIEW_FIXES4.md`, files in
+  `fixes4-check/`.
+- **What holds.** F1, F2 and F3 are answered correctly: across every concept field, attribute value,
+  top-level and closure field of the packet, set to 21 values each with digests recomputed, "summary:
+  {'load_refused': 1028, 'problem': 613, 'EXCEPTION': 0, 'PASS_LEAK': 0}", and the canonical packet still
+  passes (Z1); the deep-attribute test kills X1 on disk as well (Z2); non-text keys and arm texts are
+  problems everywhere the review named (Z3); "Ran 136 tests", OK, "survivors: 0 of 11" and "0 of 46", and
+  nothing beyond F1 to F4 changed (Z5).
+- **FZ1 (low):** the reworded docstring still overclaims: `relations`, `constraints`, `examples` and
+  `counterexamples` are checked only to be empty, not for their type (no effect on outcomes: `identity`'s
+  byte check fails every such packet). **FZ2 (low, older):** `parse_prose(None)` raises
+  `AttributeError`, though its docstring says it is total (`identity` guards its texts first).
+- **Left open by session 10:** FZ1 and FZ2, for the founder, so that the code committed is the code
+  this check read.
+
+### `p02` (runner patch proposal P02, by session 10): FAIL for the patch; the defect confirmed
+
+- One fresh general-purpose context, on `git archive ba8c39c` with the 11 new files of
+  `research/proposals/runner_patches/P02-agent-file-links/` applied as `research/review/c05/p02/p02.diff`
+  (brief `research/review/c05/p02/BRIEF.md`, hashed with the patch at 14:38:29Z; it checked the hashes at
+  14:38:52Z, and its last printed time was 14:48:50Z; the Agent tool reported 641,762 ms, 41 tool uses, 144,178 tokens). It was
+  told never to create a link, FIFO or file in the real repository. Reply: `research/review/c05/p02/REVIEW.md`.
+- **What holds.** The defect is real and "high" is right: the reproduction is byte-identical on an
+  unpatched copy, the runner tested is the live one (`f64f603b…` at `6103048` and `ba8c39c`), a sandboxed
+  session can prepare these paths, and it defeats the secret-read denial taskbook §4 requires. The patch
+  rebuilds byte for byte and closes the link and FIFO cases.
+- **F3 (high):** a directory in any of the five paths still stops or crashes the runner, patched or not
+  (`os.fdopen` raises before the file type is checked), so the proposal's refusal claim is false; one
+  `mkdir` in `orchestrator/state/` stops the live runner's loop. **F4 (medium; reach UNKNOWN):** hard links
+  still leak through the patch; whether the sandbox lets an agent hard-link a file under its read denial is
+  untested, by rule. **F2 (medium):** three of six protections are untested. **F1, F5, F6 (low):** a
+  miscopied hash, an unbounded report read, an imprecise citation.
+- **Answer:** a dated addendum at the end of the P02 README records all six; the patch is marked not
+  sufficient, and a revised patch is for the founder. The index (`research/proposals/runner_patches/README.md`)
+  has P02 in a dated addition.
+
+### What follows (session 10)
+
+- **G03** stays **FAIL**, now also for P02 (the runner's permission boundary, taskbook §4: "Prohibit: ...
+  Secret extraction"; and F3's directory case, which stops the runner). **G08** stays **FAIL**. No outcome
+  in the acceptance matrix changes.
+- For the founder (PENDING): P02 and a revised patch (F2 to F5); the sandbox's `link(2)` behaviour (F4);
+  FZ1 and FZ2; P01's F1 to F4.
+
+### `records-s10` (session 10's own records, before its commit): UNKNOWN
+
+- One fresh general-purpose context, on `git archive ba8c39c` with the whole of session 10's work up to
+  about 14:56Z applied as one patch (`research/review/c05/records-s10/session10_work.diff`: 8 changed
+  files and 130 new; brief `research/review/c05/records-s10/BRIEF.md`; both hashed at 14:56:26Z). It
+  checked the hashes at 14:56:43Z and its last printed time was 15:04:45Z; the Agent tool reported
+  532,278 ms, 42 tool uses, 162,431 tokens. Reply: `research/review/c05/records-s10/REVIEW.md` (the reply
+  plus one final newline), files in `scratch/` beside it.
+- **What holds.** Every record only adds lines at its end (R3); nothing proposed is called approved
+  (R4); every finding is answered or open with a reason (R5); the corrections match their sources (R6);
+  each matrix statement gives one outcome the evidence supports (R8); every hash, count and Reviewer
+  time it could recompute matches, and a scan of the 138 files found no secret pattern (R2).
+- **F1 to F6, all low** (R1, R2 and R7 FAIL on low findings only): four git-ignored `*.log` files listed
+  in `research/experiments/C05/session10/evidence.txt` (F1); the `records-s09` outcome reported without
+  its failed checks (F2); a hash's print time that no committed output shows (F3); the directory case
+  stated as a fact about the live runner (F4); G03's "now also for P02" (F5); a paraphrase in quotation
+  marks (F6).
+- **Answers** (dated, appended; nothing above changed):
+  - **F2:** in the `records-s09` summary above, read "every hash, count and printed time the Reviewer
+    could recompute matches (B2)" with its outcome: that Reviewer marked **B1, B2 and B7 FAIL (low
+    only: its F4; F3 and F5; F1 and F2)** and B3 to B6 and B8 PASS (`research/review/c05/records-s09/REVIEW.md`,
+    its checks table).
+  - **F4:** in the `p02` summary above, "one `mkdir` in `orchestrator/state/` stops the live runner's
+    loop" is an inference for the live runner; it was shown only on temporary copies of the same blob
+    (`f64f603b…`). And "(`os.fdopen` raises before the file type is checked)" is the patched runner's
+    mechanism; the unpatched runner raises from `read_text`.
+  - **F5:** G03 ("Real crash-resume test and state validation", taskbook line 952) is FAIL on its existing
+    evidence (runner F5, high). Of P02, the directory case (its review's F3: the runner stops with
+    `stopped_error` and no checkpoint) bears on G03's state validation; the secret-read part is a §4 P0
+    acceptance item ("permission-boundary negative controls", line 440) that no §13 row names, and is
+    recorded here and in the cycle report, not as a G03 reason.
+  - **F1, F3, F6:** a note at the end of `evidence.txt` (F1); a note at the end of the P02 README (F3,
+    F6, and a second miscopied hash that session 10 found itself: the unpatched `runner.py` is
+    `9bf68ef5…0b4c`, not `…3c9c`, though the `p02` review's Q5 listed it as matching).
+- **These answers have had no check of their own.**

@@ -124,3 +124,19 @@ The addendum's F2 bullet above ("Two of the Reviewer's six mutants (m1 to m6) ge
   against an in-place change of its NOT APPROVED. Only `pool_append_only.py`, run by hand against
   the right "before" file, catches all six. The cure is still governance F5 (an append-only check
   of the pool inside the pinned gates), PENDING the founder.
+
+## Note, 2026-11-06 (added by runner session 10; the text above is unchanged)
+
+The correction's words "run by hand against the right "before" file" (line 125) do not say which
+file that is. An independent review of session 9's records found the gap
+(`research/review/c05/records-s09/REVIEW.md`, its F1, low):
+- **Before file `pool.json` at `1087174` or later** (one that already holds this record's note):
+  `pool_append_only.py` catches all six mutants (`APPEND_ONLY no` for each against `1087174` in
+  `integrity/pool_controls.out`; `append_only_vs_ba8c39c_exit=1` for each in the records-s09 rerun).
+- **Before file `pool.json` at `13062db`** (the "Before" of this record's verification table above):
+  m5 and m6, the two mutants that delete or rewrite the note, print `APPEND_ONLY yes` with exit 0
+  (`research/review/c05/integrity/pool_controls.out`, the m5 and m6 runs against `13062db`; the
+  records-s09 Reviewer's rerun at `ba8c39c`, `research/review/c05/records-s09/scratch/b6_mutants.out`:
+  `append_only_vs_13062db_exit=0` for both).
+- So the hand check protects the note only when it is run against a file that already holds it. The
+  conclusion above is unchanged: the cure is governance F5, PENDING the founder.

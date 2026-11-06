@@ -1,0 +1,129 @@
+== evidence lists vs files
+  research/experiments/C05/session09/evidence_records-s08.txt: entries=16 bad=0 files_in_dir=17
+   not listed: ['BRIEF.md']
+  research/experiments/C05/session09/evidence_vnext-infra-fixes.txt: entries=38 bad=0 files_in_dir=39
+   not listed: ['fixes3.diff']
+== final code hashes (README 5b, 14:09:56Z) and 5 (13:54:40Z)
+   dd1040d5cc4fc44a65c0e568a5dce50d275894f5bf672c35b2a3fe7466bba2e1 research/benchmarks/selected_fact_set.py
+   c0e6236a22f4983896b3f48138e4efe60581d690e45e0ba22bfcd64fc154b23f research/benchmarks/vnext_harness.py
+   00564a1e8dc031443bb18b5d16077a273913a1cc5627f0a5c994ec863bb2fd0a tests/test_selected_fact_set.py
+   43110cf6ebe7146b97496076033303a896447671748d1678b654eda5f1b3e687 tests/test_vnext_harness.py
+   429c685828286f0796ad1534dad3685007aec8cb866becff828cffc8b0f9f872 research/experiments/C05/session09/mutate_check.py
+== reply lengths and escapes
+  research/review/c05/records-s08/REVIEW.md: chars=17335 chars_no_final_nl=17334 &lt;=0 &gt;=0 &amp;=0 <br>=30
+  research/review/c05/vnext-infra-fixes/REVIEW.md: chars=14590 chars_no_final_nl=14589 &lt;=0 &gt;=0 &amp;=0 <br>=0
+  research/review/c05/vnext-infra-fixes/REVIEW_FIXES2.md: chars=7367 chars_no_final_nl=7366 &lt;=0 &gt;=0 &amp;=0 <br>=0
+== fixes3.diff lines: 103
+== gate and mutation outputs
+ -- clean_copy_records.out lines 2
+      MATCH /tmp/claude-501/s09rev-records/tree: missing 0, different 0, extra 0
+ -- evidence_records-s08.txt lines 16
+ -- evidence_vnext-infra-fixes.txt lines 38
+ -- fixes2_tree_check.out lines 5
+      SAME research/benchmarks/selected_fact_set.py
+      SAME research/benchmarks/vnext_harness.py
+      SAME tests/test_selected_fact_set.py
+      SAME tests/test_vnext_harness.py
+      SAME research/experiments/C05/session09/mutate_check.py
+ -- fixes3_tree_check.out lines 5
+      SAME research/benchmarks/selected_fact_set.py
+      SAME research/benchmarks/vnext_harness.py
+      SAME tests/test_selected_fact_set.py
+      SAME tests/test_vnext_harness.py
+      SAME research/experiments/C05/session09/mutate_check.py
+ -- fixes_tree_check.out lines 5
+      research/benchmarks/selected_fact_set.py 74dabf77704fa10904a5641b757b72d59d31e585fc8c3d1186f0df4700c84aca SAME
+      research/benchmarks/vnext_harness.py 5944643ec5f8bda005e99adfef2f0846301768ec5566b19bfaf25f6de5f5489a SAME
+      tests/test_selected_fact_set.py c66ca426516625980b03ad9bd00502e910bd505303b1f4d530e2c9b89ae2cd22 SAME
+      tests/test_vnext_harness.py e91cec286502a87816f7d5fd5f66d6e80d711025295a7173dd72dcc077a9f414 SAME
+      research/experiments/C05/session09/mutate_check.py 90c16ca3c22f7a874453d6c9bdc7aaff9c4741f203b790e1c6c05ca445d5d627 SAME
+ -- gates_check.txt lines 58
+      13:31:25Z
+            "detail": "Ran 1583 tests in 302.921s |  | OK (skipped=1)",
+            "detail": "f1=0.9388 champion=0.9388",
+      GATES_EXIT0
+      13:36:28Z
+ -- gates_check_final.txt lines 58
+      13:51:58Z
+            "detail": "Ran 1583 tests in 304.008s |  | OK (skipped=1)",
+            "detail": "f1=0.9388 champion=0.9388",
+      GATES_EXIT0
+      13:57:03Z
+ -- gates_check_last.txt lines 58
+      14:08:31Z
+            "detail": "Ran 1585 tests in 302.840s |  | OK (skipped=1)",
+            "detail": "f1=0.9388 champion=0.9388",
+      GATES_EXIT0
+      14:13:35Z
+ -- mutate_check.txt lines 36
+      baseline: ran 129, failing []
+      P6 the Clarify order and repeats not checked: ran 129, failing tests ['test_markdown_that_is_not_in_the_layout_is_refused']
+      P7 the kind not checked against the role: ran 129, failing tests ['test_markdown_that_is_not_in_the_layout_is_refused']
+      P9 the heading's ### not checked: ran 129, failing tests ['test_markdown_that_is_not_in_the_layout_is_refused']
+      P10 the markdown's final newline not checked: ran 129, failing tests ['test_markdown_that_is_not_in_the_layout_is_refused']
+      P11 the blank line after the hash line not checked: ran 129, failing tests ['test_markdown_that_is_not_in_the_layout_is_refused']
+      P17 parse_prose's final newline not checked (session 5's M1, whose snippet now occurs twice): ran 129, failing tests ['test_the_text_must_end_with_exactly_one_newline']
+      C2 document ids not checked in context_problem: ran 129, failing tests ['test_document_ids_outside_the_text_domain_are_refused']
+      restored: ran 129, failing []
+      packet02._concept_lines restored: True
+      survivors: 0 of 31: []
+ -- mutate_check_final.txt lines 51
+      baseline: ran 131, failing []
+      P6 the Clarify order and repeats not checked: ran 131, failing tests ['test_markdown_that_is_not_in_the_layout_is_refused']
+      P7 the kind not checked against the role: ran 131, failing tests ['test_markdown_that_is_not_in_the_layout_is_refused']
+      P9 the heading's ### not checked: ran 131, failing tests ['test_markdown_that_is_not_in_the_layout_is_refused']
+      P10 the markdown's final newline not checked: ran 131, failing tests ['test_markdown_that_is_not_in_the_layout_is_refused']
+      P11 the blank line after the hash line not checked: ran 131, failing tests ['test_markdown_that_is_not_in_the_layout_is_refused']
+      P17 parse_prose's final newline not checked (session 5's M1, whose snippet now occurs twice): ran 131, failing tests ['test_the_text_must_end_with_exactly_one_newline']
+      P19 the blank line after the title not checked (its O1): ran 131, failing tests ['test_markdown_that_is_not_in_the_layout_is_refused']
+      P22 the status line's prefix not checked (its O9): ran 131, failing tests ['test_markdown_that_is_not_in_the_layout_is_refused']
+      P23 the role line's prefix not checked (its O10): ran 131, failing tests ['test_markdown_that_is_not_in_the_layout_is_refused']
+      P24 repeated Clarify questions not checked: ran 131, failing tests ['test_markdown_that_is_not_in_the_layout_is_refused']
+      P26 the status attribute line's prefix not checked (its O9): ran 131, failing tests ['test_markdown_that_is_not_in_the_layout_is_refused']
+      C2 document ids not checked in context_problem: ran 131, failing tests ['test_document_ids_outside_the_text_domain_are_refused']
+      T2 the task id checked after the intent and the context (its O7): ran 131, failing tests ['test_a_task_id_that_is_not_a_slug_is_a_harness_defect']
+ -- mutate_check_session05.txt lines 36
+      baseline: ran 129, failing []
+      M1 trailing-newline check off: SNIPPET NOT FOUND EXACTLY ONCE (2)
+      M13 cycle check off: ran 129, failing tests ['test_a_derivation_cycle_is_refused', 'test_a_long_derivation_chain_is_checked_without_recursion']
+      restored: ran 129, failing []
+      survivors: 3 of 33: ['M20 C byte-equality off', 'M22 D markdown byte-equality off', 'M29 parse_packet type guard off']
+ -- mutate_check_session05_final.txt lines 36
+      baseline: ran 129, failing []
+      M1 trailing-newline check off: SNIPPET NOT FOUND EXACTLY ONCE (2)
+      M13 cycle check off: ran 129, failing tests ['test_a_derivation_cycle_is_refused', 'test_a_long_derivation_chain_is_checked_without_recursion']
+      restored: ran 129, failing []
+      survivors: 3 of 33: ['M20 C byte-equality off', 'M22 D markdown byte-equality off', 'M29 parse_packet type guard off']
+ -- mutate_check_session05_last.txt lines 36
+      baseline: ran 131, failing []
+      M1 trailing-newline check off: SNIPPET NOT FOUND EXACTLY ONCE (2)
+      M13 cycle check off: ran 131, failing tests ['test_a_derivation_cycle_is_refused', 'test_a_long_derivation_chain_is_checked_without_recursion']
+      restored: ran 131, failing []
+      survivors: 3 of 33: ['M20 C byte-equality off', 'M22 D markdown byte-equality off', 'M29 parse_packet type guard off']
+ -- mutate_check_session07.txt lines 39
+      baseline: ran 128, failing []
+      N16 the driver's fields checked after the SFS checks (L1; was K3's m16b): ran 128, failing tests ['test_malformed_sets_are_refused_by_kind_without_crashing', 'test_refusals_say_whose_failure_they_are'
+      restored: ran 128, failing []
+      survivors: 1 of 35: ["N5 arm A from the SFS's intent (equivalent while N1's check holds)"]
+ -- mutate_check_session07_final.txt lines 39
+      baseline: ran 129, failing []
+      N16 the driver's fields checked after the SFS checks (L1; was K3's m16b): ran 129, failing tests ['test_malformed_sets_are_refused_by_kind_without_crashing', 'test_refusals_say_whose_failure_they_are'
+      restored: ran 129, failing []
+      survivors: 1 of 35: ["N5 arm A from the SFS's intent (equivalent while N1's check holds)"]
+ -- mutate_check_session07_last.txt lines 39
+      baseline: ran 131, failing []
+      N16 the driver's fields checked after the SFS checks (L1; was K3's m16b): ran 131, failing tests ['test_malformed_sets_are_refused_by_kind_without_crashing', 'test_refusals_say_whose_failure_they_are'
+      restored: ran 131, failing []
+      survivors: 1 of 35: ["N5 arm A from the SFS's intent (equivalent while N1's check holds)"]
+ -- pyc_and_shadow_check.txt lines 9
+      F1 shadowing names at the root: []
+      F3 .pyc files checked: 318; differing from a fresh compile: 3; other interpreter tags: 0; no source: 0; unreadable: 0
+         orchestrator/state/s60/__pycache__/test_reproduce_next.cpython-314.pyc -> stale cache (header does not match the source; Python would recompile)
+         research/experiments/__pycache__/exp_0051_sandbox_probe.cpython-314.pyc -> stale cache (header does not match the source; Python would recompile)
+         research/experiments/__pycache__/exp_0051_sigkill.cpython-314.pyc -> stale cache (header does not match the source; Python would recompile)
+ -- pyc_and_shadow_check_final.txt lines 9
+      F1 shadowing names at the root: []
+      F3 .pyc files checked: 318; differing from a fresh compile: 3; other interpreter tags: 0; no source: 0; unreadable: 0
+         orchestrator/state/s60/__pycache__/test_reproduce_next.cpython-314.pyc -> stale cache (header does not match the source; Python would recompile)
+         research/experiments/__pycache__/exp_0051_sandbox_probe.cpython-314.pyc -> stale cache (header does not match the source; Python would recompile)
+         research/experiments/__pycache__/exp_0051_sigkill.cpython-314.pyc -> stale cache (header does not match the source; Python would recompile)

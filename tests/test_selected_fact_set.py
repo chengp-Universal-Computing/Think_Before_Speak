@@ -5,9 +5,11 @@ Deterministic, no model calls, no files outside temporary directories, no networ
 import copy
 import json
 import unittest
+from unittest import mock
 
 from research.benchmarks import selected_fact_set as S
 from tbs import packet02
+from tbs.canonical import concept_digest
 
 CONTEXT = {
     "thread.md": ("We said the release date was 2026-11-03. Update: the release date is now "
@@ -923,6 +925,76 @@ class MarkdownReadBackTests(unittest.TestCase):
         self.assertEqual(out["outcome"], "FAIL")
         self.assertTrue(any(p.startswith("arm D: the packet does not load") for p in out["problems"]),
                         out["problems"])
+
+    def repacked(self, edit):
+        """The canonical packet with ``edit`` applied to its first concept and both digests recomputed,
+        so ``packet02.load`` checks it as a sound packet."""
+        doc = copy.deepcopy(json.loads(self.packet_json))
+        edit(doc["concepts"][0])
+        doc["concepts"][0]["hash"] = concept_digest(doc["concepts"][0])
+        doc["hash"] = packet02.packet_digest(doc)
+        return packet02.to_json(doc)
+
+    def test_a_digest_valid_packet_with_wrong_field_types_fails_without_raising(self):
+        # Fix check vnext-infra-fixes3 F1: packet02.load checks digests, not field types, so
+        # render_markdown, outside the try, raised AttributeError for a list of attributes.
+        bad = self.repacked(lambda c: c.__setitem__("attributes", []))
+        packet02.load(bad)  # the premise: load accepts it
+        self.assertEqual(S.parse_packet(bad, self.md)[2],
+                         ["concept 'f1': attributes must be an object with text keys"])
+        for field, value in (("attributes", "x"), ("attributes", 1), ("attributes", None),
+                             ("definition", 1), ("definition", []), ("definition", None)):
+            with self.subTest(field=field, value=value):
+                text = self.repacked(lambda c: c.__setitem__(field, value))
+                self.assertNotEqual(S.parse_packet(text, self.md)[2], [])
+                self.assertEqual(S.identity(self.sfs, self.prose, text, self.md)["outcome"], "FAIL")
+
+    def test_the_concept_type_check(self):
+        # Fix check vnext-infra-fixes3 F1: each field type parse_packet and render_markdown rely on.
+        doc = json.loads(self.packet_json)
+        self.assertEqual(S._concept_type_problems(doc), [])
+        for field, value in (("kind", None), ("name", 7), ("id", 3), ("definition", 2),
+                             ("open_questions", "q"), ("open_questions", [1]), ("attributes", {1: "a"})):
+            with self.subTest(field=field, value=value):
+                d = copy.deepcopy(doc)
+                d["concepts"][0][field] = value
+                self.assertEqual(len(S._concept_type_problems(d)), 1, S._concept_type_problems(d))
+        self.assertEqual(S._concept_type_problems({"concepts": {}}), ["the packet's concepts are not a list"])
+        self.assertEqual(S._concept_type_problems([]), ["the packet's concepts are not a list"])
+        self.assertEqual(S._concept_type_problems({"concepts": [3]}), ["concept 0 is not an object"])
+
+    def test_a_reader_fault_is_a_problem_not_an_exception(self):
+        # Fix check vnext-infra-fixes3 F1: the last guard around the read-back.
+        with mock.patch.object(packet02, "render_markdown", side_effect=AttributeError("x")):
+            probs = S.parse_packet(self.packet_json, self.md)[2]
+        self.assertEqual(probs, ["the packet is not in the form render_packet writes (AttributeError)"])
+
+    def test_a_deeply_nested_attribute_fails_without_raising(self):
+        # Fix check vnext-infra-fixes3 F2: packet02.load raises RecursionError for it (mutant X1).
+        nested: list = []
+        for _ in range(3000):
+            nested = [nested]
+        deep = self.repacked(lambda c: c["attributes"].__setitem__("deep", nested))
+        probs = S.parse_packet(deep, self.md)[2]
+        self.assertTrue(probs and probs[0].startswith("the packet does not load"), probs)
+        self.assertEqual(S.identity(self.sfs, self.prose, deep, self.md)["outcome"], "FAIL")
+
+    def test_values_outside_json_fail_without_raising(self):
+        # Fix check vnext-infra-fixes3 F3: keys that are not text, and arm texts that are not text.
+        top = dict(self.sfs)
+        top[1] = "a"
+        self.assertEqual(S.problems(top), ["SFS field names must be text"])
+        self.assertEqual(S.identity(top, self.prose, self.packet_json, self.md)["outcome"], "FAIL")
+        fact = copy.deepcopy(self.sfs)
+        fact["facts"][0][2] = "x"
+        self.assertTrue(any(p.endswith(": field names must be text") for p in S.problems(fact)), S.problems(fact))
+        src = copy.deepcopy(self.sfs)
+        src["facts"][0]["source"] = [{"document": "thread.md", "span": "0-5", 3: "x"}]
+        self.assertTrue(any(p.endswith("source 0 must be {document, span}") for p in S.problems(src)),
+                        S.problems(src))
+        for args in ((None, self.md), (self.packet_json, None), (7, 8)):
+            with self.subTest(args=args):
+                self.assertEqual(S.parse_packet(*args)[2], ["the packet JSON and its markdown must be text"])
 
     def test_markdown_like_statements_are_read_by_position(self):
         # Review F2, recorded for the founder (preregistration §12 items 18 and 19): a statement

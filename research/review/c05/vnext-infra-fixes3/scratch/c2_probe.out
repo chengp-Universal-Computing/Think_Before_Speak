@@ -1,0 +1,140 @@
+module file: /tmp/claude-501/s10rev-code/scratch/work/research/benchmarks/selected_fact_set.py
+python: 3.14.10 recursionlimit: 1000 int_max_str_digits: 4300
+
+== A. parse_packet / identity through packet_json (str inputs)
+[A0 canonical packet (control)]
+   load returned
+   parse_packet problems: []
+   identity PASS []
+[A1 FY1: a 5001-digit integer at top level]
+   RAISED ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5001 digits; use 
+   parse_packet problems: ['the packet does not load: Exceeds the limit (4300 digits) for integer string con']
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A1b a 5001-digit integer inside a concept attribute]
+   RAISED ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5001 digits; use 
+   parse_packet problems: ['the packet does not load: Exceeds the limit (4300 digits) for integer string con']
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A2 '[' * 1000]
+   RAISED PacketError: not JSON: Expecting value: line 1 column 1001 (char 1000)
+   parse_packet problems: ['the packet does not load: not JSON: Expecting value: line 1 column 1001 (char 10']
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A2 '[' * 100000]
+   RAISED PacketError: not JSON: Expecting value: line 1 column 100001 (char 100000)
+   parse_packet problems: ['the packet does not load: not JSON: Expecting value: line 1 column 100001 (char ']
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A2 '[' * 1000000]
+   RAISED RecursionError: Stack overflow (used 16352 kB) while decoding a JSON array from a unicode string
+   parse_packet problems: ['the packet does not load: Stack overflow (used 16352 kB) while decoding a JSON a']
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A2b '{"a":' * 1000]
+   RAISED PacketError: not JSON: Expecting value: line 1 column 5001 (char 5000)
+   parse_packet problems: ['the packet does not load: not JSON: Expecting value: line 1 column 5001 (char 50']
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A2b '{"a":' * 100000]
+   RAISED PacketError: not JSON: Expecting value: line 1 column 500001 (char 500000)
+   parse_packet problems: ['the packet does not load: not JSON: Expecting value: line 1 column 500001 (char ']
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A3 deep attribute value, depth 200 (digests recomputed)]
+   load returned
+   parse_packet problems: ['the markdown is not the rendering of the packet', "concept 'f1' is not in the form render_packet writes"]
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A3 deep attribute value, depth 400 (digests recomputed)]
+   load returned
+   parse_packet problems: ['the markdown is not the rendering of the packet', "concept 'f1' is not in the form render_packet writes"]
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A3 deep attribute value, depth 800 (digests recomputed)]
+   load returned
+   parse_packet problems: ['the markdown is not the rendering of the packet', "concept 'f1' is not in the form render_packet writes"]
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A3 deep attribute value, depth 950 (digests recomputed)]
+   load returned
+   parse_packet problems: ['the markdown is not the rendering of the packet', "concept 'f1' is not in the form render_packet writes"]
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A4 attributes a list of pairs (digests recomputed)]
+   load returned
+   parse_packet RAISED AttributeError: 'list' object has no attribute 'items' at ['research/benchmarks/selected_fact_set.py:583', 'tbs/packet02.py:705', 'tbs/packet02.py:748']
+   identity RAISED AttributeError: 'list' object has no attribute 'items' at ['research/benchmarks/selected_fact_set.py:583', 'tbs/packet02.py:705', 'tbs/packet02.py:748']
+[A5 attributes a string (digests recomputed)]
+   load returned
+   parse_packet RAISED AttributeError: 'str' object has no attribute 'items' at ['research/benchmarks/selected_fact_set.py:583', 'tbs/packet02.py:705', 'tbs/packet02.py:748']
+   identity RAISED AttributeError: 'str' object has no attribute 'items' at ['research/benchmarks/selected_fact_set.py:583', 'tbs/packet02.py:705', 'tbs/packet02.py:748']
+[A5b attributes an int (digests recomputed)]
+   load returned
+   parse_packet RAISED AttributeError: 'int' object has no attribute 'items' at ['research/benchmarks/selected_fact_set.py:583', 'tbs/packet02.py:705', 'tbs/packet02.py:748']
+   identity RAISED AttributeError: 'int' object has no attribute 'items' at ['research/benchmarks/selected_fact_set.py:583', 'tbs/packet02.py:705', 'tbs/packet02.py:748']
+[A5c attributes null (digests recomputed)]
+   load returned
+   parse_packet RAISED AttributeError: 'NoneType' object has no attribute 'items' at ['research/benchmarks/selected_fact_set.py:583', 'tbs/packet02.py:705', 'tbs/packet02.py:748']
+   identity RAISED AttributeError: 'NoneType' object has no attribute 'items' at ['research/benchmarks/selected_fact_set.py:583', 'tbs/packet02.py:705', 'tbs/packet02.py:748']
+[A6 definition an int (digests recomputed)]
+   load returned
+   parse_packet RAISED AttributeError: 'int' object has no attribute 'strip' at ['/tmp/claude-501/s10rev-code/scratch/c2_probe.py:27', 'research/benchmarks/selected_fact_set.py:583', 'tbs/packet02.py:693']
+   identity RAISED AttributeError: 'int' object has no attribute 'strip' at ['research/benchmarks/selected_fact_set.py:757', 'research/benchmarks/selected_fact_set.py:583', 'tbs/packet02.py:693']
+[A6b definition a list (digests recomputed)]
+   load returned
+   parse_packet RAISED AttributeError: 'list' object has no attribute 'strip' at ['/tmp/claude-501/s10rev-code/scratch/c2_probe.py:27', 'research/benchmarks/selected_fact_set.py:583', 'tbs/packet02.py:693']
+   identity RAISED AttributeError: 'list' object has no attribute 'strip' at ['research/benchmarks/selected_fact_set.py:757', 'research/benchmarks/selected_fact_set.py:583', 'tbs/packet02.py:693']
+[A6c definition null (digests recomputed)]
+   load returned
+   parse_packet RAISED AttributeError: 'NoneType' object has no attribute 'strip' at ['/tmp/claude-501/s10rev-code/scratch/c2_probe.py:27', 'research/benchmarks/selected_fact_set.py:583', 'tbs/packet02.py:693']
+   identity RAISED AttributeError: 'NoneType' object has no attribute 'strip' at ['research/benchmarks/selected_fact_set.py:757', 'research/benchmarks/selected_fact_set.py:583', 'tbs/packet02.py:693']
+[A7 kind an int (digests recomputed)]
+   load returned
+   parse_packet problems: ['the markdown is not the rendering of the packet', "concept 'f1' is not in the form render_packet writes"]
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A8 status attribute an int (digests recomputed)]
+   load returned
+   parse_packet problems: ['the markdown is not the rendering of the packet', "concept 'f1' is not in the form render_packet writes"]
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A9 confidence NaN-free string (digests recomputed)]
+   load returned
+   parse_packet problems: []
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A10 version a string (digests recomputed)]
+   load returned
+   parse_packet problems: []
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A11 open_questions with an int] could not build: rehash raised ValueError: concept 'f7': open_questions must be a list of strings
+[A12 intent with a newline (digests recomputed)]
+   load returned
+   parse_packet problems: ['the markdown is not the rendering of the packet']
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A13 name with a newline (digests recomputed)]
+   load returned
+   parse_packet problems: ['the markdown is not the rendering of the packet']
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A14 lone surrogate escape in intent]
+   RAISED PacketError: malformed packet: ValueError: not encodable as UTF-8 (lone surrogate?): 'utf-8' codec can'
+   parse_packet problems: ['the packet does not load: malformed packet: ValueError: not encodable as UTF-8 (']
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A15 not JSON]
+   RAISED PacketError: not JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+   parse_packet problems: ['the packet does not load: not JSON: Expecting property name enclosed in double q']
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A16 empty string]
+   RAISED PacketError: not JSON: Expecting value: line 1 column 1 (char 0)
+   parse_packet problems: ['the packet does not load: not JSON: Expecting value: line 1 column 1 (char 0)']
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A17 JSON null]
+   RAISED PacketError: a packet is a JSON object
+   parse_packet problems: ['the packet does not load: a packet is a JSON object']
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+[A18 NaN at top level]
+   RAISED PacketError: packet fields must be ('schema', 'intent', 'sender', 'receiver', 'status', 'primary', 'con
+   parse_packet problems: ["the packet does not load: packet fields must be ('schema', 'intent', 'sender', '"]
+   identity FAIL ['arm D: the packet JSON is not the canonical packet of the SFS']
+
+== B. parse_packet with non-str packet_json (identity guards these)
+[B None] parse_packet: RAISED TypeError: the JSON object must be str, bytes or bytearray, not NoneType | identity: FAIL ['every arm text must be a string']
+[B int] parse_packet: RAISED TypeError: the JSON object must be str, bytes or bytearray, not int | identity: FAIL ['every arm text must be a string']
+[B bytes of the canonical JSON] parse_packet: problems [] | identity: FAIL ['every arm text must be a string']
+[B invalid UTF-8 bytes] parse_packet: problems ["the packet does not load: 'utf-16-le' codec can't decode byte 0xfd in position 2: truncated data"] | identity: FAIL ['every arm text must be a string']
+[B list] parse_packet: RAISED TypeError: the JSON object must be str, bytes or bytearray, not list | identity: FAIL ['every arm text must be a string']
+[B parse_markdown(None)] problems ['the markdown is not text']
+
+== C. identity through sfs (Python values outside JSON)
+[C1 a dict with an int key] identity: RAISED TypeError: '<' not supported between instances of 'str' and 'int' ['/tmp/claude-501/s10rev-code/scratch/c2_probe.py:27', 'research/benchmarks/selected_fact_set.py:742', 'research/benchmarks/selected_fact_set.py:207']
+[C2 a fact with an int key] identity: RAISED TypeError: '<' not supported between instances of 'int' and 'str' ['research/benchmarks/selected_fact_set.py:742', 'research/benchmarks/selected_fact_set.py:229', 'research/benchmarks/selected_fact_set.py:241']
+[C3 a source with an int key] identity: RAISED TypeError: '<' not supported between instances of 'int' and 'str' ['research/benchmarks/selected_fact_set.py:742', 'research/benchmarks/selected_fact_set.py:229', 'research/benchmarks/selected_fact_set.py:283']
+[C4 a set as facts] identity: FAIL ['SFS: facts must be a non-empty list'] 
+PROBE_DONE

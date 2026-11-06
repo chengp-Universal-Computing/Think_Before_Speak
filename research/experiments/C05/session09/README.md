@@ -216,3 +216,12 @@ before the change; 129 after it, all OK (13:24:58Z run: "Ran 129 tests in 1.089s
   (new item 27). No revised P01 patch.
 - No benchmark model call, no benchmark data read or written, no run; nothing approved, pinned,
   promoted, merged or tagged; no runner, ledger or gate file written.
+
+## Note, 2026-11-06 (added by runner session 10; the text above is unchanged)
+
+Sections 1, 5 and 5b say each Reviewer's reply was saved "byte for byte". Each saved file is the
+reply plus one final newline: `orchestrator/state/c05/s09/extract_reply.py` writes the text with a
+newline added when it has none, and prints the length of the text before that newline. The committed
+files are 17,335, 14,590 and 7,367 characters against the printed 17,334, 14,589 and 7,366 (an
+independent review of these records, `research/review/c05/records-s09/REVIEW.md` F5, low; checked again
+by session 10 with a `python3 -c` count). The recorded sha256 values are of the committed files.

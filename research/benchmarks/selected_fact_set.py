@@ -204,6 +204,8 @@ def problems(sfs: Any) -> list[str]:
     if not isinstance(sfs, Mapping):
         return ["an SFS is a JSON object"]
     out: list[str] = []
+    if not all(isinstance(k, str) for k in sfs):  # fix check vnext-infra-fixes3 F3: sorted() would raise
+        return ["SFS field names must be text"]
     if sorted(sfs) != sorted(TOP_FIELDS):
         out.append(f"SFS fields must be {list(TOP_FIELDS)}; got {sorted(sfs)}")
     if sfs.get("schema") != SCHEMA:
@@ -238,6 +240,8 @@ def problems(sfs: Any) -> list[str]:
 
 def _fact_problems(f: Mapping[str, Any]) -> list[str]:
     out: list[str] = []
+    if not all(isinstance(k, str) for k in f):  # fix check vnext-infra-fixes3 F3
+        return ["field names must be text"]
     if sorted(f) != sorted(FACT_FIELDS):
         return [f"fields must be {list(FACT_FIELDS)}; got {sorted(f)}"]
     if not is_slug(f["id"]):
@@ -280,7 +284,8 @@ def _fact_problems(f: Mapping[str, Any]) -> list[str]:
     else:
         seen: set[tuple[str, str]] = set()
         for j, s in enumerate(src):
-            if not isinstance(s, Mapping) or sorted(s) != sorted(SOURCE_FIELDS):
+            if (not isinstance(s, Mapping) or not all(isinstance(k, str) for k in s)  # F3 of that check
+                    or sorted(s) != sorted(SOURCE_FIELDS)):
                 out.append(f"source {j} must be {{document, span}}")
                 continue
             p = text_problem(s["document"])
@@ -574,11 +579,50 @@ def render_packet(sfs: Mapping[str, Any]) -> tuple[dict[str, Any], str]:
 def parse_packet(packet_json: str, packet_markdown: str) -> tuple[str, list[tuple[Any, ...]], list[str]]:
     """Read arm D back: ``(intent, facts, problems)``. The JSON must load and verify with
     ``tbs.packet02.load`` (digests, closure, resolution, status), the markdown must be exactly
-    its ``render_markdown``, and each concept must have the form ``render_packet`` writes."""
+    its ``render_markdown``, and each concept must have the field types, kind, name, attributes and
+    questions ``render_packet`` writes. A concept's ``confidence``, ``source`` and ``version`` are not
+    compared here; ``identity``'s byte check of the packet JSON covers them (fix check
+    ``vnext-infra-fixes3`` F4). Total: any input gives problems, never an exception (its F1 to F3)."""
+    if not isinstance(packet_json, str) or not isinstance(packet_markdown, str):
+        return "", [], ["the packet JSON and its markdown must be text"]
     try:
         doc = packet02.load(packet_json)
     except (ValueError, RecursionError) as e:   # PacketError is a ValueError; json.loads can raise
         return "", [], [f"the packet does not load: {e}"]   # ValueError itself (check FY1)
+    shape = _concept_type_problems(doc)
+    if shape:
+        return "", [], shape
+    try:
+        return _read_packet(doc, packet_markdown)
+    except (AttributeError, KeyError, TypeError, ValueError, RecursionError) as e:  # its F1: last guard
+        return "", [], [f"the packet is not in the form render_packet writes ({type(e).__name__})"]
+
+
+def _concept_type_problems(doc: Any) -> list[str]:
+    """The field types ``parse_packet`` and ``render_markdown`` rely on and ``packet02.load`` does not
+    check (fix check ``vnext-infra-fixes3`` F1: a list of attributes passed ``load``'s digests)."""
+    concepts = doc.get("concepts") if isinstance(doc, Mapping) else None
+    if not isinstance(concepts, list):
+        return ["the packet's concepts are not a list"]
+    out: list[str] = []
+    for i, c in enumerate(concepts):
+        if not isinstance(c, Mapping):
+            out.append(f"concept {i} is not an object")
+            continue
+        where = f"concept {c['id']!r}" if isinstance(c.get("id"), str) else f"concept {i}"
+        a = c.get("attributes")
+        if not isinstance(a, Mapping) or not all(isinstance(k, str) for k in a):
+            out.append(f"{where}: attributes must be an object with text keys")
+        for name in ("id", "name", "kind", "definition"):
+            if not isinstance(c.get(name), str):
+                out.append(f"{where}: {name} must be text")
+        q = c.get("open_questions")
+        if not isinstance(q, list) or not all(isinstance(x, str) for x in q):
+            out.append(f"{where}: open_questions must be a list of texts")
+    return out
+
+
+def _read_packet(doc: Mapping[str, Any], packet_markdown: str) -> tuple[str, list[tuple[Any, ...]], list[str]]:
     probs: list[str] = []
     if packet02.render_markdown(doc) != packet_markdown:
         probs.append("the markdown is not the rendering of the packet")

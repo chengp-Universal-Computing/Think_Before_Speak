@@ -1,0 +1,48 @@
+E
+======================================================================
+ERROR: test_a_deeply_nested_attribute_fails_without_raising (tests.test_selected_fact_set.MarkdownReadBackTests.test_a_deeply_nested_attribute_fails_without_raising)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s10rev-fx4/scratch/mutX1/tests/test_selected_fact_set.py", line 978, in test_a_deeply_nested_attribute_fails_without_raising
+    probs = S.parse_packet(deep, self.md)[2]
+            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s10rev-fx4/scratch/mutX1/research/benchmarks/selected_fact_set.py", line 589, in parse_packet
+    doc = packet02.load(packet_json)
+  File "/private/tmp/claude-501/s10rev-fx4/scratch/mutX1/tbs/packet02.py", line 398, in load
+    return _verified(doc, packages)
+  File "/private/tmp/claude-501/s10rev-fx4/scratch/mutX1/tbs/packet02.py", line 432, in _verified
+    verify_closure(doc, unit)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/private/tmp/claude-501/s10rev-fx4/scratch/mutX1/tbs/packet02.py", line 572, in verify_closure
+    refs, _lints = ordered_references(unit, key)
+                   ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/private/tmp/claude-501/s10rev-fx4/scratch/mutX1/tbs/resolver.py", line 255, in ordered_references
+    scan = concept_references(d)
+  File "/private/tmp/claude-501/s10rev-fx4/scratch/mutX1/tbs/references.py", line 312, in concept_references
+    for ptr, text in text_fields(d):
+                     ~~~~~~~~~~~^^^
+  File "/private/tmp/claude-501/s10rev-fx4/scratch/mutX1/tbs/references.py", line 287, in text_fields
+    yield from _strings(d.get("attributes"), "/attributes")
+  File "/private/tmp/claude-501/s10rev-fx4/scratch/mutX1/tbs/references.py", line 333, in _strings
+    yield from _strings(value[key], ptr + "/" + _escape(str(key)))
+  File "/private/tmp/claude-501/s10rev-fx4/scratch/mutX1/tbs/references.py", line 336, in _strings
+    yield from _strings(item, f"{ptr}/{i}")
+  File "/private/tmp/claude-501/s10rev-fx4/scratch/mutX1/tbs/references.py", line 336, in _strings
+    yield from _strings(item, f"{ptr}/{i}")
+  File "/private/tmp/claude-501/s10rev-fx4/scratch/mutX1/tbs/references.py", line 336, in _strings
+    yield from _strings(item, f"{ptr}/{i}")
+  [Previous line repeated 972 more times]
+  File "/private/tmp/claude-501/s10rev-fx4/scratch/mutX1/tbs/references.py", line 331, in _strings
+    elif isinstance(value, Mapping):
+         ~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/typing.py", line 1296, in __instancecheck__
+    return self.__subclasscheck__(type(obj))
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/typing.py", line 1595, in __subclasscheck__
+    return issubclass(cls, self.__origin__)
+RecursionError: maximum recursion depth exceeded
+
+----------------------------------------------------------------------
+Ran 1 test in 0.144s
+
+FAILED (errors=1)

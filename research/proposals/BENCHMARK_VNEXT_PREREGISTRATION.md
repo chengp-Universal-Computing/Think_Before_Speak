@@ -918,3 +918,26 @@ second check of `fixes2.diff` (`REVIEW_FIXES2.md` in the same folder) found FX1 
 correctly and gave UNKNOWN for one pre-existing gap, FY1 (low): `identity` still raised on a packet
 JSON holding an integer of more than 4,300 digits. FY1 to FY3 (low) are answered by `fixes3.diff`,
 which has had no check of its own.
+
+## Note, 2026-11-06: the infrastructure after session 10 (added by runner session 10; the text above is unchanged)
+
+PROPOSED and PENDING the founder. Record: `research/experiments/C05/session10/README.md`.
+
+- **A review of session 9's code** (`research/review/c05/vnext-infra-fixes3/REVIEW.md`, of `ba8c39c`):
+  **UNKNOWN**. The patch chain gives the committed files byte for byte, and `fixes3.diff` answers FY2
+  and FY3. F1 (medium): `identity` still raised on a packet `tbs.packet02.load` accepts (digests
+  recomputed) whose concept `attributes` is not an object; F2 to F4 low.
+- **Session 10's answers** (`research/review/c05/vnext-infra-fixes3/fixes4.diff`): `parse_packet` checks
+  the field types it relies on and reads the packet under a last guard; non-text keys and arm texts are
+  problems; five tests; a mutation check of 11 mutants. A narrow fresh check of it (`REVIEW_FIXES4.md`):
+  **UNKNOWN**; F1 to F3 answered correctly; FZ1 and FZ2 (low) left open for the founder.
+- **New hashes** (sha256, printed at 14:49:21Z), replacing two of the four in session 9's table above:
+
+| File | sha256 after session 10 |
+|---|---|
+| `research/benchmarks/selected_fact_set.py` | `a2d34e1a1c537b5baa620a2b65af10aa0a7e1e154fbb27e766d517ebcd90ea69` |
+| `research/benchmarks/vnext_harness.py` | `c0e6236a22f4983896b3f48138e4efe60581d690e45e0ba22bfcd64fc154b23f` (unchanged) |
+| `tests/test_selected_fact_set.py` | `f3b2f05e7f46dea0570387120154435713965c9baf4a1ccb50eb367ad2b31854` |
+| `tests/test_vnext_harness.py` | `43110cf6ebe7146b97496076033303a896447671748d1678b654eda5f1b3e687` (unchanged) |
+
+- No founder item is decided or changed; §12 items 1 to 28 stay as they are.

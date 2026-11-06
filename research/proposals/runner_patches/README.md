@@ -32,3 +32,12 @@ Each has a reproduction script in the Reviewer's folder and a proposed fix in it
 | runner F4 | low | a failure-backoff pause is recorded over gating time | `research/review/c05/runner/REVIEW.md` F4 |
 | runner F8 | low | a kill between starting the watchdog and saving its pid leaves an agent the restarted runner does not wait for | `research/review/c05/runner/REVIEW.md` F8 |
 | ledger F1, F2, F3, F6 | low | see the report | `research/review/c05/ledger/REVIEW.md` |
+
+## Added 2026-11-06 by runner session 10 (the text above is unchanged)
+
+| Id | Defect | Found by | Reproduction | Status |
+|---|---|---|---|---|
+| P02 | The runner follows symbolic links, and opens FIFOs, in files agents can write (`orchestrator/state/commit_message.txt`, `handoff.md`, `handoff.json`, `REQUEST_FINISH`, the cycle report): a session can make it read files the sandbox denies the agent (into a pushed commit title, the next prompt, or the pushed report), write through a link to a file outside the repository, or block | runner session 10, while reading the title code for a revised P01 | `P02-agent-file-links/` (`repro.py`: 7 scenarios in temporary repositories; the proposed test fails 7 of 11 unpatched and passes 11 of 11 patched) | PROPOSED, PENDING; severity proposed high; its independent check is recorded in its README |
+
+P01 and P02 both change `_agent_commit_title`; they need to be merged by hand. Session 10 wrote no
+revised P01 (P01's review findings F1 to F4 stay open for the founder).

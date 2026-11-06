@@ -1,0 +1,272 @@
+diff --git a/research/benchmarks/selected_fact_set.py b/research/benchmarks/selected_fact_set.py
+index 1fb3dfe..46be17c 100644
+--- a/research/benchmarks/selected_fact_set.py
++++ b/research/benchmarks/selected_fact_set.py
+@@ -204,6 +204,8 @@ def problems(sfs: Any) -> list[str]:
+     if not isinstance(sfs, Mapping):
+         return ["an SFS is a JSON object"]
+     out: list[str] = []
++    if not all(isinstance(k, str) for k in sfs):  # fix check vnext-infra-fixes3 F3: sorted() would raise
++        return ["SFS field names must be text"]
+     if sorted(sfs) != sorted(TOP_FIELDS):
+         out.append(f"SFS fields must be {list(TOP_FIELDS)}; got {sorted(sfs)}")
+     if sfs.get("schema") != SCHEMA:
+@@ -238,6 +240,8 @@ def problems(sfs: Any) -> list[str]:
+ 
+ def _fact_problems(f: Mapping[str, Any]) -> list[str]:
+     out: list[str] = []
++    if not all(isinstance(k, str) for k in f):  # fix check vnext-infra-fixes3 F3
++        return ["field names must be text"]
+     if sorted(f) != sorted(FACT_FIELDS):
+         return [f"fields must be {list(FACT_FIELDS)}; got {sorted(f)}"]
+     if not is_slug(f["id"]):
+@@ -280,7 +284,8 @@ def _fact_problems(f: Mapping[str, Any]) -> list[str]:
+     else:
+         seen: set[tuple[str, str]] = set()
+         for j, s in enumerate(src):
+-            if not isinstance(s, Mapping) or sorted(s) != sorted(SOURCE_FIELDS):
++            if (not isinstance(s, Mapping) or not all(isinstance(k, str) for k in s)  # F3 of that check
++                    or sorted(s) != sorted(SOURCE_FIELDS)):
+                 out.append(f"source {j} must be {{document, span}}")
+                 continue
+             p = text_problem(s["document"])
+@@ -574,11 +579,50 @@ def render_packet(sfs: Mapping[str, Any]) -> tuple[dict[str, Any], str]:
+ def parse_packet(packet_json: str, packet_markdown: str) -> tuple[str, list[tuple[Any, ...]], list[str]]:
+     """Read arm D back: ``(intent, facts, problems)``. The JSON must load and verify with
+     ``tbs.packet02.load`` (digests, closure, resolution, status), the markdown must be exactly
+-    its ``render_markdown``, and each concept must have the form ``render_packet`` writes."""
++    its ``render_markdown``, and each concept must have the field types, kind, name, attributes and
++    questions ``render_packet`` writes. A concept's ``confidence``, ``source`` and ``version`` are not
++    compared here; ``identity``'s byte check of the packet JSON covers them (fix check
++    ``vnext-infra-fixes3`` F4). Total: any input gives problems, never an exception (its F1 to F3)."""
++    if not isinstance(packet_json, str) or not isinstance(packet_markdown, str):
++        return "", [], ["the packet JSON and its markdown must be text"]
+     try:
+         doc = packet02.load(packet_json)
+     except (ValueError, RecursionError) as e:   # PacketError is a ValueError; json.loads can raise
+         return "", [], [f"the packet does not load: {e}"]   # ValueError itself (check FY1)
++    shape = _concept_type_problems(doc)
++    if shape:
++        return "", [], shape
++    try:
++        return _read_packet(doc, packet_markdown)
++    except (AttributeError, KeyError, TypeError, ValueError, RecursionError) as e:  # its F1: last guard
++        return "", [], [f"the packet is not in the form render_packet writes ({type(e).__name__})"]
++
++
++def _concept_type_problems(doc: Any) -> list[str]:
++    """The field types ``parse_packet`` and ``render_markdown`` rely on and ``packet02.load`` does not
++    check (fix check ``vnext-infra-fixes3`` F1: a list of attributes passed ``load``'s digests)."""
++    concepts = doc.get("concepts") if isinstance(doc, Mapping) else None
++    if not isinstance(concepts, list):
++        return ["the packet's concepts are not a list"]
++    out: list[str] = []
++    for i, c in enumerate(concepts):
++        if not isinstance(c, Mapping):
++            out.append(f"concept {i} is not an object")
++            continue
++        where = f"concept {c['id']!r}" if isinstance(c.get("id"), str) else f"concept {i}"
++        a = c.get("attributes")
++        if not isinstance(a, Mapping) or not all(isinstance(k, str) for k in a):
++            out.append(f"{where}: attributes must be an object with text keys")
++        for name in ("id", "name", "kind", "definition"):
++            if not isinstance(c.get(name), str):
++                out.append(f"{where}: {name} must be text")
++        q = c.get("open_questions")
++        if not isinstance(q, list) or not all(isinstance(x, str) for x in q):
++            out.append(f"{where}: open_questions must be a list of texts")
++    return out
++
++
++def _read_packet(doc: Mapping[str, Any], packet_markdown: str) -> tuple[str, list[tuple[Any, ...]], list[str]]:
+     probs: list[str] = []
+     if packet02.render_markdown(doc) != packet_markdown:
+         probs.append("the markdown is not the rendering of the packet")
+diff --git a/tests/test_selected_fact_set.py b/tests/test_selected_fact_set.py
+index 3bfaee1..755e04f 100644
+--- a/tests/test_selected_fact_set.py
++++ b/tests/test_selected_fact_set.py
+@@ -5,9 +5,11 @@ Deterministic, no model calls, no files outside temporary directories, no networ
+ import copy
+ import json
+ import unittest
++from unittest import mock
+ 
+ from research.benchmarks import selected_fact_set as S
+ from tbs import packet02
++from tbs.canonical import concept_digest
+ 
+ CONTEXT = {
+     "thread.md": ("We said the release date was 2026-11-03. Update: the release date is now "
+@@ -924,6 +926,76 @@ class MarkdownReadBackTests(unittest.TestCase):
+         self.assertTrue(any(p.startswith("arm D: the packet does not load") for p in out["problems"]),
+                         out["problems"])
+ 
++    def repacked(self, edit):
++        """The canonical packet with ``edit`` applied to its first concept and both digests recomputed,
++        so ``packet02.load`` checks it as a sound packet."""
++        doc = copy.deepcopy(json.loads(self.packet_json))
++        edit(doc["concepts"][0])
++        doc["concepts"][0]["hash"] = concept_digest(doc["concepts"][0])
++        doc["hash"] = packet02.packet_digest(doc)
++        return packet02.to_json(doc)
++
++    def test_a_digest_valid_packet_with_wrong_field_types_fails_without_raising(self):
++        # Fix check vnext-infra-fixes3 F1: packet02.load checks digests, not field types, so
++        # render_markdown, outside the try, raised AttributeError for a list of attributes.
++        bad = self.repacked(lambda c: c.__setitem__("attributes", []))
++        packet02.load(bad)  # the premise: load accepts it
++        self.assertEqual(S.parse_packet(bad, self.md)[2],
++                         ["concept 'f1': attributes must be an object with text keys"])
++        for field, value in (("attributes", "x"), ("attributes", 1), ("attributes", None),
++                             ("definition", 1), ("definition", []), ("definition", None)):
++            with self.subTest(field=field, value=value):
++                text = self.repacked(lambda c: c.__setitem__(field, value))
++                self.assertNotEqual(S.parse_packet(text, self.md)[2], [])
++                self.assertEqual(S.identity(self.sfs, self.prose, text, self.md)["outcome"], "FAIL")
++
++    def test_the_concept_type_check(self):
++        # Fix check vnext-infra-fixes3 F1: each field type parse_packet and render_markdown rely on.
++        doc = json.loads(self.packet_json)
++        self.assertEqual(S._concept_type_problems(doc), [])
++        for field, value in (("kind", None), ("name", 7), ("id", 3), ("definition", 2),
++                             ("open_questions", "q"), ("open_questions", [1]), ("attributes", {1: "a"})):
++            with self.subTest(field=field, value=value):
++                d = copy.deepcopy(doc)
++                d["concepts"][0][field] = value
++                self.assertEqual(len(S._concept_type_problems(d)), 1, S._concept_type_problems(d))
++        self.assertEqual(S._concept_type_problems({"concepts": {}}), ["the packet's concepts are not a list"])
++        self.assertEqual(S._concept_type_problems([]), ["the packet's concepts are not a list"])
++        self.assertEqual(S._concept_type_problems({"concepts": [3]}), ["concept 0 is not an object"])
++
++    def test_a_reader_fault_is_a_problem_not_an_exception(self):
++        # Fix check vnext-infra-fixes3 F1: the last guard around the read-back.
++        with mock.patch.object(packet02, "render_markdown", side_effect=AttributeError("x")):
++            probs = S.parse_packet(self.packet_json, self.md)[2]
++        self.assertEqual(probs, ["the packet is not in the form render_packet writes (AttributeError)"])
++
++    def test_a_deeply_nested_attribute_fails_without_raising(self):
++        # Fix check vnext-infra-fixes3 F2: packet02.load raises RecursionError for it (mutant X1).
++        nested: list = []
++        for _ in range(3000):
++            nested = [nested]
++        deep = self.repacked(lambda c: c["attributes"].__setitem__("deep", nested))
++        probs = S.parse_packet(deep, self.md)[2]
++        self.assertTrue(probs and probs[0].startswith("the packet does not load"), probs)
++        self.assertEqual(S.identity(self.sfs, self.prose, deep, self.md)["outcome"], "FAIL")
++
++    def test_values_outside_json_fail_without_raising(self):
++        # Fix check vnext-infra-fixes3 F3: keys that are not text, and arm texts that are not text.
++        top = dict(self.sfs)
++        top[1] = "a"
++        self.assertEqual(S.problems(top), ["SFS field names must be text"])
++        self.assertEqual(S.identity(top, self.prose, self.packet_json, self.md)["outcome"], "FAIL")
++        fact = copy.deepcopy(self.sfs)
++        fact["facts"][0][2] = "x"
++        self.assertTrue(any(p.endswith(": field names must be text") for p in S.problems(fact)), S.problems(fact))
++        src = copy.deepcopy(self.sfs)
++        src["facts"][0]["source"] = [{"document": "thread.md", "span": "0-5", 3: "x"}]
++        self.assertTrue(any(p.endswith("source 0 must be {document, span}") for p in S.problems(src)),
++                        S.problems(src))
++        for args in ((None, self.md), (self.packet_json, None), (7, 8)):
++            with self.subTest(args=args):
++                self.assertEqual(S.parse_packet(*args)[2], ["the packet JSON and its markdown must be text"])
++
+     def test_markdown_like_statements_are_read_by_position(self):
+         # Review F2, recorded for the founder (preregistration §12 items 18 and 19): a statement
+         # shaped like a heading or an attribute line is read back as the statement it is, so the
+diff --git a/research/experiments/C05/session10/mutate_check.py b/research/experiments/C05/session10/mutate_check.py
+new file mode 100644
+index 0000000..26d3af8
+--- /dev/null
++++ b/research/experiments/C05/session10/mutate_check.py
+@@ -0,0 +1,89 @@
++"""Session 10: mutants of the code runner session 10 changed for the fix check vnext-infra-fixes3
++(research/review/c05/vnext-infra-fixes3/REVIEW.md, F1 to F3), and that check's surviving mutant X1.
++After session 9's mutate_check.py (which stays as it was): each mutant is applied in memory only; the
++mutated source of research/benchmarks/selected_fact_set.py is exec'd into the imported module, both
++test modules run, and the original source is exec'd back. No file on disk is written.
++
++    python3 -B research/experiments/C05/session10/mutate_check.py
++"""
++import contextlib
++import io
++import os
++import sys
++import unittest
++
++sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..")))
++
++import research.benchmarks.selected_fact_set as S  # noqa: E402
++import tests.test_selected_fact_set as T1  # noqa: E402
++import tests.test_vnext_harness as T2  # noqa: E402
++
++SRC = open(S.__file__, encoding="utf-8").read()
++
++MUTANTS = {
++    "X1 parse_packet catches ValueError only, not RecursionError (the check's X1, F2)": (
++        "    except (ValueError, RecursionError) as e:   # PacketError is a ValueError",
++        "    except ValueError as e:   # PacketError is a ValueError"),
++    "Q1 the concept type check off (F1)": (
++        "    shape = _concept_type_problems(doc)\n", "    shape = []\n"),
++    "Q2 the last guard around the read-back off (F1)": (
++        "    try:\n        return _read_packet(doc, packet_markdown)\n"
++        "    except (AttributeError, KeyError, TypeError, ValueError, RecursionError) as e:  # its F1: last guard\n"
++        "        return \"\", [], [f\"the packet is not in the form render_packet writes ({type(e).__name__})\"]\n",
++        "    return _read_packet(doc, packet_markdown)\n"),
++    "Q3 parse_packet's text guard off (F3)": (
++        "    if not isinstance(packet_json, str) or not isinstance(packet_markdown, str):\n"
++        "        return \"\", [], [\"the packet JSON and its markdown must be text\"]\n", ""),
++    "Q4 the SFS key-type guard off (F3)": (
++        "    if not all(isinstance(k, str) for k in sfs):  # fix check vnext-infra-fixes3 F3: sorted() would raise\n"
++        "        return [\"SFS field names must be text\"]\n", ""),
++    "Q5 the fact key-type guard off (F3)": (
++        "    if not all(isinstance(k, str) for k in f):  # fix check vnext-infra-fixes3 F3\n"
++        "        return [\"field names must be text\"]\n", ""),
++    "Q6 the source key-type guard off (F3)": (
++        "not isinstance(s, Mapping) or not all(isinstance(k, str) for k in s)  # F3 of that check",
++        "not isinstance(s, Mapping)  # F3 of that check"),
++    "Q7 attribute keys not checked to be text (F1)": (
++        "        if not isinstance(a, Mapping) or not all(isinstance(k, str) for k in a):\n",
++        "        if not isinstance(a, Mapping):\n"),
++    "Q8 open question items not checked to be text (F1)": (
++        "        if not isinstance(q, list) or not all(isinstance(x, str) for x in q):\n",
++        "        if not isinstance(q, list):\n"),
++    "Q9 the definition's type not checked (F1)": (
++        '        for name in ("id", "name", "kind", "definition"):\n',
++        '        for name in ("id", "name", "kind"):\n'),
++    "Q10 concepts that are not a list not refused (F1)": (
++        "    if not isinstance(concepts, list):\n        return [\"the packet's concepts are not a list\"]\n", ""),
++}
++
++
++def run():
++    loader = unittest.TestLoader()
++    suite = unittest.TestSuite([loader.loadTestsFromModule(T1), loader.loadTestsFromModule(T2)])
++    with contextlib.redirect_stderr(io.StringIO()):
++        res = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(suite)
++    bad = [str(t[0]).split(" ")[0] for t in res.failures + res.errors]
++    return res.testsRun, sorted(set(bad))
++
++
++n, bad = run()
++print(f"baseline: ran {n}, failing {bad}")
++survivors = []
++for name, (old, new) in MUTANTS.items():
++    if SRC.count(old) != 1:
++        print(f"{name}: SNIPPET NOT FOUND EXACTLY ONCE ({SRC.count(old)})")
++        survivors.append(name + " (not applied)")
++        continue
++    exec(compile(SRC.replace(old, new), S.__file__, "exec"), S.__dict__)
++    try:
++        n, bad = run()
++    finally:
++        exec(compile(SRC, S.__file__, "exec"), S.__dict__)
++    if not bad:
++        survivors.append(name)
++    print(f"{name}: ran {n}, failing tests {bad if bad else 'NONE (mutant survives)'}")
++
++n, bad = run()
++print(f"restored: ran {n}, failing {bad}")
++print(f"survivors: {len(survivors)} of {len(MUTANTS)}: {survivors}")
++print("MUT10_DONE")

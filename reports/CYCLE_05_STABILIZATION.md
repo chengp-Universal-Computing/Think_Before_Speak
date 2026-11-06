@@ -598,3 +598,67 @@ records cite above stay valid.
     PASS (the `records-s08` Reviewer re-checked the historical refs).
   - **Open for the rest of the review phase:** an independent review of session 9's committed
     records and of `fixes3.diff`; P01 stays a proposal for the founder.
+- **Session 10** (from 14:20:16Z; limit 15:50:16Z; independent_review): reviews of session 9's work, a
+  runner defect (P02), and the infrastructure's last fixes. No benchmark model call, no benchmark data,
+  no run. Commands and outputs: `research/experiments/C05/session10/README.md`.
+  - **Corrections to session 9's entry above** (the `records-s09` review, F2 to F4, low; each checked
+    against its source):
+    - F2: "F2 to F7 (low) ... Answered in dated notes (`reports/INDEPENDENT_REVIEW_C05.md`, session 9's
+      section)": F2, F3, F4 and F7 are answered there; F5 in session 9's entry itself; F6 in a note at
+      the end of `research/experiments/C05/session08/README.md`.
+    - F3: "F2 ... and F7 ... stay for the founder: preregistration §12 items 18 and 19, and new items
+      27 (arm A's layout) and 28": F2 is items 18 and 19 and F7 is new item 28; new item 27 is the rest
+      of `vnext-infra` F6 (arm A's trailing newlines and document delimiters), whose code part was fixed.
+    - F4: "FX2 to FX5 (low): six surviving mutants": under FX2, 11 of the checker's 15 mutants survived,
+      and seven are not equivalent (the six it showed, and O6) (`research/review/c05/vnext-infra-fixes/REVIEW.md`
+      lines 73 and 82).
+  - **`vnext-infra-fixes3`, an independent review** of session 9's code at `ba8c39c` (`fixes3.diff` and
+    the whole patch chain), from a clean copy (14:24:09Z to 14:37:10Z): **UNKNOWN**. The chain gives the
+    committed files byte for byte; tests and the three mutation checks reproduce session 9's numbers.
+    F1 (medium): `identity` still raised on a digest-valid packet whose concept `attributes` is not an
+    object; F2 to F4 low. Answered in `research/review/c05/vnext-infra-fixes3/fixes4.diff` (136 tests
+    OK; a new mutation check, 0 of 11 survive). A narrow fresh check of `fixes4.diff` (14:46:46Z to
+    14:50:55Z): **UNKNOWN**; F1 to F3 answered correctly (1,641 crafted packets, no exception, none
+    wrongly passed); FZ1 and FZ2 (low: a docstring, and an older gap in `parse_prose`) left open for the
+    founder, so the committed code is the code that check read.
+  - **`records-s09`, an independent review** of session 9's records (14:24:04Z to 14:38:15Z):
+    **UNKNOWN**, F1 to F5 all low; append-only, governance, completeness and the matrix statements PASS.
+    Answered: AUDIT-0002 (F1), this entry (F2 to F4), session 10's section of
+    `reports/INDEPENDENT_REVIEW_C05.md` and a note at the end of session 9's README (F5: each saved
+    reply is the reply plus one final newline).
+  - **P02, a runner defect** found by session 10 while reading the title code for a revised P01
+    (`research/proposals/runner_patches/P02-agent-file-links/README.md`; proposed high, PENDING the
+    founder): the unsandboxed runner reads `orchestrator/state/commit_message.txt`, `handoff.md`,
+    `handoff.json`, `REQUEST_FINISH`, and rewrites the cycle report, with calls that follow symbolic
+    links and block on FIFOs. Reproduced only in temporary repositories with a fake secret: it reached a
+    pushed commit title, the next prompts, and the pushed report and checkpoint JSON; the report was
+    written through a link to a file outside the repository; a FIFO blocked the runner. **An independent
+    review (`p02`, 14:38:52Z to 14:48:50Z): FAIL for the proposed patch; the defect confirmed, "high"
+    right.** It found more: a directory in any of those paths stops or crashes the runner, patched or
+    not (F3, high); hard links still leak through the patch, and whether the sandbox allows an agent to
+    make one to a read-denied file is UNKNOWN (F4, medium); three protections untested (F2, medium).
+    Recorded in a dated addendum; a revised patch is for the founder.
+  - **Gates on the working tree**, with the code answers in place (some records were still being
+    written; no test reads them), from 14:49:16Z to 14:54:22Z: all 5 pass, 1,590 tests OK (skipped=1; 1,585 at session 9 plus 5 new), benchmark f1
+    0.9388, equal to the champion (`research/experiments/C05/session10/gates_check.txt`); the
+    planted-file check: no shadowing module, 0 caches that would load code differing from its source
+    (`pyc_and_shadow_check.txt`). The runner gates the committed tree again.
+  - **The acceptance matrix:** no outcome changes. G03 stays **FAIL**, now also for P02 (taskbook §4's
+    permissions audit, "Prohibit: ... Secret extraction"; P0 acceptance "permission-boundary negative
+    controls"). G08 stays **FAIL**. G10 stays PASS as taskbook line 959 defines it; G01 stays PASS (the
+    `records-s09` Reviewer re-checked the refs at `ba8c39c`); G09 PENDING.
+  - **Open:** the final report (from 16:04:01Z). For the founder: P02 and a revised patch, the sandbox's
+    hard-link behaviour, FZ1 and FZ2, and P01's F1 to F4.
+  - **`records-s10`, an independent review of session 10's own records** as an uncommitted patch
+    (14:56:43Z to 15:04:45Z): **UNKNOWN**, F1 to F6 all low; append-only, governance, completeness, the
+    corrections and the matrix statements PASS. Answered in dated notes (session 10's section of
+    `reports/INDEPENDENT_REVIEW_C05.md`, the P02 README, `research/experiments/C05/session10/evidence.txt`
+    and `README.md`). Two of them concern this entry:
+    - F2: the `records-s09` outcome above, with its checks: B1, B2 and B7 FAIL on low findings only;
+      B3 to B6 and B8 PASS.
+    - F5: "G03 stays **FAIL**, now also for P02" above: G03 ("Real crash-resume test and state
+      validation") is FAIL on its existing evidence (runner F5, high). P02's directory case bears on its
+      state validation; P02's secret-read part is a §4 P0 acceptance item ("permission-boundary negative
+      controls") that no §13 row names. The final report should name it among the blockers, not as a
+      G03 reason.
+    These answers have had no check of their own.
