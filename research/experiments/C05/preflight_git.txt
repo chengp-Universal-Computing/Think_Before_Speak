@@ -1,0 +1,86 @@
+# Preflight git inspection (Cycle 05)
+
+Captured 2026-11-06T04:46:37Z by research/experiments/C05 preflight script, cwd /Users/user/Think_Before_Speak.
+`git fetch origin --tags` ran first (2026-11-06 ~04:34Z) and printed nothing.
+
+$ git status --short --branch
+(exit 0)
+## dev/tbs-stabilization-cycle-05
+?? governance/
+
+$ git remote -v
+(exit 0)
+origin	https://github.com/chengp-Universal-Computing/Think_Before_Speak.git (fetch)
+origin	https://github.com/chengp-Universal-Computing/Think_Before_Speak.git (push)
+
+$ git rev-parse HEAD
+(exit 0)
+dde1634e4fcc475633b67e9d1c84547c909153c1
+
+$ git log --oneline --decorate -15
+(exit 0)
+dde1634 (HEAD -> dev/tbs-stabilization-cycle-05, tag: tbs-cycle-04, origin/dev/tbs-autonomous-research, dev/tbs-autonomous-research) Cycle 4 checkpoint: report and state snapshot
+6b8690e Session 67: run's last session; start check clean; session 66's post-check edits read (no clear erro
+5d4032a Session 66: Cycle 4 summary written once and fact-checked twice (19 and 9 findings, all answered); f
+4717049 Session 65: EXP-0048 run (only handoff size flagged; ledger whole; all 5 packets fresh); harness cas
+7384297 Session 64: release checks on d550233, the release candidate, all passed at the 03:30:10Z freeze; EX
+d550233 Session 63: EXP-0044 held-out run and registered analysis (264 calls, USD 5.70; gold 62 of 62 confir
+572e1bf Session 62: start check and EXP-0044 driver pins clean; held-out chain timed from measured runs and
+2c925c4 EXP-0046 fidelity properties (values 0.2 fails only in REV-0006's classes; review's 8 findings fixed
+b648663 Harness: W1 to W3 and W11's last loose links closed, the last 9 captures frozen (194 entries); fifth
+51d1894 EXP-0044 dev run made and reviewed (32 calls, USD 0.81; V2 fixed), driver v3 and analysis code regis
+d8d98a7 Linker v2 passed its held-back batch (REV-0009: 38 of 38, wrong links 5 vs 24); EXP-0044 addendum re
+fa72285 Linker v2 built on development data and frozen (EXP-0045: carried 44 to 65 over sender workspaces at
+6e2d7b0 Final report's Cycles 1 to 3 part written and fact-checked (14 findings applied); a new script check
+32b33a2 EXP-0044 cross_context_v3 pre-registered, 8 blind tasks frozen unread, review amended; docs/INSTALL.
+353b404 (tag: tbs-cycle-03) Cycle 3 checkpoint: report and state snapshot
+
+$ git ls-remote --heads origin
+(exit 0)
+dde1634e4fcc475633b67e9d1c84547c909153c1	refs/heads/dev/tbs-autonomous-research
+c0982ec144cc49d09f5192e7760a6cc355bf482c	refs/heads/main
+
+$ git ls-remote --tags origin
+(exit 0)
+f75ebf491ba174090d652e9116776ae5482b7db3	refs/tags/tbs-cycle-01
+1133bfba414272db0f1b0112d8ea25a221518798	refs/tags/tbs-cycle-01^{}
+643a0efae66f5c657e4b7ec6333fcb8bc04f5356	refs/tags/tbs-cycle-02
+d88f5fd5bb222db208984c52783c5044b7239176	refs/tags/tbs-cycle-02^{}
+effb352bd4018cbda1267d0edc10a2db556ed096	refs/tags/tbs-cycle-03
+353b4046db0ec54b2d0233da9dac9a3f98231b32	refs/tags/tbs-cycle-03^{}
+d98d786d38b94956354b5cffeaf070226eb78908	refs/tags/tbs-cycle-04
+dde1634e4fcc475633b67e9d1c84547c909153c1	refs/tags/tbs-cycle-04^{}
+
+$ git for-each-ref refs/tags --format=%(refname:short) %(objecttype) %(objectname) %(*objectname)
+(exit 0)
+tbs-cycle-01_tag_f75ebf491ba174090d652e9116776ae5482b7db3_1133bfba414272db0f1b0112d8ea25a221518798
+tbs-cycle-02_tag_643a0efae66f5c657e4b7ec6333fcb8bc04f5356_d88f5fd5bb222db208984c52783c5044b7239176
+tbs-cycle-03_tag_effb352bd4018cbda1267d0edc10a2db556ed096_353b4046db0ec54b2d0233da9dac9a3f98231b32
+tbs-cycle-04_tag_d98d786d38b94956354b5cffeaf070226eb78908_dde1634e4fcc475633b67e9d1c84547c909153c1
+
+$ git rev-parse --verify --quiet d550233^{commit}
+(exit 0)
+d5502334d0e4c61acd128228e1b58a7f1655948a
+
+$ git merge-base --is-ancestor d550233 dde1634
+(exit 0)
+(no output)
+
+$ git rev-parse --verify --quiet v0.2.0rc1
+(exit 1)
+(no output)
+
+$ git log --format=%h %an %ad %s --date=iso origin/main ^dev/tbs-autonomous-research
+(exit 0)
+c0982ec_chengp-Universal-Computing_2026-11-04 18:07:17 -0600_Merge pull request #3 from chengp-Universal-Computing/dev/tbs-autonomous-research
+28a6517_chengp-Universal-Computing_2026-11-03 23:17:53 -0600_Merge pull request #2 from chengp-Universal-Computing/dev/tbs-autonomous-research
+7d80a34_chengp-Universal-Computing_2026-11-03 01:12:52 -0600_Merge pull request #1 from chengp-Universal-Computing/dev/tbs-autonomous-research
+
+$ git worktree list
+(exit 0)
+/Users/user/Think_Before_Speak  dde1634 [dev/tbs-stabilization-cycle-05]
+
+$ git stash list
+(exit 0)
+(no output)
+
