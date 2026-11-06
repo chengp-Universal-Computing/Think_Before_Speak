@@ -172,3 +172,38 @@ wrong-value scoring would read uses, not mentions (C4, EXP-0047).
 5. That linker v1 and linker v2 serve only as controls.
 
 Founder decision: ___  Date: ___
+
+## Addendum, 2026-11-06: the independent review (added by runner session 8; the text above is unchanged)
+
+`research/review/c05/proposals/REVIEW.md`, topic `proposals`, of commit `1087174`: **PASS**. Its
+check R1 found taskbook §10 (lines 718 to 768) covered except for F7 and F8, and its check R7 found
+F10. All three are low.
+These notes are PROPOSED and PENDING the founder, and have had no check of their own.
+
+- **F7: which renderings exist, and taskbook line 762.**
+  - Line 137 says "the other renderings are candidates in `tbs/candidates/`". That folder holds:
+    - `compact_render.py`, which by its docstring is kept for the EXP-0017 driver; the compact
+      rendering now lives in `ConceptPacket.render_compact`;
+    - the renderings `render02_compact.py`, `render02_values.py` and `render02_values_0_2.py`;
+    - linker and elicitation candidates.
+
+    None is a structured task handoff.
+  - The SFS code has `render_prose` and `render_packet` only.
+  - Of taskbook §10's four renderings, then: ordinary prose (arm C), the Concept Packet (arm D) and
+    the portable package (`tbs/package.py`, line 137) exist. The structured task handoff does not.
+  - Taskbook line 762, "Do not prefer a more elaborate format merely because it is more
+    structured", is not restated in either proposal.
+  - New founder decision 6 (after §7 item 5), proposed: prose by default, and another format only where it is
+    measured to help that recipient. D-01: "The output format should be selected according to
+    measured utility".
+- **F8: Coverage Verification.**
+  - Line 121 makes the model-backed check that the task's needs are covered optional, yet lists C3
+    among the causes the stage answers.
+  - Taskbook line 740 asks the stage to "Check whether required facts are present", and the
+    deterministic checks cannot do that. So C3 is answered only if that check is adopted, with its
+    own measured recall.
+  - New founder decision 7: whether the check is a required part of the stage.
+  - The preregistration already says that no arm has the check, so C3 is not tested there (its §12
+    item 10).
+- **F10: a citation.** Line 34's "(the bound was 0.5)" cites FINAL:128, which gives 0.531 but not
+  the bound. The bound is at E34:963: "cost (needs ≤ 0.5 of arm 2) ... 0.5309: fails".

@@ -204,3 +204,14 @@ The answers were applied from about 10:41Z to 10:44Z.
   verify`: `ok sha256:4378309d19c03f98 status=ready`) were written at about 10:46Z, and rebuilt at
   10:49:42Z after the finish time was corrected to about 10:50Z.
 - **The commit title** is in `orchestrator/state/commit_message.txt`.
+
+## Note, 2026-11-06 (added by runner session 8; the text above is unchanged)
+
+The independent review of the preregistration (`research/review/c05/proposals/REVIEW.md`, F1, low)
+found that §1 and §2 above still describe the first version, without a marker:
+- line 13 gives "40 tasks" and "19 decisions for the founder";
+- line 33 says the proposal's §5.2 "takes 0.20 as its design point".
+
+The final document uses SD 0.25, 60 tasks and 20 decisions. The change is recorded in §6 (P8 and
+P19) and §8 of this record. §1 and §2 stay as written. This note is at the end of the file, not
+below §2, so that the line numbers other records cite stay valid.

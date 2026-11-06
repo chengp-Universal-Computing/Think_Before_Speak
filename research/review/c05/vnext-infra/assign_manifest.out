@@ -1,0 +1,69 @@
+== V6 Williams design
+  k=1: rows=2 column-balanced=True carryover-balanced=True pair-count=[]
+  k=2: rows=2 column-balanced=True carryover-balanced=True pair-count=[1]
+  k=3: rows=6 column-balanced=True carryover-balanced=True pair-count=[2]
+  k=4: rows=4 column-balanced=True carryover-balanced=True pair-count=[1]
+  k=5: rows=10 column-balanced=True carryover-balanced=True pair-count=[2]
+  k=6: rows=6 column-balanced=True carryover-balanced=True pair-count=[1]
+  k=7: rows=14 column-balanced=True carryover-balanced=True pair-count=[2]
+  k=8: rows=8 column-balanced=True carryover-balanced=True pair-count=[1]
+  k=9: rows=18 column-balanced=True carryover-balanced=True pair-count=[2]
+  k=10: rows=10 column-balanced=True carryover-balanced=True pair-count=[1]
+  k=11: rows=22 column-balanced=True carryover-balanced=True pair-count=[2]
+  k=12: rows=12 column-balanced=True carryover-balanced=True pair-count=[1]
+  k=2 tasks=6: balance, carryover and first-slot allocation equal for 3 seeds
+  k=3 tasks=12: balance, carryover and first-slot allocation equal for 3 seeds
+  k=4 tasks=12: balance, carryover and first-slot allocation equal for 3 seeds
+  k=5 tasks=10: balance, carryover and first-slot allocation equal for 3 seeds
+  k=5 tasks=20: balance, carryover and first-slot allocation equal for 3 seeds
+  k=6 tasks=12: balance, carryover and first-slot allocation equal for 3 seeds
+  k=7 tasks=14: balance, carryover and first-slot allocation equal for 3 seeds
+  hashes under 4 PYTHONHASHSEED values and reversed input order: {'sha256:d1546a9d4dbe9cd4c503c83e972ddc2dd53489c04a115142499004f82d2cb91d'}
+== V6 assign --verify tampering
+  registered hash: sha256:d1546a9d4dbe9cd4c503c83e972ddc2dd53489c04a115142499004f82d2cb91d
+  t_seed: CLI exit 1, API problems 2 -> found
+  t_other_seed_full: CLI exit 1, API problems 1 -> found
+  t_swap_rows: CLI exit 1, API problems 1 -> found
+  t_swap_tasks: CLI exit 1, API problems 1 -> found
+  t_order: CLI exit 1, API problems 1 -> found
+  t_balance: CLI exit 1, API problems 1 -> found
+  t_balance_float: CLI exit 1, API problems 1 -> found
+  t_extra: CLI exit 1, API problems 1 -> found
+  t_drop_balance: CLI exit 1, API problems 1 -> found
+  t_drop_seed: CLI exit 1, API problems 1 -> found
+  t_hash: CLI exit 1, API problems 2 -> found
+  t_arms_unsorted: CLI exit 1, API problems 1 -> found
+  t_add_task: CLI exit 1, API problems 1 -> found
+  t_drop_arm: CLI exit 1, API problems 1 -> found
+  t_algorithm: CLI exit 1, API problems 1 -> found
+  t_schema: CLI exit 1, API problems 1 -> found
+  t_seed_type: CLI exit 1, API problems 1 -> found
+  t_row_extra: CLI exit 1, API problems 1 -> found
+  duplicate seed key (first value differs): CLI exit 1 True
+  untampered record: CLI exit 0, PASS
+  --verify without --expect: exit 2 (python3 -m research.benchmarks.vnext_harness assign: error: --verify needs --exp)
+  tampering missed: []
+== V7 manifests
+  files: ['gold.jsonl', 'tasks/t01/doc.md', 'tasks/t01/task.json'] hash sha256:25ea0d9803717
+  unchanged: NO DIFFERENCE
+  added file: ['added: tasks/t01/extra.txt']
+  added hidden file: ['added: .hidden']
+  removed file: ['missing: gold.jsonl']
+  same-size edit: ['changed: tasks/t01/doc.md']
+  renamed file: ['missing: gold.jsonl', 'added: gold2.jsonl']
+  mtime only: NO DIFFERENCE
+  empty directory added (documented: not recorded): NO DIFFERENCE
+  symlink to an outside file: raised ValueError: symbolic link refused: tasks/link.txt
+  dangling symlink: raised ValueError: symbolic link refused: dangling
+  symlink to a directory: raised ValueError: symbolic link refused: dirlink
+  FIFO: raised ValueError: not a regular file: tasks/fifo
+  unreadable directory: raised ValueError: cannot read /tmp/claude-501/s08rev-vnext-infra/scratch/work/data/tasks/t01: Permission denied
+  unreadable file: raised PermissionError: [Errno 13] Permission denied: '/tmp/claude-501/s08rev-vnext-infra/scratch/work/data/gold.jsonl'
+  root is a symlink: refused (/tmp/claude-501/s08rev-vnext-infra/scratch/work/rootlink is not a directory (or is a symbolic link))
+  forged self-consistent, no expect: PASS
+  forged self-consistent, expect registered: ["the manifest's hash is not the registered one"]
+  CLI forged with --expect: exit 1 FAIL
+  CLI forged without --expect: exit 0 PASS
+  CLI 'manifest DIR --expect HASH' without --verify (tree differs from registration): exit 0, stdout starts '{\n  "schema": "tbs.dataset-man', stderr ''
+  CLI 'manifest DIR' on a tree with a symlink: exit 1, stdout '', stderr last line 'ValueError: symbolic link refused: tasks/link.txt'
+  CLI 'manifest DIR' with an unreadable file: exit 1, stdout '', stderr last line "PermissionError: [Errno 13] Permission denied: '/tmp/claude-501/s08rev-vnext-infra/scratch"

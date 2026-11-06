@@ -1,0 +1,36 @@
+# assign 60 tasks 5 arms
+exit=0
+hash=sha256:5da36f5cf1e405706eaa7371c6538bc7bd9ec2ac10f0c6e4636c472e0ec7ea7b
+# verify right hash
+{
+  "outcome": "PASS",
+  "problems": []
+}
+exit=0
+# verify wrong hash
+{
+  "outcome": "FAIL",
+  "problems": [
+    "the hash is not the registered one"
+  ]
+}
+exit=1
+# verify without --expect
+python3 -m research.benchmarks.vnext_harness assign: error: --verify needs --expect HASH, the registered hash: a record recomputed in full under another seed is self-consistent
+exit=2
+# T1 ids
+python3 -m research.benchmarks.vnext_harness assign: error: items must be slugs or single capital letters
+exit=2
+# arms with the right intent
+exit=0
+identity PASS A_chars 259 C_chars 610 D_chars 954 B_produced False
+# arms with a different intent (curly quote)
+{
+  "outcome": "FAIL",
+  "kind": "harness_defect",
+exit=1
+# arms with wrong task
+{
+  "outcome": "FAIL",
+  "kind": "harness_defect",
+exit=1

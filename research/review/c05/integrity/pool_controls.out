@@ -1,0 +1,86 @@
+== forward 13062db -> 1087174 (record's script)
+render02_values_0_2: status scored -> scored; history steps added 0; next items added 1
+APPEND_ONLY yes
+exit=0
+== reversed 1087174 -> 13062db (record's script)
+render02_values_0_2: status scored -> scored; history steps added 0; next items added -1
+PROBLEM render02_values_0_2: next is not an extension of the old next list
+APPEND_ONLY no
+exit=1
+== m1_delete_old_next: append-only 1087174 -> mutant
+render02_values_0_2: status scored -> scored; history steps added 0; next items added -1
+PROBLEM render02_values_0_2: next is not an extension of the old next list
+APPEND_ONLY no
+exit=1
+== m1_delete_old_next: append-only 13062db -> mutant
+PROBLEM render02_values_0_2: next is not an extension of the old next list
+APPEND_ONLY no
+exit=1
+== m1_delete_old_next: research.pool check --pool mutant (clone at 1087174)
+ok: 8 candidates, 0 problems
+exit=0
+== m2_edit_old_next: append-only 1087174 -> mutant
+PROBLEM render02_values_0_2: next is not an extension of the old next list
+APPEND_ONLY no
+exit=1
+== m2_edit_old_next: append-only 13062db -> mutant
+render02_values_0_2: status scored -> scored; history steps added 0; next items added 1
+PROBLEM render02_values_0_2: next is not an extension of the old next list
+APPEND_ONLY no
+exit=1
+== m2_edit_old_next: research.pool check --pool mutant (clone at 1087174)
+ok: 8 candidates, 0 problems
+exit=0
+== m3_delete_history: append-only 1087174 -> mutant
+render02_values_0_2: status scored -> scored; history steps added -1; next items added 0
+PROBLEM render02_values_0_2: history is not an extension of the old history
+APPEND_ONLY no
+exit=1
+== m3_delete_history: append-only 13062db -> mutant
+render02_values_0_2: status scored -> scored; history steps added -1; next items added 1
+PROBLEM render02_values_0_2: history is not an extension of the old history
+APPEND_ONLY no
+exit=1
+== m3_delete_history: research.pool check --pool mutant (clone at 1087174)
+render02_values_0_2: status scored is not the last step of the history (preregistered)
+FAIL: 8 candidates, 1 problems
+exit=1
+== m4_status_no_step: append-only 1087174 -> mutant
+render02_values_0_2: status scored -> rejected; history steps added 0; next items added 0
+PROBLEM render02_values_0_2: status changed without a matching appended step
+APPEND_ONLY no
+exit=1
+== m4_status_no_step: append-only 13062db -> mutant
+render02_values_0_2: status scored -> rejected; history steps added 0; next items added 1
+PROBLEM render02_values_0_2: status changed without a matching appended step
+APPEND_ONLY no
+exit=1
+== m4_status_no_step: research.pool check --pool mutant (clone at 1087174)
+render02_values_0_2: status rejected is not the last step of the history (scored)
+FAIL: 8 candidates, 1 problems
+exit=1
+== m5_delete_new_note: append-only 1087174 -> mutant
+render02_values_0_2: status scored -> scored; history steps added 0; next items added -1
+PROBLEM render02_values_0_2: next is not an extension of the old next list
+APPEND_ONLY no
+exit=1
+== m5_delete_new_note: append-only 13062db -> mutant
+APPEND_ONLY yes
+exit=0
+== m5_delete_new_note: research.pool check --pool mutant (clone at 1087174)
+ok: 8 candidates, 0 problems
+exit=0
+== m6_edit_note_inplace: append-only 1087174 -> mutant
+PROBLEM render02_values_0_2: next is not an extension of the old next list
+APPEND_ONLY no
+exit=1
+== m6_edit_note_inplace: append-only 13062db -> mutant
+render02_values_0_2: status scored -> scored; history steps added 0; next items added 1
+APPEND_ONLY yes
+exit=0
+== m6_edit_note_inplace: research.pool check --pool mutant (clone at 1087174)
+ok: 8 candidates, 0 problems
+exit=0
+== research.pool check --pool 13062db file (clone at 1087174)
+ok: 8 candidates, 0 problems
+exit=0

@@ -399,3 +399,226 @@ Session 3 applied all nine corrections. Findings: `research/review/c05/session03
   `research/proposals/CONTEXT_SELECTION_VNEXT.md` (both fact-checked by fresh contexts,
   `research/review/c05/session04-factcheck*/`), and AUDIT-0002. They join the list above for the
   independent_review phase.
+
+## Review phase: the cycle's own deliverables and P01 (added by runner session 8, 2026-11-06; the text above is unchanged)
+
+This section adds four reviews to the ones above. They review what sessions 3 to 7 wrote, at commit
+`1087174`. Session 8 started them just before 12:10:15Z, the first time one of them printed. That was before the independent_review phase
+began (13:04:01Z), because everything they review was already committed. Commands and checks:
+`research/experiments/C05/session08/README.md`.
+
+### How they were run
+
+- **Reviewers.** There were four fresh Agent-tool contexts (general-purpose, the session's model),
+  started in one message just before 12:10:33Z, with a deadline of 13:00Z. All four replied by
+  about 12:32Z. Their last printed times were 12:24:39Z to 12:29:26Z.
+- **Briefs.** Runner session 7 drafted them and session 8 made them final:
+  - the status lines name the commit;
+  - the common brief gained a reading rule and a length note.
+
+  All five were hashed at 12:09:52Z (`research/experiments/C05/session08/brief_hashes.txt`). Each
+  Reviewer printed both of its hashes first, and each matched (§2 of each report).
+- **What they reviewed.** Commit `1087174e75b08dc759ee4a251197a4d83638cd46`, HEAD of
+  `dev/tbs-stabilization-cycle-05` (session 7's commit). Each Reviewer had its own `git archive` copy
+  in `/tmp/claude-501/s08rev-<topic>/tree`. Session 8 checked each copy against the commit's 1,226
+  blobs, with none missing, different or extra, and each Reviewer checked its copy again.
+- **Reading rule.** No Reviewer read the development checks of the work under review
+  (`research/review/c05/session0*`) before its own checks were done, and none read the session
+  handoffs. Two read development checks afterwards, only to verify citations of them: `proposals`
+  three files and `integrity` six sources. Each says so.
+- **Who wrote what.** Sessions 3 to 7 wrote the work under review. Session 8 wrote none of it. It
+  wrote the final briefs, this section and its session record.
+- **Limits of independence.** As above: the same model, in the same Claude Code process, with
+  separate contexts. A favourable opinion alone is never PASS; every PASS below rests on commands the
+  Reviewer ran.
+- **The reports.**
+  - Session 8 saved each final reply verbatim as `research/review/c05/<topic>/REVIEW.md`.
+  - It restored `<`, `>` and `&`, which arrive escaped. It wrote one literal backslash (in
+    `vnext-infra` F8) through Python.
+  - It copied the scratch files each Reviewer named into the topic folder, with their sha256 in
+    `research/experiments/C05/session08/evidence_<topic>.txt`.
+  - It did not copy the six mutated copies of `pool.json` that `integrity` made, because they are
+    generated data. Their sha256 are recorded instead.
+
+### Outcomes
+
+| Topic | Gates | Reviewed | Report | Outcome |
+|---|---|---|---|---|
+| The registry correction (AUDIT-0002) and the integrity reconciliation | G01, G09 | `1087174` | `research/review/c05/integrity/REVIEW.md` | **PASS** (nine low findings) |
+| The context selection proposal and the benchmark preregistration | G10 | `1087174` | `research/review/c05/proposals/REVIEW.md` | **PASS**, and G10 **PASS** (one medium finding, F5; nine low) |
+| The vNext benchmark infrastructure | G10 (its infrastructure) | `1087174` | `research/review/c05/vnext-infra/REVIEW.md` | **FAIL**: no high finding, but the C/D identity rule fails at the delivered text (F1, F2, medium); F6, also medium, concerns arm A; five low |
+| Runner patch proposal P01 | G03, G04 (the commit title only) | `1087174` | `research/review/c05/p01/REVIEW.md` | **UNKNOWN** (one medium finding, F1; three low) |
+
+### The registry correction and the reconciliation: PASS
+
+- **What holds.** Every check, I1 to I8, passes.
+  - **The pool change is append-only.** One old line gained a trailing comma, and one line was
+    added. The record's append-only script catches all six of the Reviewer's mutants: deleting or
+    editing earlier items, a history step, a status without a step, and the new note.
+  - **The hashes match**, and AUDIT-0002's D-02 quotation is verbatim from the taskbook.
+  - **The rows.** All 14 H rows and all 14 C rows match their cited lines and corrections.
+    `token_figures.py` re-runs byte for byte.
+  - **The ten §14 fields** are present.
+  - **Nothing only proposed is called approved.**
+  - **For G01.** Since `dde1634`, nothing changed in the first run's reports, in EXP-0044's 65
+    files, in the frozen registry, or in the pool's earlier steps. Only linker_v2's `status` field
+    changed in place, from `preregistered` to `rejected`; `research/pool.py` requires it to equal
+    the last step. The 10 modified files (371 added, 0 deleted) are all named in the cycle report's
+    G01 row.
+- **Low findings.**
+  - F1: the pool check needs git history; in a `git archive` copy its 17 git checks fail.
+  - F2: no repeatable check protects AUDIT-0002's note. The pool check and the record's 107 tests
+    pass with the note deleted (the cause is governance F5).
+  - F3: the D-02 quotation is credited to two sources, but it is verbatim from only one.
+  - F4: the launch authorization's provenance is `docs/directives/v3.1-cycle05-launch.md`, not the
+    founder decisions file.
+  - F5: one first-run total (FINAL:286-288) has no row. Its 35.3% would read 35.4% with session
+    38's lost call.
+  - F6: §3's "not written yet" bullet is stale.
+  - F7: fields 2 and 6 claim more than the rows give.
+  - F8: `token_figures.py` checks that a figure is on its line, not that it is in its cell.
+  - F9: the preflight commit `16afd47` reworded two first-run sentences of `extension/INSTALL.md` in
+    place, one without a marker. It is an instructions file, not a run record, so whether rule 7
+    covers it is the founder's call.
+
+### The proposals: PASS, and G10 PASS
+
+- **What holds.** Every check, R1 to R7, passes.
+  - **The statistics.** `sample_size.py` re-runs byte for byte.
+    - The Reviewer computed its own exact noncentral t and exact TOST powers. No quoted power is
+      higher than its exact value by more than 0.004, as §5.2 says. Two quoted powers are lower,
+      by 0.0041 and 0.0055 (its R3b).
+    - The exact Bonferroni n at SD 0.25 is 62, as quoted.
+  - **The code.** All 8 hashes in the preregistration's §9 tables match. The two modules' 116 tests
+    pass, and the mutation check leaves 1 survivor of 35.
+  - **The citations.** Every cited line and quotation it checked is right, except one attribution
+    (F10).
+- **G10.** "This review was carried out from the commit alone. Every figure reproduces from a
+  committed script over committed records." The Reviewer names blockers for registration, not for
+  G10: preregistration §10 items 1 to 7 must be built and reviewed, and F5 should be settled before
+  the prompts are frozen. Its verdict adds that all of its findings, F5 and the nine low ones,
+  "should be fixed before registration".
+- **F5 (medium).** Nothing anchors the quality of arm B's summarizer prompt, though B is H1's
+  comparator and those who write it also designed C. Proposed: use the arm-5 digest writer's prompt
+  from EXP-0034 and EXP-0044 with only the word target added, or have the prompt written and
+  reviewed by a context that did not design the selector.
+- **Low findings.**
+  - F1: session 6's record describes its first version without a marker.
+  - F2: H2's power at the design-point SD (0.326) is not stated.
+  - F3: the call counts leave out B's re-prompt.
+  - F4: arm B alone lacks the frozen intent, and no default is proposed.
+  - F6: some choices are not itemised for the founder.
+  - F7: the renderings are overstated, and taskbook line 762 is not restated.
+  - F8: the coverage check is optional.
+  - F9: two cells of §5.2's table are not the exact smallest n.
+  - F10: a bound is cited to a line that does not hold it.
+
+### The infrastructure: FAIL
+
+- **What holds.**
+  - **Tests and arm texts.** The tests pass (V1, 116 OK), and the C and D texts must equal the
+    canonical renderings byte for byte (V2a).
+  - **Arm C.** Its domain and parser hold (V3a).
+  - **The frozen intent (V4).** Seven differing intents and an NFD twin all raise `HarnessDefect`.
+  - **The digest (V5).** It matches its pinned value, is the same over 5,040 fact orders, and is the
+    same under Python 3.9.6.
+  - **The assignment and its verifier (V6).** Deterministic across versions and balanced. All 18
+    tamperings and another seed's record are found.
+  - **The manifests (V7).**
+  - **The constraints (V9).** No model calls, no reads of benchmark data, the standard library
+    only, and every docstring command runs.
+- **Why FAIL.** Taskbook §11 requires arm D to carry "Exactly the same selected information" as arm
+  C. Two medium findings break that at the text the receiver reads.
+  - **F1: the identity check never reads back arm D's delivered markdown.** It reads D's facts from
+    the packet JSON, and compares the markdown with a second call of the same renderer. Five
+    renderer faults all gave identity PASS: lost role, certainty or status lines, a lost Clarify
+    section, and a changed date. The tests share the blind spot (mutant R2), and four statements in
+    the code and the proposals overclaim the check.
+  - **F2: a legal statement can forge lines in arm D's markdown.** A statement written as a markdown
+    heading gave 8 headings for 7 facts, with identity PASS. The preregistration discloses this as
+    founder decision 18 and as a known limit, but the tests assert PASS for such statements.
+- **F6 (medium): arm A's document ids are not checked.** They come from file names and are not
+  checked against the text domain, so a file name with line breaks forges lines in arm A. Arm A also
+  drops each document's trailing newlines.
+- **Low findings.**
+  - F3: an invalid task id is a `SelectionFailure`, not the `HarnessDefect` that §3 describes.
+  - F4: two gaps in the `manifest` CLI.
+  - F5: 4 of 30 mutants survive. M8, M18 and R2 are not equivalent; M10 is probably equivalent,
+    but that is not proven.
+  - F7: validity depends on the Python version's Unicode database.
+  - F8: combining marks count as token boundaries.
+
+### P01: UNKNOWN
+
+- **What holds.**
+  - **The defect is real**, in the code (`orchestrator/runner.py:961`) and in the runner's records.
+    Sessions 1 and 2 exited 1, passed the gates, and were committed as "verified progress".
+  - **The patch applies cleanly**, and `make_patch.py` rebuilds it byte for byte from `bf3ad7f` and
+    from `1087174`.
+  - **Its test** fails without the patch, passes with it, and is kept out of `tests/`.
+  - **The runner's tests.** Its 56 module tests pass on the patched clone.
+  - **The replay.** On the live records it gives the README's title.
+- **F1 (medium): a leftover title.** A `commit_message.txt` left by a session whose gates failed
+  becomes the title of a later failed session that wrote none. The probe gives the same title,
+  patched and unpatched. So the README's "When the agent wrote no `commit_message.txt`, a session
+  whose record says `ok: False` gets a title that says what happened" does not hold in that state.
+  Proposed fix: tie the title to its session. Read and remove the file when the session is collected,
+  and remove any leftover before a session starts.
+- **Low findings.**
+  - F2: a failed session that wrote its title early keeps it, and the README's limits omit this and
+    runner F3's open parts.
+  - F3: the test misses mutants M6 to M9.
+  - F4: wording.
+  - P5e and P5f are UNKNOWN: two clock times are not in the `.out` files, and one claim cites a
+    handoff that the reading rule put out of reach.
+- **Scope.** P01 changes only the title part of runner F3. A failed session is still gated,
+  committed, pushed and counted as committed, and the index records this (P6a and P6b PASS).
+
+### What follows
+
+- **For the acceptance matrix.**
+  - **G01.** As reviewed (integrity I6), the first run's reports, EXP-0044's files and the frozen
+    registry are unchanged. The pool changed only by additions and the one status field its rules
+    require. One low finding, F9, is for the founder.
+  - **G09.** Unchanged, PENDING: nothing proposed is called approved (I5).
+  - **G10.** The preregistration is independently reviewable (the `proposals` review: G10 PASS). The
+    infrastructure it describes fails the C/D identity rule at the delivered text (`vnext-infra`
+    FAIL).
+  - **G03 and G04 do not change.** P01 is a proposal for the founder, and its review did not assess
+    them.
+- **Answerable in this cycle.** The code and records here are not write-protected. Each answer
+  needs a fresh check of its own.
+  - **The infrastructure.** F1, F3, F4, F6 and F8, the tests for F5's survivors, and the overclaims
+    F1 lists.
+    - F2's fixes are code too. But refusing such statements or changing arm D's rendering is founder
+      item 18 (and item 19) of the preregistration's §12, so a fix there can only be proposed.
+    - F7 is a choice for the founder: refuse unassigned code points, or pin the Python version.
+  - **The proposals.** F1 to F10 as dated notes, and F5 and F6 as additions to the founder's list.
+  - **The integrity records.** F1 to F8 as dated addenda, and F9 as a note for the founder.
+  - **P01.** F1 to F4 as a dated addendum to its README and, if wanted, a revised patch with the
+    Reviewer's fix and a test, for the founder.
+- **For the founder (PENDING).**
+  - P01 and any revision of it.
+  - The infrastructure's open choices (preregistration §12 items 13 to 19), now with F2's evidence.
+  - F5's rule for arm B's prompt.
+  - Integrity F2's append-only check inside the pinned gates (governance F5), and F9.
+
+### Not yet reviewed
+
+- **The answers to these four reviews.**
+  - Session 8 wrote the record answers as dated addenda, each appended at the end of the file it
+    answers:
+    - P01's README (F1 to F4, P5e and P5f);
+    - AUDIT-0002 (integrity F1 to F3);
+    - the reconciliation report (field 9; F1 and F4 to F9; a new row H15);
+    - the preregistration (proposals F2 to F6 and F9, with new §12 items 21 to 26);
+    - the context selection proposal (F7, F8 and F10, with new §7 items 6 and 7);
+    - session 6's record (F1).
+  - A development check of these answers and of this section
+    (`research/review/c05/session08-answers-check/FINDINGS.md`) found 17 problems: two high (K1,
+    K4), one medium (K13) and 14 low. Session 8 corrected all of them in its own text before the
+    commit. The corrections have had no check of their own.
+  - The infrastructure's code findings (`vnext-infra` F1 to F8) are not answered yet.
+- **The dated addenda of sessions 3 to 7** to the ledger, runner and values reports. They had
+  development fact-checks only.
+- **Session 8's own records**: this section, the final briefs and the session record.

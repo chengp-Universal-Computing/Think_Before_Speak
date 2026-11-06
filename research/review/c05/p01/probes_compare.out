@@ -1,0 +1,89 @@
+== A_auth_fail
+  same [0] base:    seed
+  same [1] base:    ignore
+  DIFF [2] base:    Cycle 1 session 1: verified progress
+         patched: Cycle 1 session 1: session failed (exit 1), no commit message; runner records only
+  same [3] base:    Cycle 1 session 2: verified progress
+  same [4] base:    Cycle 1 session 3: verified progress
+  same [5] base:    Cycle 1 session 4: verified progress
+  same [6] base:    Cycle 1 checkpoint: report and state snapshot
+  candidates base: [] | patched: []
+  records (patched): [{"exit_code": 1, "integrated": "committed", "interrupted": false, "n": 1, "ok": false, "timed_out": false, "usage_limited": false}, {"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 2, "ok": true, "timed_out": false, "usage_limited": false}, {"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 3, "ok": true, "timed_out": false, "usage_limited": false}]
+== B_timeout_no_message
+  same [0] base:    seed
+  same [1] base:    ignore
+  DIFF [2] base:    Cycle 1 session 1: verified progress
+         patched: Cycle 1 session 1: session timed out, no commit message; runner records only
+  same [3] base:    Cycle 1 session 2: verified progress
+  same [4] base:    Cycle 1 session 3: verified progress
+  same [5] base:    Cycle 1 checkpoint: report and state snapshot
+  candidates base: [] | patched: []
+  records (patched): [{"exit_code": null, "integrated": "committed", "interrupted": false, "n": 1, "ok": false, "timed_out": true, "usage_limited": false}, {"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 2, "ok": true, "timed_out": false, "usage_limited": false}, {"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 3, "ok": true, "timed_out": false, "usage_limited": false}]
+== C_usage_limited
+  same [0] base:    seed
+  same [1] base:    ignore
+  DIFF [2] base:    Cycle 1 session 1: verified progress
+         patched: Cycle 1 session 1: session stopped by a usage limit, no commit message; runner records only
+  same [3] base:    Cycle 1 session 2: verified progress
+  same [4] base:    Cycle 1 session 3: verified progress
+  same [5] base:    Cycle 1 session 4: verified progress
+  same [6] base:    Cycle 1 checkpoint: report and state snapshot
+  candidates base: [] | patched: []
+  records (patched): [{"exit_code": 1, "integrated": "committed", "interrupted": false, "n": 1, "ok": false, "timed_out": false, "usage_limited": true}, {"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 2, "ok": true, "timed_out": false, "usage_limited": false}, {"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 3, "ok": true, "timed_out": false, "usage_limited": false}]
+== D_failed_with_files
+  same [0] base:    seed
+  same [1] base:    ignore
+  DIFF [2] base:    Cycle 1 session 1: verified progress
+         patched: Cycle 1 session 1: session failed (exit 1), no commit message; its gated changes
+  same [3] base:    Cycle 1 session 2: verified progress
+  same [4] base:    Cycle 1 session 3: verified progress
+  same [5] base:    Cycle 1 session 4: verified progress
+  same [6] base:    Cycle 1 checkpoint: report and state snapshot
+  candidates base: [] | patched: []
+  records (patched): [{"exit_code": 1, "integrated": "committed", "interrupted": false, "n": 1, "ok": false, "timed_out": false, "usage_limited": false}, {"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 2, "ok": true, "timed_out": false, "usage_limited": false}, {"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 3, "ok": true, "timed_out": false, "usage_limited": false}]
+== E_interrupted
+  same [0] base:    seed
+  same [1] base:    ignore
+  DIFF [2] base:    Cycle 1 session 1: verified progress
+         patched: Cycle 1 session 1: session interrupted by a runner restart, no commit message; runner records only
+  candidates base: [] | patched: []
+  records (patched): [{"exit_code": null, "integrated": "committed", "interrupted": true, "n": 1, "ok": false, "timed_out": false, "usage_limited": false}]
+== F_no_result_exit0
+  same [0] base:    seed
+  same [1] base:    ignore
+  DIFF [2] base:    Cycle 1 session 1: verified progress
+         patched: Cycle 1 session 1: session failed (exit 0), no commit message; runner records only
+  same [3] base:    Cycle 1 session 2: verified progress
+  same [4] base:    Cycle 1 session 3: verified progress
+  same [5] base:    Cycle 1 session 4: verified progress
+  same [6] base:    Cycle 1 checkpoint: report and state snapshot
+  candidates base: [] | patched: []
+  records (patched): [{"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 1, "ok": false, "timed_out": false, "usage_limited": false}, {"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 2, "ok": true, "timed_out": false, "usage_limited": false}, {"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 3, "ok": true, "timed_out": false, "usage_limited": false}]
+== G_failed_but_wrote_title_early
+  same [0] base:    seed
+  same [1] base:    ignore
+  same [2] base:    Session 1: implemented the feature and verified it
+  same [3] base:    Cycle 1 session 2: verified progress
+  same [4] base:    Cycle 1 session 3: verified progress
+  same [5] base:    Cycle 1 session 4: verified progress
+  same [6] base:    Cycle 1 checkpoint: report and state snapshot
+  candidates base: [] | patched: []
+  records (patched): [{"exit_code": 1, "integrated": "committed", "interrupted": false, "n": 1, "ok": false, "timed_out": false, "usage_limited": false}, {"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 2, "ok": true, "timed_out": false, "usage_limited": false}, {"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 3, "ok": true, "timed_out": false, "usage_limited": false}]
+== H_stale_title_from_gatefailed_session
+  same [0] base:    seed
+  same [1] base:    ignore
+  same [2] base:    Session 1: added the GATEFAIL work
+  same [3] base:    Cycle 1 session 3: verified progress
+  same [4] base:    Cycle 1 session 4: verified progress
+  same [5] base:    Cycle 1 checkpoint: report and state snapshot
+  candidates base: ['candidate/c01-s0001 Candidate (failed gates: unit_tests)'] | patched: ['candidate/c01-s0001 Candidate (failed gates: unit_tests)']
+  records (patched): [{"exit_code": 0, "integrated": "candidate", "interrupted": false, "n": 1, "ok": true, "timed_out": false, "usage_limited": false}, {"exit_code": 1, "integrated": "committed", "interrupted": false, "n": 2, "ok": false, "timed_out": false, "usage_limited": false}, {"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 3, "ok": true, "timed_out": false, "usage_limited": false}]
+== I_all_working
+  same [0] base:    seed
+  same [1] base:    ignore
+  same [2] base:    Cycle 1 session 1: verified progress
+  same [3] base:    Cycle 1 session 2: verified progress
+  same [4] base:    Cycle 1 session 3: verified progress
+  same [5] base:    Cycle 1 checkpoint: report and state snapshot
+  candidates base: [] | patched: []
+  records (patched): [{"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 1, "ok": true, "timed_out": false, "usage_limited": false}, {"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 2, "ok": true, "timed_out": false, "usage_limited": false}, {"exit_code": 0, "integrated": "committed", "interrupted": false, "n": 3, "ok": true, "timed_out": false, "usage_limited": false}]

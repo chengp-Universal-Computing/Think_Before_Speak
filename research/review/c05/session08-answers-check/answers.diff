@@ -1,0 +1,561 @@
+diff --git a/reports/CYCLE_05_STABILIZATION.md b/reports/CYCLE_05_STABILIZATION.md
+index 8048dc5..28299de 100644
+--- a/reports/CYCLE_05_STABILIZATION.md
++++ b/reports/CYCLE_05_STABILIZATION.md
+@@ -478,3 +478,58 @@ records cite above stay valid.
+     independent review.
+   - **Acceptance matrix:** no outcome changes. G10 stays UNKNOWN until the review phase reviews the
+     preregistration and the infrastructure.
++- **Session 8** (from 12:05:15Z; limit 13:35:15Z): the review launches. Commands and outputs:
++  `research/experiments/C05/session08/README.md`.
++  - **The briefs.** Session 7's five draft briefs were made final and name the commit under review,
++    `1087174` (session 7's commit). The common brief gained a reading rule: no reading of the
++    development checks (`research/review/c05/session0*`) before a Reviewer's own checks are done,
++    and no reading of the handoffs. It also gained a length note. All five briefs were hashed at
++    12:09:52Z, before any Reviewer started.
++  - **The clean copies.** Four `git archive` copies of `1087174`, one per Reviewer. Each matches
++    the commit's 1,226 blobs exactly (`clean_copy_check.py`), and a negative control was flagged.
++  - **Four independent Reviewers** started at about 12:10:30Z, before the phase boundary, since
++    everything under review was already committed: `integrity`, `proposals`, `vnext-infra` and
++    `p01`. Deadline 13:00Z.
++  - **The outcomes**, all replied by about 12:32Z (`reports/INDEPENDENT_REVIEW_C05.md`, section
++    "Review phase"; reports verbatim in `research/review/c05/<topic>/REVIEW.md`):
++    - **`integrity`: PASS**, with nine low findings. AUDIT-0002's pool change is append-only.
++      Every H and C row matches its sources. Since `dde1634`, nothing changed in the first run's
++      reports, EXP-0044's files or the frozen registry.
++    - **`proposals`: PASS, and G10 PASS.** Every figure, hash and citation it checked reproduces
++      from the commit. One medium finding, F5: nothing anchors the quality of arm B's summarizer
++      prompt, though B is H1's comparator. Nine low findings.
++    - **`vnext-infra`: FAIL**, with no high finding. The C/D identity rule fails at the text the
++      receiver reads:
++      - F1: the identity check never reads back arm D's delivered markdown;
++      - F2: a legal statement can forge headings and attribute lines in arm D;
++      - F6: arm A's document ids are not checked.
++
++      These three are medium. There are also five low findings. The rest holds under attack: the
++      frozen intent, the digest, the seeded assignment, the verifier and the manifests.
++    - **`p01`: UNKNOWN.** The patch applies, rebuilds and passes. One medium finding, F1: a
++      `commit_message.txt` left by a session whose gates failed titles a later failed session. Three
++      low findings.
++  - **The acceptance matrix after these reviews.** Only these rows change; the others stay as
++    in the matrix of session 3:
++
++    | Gate | Evidence now | Outcome now |
++    |---|---|---|
++    | G01 Historical Integrity | the launch check; the `integrity` review's I6: the first run's reports, EXP-0044's files and the frozen registry unchanged since `dde1634`, and the pool changed only by additions and the status field its rules require. Its F9 (low): the preflight reworded two first-run sentences of `extension/INSTALL.md` in place, an instructions file, for the founder | PASS (deterministic check; reviewed) |
++    | G10 Research Readiness | the `proposals` review: an independently reviewable preregistration (G10 PASS; F5 medium). The `vnext-infra` review: the infrastructure fails the C/D identity rule at the delivered text (F1, F2, F6) | PASS for the preregistration; the infrastructure FAIL until F1, F2 and F6 are answered and checked |
++
++  - **Gates on the working tree**, after the reviews were saved, from 12:35:10Z to 12:40:10Z: all 5
++    pass, 1,570 tests OK (skipped=1), F1 0.9388, equal to the champion
++    (`research/experiments/C05/session08/gates_check.txt`). The answers below change no code.
++  - **The record answers** are dated addenda (PROPOSED), each appended under the text it answers:
++    - P01's README (its F1 to F4);
++    - AUDIT-0002 and the reconciliation report (integrity F1 to F9, field 9, and a new row H15);
++    - the preregistration (proposals F2 to F6 and F9, with new founder items 21 to 26);
++    - the context selection proposal (F7, F8, F10);
++    - session 6's record (F1).
++
++    A development check of these answers was started by session 8
++    (`research/review/c05/session08-answers-check/`).
++  - **Open for the review phase.**
++    - The infrastructure's code findings (`vnext-infra` F1 to F8), each with a fresh check. F2's
++      format choice is founder item 18 of the preregistration's §12.
++    - P01 stays a proposal for the founder.
+diff --git a/reports/INDEPENDENT_REVIEW_C05.md b/reports/INDEPENDENT_REVIEW_C05.md
+index af84092..0df5ff5 100644
+--- a/reports/INDEPENDENT_REVIEW_C05.md
++++ b/reports/INDEPENDENT_REVIEW_C05.md
+@@ -399,3 +399,220 @@ Session 3 applied all nine corrections. Findings: `research/review/c05/session03
+   `research/proposals/CONTEXT_SELECTION_VNEXT.md` (both fact-checked by fresh contexts,
+   `research/review/c05/session04-factcheck*/`), and AUDIT-0002. They join the list above for the
+   independent_review phase.
++
++## Review phase: the cycle's own deliverables and P01 (added by runner session 8, 2026-11-06; the text above is unchanged)
++
++This section adds four reviews to the ones above. They review what sessions 3 to 7 wrote, at commit
++`1087174`. Session 8 started them at about 12:10:30Z. That was before the independent_review phase
++began (13:04:01Z), because everything they review was already committed. Commands and checks:
++`research/experiments/C05/session08/README.md`.
++
++### How they were run
++
++- **Reviewers.** There were four fresh Agent-tool contexts (general-purpose, the session's model),
++  started in one message just before 12:10:33Z, with a deadline of 13:00Z. All four replied by
++  about 12:32Z. Their last printed times were 12:24:39Z to 12:29:26Z.
++- **Briefs.** Runner session 7 drafted them and session 8 made them final:
++  - the status lines name the commit;
++  - the common brief gained a reading rule and a length note.
++
++  All five were hashed at 12:09:52Z (`research/experiments/C05/session08/brief_hashes.txt`). Each
++  Reviewer printed both of its hashes first, and each matched (§2 of each report).
++- **What they reviewed.** Commit `1087174e75b08dc759ee4a251197a4d83638cd46`, HEAD of
++  `dev/tbs-stabilization-cycle-05` (session 7's commit). Each Reviewer had its own `git archive` copy
++  in `/tmp/claude-501/s08rev-<topic>/tree`. Session 8 checked each copy against the commit's 1,226
++  blobs, with none missing, different or extra, and each Reviewer checked its copy again.
++- **Reading rule.** No Reviewer read the development checks of the work under review
++  (`research/review/c05/session0*`) before its own checks were done, and none read the session
++  handoffs. Two read development checks afterwards, only to verify citations of them: `proposals`
++  three files and `integrity` six sources. Each says so.
++- **Who wrote what.** Sessions 3 to 7 wrote the work under review. Session 8 wrote none of it. It
++  wrote the final briefs, this section and its session record.
++- **Limits of independence.** As above: the same model, in the same Claude Code process, with
++  separate contexts. A favourable opinion alone is never PASS; every PASS below rests on commands the
++  Reviewer ran.
++- **The reports.**
++  - Session 8 saved each final reply verbatim as `research/review/c05/<topic>/REVIEW.md`.
++  - It restored `<`, `>` and `&`, which arrive escaped. It wrote one literal backslash (in
++    `vnext-infra` F8) through Python.
++  - It copied the scratch files each Reviewer named into the topic folder, with their sha256 in
++    `research/experiments/C05/session08/evidence_<topic>.txt`.
++  - It did not copy the six mutated copies of `pool.json` that `integrity` made, because they are
++    generated data. Their sha256 are recorded instead.
++
++### Outcomes
++
++| Topic | Gates | Reviewed | Report | Outcome |
++|---|---|---|---|---|
++| The registry correction (AUDIT-0002) and the integrity reconciliation | G01, G09 | `1087174` | `research/review/c05/integrity/REVIEW.md` | **PASS** (nine low findings) |
++| The context selection proposal and the benchmark preregistration | G10 | `1087174` | `research/review/c05/proposals/REVIEW.md` | **PASS**, and G10 **PASS** (one medium finding, F5; nine low) |
++| The vNext benchmark infrastructure | G10 (its infrastructure) | `1087174` | `research/review/c05/vnext-infra/REVIEW.md` | **FAIL**: no high finding, but the C/D identity rule fails at the delivered text (F1, F2, F6 medium; five low) |
++| Runner patch proposal P01 | G03, G04 (the commit title only) | `1087174` | `research/review/c05/p01/REVIEW.md` | **UNKNOWN** (one medium finding, F1; three low) |
++
++### The registry correction and the reconciliation: PASS
++
++- **What holds.** Every check, I1 to I8, passes.
++  - **The pool change is append-only.** One old line gained a trailing comma, and one line was
++    added. The record's append-only script catches all six of the Reviewer's mutants: deleting or
++    editing earlier items, a history step, a status without a step, and the new note.
++  - **The hashes match**, and AUDIT-0002's D-02 quotation is verbatim from the taskbook.
++  - **The rows.** All 14 H rows and all 14 C rows match their cited lines and corrections.
++    `token_figures.py` re-runs byte for byte.
++  - **The ten §14 fields** are present.
++  - **Nothing only proposed is called approved.**
++  - **For G01.** Since `dde1634`, nothing changed in the first run's reports, in EXP-0044's 65
++    files, in the frozen registry, or in the pool's earlier steps. Only linker_v2's `status` field
++    changed in place, from `preregistered` to `rejected`; `research/pool.py` requires it to equal
++    the last step. The 10 modified files (371 added, 0 deleted) are all named in the cycle report's
++    G01 row.
++- **Low findings.**
++  - F1: the pool check needs git history; in a `git archive` copy its 17 git checks fail.
++  - F2: no repeatable check protects AUDIT-0002's note. The pool check and the record's 107 tests
++    pass with the note deleted (the cause is governance F5).
++  - F3: the D-02 quotation is credited to two sources, but it is verbatim from only one.
++  - F4: the launch authorization's provenance is `docs/directives/v3.1-cycle05-launch.md`, not the
++    founder decisions file.
++  - F5: one first-run total (FINAL:286-288) has no row. Its 35.3% would read 35.4% with session
++    38's lost call.
++  - F6: §3's "not written yet" bullet is stale.
++  - F7: fields 2 and 6 claim more than the rows give.
++  - F8: `token_figures.py` checks that a figure is on its line, not that it is in its cell.
++  - F9: the preflight commit `16afd47` reworded two first-run sentences of `extension/INSTALL.md` in
++    place, one without a marker. It is an instructions file, not a run record, so whether rule 7
++    covers it is the founder's call.
++
++### The proposals: PASS, and G10 PASS
++
++- **What holds.** Every check, R1 to R7, passes.
++  - **The statistics.** `sample_size.py` re-runs byte for byte. The Reviewer's own exact noncentral
++    t and exact TOST powers are within 0.004 of every figure quoted, and the exact Bonferroni n at SD
++    0.25 is 62, as quoted.
++  - **The code.** All 8 hashes in the preregistration's §9 tables match. The two modules' 116 tests
++    pass, and the mutation check leaves 1 survivor of 35.
++  - **The citations.** Every cited line and quotation it checked is right, except one attribution
++    (F10).
++- **G10.** "This review was carried out from the commit alone. Every figure reproduces from a
++  committed script over committed records." The Reviewer names blockers for registration, not for
++  G10: preregistration §10 items 1 to 7 must be built and reviewed, and F5 should be settled before
++  the prompts are frozen.
++- **F5 (medium).** Nothing anchors the quality of arm B's summarizer prompt, though B is H1's
++  comparator and those who write it also designed C. Proposed: use the arm-5 digest writer's prompt
++  from EXP-0034 and EXP-0044 with only the word target added, or have the prompt written and
++  reviewed by a context that did not design the selector.
++- **Low findings.**
++  - F1: session 6's record describes its first version without a marker.
++  - F2: H2's power at the design-point SD (0.326) is not stated.
++  - F3: the call counts leave out B's re-prompt.
++  - F4: arm B alone lacks the frozen intent, and no default is proposed.
++  - F6: some choices are not itemised for the founder.
++  - F7: the renderings are overstated, and taskbook line 762 is not restated.
++  - F8: the coverage check is optional.
++  - F9: two cells of §5.2's table are not the exact smallest n.
++  - F10: a bound is cited to a line that does not hold it.
++
++### The infrastructure: FAIL
++
++- **What holds.**
++  - **Tests and arm texts.** The tests pass (V1, 116 OK), and the C and D texts must equal the
++    canonical renderings byte for byte (V2a).
++  - **Arm C.** Its domain and parser hold (V3a).
++  - **The frozen intent (V4).** Seven differing intents and an NFD twin all raise `HarnessDefect`.
++  - **The digest (V5).** It matches its pinned value, is the same over 5,040 fact orders, and is the
++    same under Python 3.9.6.
++  - **The assignment and its verifier (V6).** Deterministic across versions and balanced. All 18
++    tamperings and another seed's record are found.
++  - **The manifests (V7).**
++  - **The constraints (V9).** No model calls, no reads of benchmark data, the standard library
++    only, and every docstring command runs.
++- **Why FAIL.** Taskbook §11 requires arm D to carry "Exactly the same selected information" as arm
++  C. Two medium findings break that at the text the receiver reads.
++  - **F1: the identity check never reads back arm D's delivered markdown.** It reads D's facts from
++    the packet JSON, and compares the markdown with a second call of the same renderer. Five
++    renderer faults all gave identity PASS: lost role, certainty or status lines, a lost Clarify
++    section, and a changed date. The tests share the blind spot (mutant R2), and four statements in
++    the code and the proposals overclaim the check.
++  - **F2: a legal statement can forge lines in arm D's markdown.** A statement written as a markdown
++    heading gave 8 headings for 7 facts, with identity PASS. The preregistration discloses this as
++    founder decision 18 and as a known limit, but the tests assert PASS for such statements.
++- **F6 (medium): arm A's document ids are not checked.** They come from file names and are not
++  checked against the text domain, so a file name with line breaks forges lines in arm A. Arm A also
++  drops each document's trailing newlines.
++- **Low findings.**
++  - F3: an invalid task id is a `SelectionFailure`, not the `HarnessDefect` that §3 describes.
++  - F4: two gaps in the `manifest` CLI.
++  - F5: mutants M8, M18 and R2 survive and are not equivalent.
++  - F7: validity depends on the Python version's Unicode database.
++  - F8: combining marks count as token boundaries.
++
++### P01: UNKNOWN
++
++- **What holds.**
++  - **The defect is real**, in the code (`orchestrator/runner.py:961`) and in the runner's records.
++    Sessions 1 and 2 exited 1, passed the gates, and were committed as "verified progress".
++  - **The patch applies cleanly**, and `make_patch.py` rebuilds it byte for byte from `bf3ad7f` and
++    from `1087174`.
++  - **Its test** fails without the patch, passes with it, and is kept out of `tests/`.
++  - **The runner's tests.** Its 56 module tests pass on the patched clone.
++  - **The replay.** On the live records it gives the README's title.
++- **F1 (medium): a leftover title.** A `commit_message.txt` left by a session whose gates failed
++  becomes the title of a later failed session that wrote none. The probe gives the same title,
++  patched and unpatched. So the README's "When the agent wrote no `commit_message.txt`, a session
++  whose record says `ok: False` gets a title that says what happened" does not hold in that state.
++  Proposed fix: tie the title to its session. Read and remove the file when the session is collected,
++  and remove any leftover before a session starts.
++- **Low findings.**
++  - F2: a failed session that wrote its title early keeps it, and the README's limits omit this and
++    runner F3's open parts.
++  - F3: the test misses mutants M6 to M9.
++  - F4: wording.
++  - P5e and P5f are UNKNOWN: two clock times are not in the `.out` files, and one claim cites a
++    handoff that the reading rule put out of reach.
++- **Scope.** P01 changes only the title part of runner F3. A failed session is still gated,
++  committed, pushed and counted as committed, and the index records this (P6a and P6b PASS).
++
++### What follows
++
++- **For the acceptance matrix.**
++  - **G01.** As reviewed (integrity I6), the first run's reports, EXP-0044's files and the frozen
++    registry are unchanged. The pool changed only by additions and the one status field its rules
++    require. One low finding, F9, is for the founder.
++  - **G09.** Unchanged, PENDING: nothing proposed is called approved (I5).
++  - **G10.** The preregistration is independently reviewable (the `proposals` review: G10 PASS). The
++    infrastructure it describes fails the C/D identity rule at the delivered text (`vnext-infra`
++    FAIL).
++  - **G03 and G04 do not change.** P01 is a proposal for the founder, and its review did not assess
++    them.
++- **Answerable in this cycle.** The code and records here are not write-protected. Each answer
++  needs a fresh check of its own.
++  - **The infrastructure.** F1, F3, F4, F6 and F8, the tests for F5's survivors, and the overclaims
++    F1 lists.
++    - F2's fixes are code too. But refusing such statements or changing arm D's rendering is founder
++      item 18 (and item 19) of the preregistration's §12, so a fix there can only be proposed.
++    - F7 is a choice for the founder: refuse unassigned code points, or pin the Python version.
++  - **The proposals.** F1 to F10 as dated notes, and F5 and F6 as additions to the founder's list.
++  - **The integrity records.** F1 to F8 as dated addenda, and F9 as a note for the founder.
++  - **P01.** F1 to F4 as a dated addendum to its README and, if wanted, a revised patch with the
++    Reviewer's fix and a test, for the founder.
++- **For the founder (PENDING).**
++  - P01 and any revision of it.
++  - The infrastructure's open choices (preregistration §12 items 13 to 19), now with F2's evidence.
++  - F5's rule for arm B's prompt.
++  - Integrity F2's append-only check inside the pinned gates (governance F5), and F9.
++
++### Not yet reviewed
++
++- **The answers to these four reviews.**
++  - Session 8 wrote the record answers as dated addenda (PROPOSED), each appended under the text
++    it answers:
++    - P01's README (F1 to F4, P5e);
++    - AUDIT-0002 (integrity F1 to F3);
++    - the reconciliation report (field 9; F1 and F4 to F9; a new row H15);
++    - the preregistration (proposals F2 to F6 and F9, with new §12 items 21 to 26);
++    - the context selection proposal (F7, F8 and F10, with new §7 items 6 and 7);
++    - session 6's record (F1).
++  - A development check of these answers and of this section was started by session 8
++    (`research/review/c05/session08-answers-check/`).
++  - The infrastructure's code findings (`vnext-infra` F1 to F8) are not answered yet.
++- **The dated addenda of sessions 3 to 7** to the ledger, runner and values reports. They had
++  development fact-checks only.
++- **Session 8's own records**: this section, the final briefs and the session record.
+diff --git a/reports/RESEARCH_INTEGRITY_RECONCILIATION.md b/reports/RESEARCH_INTEGRITY_RECONCILIATION.md
+index 368b54e..6a07ed4 100644
+--- a/reports/RESEARCH_INTEGRITY_RECONCILIATION.md
++++ b/reports/RESEARCH_INTEGRITY_RECONCILIATION.md
+@@ -157,3 +157,58 @@ field 6 too (B10), and a third check for this mention of the second (C8).
+ - **Field 9** stays PENDING: the independent_review phase starts at 13:04:01Z.
+ - **This addendum** is to be committed and pushed by the runner at the end of session 7. That was
+   not verified when this was written (A14).
++
++## Addendum, 2026-11-06: the independent review (added by runner session 8; the text above is unchanged)
++
++- **Field 9, the Reviewer decision.** `research/review/c05/integrity/REVIEW.md`, topic
++  `integrity`, of commit `1087174`: **PASS**.
++  - Every check, I1 to I8, passed. It has nine low findings, answered below. F2 and F3 concern
++    AUDIT-0002 and are answered in its own addendum.
++  - This replaces field 9's "PENDING" above, and the session 7 addendum's "stays PENDING".
++  - These answers have had no check of their own.
++- **F1 (low), field 5.** `python3 -m research.pool check` passes only in a git checkout with
++  history. In a `git archive` copy its 17 git checks fail, and it exits 1.
++- **F4 (low), the launch authorization's provenance.**
++  - H11 and §3 class "D-01 to D-07 and the launch authorization" as approved.
++  - D-01 to D-07 are recorded at `governance/FOUNDER_DECISIONS_C05.md` lines 28 to 34.
++  - The launch authorization is recorded at `docs/directives/v3.1-cycle05-launch.md` lines 3 and 4
++    ("Recorded verbatim from the project owner's message ... received at about 05:01Z"). The founder
++    decisions file does not mention it.
++  - So H11's "No later decision is recorded" holds for that file only.
++- **F5 (low), a new row H15.** It belongs in §1's table; it is given here because the table is
++  not edited.
++
++| # | Original | What it said | What the evidence says now | Correcting record | Kind and state |
++|---|---|---|---|---|---|
++| H15 | FINAL:286-288; FINAL:243-247 | "Total recorded use, sessions 1 to 54 and the calls of EXP-0001 to EXP-0043: 2,120,969,836 tokens (35.3% of the 6B soft ceiling) and $1021.84"; Cycle 4's cost rows: "no check covers them" | The total is low by session 38's cut-off call (343,337 tokens, H3): it is 2,121,313,173 tokens, 35.3552% of 6B, which rounds to 35.4%. The dollars are low by that call's price, which is not known (§4). Cycle 4's cost rows are now checked: sessions 55 to 64 match the final report's Cycle 4 table (511,527,025) | `reports/TOKEN_LEDGER_AUDIT.md` lines 63 and 68-70; the Reviewer's `final286_check.py` and `final286_check.out` in `research/review/c05/integrity/` | historical; qualified |
++
++- **F6 (low), §3's last bullet.** "Not written yet: the next benchmark's preregistration" was true
++  at `dad4d48`.
++  - Session 6 wrote it (`2fa5041`). It is a proposal, PENDING the founder.
++  - Session 8 had it independently reviewed: `research/review/c05/proposals/REVIEW.md`, PASS,
++    with G10 PASS.
++- **F7 (low), fields 2 and 6.**
++  - **Field 2.** Its "per row" holds only for the rows that state a cause. The Reviewer names H1,
++    H2, H3, C1, C2, C7, C9, C10 and C11 as rows that state one, and H4, H6, C3 to C6, C8 and C12 to
++    C14 as rows that state none.
++  - **Field 6.** It gains the sha256 of `token_figures.py`'s two input files, printed by session 8
++    with `git show <commit>:<path> | shasum -a 256`:
++    - `reports/FINAL_RESEARCH_REPORT.md` at `dde1634`:
++      `4db6a94820da4743a08cf35de3d8381c028be5e5f7b59621691abf8e0f6cc1fa`;
++    - `reports/TOKEN_LEDGER_AUDIT.md` at `13062db`:
++      `c45649afe9b3a614f1b376d160205041c8107648e7d7475996b0047cbba1dfdc`.
++- **F8 (low), the figure check.**
++  - `token_figures.py` checks that each figure is on its cited line, not that it is in the right
++    cell. Swapping two cells of FINAL:308 still passes.
++  - No result is affected, because those cells are in the right columns at the commit.
++  - A cell-level check needs a new script, and `token_figures.py` stays as committed. This is open.
++- **F9 (low), for the founder.** The preflight commit `16afd47` reworded two first-run sentences of
++  `extension/INSTALL.md` in place:
++  - "so none of the JavaScript below has been run." became "... had been run in those sessions.";
++  - "(not run in any session so far)" became "(first run in Cycle 05, ...)".
++
++  The first rewording has no Cycle 05 marker; the original is at
++  `git show dde1634:extension/INSTALL.md`. The file is an instructions file that FINAL:231-233
++  cites, not a run record. Whether rule 7 (history is immutable) covers it is the founder's decision.
++- **Field 10 for this addendum.** The runner is to commit and push it at the end of session 8. That
++  was not verified when this was written.
+diff --git a/research/candidates/AUDIT-0002-values-0.2.md b/research/candidates/AUDIT-0002-values-0.2.md
+index 9bd57fe..f6ced28 100644
+--- a/research/candidates/AUDIT-0002-values-0.2.md
++++ b/research/candidates/AUDIT-0002-values-0.2.md
+@@ -74,3 +74,35 @@ promoted either (`reports/VALUES_02_SECURITY_REVIEW.md` §9, PENDING the founder
+ 
+ None changed. `linker_v2` stays `rejected` (AUDIT-0001); `render02_values_0_1` stays `rejected`
+ (REV-0005's batch); `render02_compact_0_1` stays `reviewed`.
++
++## Addendum, 2026-11-06: the independent review (added by runner session 8; the text above is unchanged)
++
++- **The review.** `research/review/c05/integrity/REVIEW.md`, topic `integrity`, of commit
++  `1087174`. Its verdict is **PASS**, with nine low findings. Its checks I1 and I2 cover this
++  record:
++  - the pool change is append-only;
++  - the record's `pool_append_only.py` catches all six of the Reviewer's mutants;
++  - the hashes match;
++  - every registry line, commit and source named here checks out.
++
++  Three findings concern this record (F1 to F3), and these answers have had no check of their own.
++- **F1 (low): the pool check needs git history.**
++  - In a git checkout, the verification table's `python3 -m research.pool check` gives
++    `ok: 8 candidates, 0 problems`.
++  - In a `git archive` copy, the form Reviewers are given, it prints
++    `FAIL: 8 candidates, 17 problems` and exits 1. All 17 problems are git checks of committed
++    batches.
++  - The 107-test command needs history too: 13 errors in an archive copy (governance F6).
++  - So run both in a clone or checkout with history.
++- **F2 (low): a limit of these checks.**
++  - The Reviewer made two mutants: m5 deletes this record's note from `pool.json`, and m2 rewrites
++    the earlier proposal in place. With either, `research.pool check` still prints ok, and the 107
++    tests still pass.
++  - Only `pool_append_only.py` catches them, run by hand against the right "before" file. So
++    nothing repeatable protects the note.
++  - The cure is governance F5, an append-only check of the pool inside the pinned gates, PENDING the
++    founder.
++- **F3 (low): the quotation's source.** The D-02 quotation under "The founder's decision" is
++  verbatim from taskbook lines 90 to 100 (`docs/directives/v3.1-cycle05.md`). The D-02 row of
++  `governance/FOUNDER_DECISIONS_C05.md` (line 29) says the same in other words. It is not the
++  quotation's source.
+diff --git a/research/experiments/C05/session06/README.md b/research/experiments/C05/session06/README.md
+index 945de86..da17f05 100644
+--- a/research/experiments/C05/session06/README.md
++++ b/research/experiments/C05/session06/README.md
+@@ -204,3 +204,13 @@ The answers were applied from about 10:41Z to 10:44Z.
+   verify`: `ok sha256:4378309d19c03f98 status=ready`) were written at about 10:46Z, and rebuilt at
+   10:49:42Z after the finish time was corrected to about 10:50Z.
+ - **The commit title** is in `orchestrator/state/commit_message.txt`.
++
++## Note, 2026-11-06 (added by runner session 8; the text above is unchanged)
++
++The independent review of the preregistration (`research/review/c05/proposals/REVIEW.md`, F1, low)
++found that §1 and §2 above still describe the first version, without a marker:
++- line 13 gives "40 tasks" and "19 decisions for the founder";
++- line 33 says the proposal's §5.2 "takes 0.20 as its design point".
++
++The final document uses SD 0.25, 60 tasks and 20 decisions. The change is recorded in §6 (P8 and
++P19) and §8 of this record. §1 and §2 stay as written.
+diff --git a/research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md b/research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md
+index 650c794..13a955d 100644
+--- a/research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md
++++ b/research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md
+@@ -793,3 +793,55 @@ Founder decision: ___  Date: ___
+ | Human governance approval (848) | §12 |
+ | Criteria not changed after outcomes (850) | §8, amendments |
+ | Cycle 05 scope: infrastructure, proposal, smoke tests only (854 to 858) | the status block; §10 |
++
++## Addendum, 2026-11-06: the independent reviews (added by runner session 8; the text above is unchanged)
++
++**The reviews.**
++- **This document.** `research/review/c05/proposals/REVIEW.md`, topic `proposals`, of commit
++  `1087174`: **PASS**, and **PASS** for acceptance gate G10 ("independently reviewable"). It names
++  blockers for registration, not for G10: §10 items 1 to 7 must be built and reviewed, and its F5
++  should be settled before the prompts are frozen.
++- **The infrastructure this document cites** (§3, §7, §9). `research/review/c05/vnext-infra/REVIEW.md`:
++  **FAIL**, for two reasons:
++  - the C/D identity check does not read back arm D's delivered markdown (its F1);
++  - a legal statement can forge lines in arm D's markdown (its F2).
++
++  So §3's "the facts read back from the delivered texts alone" (lines 117 to 121) holds for arm C,
++  but at `1087174` not for arm D's markdown.
++
++These notes are PROPOSED and PENDING the founder, and have had no check of their own. The
++review's F1 is answered in `research/experiments/C05/session06/README.md`, and F7, F8 and F10 in
++`research/proposals/CONTEXT_SELECTION_VNEXT.md`.
++
++- **F2: H2 at the design point.** At SD 0.25, H2's power at 60 tasks is 0.326
++  (`research/experiments/C05/session06/sample_size.out` line 76; the Reviewer's exact value is
++  0.3314). H2 is tested only if H1 is supported, so its unconditional chance of "non-inferior" is
++  lower still.
++- **F3: the call counts.** §5.2's sender count (line 349) leaves out arm B's re-prompt (§3, line 90).
++  Add at most 60 summarizer re-prompts. `sample_size.out` line 91 has the same omission; the script
++  is not changed here.
++- **F4: arm B and the frozen intent.** Arms A, C and D open with the frozen intent, and arm B is the
++  summary text alone (§12 item 9). This is now a risk to H1 for §11: B's message may lack the task's
++  own statement of intent, while B's word target N counts C's intent words. No default is chosen
++  here; §12 item 9 stays with the founder.
++- **F5 (medium): the quality of arm B's prompt.** B is H1's comparator, and the people who write its
++  frozen summarizer prompt also designed C. Nothing in §3, §5.3 or §10 item 3 requires B to be a
++  strong conventional baseline. A new §12 item 21 asks for a rule for B's prompt. The Reviewer's
++  options:
++  - (a) the arm-5 digest writer's prompt of EXP-0034 and EXP-0044, with only the word target added;
++  - (b) a prompt written and reviewed by a context that did not design the selector.
++- **F6: more choices for the founder.** New §12 items 22 to 26:
++  - 22: the model ids of the labeller, the stand-in (§6.1) and the task authors. §10 item 7 asks
++    for every role, and §12 item 3 names only three.
++  - 23: who authors the tasks ("blind authors in fresh contexts", line 265).
++  - 24: the interactive condition's limit of 3 questions (§6.1).
++  - 25: the minimal important difference of 0.10 behind the sample size (lines 311 to 312).
++  - 26: a token or cost ceiling for the pilot and the run (§5.2 gives them as UNKNOWN).
++- **F9: the approximate table.** §5.2's table (lines 314 to 319) is a normal approximation with a t
++  correction. Two of its cells are below the exact smallest n (the Reviewer's `exact_n_table.out`):
++  - difference 0.10, power 0.80, SD 0.25: the table gives 51, but the exact n is 52, as the text
++    says;
++  - difference 0.05, power 0.80, SD 0.25: the table gives 198, at which the exact power is 0.7997.
++
++  Line 222's "62 rather than 51" compares an exact n (62) with the approximate 51; the exact
++  comparison is 62 rather than 52.
+diff --git a/research/proposals/CONTEXT_SELECTION_VNEXT.md b/research/proposals/CONTEXT_SELECTION_VNEXT.md
+index a93f547..76e4f20 100644
+--- a/research/proposals/CONTEXT_SELECTION_VNEXT.md
++++ b/research/proposals/CONTEXT_SELECTION_VNEXT.md
+@@ -172,3 +172,34 @@ wrong-value scoring would read uses, not mentions (C4, EXP-0047).
+ 5. That linker v1 and linker v2 serve only as controls.
+ 
+ Founder decision: ___  Date: ___
++
++## Addendum, 2026-11-06: the independent review (added by runner session 8; the text above is unchanged)
++
++`research/review/c05/proposals/REVIEW.md`, topic `proposals`, of commit `1087174`: **PASS**. Its
++check R1 found taskbook §10 (lines 718 to 768) covered, with three low findings on this document.
++These notes are PROPOSED and PENDING the founder, and have had no check of their own.
++
++- **F7: which renderings exist, and taskbook line 762.**
++  - Line 137 says "the other renderings are candidates in `tbs/candidates/`". That folder holds
++    compact and values renderings of the 0.2 packet (`compact_render.py`, `render02_compact.py`,
++    `render02_values.py`, `render02_values_0_2.py`), and linker and elicitation candidates. None
++    is a structured task handoff.
++  - The SFS code has `render_prose` and `render_packet` only.
++  - Of taskbook §10's four renderings, then: ordinary prose (arm C), the Concept Packet (arm D) and
++    the portable package (`tbs/package.py`, line 137) exist. The structured task handoff does not.
++  - Taskbook line 762, "Do not prefer a more elaborate format merely because it is more
++    structured", is not restated in either proposal.
++  - New founder decision 6 (after §7 item 5), proposed: prose by default, and another format only where it is
++    measured to help that recipient. D-01: "The output format should be selected according to
++    measured utility".
++- **F8: Coverage Verification.**
++  - Line 121 makes the model-backed check that the task's needs are covered optional, yet lists C3
++    among the causes the stage answers.
++  - Taskbook line 740 asks the stage to "Check whether required facts are present", and the
++    deterministic checks cannot do that. So C3 is answered only if that check is adopted, with its
++    own measured recall.
++  - New founder decision 7: whether the check is a required part of the stage.
++  - The preregistration already says that no arm has the check, so C3 is not tested there (its §12
++    item 10).
++- **F10: a citation.** Line 34's "(the bound was 0.5)" cites FINAL:128, which gives 0.531 but not
++  the bound. The bound is at E34:963: "cost (needs ≤ 0.5 of arm 2) ... 0.5309: fails".
+diff --git a/research/proposals/runner_patches/P01-failed-session-title/README.md b/research/proposals/runner_patches/P01-failed-session-title/README.md
+index a92c781..072c5c3 100644
+--- a/research/proposals/runner_patches/P01-failed-session-title/README.md
++++ b/research/proposals/runner_patches/P01-failed-session-title/README.md
+@@ -59,3 +59,48 @@ next unattended run (the trusted snapshot and configuration hashes change with t
+ 
+ - A working session that writes no commit message and changes nothing but the ledgers is still
+   called "verified progress". The patch keeps that behaviour to stay minimal.
++
++## Addendum, 2026-11-06: the independent review (added by runner session 8; the text above is unchanged)
++
++- **The review.** `research/review/c05/p01/REVIEW.md`, topic `p01`, of commit `1087174`. Its
++  verdict is **UNKNOWN**.
++  - **What held.** The patch applies cleanly, and `make_patch.py` rebuilds `runner.patch` byte for
++    byte from `bf3ad7f` and from `1087174`. The proposed test fails before the patch and passes
++    after it. The runner's 56 module tests pass on a patched clone. A replay on the live records
++    gives the title in "Proposed change".
++  - **The status line.** Its words "it has not been independently reviewed" no longer hold.
++- **F1 (medium): a leftover title.**
++  - **The claim.** Line 30, "When the agent wrote no `commit_message.txt`", holds only when no
++    `commit_message.txt` is present.
++  - **Why.** `_agent_commit_title()` reads and removes the file only on the gates-pass path
++    (`orchestrator/runner.py:961` and `:1008-1015`). So a file left by a session whose gates failed
++    stays until the next session that passes its gates. It titles that session's commit unless the
++    session wrote its own. If that session failed and wrote no message, its commit reads as the
++    earlier session's progress. The Reviewer's probe H shows this, with the
++    patch and without it.
++  - **P01 does not fix it.** The Reviewer's proposed fix, for the founder:
++    - read and remove the file when the session is collected, into the in-flight record;
++    - remove any leftover before a session starts;
++    - add the regression test it describes.
++- **F2 (low): two further limits.** Add both to "Remaining limitations".
++  - **An early title survives a failure.** A failed session that wrote its own title keeps it, with
++    no sign of the failure (probe G). The Cycle 05 prompt asks for the title early, so a session that
++    later times out or hits a usage limit is likely to carry a title that reads as progress.
++  - **The rest of runner F3 stays open.** A failed session is still gated, committed, pushed and
++    counted as committed. See the index, `research/proposals/runner_patches/README.md` line 28, and
++    `research/review/c05/runner/REVIEW.md`, F3.
++  - **Proposed:** when `ok` is false, show the outcome whatever the title's source.
++- **F3 (low): untested titles.** The proposed test does not cover the usage-limit, timed-out,
++  interrupted and "its gated changes" titles: mutants M6 to M9 survive. A revised patch should add
++  these four cases.
++- **F4 (low): wording.**
++  - A session with exit 0 and `ok: false` is titled "session failed (exit 0)".
++  - Every failure title repeats "session".
++  - Proposed: record why the session failed (`no_result`, `is_error`), say it in the title, and
++    drop the second "session".
++- **P5e (UNKNOWN): two times.** "06:58Z" and "06:58:59Z" (lines 46 and 50) are not in the `.out`
++  files. Session 3's record gives only "06:55Z to 06:59Z"
++  (`research/experiments/C05/session03/README.md`). They stay as written, unverified.
++- **No revised patch yet.** Session 8 did not change `runner.patch`. A revision that answers F1 to F4
++  is open, for the founder, and would need a check of its own. These answers have had no check of
++  their own either.

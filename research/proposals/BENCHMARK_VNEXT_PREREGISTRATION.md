@@ -793,3 +793,67 @@ Founder decision: ___  Date: ___
 | Human governance approval (848) | §12 |
 | Criteria not changed after outcomes (850) | §8, amendments |
 | Cycle 05 scope: infrastructure, proposal, smoke tests only (854 to 858) | the status block; §10 |
+
+## Addendum, 2026-11-06: the independent reviews (added by runner session 8; the text above is unchanged)
+
+**The reviews.**
+- **This document.** `research/review/c05/proposals/REVIEW.md`, topic `proposals`, of commit
+  `1087174`: **PASS**, and **PASS** for acceptance gate G10 ("independently reviewable"). It names
+  blockers for registration, not for G10: §10 items 1 to 7 must be built and reviewed, and its F5
+  should be settled before the prompts are frozen. Its verdict says that all ten of its findings
+  "should be fixed before registration".
+- **The infrastructure this document cites** (§3, §7, §9). `research/review/c05/vnext-infra/REVIEW.md`:
+  **FAIL**, for two reasons:
+  - the C/D identity check does not read back arm D's delivered markdown (its F1);
+  - a legal statement can forge lines in arm D's markdown (its F2).
+
+  So §3's "the facts read back from the delivered texts alone" (lines 117 to 121) holds for arm C,
+  but at `1087174` not for arm D's markdown.
+
+  The same review has six more findings, and two of them qualify §3:
+  - **Its F3 (low).** §3 lines 107 to 108 say that a fault in the task id the driver writes is a
+    `HarnessDefect`. At `1087174`, a task id that is not a slug is a `SelectionFailure`.
+  - **Its F6 (medium).** Arm A's document ids, which are file names, are not checked against the
+    text domain, so a file name can forge lines in arm A. Arm A also drops each document's
+    trailing newlines.
+  - **Its F4, F5, F7 and F8 (low).** The `manifest` CLI, mutants the tests miss, the Python
+    version's Unicode database, and combining marks.
+
+  See the review for each finding's reproduction and proposed fix.
+
+These notes are PROPOSED and PENDING the founder, and have had no check of their own. The
+review's F1 is answered in `research/experiments/C05/session06/README.md`, and F7, F8 and F10 in
+`research/proposals/CONTEXT_SELECTION_VNEXT.md`.
+
+- **F2: H2 at the design point.** At SD 0.25, H2's power at 60 tasks is 0.326
+  (`research/experiments/C05/session06/sample_size.out` line 76; the Reviewer's exact value is
+  0.3314). H2 is tested only if H1 is supported, so its unconditional chance of "non-inferior" is
+  lower still.
+- **F3: the call counts.** §5.2's sender count (line 349) leaves out arm B's re-prompt (§3, line 90).
+  Add at most 60 summarizer re-prompts. `sample_size.out` line 91 has the same omission; the script
+  is not changed here.
+- **F4: arm B and the frozen intent.** Arms A, C and D open with the frozen intent, and arm B is the
+  summary text alone (§12 item 9). This is now a risk to H1 for §11: B's message may lack the task's
+  own statement of intent, while B's word target N counts C's intent words. No default is chosen
+  here; §12 item 9 stays with the founder.
+- **F5 (medium): the quality of arm B's prompt.** B is H1's comparator, and the people who write its
+  frozen summarizer prompt also designed C. Nothing in §3, §5.3 or §10 item 3 requires B to be a
+  strong conventional baseline. A new §12 item 21 asks for a rule for B's prompt. The Reviewer's
+  options:
+  - (a) the arm-5 digest writer's prompt of EXP-0034 and EXP-0044, with only the word target added;
+  - (b) a prompt written and reviewed by a context that did not design the selector.
+- **F6: more choices for the founder.** New §12 items 22 to 26:
+  - 22: the model ids of the labeller, the stand-in (§6.1) and the task authors. §10 item 7 asks
+    for every role, and §12 item 3 names only three.
+  - 23: who authors the tasks ("blind authors in fresh contexts", line 265).
+  - 24: the interactive condition's limit of 3 questions (§6.1).
+  - 25: the minimal important difference of 0.10 behind the sample size (lines 311 to 312).
+  - 26: a token or cost ceiling for the pilot and the run (§5.2 gives them as UNKNOWN).
+- **F9: the approximate table.** §5.2's table (lines 314 to 319) is a normal approximation with a t
+  correction. Two of its cells are below the exact smallest n (the Reviewer's `exact_n_table.out`):
+  - difference 0.10, power 0.80, SD 0.25: the table gives 51, but the exact n is 52, as the text
+    says;
+  - difference 0.05, power 0.80, SD 0.25: the table gives 198, at which the exact power is 0.7997.
+
+  Line 222's "62 rather than 51" compares an exact n (62) with the approximate 51; the exact
+  comparison is 62 rather than 52.

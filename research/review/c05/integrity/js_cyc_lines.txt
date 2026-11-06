@@ -1,0 +1,162 @@
+=== reports/JS_BROWSER_VALIDATION.md:10-13 (file has 354 lines)
+10: 
+11: **In one paragraph.** For the first time, the extension's JavaScript ran:
+12: - the parity test passed under Node.js and under macOS JavaScriptCore (415/415 each);
+13: - the packaged extension ran in a real Google Chrome 156 (headless), driven over the DevTools
+=== reports/JS_BROWSER_VALIDATION.md:136-138 (file has 354 lines)
+136: 
+137: - **Size.** 6 files, 76,170 bytes.
+138: - **Contents.** The files are the closure of manifest → popup HTML → module imports.
+=== reports/JS_BROWSER_VALIDATION.md:314-354 (file has 354 lines)
+314: ---
+315: 
+316: ## Addendum, 2026-11-06: independent review (added by runner session 3; the text above is unchanged)
+317: 
+318: **Reviewer decision (taskbook §14, field 9): UNKNOWN.** A fresh Reviewer on a clean copy of `bf3ad7f`
+319: (`research/review/c05/js-browser/REVIEW.md`; summary `reports/INDEPENDENT_REVIEW_C05.md`).
+320: 
+321: - **Reproduced (PASS):** Node.js v24.22.2 and jsc parity, `det_v2p parity: 415/415 equal` under both,
+322:   and the opt-in Python test (15 tests OK) (J1, J2); the parity test is a real case-by-case comparison
+323:   and a broken port fails it (J3); two package builds are byte-identical with sha256 `e9be8ad5…`, the
+324:   manifest is Manifest V3 with only `activeTab` and `scripting`, and nothing extra is packed (J4); the
+325:   Chrome record shows a real Chrome 156 (headless) loading the packaged extension and passing all 7
+326:   steps (J5a).
+327: - **Not reproduced (UNKNOWN):** the Chrome re-run (J5b): Chrome quit at startup (exit 21) because the
+328:   review's sandbox blocked its single-instance socket folder, its crash reporter and writes to the
+329:   owner's Chrome crash folder. And 6 of the report's 35 claims cannot be fully checked offline (J6).
+330: - **Approximations the Reviewer lists for the browser test:** the action was started by
+331:   `Extensions.triggerAction`, not a toolbar click or the real shortcut; the extension was loaded
+332:   through the protocol, not the Load unpacked dialog; typing went through protocol input commands;
+333:   no screenshot was taken; the disable toggle was clicked by script.
+334: 
+335: **Findings.** F1 (medium): the committed 415-case fixture misses 5 of 8 one-line mutants of
+336: `extension/det_v2p.js`, all caught by a 6,014-case set on which the unmutated port passes 6014/6014.
+337: **F7 (medium, for the founder):** the `--disable-breakpad --disable-crash-reporter` flags do not keep
+338: Chrome away from the owner's crash folder, which still has uploads on, so re-running the documented
+339: smoke command outside a sandbox could upload another crash report. Low: F2 (the parity script exits 0
+340: even when cases differ; the reported `exit=0` lines are not a pass signal, the printed N/M line is);
+341: F3 (line 137's "76,170 bytes" is the total of the six files; the Reviewer measured the zip at 76,790
+342: bytes; not re-checked by session 3); F4 (the step-1 permission summary leaves out
+343: `hostAccess: "ON_ALL_SITES"`); F5 (the "no other URLs" statement leaves out 9 `data:` URLs and one
+344: Chrome built-in extension, none external); F6 (the step-7 event list leaves out the recorded focus and
+345: blur events).
+346: 
+347: **Reproducibility note.** Node.js is not installed on the machine: the binary used is in the
+348: preflight session's temporary scratch folder (`research/experiments/C05/js/parity_runs.txt:2`), which
+349: may be cleaned up.
+350: 
+351: **Commit and push (field 10):** this report was committed in `16afd47`, an ancestor of `bf3ad7f`,
+352: which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
+353: (`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
+354: end of session 3.
+=== reports/CYCLE_05_STABILIZATION.md:183-272 (file has 480 lines)
+183:   `session_failure`. The 133 s between the stop and the relaunch fall inside the second. No working
+184:   session ran from 06:28:01 to 06:44:05 (16 min 4 s of the window); the window is not extended.
+185: - **Commits `da8aa56` and `bf3ad7f`** each add one row to `orchestrator/token_ledger/ledger-run-28617b6b.jsonl`
+186:   and two to `usage-run-28617b6b.jsonl`, and nothing else. Their titles ("Cycle 5 session N: verified
+187:   progress") are the runner's default title for a session that wrote no `commit_message.txt`. For a
+188:   session that failed in 2 s that title is misleading: a runner defect for the founder (proposed
+189:   patch under `research/proposals/runner_patches/`).
+190: - **Cause**, as diagnosed by the preflight session (its handoff; this session did not re-check it): a
+191:   Claude CLI started by launchd in the GUI domain saw no valid login, while one started from the
+192:   owner's SSH session did. The launchd job was removed at the relaunch, so the runner now runs as a
+193:   detached process with no automatic restart; it survives an SSH disconnect but not a reboot or a
+194:   logout. For future runs under launchd, the login has to be provided to that context
+195:   (`claude setup-token` and CLAUDE_CODE_OAUTH_TOKEN in the job's environment, kept out of agent
+196:   sandboxes, or a fresh `claude auth login` in the GUI session): **PENDING the founder**.
+197: - **The pid.** `launch.json` has no pid field (the Supervisor row above expected one). The relaunched
+198:   runner's lock file `orchestrator/state/runner/runner.lock` holds `79943`; this session could not
+199:   confirm the process behind it, because the sandbox refuses `ps`.
+200: 
+201: 
+202: ## Acceptance matrix
+203: 
+204: Status **at launch**, from the preflight evidence. "Review pending" means no independent Reviewer has
+205: checked that evidence yet; the unattended cycle's review phase does that, and its last session
+206: completes this matrix.
+207: 
+208: | Gate | Evidence | Outcome at launch |
+209: |---|---|---|
+210: | G01 Historical Integrity | refs verified (`research/experiments/C05/preflight_git.txt`); `git diff --name-status dde1634 HEAD` changes no historical record: only code, `CLAUDE.md`, the runner README, the pool (append-only), one driver test, the EXP-0038 dril [...]
+211: | G02 Ledger | `tests/test_usage_ledger.py` (29) and the fail-closed runner tests; EXP-0050 reconstruction (66 of 67 sessions agree across two sources; session 38 explained) | PASS (tests); review pending |
+212: | G03 Runner Recovery | real SIGKILL exercise, 14 of 14 verdicts on the final code; in-process drill at 5 kill points | PASS; review pending |
+213: | G04 GitHub Delivery | the exercise's final-push failure, bounded retries and later verified delivery; every push read back with `ls-remote` | PASS; review pending |
+214: | G05 Values F1 | pre-fix reproduction; 31 regression and adversarial tests; independent review PASS | PASS (fixed in values 0.3; not promoted) |
+215: | G06 JavaScript | Node.js v24.22.2 and jsc: parity 415/415 | PASS |
+216: | G07 Browser Extension | Chrome 156, headless, driven over the DevTools pipe: 7 of 7 smoke steps; a physical toolbar click, the real shortcut, chat sites and other browsers not tested | PASS for the automated steps; the rest UNKNOWN |
+217: | G08 Trusted Evaluation | gates run from the trusted commit's snapshot; negative controls (a rewritten and re-pinned gate fails, a tampered trusted hash is replaced from git); sandbox probe 20 of 20 | PASS; review pending |
+218: | G09 Governance | no human decision recorded on the pin, D1 to D8, the plans or any promotion | PENDING |
+219: | G10 Research Readiness | the preregistration is an objective of the unattended cycle | UNKNOWN |
+220: 
+221: The founder's open decisions: the gate pin (`governance/PIN_PROPOSAL_C05.md`); D1 to D8 and draft
+222: 7's choices (`governance/PROTOCOL_D1_D8_REVIEW.md`); ADR-0004 to ADR-0006; values 0.3's frozen P1
+223: question and any promotion (`reports/VALUES_02_SECURITY_REVIEW.md` §9); whether to delete the crash
+224: dump the test Chrome uploaded (`reports/JS_BROWSER_VALIDATION.md`).
+225: 
+226: ## Work log (unattended cycle)
+227: 
+228: - **Sessions 1 and 2** (06:28:30Z to 06:39:35Z): failed authentication; no work (§ Launch incident).
+229: - **Session 3** (from 06:44:05Z): objective 1, the independent reviews of the preflight deliverables.
+230:   Six fresh Reviewers on clean copies, briefs hashed before they started (06:50:42Z and 06:59:42Z):
+231:   ledger, runner, sandbox and trusted gates, JavaScript and browser, governance and Linker v2, and a
+232:   values 0.3 follow-up. All six reported between 07:04Z and 07:16Z. Outcomes and findings:
+233:   `reports/INDEPENDENT_REVIEW_C05.md`; the session's commands and checks:
+234:   `research/experiments/C05/session03/README.md`; runner patch proposals and the index of defects for
+235:   the founder: `research/proposals/runner_patches/README.md`.
+236: 
+237: ## Acceptance matrix after the independent reviews (session 3, 2026-11-06, about 07:20Z)
+238: 
+239: The matrix above is the status at launch and stays as it was. This one adds the outcomes of the
+240: reviews (`reports/INDEPENDENT_REVIEW_C05.md`); the cycle's last session completes it.
+241: 
+242: | Gate | Evidence now | Outcome now |
+243: |---|---|---|
+244: | G01 Historical Integrity | the launch check; the governance review confirmed `pool.json` changed append-only and no EXP-0044 or EXP-0045 file changed since `dde1634` (its G4); the other historical records were not re-reviewed | PASS (deterministic check; par [...]
+245: | G02 Ledger | review FAIL: one high finding (ledger F4: a lineage-span report hides open or later resumes, so fail-closed breaks for that form); EXP-0050 reproduces byte for byte; no current caller writes the broken form, so this run and EXP-0050 are unaffect [...]
+246: | G03 Runner Recovery | review FAIL: paused time is counted twice when an outage overlaps a backoff pause (runner F5, high; reproduced by session 3); R4's reattach has no test (F6); the real SIGKILL exercise refuses to run inside a runner session, so it was no [...]
+247: | G04 GitHub Delivery | review U4 PASS for the branch (failed final push recorded, bounded retries, no rewritten commits, `ls-remote` verification); live pushes verified at 06:34:03Z and 06:39:35Z; the tag retry is untested (runner F7) | PASS (branch); tag ret [...]
+248: | G05 Values F1 | the fix: pre-launch review PASS, follow-up V5 PASS (31 tests, three new mutants caught); the records: follow-up UNKNOWN (three findings without a disposition; the protocol defines no valid input domain) | PASS for the fix (not promoted); reco [...]
+249: | G06 JavaScript | independently reproduced: Node.js v24.22.2 and jsc, parity 415/415 (js-browser J1, J2); the fixture misses 5 of 8 mutants (F1, medium) | PASS |
+250: | G07 Browser Extension | the headless Chrome 156 record reviewed (J5a PASS: a real browser, 7 of 7 steps, with the approximations listed); the re-run was blocked by the sandbox (J5b UNKNOWN); a physical toolbar click, the real shortcut, chat sites and other b [...]
+251: | G08 Trusted Evaluation | review FAIL: a root-level `json.py` or a planted `.pyc` can forge the trusted gates, and gating runs agent-written code unsandboxed (sandbox F1 to F3, high; F1 and F2 reproduced by session 3). No planted file found in the working tre [...]
+252: | G09 Governance | no human decision recorded on the pin, D1 to D8, the plans or any promotion | PENDING |
+253: | G10 Research Readiness | the preregistration is not written yet (objective 4) | UNKNOWN |
+254: 
+255: **Founder's open decisions added by the reviews** (all PENDING; the earlier list above still holds):
+256: the runner, ledger and trusted-gate fixes (index with proposed fixes and patch P01:
+257: `research/proposals/runner_patches/README.md`); how a pin commit is to be authenticated, since the
+258: manifest's commit carries an SSH signature git cannot verify (governance F4); whether the pool gets an
+259: append-only check inside the pinned gates (governance F5); the protocol's valid input domain for keys
+260: and values, which taskbook §5 requires and `docs/protocol/tbs-0.2.md` does not define (values
+261: follow-up F2); Chrome's crash-folder upload setting before any further browser test (js-browser F7);
+262: and the login for any future launchd run (§ Launch incident).
+263: 
+264: **Record addenda written by session 3** (dated, appended; the reviewed text is unchanged): the
+265: Reviewer decision, push status and corrections at the end of `reports/TOKEN_LEDGER_AUDIT.md`,
+266: `reports/RUNNER_RECOVERY_AUDIT.md`, `reports/JS_BROWSER_VALIDATION.md` and
+267: `reports/VALUES_02_SECURITY_REVIEW.md`, and to the three governance packages (a PENDING status line
+268: in each; each loophole's status at `bf3ad7f` in the pin proposal; the full D5 and D8 rows). Still to
+269: do: a pool step recording D-02 for values 0.2 (values follow-up F5).
+270: 
+271: ## Work log, continued (from session 4)
+272: 
+=== reports/RUNNER_RECOVERY_AUDIT.md:13-31 (file has 306 lines)
+13: ## 1. The defects, from their source records
+14: 
+15: Definitions are quoted from `research/experiments/EXP-0038-recovery-drill.md` (R1 to R5, its
+16: "Findings") and `research/experiments/EXP-0038/review.md` (E6, E7, E9, second review). Line
+17: numbers refer to runner v1 (`orchestrator/controls/runner_c04/`, identical to `dde1634`).
+18: 
+19: | Id | Definition (source) | Root cause in v1 | Repair in v2 | Test that v1 fails |
+20: |---|---|---|---|---|
+21: | R1 | "a kill during gating reuses a session number in the ledger" (EXP-0038 :193) | `_one_session` raised the counter in memory and saved only after `integrate` (runner.py :373, :411) | the number, invocation id and a `started` ledger event are saved before  [...]
+22: | R2 | "a kill between creating and pushing a cycle tag leaves the tag local-only, for good" (:211) | `create_tag` returned False for a local-only tag; a failed tag push raised before `checkpointed` (gitops.py :145-153, runner.py :527-532) | `Git.ensure_tag`:  [...]
+23: | R3 (remaining) | "the killed session's failed-gates verdict is never recorded. A kill after the candidate commit leaves that work only on a local candidate branch, unrecorded and never pushed" (EXP-0038 :19-21; review E8) | verdict and branch lived only in m [...]
+24: | R4 | "a kill during a session leaves an orphaned agent ... After the restart, the resumed runner starts a second agent in the same tree" (:243-249) | the timeout lived only in the runner's `communicate` (agent.py :103-110) | `orchestrator/watchdog.py` leads  [...]
+25: | R5 | "the resume pause starts at a stale heartbeat" (:254) | `last_heartbeat` reached disk only with later saves (runner.py :268) | the heartbeat is saved at every loop pass, every sleep step and every minute of an agent wait; the outage pause is recorded af [...]
+26: | E6 | "`work_commit` in `cycle_01.json` and the state names the first checkpoint commit, not session 4's work commit" (review :153) | the re-run took `HEAD` after the first checkpoint commit (runner.py :504-505) | the work commit is saved before the checkpoin [...]
+27: | E7 | "After the push kill, session 2 has no `integrated` key, so the cycle report counts 3 of 4 sessions committed" (review :154) | `integrated` was set after the push returned (runner.py :410) | `integrated` is saved right after the commit, before the push  [...]
+28: | E9 | "A failed push at the end of the run is never retried, though the runner logs 'will retry': a second `run()` returns 'completed' at once" (review :147) | completion returned before the retry branch (runner.py :283-291, :229-231) | final delivery retries [...]
+29: 
+30: No identifier was missing from the source records.
+31: 

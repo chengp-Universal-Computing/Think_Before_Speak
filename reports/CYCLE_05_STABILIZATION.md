@@ -478,3 +478,69 @@ records cite above stay valid.
     independent review.
   - **Acceptance matrix:** no outcome changes. G10 stays UNKNOWN until the review phase reviews the
     preregistration and the infrastructure.
+- **Session 8** (from 12:05:15Z; limit 13:35:15Z): the review launches. Commands and outputs:
+  `research/experiments/C05/session08/README.md`.
+  - **The briefs.** Session 7's five draft briefs were made final and name the commit under review,
+    `1087174` (session 7's commit). The common brief gained a reading rule: no reading of the
+    development checks (`research/review/c05/session0*`) before a Reviewer's own checks are done,
+    and no reading of the handoffs. It also gained a length note. All five briefs were hashed at
+    12:09:52Z, before any Reviewer started.
+  - **The clean copies.** Four `git archive` copies of `1087174`, one per Reviewer. Each matches
+    the commit's 1,226 blobs exactly (`clean_copy_check.py`), and a negative control was flagged.
+  - **Four independent Reviewers** started just before 12:10:15Z (the first time one printed),
+    before the phase boundary, since
+    everything under review was already committed: `integrity`, `proposals`, `vnext-infra` and
+    `p01`. Deadline 13:00Z.
+  - **The outcomes**, all replied by about 12:32Z (`reports/INDEPENDENT_REVIEW_C05.md`, section
+    "Review phase"; reports verbatim in `research/review/c05/<topic>/REVIEW.md`):
+    - **`integrity`: PASS**, with nine low findings. AUDIT-0002's pool change is append-only.
+      Every H and C row matches its sources. Since `dde1634`, nothing changed in the first run's
+      reports, EXP-0044's files or the frozen registry.
+    - **`proposals`: PASS, and G10 PASS.** Every figure, hash and citation it checked reproduces
+      from the commit, except one citation (F10). One medium finding, F5: nothing anchors the quality of arm B's summarizer
+      prompt, though B is H1's comparator. Nine low findings.
+    - **`vnext-infra`: FAIL**, with no high finding. The C/D identity rule fails at the text the
+      receiver reads, through two medium findings:
+      - F1: the identity check never reads back arm D's delivered markdown;
+      - F2: a legal statement can forge headings and attribute lines in arm D.
+
+      A third medium finding, F6, concerns arm A: its document ids are not checked. There are
+      also five low findings. The rest holds under attack: the frozen intent, the digest, the
+      seeded assignment, the verifier and the manifests.
+    - **`p01`: UNKNOWN.** The patch applies, rebuilds and passes. One medium finding, F1: a
+      `commit_message.txt` left by a session whose gates failed titles a later failed session. Three
+      low findings.
+  - **The acceptance matrix after these reviews.** Only these rows change; the others stay as
+    in the matrix of session 3:
+
+    | Gate | Evidence now | Outcome now |
+    |---|---|---|
+    | G01 Historical Integrity | the launch check; the `integrity` review's I6: the first run's reports, EXP-0044's files and the frozen registry unchanged since `dde1634`, and the pool changed only by additions and the status field its rules require. Its F9 (low): the preflight reworded two first-run sentences of `extension/INSTALL.md` in place, an instructions file, for the founder | PASS (deterministic check; reviewed) |
+    | G10 Research Readiness | the `proposals` review: an independently reviewable preregistration (G10 PASS; F5 medium; its verdict says all ten of its findings should be fixed before registration). The `vnext-infra` review: FAIL for the infrastructure the preregistration cites, because the C/D identity rule fails at the delivered text (F1, F2), and arm A's document ids are not checked (F6). F2's fix waits on founder items 18 and 19 | PASS, as taskbook line 959 defines G10 (an independently reviewable preregistration); the infrastructure's FAIL is in the evidence |
+
+  - **Gates on the working tree**, after the reviews were saved, from 12:35:10Z to 12:40:10Z: all 5
+    pass, 1,570 tests OK (skipped=1), F1 0.9388, equal to the champion
+    (`research/experiments/C05/session08/gates_check.txt`). The answers below change no code.
+  - **The record answers** are dated addenda, each appended at the end of the file it answers:
+    - P01's README (its F1 to F4);
+    - AUDIT-0002 and the reconciliation report (integrity F1 to F9, field 9, and a new row H15);
+    - the preregistration (proposals F2 to F6 and F9, with new founder items 21 to 26);
+    - the context selection proposal (F7, F8, F10);
+    - session 6's record (F1).
+
+    **A development check of these answers and of these summaries**
+    (`research/review/c05/session08-answers-check/FINDINGS.md`, from 12:45:54Z to 12:56:02Z) found
+    17 problems:
+    - two high: K1, F6 listed as a C/D identity failure; K4, an overstated agreement of the quoted
+      powers;
+    - one medium: K13, the preregistration's §3 claim about the task id left unqualified;
+    - 14 low.
+
+    Session 8 corrected all 17 in its own uncommitted text before the commit. The corrections
+    have had no check of their own.
+  - **Gates again**, with the answers in place, from 12:48:13Z to 12:53:14Z: all 5 pass, 1,570
+    tests OK (skipped=1), F1 0.9388 (`research/experiments/C05/session08/gates_check_final.txt`).
+  - **Open for the review phase.**
+    - The infrastructure's code findings (`vnext-infra` F1 to F8), each with a fresh check. F2's
+      format choice is founder item 18 of the preregistration's §12.
+    - P01 stays a proposal for the founder.

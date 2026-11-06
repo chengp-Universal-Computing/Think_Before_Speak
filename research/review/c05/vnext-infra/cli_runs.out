@@ -1,0 +1,28 @@
+$ python3 -B -m research.benchmarks.vnext_harness check /tmp/claude-501/s08rev-vnext-infra/scratch/cli/SFS.json
+  exit 0; stdout 126 bytes; "outcome": "PASS"; stderr: 
+$ python3 -B -m research.benchmarks.vnext_harness check /tmp/claude-501/s08rev-vnext-infra/scratch/cli/SFS.json --context /tmp/claude-501/s08rev-vnext-infra/scratch/cli/context
+  exit 0; stdout 126 bytes; "outcome": "PASS"; stderr: 
+$ python3 -B -m research.benchmarks.vnext_harness arms /tmp/claude-501/s08rev-vnext-infra/scratch/cli/SFS.json --task t01 --intent Ship the fix. --context /tmp/claude-501/s08rev-vnext-infra/scratch/cli/context
+  exit 0; stdout 3714 bytes; "outcome": "PASS"; stderr: 
+$ python3 -B -m research.benchmarks.vnext_harness arms /tmp/claude-501/s08rev-vnext-infra/scratch/cli/SFS.json --task t01 --intent Ship the fix. --context /tmp/claude-501/s08rev-vnext-infra/scratch/cli/context --summary /tmp/claude-501/s08rev-vnext-infra/scratch/cli/summary.txt
+  exit 0; stdout 3887 bytes; "outcome": "PASS"; stderr: 
+$ python3 -B -m research.benchmarks.vnext_harness assign --seed c05-vnext-test --arms A B C D --tasks t01 t02
+  exit 0; stdout 796 bytes; ; stderr: 
+  record hash sha256:f63b5a3b1838e334ecd6cad44af13c798112b0d8309648ea87e072dba035055f
+$ python3 -B -m research.benchmarks.vnext_harness assign --verify /tmp/claude-501/s08rev-vnext-infra/scratch/cli/RECORD.json --expect sha256:f63b5a3b1838e334ecd6cad44af13c798112b0d8309648ea87e072dba035055f
+  exit 0; stdout 42 bytes; "outcome": "PASS"; stderr: 
+$ python3 -B -m research.benchmarks.vnext_harness manifest /tmp/claude-501/s08rev-vnext-infra/scratch/cli/context
+  exit 0; stdout 431 bytes; ; stderr: 
+  manifest hash sha256:f6c66c256686e20da737b2b1fb686d04fbf9281faf7a0a082d3808bc5347cbac
+$ python3 -B -m research.benchmarks.vnext_harness manifest /tmp/claude-501/s08rev-vnext-infra/scratch/cli/context --verify /tmp/claude-501/s08rev-vnext-infra/scratch/cli/MANIFEST.json
+  exit 0; stdout 42 bytes; "outcome": "PASS"; stderr: 
+$ python3 -B -m research.benchmarks.vnext_harness manifest /tmp/claude-501/s08rev-vnext-infra/scratch/cli/context --verify /tmp/claude-501/s08rev-vnext-infra/scratch/cli/MANIFEST.json --expect sha256:f6c66c256686e20da737b2b1fb686d04fbf9281faf7a0a082d3808bc5347cbac
+  exit 0; stdout 42 bytes; "outcome": "PASS"; stderr: 
+-- the assign example with its literal ellipsis left in (a placeholder, so expected to be refused):
+$ python3 -B -m research.benchmarks.vnext_harness assign --seed c05-vnext-test --arms A B C D --tasks t01 t02 ...
+  exit 2; stdout 0 bytes; ; stderr: python3 -m research.benchmarks.vnext_harness assign: error: items must be slugs or single capital letters
+arms record keys ['arms', 'context', 'documents', 'facts_by_role', 'identity', 'schema', 'sfs', 'task_id']
+identity PASS facts 7
+{'A': (True, 259, 43, 'UNKNOWN'), 'B': (False, None, None, None), 'C': (True, 610, 102, 'UNKNOWN'), 'D': (True, 954, 159, 'UNKNOWN')}
+B with summary: True 50
+-- __pycache__ in the clean copy after these runs: 0

@@ -1,0 +1,91 @@
+== 1. Per-task differences in the first run's held-out analyses (read only) ==
+file | comparison | receiver | tasks | mean diff | SD of per-task diff
+EXP-0034 | q1_haiku (3 vs 2) | claude-haiku-5-5 | 12 | +0.011 | 0.026
+EXP-0034 | q1_sonnet (3 vs 2) | claude-sonnet-5-5 | 12 | +0.005 | 0.073
+EXP-0034 | q1_sonnet_all_required (3 vs 2) | claude-sonnet-5-5 | 12 | +0.005 | 0.073
+EXP-0034 | q1_sonnet_opus_confirmed (3 vs 2) | claude-sonnet-5-5 | 12 | +0.005 | 0.073
+EXP-0034 | q5_haiku (3S vs 2) | claude-haiku-5-5 | 12 | -0.557 | 0.280
+EXP-0034 | q5_sonnet (3S vs 2) | claude-sonnet-5-5 | 12 | -0.583 | 0.270
+EXP-0034 | q6_haiku (3S vs 5) | claude-haiku-5-5 | 12 | -0.575 | 0.289
+EXP-0034 | q6_sonnet (3S vs 5) | claude-sonnet-5-5 | 12 | -0.569 | 0.294
+EXP-0044 | q1_haiku (3 vs 2) | claude-haiku-5-5 | 7 | +0.000 | 0.000
+EXP-0044 | q1_sonnet (3 vs 2) | claude-sonnet-5-5 | 8 | -0.023 | 0.066
+EXP-0044 | q1_sonnet_all_required (3 vs 2) | claude-sonnet-5-5 | 8 | -0.023 | 0.066
+EXP-0044 | q1_sonnet_opus_confirmed (3 vs 2) | claude-sonnet-5-5 | 8 | -0.023 | 0.066
+EXP-0044 | q5r_haiku (3S vs 2) | claude-haiku-5-5 | 7 | -0.703 | 0.209
+EXP-0044 | q5r_sonnet (3S vs 2) | claude-sonnet-5-5 | 8 | -0.662 | 0.226
+EXP-0044 | q5v2_haiku (3S2 vs 2) | claude-haiku-5-5 | 7 | -0.367 | 0.278
+EXP-0044 | q5v2_sonnet (3S2 vs 2) | claude-sonnet-5-5 | 8 | -0.369 | 0.262
+EXP-0044 | q6r_haiku (3S vs 5) | claude-haiku-5-5 | 7 | -0.696 | 0.198
+EXP-0044 | q6r_sonnet (3S vs 5) | claude-sonnet-5-5 | 8 | -0.656 | 0.216
+EXP-0044 | q6v2_haiku (3S2 vs 5) | claude-haiku-5-5 | 8 | -0.362 | 0.252
+EXP-0044 | q6v2_sonnet (3S2 vs 5) | claude-sonnet-5-5 | 8 | -0.363 | 0.253
+EXP-0044 | q9L_haiku (3L2 vs 3L) | claude-haiku-5-5 | 8 | +0.055 | 0.207
+EXP-0044 | q9L_sonnet (3L2 vs 3L) | claude-sonnet-5-5 | 8 | +0.055 | 0.207
+EXP-0044 | q9_haiku (3S2 vs 3S) | claude-haiku-5-5 | 7 | +0.336 | 0.242
+EXP-0044 | q9_sonnet (3S2 vs 3S) | claude-sonnet-5-5 | 8 | +0.293 | 0.237
+rows comparing arms that carry different values (q5*, q6*, q9_): 14; SD min 0.198, median 0.2524, max 0.294 (added by session 6 after the fresh check's P8)
+
+== 2a. Tasks needed, superiority or non-inferiority, one-sided alpha 0.025 ==
+delta | power | sigma 0.10 | sigma 0.15 | sigma 0.20 | sigma 0.25 | sigma 0.30
+0.05 | 0.80 | 34 | 73 | 128 | 198 | 285
+0.05 | 0.90 | 44 | 97 | 170 | 265 | 380
+0.10 | 0.80 | 10 | 20 | 34 | 51 | 73
+0.10 | 0.90 | 13 | 26 | 44 | 68 | 97
+0.15 | 0.80 | 6 | 10 | 16 | 24 | 34
+0.15 | 0.90 | 7 | 13 | 21 | 31 | 44
+
+== 2b. The same with one-sided alpha 0.0125 (Bonferroni over two questions) ==
+delta | power | sigma 0.10 | sigma 0.15 | sigma 0.20 | sigma 0.25 | sigma 0.30
+0.05 | 0.80 | 41 | 88 | 155 | 240 | 345
+0.05 | 0.90 | 52 | 114 | 201 | 313 | 449
+0.10 | 0.80 | 12 | 24 | 41 | 62 | 88
+0.10 | 0.90 | 15 | 30 | 52 | 80 | 114
+
+== 2c. Tasks needed, equivalence by two one-sided tests (alpha 0.05 each side), true difference 0 ==
+margin | power | sigma 0.10 | sigma 0.15 | sigma 0.20 | sigma 0.25 | sigma 0.30
+0.05 | 0.80 | 36 | 79 | 139 | 216 | 310
+0.05 | 0.90 | 45 | 99 | 175 | 272 | 391
+0.10 | 0.80 | 10 | 21 | 36 | 55 | 79
+0.10 | 0.90 | 12 | 26 | 45 | 69 | 99
+
+== 2d. Smallest one-sided-detectable mean difference (alpha 0.025, power 0.80) ==
+tasks | sigma 0.10 | sigma 0.15 | sigma 0.20 | sigma 0.25 | sigma 0.30
+24 | 0.059 | 0.089 | 0.119 | 0.149 | 0.178
+32 | 0.051 | 0.076 | 0.102 | 0.127 | 0.153
+40 | 0.045 | 0.068 | 0.091 | 0.113 | 0.136
+48 | 0.041 | 0.062 | 0.082 | 0.103 | 0.124
+60 | 0.037 | 0.055 | 0.073 | 0.092 | 0.110
+
+== 2e. Power at 40 tasks ==
+test | delta or margin | sigma 0.10 | sigma 0.15 | sigma 0.20 | sigma 0.25 | sigma 0.30
+superiority, alpha 0.025 | 0.10 | 1.000 | 0.986 | 0.873 | 0.694 | 0.534
+non-inferiority, alpha 0.025, true diff 0 | 0.05 | 0.873 | 0.534 | 0.329 | 0.224 | 0.166
+equivalence (TOST), alpha 0.05, true diff 0 | 0.05 | 0.860 | 0.328 | 0.000 | 0.000 | 0.000
+equivalence (TOST), alpha 0.05, true diff 0 | 0.10 | 1.000 | 0.989 | 0.860 | 0.602 | 0.328
+
+== 2f. Power at 52 tasks (added by session 6 after the fresh check's P8) ==
+test | delta or margin | sigma 0.10 | sigma 0.15 | sigma 0.20 | sigma 0.25 | sigma 0.30
+superiority, alpha 0.025 | 0.10 | 1.000 | 0.997 | 0.945 | 0.810 | 0.654
+non-inferiority, alpha 0.025, true diff 0 | 0.05 | 0.945 | 0.654 | 0.419 | 0.286 | 0.210
+equivalence (TOST), alpha 0.05, true diff 0 | 0.10 | 1.000 | 0.998 | 0.946 | 0.773 | 0.534
+
+== 2g. Power at 60 tasks (added by session 6 after the fresh check's P8) ==
+test | delta or margin | sigma 0.10 | sigma 0.15 | sigma 0.20 | sigma 0.25 | sigma 0.30
+superiority, alpha 0.025 | 0.10 | 1.000 | 0.999 | 0.969 | 0.864 | 0.719
+non-inferiority, alpha 0.025, true diff 0 | 0.05 | 0.969 | 0.719 | 0.474 | 0.326 | 0.239
+equivalence (TOST), alpha 0.05, true diff 0 | 0.10 | 1.000 | 1.000 | 0.972 | 0.847 | 0.638
+equivalence (TOST), alpha 0.05, true diff 0 | 0.05 | 0.972 | 0.638 | 0.209 | 0.000 | 0.000
+
+== 2h. H3 at 54 tasks (60 less the 10% without a valid SFS; added after the second check's R12) ==
+test | margin | sigma 0.10 | sigma 0.15 | sigma 0.20 | sigma 0.25 | sigma 0.30
+equivalence (TOST), alpha 0.05, true diff 0 | 0.10 | 1.000 | 0.999 | 0.955 | 0.794 | 0.562
+
+== 3. Call counts of the proposed design (arithmetic) ==
+one-shot receiver calls: 40 tasks x 4 arms x 3 repeats x 2 receivers = 960
+interactive condition (deciding receiver only): 40 x 4 x 3 = 480 first turns, each with at most 1 answer call and 1 second turn, so at most 1440 calls
+sender calls: 40 tasks x 2 (selector for C and D, summarizer for B) = 80, plus at most 40 selector repairs
+Williams design rows for 4 arms: 4; for 5 arms: 10; 40 tasks is a multiple of both: True
+(revised design) one-shot receiver calls: 60 tasks x 5 arms (A, B, C, C*, D) x 3 repeats x 2 receivers = 1800
+(revised design) interactive condition, deciding receiver, arms A to D: 60 x 4 x 3 = 720 first turns, so at most 2160 calls
+(revised design) sender calls: 60 x 2 = 120, plus at most 60 selector repairs and up to 2 retries per sender call; 60 tasks is a multiple of 4 and of 10: True

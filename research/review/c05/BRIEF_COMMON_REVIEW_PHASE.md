@@ -1,9 +1,12 @@
 # Cycle 05 independent review phase: common brief (draft by runner session 7, 2026-11-06)
 
-**Status: DRAFT.** Runner session 7 wrote this and the four topic briefs it names, in the
-stabilization_work phase, for the independent_review phase (from 13:04:01Z). The session that
-launches a Reviewer fills in the commit, the deadline and the clean copy's path, may revise the text,
-and hashes both briefs before the Reviewer starts. This file follows session 3's
+**Status: FINAL for the launches by runner session 8 (2026-11-06).** Runner session 7 wrote this and
+the four topic briefs it names as drafts. Session 8 made them final: the commit under review is
+`1087174e75b08dc759ee4a251197a4d83638cd46` (HEAD of `dev/tbs-stabilization-cycle-05`, session 7's
+commit), and the message that starts each Reviewer gives its clean copy's path and its deadline.
+Session 8 also added §2's last bullet (the reading rule) and the length note at the end of §7.
+Each brief was hashed before its Reviewer started
+(`research/experiments/C05/session08/brief_hashes.txt`). This file follows session 3's
 `research/review/c05/BRIEF_COMMON.md`, changed where later sessions found that it did not work.
 
 You are an independent Reviewer for Think Before Speak (TBS) Cycle 05 (taskbook
@@ -33,6 +36,14 @@ topic brief says what to review and which checks to run; this file says how.
   anything.
 - Copy transcript text, credentials, tokens or personal data into your reply. Record counts, ids and
   hashes only.
+- **Reading rule.**
+  - Read what your topic brief puts under review, the records it cites, and anything else you need,
+    with two exceptions.
+  - Until your own checks are done, do not read the development checks of the work under review:
+    the `research/review/c05/session0*` folders. Do not read the session handoffs
+    (`orchestrator/state/handoff*`) at all. They hold other contexts' conclusions about the work.
+  - Once your checks are done, you may read a development check to verify a citation of it. Say so
+    in your reply.
 
 ## 3. Where your report goes
 
@@ -87,6 +98,9 @@ directory; name in your reply any that support a finding.
 4. **Findings** F1, F2, ...: for each, its severity, what it is, a reproduction, and a proposed fix.
 5. **Commands run**, with their exit codes.
 6. **The time you finished** (`date -u`).
+
+Keep the reply to about 25,000 characters. Put long outputs in files in your scratch directory and
+name them; the launching session copies the named files into the topic's folder.
 
 ## The topic briefs (drafts)
 

@@ -157,3 +157,60 @@ field 6 too (B10), and a third check for this mention of the second (C8).
 - **Field 9** stays PENDING: the independent_review phase starts at 13:04:01Z.
 - **This addendum** is to be committed and pushed by the runner at the end of session 7. That was
   not verified when this was written (A14).
+
+## Addendum, 2026-11-06: the independent review (added by runner session 8; the text above is unchanged)
+
+- **Field 9, the Reviewer decision.** `research/review/c05/integrity/REVIEW.md`, topic
+  `integrity`, of commit `1087174`: **PASS**.
+  - Every check, I1 to I8, passed. It has nine low findings, answered below. F2 and F3 concern
+    AUDIT-0002 and are answered in its own addendum.
+  - This replaces field 9's "PENDING" above, and the session 7 addendum's "stays PENDING".
+  - These answers have had no check of their own.
+- **F1 (low), field 5.** `python3 -m research.pool check` passes only in a git checkout with
+  history. In a `git archive` copy its 17 git checks fail, and it exits 1.
+- **F4 (low), the launch authorization's provenance.**
+  - H11 and §3 class "D-01 to D-07 and the launch authorization" as approved.
+  - D-01 to D-07 are recorded at `governance/FOUNDER_DECISIONS_C05.md` lines 28 to 34.
+  - The launch authorization is recorded at `docs/directives/v3.1-cycle05-launch.md` lines 3 and 4
+    ("Recorded verbatim from the project owner's message ... received at about 05:01Z"). The founder
+    decisions file does not mention it.
+  - So H11's "No later decision is recorded" holds for that file only.
+- **F5 (low), a new row H15.** It belongs in §1's table; it is given here because the table is
+  not edited. The review also asks for a new arithmetic script beside `token_figures.py`. That
+  script is not written, so that part is open; the row cites the Reviewer's scratch script
+  instead.
+
+| # | Original | What it said | What the evidence says now | Correcting record | Kind and state |
+|---|---|---|---|---|---|
+| H15 | FINAL:286-288; FINAL:243-247 | "Total recorded use, sessions 1 to 54 and the calls of EXP-0001 to EXP-0043: 2,120,969,836 tokens (35.3% of the 6B soft ceiling) and $1021.84"; Cycle 4's cost rows: "no check covers them" | The total is low by session 38's cut-off call (343,337 tokens, H3): it is 2,121,313,173 tokens, 35.3552% of 6B, which rounds to 35.4%. The dollars are low by that call's price, which is not known (§4). Cycle 4's cost rows were matched once, by the ledger audit: sessions 55 to 64 equal the final report's Cycle 4 table (511,527,025). `final_report_numbers` still does not check them | `reports/TOKEN_LEDGER_AUDIT.md` lines 63 and 68-70; the Reviewer's `final286_check.py` and `final286_check.out` in `research/review/c05/integrity/` | historical; qualified |
+
+- **F6 (low), §3's last bullet.** "Not written yet: the next benchmark's preregistration" was true
+  at `dad4d48`.
+  - Session 6 wrote it (`2fa5041`). It is a proposal, PENDING the founder.
+  - Session 8 had it independently reviewed: `research/review/c05/proposals/REVIEW.md`, PASS,
+    with G10 PASS.
+- **F7 (low), fields 2 and 6.**
+  - **Field 2.** Its "per row" holds only for the rows that state a cause. The Reviewer names H1,
+    H2, H3, C1, C2, C7, C9, C10 and C11 as rows that state one, and H4, H6, C3 to C6, C8 and C12 to
+    C14 as rows that state none.
+  - **Field 6.** It gains the sha256 of `token_figures.py`'s two input files, printed by session 8
+    with `git show <commit>:<path> | shasum -a 256`:
+    - `reports/FINAL_RESEARCH_REPORT.md` at `dde1634`:
+      `4db6a94820da4743a08cf35de3d8381c028be5e5f7b59621691abf8e0f6cc1fa`;
+    - `reports/TOKEN_LEDGER_AUDIT.md` at `13062db`:
+      `c45649afe9b3a614f1b376d160205041c8107648e7d7475996b0047cbba1dfdc`.
+- **F8 (low), the figure check.**
+  - `token_figures.py` checks that each figure is on its cited line, not that it is in the right
+    cell. Swapping two cells of FINAL:308 still passes.
+  - No result is affected, because those cells are in the right columns at the commit.
+  - A cell-level check needs a new script, and `token_figures.py` stays as committed. This is open.
+- **F9 (low), for the founder.** The preflight commit `16afd47` reworded two first-run sentences of
+  `extension/INSTALL.md` in place:
+  - "so none of the JavaScript below has been run." became "... had been run in those sessions.";
+  - "(not run in any session so far)" became "(first run in Cycle 05, ...)".
+
+  The first rewording has no Cycle 05 marker; the original is at
+  `git show dde1634:extension/INSTALL.md`. The file is an instructions file that FINAL:231-233
+  cites, not a run record. Whether rule 7 (history is immutable) covers it is the founder's decision.
+- **Field 10 for this addendum.** The runner is to commit and push it at the end of session 8. That
+  was not verified when this was written.

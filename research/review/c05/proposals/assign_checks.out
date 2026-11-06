@@ -1,0 +1,31 @@
+arms ['A', 'B', 'C', 'D'] algorithm sha256-rank, Williams design (vnext_harness 0.1)
+  slot counts {'A': [15, 15, 15, 15], 'B': [15, 15, 15, 15], 'C': [15, 15, 15, 15], 'D': [15, 15, 15, 15]}
+  ordered-pair adjacency counts: distinct values [15] pairs 12 of 12
+  verify_assignment problems: []
+arms ['A', 'B', 'C', 'D', 'E'] algorithm sha256-rank, Williams design (vnext_harness 0.1)
+  slot counts {'A': [12, 12, 12, 12, 12], 'B': [12, 12, 12, 12, 12], 'C': [12, 12, 12, 12, 12], 'D': [12, 12, 12, 12, 12], 'E': [12, 12, 12, 12, 12]}
+  ordered-pair adjacency counts: distinct values [12] pairs 20 of 20
+  verify_assignment problems: []
+  5-arm rows with E removed, slot counts: {'A': [12, 18, 18, 12], 'B': [18, 12, 12, 18], 'C': [12, 18, 18, 12], 'D': [18, 12, 12, 18]}
+T1 refused: items must be slugs or single capital letters
+seed len 64 'aaaaaaaaaaaa': accepted
+seed len 65 'aaaaaaaaaaaa': refused (a seed is 1 to 64 characters from A-Z, a-z, 0-9, '.', '_' and '-')
+seed len 0 '': refused (a seed is 1 to 64 characters from A-Z, a-z, 0-9, '.', '_' and '-')
+seed len 10 'ok.seed_-1': accepted
+seed len 8 'bad seed': refused (a seed is 1 to 64 characters from A-Z, a-z, 0-9, '.', '_' and '-')
+arms ['A', 'B', 'C', 'D', 'E'] accepted
+arms ['A', 'B', 'C', 'D', 'C*'] refused: items must be slugs or single capital letters
+assemble signature: (task_id: 'str', context: 'Mapping[str, str]', sfs: 'Mapping[str, Any]', summary: 'str | None' = None, *, intent: 'str') -> 'dict[str, Any]'
+verify_assignment signature: (record: 'Mapping[str, Any]', expected_hash: 'str | None' = None) -> 'list[str]'
+verify_manifest signature: (root: 'str | Path', manifest: 'Mapping[str, Any]', expected_hash: 'str | None' = None) -> 'list[str]'
+assignment signature: (task_ids: 'Sequence[str]', arms: 'Sequence[str]', seed: 'str') -> 'dict[str, Any]'
+problems exists: True
+span_problems exists: True
+verify exists: True
+sfs_digest exists: True
+identity exists: True
+render_prose exists: True
+render_packet exists: True
+SFS schema constants: [('SCHEMA', 'tbs.sfs/0.1')]
+render_full_context exists: True
+measure('a b  c'): {'sha256': 'sha256:67f6081a4848a73387fe272ba764648806f99e52c8894c49a2f33f50207aaa49', 'chars': 6, 'utf8_bytes': 6, 'words': 3, 'model_tokens': 'UNKNOWN'}

@@ -74,3 +74,35 @@ promoted either (`reports/VALUES_02_SECURITY_REVIEW.md` §9, PENDING the founder
 
 None changed. `linker_v2` stays `rejected` (AUDIT-0001); `render02_values_0_1` stays `rejected`
 (REV-0005's batch); `render02_compact_0_1` stays `reviewed`.
+
+## Addendum, 2026-11-06: the independent review (added by runner session 8; the text above is unchanged)
+
+- **The review.** `research/review/c05/integrity/REVIEW.md`, topic `integrity`, of commit
+  `1087174`. Its verdict is **PASS**, with nine low findings. Its checks I1 and I2 cover this
+  record:
+  - the pool change is append-only;
+  - the record's `pool_append_only.py` catches all six of the Reviewer's mutants;
+  - the hashes match;
+  - every registry line, commit and source named here checks out.
+
+  Three findings concern this record (F1 to F3), and these answers have had no check of their own.
+- **F1 (low): the pool check needs git history.**
+  - In a git checkout, the verification table's `python3 -m research.pool check` gives
+    `ok: 8 candidates, 0 problems`.
+  - In a `git archive` copy, the form Reviewers are given, it prints
+    `FAIL: 8 candidates, 17 problems` and exits 1. All 17 problems are git checks of committed
+    batches.
+  - The 107-test command needs history too: 13 errors in an archive copy (governance F6).
+  - So run both in a clone or checkout with history.
+- **F2 (low): a limit of these checks.**
+  - Two of the Reviewer's six mutants (m1 to m6) get through. m5 deletes this record's note from
+    `pool.json`, and m2 rewrites the earlier proposal in place. With either, `research.pool check`
+    still prints ok, and the 107 tests still pass.
+  - Only `pool_append_only.py` catches them, run by hand against the right "before" file. So
+    nothing repeatable protects the note.
+  - The cure is governance F5, an append-only check of the pool inside the pinned gates, PENDING the
+    founder.
+- **F3 (low): the quotation's source.** The D-02 quotation under "The founder's decision" is
+  verbatim from taskbook lines 90 to 100 (`docs/directives/v3.1-cycle05.md`). The D-02 row of
+  `governance/FOUNDER_DECISIONS_C05.md` (line 29) says the same in other words. It is not the
+  quotation's source.

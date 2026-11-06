@@ -1,0 +1,110 @@
+=== FINAL:52,53
+52:   script's printout, which nothing checks (Limitations). ADR-0004, ADR-0005 and ADR-0006, the
+53:   plans of Cycles 2 to 4, are all still **proposed**: the owner has not reviewed any of them.
+=== FINAL:83,90
+83:   the 0.2 `verify`. Decisions D1 to D8 and the spec's closure and packet choices run on draft
+84:   defaults that the owner has not reviewed.
+85: - **Renderings:** the 0.2 markdown rendering is the default. Values 0.2, a smaller rendering that
+86:   drops packet metadata by design (ADR-0006 §5), is a named candidate, proposed for promotion and
+87:   waiting for the owner.
+88: - **A Chrome MV3 extension** (`extension/`; `activeTab` and `scripting` only): an "ask the
+89:   assistant to clarify first" action, and the offline checker `det_v2p`. No JavaScript has been
+90:   parsed or run by any session.
+=== FINAL:101,106
+101: **The yardstick.** ADR-0005 §1 (proposed by session 38, for Cycle 3's results) set three
+102: conditions, and ADR-0006 §1 (session 53) added the harness case to the first. A result counts as
+103: verified only when three things hold:
+104: 1. a committed command reproduces it from committed files, and the harness has a case for it;
+105: 2. every evaluator it uses was frozen, by recorded sha256, before the data it scores was read;
+106: 3. a Reviewer who was not given the Developer's conclusions reproduced it or found no problem.
+=== FINAL:130,131
+130: | **Values 0.2 showed no loss at about 22% fewer input tokens** (16% for sender-built packets; Q7, Q7s, Q8 and Q8s yes). Receivers read x0.7773 (haiku) and x0.7756 (sonnet) of the author-packet control's input tokens, and x0.8374 and x0.8360 for the sender-built packets, with no task worse. This reads as no loss at fewer tokens, not as a gain. | EXP-0042 (Cycle 3) | EXP-0042/analysis, EXP-0042/detail | Pre-registered. The driver's code review found 8 findings in version 1, and the same Reviewer's two checks of the fixes found 3 more (F9 to F11, all low). Version 4's fix of F11, about 10 lines, had no Reviewer check; only its two regression tests cover it. Calls: USD 1.74 of a USD 5 cap. |
+131: | **Values 0.2 passed its committed held-back batch** (REV-0007): 0 misses of 149 keep texts, 0 leaks of 141 drop texts, 0 faults. | EXP-0041 | EXP-0041/rev7 | A fresh Reviewer wrote the batch, and the runner committed it before the candidate's first run on it. Caveat: batch scorer version 3 was written after the batch existed, because version 2 stopped on 2 of its 46 items. That diff has had no independent review. REV-0006's 10 findings on values 0.2 are unfixed (F1 high: a line separator inside a marked key or a JSON value forges a line). None occurs on EXP-0039's 62 packets, the ones EXP-0040 measured; EXP-0042's own packets are checked against EXP-0040's stored hashes (EXP-0042 §6). The REV-0007 batch covered U+2028 in keys and values only where its writer knew the expected text (EXP-0041). |
+=== FINAL:222,224
+222: - **Every author, labeller, sender, receiver and Reviewer was a Claude model.** There are no
+223:   human labels, and Reviewer independence is partial: the Developer and the Reviewers share a
+224:   model family.
+=== FINAL:229,242
+229: - **Draft protocol defaults.** D1 to D8 and the spec's closure and packet choices are the
+230:   Developer's draft defaults, unreviewed by the owner.
+231: - **No JavaScript has run.** Sessions have no `node`, and `jsc` needs an approval. The extension's
+232:   behaviour, its owner checklist (`extension/INSTALL.md`) and the JavaScript parity runner wait
+233:   for the owner, so browser compatibility is unverified.
+234: - **The handoff comparisons are observational.** The runner alternates handoff modes by session
+235:   parity rather than at random, the tasks differ between sessions, and there is no size cap on
+236:   TBS handoffs.
+237: - **The ledger misses 49.2% of the tokens of sessions 1 to 54** (Costs): 13.3% of Cycle 1's,
+238:   58.3% of Cycle 2's and 54.1% of Cycle 3's. It keeps only the last result of a session that
+239:   emitted several, as a session that a background notification re-invoked does, and it never
+240:   counts subagents. Its dollars are complete. In Cycle 4 every row of sessions 55 to 64 was whole
+241:   (EXP-0048), and the ledger missed 11.1% of their tokens, the subagents' share (scoped by session
+242:   67: the rows of sessions 65 and later came after EXP-0048, and no check covers them).
+=== FINAL:248,251
+248: - **The owner has not reviewed anything.** No file in the repository records an owner decision
+249:   (the "Plan and owner input" sections of `reports/CYCLE_02.md` to `CYCLE_04.md`; Cycle 1's report
+250:   has no such section). The frozen registry is checked by a unit test,
+251:   which a change could edit too, so it is not pinned.
+=== FINAL:258,259
+258: entries unchanged). The dollars are the cost state's, which equal each session's ledger row in
+259: every session counted here. The ledger column is what the runner's ledger
+=== FINAL:262,267
+262: | Cycles | Sessions | Complete count (tokens) | Ledger (tokens) | Missed by the ledger | Dollars |
+263: |---|---|---|---|---|---|
+264: | 1 | 1 to 24 | 319,487,693 | 277,018,043 | 13.3% | $215.50 |
+265: | 2 | 25 to 40 | 647,732,580 | 269,916,810 | 58.3% | $321.38 |
+266: | 3 | 41 to 54 | 1,137,499,442 | 521,599,441 | 54.1% | $455.69 |
+267: | 1 to 3 | 1 to 54 | 2,104,719,715 | 1,068,534,294 | 49.2% | $992.57 |
+=== FINAL:274,275
+274: summed from the committed per-call rows (`python3 -m research.experiments.call_costs`). Input
+275: tokens include cache reads and writes, as the drivers recorded them.
+=== FINAL:305,308
+305: | Cycle 4 | Sessions | Complete count (tokens) | Ledger (tokens) | Missed by the ledger | Dollars |
+306: |---|---|---|---|---|---|
+307: | 4 | 55 to 64 | 511,527,025 | 454,933,016 | 11.1% | $227.10 |
+308: | 1 to 4 | 1 to 64 | 2,616,246,740 | 1,523,467,310 | 41.8% | $1219.68 |
+=== FINAL:326,327
+326: - **With Cycle 4,** sessions 1 to 64 and the calls of EXP-0001 to EXP-0048 come to 2,634,054,006
+327:   tokens (43.9% of the 6B soft ceiling) and $1255.46, smoke runs excluded.
+=== FINAL:341,368
+341: 1. **The plans:** approve or adjust ADR-0004, ADR-0005 and ADR-0006 (all proposed), and review
+342:    ADR-0003's addenda 2 to 5.
+343: 2. **Promotions:** values 0.2 as the rendering receivers get (EXP-0042), or a values 0.3 later;
+344:    linker v2 (built and frozen, EXP-0045; it passed its held-back batch, REV-0009, in session 58), if it
+345:    passes its remaining steps. A `promoted` pool step needs your approval
+346:    reference. (Note by session 66: EXP-0044's held-out test, linker v2's last registered step, found
+347:    it not better by the registered rule, its size and forbidden conditions failing, session 63.
+348:    Its pool entry is still at `preregistered`:
+349:    no session took the `scored` step that its `next` names for after Q9.)
+350: 3. **The release:** merging the release candidate into `main`, and any release tag (ADR-0006 §2).
+351: 4. **The final push:** after the run, check that the last push reached the remote (runner defect
+352:    E9: a push that fails at the end of the run is never retried).
+353: 5. **The ledger fix** (Cycle 1 item 7): the ledger keeps only a session's last result and no
+354:    subagents, and the runner's ceiling check reads it.
+355: 6. **Handoff measurement:** seeded random handoff modes instead of alternation, and a size cap on
+356:    TBS handoffs.
+357: 7. **Runner defects from the drill** (EXP-0038): R1, R2, R4, R5, E6, E7, E9 and what remains of R3,
+358:    and a SIGKILL drill run outside any session (`docs/INSTALL.md`). Other runner changes: a guard
+359:    that marks a handoff not rewritten since the previous session as stale, whether sessions get
+360:    `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`, and whether the runner takes a standing package,
+361:    inlining or `tbs.packet/0.2` handoffs (Cycle 1 item 5, Cycle 2 item 9).
+362: 8. **The gates and data:** pin the frozen registry, adopt or reject the evaluator rule (ADR-0005
+363:    §3), decide what the elicitation gate protects, and pin the unpinned Cycle 1 and Cycle 2 data.
+364: 9. **JavaScript:** allow a local engine for `tests/js/det_v2p_parity.js`, or run the extension
+365:    checklist. Site adapters and publication stay yours.
+366: 10. **The spec:** settle D1 to D8 and draft 7's choices, or confirm the draft defaults, including
+367:     the two refused protocol cases (a faithful form for an intent pin to a cut primary, and the
+368:     spurious `cycle` flags).
+=== FINAL:581,593
+581: **The wrong-value review** (ADR-0006 §5, step 1; EXP-0047; session 61).
+582: - Two blind readers classed all 32 of EXP-0034 arm 3S's wrong values (16 per receiver) as
+583:   **checker misses**, and agreed on 32 of 32.
+584: - In each artifact, the right value is used. The old or rejected value is mentioned under the
+585:   packet's own "previous" or "rejected" framing, and checker v1's forbidden pattern matches the
+586:   mention. One item is borderline: in haiku H16 r0 r1 the artifact gives the old value a role
+587:   before the change date. Both readers flagged it, and both kept it a checker miss.
+588: - EXP-0034's registered results stand. Its "forbidden kept out" counts understate arm 3S.
+589: 
+590: **Values 0.3 was not built** (ADR-0006 §5). Session 61 judged that it could not be built, frozen,
+591: reviewed and batch-tested before implementation ended at 01:27:46Z (EXP-0046 §6), so it was not
+592: started. Values 0.2 stays a named candidate, and its promotion (EXP-0042) is the owner's.
+593: 

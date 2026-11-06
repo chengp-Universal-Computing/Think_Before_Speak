@@ -1,7 +1,8 @@
 # Review brief: the registry correction and the integrity reconciliation (topic `integrity`)
 
-**Status: DRAFT** by runner session 7, 2026-11-06, for the independent_review phase. The launching
-session fills in the commit and the deadline, and hashes this brief before the Reviewer starts.
+**Status: FINAL for the launch by runner session 8** (drafted by runner session 7, 2026-11-06).
+Commit under review: `1087174e75b08dc759ee4a251197a4d83638cd46`. The message that starts you gives
+the clean copy's path and your deadline. This brief was hashed before you started.
 
 Read `research/review/c05/BRIEF_COMMON_REVIEW_PHASE.md` first; it is binding. Acceptance gates G01
 and G09 (taskbook `docs/directives/v3.1-cycle05.md` §2, §7, §9, §13 and §14).
