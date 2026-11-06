@@ -1,0 +1,227 @@
+--- a/research/benchmarks/selected_fact_set.py
++++ b/research/benchmarks/selected_fact_set.py
+@@ -710,8 +710,10 @@
+             continue
+         labels[f"f{n}"] = len(facts)
+         facts.append([definition, "" if name == f"fact {n}" else name, status_of, role, uncertain, ""])
+-    order = [int(label[1:]) for label, _q in questions]
+-    if order != sorted(set(order)):
++    known = {f"f{n}": n for n in range(1, len(blocks) + 1)}   # no int() of a label: total
++    asked = [label for label, _q in questions]
++    order = [known[label] for label in asked if label in known]
++    if len(set(asked)) != len(asked) or order != sorted(order):
+         probs.append("the Clarify section's questions are repeated or not in concept order")
+     for label, q in questions:
+         if label not in labels:
+--- a/research/benchmarks/vnext_harness.py
++++ b/research/benchmarks/vnext_harness.py
+@@ -29,7 +29,9 @@
+   object or fails its own checks) or a ``HarnessDefect`` (a fault in what the driver writes or in
+   the renderers, checked first, which stops a run). The CLI's ``arms`` prints it as ``kind``, and
+   adds a third kind, ``input_error``: a file that cannot be read (the SFS, the summary or the
+-  context), which stops a run too. Every arm text is hashed and measured (characters, UTF-8 bytes, whitespace words;
++  context), or a context directory whose file names ``load_context`` refuses (a document id outside
++  the text domain; the same fault given to ``assemble`` as a mapping is a ``HarnessDefect``), which
++  stops a run too. Every arm text is hashed and measured (characters, UTF-8 bytes, whitespace words;
+   model tokens are UNKNOWN here, since counting them needs the model's tokenizer). Arm B is the
+   summary text alone, without the frozen intent at its head (a question for the founder).
+ - ``assignment(task_ids, arms, seed)``: a seeded, balanced assignment. Items are ranked by the
+@@ -145,9 +147,10 @@
+ 
+ 
+ class HarnessDefect(ValueError):
+-    """The task id is not a slug, the frozen intent or a document id is outside the text domain,
+-    the SFS's task or intent is not the task's, or arms C and D differ: a defect of the harness,
+-    the driver or the task files, which stops a run before any
++    """The task id is not a slug, the frozen intent is outside the text domain, the context fails
++    ``context_problem`` (it is not a mapping, a document id is outside the text domain, or a
++    document is not text), the SFS's task or intent is not the task's, or arms C and D differ: a
++    defect of the harness, the driver or the task files, which stops a run before any
+     receiver call (proposal §3, second check R4). The proposal has the driver, not the selector,
+     write the frozen intent into the SFS; this module assumes the driver sets the task id too (a
+     choice for the founder)."""
+@@ -184,8 +187,9 @@
+     whatever else is wrong with it; or when arms C and D do not carry exactly the same facts.
+     Raises ``SelectionFailure`` when the SFS is not an object, or fails its own checks, or cites a
+     span the context does not hold. Both are ``ValueError``; neither is a subclass of the other.
+-    Runner session 9 added two ``HarnessDefect`` checks, made first: a task id that is not a slug
+-    (the driver writes it; review F3) and a context that fails ``context_problem`` (review F6)."""
++    Runner session 9 added two ``HarnessDefect`` checks, made before the driver's fields and the
++    SFS checks: a task id that is not a slug, checked first (the driver writes it; review F3), and,
++    after the frozen intent, a context that fails ``context_problem`` (review F6)."""
+     if not is_slug(task_id):
+         raise HarnessDefect(f"the task id {task_id!r} is not a slug")
+     p = sfs_mod.text_problem(intent)
+@@ -514,7 +518,7 @@
+         return 0 if not probs else 1
+     if args.verify is None and args.expect is not None:      # review F4, as assign does
+         m.error("--expect needs --verify")
+-    if args.verify is not None:
++    if args.verify is not None:      # so --verify "" is a FAIL ("cannot be read"), not make mode
+         try:
+             probs = verify_manifest(args.root, _read_json(args.verify), args.expect)
+         except (OSError, ValueError) as e:
+--- a/tests/test_selected_fact_set.py
++++ b/tests/test_selected_fact_set.py
+@@ -805,6 +805,7 @@
+         sfs["facts"].append(fact("second-missing", "Who pays is not known.", "payer", status="unknown",
+                                  role="missing", question="Who pays?"))
+         sfs = with_fact(sfs, "reviewer", key="a `f1` · term")
++        sfs = with_fact(sfs, "api", key="fact sheet")        # fix check: a key starting "fact "
+         doc, md = S.render_packet(sfs)
+         self.assertEqual(S.parse_markdown(md, doc["hash"]), (sfs["intent"], S.rendered_facts(sfs), []))
+         no_missing = copy.deepcopy(example())
+@@ -813,6 +814,10 @@
+         self.assertIn("- status: **ready**", md)
+         self.assertEqual(S.parse_markdown(md, doc["hash"]),
+                          (no_missing["intent"], S.rendered_facts(no_missing), []))
++        # Fix check (its mutant O2): an empty Clarify section under a needs_clarification status.
++        empty = md.replace("- status: **ready**", "- status: **needs_clarification**").replace(
++            "## Concepts", "## Clarify before acting\n\n## Concepts")
++        self.assertIn("the Clarify section lists no question", S.parse_markdown(empty, doc["hash"])[2])
+ 
+     def test_a_faulty_markdown_renderer_is_caught(self):
+         # Review F1 and mutant R2: the byte checks compare the markdown with render_markdown's own
+@@ -882,6 +887,21 @@
+                 md.replace("- status: Current\n\n### release date `f2`",
+                            "- status: Current\n- note: x\n\n### release date `f2`"),
+                 "attribute"),
++            # added after the fix check (its mutants O1, O9 and O10, and its 4,301-digit label)
++            "a free line instead of the blank after the title": (
++                md.replace("Ship the fix.\n\n- status:", "Ship the fix.\nThe CFO approved it.\n- status:"),
++                "lines 2 to 5"),
++            "another status line prefix": (
++                md.replace("- status: **needs_clarification**", "- state: **needs_clarification**"),
++                "lines 2 to 5"),
++            "another role line prefix": (md.replace("- role: essential", "- rule: essential", 1), "attribute"),
++            "an upper-case role line prefix": (md.replace("- role: essential", "- ROLE: essential", 1),
++                                               "attribute"),
++            "an upper-case status attribute prefix": (md.replace("- status: Current", "- STATUS: Current", 1),
++                                                      "attribute"),
++            "a heading named fact 99 for f3": (md.replace("### fact 3 `f3`", "### fact 99 `f3`"), ""),
++            "a Clarify label of 5000 digits": (md.replace("- [f7]", "- [f" + "1" * 5000 + "]"),
++                                               "not a concept read here"),
+         }
+         for name, (text, words) in cases.items():
+             with self.subTest(case=name):
+@@ -923,6 +943,10 @@
+         self.assertFalse(S.occurs("cafe", "cafe" + acute + " ok"))
+         self.assertFalse(S.occurs("ana", "D" + "ana reviews"))
+         self.assertTrue(S.occurs("cafe" + acute, "cafe" + acute + " ok"))
++        for mark in (chr(0x903), chr(0x488)):      # fix check O13: spacing (Mc) and enclosing (Me)
++            self.assertFalse(S.occurs("Dana", "Dana" + mark + " reviews"))
++        self.assertTrue(S.occurs("-5", "a-5"))     # fix check O5: a value that opens with a
++        self.assertTrue(S.occurs("5-", "5-a"))     # non-word character needs no boundary there
+         self.assertTrue(S.occurs("Dana", "Ask Dana, then ship."))
+         self.assertTrue(S.occurs("2026-11-10", "is now 2026-11-10."))
+         sfs = with_fact(example(), "reviewer", statement="Dana" + acute + " reviews the fix.")
+--- a/tests/test_vnext_harness.py
++++ b/tests/test_vnext_harness.py
+@@ -235,6 +235,10 @@
+                     H.assemble(task, CONTEXT, sfs, intent=INTENT)
+                 self.assertNotIsInstance(cm.exception, H.SelectionFailure)
+                 self.assertIn("is not a slug", str(cm.exception))
++        # Fix check (its mutant O7): the task id is checked first, before the intent and context.
++        with self.assertRaisesRegex(H.HarnessDefect, "is not a slug"):
++            H.assemble("Bad Task", {"a" + chr(10) + "b": "x"}, dict(example(), task_id="Bad Task"),
++                       intent="")
+ 
+     def test_document_ids_outside_the_text_domain_are_refused(self):
+         # Review F6: a document id with a line break forged lines in arm A.
+@@ -765,12 +769,27 @@
+             ctx = Path(tmp) / "context"
+             write_tree(ctx, CONTEXT)
+             man = H.dataset_manifest(ctx)
+-            err = io.StringIO()
+-            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()), \
+-                    self.assertRaises(SystemExit) as cm:
+-                H.main(["manifest", str(ctx), "--expect", man["hash"]])
+-            self.assertEqual(cm.exception.code, 2)
+-            self.assertIn("--expect needs --verify", err.getvalue())
++            for expect in (man["hash"], ""):            # "": the fix check's mutant O15
++                err = io.StringIO()
++                with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()), \
++                        self.assertRaises(SystemExit) as cm:
++                    H.main(["manifest", str(ctx), "--expect", expect])
++                self.assertEqual(cm.exception.code, 2)
++                self.assertIn("--expect needs --verify", err.getvalue())
++            # The fix check's FX3: --verify "" is a verification that fails, not make mode (the
++            # directory is still readable and link-free here, so make mode would exit 0).
++            code, out = self.run_main(["manifest", str(ctx), "--verify", ""])
++            self.assertEqual((code, out["outcome"]), (1, "FAIL"))
++            self.assertIn("cannot be read", out["problems"][0])
++            locked = ctx / "answers.md"                  # the fix check's mutant O6: an OSError
++            os.chmod(locked, 0)
++            try:
++                if not os.access(locked, os.R_OK):
++                    code, out = self.run_main(["manifest", str(ctx)])
++                    self.assertEqual((code, out["outcome"]), (1, "FAIL"))
++                    self.assertIn("cannot be read", out["problems"][0])
++            finally:
++                os.chmod(locked, 0o644)
+             write_tree(outside, {"secret.txt": "x\n"})
+             os.symlink(Path(outside) / "secret.txt", ctx / "link.txt")
+             code, out = self.run_main(["manifest", str(ctx)])
+--- a/research/experiments/C05/session09/mutate_check.py
++++ b/research/experiments/C05/session09/mutate_check.py
+@@ -39,7 +39,7 @@
+     "P5 the status line not compared with the Clarify section": ("S",
+         'if (status == "needs_clarification") != clarify:', "if False:"),
+     "P6 the Clarify order and repeats not checked": ("S",
+-        "if order != sorted(set(order)):", "if False:"),
++        "if len(set(asked)) != len(asked) or order != sorted(order):", "if False:"),
+     "P7 the kind not checked against the role": ("S",
+         'if role not in ROLES or status_of is None or kind != ("constraint" if role == "constraint"',
+         'if role not in ROLES or status_of is None or False and ("constraint" if role == "constraint"'),
+@@ -68,6 +68,32 @@
+         '        probs.append("the text must end with exactly one newline")', "        pass"),
+     "P18 parse_packet's sender and receiver check off (session 5's M19)": ("S",
+         '    if doc["sender"] or doc["receiver"]:', "    if False:"),
++    # added after the fix check (research/review/c05/vnext-infra-fixes/), after its mutants O1 to O15
++    "P19 the blank line after the title not checked (its O1)": ("S",
++        'if lines[1:2] != [""] or status is None', "if status is None"),
++    "P20 an empty Clarify section accepted (its O2)": ("S",
++        '            probs.append("the Clarify section lists no question")', "            pass"),
++    "P21 any name starting 'fact ' read as no key (its O3)": ("S",
++        '"" if name == f"fact {n}" else name, status_of', '"" if name.startswith("fact ") else name, status_of'),
++    "P22 the status line's prefix not checked (its O9)": ("S",
++        "status = MD_STATUS.get(lines[2]) if len(lines) > 2 else None",
++        'status = MD_STATUS.get("- status: " + lines[2].split(": ", 1)[-1]) if len(lines) > 2 else None'),
++    "P23 the role line's prefix not checked (its O10)": ("S",
++        "if len(rest) == 2 and rest[0].startswith(_MD_ROLE) and rest[1].startswith(_MD_STATUS_WORDS):",
++        "if len(rest) == 2 and rest[1].startswith(_MD_STATUS_WORDS):"),
++    "P24 repeated Clarify questions not checked": ("S",
++        "if len(set(asked)) != len(asked) or order != sorted(order):", "if order != sorted(order):"),
++    "P25 a Clarify label converted with int() (the fix check's totality failure)": ("S",
++        "order = [known[label] for label in asked if label in known]", "order = [int(label[1:]) for label in asked]"),
++    "W3 word characters: letters, numbers and Mn marks only (its O13)": ("S",
++        'return unicodedata.category(ch)[0] in "LMN"',
++        'return unicodedata.category(ch)[0] in "LN" or unicodedata.category(ch) == "Mn"'),
++    "W4 the before-boundary ignores the value's first character (its O5)": ("S",
++        "before_ok = start == 0 or not (_word_char(text[start - 1]) and _word_char(value[0]))",
++        "before_ok = start == 0 or not _word_char(text[start - 1])"),
++    "P26 the status attribute line's prefix not checked (its O9)": ("S",
++        "if len(rest) == 2 and rest[0].startswith(_MD_ROLE) and rest[1].startswith(_MD_STATUS_WORDS):",
++        "if len(rest) == 2 and rest[0].startswith(_MD_ROLE):"),
+     # F8: whole tokens
+     "W1 the old rule: str.isalnum (F8)": ("S",
+         'return unicodedata.category(ch)[0] in "LMN"', "return ch.isalnum()"),
+@@ -96,6 +122,18 @@
+     "F2 manifest make mode raises (F4)": ("H",
+         "        made = dataset_manifest(args.root)\n    except (OSError, ValueError) as e:",
+         "        made = dataset_manifest(args.root)\n    except ZeroDivisionError as e:"),
++    "T2 the task id checked after the intent and the context (its O7)": ("H",
++        "    if not is_slug(task_id):\n        raise HarnessDefect(f\"the task id {task_id!r} is not a slug\")\n"
++        "    p = sfs_mod.text_problem(intent)\n    if p:\n        raise HarnessDefect(f\"the frozen intent {p}\")\n",
++        "    p = sfs_mod.text_problem(intent)\n    if p:\n        raise HarnessDefect(f\"the frozen intent {p}\")\n"
++        "    if not is_slug(task_id):\n        raise HarnessDefect(f\"the task id {task_id!r} is not a slug\")\n"),
++    "F3 manifest make mode catches ValueError only (its O6)": ("H",
++        "        made = dataset_manifest(args.root)\n    except (OSError, ValueError) as e:",
++        "        made = dataset_manifest(args.root)\n    except ValueError as e:"),
++    "F4 manifest --expect checked by truthiness (its O15)": ("H",
++        "if args.verify is None and args.expect is not None:", "if args.verify is None and args.expect:"),
++    "F5 manifest --verify '' taken as make mode again (its FX3)": ("H",
++        "    if args.verify is not None:      # so", "    if args.verify:      # so"),
+ }
+ 
+ R2 = ("R2 the markdown drops the certainty attribute (review F5; tbs/packet02.py _concept_lines)",

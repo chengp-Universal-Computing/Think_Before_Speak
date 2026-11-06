@@ -1,0 +1,26 @@
+===== /tmp/claude-501/s09rev-fixes/scratch/base
+--- manifest ctx --expect HASH (no --verify)
+exit 0; stdout      288 bytes; stderr last: 
+--- manifest ctx with a symlink (make mode)
+exit 1; stdout: ; stderr last: ValueError: symbolic link refused: link.txt
+--- manifest unread (a mode-000 file, make mode)
+exit 1; stdout: ; stderr last: PermissionError: [Errno 13] Permission denied: '/tmp/claude-501/s09rev-fixes/scratch/cli/unread/b.txt'
+--- manifest ctx --verify '' (empty path)
+exit 0; stdout: {  "schema": "tbs.dataset-manifest/0.1",  "files": [    {      "path": "answers.md",      "bytes": 41,      "sha256": "0; stderr last: 
+--- check SFS --context badctx (file ' lead.md')
+exit 1; stdout: {  "outcome": "FAIL",  "problems": [    "fact 'release-now': document 'thread.md' is not in the context",    "fact 'release-old': document 'thread.md' is not in the conte
+--- arms --context badctx
+exit 1; stdout: {  "outcome": "FAIL",  "kind": "selection_failure",  "problems": [    "the SFS fails its checks: fact 'release-now': document 'thread.md' is not in the context; fact 'release-old': document 'thread.md
+===== /tmp/claude-501/s09rev-fixes/tree
+--- manifest ctx --expect HASH (no --verify)
+exit 2; stdout        0 bytes; stderr last: python3 -m research.benchmarks.vnext_harness manifest: error: --expect needs --verify
+--- manifest ctx with a symlink (make mode)
+exit 1; stdout: {  "outcome": "FAIL",  "problems": [    "cannot be read: symbolic link refused: link.txt"  ]}; stderr last: 
+--- manifest unread (a mode-000 file, make mode)
+exit 1; stdout: {  "outcome": "FAIL",  "problems": [    "cannot be read: [Errno 13] Permission denied: '/tmp/claude-501/s09rev-fixes/scratch/cli/unread/b.txt'"  ]}; stderr last: 
+--- manifest ctx --verify '' (empty path)
+exit 1; stdout: {  "outcome": "FAIL",  "problems": [    "cannot be read: : Is a directory"  ]}; stderr last: 
+--- check SFS --context badctx (file ' lead.md')
+exit 1; stdout: {  "outcome": "FAIL",  "problems": [    "cannot be read: document id ' lead.md' has leading or trailing whitespace"  ],  "sfs": null}
+--- arms --context badctx
+exit 1; stdout: {  "outcome": "FAIL",  "kind": "input_error",  "problems": [    "document id ' lead.md' has leading or trailing whitespace"  ]}

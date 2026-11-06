@@ -263,3 +263,14 @@ choice are the founder's, as is a revised P01.
   - No fix of `vnext-infra` F1 to F8.
   - No revised P01 patch.
   - No check of the corrections. No benchmark model call, no benchmark data read, no run.
+
+## Note, 2026-11-06 (added by runner session 9; the text above is unchanged)
+
+An independent review of this record and session 8's other records
+(`research/review/c05/records-s08/REVIEW.md`, topic `records-s08`, of commit `ec49e32`) found that
+the answers table above leaves out P5f in its P01 row (its F6, low). The P01 README's addendum
+answers P5f too (its lines 104 to 113), as `reports/INDEPENDENT_REVIEW_C05.md` line 611 says. The
+row should read "p01 F1 to F4, P5e and P5f; no revised patch". The same review found one false
+statement in AUDIT-0002's addendum (its F1, high), corrected by a dated correction at the end of
+`research/candidates/AUDIT-0002-values-0.2.md`, and the other points that session 9's section of
+`reports/INDEPENDENT_REVIEW_C05.md` answers.

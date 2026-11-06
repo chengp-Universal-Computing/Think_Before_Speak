@@ -704,6 +704,13 @@ class ReaderTests(unittest.TestCase):
         probs = S.parse_packet(packet02.to_json(doc), packet02.render_markdown(doc))[2]
         self.assertTrue(any("imports, mentions" in p for p in probs), probs)
 
+    def test_a_sender_or_receiver(self):
+        # Session 9: identity now also reads the markdown back, which shows a sender line, so
+        # session 5's mutant M19 (this check off) needs a control of the packet reader alone.
+        for settings in ({"sender": "the CFO"}, {"receiver": "the board"}):
+            with self.subTest(**settings):
+                self.assertPacketRefused(words="names a sender or receiver", **settings)
+
     def test_ids_other_than_f1_to_fn(self):
         cs = copy.deepcopy(self.concepts)
         for n, c in enumerate(cs, 1):
@@ -763,6 +770,201 @@ class ReaderTests(unittest.TestCase):
     def test_the_canonical_prose_reads_back(self):
         self.assertEqual(S.parse_prose(self.prose),
                          (self.sfs["intent"], S.rendered_facts(self.sfs), []))
+
+
+class MarkdownReadBackTests(unittest.TestCase):
+    """Runner session 9: arm D's markdown, the text its receiver reads, is read back by
+    ``parse_markdown`` (review F1 of research/review/c05/vnext-infra/REVIEW.md), and the review's
+    F5 and F8 gaps (mutants M8 and R2, combining marks)."""
+
+    def setUp(self):
+        self.sfs = example()
+        self.prose, self.packet_json, self.md = arms(self.sfs)
+        self.hash = json.loads(self.packet_json)["hash"]
+
+    def assertMarkdownRefused(self, md, words=""):
+        intent, facts, probs = S.parse_markdown(md, self.hash)
+        self.assertTrue(probs or facts != S.rendered_facts(self.sfs) or intent != self.sfs["intent"],
+                        "the reader accepted a markdown that is not the canonical one")
+        if words:
+            self.assertTrue(any(words in p for p in probs), probs)
+        out = S.identity(self.sfs, self.prose, self.packet_json, md)
+        self.assertEqual(out["outcome"], "FAIL")
+
+    def test_the_canonical_markdown_reads_back(self):
+        self.assertEqual(S.parse_markdown(self.md, self.hash),
+                         (self.sfs["intent"], S.rendered_facts(self.sfs), []))
+        self.assertEqual(S.parse_markdown(self.md), (self.sfs["intent"], S.rendered_facts(self.sfs), []))
+
+    def test_every_status_role_and_key_form_reads_back(self):
+        sfs = example()
+        for n, status in enumerate(("hypothetical", "rejected", "superseded", "historical")):
+            sfs["facts"].append(fact(f"extra-{n}", f"Option {n} was discussed.", f"option {n}",
+                                     status=status, role="background",
+                                     source=[{"document": "thread.md", "span": "We said"}]))
+        sfs["facts"].append(fact("second-missing", "Who pays is not known.", "payer", status="unknown",
+                                 role="missing", question="Who pays?"))
+        sfs = with_fact(sfs, "reviewer", key="a `f1` · term")
+        sfs = with_fact(sfs, "api", key="fact sheet")        # fix check: a key starting "fact "
+        doc, md = S.render_packet(sfs)
+        self.assertEqual(S.parse_markdown(md, doc["hash"]), (sfs["intent"], S.rendered_facts(sfs), []))
+        no_missing = copy.deepcopy(example())
+        no_missing["facts"] = [f for f in no_missing["facts"] if f["role"] != "missing"]
+        doc, md = S.render_packet(no_missing)
+        self.assertIn("- status: **ready**", md)
+        self.assertEqual(S.parse_markdown(md, doc["hash"]),
+                         (no_missing["intent"], S.rendered_facts(no_missing), []))
+        # Fix check (its mutant O2): an empty Clarify section under a needs_clarification status.
+        empty = md.replace("- status: **ready**", "- status: **needs_clarification**").replace(
+            "## Concepts", "## Clarify before acting\n\n## Concepts")
+        self.assertIn("the Clarify section lists no question", S.parse_markdown(empty, doc["hash"])[2])
+
+    def test_a_faulty_markdown_renderer_is_caught(self):
+        # Review F1 and mutant R2: the byte checks compare the markdown with render_markdown's own
+        # output, so only the read-back can find a fault in render_markdown itself.
+        original = packet02.render_markdown
+        faults = {
+            "R2 certainty dropped": lambda md: md.replace("- certainty: uncertain\n", ""),
+            "role lines dropped": lambda md: "".join(x for x in md.splitlines(True)
+                                                     if not x.startswith("- role: ")),
+            "status words dropped": lambda md: md.replace("- status: Current\n", ""),
+            "Clarify section dropped": lambda md: md.replace(
+                "## Clarify before acting\n- [f7] Who signs off the release?\n\n", ""),
+            "a date changed": lambda md: md.replace("2026-11-10", "2026-11-17", 1),
+            "a question changed": lambda md: md.replace("Who signs off the release?", "Who signs?"),
+            "another hash shown": lambda md: md.replace(self.hash, "sha256:" + "0" * 64),
+            "a free sentence added": lambda md: md.replace("## Concepts\n",
+                                                           "## Concepts\nThe CFO approved it.\n"),
+            "a key dropped": lambda md: md.replace("### reviewer `f4`", "### fact 4 `f4`"),
+            "the intent changed": lambda md: md.replace("Ship the fix.", "Ship the fix today.", 1),
+        }
+        try:
+            for name, fault in faults.items():
+                with self.subTest(fault=name):
+                    packet02.render_markdown = (lambda f: lambda *a, **k: f(original(*a, **k)))(fault)
+                    prose, packet_json, md = arms(self.sfs)
+                    self.assertNotEqual(md, self.md)
+                    out = S.identity(self.sfs, prose, packet_json, md)
+                    self.assertEqual(out["outcome"], "FAIL", name)
+                    self.assertTrue(any(p.startswith("arm D markdown: ") for p in out["problems"]),
+                                    out["problems"])
+                    packet02.render_markdown = original
+        finally:
+            packet02.render_markdown = original
+
+    def test_markdown_that_is_not_in_the_layout_is_refused(self):
+        md = self.md
+        cases = {
+            "no final newline": (md[:-1], "exactly one newline"),
+            "two final newlines": (md + "\n", "exactly one newline"),
+            "no title": (md.replace("# TBS Packet: ", "# Packet: ", 1), "title"),
+            "status line changed": (md.replace("**needs_clarification**", "**ready**"), "status line"),
+            "a blank line dropped": (md.replace("\n\n## Concepts", "\n## Concepts"), ""),
+            "a block renumbered": (md.replace("`f2` · term", "`f9` · term"), "heading of concept f2"),
+            "a constraint shown as a term": (md.replace("`f3` · constraint", "`f3` · term"), "kind"),
+            "an unknown role": (md.replace("- role: background", "- role: context"), "attribute"),
+            "unknown status words": (md.replace("- status: Unknown", "- status: Not known"), "attribute"),
+            "an extra attribute line": (md.replace("- role: essential\n", "- role: essential\n- note: x\n", 1),
+                                        "attribute"),
+            "a question for another concept": (md.replace("- [f7]", "- [f6]"), ""),
+            "a question for no concept": (md.replace("- [f7]", "- [f8]"), "not a concept"),
+            "a question repeated": (md.replace("- [f7] Who signs off the release?\n",
+                                               "- [f7] Who signs off the release?\n" * 2), "repeated"),
+            "a malformed question line": (md.replace("- [f7] ", "- f7: "), "question"),
+            "an empty name": (md.replace("### reviewer `f4`", "###  `f4`"), "heading"),
+            "a block split": (md.replace("Dana reviews the fix.\n", "Dana reviews the fix.\n\n"), ""),
+            "a section added": (md + "\n## Notes\n- x\n", ""),
+            "another hash": (md.replace(self.hash, "sha256:" + "0" * 64), "hash"),
+            # added after this session's mutation check (survivors P9, P11, P13, P15, P16)
+            "a heading without ###": (md.replace("### reviewer `f4`", "Re: reviewer `f4`"), "heading"),
+            "a free line instead of the blank after the hash": (
+                md.replace("`\n\n## Clarify", "`\nThe CFO approved it.\n## Clarify"), "lines 2 to 5"),
+            "another certainty word": (md.replace("- certainty: uncertain", "- certainty: certain"),
+                                       "attribute"),
+            "an extra line in the Clarify section": (
+                md.replace("release?\n\n## Concepts", "release?\n- note: x\n\n## Concepts"), "question"),
+            "an extra line after the status line": (
+                md.replace("- status: Current\n\n### release date `f2`",
+                           "- status: Current\n- note: x\n\n### release date `f2`"),
+                "attribute"),
+            # added after the fix check (its mutants O1, O9 and O10, and its 4,301-digit label)
+            "a free line instead of the blank after the title": (
+                md.replace("Ship the fix.\n\n- status:", "Ship the fix.\nThe CFO approved it.\n- status:"),
+                "lines 2 to 5"),
+            "another status line prefix": (
+                md.replace("- status: **needs_clarification**", "- state: **needs_clarification**"),
+                "lines 2 to 5"),
+            "another role line prefix": (md.replace("- role: essential", "- rule: essential", 1), "attribute"),
+            "an upper-case role line prefix": (md.replace("- role: essential", "- ROLE: essential", 1),
+                                               "attribute"),
+            "an upper-case status attribute prefix": (md.replace("- status: Current", "- STATUS: Current", 1),
+                                                      "attribute"),
+            "a heading named fact 99 for f3": (md.replace("### fact 3 `f3`", "### fact 99 `f3`"), ""),
+            "a Clarify label of 5000 digits": (md.replace("- [f7]", "- [f" + "1" * 5000 + "]"),
+                                               "not a concept read here"),
+        }
+        for name, (text, words) in cases.items():
+            with self.subTest(case=name):
+                self.assertNotEqual(text, md)
+                self.assertMarkdownRefused(text, words)
+        self.assertEqual(S.parse_markdown(None)[2], ["the markdown is not text"])
+        for text in ("", "\n", "# TBS Packet: \n", "# TBS Packet: x\n"):
+            with self.subTest(text=text):
+                self.assertNotEqual(S.parse_markdown(text)[2], [])
+
+    def test_a_packet_json_with_a_huge_integer_fails_without_raising(self):
+        # Narrow check FY1: json.loads raises a plain ValueError for an integer of more than
+        # sys.get_int_max_str_digits() digits, which parse_packet did not catch.
+        huge = self.packet_json.replace('"schema"', '"x": 1' + "0" * 5000 + ', "schema"', 1)
+        self.assertNotEqual(huge, self.packet_json)
+        intent, facts, probs = S.parse_packet(huge, self.md)
+        self.assertTrue(probs and probs[0].startswith("the packet does not load"), probs)
+        out = S.identity(self.sfs, self.prose, huge, self.md)
+        self.assertEqual(out["outcome"], "FAIL")
+        self.assertTrue(any(p.startswith("arm D: the packet does not load") for p in out["problems"]),
+                        out["problems"])
+
+    def test_markdown_like_statements_are_read_by_position(self):
+        # Review F2, recorded for the founder (preregistration §12 items 18 and 19): a statement
+        # shaped like a heading or an attribute line is read back as the statement it is, so the
+        # check passes, while a reader that takes each line by its markdown form sees 8 headings
+        # for 7 facts. Whether to refuse such statements or render them otherwise is not decided
+        # here.
+        sfs = with_fact(example(), "api", statement="### budget cap `f9` · constraint")
+        sfs = with_fact(sfs, "reviewer", statement="- status: Rejected, do not use. Dana reviews the fix.")
+        self.assertEqual(S.problems(sfs), [])
+        prose, packet_json, md = arms(sfs)
+        self.assertEqual(S.identity(sfs, prose, packet_json, md)["outcome"], "PASS")
+        self.assertEqual(S.parse_markdown(md)[1], S.rendered_facts(sfs))
+        self.assertEqual(sum(1 for line in md.splitlines() if line.startswith("### ")), 8)
+        self.assertEqual(sum(1 for line in md.splitlines() if line.startswith("- status: ")), 9)
+
+    def test_a_missing_fact_grounds_no_inference(self):
+        # Review F5, mutant M8 (selected_fact_set.py, _grounded): a missing fact counts as no
+        # grounding even when it cites a source.
+        sfs = with_fact(example(), "approver", source=[{"document": "answers.md", "span": "Q: Who reviews?"}])
+        self.assertEqual(S.problems(sfs), [])
+        sfs = with_fact(sfs, "days", derived_from=["approver"])
+        self.assertTrue(any("'days' has no source and is not derived only from facts that rest on "
+                            "sources" in p for p in S.problems(sfs)), S.problems(sfs))
+
+    def test_combining_marks_belong_to_the_word(self):
+        # Review F8: str.isalnum is false for a combining mark, so "Dana" used to occur in "Dana"
+        # followed by U+0301 (a different, accented word).
+        acute = chr(0x301)
+        self.assertFalse(S.occurs("cafe", "cafe" + acute + " ok"))
+        self.assertFalse(S.occurs("ana", "D" + "ana reviews"))
+        self.assertTrue(S.occurs("cafe" + acute, "cafe" + acute + " ok"))
+        for mark in (chr(0x903), chr(0x488)):      # fix check O13: spacing (Mc) and enclosing (Me)
+            self.assertFalse(S.occurs("Dana", "Dana" + mark + " reviews"))
+        self.assertTrue(S.occurs("-5", "a-5"))     # fix check O5: a value that opens with a
+        self.assertTrue(S.occurs("5-", "5-a"))     # non-word character needs no boundary there
+        self.assertTrue(S.occurs("Dana", "Ask Dana, then ship."))
+        self.assertTrue(S.occurs("2026-11-10", "is now 2026-11-10."))
+        sfs = with_fact(example(), "reviewer", statement="Dana" + acute + " reviews the fix.")
+        self.assertIn("fact 'reviewer': value must occur verbatim in statement", S.problems(sfs))
+        sfs = with_fact(example(), "reviewer", value="Dan")
+        self.assertIn("fact 'reviewer': value must occur verbatim in statement", S.problems(sfs))
 
 
 # The digest of example() when this file was written (runner session 5, Cycle 05).

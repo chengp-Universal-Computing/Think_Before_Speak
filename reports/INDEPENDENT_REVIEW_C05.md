@@ -622,3 +622,133 @@ began (13:04:01Z), because everything they review was already committed. Command
 - **The dated addenda of sessions 3 to 7** to the ledger, runner and values reports. They had
   development fact-checks only.
 - **Session 8's own records**: this section, the final briefs and the session record.
+
+## Review phase, continued: session 8's records, and the infrastructure's fixes (added by runner session 9, 2026-11-06; the text above is unchanged)
+
+Commands and checks: `research/experiments/C05/session09/README.md`. Session 9 wrote neither of the
+records the first review covers; it wrote the code change the second one checks.
+
+### How they were run
+
+- **`records-s08`, an independent review.** One fresh Agent-tool context (general-purpose, the
+  session's model). It reviewed session 8's committed records at `ec49e32` (HEAD, pushed and
+  verified at 13:07:44Z by `orchestrator/state/runner/runner.log`) from a `git archive` copy, which
+  session 9 checked against the commit's 1,339 blobs, none missing, different or extra. Brief:
+  `research/review/c05/records-s08/BRIEF.md`, hashed at 13:09:53Z with the common brief
+  (`research/experiments/C05/session09/brief_hashes.txt`); the Reviewer printed both hashes at
+  13:10:09Z, and both matched. Deadline 14:00Z; its last printed time was 13:24:50Z. The Agent
+  tool reported 953,845 ms, 61 tool uses and 232,802 tokens. Reading rule as before: it read the
+  development check of an earlier draft (`session08-answers-check`) only for its check A7, after its
+  own checks, and read no handoff. Its reply is saved as `research/review/c05/records-s08/REVIEW.md`,
+  extracted byte for byte from the Agent tool's transcript by a script that printed only its
+  length and hash (so no escaped characters had to be restored), with the scratch files it named
+  (sha256 in `research/experiments/C05/session09/evidence_records-s08.txt`).
+- **`vnext-infra-fixes`, a fresh check of a change not yet committed.** See below.
+
+### `records-s08`: FAIL
+
+- **What holds.** Every addition (808 lines in nine files, 0 removed) is at the end of its file
+  (A3). Nothing proposed is called approved (A4). Every finding of the four reviews has an answer
+  or a stated reason why it is open (A5). The G01 and G10 rows each give one outcome as taskbook §13
+  defines it, with supporting evidence (A8); the Reviewer re-checked the historical refs
+  (`refs_check.out`). Of the 17 problems the development check had found (K1 to K17), 15 are
+  corrected (A7).
+- **Why FAIL: its F1 (high).** AUDIT-0002's addendum says two of the integrity Reviewer's six
+  `pool.json` mutants get through the repeatable checks. Four do (m1, m2, m5 and m6), and m6 turns
+  the note's NOT APPROVED into APPROVED. The Reviewer reproduced it in a clone
+  (`mutant_tests_all.out`); session 9 confirmed the source lines (`integrity/REVIEW.md` I1c,
+  `pool_controls.out`, `pool_mutants.py` line 59). The error came in through the correction of K7,
+  whose premise was wrong. **Answer:** a dated correction at the end of
+  `research/candidates/AUDIT-0002-values-0.2.md`. The addendum's conclusion stands, more strongly:
+  nothing repeatable protects the note, and governance F5 stays the cure, PENDING the founder.
+- **Low findings and their answers**, given here as the review allows:
+  - **F2.** In the integrity summary above ("The 10 modified files (371 added, 0 deleted)"), 371
+    and 0 are counts of files, not lines: since `dde1634`, 371 files were added, 10 modified and 0
+    deleted (integrity I6e). The 10 are named in the cycle report's G01 row.
+  - **F3.** Records 1 to 5 say their answers "have had no check of their own". They had one
+    development check of an earlier draft (`session08-answers-check`, K1 to K17); `records-s08` is
+    the first check of the committed text, corrections included.
+  - **F4.** "Started in one message just before 12:10:33Z" (session 8's section, "How they were
+    run"): 12:10:33Z is the session's own `date -u` after the launches. The launches came before
+    12:10:15Z, the first time a Reviewer printed, as that section's opening paragraph says. (K3 was
+    corrected in one of its two places only.)
+  - **F5.** The cycle report's "Gates again, with the answers in place, from 12:48:13Z to
+    12:53:14Z" ran on the draft answers, before the corrections: it ended before the check finished
+    (12:56:02Z). The runner gated the corrected tree ("session 8 passed gates", 13:07:42Z).
+    Answered in the cycle report's session 9 entry.
+  - **F6.** Session 8's record omits P5f from its answers table: a dated note at its end.
+  - **F7.** Session 8's founder list above is incomplete. With the items session 8 itself named, the
+    founder's open items from these reviews are: preregistration §12 items 1 to 26 (item 9, arm B's
+    frozen intent, with proposals F4; items 21 to 26 new); context selection §7 items 1 to 7 (6 and
+    7 new); P01 and any revision of it; integrity F9 and governance F5; `vnext-infra` F2 (items 18
+    and 19) and F7. All are marked PENDING in their own files.
+
+### `vnext-infra-fixes`: UNKNOWN
+
+- **What it checked.** Session 9's fixes for `research/review/c05/vnext-infra/REVIEW.md`, before the
+  commit, as the patch `research/review/c05/vnext-infra-fixes/fixes.diff` (sha256 `2127989b…f6a4`)
+  applied to a `git archive` copy of `ec49e32`. Brief `research/review/c05/vnext-infra-fixes/BRIEF.md`,
+  hashed with the patch at 13:27:44Z. The checker's first `date -u` printed 13:28:02Z, all three
+  hashes matched, it rebuilt the tree itself (`diff -r` empty), and its last `date -u` printed
+  13:44:54Z (the Agent tool: 1,090,802 ms, 49 tool uses, 218,948 tokens). It is a check by another context of the same model of a change
+  this session wrote, not a review of committed work; its reply is saved byte for byte from the
+  transcript as `REVIEW.md` (sha256 `a9ec1e3d…92c2`), with the files it named.
+- **What holds.** X1 (129 tests and the product's 50 packet tests pass), X2a and X2b (the review's
+  five renderer faults and 13 more all fail identity through the markdown read-back; 89,856 fuzzed
+  non-canonical texts, none accepted), X3 (F2 is left undecided: 3,000 random legal sets give the
+  same PASS before and after), X4 (F3, F4, F6 and F8 fixed without breaking legal input; the pinned
+  digest, the assignment hash and the arm texts unchanged), X5 (the session's 31 mutants all caught),
+  X6 (no root-level module, no cache file, no network, git or credential code; the FIFO test cannot
+  hang).
+- **Why UNKNOWN.** FX1 (medium): `parse_markdown`, and so `identity`, was not total as its docstrings
+  said: a Clarify label of more than 4,300 digits raised `ValueError` (Python's limit on converting
+  digit strings). It failed closed, never a wrong PASS, and `assemble` cannot reach it. FX2 (low):
+  six non-equivalent mutants of the new checks survived the tests (its O1, O2, O3, O9, O10, O13),
+  and O6. FX3 to FX5 (low): `--verify ""` changed behaviour without a test, a refused file name is
+  an `input_error` in the CLI but a `HarnessDefect` in `assemble`, and two docstrings.
+- **The answers** (`research/review/c05/vnext-infra-fixes/fixes2.diff`, sha256 `75977732…e5a7`,
+  from the checked files to the final ones; applied to the checked tree it reproduces them byte for
+  byte):
+  - FX1: the Clarify labels are compared by their place among the concepts read, with no `int`; a
+    test with a 5,000-digit label.
+  - FX2: test cases for each surviving mutant (a free line after the title, an empty Clarify
+    section, a `fact 99` heading and a `fact sheet` key, upper-case attribute prefixes, Mc and Me
+    marks, an unreadable file in make mode, the task id checked first, `--expect ""`).
+  - FX3: `--verify ""` is a failed verification, now commented and tested. FX4: the module docstring
+    defines `input_error` to include a refused file name. FX5: both docstrings corrected.
+  - The session's mutation check now holds 45 mutants, including one for each of the check's
+    surviving mutants except O8 (which the check itself shows equivalent, through the byte check)
+    and one for FX1's `int`: 0 survive. Session 7's check still leaves its equivalent N5 (1 of
+    35) and session 5's its three recorded survivors.
+  - **A narrow second check of `fixes2.diff`** (brief `BRIEF_FIXES2.md`, hashed at 14:00:26Z with
+    both patches; tree `git archive ec49e32` plus both patches; its `date -u` 14:00:46Z to
+    14:05:58Z; the Agent tool: 343,527 ms, 33 tool uses, 99,055 tokens; reply saved byte for byte as
+    `research/review/c05/vnext-infra-fixes/REVIEW_FIXES2.md`, its files in `fixes2-check/`):
+    **UNKNOWN**. FX1 to FX5 are answered correctly: 4,302- to 100,002-character labels and other
+    malformed labels give problems, 20,000 fuzzed texts raise nothing, the first check's own mutants
+    now leave only the equivalent O8 (1 of 15), and the session's 45 mutants are all caught. The
+    UNKNOWN is FY1 (low, older than this session's change): `identity` still raised `ValueError` on
+    a packet JSON holding an integer of more than 4,300 digits, because `parse_packet` caught only
+    `PacketError`. FY2 (low): the `input_error` wording left out symbolic links. FY3 (low): the
+    mode-000 case was skipped silently where mode bits are not enforced.
+  - **The answers to FY1 to FY3** (`fixes3.diff`, sha256 `fa3f0396…3d22`, from the `fixes2` state to
+    the final files; it reproduces them byte for byte): `parse_packet` catches `ValueError` (which
+    `PacketError` is) and `RecursionError`, with a test; the docstring names symbolic links and
+    special files; the mode-000 case is a test of its own that reports a skip. 131 tests OK; the
+    session's mutation check, now 46 mutants (one for FY1), leaves 0. **`fixes3.diff` has had no
+    check of its own.**
+
+### What follows (session 9)
+
+- **The acceptance matrix.** No outcome changes. G01 stays PASS: the `records-s08` Reviewer
+  re-checked the historical refs (A8). G10 stays PASS as taskbook line 959 defines it (an
+  independently reviewable preregistration); its evidence column now holds the infrastructure's
+  fixes (checked UNKNOWN; their answers checked UNKNOWN, for a low finding older than them; the
+  last answers, `fixes3.diff`, unchecked). The registry correction's record (AUDIT-0002;
+  gates G01 and G09 in the outcomes table above) gains one correction (`records-s08` F1); G09 stays
+  PENDING.
+- **Not yet reviewed.** Session 9's answers: the AUDIT-0002 correction, this section, the notes in
+  session 8's record, the preregistration and the context selection proposal, the cycle report's
+  session 9 entry, and `fixes3.diff` (the narrow check covered `fixes2.diff`).
+- **For the founder (PENDING).** As listed under `records-s08` F7 above, plus the preregistration's
+  new §12 items 27 (arm A's layout) and 28 (the Unicode version).

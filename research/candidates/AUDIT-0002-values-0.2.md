@@ -106,3 +106,21 @@ None changed. `linker_v2` stays `rejected` (AUDIT-0001); `render02_values_0_1` s
   verbatim from taskbook lines 90 to 100 (`docs/directives/v3.1-cycle05.md`). The D-02 row of
   `governance/FOUNDER_DECISIONS_C05.md` (line 29) says the same in other words. It is not the
   quotation's source.
+
+## Correction, 2026-11-06 (added by runner session 9; the text above is unchanged)
+
+The addendum's F2 bullet above ("Two of the Reviewer's six mutants (m1 to m6) get through") is
+**wrong**. An independent review of session 8's records found it
+(`research/review/c05/records-s08/REVIEW.md`, its F1, high):
+- **Four of the six get through `research.pool check`:** m1 (deletes an earlier `next` item), m2
+  (edits one), m5 (deletes this record's note) and m6 (rewrites the note in place: its NOT APPROVED
+  becomes APPROVED; `research/review/c05/integrity/pool_mutants.py` line 59). Each prints `ok: 8 candidates, 0 problems` with exit 0. Only m3 and m4
+  are caught (`research/review/c05/integrity/REVIEW.md` I1c; `integrity/pool_controls.out`).
+- **The same four get through the 107 tests.** The integrity Reviewer ran the tests with m5 and m2
+  only. The records-s08 Reviewer ran them with all six, in a clone at `ec49e32`: m1, m2, m5 and m6
+  each give "Ran 107 tests ... OK"; m3 and m4 give `FAILED (failures=1)`
+  (`research/review/c05/records-s08/mutant_tests_all.out`).
+- The conclusion stands, more strongly: nothing repeatable protects this record's note, not even
+  against an in-place change of its NOT APPROVED. Only `pool_append_only.py`, run by hand against
+  the right "before" file, catches all six. The cure is still governance F5 (an append-only check
+  of the pool inside the pinned gates), PENDING the founder.

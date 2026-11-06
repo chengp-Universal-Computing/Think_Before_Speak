@@ -544,3 +544,57 @@ records cite above stay valid.
     - The infrastructure's code findings (`vnext-infra` F1 to F8), each with a fresh check. F2's
       format choice is founder item 18 of the preregistration's §12.
     - P01 stays a proposal for the founder.
+- **Session 9** (from 13:07:44Z; limit 14:37:44Z; independent_review): a review of session 8's
+  records, and the infrastructure's fixes. No benchmark model call, no benchmark data, no run.
+  Commands and outputs: `research/experiments/C05/session09/README.md`.
+  - **A correction to session 8's entry above** (`records-s08` F5): its "Gates again, with the
+    answers in place, from 12:48:13Z to 12:53:14Z" ran on the draft answers, before the
+    corrections, since it ended before the check of the answers did (12:56:02Z). The runner gated
+    the corrected tree before committing it ("session 8 passed gates", 13:07:42Z, `runner.log`).
+  - **`records-s08`, an independent review** of session 8's committed records at `ec49e32`, from a
+    clean copy (brief hashed at 13:09:53Z; the Reviewer's last printed time 13:24:50Z): **FAIL**.
+    - What holds: 808 lines added and 0 removed, all at file ends; nothing proposed called
+      approved; every finding answered or open with a reason; the G01 and G10 rows each give one
+      outcome with supporting evidence; 15 of the 17 earlier problems K1 to K17 corrected.
+    - F1 (high): AUDIT-0002's addendum says two of six `pool.json` mutants get through the
+      repeatable checks; four do, and one of them turns the note's NOT APPROVED into APPROVED.
+      Answered by a dated correction in AUDIT-0002.
+    - F2 to F7 (low): wording, a launch time, the gates statement above, a table row, the founder
+      list. Answered in dated notes (`reports/INDEPENDENT_REVIEW_C05.md`, session 9's section).
+  - **The infrastructure's fixes** (`vnext-infra` F1, F3 to F6 and F8), in
+    `research/benchmarks/selected_fact_set.py`, `vnext_harness.py` and their tests (PROPOSED,
+    PENDING the founder):
+    - F1: `identity` now reads arm D's delivered markdown back with a strict reader,
+      `parse_markdown`, so a renderer fault in the markdown fails it;
+    - F3: a task id that is not a slug is a `HarnessDefect`; F6: document ids are checked against
+      the text domain, and arm A's dropping of trailing newlines is documented;
+    - F4: two `manifest` CLI gaps; F8: combining marks belong to a word;
+    - F5: tests that kill the review's surviving mutants M8, M18 and R2.
+    - F2 (statements shaped like markdown in arm D) and F7 (the Unicode version) stay for the
+      founder: preregistration §12 items 18 and 19, and new items 27 (arm A's layout) and 28.
+    - Tests: 116 before, 131 after, all OK. The new mutation check catches all 46 of its mutants
+      (31 at first, 15 added after the checks below); session 7's still leaves its one equivalent
+      mutant (1 of 35), and session 5's its three recorded survivors.
+  - **A fresh check of the fixes** (`vnext-infra-fixes`), from a clean copy of `ec49e32` with the
+    hashed patch applied (13:28:02Z to 13:44:54Z): **UNKNOWN**, no high finding. F1's fix held under
+    attack (the review's faults and 13 more fail identity; 89,856 fuzzed texts, none accepted), and
+    F3, F4, F6 and F8 are fixed without breaking legal input. FX1 (medium): the new reader raised
+    `ValueError` on a Clarify label of more than 4,300 digits, so it was not total (it failed
+    closed). FX2 to FX5 (low): six surviving mutants, `--verify ""`, the CLI's kind for a refused
+    file name, two docstrings. All five answered (`research/review/c05/vnext-infra-fixes/fixes2.diff`).
+    A narrow second check of those answers (14:00:46Z to 14:05:58Z): **UNKNOWN**; FX1 to FX5 answered
+    correctly, and one older gap, FY1 (low): `identity` raised on a packet JSON with an integer of
+    more than 4,300 digits. FY1 to FY3 (low) answered in `fixes3.diff`, which has had no check of
+    its own.
+  - **Gates on the working tree**: with the fixes as checked, from 13:31:25Z to 13:36:28Z, all 5
+    pass, 1,583 tests OK (skipped=1), benchmark f1 0.9388, equal to the champion
+    (`research/experiments/C05/session09/gates_check.txt`); with the answers, from 13:51:58Z to
+    13:57:03Z, all 5 pass, 1,583 tests OK (skipped=1), benchmark f1 0.9388 (`gates_check_final.txt`);
+    on the last code, from 14:08:31Z to 14:13:35Z, all 5 pass, 1,585 tests OK (skipped=1), benchmark
+    f1 0.9388 (`gates_check_last.txt`).
+  - **The acceptance matrix:** no outcome changes. G10 stays PASS as taskbook line 959 defines it,
+    with the infrastructure's fixes (checked UNKNOWN twice, the second time for an older low gap;
+    the last answers unchecked) in its evidence. G01 stays
+    PASS (the `records-s08` Reviewer re-checked the historical refs).
+  - **Open for the rest of the review phase:** an independent review of session 9's committed
+    records and of `fixes3.diff`; P01 stays a proposal for the founder.

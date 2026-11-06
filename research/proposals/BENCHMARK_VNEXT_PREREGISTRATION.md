@@ -857,3 +857,64 @@ review's F1 is answered in `research/experiments/C05/session06/README.md`, and F
 
   Line 222's "62 rather than 51" compares an exact n (62) with the approximate 51; the exact
   comparison is 62 rather than 52.
+
+## Addendum, 2026-11-06: the infrastructure's fixes (added by runner session 9; the text above is unchanged)
+
+These notes answer the `vnext-infra` review (FAIL; its F1 to F8; session 8's addendum above).
+Record: `research/experiments/C05/session09/README.md`. PROPOSED and PENDING the founder.
+
+**New hashes.** §9's tables and session 7's note under them stay as they were. At `ec49e32` the four
+files still had session 7's hashes; session 9 changed all four.
+
+| File | sha256 after session 9 (printed at 14:09:56Z) |
+|---|---|
+| `research/benchmarks/selected_fact_set.py` | `dd1040d5cc4fc44a65c0e568a5dce50d275894f5bf672c35b2a3fe7466bba2e1` |
+| `research/benchmarks/vnext_harness.py` | `c0e6236a22f4983896b3f48138e4efe60581d690e45e0ba22bfcd64fc154b23f` |
+| `tests/test_selected_fact_set.py` | `00564a1e8dc031443bb18b5d16077a273913a1cc5627f0a5c994ec863bb2fd0a` |
+| `tests/test_vnext_harness.py` | `43110cf6ebe7146b97496076033303a896447671748d1678b654eda5f1b3e687` |
+
+(Two earlier versions were checked, both in `research/review/c05/vnext-infra-fixes/`. The fix check
+read the state of `fixes.diff` (13:30:28Z: `74dabf77…4aca`, `5944643e…489a`, `c66ca426…cd22`,
+`e91cec28…a414`); its FX1 to FX5 are answered by `fixes2.diff` (13:54:40Z: `2421615b…f77a`,
+`1abe95ce…9934`, `8623c630…4548`, `de6766ff…48cc`). A narrow second check read that state; its FY1
+to FY3 are answered by `fixes3.diff`, which gives the version above.)
+
+**What §3 says, now.**
+- **The C/D identity rule (lines 117 to 121).** "The facts read back from the delivered texts alone"
+  now holds for arm D's markdown too: `identity` reads it back with the new strict reader
+  `parse_markdown`, and a renderer fault in the markdown fails the check (F1). The reader takes each
+  field from its position in the layout. Whether a receiver reads a statement shaped like markdown
+  as structure is item 18 below; no parser can settle it.
+- **The task id (lines 107 to 108).** Now true as written: a task id that is not a slug is a
+  `HarnessDefect`, checked first (F3).
+- **Arm A (line 89).** Document ids are now checked against the SFS text domain (F6): `assemble`
+  refuses such a context as a `HarnessDefect`, and `load_context` refuses such a file name. Arm A
+  still drops each document's trailing newlines (now documented and pinned by a test), and a
+  document's own text can still hold a line such as `Document x:`. New item 27.
+- **The rest of the review.** F4 (the `manifest` CLI), F5 (tests for the surviving mutants M8, M18
+  and R2) and F8 (combining marks) are fixed. F2 is open: items 18 and 19 (its evidence is the test
+  `test_markdown_like_statements_are_read_by_position`). F7 is new item 28.
+
+**New founder items for §12** (PROPOSED, PENDING the founder; Founder decision: ___ Date: ___):
+
+27. Arm A's layout (`vnext-infra` F6): keep dropping each document's trailing newlines, or carry
+    every document byte for byte; and whether to use document delimiters that a document's text
+    cannot forge.
+28. The text domain's dependence on the Python version's Unicode database (`vnext-infra` F7): refuse
+    unassigned code points (category Cn) in rendered text, or record `unicodedata.unidata_version`
+    and the Python version in the arms record and the registration, or pin the Python version for
+    the run.
+
+**The check of these fixes.** A fresh context checked them as a hashed patch on a clean copy of
+`ec49e32` (`research/review/c05/vnext-infra-fixes/REVIEW.md`): **UNKNOWN**, with no high finding.
+F1's fix held under attack (the review's faults and 13 more all fail identity; 89,856 fuzzed
+non-canonical markdown texts, none accepted), and F3, F4, F6 and F8 are fixed without breaking
+legal input; the pinned digest, assignment and arm texts are unchanged. Its FX1 (medium): the new
+reader was not total, since a Clarify label of more than 4,300 digits raised `ValueError` (failing
+closed). FX2 to FX5 (low): six mutants of the new checks that the tests missed, `--verify ""`,
+the `input_error` kind for a refused file name, and two docstrings. Session 9 answered all five
+(`fixes2.diff`: the label is no longer converted with `int`; new test cases; docstrings). A narrow
+second check of `fixes2.diff` (`REVIEW_FIXES2.md` in the same folder) found FX1 to FX5 answered
+correctly and gave UNKNOWN for one pre-existing gap, FY1 (low): `identity` still raised on a packet
+JSON holding an integer of more than 4,300 digits. FY1 to FY3 (low) are answered by `fixes3.diff`,
+which has had no check of its own.

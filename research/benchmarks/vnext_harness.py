@@ -10,21 +10,28 @@ proposal's fresh check (``research/review/c05/session06-prereg-check/FINDINGS.md
 takes the task's frozen intent (P1), the ``assign`` example uses valid task ids (P16), and
 ``assign --verify`` checks a record against its registered hash (proposal §10 item 6). The same
 session then answered a fresh check of that change
-(``research/review/c05/session07-harness-check/FINDINGS.md``, K1 to K11).
+(``research/review/c05/session07-harness-check/FINDINGS.md``, K1 to K11). Changed by runner
+session 9 (2026-11-06) for the independent review ``research/review/c05/vnext-infra/REVIEW.md``:
+F3 (a task id that is not a slug is a ``HarnessDefect``), F4 (the ``manifest`` CLI), F6
+(document ids checked against the text domain; arm A's trailing-newline rule documented), and
+tests for its mutants M18 (with ``selected_fact_set``'s F1, F8, M8 and R2).
 
 - ``assemble(task_id, context, sfs, summary=None, *, intent)``: the four arms of one task from one
   permitted context and one Selected Fact Set (``research.benchmarks.selected_fact_set``).
   ``intent`` is the task's frozen intent: arm A is that intent and the full context; B the
   conventional model summary, recorded only when a summary text is supplied (it needs a model
   call, so this cycle never produces one); C the SFS as prose; D the same SFS as a TBS packet.
-  Assembly refuses a frozen intent outside the SFS text domain, an SFS that fails its checks,
-  whose spans are not in the context, or whose intent is not the frozen intent byte for byte (so
+  Assembly refuses a task id that is not a slug, a frozen intent outside the SFS text domain, a
+  context whose document ids are outside it (runner session 9, review F3 and F6), an SFS that
+  fails its checks, whose spans are not in the context, or whose intent is not the frozen intent byte for byte (so
   the selector cannot write into the head of arms A, C and D), and refuses to return arms C and D
   unless the fact-identity check passes. A refusal is a ``SelectionFailure`` (the SFS is not an
   object or fails its own checks) or a ``HarnessDefect`` (a fault in what the driver writes or in
   the renderers, checked first, which stops a run). The CLI's ``arms`` prints it as ``kind``, and
   adds a third kind, ``input_error``: a file that cannot be read (the SFS, the summary or the
-  context), which stops a run too. Every arm text is hashed and measured (characters, UTF-8 bytes, whitespace words;
+  context), or a context directory that ``load_context`` refuses (a symbolic link, a special file,
+  or a document id outside the text domain; that last fault given to ``assemble`` as a mapping is a
+  ``HarnessDefect``), which stops a run too. Every arm text is hashed and measured (characters, UTF-8 bytes, whitespace words;
   model tokens are UNKNOWN here, since counting them needs the model's tokenizer). Arm B is the
   summary text alone, without the frozen intent at its head (a question for the founder).
 - ``assignment(task_ids, arms, seed)``: a seeded, balanced assignment. Items are ranked by the
@@ -84,12 +91,35 @@ def measure(text: str) -> dict[str, Any]:
 
 def load_context(root: str | Path) -> dict[str, str]:
     """A permitted context from a directory: document id (POSIX path relative to ``root``) to
-    its text, read as strict UTF-8. Symbolic links are refused."""
+    its text, read as strict UTF-8. Symbolic links are refused, and so is a document id outside
+    the SFS text domain (the rule ``context_problem`` checks), since arm A writes each id on a line
+    of its own. A refused id raises ``ValueError``."""
     root = Path(root)
     out = {}
     for rel in _files(root):
+        p = sfs_mod.text_problem(rel)
+        if p:
+            raise ValueError(f"document id {rel!r} {p}")
         out[rel] = (root / rel).read_bytes().decode("utf-8")
     return out
+
+
+def context_problem(context: Any) -> str:
+    """Why ``context`` cannot be a permitted context, or ``""``: it must map document ids to
+    texts, and every id must be in the SFS text domain (one line, no control or invisible format
+    character, no leading or trailing whitespace, no ``[[`` or ``]]``). Arm A writes ``Document
+    <id>:`` on a line of its own, so an id with a line break would forge lines in arm A (review
+    F6 of ``research/review/c05/vnext-infra/REVIEW.md``). Document texts are not limited: they are
+    the frozen task material, given verbatim."""
+    if not isinstance(context, Mapping):
+        return "the context is not a mapping of document ids to texts"
+    for d in sorted(context, key=str):
+        p = sfs_mod.text_problem(d)
+        if p:
+            return f"the document id {d!r} {p}"
+        if not isinstance(context[d], str):
+            return f"the document {d!r} is not text"
+    return ""
 
 
 def context_digest(context: Mapping[str, str]) -> str:
@@ -98,7 +128,12 @@ def context_digest(context: Mapping[str, str]) -> str:
 
 
 def render_full_context(intent: str, context: Mapping[str, str]) -> str:
-    """Arm A: the intent, then every document in id order under a ``Document <id>:`` line."""
+    """Arm A: the intent, then every document in id order under a ``Document <id>:`` line, the
+    parts joined by one blank line. Each document's trailing newlines are dropped before the join
+    (``rstrip("\\n")``), so arm A carries each document's text except its trailing newlines; the
+    context digest covers the files as they are (review F6; whether to keep this is for the
+    founder). A document's own text can hold a line such as ``Document x:``, which arm A does not
+    escape (the delimiters are a choice for the founder)."""
     parts = [intent]
     for d in sorted(context):
         parts.append(f"Document {d}:\n" + context[d].rstrip("\n"))
@@ -112,8 +147,10 @@ class SelectionFailure(ValueError):
 
 
 class HarnessDefect(ValueError):
-    """The frozen intent is invalid, the SFS's task or intent is not the task's, or arms C and D
-    differ: a defect of the harness, the driver or the task files, which stops a run before any
+    """The task id is not a slug, the frozen intent is outside the text domain, the context fails
+    ``context_problem`` (it is not a mapping, a document id is outside the text domain, or a
+    document is not text), the SFS's task or intent is not the task's, or arms C and D differ: a
+    defect of the harness, the driver or the task files, which stops a run before any
     receiver call (proposal §3, second check R4). The proposal has the driver, not the selector,
     write the frozen intent into the SFS; this module assumes the driver sets the task id too (a
     choice for the founder)."""
@@ -149,10 +186,18 @@ def assemble(task_id: str, context: Mapping[str, str], sfs: Mapping[str, Any],
     lacks an intent text, or has one that is not the frozen one byte for byte (no normalisation),
     whatever else is wrong with it; or when arms C and D do not carry exactly the same facts.
     Raises ``SelectionFailure`` when the SFS is not an object, or fails its own checks, or cites a
-    span the context does not hold. Both are ``ValueError``; neither is a subclass of the other."""
+    span the context does not hold. Both are ``ValueError``; neither is a subclass of the other.
+    Runner session 9 added two ``HarnessDefect`` checks, made before the driver's fields and the
+    SFS checks: a task id that is not a slug, checked first (the driver writes it; review F3), and,
+    after the frozen intent, a context that fails ``context_problem`` (review F6)."""
+    if not is_slug(task_id):
+        raise HarnessDefect(f"the task id {task_id!r} is not a slug")
     p = sfs_mod.text_problem(intent)
     if p:
         raise HarnessDefect(f"the frozen intent {p}")
+    p = context_problem(context)
+    if p:
+        raise HarnessDefect(p)
     if isinstance(sfs, Mapping):
         p = _driver_problem(task_id, intent, sfs)
         if p:
@@ -471,14 +516,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             probs = verify_assignment(record, args.expect)
         print(json.dumps({"outcome": "PASS" if not probs else "FAIL", "problems": probs}, indent=2))
         return 0 if not probs else 1
-    if args.verify:
+    if args.verify is None and args.expect is not None:      # review F4, as assign does
+        m.error("--expect needs --verify")
+    if args.verify is not None:      # so --verify "" is a FAIL ("cannot be read"), not make mode
         try:
             probs = verify_manifest(args.root, _read_json(args.verify), args.expect)
         except (OSError, ValueError) as e:
             probs = [f"cannot be read: {e}"]
         print(json.dumps({"outcome": "PASS" if not probs else "FAIL", "problems": probs}, indent=2))
         return 0 if not probs else 1
-    print(json.dumps(dataset_manifest(args.root), indent=2))
+    try:                                                      # review F4: no traceback
+        made = dataset_manifest(args.root)
+    except (OSError, ValueError) as e:
+        print(json.dumps({"outcome": "FAIL", "problems": [f"cannot be read: {e}"]}, indent=2))
+        return 1
+    print(json.dumps(made, indent=2))
     return 0
 
 

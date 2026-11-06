@@ -1,0 +1,103 @@
+--- a/research/benchmarks/selected_fact_set.py
++++ b/research/benchmarks/selected_fact_set.py
+@@ -577,8 +577,8 @@
+     its ``render_markdown``, and each concept must have the form ``render_packet`` writes."""
+     try:
+         doc = packet02.load(packet_json)
+-    except packet02.PacketError as e:
+-        return "", [], [f"the packet does not load: {e}"]
++    except (ValueError, RecursionError) as e:   # PacketError is a ValueError; json.loads can raise
++        return "", [], [f"the packet does not load: {e}"]   # ValueError itself (check FY1)
+     probs: list[str] = []
+     if packet02.render_markdown(doc) != packet_markdown:
+         probs.append("the markdown is not the rendering of the packet")
+--- a/research/benchmarks/vnext_harness.py
++++ b/research/benchmarks/vnext_harness.py
+@@ -29,9 +29,9 @@
+   object or fails its own checks) or a ``HarnessDefect`` (a fault in what the driver writes or in
+   the renderers, checked first, which stops a run). The CLI's ``arms`` prints it as ``kind``, and
+   adds a third kind, ``input_error``: a file that cannot be read (the SFS, the summary or the
+-  context), or a context directory whose file names ``load_context`` refuses (a document id outside
+-  the text domain; the same fault given to ``assemble`` as a mapping is a ``HarnessDefect``), which
+-  stops a run too. Every arm text is hashed and measured (characters, UTF-8 bytes, whitespace words;
++  context), or a context directory that ``load_context`` refuses (a symbolic link, a special file,
++  or a document id outside the text domain; that last fault given to ``assemble`` as a mapping is a
++  ``HarnessDefect``), which stops a run too. Every arm text is hashed and measured (characters, UTF-8 bytes, whitespace words;
+   model tokens are UNKNOWN here, since counting them needs the model's tokenizer). Arm B is the
+   summary text alone, without the frozen intent at its head (a question for the founder).
+ - ``assignment(task_ids, arms, seed)``: a seeded, balanced assignment. Items are ranked by the
+--- a/tests/test_selected_fact_set.py
++++ b/tests/test_selected_fact_set.py
+@@ -912,6 +912,18 @@
+             with self.subTest(text=text):
+                 self.assertNotEqual(S.parse_markdown(text)[2], [])
+ 
++    def test_a_packet_json_with_a_huge_integer_fails_without_raising(self):
++        # Narrow check FY1: json.loads raises a plain ValueError for an integer of more than
++        # sys.get_int_max_str_digits() digits, which parse_packet did not catch.
++        huge = self.packet_json.replace('"schema"', '"x": 1' + "0" * 5000 + ', "schema"', 1)
++        self.assertNotEqual(huge, self.packet_json)
++        intent, facts, probs = S.parse_packet(huge, self.md)
++        self.assertTrue(probs and probs[0].startswith("the packet does not load"), probs)
++        out = S.identity(self.sfs, self.prose, huge, self.md)
++        self.assertEqual(out["outcome"], "FAIL")
++        self.assertTrue(any(p.startswith("arm D: the packet does not load") for p in out["problems"]),
++                        out["problems"])
++
+     def test_markdown_like_statements_are_read_by_position(self):
+         # Review F2, recorded for the founder (preregistration §12 items 18 and 19): a statement
+         # shaped like a heading or an attribute line is read back as the statement it is, so the
+--- a/tests/test_vnext_harness.py
++++ b/tests/test_vnext_harness.py
+@@ -781,15 +781,6 @@
+             code, out = self.run_main(["manifest", str(ctx), "--verify", ""])
+             self.assertEqual((code, out["outcome"]), (1, "FAIL"))
+             self.assertIn("cannot be read", out["problems"][0])
+-            locked = ctx / "answers.md"                  # the fix check's mutant O6: an OSError
+-            os.chmod(locked, 0)
+-            try:
+-                if not os.access(locked, os.R_OK):
+-                    code, out = self.run_main(["manifest", str(ctx)])
+-                    self.assertEqual((code, out["outcome"]), (1, "FAIL"))
+-                    self.assertIn("cannot be read", out["problems"][0])
+-            finally:
+-                os.chmod(locked, 0o644)
+             write_tree(outside, {"secret.txt": "x\n"})
+             os.symlink(Path(outside) / "secret.txt", ctx / "link.txt")
+             code, out = self.run_main(["manifest", str(ctx)])
+@@ -797,6 +788,23 @@
+             self.assertIn("symbolic link refused: link.txt", out["problems"][0])
+             code, out = self.run_main(["manifest", str(Path(tmp) / "absent")])
+             self.assertEqual((code, out["outcome"]), (1, "FAIL"))
++
++    def test_manifest_make_mode_reports_an_unreadable_file(self):
++        # The fix check's mutant O6 (an OSError, not a ValueError), in a test of its own so that a
++        # file system that does not enforce mode bits shows as a skip (narrow check FY3).
++        with tempfile.TemporaryDirectory() as tmp:
++            ctx = Path(tmp) / "context"
++            write_tree(ctx, CONTEXT)
++            locked = ctx / "answers.md"
++            os.chmod(locked, 0)
++            try:
++                if os.access(locked, os.R_OK):
++                    self.skipTest("this process can read a mode-000 file (root, or mode bits not enforced)")
++                code, out = self.run_main(["manifest", str(ctx)])
++                self.assertEqual((code, out["outcome"]), (1, "FAIL"))
++                self.assertIn("cannot be read", out["problems"][0])
++            finally:
++                os.chmod(locked, 0o644)
+ 
+     def test_the_docstring_assign_example_runs(self):
+         # Preregistration fresh check P16: the example used task ids T1 T2, which are refused.
+--- a/research/experiments/C05/session09/mutate_check.py
++++ b/research/experiments/C05/session09/mutate_check.py
+@@ -94,6 +94,9 @@
+     "P26 the status attribute line's prefix not checked (its O9)": ("S",
+         "if len(rest) == 2 and rest[0].startswith(_MD_ROLE) and rest[1].startswith(_MD_STATUS_WORDS):",
+         "if len(rest) == 2 and rest[0].startswith(_MD_ROLE):"),
++    "P27 parse_packet catches only PacketError (narrow check FY1)": ("S",
++        "    except (ValueError, RecursionError) as e:   # PacketError is a ValueError",
++        "    except packet02.PacketError as e:   # PacketError is a ValueError"),
+     # F8: whole tokens
+     "W1 the old rule: str.isalnum (F8)": ("S",
+         'return unicodedata.category(ch)[0] in "LMN"', "return ch.isalnum()"),

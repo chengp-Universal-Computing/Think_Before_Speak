@@ -29,9 +29,15 @@ What this module provides:
 - ``identity(sfs, prose, packet_json, packet_markdown)``: the C/D fact-identity check. Each
   delivered text must be byte for byte the canonical rendering of the SFS, so neither arm carries
   anything the renderers do not write (the packet's JSON-only fields included). And the facts read
-  back **from the delivered texts alone** (a strict, total parser for the prose; the product's
-  verifying loader for the packet, whose markdown must be its rendering) must equal the SFS's
-  rendered facts, in order, with nothing more and nothing less, which checks the renderers.
+  back **from each delivered text alone** must equal the SFS's rendered facts, in order, with
+  nothing more and nothing less: from the prose by a strict, total parser (``parse_prose``); from
+  arm D's markdown, the text its receiver reads, by a strict, total parser (``parse_markdown``,
+  added by runner session 9 for review finding F1 of ``research/review/c05/vnext-infra/REVIEW.md``);
+  and from the packet JSON by the product's verifying loader (``parse_packet``). A renderer fault
+  that drops, adds or changes a rendered field in any of the three fails the check. The parsers
+  read each field from its position in the layout. Whether a receiver reads a statement shaped
+  like markdown (``### ...``, ``- status: ...``) as structure is not something a parser can check:
+  that is preregistration proposal §12 item 18, for the founder.
 
 Choices this module makes where the proposal is open (each one is for the founder and the
 preregistration to confirm or change):
@@ -169,15 +175,23 @@ def key_form(key: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", key).casefold().split())
 
 
+def _word_char(ch: str) -> bool:
+    """A letter, a combining mark or a number (Unicode categories L*, M* and N*)."""
+    return unicodedata.category(ch)[0] in "LMN"
+
+
 def occurs(value: str, text: str) -> bool:
     """Whether ``value`` occurs verbatim in ``text`` as a whole token: an occurrence whose first
-    (last) character is a letter or digit counts only if the character before (after) it is not
-    one, so the value ``2`` does not occur in ``2026``."""
+    (last) character is a word character (``_word_char``: a letter, a combining mark or a number)
+    counts only if the character before (after) it is not one, so the value ``2`` does not occur
+    in ``2026``, and ``Dana`` does not occur in ``Dana`` followed by a combining acute accent
+    (review F8 of ``research/review/c05/vnext-infra/REVIEW.md``; ``str.isalnum`` is false for
+    combining marks)."""
     start = text.find(value)
     while start >= 0:
         end = start + len(value)
-        before_ok = start == 0 or not (text[start - 1].isalnum() and value[0].isalnum())
-        after_ok = end == len(text) or not (text[end].isalnum() and value[-1].isalnum())
+        before_ok = start == 0 or not (_word_char(text[start - 1]) and _word_char(value[0]))
+        after_ok = end == len(text) or not (_word_char(text[end]) and _word_char(value[-1]))
         if before_ok and after_ok:
             return True
         start = text.find(value, start + 1)
@@ -563,8 +577,8 @@ def parse_packet(packet_json: str, packet_markdown: str) -> tuple[str, list[tupl
     its ``render_markdown``, and each concept must have the form ``render_packet`` writes."""
     try:
         doc = packet02.load(packet_json)
-    except packet02.PacketError as e:
-        return "", [], [f"the packet does not load: {e}"]
+    except (ValueError, RecursionError) as e:   # PacketError is a ValueError; json.loads can raise
+        return "", [], [f"the packet does not load: {e}"]   # ValueError itself (check FY1)
     probs: list[str] = []
     if packet02.render_markdown(doc) != packet_markdown:
         probs.append("the markdown is not the rendering of the packet")
@@ -597,6 +611,118 @@ def parse_packet(packet_json: str, packet_markdown: str) -> tuple[str, list[tupl
     return doc["intent"], facts, probs
 
 
+#: The fixed lines ``tbs.packet02.render_markdown`` writes for a packet ``render_packet`` builds.
+MD_TITLE = "# TBS Packet: "
+MD_CLARIFY = "## Clarify before acting"
+MD_CONCEPTS = "## Concepts"
+MD_STATUS = {"- status: **ready**": "ready", "- status: **needs_clarification**": "needs_clarification"}
+_MD_HASH = re.compile(r"- hash: `(sha256:[0-9a-f]{64})`")
+_MD_QUESTION = re.compile(r"- \[(f[1-9][0-9]*)\] (.+)")
+_MD_ROLE = "- role: "
+_MD_STATUS_WORDS = "- status: "
+_MD_CERTAINTY = "- certainty: " + UNCERTAIN_WORDS
+
+
+def parse_markdown(text: str, packet_hash: str | None = None) -> tuple[str, list[tuple[Any, ...]], list[str]]:
+    """Read arm D's delivered text (its markdown) back: ``(intent, facts, problems)``.
+
+    Strict and total, like ``parse_prose``: every line must be the one ``tbs.packet02.
+    render_markdown`` writes there for a packet ``render_packet`` builds, and anything else is a
+    problem. The layout: the title ``# TBS Packet: `` and the intent; a blank line; the status line
+    (``ready``, or ``needs_clarification`` exactly when there is a Clarify section); the hash line;
+    a blank line; when a fact is missing, ``## Clarify before acting``, one ``- [fN] question`` line
+    per question in concept order, and a blank line; ``## Concepts``; then one block per concept,
+    blocks separated by one blank line: the heading ``### NAME `fN` · KIND`` (NAME the key, or
+    ``fact N`` for a fact without one; KIND ``constraint`` for a constraint, else ``term``), the
+    definition line (the statement), and the attribute lines (``- certainty: uncertain`` for an
+    uncertain inference, then ``- role: ROLE`` and ``- status: WORDS``). The text ends with one
+    newline. Each field is read from its position, so a statement shaped like a heading or an
+    attribute line is read as the statement it is. ``packet_hash``, when given, is the hash the hash
+    line must show. Added by runner session 9 (2026-11-06) for review finding F1 of
+    ``research/review/c05/vnext-infra/REVIEW.md``."""
+    if not isinstance(text, str):
+        return "", [], ["the markdown is not text"]
+    probs: list[str] = []
+    if not text.endswith("\n") or text.endswith("\n\n"):
+        probs.append("the markdown must end with exactly one newline")
+    lines = (text[:-1] if text.endswith("\n") else text).split("\n")
+    if not lines[0].startswith(MD_TITLE) or lines[0] == MD_TITLE:
+        return "", [], probs + [f"line 1 is not the title with the intent: {lines[0][:60]!r}"]
+    intent = lines[0][len(MD_TITLE):]
+    status = MD_STATUS.get(lines[2]) if len(lines) > 2 else None
+    shown = _MD_HASH.fullmatch(lines[3]) if len(lines) > 3 else None
+    if lines[1:2] != [""] or status is None or shown is None or lines[4:5] != [""]:
+        return intent, [], probs + ["lines 2 to 5 are not a blank line, the status line, the hash "
+                                    "line and a blank line"]
+    if packet_hash is not None and shown.group(1) != packet_hash:
+        probs.append("the hash line does not show the packet's hash")
+    i = 5
+    questions: list[tuple[str, str]] = []
+    clarify = i < len(lines) and lines[i] == MD_CLARIFY
+    if clarify:
+        i += 1
+        while i < len(lines) and lines[i] != "":
+            q = _MD_QUESTION.fullmatch(lines[i])
+            if q is None:
+                probs.append(f"line {i + 1} is not a '- [fN] question' line: {lines[i][:60]!r}")
+            else:
+                questions.append((q.group(1), q.group(2)))
+            i += 1
+        if not questions:
+            probs.append("the Clarify section lists no question")
+        i += 1
+    if (status == "needs_clarification") != clarify:
+        probs.append(f"the status line says {status!r}, which does not fit the "
+                     + ("Clarify section" if clarify else "missing Clarify section"))
+    if i >= len(lines) or lines[i] != MD_CONCEPTS:
+        return intent, [], probs + [f"line {i + 1} is not {MD_CONCEPTS!r}"]
+    blocks: list[list[str]] = [[]]
+    for line in lines[i + 1:]:
+        if line == "":
+            blocks.append([])
+        else:
+            blocks[-1].append(line)
+    words = {v: k for k, v in STATUS_WORDS.items()}
+    facts: list[list[Any]] = []
+    labels: dict[str, int] = {}
+    for n, block in enumerate(blocks, 1):
+        where = f"concept block {n}"
+        if len(block) < 4:
+            probs.append(f"{where} has {len(block)} line(s); a block is a heading, a definition and "
+                         f"at least two attribute lines")
+            continue
+        heading, definition, attrs = block[0], block[1], block[2:]
+        kind = next((k for k in ("term", "constraint") if heading.endswith(f" `f{n}` · {k}")), None)
+        name = heading[len("### "):len(heading) - len(f" `f{n}` · {kind}")] if kind else ""
+        if not heading.startswith("### ") or not name:
+            probs.append(f"{where} does not open with the heading of concept f{n}: {heading[:60]!r}")
+            continue
+        uncertain = attrs[0] == _MD_CERTAINTY
+        rest = attrs[1:] if uncertain else attrs
+        role = status_of = None
+        if len(rest) == 2 and rest[0].startswith(_MD_ROLE) and rest[1].startswith(_MD_STATUS_WORDS):
+            role = rest[0][len(_MD_ROLE):]
+            status_of = words.get(rest[1][len(_MD_STATUS_WORDS):])
+        if role not in ROLES or status_of is None or kind != ("constraint" if role == "constraint"
+                                                              else "term"):
+            probs.append(f"{where} (f{n}): its kind and attribute lines are not the form "
+                         f"render_packet writes")
+            continue
+        labels[f"f{n}"] = len(facts)
+        facts.append([definition, "" if name == f"fact {n}" else name, status_of, role, uncertain, ""])
+    known = {f"f{n}": n for n in range(1, len(blocks) + 1)}   # no int() of a label: total
+    asked = [label for label, _q in questions]
+    order = [known[label] for label in asked if label in known]
+    if len(set(asked)) != len(asked) or order != sorted(order):
+        probs.append("the Clarify section's questions are repeated or not in concept order")
+    for label, q in questions:
+        if label not in labels:
+            probs.append(f"the Clarify section names {label}, which is not a concept read here")
+        else:
+            facts[labels[label]][5] = q
+    return intent, [tuple(f) for f in facts], probs
+
+
 # ---------------------------------------------------------------------------- the identity check
 def identity(sfs: Mapping[str, Any], prose: str, packet_json: str, packet_markdown: str) -> dict[str, Any]:
     """The C/D fact-identity check. ``{"outcome": "PASS" | "FAIL", "problems": [...], ...}``.
@@ -605,9 +731,14 @@ def identity(sfs: Mapping[str, Any], prose: str, packet_json: str, packet_markdo
     byte for byte the canonical rendering of the SFS (``render_prose``; ``packet02.to_json`` and
     ``render_markdown`` of ``render_packet``), so neither arm can carry anything the renderers do
     not write, in any field (the packet's JSON-only fields included); and the facts read back from
-    arm C's text and from arm D's packet are each exactly ``rendered_facts(sfs)``, in order, with
-    the SFS's intent, which checks the renderers themselves: no fact missing, none added, none
-    changed in any rendered field."""
+    arm C's text (``parse_prose``), from arm D's markdown (``parse_markdown``, whose hash line must
+    show the packet's hash) and from arm D's packet JSON (``parse_packet``) are each exactly
+    ``rendered_facts(sfs)``, in order, with the SFS's intent. The byte checks compare each text
+    with the renderers' own output, so they cannot find a fault in a renderer; the three read-backs
+    do: no fact missing, none added, none changed in any rendered field of any delivered text.
+    (Until runner session 9, arm D's markdown was compared only with ``render_markdown`` of the
+    packet, the same function on both sides: review F1 of
+    ``research/review/c05/vnext-infra/REVIEW.md``.)"""
     probs = problems(sfs)
     if probs:
         return {"outcome": "FAIL", "problems": ["SFS: " + p for p in probs]}
@@ -622,9 +753,11 @@ def identity(sfs: Mapping[str, Any], prose: str, packet_json: str, packet_markdo
                        ["the packet JSON is not the canonical packet of the SFS"])
                  + ([] if packet_markdown == markdown else
                     ["the markdown is not the canonical rendering of the SFS's packet"])}
-    for arm, (intent, got, p) in (("C", parse_prose(prose)),
-                                  ("D", parse_packet(packet_json, packet_markdown))):
-        p = canonical[arm] + p
+    reads = (("C", parse_prose(prose), canonical["C"]),
+             ("D", parse_packet(packet_json, packet_markdown), canonical["D"]),
+             ("D markdown", parse_markdown(packet_markdown, doc["hash"]), []))
+    for arm, (intent, got, p), first in reads:
+        p = first + p
         if intent != sfs["intent"]:
             p.append("the intent differs from the SFS's")
         if got != want:

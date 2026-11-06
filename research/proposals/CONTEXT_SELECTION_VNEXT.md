@@ -207,3 +207,15 @@ These notes are PROPOSED and PENDING the founder, and have had no check of their
     item 10).
 - **F10: a citation.** Line 34's "(the bound was 0.5)" cites FINAL:128, which gives 0.531 but not
   the bound. The bound is at E34:963: "cost (needs ≤ 0.5 of arm 2) ... 0.5309: fails".
+
+## Note, 2026-11-06 (added by runner session 9; the text above is unchanged)
+
+Lines 127 to 128 say a deterministic fact-identity check "would confirm that both carry exactly its
+facts". The check built for it (`research/benchmarks/selected_fact_set.identity`) did not do that
+for arm D's delivered markdown at `1087174`: it compared the markdown only with a second call of
+the same renderer (`research/review/c05/vnext-infra/REVIEW.md`, F1). Since runner session 9 it reads
+the facts back from the markdown too (`parse_markdown`). It reads each field by its position, so it
+confirms that the renderers wrote the same facts into both texts. Whether a receiver reads a
+statement shaped like markdown (a heading, an attribute line) as structure is not something such a
+check can confirm: that is the preregistration's §12 item 18, PENDING the founder. Record:
+`research/experiments/C05/session09/README.md`.
