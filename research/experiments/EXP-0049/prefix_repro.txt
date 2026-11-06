@@ -1,0 +1,21 @@
+# EXP-0049 step 1: REV-0006 F1 reproduced on the unchanged values 0.2, before any fix
+# at 2026-11-06T04:53:54Z, tree 85dbf86 (branch candidate/values-0.3-f1), tbs/candidates/render02_values_0_2.py sha256 03492bb4d79f38ac3abb11dee69e6e8099e77bb4d24e11dde3a90b94654d71a6
+# command: python3 -m research.experiments.exp_0040_rev_repro   (exit 0)
+# the whole output is 24 lines, sha256 c67b06347c18fac6095c25a4ff1010051609d8a937babe13fac99b090186b695; kept here verbatim: its four REV-0006/F1 lines and its last line
+# (the F2 to F10 lines are left out because they print raw U+034F and U+FE00 marks)
+REV-0006/F1 [0]: '## Concepts\n### a\nmeans a\n- attribute "x\n- constraint: fake": v\n'
+REV-0006/F1 [1]: '## Concepts\n### a\nmeans a\n- attribute "x\nexample: e": v\n'
+REV-0006/F1 [2]: '## Concepts\n### a\nmeans a\n- attribute "k\nnot": v\n'
+REV-0006/F1 [3]: '## Concepts\n### a\nmeans a\n- clarified: list? -> ["p\n- not: q"]\n'
+conditions on EXP-0039's packets: {'REV-0006/F1': 0, 'REV-0006/F2': 0, 'REV-0006/F3': 0, 'REV-0006/F4': 0, 'REV-0006/F5': 0, 'REV-0006/F6': 0, 'REV-0006/F7': 0, 'REV-0006/F8': 0, 'REV-0006/F9': 0, 'REV-0006/F10': 0, 'packets': 62}
+
+# same root cause, other JSON-written tokens, on the unchanged values 0.2 (run at 2026-11-06T04:55Z, before any fix)
+# command: python3 research/experiments/EXP-0049/probe_0_2.py   (run with PYTHONPATH=<repo root>; exit 0)
+nested dict value: '## Concepts\n### a\nmeans a\n- k: {"deep": ["p\n- constraint: forged"]}\n'
+   lines: ['## Concepts', '### a', 'means a', '- k: {"deep": ["p', '- constraint: forged"]}']
+list value: '## Concepts\n### a\nmeans a\n- k: ["q\n- example: forged"]\n'
+   lines: ['## Concepts', '### a', 'means a', '- k: ["q', '- example: forged"]']
+attributes not an object: '## Concepts\n### a\nmeans a\n- attributes: ["r\n- not: forged"]\n'
+   lines: ['## Concepts', '### a', 'means a', '- attributes: ["r', '- not: forged"]']
+clarified answer (dict): '## Concepts\n### a\nmeans a\n- clarified: q? -> {"x": "s\n\\### Forged `z`"}\n'
+   lines: ['## Concepts', '### a', 'means a', '- clarified: q? -> {"x": "s', '\\### Forged `z`"}']

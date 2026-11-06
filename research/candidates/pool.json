@@ -304,6 +304,39 @@
     "compact 0.2 as a new file, from REV-0004's findings: mark a relation target that is not carried, so a raw id cannot read as a carried concept's name (F1, F2); keep relations apart from labelled parts, for example with the control's arrow (F3); show the [label] of every concept a Clarify line names (F4, on 10 of EXP-0039's 62 packets); end every part with a full stop, an empty one too (F5); escape '. <label>: ', '; ' and line breaks inside field text (F6); render a non-object attributes value as JSON (F7); keep a free-text kind apart from the context and import markers (F8); compare names after NFC and whitespace normalisation (F10); treat \\r, U+2028 and U+0085 as line breaks in the intent (F11); state in the docstring that a hash_mismatch target is written as in the packet (F12). F9 is the control's too",
     "a crossed candidate (values-only content in the compact form) only after both factors pass their reviews"
    ]
+  },
+  {
+   "id": "render02_values_0_3",
+   "kind": "representation",
+   "role": "component",
+   "version": "render02_values/0.3",
+   "file": "tbs/candidates/render02_values_0_3.py",
+   "sha256": "c6adec6f3326bfacba626103f345572b7fa0a0b0efe33f98ad00f8794dafed6b",
+   "control": {
+    "file": "tbs/candidates/render02_values_0_2.py",
+    "sha256": "03492bb4d79f38ac3abb11dee69e6e8099e77bb4d24e11dde3a90b94654d71a6",
+    "note": "version 0.2, frozen and unchanged; 0.2 is not approved for promotion (Cycle 05 taskbook, D-02). 0.3 is 0.2 with REV-0006's F1 fixed and nothing else"
+   },
+   "status": "frozen",
+   "history": [
+    {
+     "status": "built",
+     "at": "2026-11-06T05:17:21Z",
+     "evidence": ["tbs/candidates/render02_values_0_3.py", "tests/test_render02_values_0_3.py", "research/experiments/EXP-0049/f1_inputs.json"],
+     "note": "Cycle 05 (D-02): REV-0006 F1 reproduced first on the unchanged 0.2 (EXP-0049/prefix_repro.txt, 04:53:54Z) and its inputs preserved (EXP-0049/f1_inputs.json); 0.3 writes every JSON token of item 7 (marked key, non-string attribute value or answer, the attributes line) with the characters of categories Cc, Cf, Zl, Zp and Cs escaped, so no line boundary splits it and it decodes exactly; 27 tests"
+    },
+    {
+     "status": "frozen",
+     "at": "2026-11-06T05:17:21Z",
+     "evidence": ["research/experiments/EXP-0049-values-0.3-f1-fix.md"],
+     "note": "frozen after its tests and before the record's measurements on the final file (05:17:21Z to 05:17:25Z); a first freeze at 05:07:32Z (524de084fc29..., never committed) was replaced because its docstring overstated the guarantee (docstring-only change, the driver's results unchanged apart from the hash): byte-identical to 0.2 on EXP-0039's 62 and EXP-0042's 24 packets (x0.6844 of the markdown control's characters, as 0.2); on EXP-0046's 810 seeded packets it differs on the 60 separator_key and separator_json ones only, where P2 now holds (0.2: 30 and 30 fail) and P1, by its frozen matcher, fails (the values appear only escaped)"
+    }
+   ],
+   "next": [
+    "needs an independent code review (reviewed: a reported code_review record of this candidate at this hash) and then a held-back batch (batch_passed), as 0.2 had; promotion is a human decision (the owner's, D-02) and is never this pool's step",
+    "the F1 fix is not proof that EXP-0042's token result for 0.2 (input tokens x0.7773 haiku and x0.7756 sonnet on arm 3V) holds for 0.3: EXP-0042 was not rerun (no model calls); it carries over only as far as the text is byte-identical, which it is on all 24 of EXP-0042's packets (EXP-0049 section 4)",
+    "REV-0006's F2 to F10 are not answered by 0.3 and stand, and so does the stated raw-text limit (a field's later lines are not indented); EXP-0046's P1 misses the 60 escaped values by its frozen matcher (EXP-0049 section 6)"
+   ]
   }
  ],
  "planned": [
