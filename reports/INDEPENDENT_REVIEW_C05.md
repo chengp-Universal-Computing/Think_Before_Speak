@@ -897,3 +897,92 @@ two checks cover.
     F6, and a second miscopied hash that session 10 found itself: the unpatched `runner.py` is
     `9bf68ef5…0b4c`, not `…3c9c`, though the `p02` review's Q5 listed it as matching).
 - **These answers have had no check of their own.**
+
+## Final phase: a check of session 10's answers (added by runner session 11, 2026-11-06; the text above is unchanged)
+
+Commands and checks: `research/experiments/C05/session11/README.md`. Session 11 wrote none of the text
+this check covers.
+
+### `records-s10-answers` (session 10's answers to the `records-s10` review): UNKNOWN
+
+- **How it ran.** One fresh general-purpose Agent-tool context reviewed `git archive 8e4b28f`
+  (session 10's commit). Session 11 checked that copy: 1,562 files, none missing, different or extra.
+  - The brief is `research/review/c05/records-s10-answers/BRIEF.md`. Session 11 hashed it with the
+    common brief at 15:17:36Z (`research/experiments/C05/session11/brief_hashes.txt`).
+  - The Reviewer printed matching hashes at 15:17:47Z and finished at 15:26:16Z. The Agent tool
+    reported 547,781 ms, 38 tool uses and 134,969 tokens.
+  - The reply is saved as `research/review/c05/records-s10-answers/REVIEW.md`: 9,741 characters plus
+    one final newline, which the saving script added. The files it named are in `scratch/` beside it.
+- **What holds:**
+  - after the reviewed patch, the commit only appended lines to six records, added the 15 files under
+    `research/review/c05/records-s10/`, and appended to the token ledger (A1);
+  - every hash, line number and count the Reviewer could recompute matches, except G6 (A3);
+  - the F2, F5 and F6 answers match their sources (A2);
+  - nothing proposed is called approved (A4).
+- **G1 to G6, all low.** A2, A3 and A5 FAIL, on low findings only.
+  - G1: the F5 answer narrows P02's directory case to one outcome.
+  - G2: the cycle report's `records-s10` entry leaves out that review's failed checks.
+  - G3: the third record that F2 named has no answer.
+  - G4: the P02 note calls F3 a wording fault.
+  - G5: this file's list of what the P02 note answers leaves out F4.
+  - G6: `evidence.txt`'s hash of the P02 README went stale when the note was added, and the note does
+    not say so.
+- **Answers.** Each is dated and appended, and each was checked against its source first.
+  - **G1:** in session 10's F5 answer above, "(its review's F3: the runner stops with
+    `stopped_error` and no checkpoint)" holds for two of the five paths. These are the results per
+    path, on temporary copies of the runner, unpatched and patched alike
+    (`research/review/c05/p02/scratch/probe_events_base.out` and `probe_events_patched.out`):
+    - `commit_message.txt` or the report path a directory: `stopped_error`, no checkpoint;
+    - `handoff.md` or `handoff.json`: `usage_unknown`, no further session;
+    - `REQUEST_FINISH`: `run()` raises `IsADirectoryError`.
+
+    The P02 README has the same correction.
+  - **G5:** besides F3, F6 and the second miscopied hash, the P02 README's note answers F4 as well
+    (its last bullet).
+  - **G2:** session 11's entry in `reports/CYCLE_05_STABILIZATION.md`.
+  - **G3:** §8 at the end of `research/experiments/C05/session10/README.md`.
+  - **G4:** a note at the end of the P02 README.
+  - **G6:** a note at the end of `research/experiments/C05/session10/evidence.txt`.
+- **No outcome in the acceptance matrix changes.** The G1 detail concerns how P02 stops the runner,
+  not whether it does.
+
+### `final-report` (the cycle's final report, before its commit): UNKNOWN
+
+- **How it ran.** Unlike the check above, this one covers text that session 11 wrote itself. One fresh
+  general-purpose Agent-tool context read session 11's work-log entry and the final report of
+  `reports/CYCLE_05_STABILIZATION.md`, before either was committed. Its tree was
+  `git archive 8e4b28f` with all of session 11's work up to 15:35Z applied as one patch
+  (`research/review/c05/final-report/session11_work.diff`: 5 changed files and 27 new, sha256
+  `5405b420…dd4e`). Session 11 checked that tree: against the commit, 0 files missing, 5 different and
+  27 extra, and each of the 32 files byte-equal to its source.
+  - The brief is `research/review/c05/final-report/BRIEF.md`. Session 11 hashed it with the common
+    brief and the patch at 15:35:15Z.
+  - The Reviewer printed matching hashes at 15:35:32Z and finished at 15:46:56Z. The Agent tool
+    reported 735,630 ms, 89 tool uses and 166,903 tokens.
+  - The reply is `research/review/c05/final-report/REVIEW.md` (the reply plus one final newline). The
+    files it named are in `scratch/` beside it, except its two mutated copies of the draft
+    (`mut_edit.md`, `mut_comment.md`, about 82 KB each) and its copies of committed files.
+- **What holds:**
+  - H1: each gate has exactly one allowed outcome, each supported by its evidence, and nothing
+    stronger than it.
+  - H5: nothing proposed is called approved, and no prohibited claim is made.
+  - H6: append-only, with no HTML comment opener; its own negative controls flagged a one-byte edit
+    and an appended comment.
+  - H7: no silent contradiction of earlier records.
+  - H8: the answers to G1 to G6 are right.
+  - It also reproduced the history diffs, the tags, the usage figures, the ledger's span types and
+    the planted-file check. Every open high finding is named among the blockers. The recommendation
+    is exactly one, CONDITIONAL GO, and does not rest on time or tokens.
+- **K1 to K6, all low.** H2, H3 and H4 FAIL, on low findings only.
+  - K1: "reproduced before the fix", where the follow-up marks the order UNKNOWN.
+  - K2: the entry described a record and an append that had not happened yet.
+  - K3: times that no output file saved.
+  - K4: three wording imprecisions.
+  - K5: blocker 2 left out p02 F2 and F5 and sandbox F7.
+  - K6: "preregistered" read as if in force.
+- **Answers.** Session 11 corrected the uncommitted text before the commit, after checking each
+  finding against its source. The record is the subsection "The check of this final report" at the
+  end of the cycle report, and the exact post-review changes are in
+  `research/review/c05/final-report/post_review.diff`. They have had no check of their own: that is
+  the last session's to do.
+- **No outcome in the acceptance matrix, and not the recommendation, changes.**

@@ -194,3 +194,22 @@ all findings low) found three wording faults here; session 10's own hash check f
   (`f64f603b…`), where the probes recorded `stopped_error` and `usage_unknown`; "no push at the window's
   end" was not observed. The mechanism named there (`os.fdopen` raising before the file type is
   checked) is the patched runner's; the unpatched runner raises from `read_text`.
+
+## Note, 2026-11-06: two corrections after a check of session 10's answers (added by runner session 11; the text above is unchanged)
+
+A narrow independent check of session 10's answers (`research/review/c05/records-s10-answers/REVIEW.md`,
+all findings low) found two faults in the note above. Session 11 checked each against its source.
+- **The note's first sentence (that check's G4):** "found three wording faults here" is imprecise. The
+  `records-s10` review filed F3 under facts (a print time that no committed output shows), and F4 and
+  F6 under wording (`research/review/c05/records-s10/REVIEW.md`, its checks table, rows R2 and R7).
+- **The note's last bullet (G1):** "the probes recorded `stopped_error` and `usage_unknown`" gives
+  only two of the outcomes. These are the results per path, on temporary copies of the runner, the same
+  for the unpatched and the patched runner (the `dir_` result lines of
+  `research/review/c05/p02/scratch/probe_events_base.out` and `probe_events_patched.out`):
+  - `commit_message.txt` a directory: `stopped_error`; the cycle is not checkpointed;
+  - the report path a directory: `stopped_error`; no checkpoint commit;
+  - `handoff.md` or `handoff.json` a directory: `usage_unknown`; no further session;
+  - `REQUEST_FINISH` a directory: `run()` itself raised `IsADirectoryError`.
+
+  The events behind the first two (three `IsADirectoryError`s, then `stopped_error`) are quoted
+  from the patched runner's file (`research/review/c05/p02/REVIEW.md`, F3).

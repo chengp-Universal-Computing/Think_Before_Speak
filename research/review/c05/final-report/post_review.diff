@@ -1,0 +1,175 @@
+diff --git a/orchestrator/state/c05/s11/CYCLE_05_draft_reviewed.md b/orchestrator/state/c05/s11/CYCLE_05_final.md
+index ba3bc96..1ffb032 100644
+--- a/orchestrator/state/c05/s11/CYCLE_05_draft_reviewed.md
++++ b/orchestrator/state/c05/s11/CYCLE_05_final.md
+@@ -683,12 +683,13 @@ records cite above stay valid.
+     (`research/review/c05/records-s10/REVIEW.md`, its checks table).
+   - **The final report** is the next section. Session 11 drafted it in a git-ignored scratch file
+-    from about 15:22Z. A fresh check read it as an uncommitted patch (recorded at the end of this
++    from about 15:23Z. A fresh check read it as an uncommitted patch (recorded at the end of this
+     file), and it was appended here after 16:04:01Z.
+   - **Evidence files** in `research/experiments/C05/session11/`:
+     - `history_diff_dde1634_8e4b28f.out` and `history_diff_1087174_8e4b28f.out` (G01);
+     - `tags.out`;
+-    - `pyc_and_shadow_check.txt`;
+-    - `ledger_spans.py` and `ledger_spans.out`;
+-    - `usage_totals_early.txt`;
++    - `pyc_and_shadow_check.txt` and `pyc_and_shadow_check_stamped.txt`;
++    - `ledger_spans.py`, `ledger_spans.out` and `ledger_spans_stamped.out`;
++    - `usage_totals_early.txt` and `usage_totals.txt`;
++    - `agent_files_check.txt`;
+     - `gates_check.txt`.
+   - **The acceptance matrix:** no outcome changes before the final report.
+@@ -710,5 +711,5 @@ not predict them. Facts below come from the cited records or from commands sessi
+ - **Window:** 2026-11-06T06:28:01Z to 18:28:01Z, fixed at the runner's `init`. Pauses never extend
+   it. There is no Cycle 06 and no new 48-hour run.
+-- **Sessions:** sessions 1 and 2 failed authentication about 2 s after starting (06:28:33Z, 06:34:05Z).
++- **Sessions:** sessions 1 and 2 failed authentication 2 to 3 s after starting (06:28:33Z, 06:34:05Z).
+   Their backoff pauses were 300 s and 600 s. The operator relaunched the same run detached at
+   06:41:48Z (§ Launch incident). Sessions 3 to 10 did the cycle's work, from 06:44:05Z to 15:15:32Z.
+@@ -733,12 +734,12 @@ One outcome per gate, as taskbook §13 (lines 948 to 959) defines it. Reviews ar
+ | Gate | Required evidence (§13) | Evidence | Outcome |
+ |---|---|---|---|
+-| G01 Historical Integrity | Original Git refs and historical evidence preserved | The tags `tbs-cycle-01` to `-04` still peel to `1133bfb`, `d88f5fd`, `353b404` and `dde1634`, as at the preflight. `dev/tbs-autonomous-research` is still `dde1634`, and `origin/main` (remote-tracking) is still `c0982ec` (session 11: `tags.out`, `git branch -a`). From `dde1634` to `8e4b28f`, 717 paths changed and 0 were deleted. The only edited files are the 9 that were already edited at `1087174`: code, instructions and documentation, and the pool's status field. The `integrity` review found no historical record changed (I6 PASS; its F9, low: two reworded lines in `extension/INSTALL.md`). One code file had lines inserted, and every other path was added (`history_diff_dde1634_8e4b28f.out`). Since `1087174`, every changed record only had lines appended. The 7 edited files are the 2 benchmark modules under development and the 5 draft briefs that session 8 made final before use (`history_diff_1087174_8e4b28f.out`). Reviews: `integrity` PASS; `records-s08` and `records-s09` re-checked the refs | **PASS** |
++| G01 Historical Integrity | Original Git refs and historical evidence preserved | The tags `tbs-cycle-01` to `-04` still peel to `1133bfb`, `d88f5fd`, `353b404` and `dde1634`, as at the preflight. `dev/tbs-autonomous-research` is still `dde1634`, and `origin/main` (remote-tracking) is still `c0982ec` (session 11: `tags.out`, `git branch -a`). From `dde1634` to `8e4b28f`, 717 paths changed and 0 were deleted. The only edited files are the 9 that were already edited at `1087174`: code, instructions and documentation, and the pool's status field. The `integrity` review found no historical record changed (I6 PASS; its F9, low: two reworded lines in `extension/INSTALL.md`). One code file had lines inserted, and every other path was added (`history_diff_dde1634_8e4b28f.out`). Since `1087174`, 7 files were edited, and every other changed record only had lines appended. The 7 are the 2 benchmark modules under development and the 5 review briefs, which were drafts that session 8 made final before any Reviewer used them (`history_diff_1087174_8e4b28f.out`). Reviews: `integrity` PASS; `records-s08` and `records-s09` re-checked the refs | **PASS** |
+ | G02 Ledger | Accounting reconciliation and recovery tests | The ledger review: FAIL. F4 (high): a lineage-span usage report hides open or later resumes, so fail-closed breaks for that form; no current caller writes it. F5 (medium): the runner's `started` event and its no-result path have no test. The 29 ledger tests and the fail-closed runner tests pass, and EXP-0050 reproduces byte for byte. The fix is in write-protected code (PENDING) | **FAIL** |
+ | G03 Runner Recovery | Real crash-resume test and state validation | The runner review: FAIL. F5 (high): paused time is counted twice when an outage overlaps a backoff, which breaks taskbook mandatory property 6 and the crash test's item 8 (lines 381 and 401). R4's reattach has no test (F6), and F8 leaves an agent unwaited. The preflight's real SIGKILL exercise (14 of 14 verdicts) was not reproduced by a Reviewer: it refuses to run inside a runner session (U3 UNKNOWN). P02 F3: a directory in an agent-writable path ends the runner's dispatch, with `stopped_error`, `usage_unknown` or an exception depending on the path (shown on temporary copies of the live runner's blob) | **FAIL** |
+ | G04 GitHub Delivery | Push-failure recovery and confirmed remote SHA | In the preflight exercise a failed final push was recorded, retried within bounds, and later delivered and verified (runner U4 PASS for the branch). In this cycle, 10 of 10 session pushes were read back and verified. The tag retry has no test (runner F7, medium), and the cycle's last push and its tag happen after this report | **PASS** (branch delivery; tag retry untested) |
+-| G05 Values F1 | Pre-fix reproduction and post-fix regression suite | The pre-fix reproduction (EXP-0049; the follow-up's V3 reproduced it byte for byte) and 31 regression and adversarial tests (V5 PASS; three mutants of the fix caught). Pre-launch review PASS. The follow-up was UNKNOWN for the records and for the input domain, which the protocol does not define (its F2; a protocol decision, PENDING). The fix exists only in candidate values 0.3 (`a6f6d64`). Values 0.2 is unchanged and NOT APPROVED (D-02) | **PASS** (the fix; nothing promoted) |
++| G05 Values F1 | Pre-fix reproduction and post-fix regression suite | The reproduction on the unchanged values 0.2 code (EXP-0049). The follow-up's V3b reproduced its output: the same sha256 prefix, and the four F1 lines verbatim. The order relative to the fix is self-reported, and git cannot show it (V3b: "PASS (output); ordering UNKNOWN"). Also 31 regression and adversarial tests (V5 PASS; three mutants of the fix caught). Pre-launch review PASS. The follow-up was UNKNOWN for the records and for the input domain, which the protocol does not define (its F2; a protocol decision, PENDING). The fix exists only in candidate values 0.3 (`a6f6d64`). Values 0.2 is unchanged and NOT APPROVED (D-02) | **PASS** (the fix; nothing promoted) |
+ | G06 JavaScript | Real Node.js test execution | Node.js v24.22.2 and jsc: parity 415/415, reproduced by the `js-browser` Reviewer (J1, J2). Limits: the fixture misses 5 of 8 mutants (F1, medium), and the Node binary sits in a scratch folder | **PASS** |
+ | G07 Browser Extension | Actual browser smoke test | A real Chrome 156, headless, loaded the packaged extension and passed 7 of 7 steps over the DevTools protocol (preflight). The Reviewer checked the record (J5a PASS) but could not re-run it because the sandbox blocked Chrome (J5b UNKNOWN). Never tested: a physical toolbar click, the real shortcut, a chat site, a headed window, another browser | **PASS** (automated headless test only) |
+-| G08 Trusted Evaluation | Gate integrity and negative controls | The sandbox review: FAIL. F1 to F3 (high): a root-level `json.py` or a planted `.pyc` forges the trusted gates, and gating runs agent-written code unsandboxed. F4 (medium): `unit_tests` passes on its exit status alone. The live negative controls held (S2 PASS). No planted file was found by session 3 at 07:18Z, by sessions 8, 9 and 10, or by session 11 at 15:19Z: 318 `.pyc` files, 0 that would load code differing from its source, and no root-level name shadowing a standard module (`pyc_and_shadow_check.txt`) | **FAIL** |
++| G08 Trusted Evaluation | Gate integrity and negative controls | The sandbox review: FAIL. F1 to F3 (high): a root-level `json.py` or a planted `.pyc` forges the trusted gates, and gating runs agent-written code unsandboxed. F4 (medium): `unit_tests` passes on its exit status alone. The live negative controls held (S2 PASS). No planted file was found by session 3 at 07:18Z, by sessions 8, 9 and 10, or by session 11 at 15:49:39Z. Session 11's run found 318 `.pyc` files, 0 that would load code differing from its source, and no root-level name shadowing a standard module (`pyc_and_shadow_check_stamped.txt`; its earlier run, `pyc_and_shadow_check.txt`, gave the same) | **FAIL** |
+ | G09 Governance | Human approval status explicitly recorded | `governance/FOUNDER_DECISIONS_C05.md` still reads "(none yet)" under "Decisions recorded after this file was written". So none of these has a human decision: the gate pin, D1 to D8, ADR-0004 to ADR-0006, any promotion, the proposals' founder items, the runner patches | **PENDING** |
+ | G10 Research Readiness | Independently reviewable benchmark preregistration | The `proposals` review: PASS, and G10 PASS (F5, medium: nothing anchors the quality of arm B's summarizer prompt). The infrastructure it cites failed `vnext-infra` at `1087174`. Four later checks of its fixes gave UNKNOWN, and the low gaps FZ1 and FZ2 stay open. No run | **PASS** |
+@@ -760,6 +761,6 @@ Runner F3 (medium) also matters for the records: failed sessions are committed a
+ ### Deliverables in the terms of taskbook §14
+ 
+-"Independently reviewed" means a fresh-context Reviewer of the same model, on a clean copy
+-(§ Roles). Every one of those Reviewers is a Claude model, so none of these reviews is a human or
++"Independently reviewed" means a fresh Claude context (an Agent-tool subagent) working on a clean
++copy (§ How the cycle is executed). Every one of those Reviewers is a Claude model, so none of these reviews is a human or
+ different-model assessment. "Human approved" is "no" throughout, because no human decision is
+ recorded (G09).
+@@ -768,5 +769,5 @@ recorded (G09).
+ |---|---|---|---|---|
+ | Usage ledger v2 (`orchestrator/usage_ledger.py`, `usage_sources.py`) | yes (preflight) | 29 ledger tests, 2 fail-closed runner tests | **FAIL** (ledger F4 high; F5 medium) | **FAILED**; fixes PENDING the founder |
+-| Historical token reconciliation (EXP-0050, `reports/TOKEN_LEDGER_AUDIT.md`) | yes | reproduces byte for byte (L6) | inside the ledger review: L6 PASS; L8 FAIL (two figures not in the file they cite; corrected by addendum) | done where sources permit. The reported 2,634,054,006 tokens reconstruct to 2,634,397,343 for the same scope (`research/experiments/C05/session04/token_figures.out`) |
++| Historical token reconciliation (EXP-0050, `reports/TOKEN_LEDGER_AUDIT.md`) | yes | reproduces byte for byte (L6) | inside the ledger review: L6 PASS; L8 FAIL (2 claims not supported by the file they cite: ledger F8's three probe token figures; corrected by addendum) | done where sources permit. The reported 2,634,054,006 tokens reconstruct to 2,634,397,343 for the same scope (`research/experiments/C05/session04/token_figures.out`) |
+ | Runner v2 (R1 to R5, E6, E7, E9; watchdog; persisted stages; delivery) | yes | drill at 5 kill points; real SIGKILL exercise 14 of 14 (preflight) | **FAIL** (runner F5 high; F1, F3, F6, F7 medium) | **FAILED**; PENDING |
+ | Fail-closed budget | yes | the fail-closed runner tests | PASS for the runner as configured (ledger L5), with F4 as the caveat | held in this run |
+@@ -799,8 +800,9 @@ The cycle's own records were reviewed as well:
+ 
+ - **Is the token ledger now reliable enough?** For this run's form of use, it worked (ledger review
+-  L7: the live run PASS). At 15:19:59Z
+-  it held 11 invocations and 484,690,370 tokens, with no conflict, duplicate or corrupt row. The one
+-  open item was session 11 itself, still running (`usage_totals_early.txt`). All 21 of its rows are
+-  invocation spans, so F4's form did not occur (`ledger_spans.out`). The fail-closed rule held as
++  L7: the live run PASS). At 15:49:39Z it held 11 invocations and 484,690,370 tokens, with no
++  conflict, duplicate or corrupt row (`usage_totals.txt`, which saves the time). The one open item was
++  session 11 itself, still running. Session 11's first run, at 15:19:59Z by its own `date -u`, gave the
++  same figures (`usage_totals_early.txt`). All 21 of the ledger's rows are invocation spans, so F4's
++  form did not occur (`ledger_spans_stamped.out`). The fail-closed rule held as
+   configured (ledger L5 PASS).
+ 
+@@ -834,6 +836,7 @@ The cycle's own records were reviewed as well:
+   keep 0.2's documented limit (`reports/VALUES_02_SECURITY_REVIEW.md` §3, §7).
+ 
+-  The defect was reproduced before the fix, 31 regression and adversarial tests cover it, and an
+-  independent review gave PASS. Values 0.2 itself is unchanged and **not approved for promotion**
++  The defect was reproduced on the unchanged 0.2 code. The record's "before any fix" time is
++  self-reported, and git cannot show the order (follow-up V3b). 31 regression and adversarial tests
++  cover it, and an independent review gave PASS. Values 0.2 itself is unchanged and **not approved for promotion**
+   (D-02).
+ 
+@@ -905,7 +908,12 @@ must be re-run on the fixed runner.
+    - Then the re-pin, which is the founder's decision (`governance/PIN_PROPOSAL_C05.md`), with a way
+      to authenticate the pin commit (governance F4).
+-2. **The permission boundary.** A revised P02 that refuses links, FIFOs, directories and multiply
+-   linked files, with a check of its own. The founder's test, in a disposable environment, of whether
+-   the agent sandbox allows `link(2)` to a read-denied file.
++2. **The permission boundary.**
++   - A revised P02 that refuses links, FIFOs, directories and multiply linked files, with a check of
++     its own. It also needs tests for each protection (p02 F2, medium) and a bound on the report read
++     (p02 F5, low).
++   - The founder's test, in a disposable environment, of whether the agent sandbox allows `link(2)`
++     to a read-denied file.
++   - The probe's gaps (sandbox F7, medium): it never tested the Keychain credential helpers or a push
++     to the HTTPS remote.
+ 3. **Runner recovery (G03).**
+    - Fix F5's time accounting.
+@@ -924,9 +932,17 @@ run is authorized". Under G08, a research cycle's gate results could be forged.
+ 
+ **Why not NO-GO:** every FAIL rests on a reproduced defect with a described fix
+-(`research/proposals/runner_patches/README.md`). So far as the checks found, none of them affected
+-this cycle's results: no planted file, no lineage-span report, no outage longer than the heartbeat
+-gap. The research the next cycle would do is preregistered and independently reviewed (G10).
+-Remaining time or tokens are not a reason for this recommendation; at 15:19:59Z the run had used
+-484,690,370 of its 1,200,000,000 ceiling.
++(`research/proposals/runner_patches/README.md`). So far as the checks found, none of the high
++defects affected this cycle's results:
++- no planted file (G08);
++- no lineage-span report (G02);
++- no outage longer than the heartbeat gap (G03);
++- no link, FIFO or directory in place of an agent file. Session 11's `find` at 15:36:08Z listed no
++  link or FIFO in the repository, and the agent files were regular files
++  (`research/experiments/C05/session11/agent_files_check.txt`).
++
++Two lower findings did occur live: runner F3 and F4 (§ What ran). The research the next cycle would
++do is set out in a preregistration, PENDING the founder, that passed independent review (G10).
++Remaining time or tokens are not a reason for this recommendation. At 15:49:39Z the run had used
++484,690,370 tokens of its 1,200,000,000 ceiling.
+ 
+ ### Taskbook §12, hours 11 to 12: the closing items
+@@ -935,5 +951,5 @@ Remaining time or tokens are not a reason for this recommendation; at 15:19:59Z
+ |---|---|
+ | Run the agreed test suite | The runner gated every session's commit with the full gates. The last full run inside a session was session 10's, from 14:49:16Z to 14:54:22Z: 1,590 tests OK (skipped=1), all 5 gates pass, f1 0.9388, equal to the champion. Session 11 ran them on its working tree from 15:29:19Z to 15:34:22Z, with its answer notes in place and before this section was appended. All 5 passed: 1,590 tests OK (skipped=1), f1 0.9388 (`research/experiments/C05/session11/gates_check.txt`). No test reads this file or `reports/INDEPENDENT_REVIEW_C05.md`; the one test that names this file reads a temporary repository's copy |
+-| Execute negative controls | The Reviewers' mutants and probes, recorded in each review; the planted-file check, by session 11 at 15:19Z |
++| Execute negative controls | The Reviewers' mutants and probes, recorded in each review; the planted-file check, by session 11 at 15:49:39Z |
+ | Verify no historical evidence was altered | G01 above |
+ | Produce the independent review report | `reports/INDEPENDENT_REVIEW_C05.md` |
+@@ -972,5 +988,7 @@ Remaining time or tokens are not a reason for this recommendation; at 15:19:59Z
+ ### Usage
+ 
+-- At 15:19:59Z (`python3 -B -m orchestrator.usage_ledger totals orchestrator/token_ledger/usage-run-28617b6b.jsonl`):
++- At 15:49:39Z (`python3 -B -m orchestrator.usage_ledger totals orchestrator/token_ledger/usage-run-28617b6b.jsonl`,
++  in `research/experiments/C05/session11/usage_totals.txt` with the time; the same as session 11's
++  first run at 15:19:59Z):
+   - 484,690,370 tokens over 11 invocations (input 4,932; output 3,975,349; cache write 8,478,158;
+     cache read 472,231,931);
+@@ -980,2 +998,34 @@ Remaining time or tokens are not a reason for this recommendation; at 15:19:59Z
+ - The attended preflight session had used 145,543,142 tokens at 05:59:44Z (§ Preflight session's own
+   usage). Its final figure was never recorded: **UNKNOWN**.
++
++### The check of this final report (added by runner session 11, 2026-11-06)
++
++- **The check.** A fresh Claude context (topic `final-report`) read session 11's work-log entry and
++  this final report as an uncommitted patch on `8e4b28f`. Its brief, the common brief and the patch
++  were hashed at 15:35:15Z (`research/experiments/C05/session11/brief_hashes.txt`). It printed
++  matching hashes at 15:35:32Z and finished at 15:46:56Z. Its reply is
++  `research/review/c05/final-report/REVIEW.md`: the reply plus one final newline, which the saving
++  script added. The files it named are in `scratch/` beside it.
++- **Outcome: UNKNOWN**, with K1 to K6 all low. H1 (the matrix: one allowed outcome per gate, each
++  supported), H5 (governance, no prohibited claim), H6 (append-only, no HTML comment opener), H7
++  (consistency) and H8 (the answers to G1 to G6) PASS. H2, H3 and H4 FAIL on low findings only. The
++  Reviewer found every open high finding named among the blockers, and found that the recommendation
++  is exactly one and does not rest on time or tokens.
++- **The answers.** Session 11 checked each finding against its source, then corrected the uncommitted
++  text before the commit. So the section above is the corrected text, not the text the Reviewer read.
++  - K1: G05 and §17 B now say that the defect was reproduced on the unchanged 0.2 code, and that the
++    order relative to the fix is self-reported (follow-up V3b, "PASS (output); ordering UNKNOWN").
++  - K3: the times now come from files that save them (`usage_totals.txt`, `ledger_spans_stamped.out`,
++    `pyc_and_shadow_check_stamped.txt`, all at 15:49:39Z, with the same values as the earlier runs).
++  - K4: (a) "2 claims", for L8; (b) "2 to 3 s"; (c) "a fresh Claude context".
++  - K5: blocker 2 adds p02 F2 and F5 and sandbox F7.
++  - K6: "set out in a preregistration, PENDING the founder".
++  - K2: this record, and the time of the append in
++    `research/experiments/C05/session11/append_final.out`.
++- **Other edits after the check.** Session 11 also made three edits of its own:
++  - the citation for "Independently reviewed";
++  - the G01 sentence on the 7 edited files;
++  - the four facts under "Why not NO-GO", with `agent_files_check.txt` (15:36:08Z).
++- **The exact changes** between the text the Reviewer read and this text are in
++  `research/review/c05/final-report/post_review.diff`. **They have had no check of their own.**
++- **The acceptance matrix and the recommendation are unchanged by the check.**

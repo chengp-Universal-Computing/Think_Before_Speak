@@ -212,3 +212,13 @@ promoted. No runner, ledger or gate file was written; no link or FIFO was create
   14:56Z (the handoffs, these notes) are not in the reviewed patch.
 - §6's bullet "No check of session 10's own records" was true when the reviewed patch was made; this
   section records that check. What stays unchecked is what was written after 14:56Z.
+
+## 8. Note, 2026-11-06 (added by runner session 11; the text above is unchanged)
+
+A narrow independent check of session 10's answers (`research/review/c05/records-s10-answers/REVIEW.md`,
+G3, low) found a gap in §7's F2 row. That row names two answers, in `reports/INDEPENDENT_REVIEW_C05.md`
+and the cycle report. But the `records-s10` review's F2 named three places, and the third is §1's
+account of `records-s09` above (its "What holds", lines 63 to 67). That account should be read with the
+review's failed checks: B1, B2 and B7 FAIL (low only: its F4; F3 and F5; F1 and F2), and B3 to B6 and B8
+PASS. Session 11 read these outcomes in the checks table of `research/review/c05/records-s09/REVIEW.md`
+(lines 39, 40 and 45).
