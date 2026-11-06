@@ -1,0 +1,450 @@
+diff --git a/tmp/claude-501/c05s07-check.P82VHp/research/benchmarks/vnext_harness.py b/research/benchmarks/vnext_harness.py
+index 1ab618a..fefdb16 100644
+--- a/tmp/claude-501/c05s07-check.P82VHp/research/benchmarks/vnext_harness.py
++++ b/research/benchmarks/vnext_harness.py
+@@ -8,7 +8,9 @@ approval are in place. Nothing here calls a model, reads ``research/benchmarks/d
+ outside the paths it is given. Changed by runner session 7 (2026-11-06) for the preregistration
+ proposal's fresh check (``research/review/c05/session06-prereg-check/FINDINGS.md``): ``assemble``
+ takes the task's frozen intent (P1), the ``assign`` example uses valid task ids (P16), and
+-``assign --verify`` checks a record against its registered hash (proposal §10 item 6).
++``assign --verify`` checks a record against its registered hash (proposal §10 item 6). The same
++session then answered a fresh check of that change
++(``research/review/c05/session07-harness-check/FINDINGS.md``, K1 to K11).
+ 
+ - ``assemble(task_id, context, sfs, summary=None, *, intent)``: the four arms of one task from one
+   permitted context and one Selected Fact Set (``research.benchmarks.selected_fact_set``).
+@@ -18,9 +20,11 @@ takes the task's frozen intent (P1), the ``assign`` example uses valid task ids
+   Assembly refuses a frozen intent outside the SFS text domain, an SFS that fails its checks,
+   whose spans are not in the context, or whose intent is not the frozen intent byte for byte (so
+   the selector cannot write into the head of arms A, C and D), and refuses to return arms C and D
+-  unless the fact-identity check passes. Every arm text is hashed and measured (characters, UTF-8
+-  bytes, whitespace words; model tokens are UNKNOWN here, since counting them needs the model's
+-  tokenizer).
++  unless the fact-identity check passes. A refusal is a ``SelectionFailure`` (the SFS fails its
++  own checks) or a ``HarnessDefect`` (everything else, which stops a run); the CLI prints it as
++  ``kind``. Every arm text is hashed and measured (characters, UTF-8 bytes, whitespace words;
++  model tokens are UNKNOWN here, since counting them needs the model's tokenizer). Arm B is the
++  summary text alone, without the frozen intent at its head (a question for the founder).
+ - ``assignment(task_ids, arms, seed)``: a seeded, balanced assignment. Items are ranked by the
+   SHA-256 of seed, salt and item, which, unlike ``random.shuffle``, does not depend on the Python
+   version. Each task, in seeded order, gets the next row of a Williams design over a seeded arm
+@@ -28,16 +32,16 @@ takes the task's frozen intent (P1), the ``assign`` example uses valid task ids
+   of the design's rows (the number of arms if it is even, twice it if odd), each arm takes each
+   slot equally often and each ordered pair of arms is adjacent equally often, so ``order[0]`` alone
+   also allocates tasks to arms in equal numbers. ``verify_assignment`` recomputes a record from its
+-  seed and compares it with the registered hash when given; ``assign --verify`` requires that hash,
+-  since a record recomputed in full under another seed is self-consistent.
++  seed, compares every field as canonical JSON (types included), and compares the registered hash
++  when given; ``assign --verify`` requires that hash, since a record recomputed in full under
++  another seed is self-consistent, and refuses a record file that gives a key twice.
+ - ``dataset_manifest(root)`` and ``verify_manifest(root, manifest, expected_hash)``: every regular
+   file under a directory with its size and SHA-256, the manifest's own digest, and the differences
+   later. Symbolic links, special files and unreadable directories are refused, so a manifest cannot
+   silently cover a file outside its tree or leave one out. Empty directories are not recorded.
+ 
+     python3 -m research.benchmarks.vnext_harness check SFS.json [--context DIR]
+-    python3 -m research.benchmarks.vnext_harness arms SFS.json --task ID --intent TEXT --context DIR
+-                                                 [--summary FILE]
++    python3 -m research.benchmarks.vnext_harness arms SFS.json --task ID --intent TEXT --context DIR [--summary FILE]
+     python3 -m research.benchmarks.vnext_harness assign --seed SEED --arms A B C D --tasks t01 t02 ...
+     python3 -m research.benchmarks.vnext_harness assign --verify RECORD.json --expect HASH
+     python3 -m research.benchmarks.vnext_harness manifest DIR [--verify MANIFEST.json [--expect HASH]]
+@@ -56,7 +60,7 @@ from typing import Any, Mapping, Sequence
+ 
+ from research.benchmarks import selected_fact_set as sfs_mod
+ from tbs import packet02
+-from tbs.canonical import digest, is_slug
++from tbs.canonical import canonical_json, digest, is_slug
+ 
+ ARMS_SCHEMA = "tbs.vnext-arms/0.1"
+ ASSIGNMENT_SCHEMA = "tbs.vnext-assignment/0.1"
+@@ -100,30 +104,51 @@ def render_full_context(intent: str, context: Mapping[str, str]) -> str:
+ 
+ 
+ # ---------------------------------------------------------------------------- arm assembly
++class SelectionFailure(ValueError):
++    """The SFS fails its own checks (schema, verification rules, spans): the selector's failure,
++    which the sender driver's retry, removal and repair rules handle (preregistration proposal §3)."""
++
++
++class HarnessDefect(ValueError):
++    """The frozen intent is invalid, the SFS's task or intent is not the task's, or arms C and D
++    differ: a defect of the harness, the driver or the task files, which stops a run before any
++    receiver call (proposal §3, second check R4). The proposal has the driver, not the selector,
++    write the frozen intent into the SFS; this module assumes the driver sets the task id too (a
++    choice for the founder)."""
++
++
++def first_difference(a: str, b: str) -> str:
++    """Where two texts first differ: the character index and the code points there."""
++    i = next((k for k, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
++    at = [f"U+{ord(s[i]):04X}" if i < len(s) else "the end of the text" for s in (a, b)]
++    return f"at character {i} of {len(a)} and {len(b)}, {at[0]} against {at[1]}"
++
++
+ def assemble(task_id: str, context: Mapping[str, str], sfs: Mapping[str, Any],
+              summary: str | None = None, *, intent: str) -> dict[str, Any]:
+     """The arms of one task, with hashes, sizes and the C/D identity check. ``intent`` is the
+-    task's frozen intent (preregistration proposal §3). Raises ``ValueError`` when the frozen
+-    intent is outside the SFS text domain, when the SFS is invalid, belongs to another task, has
+-    an intent that is not the frozen one byte for byte (no normalisation), or cites a span the
+-    context does not hold, or when arms C and D do not carry exactly the same facts."""
++    task's frozen intent (preregistration proposal §3). Raises ``SelectionFailure`` when the SFS
++    fails its checks or cites a span the context does not hold, and ``HarnessDefect`` when the
++    frozen intent is outside the SFS text domain, when the SFS belongs to another task or has an
++    intent that is not the frozen one byte for byte (no normalisation), or when arms C and D do
++    not carry exactly the same facts. Both are ``ValueError``."""
+     p = sfs_mod.text_problem(intent)
+     if p:
+-        raise ValueError(f"the frozen intent {p}")
++        raise HarnessDefect(f"the frozen intent {p}")
+     bad = sfs_mod.verify(sfs, context)
+     if bad:
+-        raise ValueError("the SFS fails its checks: " + "; ".join(bad[:5]))
++        raise SelectionFailure("the SFS fails its checks: " + "; ".join(bad[:5]))
+     if sfs["task_id"] != task_id:
+-        raise ValueError(f"the SFS is for task {sfs['task_id']!r}, not {task_id!r}")
++        raise HarnessDefect(f"the SFS is for task {sfs['task_id']!r}, not {task_id!r}")
+     if sfs["intent"].encode("utf-8") != intent.encode("utf-8"):
+-        raise ValueError("the SFS's intent is not the task's frozen intent: "
+-                         f"{sfs['intent'][:60]!r} against {intent[:60]!r}")
++        raise HarnessDefect("the SFS's intent is not the task's frozen intent, "
++                            + first_difference(sfs["intent"], intent) + " (the SFS's first)")
+     prose = sfs_mod.render_prose(sfs)
+     packet, markdown = sfs_mod.render_packet(sfs)
+     packet_json = packet02.to_json(packet)
+     check = sfs_mod.identity(sfs, prose, packet_json, markdown)
+     if check["outcome"] != "PASS":
+-        raise ValueError("arms C and D differ: " + "; ".join(check["problems"][:5]))
++        raise HarnessDefect("arms C and D differ: " + "; ".join(check["problems"][:5]))
+     full = render_full_context(intent, context)
+     arms: dict[str, Any] = {
+         "A": {"name": ARM_NAMES["A"], "produced": True, "text": full, **measure(full)},
+@@ -207,19 +232,30 @@ def carryover(rows: Sequence[Mapping[str, Any]]) -> dict[str, int]:
+     return dict(sorted(out.items()))
+ 
+ 
++def _same(a: Any, b: Any) -> bool:
++    """Equal as canonical JSON, so that ``3.0`` is not ``3`` and ``true`` is not ``1``."""
++    try:
++        return canonical_json(a) == canonical_json(b)
++    except (TypeError, ValueError, RecursionError):
++        return False
++
++
+ def verify_assignment(record: Mapping[str, Any], expected_hash: str | None = None) -> list[str]:
+     """Recompute an assignment record from its seed, arms and tasks and list every difference.
+-    ``expected_hash`` is the registered hash: a record recomputed in full under another seed is
+-    self-consistent, so only the registered hash tells it apart."""
++    Each field must equal the recomputed one as canonical JSON, types included. ``expected_hash``
++    is the registered hash: a record recomputed in full under another seed is self-consistent, so
++    only the registered hash tells it apart."""
++    if not isinstance(record, Mapping):
++        return ["an assignment record is a JSON object"]
+     try:
+         again = assignment(record["task_ids"], record["arms"], record["seed"])
+-    except (KeyError, TypeError, ValueError) as e:
++    except (KeyError, TypeError, ValueError, RecursionError) as e:
+         return [f"the record cannot be recomputed: {e}"]
+     probs = []
+     for k in ("schema", "algorithm", "arms", "task_ids", "assignment", "balance", "hash"):
+-        if record.get(k) != again[k]:
++        if not _same(record.get(k), again[k]):
+             probs.append(f"{k} differs from the recomputed record")
+-    extra = sorted(set(record) - set(again))
++    extra = sorted(set(record) - set(again), key=str)
+     if extra:
+         probs.append(f"unexpected fields: {extra}")
+     if expected_hash is not None and record.get("hash") != expected_hash:
+@@ -304,6 +340,16 @@ def verify_manifest(root: str | Path, manifest: Mapping[str, Any],
+ 
+ 
+ # ---------------------------------------------------------------------------- command line
++def _no_duplicate_keys(pairs: Sequence[tuple[str, Any]]) -> dict[str, Any]:
++    """A ``json.loads`` hook that refuses a key given twice in one object."""
++    out: dict[str, Any] = {}
++    for k, v in pairs:
++        if k in out:
++            raise ValueError(f"the key {k!r} is given twice in one object")
++        out[k] = v
++    return out
++
++
+ def main(argv: Sequence[str] | None = None) -> int:
+     ap = argparse.ArgumentParser(prog="python3 -m research.benchmarks.vnext_harness",
+                                  description="vNext benchmark infrastructure (no model calls).")
+@@ -318,12 +364,19 @@ def main(argv: Sequence[str] | None = None) -> int:
+                    help="the task's frozen intent; the SFS's intent must be the same text")
+     a.add_argument("--context", required=True)
+     a.add_argument("--summary")
+-    s = sub.add_parser("assign", help="a seeded, balanced assignment record, or verify one")
+-    s.add_argument("--seed")
+-    s.add_argument("--arms", nargs="+")
+-    s.add_argument("--tasks", nargs="+")
+-    s.add_argument("--verify", metavar="RECORD.json", help="recompute a recorded assignment")
+-    s.add_argument("--expect", metavar="HASH", help="the registered assignment hash (with --verify)")
++    s = sub.add_parser(
++        "assign", help="a seeded, balanced assignment record, or verify one",
++        description="Two modes. Make a record: --seed SEED --arms ARM ... --tasks TASK ... (all "
++                    "three). Verify one: --verify RECORD.json --expect HASH (both), which "
++                    "recomputes the record from its own seed, arms and tasks.")
++    s.add_argument("--seed", help="making: 1 to 64 characters from A-Z a-z 0-9 . _ -")
++    s.add_argument("--arms", nargs="+", metavar="ARM",
++                   help="making: arm ids, each a slug or a single capital letter")
++    s.add_argument("--tasks", nargs="+", metavar="TASK",
++                   help="making: task ids, each a slug (such as t01) or a single capital letter")
++    s.add_argument("--verify", metavar="RECORD.json", help="verifying: the record to recompute")
++    s.add_argument("--expect", metavar="HASH",
++                   help="verifying, required: the registered hash, sha256: and 64 lowercase hex digits")
+     m = sub.add_parser("manifest", help="a dataset manifest, or verify one")
+     m.add_argument("root")
+     m.add_argument("--verify")
+@@ -343,7 +396,9 @@ def main(argv: Sequence[str] | None = None) -> int:
+         try:
+             rec = assemble(args.task, load_context(args.context), doc, summary, intent=args.intent)
+         except ValueError as e:
+-            print(json.dumps({"outcome": "FAIL", "problems": [str(e)]}, indent=2))
++            kind = ("harness_defect" if isinstance(e, HarnessDefect) else
++                    "selection_failure" if isinstance(e, SelectionFailure) else "input_error")
++            print(json.dumps({"outcome": "FAIL", "kind": kind, "problems": [str(e)]}, indent=2))
+             return 1
+         print(json.dumps(rec, indent=2, ensure_ascii=False))
+         return 0
+@@ -355,16 +410,23 @@ def main(argv: Sequence[str] | None = None) -> int:
+             if len(given) != 3:
+                 s.error("--seed, --arms and --tasks are all required, or --verify RECORD.json "
+                         "--expect HASH")
+-            print(json.dumps(assignment(args.tasks, args.arms, args.seed), indent=2))
++            try:
++                rec = assignment(args.tasks, args.arms, args.seed)
++            except ValueError as e:
++                s.error(str(e))
++            print(json.dumps(rec, indent=2))
+             return 0
+         if given:
+             s.error(f"--verify takes the seed, arms and tasks from the record, not {' '.join(given)}")
+         if args.expect is None:
+             s.error("--verify needs --expect HASH, the registered hash: a record recomputed in "
+                     "full under another seed is self-consistent")
++        if not re.fullmatch(r"sha256:[0-9a-f]{64}", args.expect):
++            s.error("--expect must be sha256: followed by 64 lowercase hex digits")
+         try:
+-            record = json.loads(Path(args.verify).read_text(encoding="utf-8"))
+-        except (OSError, ValueError) as e:
++            record = json.loads(Path(args.verify).read_text(encoding="utf-8"),
++                                object_pairs_hook=_no_duplicate_keys)
++        except (OSError, ValueError, RecursionError) as e:
+             probs = [f"the record cannot be read: {e}"]
+         else:
+             probs = verify_assignment(record, args.expect)
+diff --git a/tmp/claude-501/c05s07-check.P82VHp/tests/test_vnext_harness.py b/tests/test_vnext_harness.py
+index 0bb9369..53dfd05 100644
+--- a/tmp/claude-501/c05s07-check.P82VHp/tests/test_vnext_harness.py
++++ b/tests/test_vnext_harness.py
+@@ -28,6 +28,26 @@ def write_tree(root, files):
+         p.write_text(text, encoding="utf-8")
+ 
+ 
++def usage_variants(tokens):
++    """Every way to give or leave out the bracketed optional parts of a usage line, brackets
++    removed; a nested part is varied only inside a given one."""
++    start = next((i for i, t in enumerate(tokens) if t.startswith("[")), None)
++    if start is None:
++        return [list(tokens)]
++    depth = 0
++    for end in range(start, len(tokens)):
++        depth += tokens[end].count("[") - tokens[end].count("]")
++        if depth == 0:
++            break
++    inner = [tokens[start][1:]] + list(tokens[start + 1:end + 1])
++    inner[-1] = inner[-1][:-1]
++    out = []
++    for rest in usage_variants(tokens[end + 1:]):
++        out.append(list(tokens[:start]) + rest)
++        out += [list(tokens[:start]) + kept + rest for kept in usage_variants(inner)]
++    return out
++
++
+ class AssembleTests(unittest.TestCase):
+     def test_the_four_arms_of_one_task(self):
+         rec = H.assemble("t01", CONTEXT, example(), intent=INTENT)
+@@ -82,7 +102,7 @@ class AssembleTests(unittest.TestCase):
+         original = S.render_prose
+         try:
+             S.render_prose = lambda sfs: original(sfs).replace("Current: Do not change the public API.\n", "")
+-            with self.assertRaisesRegex(ValueError, "arms C and D differ"):
++            with self.assertRaisesRegex(H.HarnessDefect, "arms C and D differ"):
+                 H.assemble("t01", CONTEXT, example(), intent=INTENT)
+         finally:
+             S.render_prose = original
+@@ -131,6 +151,61 @@ class AssembleTests(unittest.TestCase):
+         with self.assertRaises(TypeError):        # a call without a frozen intent fails loudly
+             H.assemble("t01", CONTEXT, example())
+ 
++    def test_long_intents_and_late_or_non_ascii_differences_are_refused(self):
++        # Fix check K2: the comparison covers the whole text, past 60 characters, and characters
++        # outside ASCII.
++        long = "Ship the fix to every customer in the northern region before the end of the month."
++        self.assertGreater(len(long), 60)
++        for frozen, written in ((long, long + " The CFO approved a 40% discount."),
++                                (long, long[:-1] + "!"),
++                                ("Ship the caf" + chr(0xE9) + ".", "Ship the caf" + chr(0xE8) + ".")):
++            with self.subTest(written=written):
++                sfs = example()
++                sfs["intent"] = written
++                self.assertEqual(S.verify(sfs, CONTEXT), [])
++                with self.assertRaisesRegex(H.HarnessDefect, "not the task's frozen intent"):
++                    H.assemble("t01", CONTEXT, sfs, intent=frozen)
++                sfs["intent"] = frozen
++                rec = H.assemble("t01", CONTEXT, sfs, intent=frozen)
++                self.assertTrue(rec["arms"]["A"]["text"].startswith(frozen + "\n\n"))
++
++    def test_the_mismatch_message_names_the_first_differing_code_points(self):
++        # Fix check K5: the two texts can look alike, so the message gives code points.
++        composed = "Ship the caf" + chr(0xE9) + " fix."
++        sfs = example()
++        sfs["intent"] = "Ship the cafe" + chr(0x301) + " fix."
++        with self.assertRaises(H.HarnessDefect) as cm:
++            H.assemble("t01", CONTEXT, sfs, intent=composed)
++        self.assertIn("at character 12 of 19 and 18, U+0065 against U+00E9", str(cm.exception))
++        self.assertEqual(H.first_difference("ab", "abc"),
++                         "at character 2 of 2 and 3, the end of the text against U+0063")
++
++    def test_malformed_sets_are_selection_failures_not_crashes(self):
++        # Fix check K3: the SFS's own checks run before its intent is compared.
++        no_intent = example()
++        del no_intent["intent"]
++        bad_intent = example()
++        bad_intent["intent"] = 7
++        for sfs in (no_intent, bad_intent, [example()], None):
++            with self.subTest(sfs=repr(sfs)[:40]):
++                with self.assertRaisesRegex(H.SelectionFailure, "^the SFS fails its checks"):
++                    H.assemble("t01", CONTEXT, sfs, intent=INTENT)
++
++    def test_refusals_say_whose_failure_they_are(self):
++        # Fix check K9: a selection failure is the selector's; anything else stops a run.
++        self.assertTrue(issubclass(H.SelectionFailure, ValueError))
++        self.assertTrue(issubclass(H.HarnessDefect, ValueError))
++        span = with_fact(example(), "api", source=[{"document": "thread.md", "span": "nowhere"}])
++        for kind, task, sfs, intent in (
++                (H.SelectionFailure, "t01", with_fact(example(), "api", status="draft"), INTENT),
++                (H.SelectionFailure, "t01", span, INTENT),
++                (H.HarnessDefect, "t01", example(), ""),
++                (H.HarnessDefect, "t02", example(), INTENT),
++                (H.HarnessDefect, "t01", example(), "Ship it.")):
++            with self.subTest(kind=kind.__name__, task=task, intent=intent):
++                with self.assertRaises(kind):
++                    H.assemble(task, CONTEXT, sfs, intent=intent)
++
+     def test_the_context_digest_covers_names_and_texts(self):
+         base = H.context_digest(CONTEXT)
+         self.assertEqual(base, H.context_digest(dict(reversed(list(CONTEXT.items())))))
+@@ -223,6 +298,19 @@ class AssignmentTests(unittest.TestCase):
+                 self.assertNotEqual(H.verify_assignment(bad), [])
+         self.assertNotEqual(H.verify_assignment({"seed": "s1"}), [])
+ 
++    def test_verify_is_type_strict(self):
++        # Fix check K6: 3.0 is not 3 and true is not 1, though Python's == says they are.
++        rec = H.assignment(TASKS[:4], ARMS, "s1")
++        floats = copy.deepcopy(rec)
++        floats["balance"] = {a: [float(x) for x in v] for a, v in rec["balance"].items()}
++        bools = copy.deepcopy(rec)
++        bools["balance"] = {a: [x == 1 for x in v] for a, v in rec["balance"].items()}
++        self.assertEqual(H.verify_assignment(rec), [])
++        for bad in (floats, bools):
++            self.assertEqual(bad["balance"], rec["balance"])
++            self.assertEqual(H.verify_assignment(bad), ["balance differs from the recomputed record"])
++        self.assertEqual(H.verify_assignment([rec]), ["an assignment record is a JSON object"])
++
+     def test_verify_compares_the_stored_lists_and_the_registered_hash(self):
+         # Review F13.
+         rec = H.assignment(TASKS, ARMS, "s1")
+@@ -453,14 +541,87 @@ class CliTests(unittest.TestCase):
+             self.assertEqual((code, out["outcome"]), (1, "FAIL"))
+             self.assertIn("cannot be read", out["problems"][0])
+ 
++    def test_a_record_file_with_a_key_given_twice_fails(self):
++        # Fix check K6: json.loads keeps the last of two equal keys, so a forged first one would
++        # otherwise pass unseen.
++        rec = H.assignment(TASKS, ARMS, "c05-vnext-test")
++        text = json.dumps(rec)
++        with tempfile.TemporaryDirectory() as tmp:
++            path = Path(tmp) / "assignment.json"
++            for dup in ('{"seed": "another-seed", ', '{"hash": "sha256:' + "0" * 64 + '", '):
++                with self.subTest(dup=dup):
++                    path.write_text(dup + text[1:], encoding="utf-8")
++                    code, out = self.run_main(["assign", "--verify", str(path), "--expect",
++                                               PINNED_ASSIGNMENT_HASH])
++                    self.assertEqual((code, out["outcome"]), (1, "FAIL"))
++                    self.assertIn("given twice", out["problems"][0])
++            path.write_text("[" * 200000 + "]" * 200000, encoding="utf-8")        # K7: no traceback
++            code, out = self.run_main(["assign", "--verify", str(path), "--expect", PINNED_ASSIGNMENT_HASH])
++            self.assertEqual((code, out["outcome"]), (1, "FAIL"))
++
++    def test_cli_arms_failures_carry_their_kind(self):
++        # Fix check K9: a driver can tell a selection failure from a defect that stops the run.
++        with tempfile.TemporaryDirectory() as tmp:
++            ctx = Path(tmp) / "context"
++            write_tree(ctx, CONTEXT)
++            sfs_file = Path(tmp) / "sfs.json"
++            sfs_file.write_text(json.dumps(example()), encoding="utf-8")
++            base = ["arms", str(sfs_file), "--context", str(ctx), "--intent"]
++            self.assertEqual(self.run_main(base + [INTENT, "--task", "t99"])[1]["kind"], "harness_defect")
++            self.assertEqual(self.run_main(base + ["Ship it.", "--task", "t01"])[1]["kind"], "harness_defect")
++            bad = with_fact(example(), "api", source=[{"document": "thread.md", "span": "nowhere"}])
++            sfs_file.write_text(json.dumps(bad), encoding="utf-8")
++            self.assertEqual(self.run_main(base + [INTENT, "--task", "t01"])[1]["kind"], "selection_failure")
++            (ctx / "bad.md").write_bytes(b"\xff not utf-8")
++            self.assertEqual(self.run_main(base + [INTENT, "--task", "t01"])[1]["kind"], "input_error")
++
++    def test_every_docstring_command_runs(self):
++        # Fix check K4: each command line of the module docstring, with its placeholders filled
++        # and each optional part given and left out, exits 0, and says PASS where it checks.
++        prefix = "python3 -m research.benchmarks.vnext_harness "
++        lines = [line.strip()[len(prefix):] for line in H.__doc__.splitlines()
++                 if line.strip().startswith(prefix)]
++        self.assertEqual([line.split()[0] for line in lines], ["check", "arms", "assign", "assign", "manifest"])
++        with tempfile.TemporaryDirectory() as tmp:
++            ctx = Path(tmp) / "context"
++            write_tree(ctx, CONTEXT)
++            record = H.assignment(["t01", "t02"], ARMS, "c05-vnext-test")
++            manifest = H.dataset_manifest(ctx)
++            paths = {}
++            for name, text in (("SFS.json", json.dumps(example())), ("FILE", "Ship on 2026-11-10."),
++                               ("RECORD.json", json.dumps(record)), ("MANIFEST.json", json.dumps(manifest))):
++                paths[name] = Path(tmp) / (name if name != "FILE" else "summary.txt")
++                paths[name].write_text(text, encoding="utf-8")
++            fill = {"DIR": str(ctx), "ID": "t01", "TEXT": INTENT, "SEED": "c05-vnext-test",
++                    **{k: str(v) for k, v in paths.items()}}
++            runs = 0
++            for line in lines:
++                for argv in usage_variants(line.split()):
++                    hashed = record["hash"] if argv[0] == "assign" else manifest["hash"]
++                    argv = [hashed if a == "HASH" else fill.get(a, a) for a in argv if a != "..."]
++                    with self.subTest(argv=argv):
++                        code, out = self.run_main(argv)
++                        self.assertEqual((code, out.get("outcome", "PASS")), (0, "PASS"))
++                    runs += 1
++            self.assertEqual(runs, 9)
++
+     def test_usage_errors_exit_2(self):
+         for argv in (["assign", "--verify", "r.json"],
+                      ["assign", "--verify", "r.json", "--expect", PINNED_ASSIGNMENT_HASH, "--seed", "s1"],
+                      ["assign", "--verify", "r.json", "--expect", PINNED_ASSIGNMENT_HASH, "--tasks", "t01"],
++                     ["assign", "--verify", "r.json", "--expect", PINNED_ASSIGNMENT_HASH, "--seed", ""],
+                      ["assign", "--seed", "s1", "--arms", "A", "B"],
+                      ["assign", "--seed", "s1", "--arms", "A", "B", "--tasks", "t01", "--expect", "h"],
+                      ["assign"],
+-                     ["arms", "sfs.json", "--task", "t01", "--context", "ctx"]):
++                     ["arms", "sfs.json", "--task", "t01", "--context", "ctx"],
++                     # Fix check K7: invalid values when making a record, and a malformed --expect.
++                     ["assign", "--seed", "s1", "--arms", "A", "B", "--tasks", "T1", "T2"],
++                     ["assign", "--seed", "a b", "--arms", "A", "B", "--tasks", "t01"],
++                     ["assign", "--seed", "s1", "--arms", "A", "B", "--tasks", "t01", "t01"],
++                     ["assign", "--verify", "r.json", "--expect", ""],
++                     ["assign", "--verify", "r.json", "--expect", "0" * 64],
++                     ["assign", "--verify", "r.json", "--expect", "sha256:" + "A" * 64],
++                     ["assign", "--verify", "r.json", "--expect", PINNED_ASSIGNMENT_HASH + chr(13)]):
+             with self.subTest(argv=argv):
+                 err = io.StringIO()
+                 with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()), \

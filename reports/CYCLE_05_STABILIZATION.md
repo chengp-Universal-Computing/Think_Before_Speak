@@ -401,3 +401,80 @@ records cite above stay valid.
   - **Acceptance matrix:** no outcome changes. G10 stays **UNKNOWN**. Its evidence, an independently
     reviewable preregistration (taskbook line 959), now exists as a proposal. It needs the review
     phase's independent review before it can be PASS or FAIL.
+- **Session 7** (from 10:55:08Z; limit 12:25:08Z): the handoff's items (a) to (c), all
+  stabilization_work. No benchmark model call, no benchmark data, no run. Commands and outputs:
+  `research/experiments/C05/session07/README.md`.
+  - **(a) Two harness defects and a verifier** in `research/benchmarks/vnext_harness.py` (PROPOSED,
+    PENDING the founder). The preregistration's fresh check found the defects.
+    - **P1.** `assemble` now takes the task's frozen intent, as a required keyword argument. It
+      refuses a frozen intent outside the SFS text domain, and an SFS whose intent is not the
+      frozen one byte for byte. Arm A is built from the frozen intent. The CLI's `arms` needs
+      `--intent`.
+    - **P16.** The docstring's `assign` example now uses `t01 t02 ...`.
+    - **`assign --verify RECORD.json --expect HASH`** (preregistration §10 item 6). `--expect` is
+      required, because a record recomputed under another seed is self-consistent.
+    - **Tests.** Six new tests at first, including P1's attack: an unsourced claim in the SFS's
+      intent passes every SFS check and the C/D identity check, and only the new comparison
+      refuses it.
+    - **A fresh-context check of the change** (`research/review/c05/session07-harness-check/`).
+      - Its verdicts: P1 PASS, after a 4,000-case fuzz; FAIL (mostly minor) on `assign --verify`,
+        on the docstring, help and proposal, on the tests and on the rest.
+      - Its findings: K1 (medium: the preregistration still described the old code, and its §9
+        `arms` command failed) and K2 to K11 (low).
+      - K1 to K9 are fixed. Among the fixes: refusals are now `SelectionFailure` or
+        `HarnessDefect`, verification is type-strict, and every docstring command is run by a test.
+      - K10 (read the intent from the task file) and K11 (arm B has no intent at its head) are
+        recorded for the founder.
+    - **After the answers.** The two modules have 115 tests, all OK. The mutation check catches 28
+      of 29 mutants, including all of the checker's survivors; the one left is equivalent.
+    - **The preregistration** is updated where it described the old code, each place marked with
+      session 7. A dated note under its §9 hash table gives the new hashes; the old table stays.
+  - **(b) Taskbook §14's ten fields**, checked in four reports, with a dated addendum after each:
+    - `TOKEN_LEDGER_AUDIT.md`: fields 3, 5 and 6 were given only in part or not at all. The
+      addendum gives the defect's and the fix's commits, the commands and the input hashes.
+    - `RUNNER_RECOVERY_AUDIT.md`: fields 5 and 6 were given in part. The addendum gives the
+      commands, says which scripts cannot run inside a runner session, and gives the hashes.
+    - `VALUES_02_SECURITY_REVIEW.md`: fields 3, 5 and 6 were given in part. The addendum gives the
+      defect's source commit (`442e3d0`), the commands and the hashes.
+    - `RESEARCH_INTEGRITY_RECONCILIATION.md` already had all ten. Field 10 is now checked against
+      the runner's log; field 9 stays PENDING.
+    - No earlier line of any report was edited.
+    - **A fresh fact-check of the addenda** (`research/review/c05/session07-addenda-check/`) found
+      no wrong fact: all 19 hashes, the blobs, commits, dates and 15 commands were right. It found
+      two medium gaps and 14 low ones, all answered in the addenda.
+      - A1: field 6 left out `ledger.jsonl` and EXP-0050's code.
+      - A2: `tests/test_agent.py` is runner v1's own test, so R4's repair has no test that v1
+        fails, which corrects the runner report's §1 R4 row.
+  - **(c) Draft briefs for the independent_review phase**: `research/review/c05/BRIEF_COMMON_REVIEW_PHASE.md`
+    and the topic briefs `integrity`, `proposals`, `vnext-infra` and `p01`. Each is marked DRAFT; the
+    launching session fills in the commit and the deadline, and hashes the briefs before a Reviewer
+    starts.
+  - **Gates on the working tree.**
+    - After (a), from 11:03:40Z to 11:08:41Z: all 5 pass, 1,561 tests OK (skipped=1), F1 0.9388,
+      equal to the champion (`research/experiments/C05/session07/gates_check_early.txt`).
+    - After the answers to the harness check, from 11:24:49Z to 11:29:50Z: all 5 pass, 1,569 tests
+      OK (skipped=1), F1 0.9388 (`gates_check_final.txt`).
+    - On the last code, from 11:43:33Z to 11:48:33Z: all 5 pass, 1,570 tests OK (skipped=1), F1
+      0.9388 (`gates_check_last.txt`).
+  - **Two more fresh contexts checked the fixes** (`research/review/c05/session07-fixcheck/`),
+    launched at about 11:31Z. Both reported by 11:39Z.
+    - **The code.** No regression: the pinned hashes and session 5's smoke outputs reproduce. It
+      found L1 (medium) and six low gaps.
+      - L1: a driver fault (another task's SFS, a wrong intent) was a `SelectionFailure` whenever
+        the SFS also failed another check. The driver's fields are now checked first.
+      - Among the low ones, every JSON file the CLI reads is now read strictly.
+      - After these answers: 116 tests OK, and the mutation check catches 34 of 35; the one left
+        is equivalent.
+    - **The addenda.** No wrong value. It found B1 (medium) and nine low gaps, all answered.
+      - B1: the R4 correction now adds the runner Reviewer's U2-4 UNKNOWN and its F8, a window in
+        which R4's reattach leaves a live agent unwaited.
+      - Every git fact behind the addenda is saved by `research/experiments/C05/session07/addenda_facts.py`.
+    - **A narrow third check of the addenda's answers** (`research/review/c05/session07-fixcheck2/`)
+      found every fact right. It found C1 to C9, all low and all about wording, for example that
+      F8's unsaved pid is the watchdog's. All are answered.
+    - The code's answers to the second check, and the answers to the third, have had no check of
+      their own. The code is in the review phase's `vnext-infra` topic.
+  - All of these checks are development checks by other contexts of the same model, not the cycle's
+    independent review.
+  - **Acceptance matrix:** no outcome changes. G10 stays UNKNOWN until the review phase reviews the
+    preregistration and the infrastructure.

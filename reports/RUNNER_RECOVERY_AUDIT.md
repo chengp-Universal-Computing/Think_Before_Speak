@@ -193,3 +193,114 @@ All runner and gate fixes are PENDING the founder; the runner's code is write-pr
 which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
 (`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
 end of session 3.
+
+## Addendum, 2026-11-06: taskbook §14's ten fields (added by runner session 7; the text above is unchanged)
+
+Where this report gives each field of taskbook §14 (lines 989 to 998). Three it gives only in part
+are completed below. Session 7 printed every commit and hash given here
+(`research/experiments/C05/session07/README.md`; the outputs are in that folder's
+`addenda_facts.txt`).
+- A fresh fact-check of this addendum's first text
+  (`research/review/c05/session07-addenda-check/FINDINGS.md`) found no wrong fact. It asked for the
+  completions and the correction marked A2, A3, A8, A9 and A12.
+- A check of that revision (`research/review/c05/session07-fixcheck/FINDINGS_addenda.md`) found no
+  wrong value. It asked for the changes marked B1 to B4 and B9 (the id lists here are B9's
+  answer). Its B5, a sha256 for the session 7 record, is answered by
+  `research/experiments/C05/session07/final_hashes.txt`, written last.
+- A third check (`research/review/c05/session07-fixcheck2/FINDINGS.md`) found only low points;
+  the changes marked C1 to C6 and C9 answer it here.
+
+| Field | Where |
+|---|---|
+| 1. Original failure | §1, the "Definition (source)" column (lines 19 to 28), quoted from EXP-0038 |
+| 2. Root cause | §1, the "Root cause in v1" column |
+| 3. Relevant source commit | **in part** (B3): lines 16 and 17 (v1 is identical to `dde1634`); the code exercised, `1837fa6` (lines 72 and 73) and `b0d4cd6` (line 128); the session 3 addendum's F2 (lines 186 and 187). The repair's own commit, `cba8a18`, is not named in the report (A8). Completed below |
+| 4. Proposed change | §1, the "Repair in v2" column; §4, "v2" |
+| 5. Verification commands | **in part**: §3 to §5 name the scripts, but not the commands. Completed below |
+| 6. Test inputs and hashes | **in part**: lines 72 and 73 say `sigkill.json` records the sha256 of every orchestrator file it ran. Completed below |
+| 7. Observed results | §3, §4's negative controls and §5, with the session 3 corrections (lines 173 to 187) |
+| 8. Remaining limitations | §4, "Remaining limits", and §6, with the session 3 addendum (lines 167 to 171) |
+| 9. Reviewer decision | the session 3 addendum: **FAIL** for runner recovery and delivery, **FAIL** for permissions, sandbox and trusted gates (lines 145 to 165) |
+| 10. GitHub commit and push status | the session 3 addendum (lines 192 to 195), whose own push was stated before it happened. Checked now (A3): `git log` gives `6103048` and `13062db` as this file's commits, and the runner's log has, at line 19, "[2026-11-06T07:45:34Z] pushed: session 3: remote dev/tbs-stabilization-cycle-05 = 13062db947 (verified)" |
+
+**Field 3, checked.**
+- `git rev-parse` gives the same blobs at `dde1634` and for the control copy:
+  - `orchestrator/runner.py` and `orchestrator/controls/runner_c04/runner.py`:
+    `48334ab430480533f59798e2bfc54e1f05b2d95a`;
+  - `orchestrator/agent.py` and `orchestrator/controls/runner_c04/agent.py`:
+    `c84528c40e4ddec6d0fe009ef66fbf5758b957e0`;
+  - `orchestrator/gitops.py` and `orchestrator/controls/runner_c04/gitops.py`, which row R2 cites:
+    `43545e038a5e515c4425ec5fda24dfedd16d560a` (A8).
+- **The repair commit** is `cba8a18` ("Runner v2 and usage ledger v2: R1-R5, E6, E7, E9 repaired;
+  fail-closed accounting; sandboxed agents") (A8). Its review is **FAIL** (the session 3 addendum).
+- `cba8a18`, `1837fa6` and `b0d4cd6` are ancestors of the remote-tracking ref
+  `origin/dev/tbs-stabilization-cycle-05` (`2fa5041`). The runner verified `2fa5041` on the remote at
+  10:55:08Z (`orchestrator/state/runner/runner.log`, line 28). Session 7 has no network, so it ran no
+  `git ls-remote` of its own.
+
+**A correction to the Outcome (lines 3 and 4) and to §1's R4 row (line 24), which the first text of
+this addendum carried forward (A2; heading C4).**
+- `tests/test_agent.py` is runner v1's own test, not "a test that v1 fails".
+- Its blob is `19a7b26c9171ae0e16877e6b2d2ad61653ca7db7` both at `dde1634` and at `2fa5041`, so it
+  has not changed since the historical baseline. `git log 2fa5041 -- tests/test_agent.py` lists only
+  `e92365f` and `309ee8c`.
+- At the preflight baseline `85dbf86`, `orchestrator/agent.py` is still v1 (blob `c84528c4...`).
+  That commit's message says "baseline 1,385 tests and 5 gates pass" (C9), so v1 passed this test
+  there. The second fact-check reports running it directly against v1's `agent.py`, with
+  `Ran 6 tests`, `OK` (`research/review/c05/session07-fixcheck/FINDINGS_addenda.md`).
+- R4's repair therefore rests on the real SIGKILL exercise (§3), which cannot run inside a runner
+  session (U3 UNKNOWN). This agrees with the runner Reviewer's F6: R4's reattach has no test.
+- **The same Reviewer rated "no duplicate execution after restart" UNKNOWN** (B1). This is check
+  U2-4 of `research/review/c05/runner/REVIEW.md`, line 39.
+  - It reproduced F8 (low, lines 128 to 138, C2). A kill between the watchdog's spawn and the save
+    of the watchdog's pid (`on_spawn`; C1) leaves a live agent that the resumed runner does not wait
+    for.
+  - That window is a gap in R4's repair itself.
+  - The SIGKILL exercise does not cover it: it killed the runner while the agent ran (§3, line 60).
+  - The session 3 addendum names some of the runner Reviewer's findings (C3). Its review summary
+    (lines 148 to 157) names F5, F3, F6 and F7. Its corrections name F1 and F2 (lines 175 and 186).
+    It names neither F4 nor F8.
+- **The Outcome's claim, too** (lines 3 and 4, "each repair has a test that runner v1 fails"), is
+  not shown for R4 or for R2's tag retry (B2; C5).
+  - The Reviewer's U1-test is FAIL: the R4 and R2b mutants survive (`REVIEW.md` line 35).
+  - Its U7 says the claim is "not reproduced for R4 and the R2 retry (F6, F7)" (line 51).
+
+**Field 5.** The commands in `research/experiments/EXP-0051-runner-recovery.md`:
+
+```console
+$ python3 -m research.experiments.exp_0051_runner_drill --json research/experiments/EXP-0051/drill_stop.json                  # line 17
+$ python3 -m research.experiments.exp_0051_runner_drill --point session --policy charge --json .../drill_session_charge.json   # line 23, path as the record writes it
+$ python3 -m research.experiments.exp_0051_sigkill --json research/experiments/EXP-0051/sigkill.json                           # line 45
+$ python3 -m research.experiments.exp_0051_sandbox_probe --out research/experiments/EXP-0051/sandbox_probe.json                # line 87
+```
+
+- **The end-to-end smoke test.** The record names its script,
+  `research/experiments/exp_0051_e2e_smoke.py`, and its result (line 120), but gives no command line.
+- **The launch-environment check, the record's part E** (lines 155 to 159; this report does not
+  mention it). The record names `research/experiments/exp_0051_launch_env.py` and its result
+  `EXP-0051/launch_env.json`, with no command line, and reports a `git ls-remote` and a
+  `git push --dry-run` to `origin` (A9).
+- **Inside a runner session.** The SIGKILL exercise refuses to run (`TBS_RUNNER_CHILD=1`; the
+  session 3 addendum, U3 UNKNOWN). The sandbox probe and the smoke test start `claude -p`
+  sessions, which a runner session may not start (CLAUDE.md, binding rule 8). Session 7 re-ran none
+  of these scripts.
+- **The unit tests.** The tests of §1's last column run in the full suite,
+  `python3 -m unittest discover -s tests -t .`.
+
+**Field 6.** sha256 at `2fa5041`, from `git show 2fa5041:<path> | shasum -a 256`.
+`git diff --stat HEAD --` over the 22 paths of `addenda_facts.py` (both tables and `pool.json`)
+printed nothing, so none of them differs in the working tree (A12, B4, C6; `addenda_facts.txt`).
+
+| File | sha256 |
+|---|---|
+| `tests/test_runner_v2.py` | `6dfe6bb14187098237a16916682d5dc15c720270899e5a67be450c2725e73928` |
+| `tests/test_exp_0051_runner_drill.py` | `8dda45846731796d3141515308721b4dcd2ded7b2282ec53fe79a0b78b79fd2c` |
+| `tests/test_agent.py` (v1's own test; see the correction above) | `ced2b6b78f6321516c63b396a3819b91288556b2a79fb708694307870c9ad0b1` |
+| `research/experiments/EXP-0051/e2e_smoke.json`, the result that line 120 names (A9) | `2c9f2cc54e957982975e6ae09eff0752267f7cdf39e9763258b1cbe657086eec` |
+| `research/experiments/EXP-0051/launch_env.json` (A9) | `641014d8fc77d4b557940ae0881e4a827f81332beb557e13a055795e93783b76` |
+| `research/experiments/EXP-0051/all_sessions.json` (A9) | `b30a866bbc0ba6ecc7dcd2d99da6c16f444a94903733bb4c2a9e629a15452406` |
+| `research/experiments/EXP-0051/drill_stop.json` | `f4537b9dcaad88a06d74b4bda8afc9fdc1a57e2238c9cbc3c8c464fad517600e` |
+| `research/experiments/EXP-0051/drill_session_charge.json` | `4d09b105d11158c7497a493efa741953fcc71d352293ac6450c2ce21a0435683` |
+| `research/experiments/EXP-0051/sigkill.json` | `781f970c7356a2a338363692694a4db8a627967bcb21580e19eb3ee45076a419` |
+| `research/experiments/EXP-0051/sandbox_probe.json` | `5267c84ee6e5a72d7a635aa5160349208f16b6875c4fade93c3e004688aee624` |
+| `research/experiments/EXP-0051/e2e_smoke_2.json` | `1204042ea89bd9261834abf8c8ef2c388b00490f1158baf2f6c991f8bfdaf694` |

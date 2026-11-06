@@ -188,3 +188,68 @@ original line and the checks, is `research/candidates/AUDIT-0002-values-0.2.md`.
 `python3 -m research.pool check` reports `ok: 8 candidates, 0 problems` after the change, and a
 structural check finds the change append-only (`research/experiments/C05/session04/`). Not yet
 independently reviewed.
+
+## Addendum, 2026-11-06: taskbook §14's ten fields (added by runner session 7; the text above is unchanged)
+
+Where this report gives each field of taskbook §14 (lines 989 to 998). Three it gives only in part
+are completed below. Session 7 printed every commit and hash given here
+(`research/experiments/C05/session07/README.md`). A fresh fact-check of this addendum's first text
+(`research/review/c05/session07-addenda-check/FINDINGS.md`) found no wrong fact and asked for the
+completions marked with its ids (A3, A10, A15). A check of that revision
+(`research/review/c05/session07-fixcheck/FINDINGS_addenda.md`) asked for no change here except
+B5, a sha256 for the session 7 record: see `research/experiments/C05/session07/final_hashes.txt`,
+written last; the git outputs are in that folder's `addenda_facts.txt` (C8). The candidate's files are read with
+`git show a6f6d64:<path>`: `a6f6d64` is the local branch `candidate/values-0.3-f1` and the
+remote-tracking ref `origin/candidate/values-0.3-f1`. That ref shows what the last push or fetch
+saw; session 7 has no network and ran no `git ls-remote` (A15).
+
+| Field | Where |
+|---|---|
+| 1. Original failure | §1 (lines 18 to 35), with the reproduction before the fix |
+| 2. Root cause | §2 (lines 37 to 42) |
+| 3. Relevant source commit | **in part**: line 42 gives "values 0.2 as frozen in runner session 47 (2026-11-04)", with no commit; the fix's commit is in lines 4 and 5. Completed below |
+| 4. Proposed change | §3 (lines 44 to 56), with the session 3 correction of lines 52 and 53 |
+| 5. Verification commands | **in part**: lines 26 and 27 give the reproduction command; §4 names the checks, but not their commands. Completed below |
+| 6. Test inputs and hashes | **in part**: line 12 gives values 0.3's sha256; line 34 names the frozen failing inputs, with no hash. Completed below |
+| 7. Observed results | §1's reproduction, §4, §5 and §6 |
+| 8. Remaining limitations | §7, and the session 3 addendum's dispositions |
+| 9. Reviewer decision | §6: **PASS** (pre-launch review); the session 3 addendum: **UNKNOWN** (follow-up review) |
+| 10. GitHub commit and push status | §8, and the session 3 addendum (lines 175 to 178), whose own push was stated before it happened; the session 4 addendum gives none. Checked now (A3): `git log` gives `a302fe6`, `13062db` and `dad4d48` as this file's commits. The runner's log has "[2026-11-06T07:45:34Z] pushed: session 3: remote dev/tbs-stabilization-cycle-05 = 13062db947 (verified)" (line 19) and "[2026-11-06T08:34:45Z] pushed: session 4: remote dev/tbs-stabilization-cycle-05 = dad4d48ce0 (verified)" (line 22) |
+
+**Field 3.** The defect's source commit is `442e3d0` (2026-11-04T12:57:51Z, "REV-0005 batch fails
+values 0.1 (one leak, B38); values 0.2 built and frozen ..."). It is the commit that added
+`tbs/candidates/render02_values_0_2.py` (`git log --diff-filter=A`). The file's sha256 there is
+`03492bb4d79f38ac3abb11dee69e6e8099e77bb4d24e11dde3a90b94654d71a6`. That equals the working tree's
+copy and the control's hash in EXP-0049's record (lines 15 and 16). The fix is
+`a6f6d64260ada91a28e9579acdf0ea01d82cff23`, as lines 4 and 5 say.
+
+**Field 5.** The commands in EXP-0049's record, `research/experiments/EXP-0049-values-0.3-f1-fix.md` at
+`a6f6d64`:
+
+```console
+$ python3 -m research.experiments.exp_0040_rev_repro                 # line 33: before the fix, on 0.2
+$ python3 research/experiments/EXP-0049/probe_0_3.py                 # line 84: after the fix, on 0.3
+$ python3 -m unittest tests.test_render02_values_0_3 tests.test_exp_0049_values03 tests.test_render02_values_0_2 tests.test_exp_0040_rev_repro tests.test_exp_0046_fidelity tests.test_frozen_registry tests.test_pool   # line 214
+$ python3 -m research.pool check                                     # line 217
+$ python3 -m research.frozen check                                   # line 219
+$ python3 -m research.review check --git                             # line 221
+$ python3 -m unittest discover -s tests -t .                         # line 223
+$ python3 -m gates check                                             # line 233
+```
+
+The record also names three scripts it ran without giving a command line (A10): the driver
+`research/experiments/exp_0049_values03.py`, whose `--check` recomputes `results.json` (lines 19 to
+21); `EXP-0049/probe_0_2.py` (line 43); and `EXP-0049/make_f1_inputs.py` (line 54).
+
+**Field 6.** sha256 from `git show <commit>:<path> | shasum -a 256`:
+
+| File | Commit | sha256 |
+|---|---|---|
+| `research/experiments/EXP-0049/f1_inputs.json` (the frozen failing inputs) | `a6f6d64` | `5681e70fefee008f11d8ffbdf59c906fb0a66a4003be8324e093cbaf474b408b` |
+| `research/experiments/EXP-0049/results.json` | `a6f6d64` | `b02f1f80d8fa705b99b97988d5421b14dc420b2e1c4be837a413aae58d4dfd58` |
+| `tbs/candidates/render02_values_0_3.py` | `a6f6d64` | `c6adec6f3326bfacba626103f345572b7fa0a0b0efe33f98ad00f8794dafed6b` |
+| `tests/test_render02_values_0_3.py` | `a6f6d64` | `2c8922b9e6a5359eb579df43f1f627bef7c5cdf37e677023f95a8ca9a933f5fc` |
+| `tests/test_exp_0049_values03.py` | `a6f6d64` | `d10472a3384b28149b1519059bfd8405b0dcdc5ad87e237c3d85f4fa88e81f0f` |
+| `tbs/candidates/render02_values_0_2.py` (the control) | `442e3d0` | `03492bb4d79f38ac3abb11dee69e6e8099e77bb4d24e11dde3a90b94654d71a6` |
+
+The first two hashes equal the ones EXP-0049's record states (its lines 51 and 20).

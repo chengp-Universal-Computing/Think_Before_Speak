@@ -181,3 +181,86 @@ equal to its transcripts' 58,201).
 which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
 (`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
 end of session 3.
+
+## Addendum, 2026-11-06: taskbook §14's ten fields (added by runner session 7; the text above is unchanged)
+
+Where this report gives each field of taskbook §14 (lines 989 to 998). It gives two only in part
+and lacks one; all three are completed below (A4). Session 7 printed every commit and hash given here
+(`research/experiments/C05/session07/README.md`; the outputs are in that folder's
+`addenda_facts.txt`).
+- A fresh fact-check of this addendum's first text
+  (`research/review/c05/session07-addenda-check/FINDINGS.md`) found no wrong fact. It asked for the
+  completions marked A1, A3 to A7, A12 and A16.
+- A check of that revision (`research/review/c05/session07-fixcheck/FINDINGS_addenda.md`) found no
+  wrong value. It asked for the changes marked B4 and B7 to B10 (the id lists here are B9's
+  answer). Its B5, a sha256 for the session 7 record, is answered by
+  `research/experiments/C05/session07/final_hashes.txt`, written last.
+- A third check (`research/review/c05/session07-fixcheck2/FINDINGS.md`) found only low points;
+  the changes marked C6 and C7 answer it here.
+
+| Field | Where |
+|---|---|
+| 1. Original failure | §3 (lines 49 to 78), against the taskbook's reported shares (taskbook lines 247 to 258) |
+| 2. Root cause | §4 (lines 80 to 93) |
+| 3. Relevant source commit | **in part**: §4 names runner v1's code but no commit of it; lines 133 and 147 give the repair's commit, `cba8a18` (A5). Completed below |
+| 4. Proposed change | §5 (lines 95 to 111) |
+| 5. Verification commands | **in part**: §6 names the tests, but not the commands. Completed below |
+| 6. Test inputs and hashes | **missing**. Completed below |
+| 7. Observed results | §3 and §6; §1's empirical check of the source (lines 28 to 33), with the session 3 correction of its figures (lines 171 to 178) (A7) |
+| 8. Remaining limitations | §7 (lines 135 to 144), and the session 3 addendum (F4, high; F5, medium) |
+| 9. Reviewer decision | the session 3 addendum: **FAIL** (lines 154 to 169) |
+| 10. GitHub commit and push status | lines 147 and 148, and the session 3 addendum (lines 180 to 183), whose own push was stated before it happened. Checked now (A3): `git log` gives `a302fe6` and `13062db` as this file's commits, and the runner's log has, at line 19, "[2026-11-06T07:45:34Z] pushed: session 3: remote dev/tbs-stabilization-cycle-05 = 13062db947 (verified)" |
+
+**Field 3.**
+- **The defect.** It is in runner v1 at `dde1634`, the taskbook's reported final commit. Each file
+  is kept unchanged in `orchestrator/controls/runner_c04/`, with the same blob at both places
+  (`git rev-parse`):
+  - `orchestrator/agent.py` kept only the last result's `usage` (§4, root cause 1):
+    `c84528c40e4ddec6d0fe009ef66fbf5758b957e0`.
+  - `orchestrator/runner.py` appended a session's ledger row only after the session (control copy
+    line 387; root cause 2), and its budget check read that ledger (line 214 reads it, line 292
+    compares it with the budget; root cause 4; B10):
+    `48334ab430480533f59798e2bfc54e1f05b2d95a` (A5).
+  - `orchestrator/ledger.py`, the v1 ledger those lines use:
+    `73d50e2a4247bf6e530a06d1d4be0d908583aba3` (A5).
+- **The repair commit.** `cba8a18` ("Runner v2 and usage ledger v2: R1-R5, E6, E7, E9 repaired;
+  fail-closed accounting; sandboxed agents"). Its review is **FAIL**: F4 is open, and its fix is
+  PENDING the founder (the session 3 addendum; A6).
+  - `cba8a18` is an ancestor of the remote-tracking ref `origin/dev/tbs-stabilization-cycle-05`
+    (`2fa5041`). The runner verified `2fa5041` on the remote at 10:55:08Z
+    (`orchestrator/state/runner/runner.log`, line 28).
+  - Session 7 has no network, so it ran no `git ls-remote` of its own.
+
+**Field 5.** The commands in `research/experiments/EXP-0050-usage-ledger-v2.md` (lines 18, 36 and 46):
+
+```console
+$ python3 -m unittest tests.test_usage_ledger
+$ python3 -m research.experiments.exp_0050_reconcile --out research/experiments/EXP-0050
+$ python3 -m orchestrator.usage_ledger totals research/experiments/EXP-0050/usage-run-976d7098.reconstructed.jsonl
+```
+
+The runner-level test of §6 (`tests/test_runner_v2.py`, `FailClosedUsage`) runs in the full suite,
+`python3 -m unittest discover -s tests -t .`.
+
+**Field 6.** sha256 at `2fa5041`, from `git show 2fa5041:<path> | shasum -a 256`.
+`git diff --stat HEAD --` over the 22 paths of `addenda_facts.py` (both tables and `pool.json`)
+printed nothing, so none of them differs in the working tree (A12, B4, C6; `addenda_facts.txt`).
+
+| File | sha256 |
+|---|---|
+| `orchestrator/usage_ledger.py` | `cdf5b19835ec38996d290b44382e4ce64379d46b34e81b357dfc741aec93b821` |
+| `orchestrator/usage_sources.py` | `96241614dd511b77b23bd1dfef117c3e10f7832770074a909b519b4134528a79` |
+| `tests/test_usage_ledger.py` | `73a9157ddaa04b15bfddd3df45904785ee46e2873627bdb50bcf52ca8696b0f8` |
+| `tests/test_runner_v2.py` | `6dfe6bb14187098237a16916682d5dc15c720270899e5a67be450c2725e73928` |
+| `research/experiments/EXP-0050/reconciliation.json` | `5182948c98973eaf032cf06930aaf38a233b0e42ae76afb5252c2abde626909e` |
+| `research/experiments/EXP-0050/usage-run-976d7098.reconstructed.jsonl` | `e0e27b5f44b8e685c68c863b7821e556d224654b4eb84e747e47ddcb2be6b15a` |
+| `orchestrator/token_ledger/ledger.jsonl`, the reported side of §3 (last changed in `6b8690e`, an ancestor of `dde1634`) (A1) | `65d8c133adad92dc0794881b2ab9136924c51475c8892d6f81c64d744e4421ca` |
+| `orchestrator/token_ledger/cost_state_audit.json` (A1). Not an input of the reconstruction, which does not read it: `exp_0050_reconcile.py` never names it. It is the earlier audit of sessions 1 to 64, which the EXP-0050 record (lines 59 and 60) says a rebuild reproduced (B8) | `5bc0f379e83930627715758925fb7af432aab84ac188a97a350867a40e010cd9` |
+| `research/experiments/exp_0050_reconcile.py` (A1) | `da6b69aa60f6bcd0a7aa872aa3ef62152244a7a8e68bef08a66d7eb3012e6470` |
+| `research/experiments/session_usage.py`, which it imports (A1) | `2c9bbb6318b81199145bd3f7826c2d0288b7a133b386856f132e3ff04ebfb280` |
+| `research/experiments/call_costs.py` (A1; last changed in `b0d4cd6`, at 06:15:54Z, after EXP-0050 ran at 05:49:05Z) | `516ac8dc82e8c1501567e20f2673be65bae636c9117ceaeca6f90496470ed9a5` |
+| `research/experiments/call_costs.py` as committed when EXP-0050 ran, at `cba8a18`, unchanged since `1581a0f`; the copy that actually ran is not recorded (B7, C7) | `94b3b9ecf8a099e726211730af52edc56e1157e3574f256f4fb556a7628be742` |
+
+Two of the reconstruction's inputs are not in the repository: the 48-hour run's transcripts and its
+session records (`orchestrator/state/sessions/`, which git ignores) (A1). EXP-0050's files record
+their derived numbers and sha256 only (EXP-0050 record, lines 51 to 57; A16).

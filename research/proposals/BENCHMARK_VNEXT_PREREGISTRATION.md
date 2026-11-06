@@ -27,6 +27,10 @@
   §6 and §8. The text after the second check's answers has had no check of its own. The document
   is not yet independently reviewed. The taskbook's gate G10 asks for "Independently reviewable
   benchmark preregistration" (line 959).
+- **Updated 2026-11-06 by runner session 7** for its harness change. The places are §3, §7, §9
+  (a dated note under the hash table), §10 and §12 item 9, each marked with session 7. The updates
+  had no check of their own: the fresh check of the change (`research/review/c05/session07-harness-check/`)
+  read the code and this document's earlier text.
 
 ## 1. Questions
 
@@ -89,13 +93,23 @@ uses the identical task definition (taskbook line 814).
 | **D** The same SFS as a TBS packet | the same SFS as C, rendered as a `tbs.packet/0.2`; the receiver reads its markdown rendering | `selected_fact_set.render_packet`, which calls the product's `tbs.packet02.build` and `render_markdown` |
 
 **The frozen intent** (fresh check P1). The intent is part of the task file, frozen with it.
-- As built, `vnext_harness.assemble` takes the intent from the SFS (`sfs["intent"]`), checks only its
-  form, and writes it at the head of arms A, C and D. So a selector could put an unsourced claim in
-  all three arms, and the identity check would pass. The fresh check showed this on the smoke
-  example.
+- As first built (session 5), `vnext_harness.assemble` took the intent from the SFS
+  (`sfs["intent"]`), checked only its form, and wrote it at the head of arms A, C and D. So a
+  selector could put an unsourced claim in all three arms, and the identity check would pass. The
+  fresh check showed this on the smoke example.
 - The rule proposed here: `assemble` takes the task's frozen intent, and refuses any SFS whose
-  intent is not byte for byte the same. This is a harness change, listed in §10 item 3. Until it
-  is made, no run may start.
+  intent is not byte for byte the same. This is a harness change, listed in §10 item 3.
+  - **Updated 2026-11-06 by session 7:** the harness half is built, and not yet independently
+    reviewed (§9's dated note). The first text's "Until it is made, no run may start" now reads: no
+    run may start until it is reviewed.
+  - `assemble(task_id, context, sfs, summary=None, *, intent)` takes the frozen intent, and the
+    CLI's `arms` takes `--intent TEXT`.
+  - The driver writes the task id and the frozen intent. So a fault in either is a `HarnessDefect`,
+    which stops the run, whatever else is wrong with the SFS. The harness checks these first.
+  - The other defects are also a `HarnessDefect`: an invalid frozen intent, and arms C and D that
+    differ.
+  - Only an SFS that is not an object, or that fails its own checks, is a `SelectionFailure`.
+  - In the CLI, a file that cannot be read is a third kind, `input_error`, which also stops the run.
 - **Who writes the intent into the SFS** (second check R3). The sender driver does, not the
   selector model. The model's own intent line, if any, is recorded and discarded. So the byte check
   guards the driver, and a model that changes a quotation mark cannot void its SFS.
@@ -418,13 +432,18 @@ A composite is also reported: total model tokens per required check passed.
     takes each slot equally often, and each ordered pair of arms is adjacent equally often.
 - **Command:** `python3 -m research.benchmarks.vnext_harness assign --seed SEED --arms A B C D
   --tasks t01 t02 ... t60`.
-  - Task ids must be lowercase slugs. The harness docstring's own example, `--tasks T1 T2 ...`,
-    fails with "items must be slugs or single capital letters" (fresh check P16; §10 item 6).
+  - Task ids, like arm ids, must be slugs (such as `t01`) or single capital letters, so `T1` is
+    refused (wording corrected by session 7, from its fresh check K1). The harness docstring's first
+    example, `--tasks T1 T2 ...`, failed with "items must be slugs or single capital letters" (fresh
+    check P16). Session 7 changed it to `t01 t02 ...` (§9's dated note).
   - With C\* the arm list needs a single capital letter for it, for example `E`, because arm ids
     are single capital letters or slugs.
 - **Verification** is `vnext_harness.verify_assignment(record, expected_hash=REGISTERED_HASH)`. It
   recomputes the record from its seed and compares the stored lists and the registered hash.
-  - There is no CLI subcommand for it yet. One should be added and reviewed before registration
+  - There was no CLI subcommand for it. Session 7 added
+    `python3 -m research.benchmarks.vnext_harness assign --verify RECORD.json --expect HASH`. It
+    requires `--expect`, compares every field as canonical JSON, and refuses a record file that
+    gives a key twice (§9's dated note). It still needs the independent review before registration
     (§10 item 6).
 - **The seed** (a choice for the founder, §12).
   - The harness accepts 1 to 64 characters from `A-Z a-z 0-9 . _ -` (its `_SEED` pattern).
@@ -495,6 +514,50 @@ A composite is also reported: total model tokens per required check passed.
 | `tests/test_selected_fact_set.py` | `f73eb63b325495df10530ae8456e805533f4ff8a8d584eb211b1dda6cee45462` |
 | `tests/test_vnext_harness.py` | `cc6215b2e267e540a896c8f5945f519e6f9518a5b379a24ffc610cc8c2d68211` |
 
+**Dated note, 2026-11-06, runner session 7.** The table above stays as it was: the state at
+`352760b`. Session 7 changed two of the four files. Record: `research/experiments/C05/session07/README.md`.
+
+| File | sha256 after session 7 (printed at 11:43:36Z) |
+|---|---|
+| `research/benchmarks/selected_fact_set.py` | unchanged: `a546490dc667f5e75d61a02693f0feea0b5b25c0a8b2b91fe198cf02fa2c6353` |
+| `research/benchmarks/vnext_harness.py` | `4e2ba1976c5319e5e9863cd8919fd9ea321ede148bcf611d1578105c0aaffc61` |
+| `tests/test_selected_fact_set.py` | unchanged: `f73eb63b325495df10530ae8456e805533f4ff8a8d584eb211b1dda6cee45462` |
+| `tests/test_vnext_harness.py` | `22c037e16ead6cd94685106b8ee826623cc9a1f70262ad5d3dd2b5a2ad575548` |
+
+(An intermediate version, `c725e488...` and `b55e1714...` at 11:28:00Z, was the one the fix-check
+read; its findings L1 to L7 are answered in the version above.)
+
+- **What changed.**
+  - **P1.** `assemble` takes the task's frozen intent and refuses an SFS whose intent differs
+    from it byte for byte (§3).
+  - **P16.** The docstring's `assign` example is now valid (§7).
+  - **The verifier.** `assign --verify RECORD.json --expect HASH` (§7, §10 item 6).
+  - **After a fresh check of the change** (`research/review/c05/session07-harness-check/`, K1 to
+    K11):
+    - the mismatch message names the first differing code points;
+    - verification compares every field as canonical JSON and refuses duplicate keys;
+    - malformed `--expect` values and invalid seeds or ids are usage errors (exit 2);
+    - refusals are `SelectionFailure` or `HarnessDefect` (§3), shown in the CLI as `kind`;
+    - the help texts are clearer;
+    - this document's statements of the old behaviour are updated, each marked with session 7 and
+      its date.
+  - **After a check of those fixes** (`research/review/c05/session07-fixcheck/FINDINGS_code.md`,
+    L1 to L7):
+    - the task id and the intent are checked before the SFS's own checks, so a driver fault is a
+      `HarnessDefect` whatever else fails (L1);
+    - every JSON file the CLI reads is read strictly (L2, L3);
+    - `input_error` is documented (L4), the index is said to count from 0 (L5), and two more
+      tests pin the refusal classes and a NaN in a record (L6);
+    - §3 and §10 here are reworded (L7).
+- **Tests.**
+  - The two modules have 116 tests, all OK.
+  - Session 7's mutation check (`research/experiments/C05/session07/mutate_check.py`) catches 34 of
+    35 mutants. The survivor is equivalent: arm A built from the SFS's intent, once the byte check
+    holds.
+- **Review.** Not yet independently reviewed.
+- **Not built.** The sender driver's half of P1: writing the frozen intent into the SFS, and reading
+  it from a frozen task file (§10 items 1 and 3; fresh check K10).
+
 - **What it provides.**
   - `tbs.sfs/0.1` with its checks: `problems`, `span_problems` and `verify`;
   - the canonical `sfs_digest`;
@@ -502,13 +565,14 @@ A composite is also reported: total model tokens per required check passed.
   - `assemble`;
   - the seeded Williams assignment;
   - dataset manifests: `dataset_manifest` and `verify_manifest(root, manifest, expected_hash)`.
-- **CLI.** The commands as the harness docstring gives them. The `assign` example needs lowercase
-  task ids, as in §7.
+- **CLI.** The commands as the harness docstring gives them, updated by session 7 from its fresh
+  check K1. The first text of this block lacked `arms --intent TEXT` and the `assign --verify` line.
 
   ```
   python3 -m research.benchmarks.vnext_harness check SFS.json [--context DIR]
-  python3 -m research.benchmarks.vnext_harness arms SFS.json --task ID --context DIR [--summary FILE]
+  python3 -m research.benchmarks.vnext_harness arms SFS.json --task ID --intent TEXT --context DIR [--summary FILE]
   python3 -m research.benchmarks.vnext_harness assign --seed SEED --arms A B C D --tasks t01 t02 ...
+  python3 -m research.benchmarks.vnext_harness assign --verify RECORD.json --expect HASH
   python3 -m research.benchmarks.vnext_harness manifest DIR [--verify MANIFEST.json [--expect HASH]]
   ```
 
@@ -528,13 +592,17 @@ A composite is also reported: total model tokens per required check passed.
     - Manifests do not record empty directories.
     - Arm D writes each statement on a line of its own.
     - The smoke example is tiny: there, arm A had 259 characters against C's 610 and D's 954.
-  - From this proposal's fresh check:
+  - From this proposal's fresh check, the harness half of each fixed by session 7 (the dated note
+    above; the driver's half of P1 is not built):
     - The intent is taken from the SFS (P1).
     - The docstring's `assign` example fails (P16).
 - **The hashes to register** are the ones at the registration commit. These will differ after the
   changes of §10 and the review; the table above is today's state, not a registration.
 
-## 10. What must exist before a confirmatory run (none of it exists yet)
+## 10. What must exist before a confirmatory run (none of it existed when first written)
+
+(Heading and note updated 2026-11-06 by session 7: the harness parts of items 3 and 6 now exist, and
+are not yet independently reviewed. The rest of every item does not exist; §9's dated note.)
 
 Each item needs tests, an independent review on a clean copy, and its hash in the registration entry.
 
@@ -545,8 +613,8 @@ Each item needs tests, an independent review on a clean copy, and its hash in th
    checks; uses, not mentions.
 3. **The senders.** The selector and summarizer prompts, and the sender driver: the retries, the
    removal record, the repair turn and the failure rule of §3. Also the change to `assemble` that
-   takes the task's frozen intent and refuses an SFS whose intent differs (§3, fresh check P1), and
-   the gold-facts SFS for arm C\*.
+   takes the task's frozen intent and refuses an SFS whose intent differs (§3, fresh check P1; built
+   by session 7, to be reviewed), and the gold-facts SFS for arm C\*.
 4. **The receivers.** The receiver instruction, its output limit, and the driver for the one-shot and
    interactive conditions; the stand-in sender's prompt.
 5. **The labeller brief.** Coverage, fidelity, unsupported inference in messages, and the elicitation
@@ -554,8 +622,8 @@ Each item needs tests, an independent review on a clean copy, and its hash in th
 6. **The analysis code and the CLI.**
    - The analysis code: the t intervals and the SHA-256 bootstrap, every decision rule of §4, the
      ceiling guard, the data-quality rules and the sensitivity analyses.
-   - An `assign --verify` CLI with `--expect`.
-   - A corrected `assign` example in the harness docstring.
+   - An `assign --verify` CLI with `--expect` (built by session 7; to be reviewed).
+   - A corrected `assign` example in the harness docstring (done by session 7; to be reviewed).
 7. **The registration entry**, holding:
    - this document's hash once approved;
    - every hash above;
@@ -648,6 +716,10 @@ Whether the frozen assets also join the trusted manifest is a pin, which is a hu
    - C\*'s statements: the gold's one-sentence statements, written by the task's author and checked
      in the gold review; missing facts carry no answers.
    - The interactive condition's own 4-arm assignment.
+   - Whether arm B's message opens with the frozen intent, as A, C and D do. As built, B is the
+     summary text alone (added by session 7, from its fresh check K11).
+   - Whether the driver sets the SFS's task id as it sets the intent. Session 7's harness assumes
+     so, and treats a mismatch of either as a harness defect that stops the run (added by session 7).
 10. **Departures from the companion proposal** (fresh check P9, P10).
     - Elicitation is held fixed by a frozen sender answers document.
     - Selection has no concept-graph expansion.

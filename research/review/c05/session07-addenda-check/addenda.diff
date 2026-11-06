@@ -1,0 +1,214 @@
+diff --git a/reports/RESEARCH_INTEGRITY_RECONCILIATION.md b/reports/RESEARCH_INTEGRITY_RECONCILIATION.md
+index 4a3bbd6..2d9f6c3 100644
+--- a/reports/RESEARCH_INTEGRITY_RECONCILIATION.md
++++ b/reports/RESEARCH_INTEGRITY_RECONCILIATION.md
+@@ -136,3 +136,13 @@ rules as of the preflight; it stays as written. Changes and additions since:
+ 9. **Reviewer decision:** PENDING (independent_review phase).
+ 10. **GitHub commit and push status:** committed and pushed by the runner at the end of session 4;
+     not yet verified when this was written.
++
++## Addendum, 2026-11-06: fields 9 and 10 (added by runner session 7; the text above is unchanged)
++
++Session 7 checked §5 against taskbook §14 (lines 989 to 998): all ten fields are present.
++- **Field 10, now checked.** `git log` gives `dad4d48` ("Cycle 05 session 4: D-02 in pool
++  (AUDIT-0002), integrity reconciliation, context selection proposal") as the only commit of this
++  file. The runner's log has, at line 22, "[2026-11-06T08:34:45Z] pushed: session 4: remote
++  dev/tbs-stabilization-cycle-05 = dad4d48ce0 (verified)" (`orchestrator/state/runner/runner.log`).
++- **Field 9** stays PENDING: the independent_review phase starts at 13:04:01Z.
++- **This addendum** is committed and pushed by the runner at the end of session 7.
+diff --git a/reports/RUNNER_RECOVERY_AUDIT.md b/reports/RUNNER_RECOVERY_AUDIT.md
+index 00bc414..00cf901 100644
+--- a/reports/RUNNER_RECOVERY_AUDIT.md
++++ b/reports/RUNNER_RECOVERY_AUDIT.md
+@@ -193,3 +193,65 @@ All runner and gate fixes are PENDING the founder; the runner's code is write-pr
+ which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
+ (`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
+ end of session 3.
++
++## Addendum, 2026-11-06: taskbook §14's ten fields (added by runner session 7; the text above is unchanged)
++
++Where this report gives each field of taskbook §14 (lines 989 to 998). Two it gives only in part are
++completed below. Session 7 printed every commit and hash given here
++(`research/experiments/C05/session07/README.md`).
++
++| Field | Where |
++|---|---|
++| 1. Original failure | §1, the "Definition (source)" column (lines 19 to 28), quoted from EXP-0038 |
++| 2. Root cause | §1, the "Root cause in v1" column |
++| 3. Relevant source commit | lines 16 and 17 (v1 is identical to `dde1634`); the code exercised, `1837fa6` (lines 72 and 73) and `b0d4cd6` (line 128); the session 3 addendum's F2 (lines 186 and 187) |
++| 4. Proposed change | §1, the "Repair in v2" column; §4, "v2" |
++| 5. Verification commands | **in part**: §3 to §5 name the scripts, but not the commands. Completed below |
++| 6. Test inputs and hashes | **in part**: lines 72 and 73 say `sigkill.json` records the sha256 of every orchestrator file it ran. Completed below |
++| 7. Observed results | §3, §4's negative controls and §5, with the session 3 corrections (lines 173 to 187) |
++| 8. Remaining limitations | §4, "Remaining limits", and §6, with the session 3 addendum (lines 167 to 171) |
++| 9. Reviewer decision | the session 3 addendum: **FAIL** for runner recovery and delivery, **FAIL** for permissions, sandbox and trusted gates (lines 145 to 165) |
++| 10. GitHub commit and push status | the session 3 addendum (lines 192 to 195) |
++
++**Field 3, checked.**
++- `git rev-parse` gives the same blobs at `dde1634` and for the control copy:
++  - `orchestrator/runner.py` and `orchestrator/controls/runner_c04/runner.py`:
++    `48334ab430480533f59798e2bfc54e1f05b2d95a`;
++  - `orchestrator/agent.py` and `orchestrator/controls/runner_c04/agent.py`:
++    `c84528c40e4ddec6d0fe009ef66fbf5758b957e0`.
++- `1837fa6` and `b0d4cd6` are ancestors of the remote-tracking ref
++  `origin/dev/tbs-stabilization-cycle-05` (`2fa5041`). The runner verified that commit on the remote at
++  10:55:08Z (`orchestrator/state/runner/runner.log`). Session 7 has no network, so it ran no
++  `git ls-remote` of its own.
++
++**Field 5.** The commands in `research/experiments/EXP-0051-runner-recovery.md`:
++
++```console
++$ python3 -m research.experiments.exp_0051_runner_drill --json research/experiments/EXP-0051/drill_stop.json                  # line 17
++$ python3 -m research.experiments.exp_0051_runner_drill --point session --policy charge --json .../drill_session_charge.json   # line 23, path as the record writes it
++$ python3 -m research.experiments.exp_0051_sigkill --json research/experiments/EXP-0051/sigkill.json                           # line 45
++$ python3 -m research.experiments.exp_0051_sandbox_probe --out research/experiments/EXP-0051/sandbox_probe.json                # line 87
++```
++
++- **The end-to-end smoke test.** The record names its script,
++  `research/experiments/exp_0051_e2e_smoke.py`, and its result (line 120), but gives no command line.
++- **Inside a runner session.** The SIGKILL exercise refuses to run (`TBS_RUNNER_CHILD=1`; the
++  session 3 addendum, U3 UNKNOWN). The sandbox probe and the smoke test start `claude -p`
++  sessions, which a runner session may not start (CLAUDE.md, binding rule 8). Session 7 re-ran none
++  of these scripts.
++- **The unit tests.** The tests of §1's last column run in the full suite,
++  `python3 -m unittest discover -s tests -t .`.
++
++**Field 6.** sha256 at `2fa5041`, from `git show 2fa5041:<path> | shasum -a 256`. The working tree
++holds the same files: `git diff --stat` shows no change to them.
++
++| File | sha256 |
++|---|---|
++| `tests/test_runner_v2.py` | `6dfe6bb14187098237a16916682d5dc15c720270899e5a67be450c2725e73928` |
++| `tests/test_exp_0051_runner_drill.py` | `8dda45846731796d3141515308721b4dcd2ded7b2282ec53fe79a0b78b79fd2c` |
++| `tests/test_agent.py` | `ced2b6b78f6321516c63b396a3819b91288556b2a79fb708694307870c9ad0b1` |
++| `research/experiments/EXP-0051/drill_stop.json` | `f4537b9dcaad88a06d74b4bda8afc9fdc1a57e2238c9cbc3c8c464fad517600e` |
++| `research/experiments/EXP-0051/drill_session_charge.json` | `4d09b105d11158c7497a493efa741953fcc71d352293ac6450c2ce21a0435683` |
++| `research/experiments/EXP-0051/sigkill.json` | `781f970c7356a2a338363692694a4db8a627967bcb21580e19eb3ee45076a419` |
++| `research/experiments/EXP-0051/sandbox_probe.json` | `5267c84ee6e5a72d7a635aa5160349208f16b6875c4fade93c3e004688aee624` |
++| `research/experiments/EXP-0051/e2e_smoke_2.json` | `1204042ea89bd9261834abf8c8ef2c388b00490f1158baf2f6c991f8bfdaf694` |
+diff --git a/reports/TOKEN_LEDGER_AUDIT.md b/reports/TOKEN_LEDGER_AUDIT.md
+index 438fa1b..a806a72 100644
+--- a/reports/TOKEN_LEDGER_AUDIT.md
++++ b/reports/TOKEN_LEDGER_AUDIT.md
+@@ -181,3 +181,58 @@ equal to its transcripts' 58,201).
+ which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
+ (`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
+ end of session 3.
++
++## Addendum, 2026-11-06: taskbook §14's ten fields (added by runner session 7; the text above is unchanged)
++
++Where this report gives each field of taskbook §14 (lines 989 to 998). Three it gives only in part
++are completed below. Session 7 printed every commit and hash given here
++(`research/experiments/C05/session07/README.md`).
++
++| Field | Where |
++|---|---|
++| 1. Original failure | §3 (lines 49 to 78), against the taskbook's reported shares (taskbook lines 247 to 258) |
++| 2. Root cause | §4 (lines 80 to 93) |
++| 3. Relevant source commit | **in part**: §4 names runner v1's `orchestrator/agent.py`, but no commit. Completed below |
++| 4. Proposed change | §5 (lines 95 to 111) |
++| 5. Verification commands | **in part**: §6 names the tests, but not the commands. Completed below |
++| 6. Test inputs and hashes | **missing**. Completed below |
++| 7. Observed results | §3 and §6 |
++| 8. Remaining limitations | §7 (lines 135 to 144), and the session 3 addendum (F4, high; F5, medium) |
++| 9. Reviewer decision | the session 3 addendum: **FAIL** (lines 154 to 169) |
++| 10. GitHub commit and push status | lines 147 and 148, and the session 3 addendum (lines 180 to 183) |
++
++**Field 3.**
++- **The defect.** Runner v1's `orchestrator/agent.py` at `dde1634`, the taskbook's reported final
++  commit. It is kept unchanged as `orchestrator/controls/runner_c04/agent.py`: `git rev-parse` gives
++  the same blob, `c84528c40e4ddec6d0fe009ef66fbf5758b957e0`, for both.
++- **The fix.** `cba8a18` ("Runner v2 and usage ledger v2: R1-R5, E6, E7, E9 repaired; fail-closed
++  accounting; sandboxed agents"). It is an ancestor of the remote-tracking ref
++  `origin/dev/tbs-stabilization-cycle-05` (`2fa5041`). The runner verified that commit on the remote
++  at 10:55:08Z (`orchestrator/state/runner/runner.log`). Session 7 has no network, so it ran no
++  `git ls-remote` of its own.
++
++**Field 5.** The commands in `research/experiments/EXP-0050-usage-ledger-v2.md` (lines 18, 36 and 46):
++
++```console
++$ python3 -m unittest tests.test_usage_ledger
++$ python3 -m research.experiments.exp_0050_reconcile --out research/experiments/EXP-0050
++$ python3 -m orchestrator.usage_ledger totals research/experiments/EXP-0050/usage-run-976d7098.reconstructed.jsonl
++```
++
++The runner-level test of §6 (`tests/test_runner_v2.py`, `FailClosedUsage`) runs in the full suite,
++`python3 -m unittest discover -s tests -t .`.
++
++**Field 6.** sha256 at `2fa5041`, from `git show 2fa5041:<path> | shasum -a 256`. The working tree
++holds the same files: `git diff --stat` shows no change to them.
++
++| File | sha256 |
++|---|---|
++| `orchestrator/usage_ledger.py` | `cdf5b19835ec38996d290b44382e4ce64379d46b34e81b357dfc741aec93b821` |
++| `orchestrator/usage_sources.py` | `96241614dd511b77b23bd1dfef117c3e10f7832770074a909b519b4134528a79` |
++| `tests/test_usage_ledger.py` | `73a9157ddaa04b15bfddd3df45904785ee46e2873627bdb50bcf52ca8696b0f8` |
++| `tests/test_runner_v2.py` | `6dfe6bb14187098237a16916682d5dc15c720270899e5a67be450c2725e73928` |
++| `research/experiments/EXP-0050/reconciliation.json` | `5182948c98973eaf032cf06930aaf38a233b0e42ae76afb5252c2abde626909e` |
++| `research/experiments/EXP-0050/usage-run-976d7098.reconstructed.jsonl` | `e0e27b5f44b8e685c68c863b7821e556d224654b4eb84e747e47ddcb2be6b15a` |
++
++The historical inputs, the 48-hour run's transcripts, are not in the repository. EXP-0050's files
++record their derived numbers and sha256 only (EXP-0050 record, lines 51 to 54).
+diff --git a/reports/VALUES_02_SECURITY_REVIEW.md b/reports/VALUES_02_SECURITY_REVIEW.md
+index 9a8b185..4779f75 100644
+--- a/reports/VALUES_02_SECURITY_REVIEW.md
++++ b/reports/VALUES_02_SECURITY_REVIEW.md
+@@ -188,3 +188,58 @@ original line and the checks, is `research/candidates/AUDIT-0002-values-0.2.md`.
+ `python3 -m research.pool check` reports `ok: 8 candidates, 0 problems` after the change, and a
+ structural check finds the change append-only (`research/experiments/C05/session04/`). Not yet
+ independently reviewed.
++
++## Addendum, 2026-11-06: taskbook §14's ten fields (added by runner session 7; the text above is unchanged)
++
++Where this report gives each field of taskbook §14 (lines 989 to 998). Three it gives only in part
++are completed below. Session 7 printed every commit and hash given here
++(`research/experiments/C05/session07/README.md`). The candidate's files are read with
++`git show a6f6d64:<path>` (branch `candidate/values-0.3-f1`, which is also the remote-tracking ref
++`origin/candidate/values-0.3-f1`).
++
++| Field | Where |
++|---|---|
++| 1. Original failure | §1 (lines 18 to 35), with the reproduction before the fix |
++| 2. Root cause | §2 (lines 37 to 42) |
++| 3. Relevant source commit | **in part**: line 42 gives "values 0.2 as frozen in runner session 47 (2026-11-04)", with no commit; the fix's commit is in lines 4 and 5. Completed below |
++| 4. Proposed change | §3 (lines 44 to 56), with the session 3 correction of lines 52 and 53 |
++| 5. Verification commands | **in part**: lines 26 and 27 give the reproduction command; §4 names the checks, but not their commands. Completed below |
++| 6. Test inputs and hashes | **in part**: line 12 gives values 0.3's sha256; line 34 names the frozen failing inputs, with no hash. Completed below |
++| 7. Observed results | §1's reproduction, §4, §5 and §6 |
++| 8. Remaining limitations | §7, and the session 3 addendum's dispositions |
++| 9. Reviewer decision | §6: **PASS** (pre-launch review); the session 3 addendum: **UNKNOWN** (follow-up review) |
++| 10. GitHub commit and push status | §8, and the session 3 addendum (lines 175 to 178) |
++
++**Field 3.** The defect's source commit is `442e3d0` (2026-11-04T12:57:51Z, "REV-0005 batch fails
++values 0.1 (one leak, B38); values 0.2 built and frozen ..."). It is the commit that added
++`tbs/candidates/render02_values_0_2.py` (`git log --diff-filter=A`). The file's sha256 there is
++`03492bb4d79f38ac3abb11dee69e6e8099e77bb4d24e11dde3a90b94654d71a6`. That equals the working tree's
++copy and the control's hash in EXP-0049's record (lines 15 and 16). The fix is
++`a6f6d64260ada91a28e9579acdf0ea01d82cff23`, as lines 4 and 5 say.
++
++**Field 5.** The commands in EXP-0049's record, `research/experiments/EXP-0049-values-0.3-f1-fix.md` at
++`a6f6d64`:
++
++```console
++$ python3 -m research.experiments.exp_0040_rev_repro                 # line 33: before the fix, on 0.2
++$ python3 research/experiments/EXP-0049/probe_0_3.py                 # line 84: after the fix, on 0.3
++$ python3 -m unittest tests.test_render02_values_0_3 tests.test_exp_0049_values03 tests.test_render02_values_0_2 tests.test_exp_0040_rev_repro tests.test_exp_0046_fidelity tests.test_frozen_registry tests.test_pool   # line 214
++$ python3 -m research.pool check                                     # line 217
++$ python3 -m research.frozen check                                   # line 219
++$ python3 -m research.review check --git                             # line 221
++$ python3 -m unittest discover -s tests -t .                         # line 223
++$ python3 -m gates check                                             # line 233
++```
++
++**Field 6.** sha256 from `git show <commit>:<path> | shasum -a 256`:
++
++| File | Commit | sha256 |
++|---|---|---|
++| `research/experiments/EXP-0049/f1_inputs.json` (the frozen failing inputs) | `a6f6d64` | `5681e70fefee008f11d8ffbdf59c906fb0a66a4003be8324e093cbaf474b408b` |
++| `research/experiments/EXP-0049/results.json` | `a6f6d64` | `b02f1f80d8fa705b99b97988d5421b14dc420b2e1c4be837a413aae58d4dfd58` |
++| `tbs/candidates/render02_values_0_3.py` | `a6f6d64` | `c6adec6f3326bfacba626103f345572b7fa0a0b0efe33f98ad00f8794dafed6b` |
++| `tests/test_render02_values_0_3.py` | `a6f6d64` | `2c8922b9e6a5359eb579df43f1f627bef7c5cdf37e677023f95a8ca9a933f5fc` |
++| `tests/test_exp_0049_values03.py` | `a6f6d64` | `d10472a3384b28149b1519059bfd8405b0dcdc5ad87e237c3d85f4fa88e81f0f` |
++| `tbs/candidates/render02_values_0_2.py` (the control) | `442e3d0` | `03492bb4d79f38ac3abb11dee69e6e8099e77bb4d24e11dde3a90b94654d71a6` |
++
++The first two hashes equal the ones EXP-0049's record states (its lines 51 and 20).

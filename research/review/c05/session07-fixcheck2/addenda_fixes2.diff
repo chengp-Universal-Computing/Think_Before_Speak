@@ -1,0 +1,129 @@
+diff --git a/tmp/claude-501/c05s07-fixcheck.XX8JD3/reports/TOKEN_LEDGER_AUDIT.md b/reports/TOKEN_LEDGER_AUDIT.md
+index 81dce95..f0929c8 100644
+--- a/tmp/claude-501/c05s07-fixcheck.XX8JD3/reports/TOKEN_LEDGER_AUDIT.md
++++ b/reports/TOKEN_LEDGER_AUDIT.md
+@@ -185,10 +185,14 @@ end of session 3.
+ ## Addendum, 2026-11-06: taskbook §14's ten fields (added by runner session 7; the text above is unchanged)
+ 
+ Where this report gives each field of taskbook §14 (lines 989 to 998). It gives two only in part
+-and lacks one; all three are completed below. Session 7 printed every commit and hash given here
+-(`research/experiments/C05/session07/README.md`). A fresh fact-check of this addendum's first text
+-(`research/review/c05/session07-addenda-check/FINDINGS.md`) found no wrong fact and asked for the
+-completions marked with its ids (A1 to A16).
++and lacks one; all three are completed below (A4). Session 7 printed every commit and hash given here
++(`research/experiments/C05/session07/README.md`; the outputs are in that folder's
++`addenda_facts.txt`).
++- A fresh fact-check of this addendum's first text
++  (`research/review/c05/session07-addenda-check/FINDINGS.md`) found no wrong fact. It asked for the
++  completions marked A1, A3 to A7, A12 and A16.
++- A check of that revision (`research/review/c05/session07-fixcheck/FINDINGS_addenda.md`) found no
++  wrong value. It asked for the changes marked B4 and B7 to B10.
+ 
+ | Field | Where |
+ |---|---|
+@@ -210,7 +214,8 @@ completions marked with its ids (A1 to A16).
+   - `orchestrator/agent.py` kept only the last result's `usage` (§4, root cause 1):
+     `c84528c40e4ddec6d0fe009ef66fbf5758b957e0`.
+   - `orchestrator/runner.py` appended a session's ledger row only after the session (control copy
+-    line 387; root cause 2), and its budget check read that ledger (line 214; root cause 4):
++    line 387; root cause 2), and its budget check read that ledger (line 214 reads it, line 292
++    compares it with the budget; root cause 4; B10):
+     `48334ab430480533f59798e2bfc54e1f05b2d95a` (A5).
+   - `orchestrator/ledger.py`, the v1 ledger those lines use:
+     `73d50e2a4247bf6e530a06d1d4be0d908583aba3` (A5).
+@@ -234,7 +239,8 @@ The runner-level test of §6 (`tests/test_runner_v2.py`, `FailClosedUsage`) runs
+ `python3 -m unittest discover -s tests -t .`.
+ 
+ **Field 6.** sha256 at `2fa5041`, from `git show 2fa5041:<path> | shasum -a 256`.
+-`git diff --stat HEAD -- <these paths>` printed no change to any of them in the working tree (A12).
++`git diff --stat HEAD --` over exactly these paths printed nothing, so none of them differs in the
++working tree (A12, B4; `addenda_facts.txt`).
+ 
+ | File | sha256 |
+ |---|---|
+@@ -245,10 +251,11 @@ The runner-level test of §6 (`tests/test_runner_v2.py`, `FailClosedUsage`) runs
+ | `research/experiments/EXP-0050/reconciliation.json` | `5182948c98973eaf032cf06930aaf38a233b0e42ae76afb5252c2abde626909e` |
+ | `research/experiments/EXP-0050/usage-run-976d7098.reconstructed.jsonl` | `e0e27b5f44b8e685c68c863b7821e556d224654b4eb84e747e47ddcb2be6b15a` |
+ | `orchestrator/token_ledger/ledger.jsonl`, the reported side of §3 (last changed in `6b8690e`, an ancestor of `dde1634`) (A1) | `65d8c133adad92dc0794881b2ab9136924c51475c8892d6f81c64d744e4421ca` |
+-| `orchestrator/token_ledger/cost_state_audit.json` (A1) | `5bc0f379e83930627715758925fb7af432aab84ac188a97a350867a40e010cd9` |
++| `orchestrator/token_ledger/cost_state_audit.json` (A1). Not an input of the reconstruction, which does not read it: `exp_0050_reconcile.py` never names it. It is the earlier audit of sessions 1 to 64, which the EXP-0050 record (lines 59 and 60) says a rebuild reproduced (B8) | `5bc0f379e83930627715758925fb7af432aab84ac188a97a350867a40e010cd9` |
+ | `research/experiments/exp_0050_reconcile.py` (A1) | `da6b69aa60f6bcd0a7aa872aa3ef62152244a7a8e68bef08a66d7eb3012e6470` |
+ | `research/experiments/session_usage.py`, which it imports (A1) | `2c9bbb6318b81199145bd3f7826c2d0288b7a133b386856f132e3ff04ebfb280` |
+ | `research/experiments/call_costs.py` (A1; last changed in `b0d4cd6`, at 06:15:54Z, after EXP-0050 ran at 05:49:05Z) | `516ac8dc82e8c1501567e20f2673be65bae636c9117ceaeca6f90496470ed9a5` |
++| `research/experiments/call_costs.py` as EXP-0050 ran it, at `cba8a18`; the change before `b0d4cd6` is `1581a0f` (B7) | `94b3b9ecf8a099e726211730af52edc56e1157e3574f256f4fb556a7628be742` |
+ 
+ Two of the reconstruction's inputs are not in the repository: the 48-hour run's transcripts and its
+ session records (`orchestrator/state/sessions/`, which git ignores) (A1). EXP-0050's files record
+diff --git a/tmp/claude-501/c05s07-fixcheck.XX8JD3/reports/RUNNER_RECOVERY_AUDIT.md b/reports/RUNNER_RECOVERY_AUDIT.md
+index 58017cd..8aaa184 100644
+--- a/tmp/claude-501/c05s07-fixcheck.XX8JD3/reports/RUNNER_RECOVERY_AUDIT.md
++++ b/reports/RUNNER_RECOVERY_AUDIT.md
+@@ -196,17 +196,21 @@ end of session 3.
+ 
+ ## Addendum, 2026-11-06: taskbook §14's ten fields (added by runner session 7; the text above is unchanged)
+ 
+-Where this report gives each field of taskbook §14 (lines 989 to 998). Two it gives only in part are
+-completed below. Session 7 printed every commit and hash given here
+-(`research/experiments/C05/session07/README.md`). A fresh fact-check of this addendum's first text
+-(`research/review/c05/session07-addenda-check/FINDINGS.md`) found no wrong fact and asked for the
+-completions and the correction marked with its ids (A2 to A12).
++Where this report gives each field of taskbook §14 (lines 989 to 998). Three it gives only in part
++are completed below. Session 7 printed every commit and hash given here
++(`research/experiments/C05/session07/README.md`; the outputs are in that folder's
++`addenda_facts.txt`).
++- A fresh fact-check of this addendum's first text
++  (`research/review/c05/session07-addenda-check/FINDINGS.md`) found no wrong fact. It asked for the
++  completions and the correction marked A2, A3, A8, A9 and A12.
++- A check of that revision (`research/review/c05/session07-fixcheck/FINDINGS_addenda.md`) found no
++  wrong value. It asked for the changes marked B1 to B4 and B9.
+ 
+ | Field | Where |
+ |---|---|
+ | 1. Original failure | §1, the "Definition (source)" column (lines 19 to 28), quoted from EXP-0038 |
+ | 2. Root cause | §1, the "Root cause in v1" column |
+-| 3. Relevant source commit | lines 16 and 17 (v1 is identical to `dde1634`); the code exercised, `1837fa6` (lines 72 and 73) and `b0d4cd6` (line 128); the session 3 addendum's F2 (lines 186 and 187). The repair's own commit, `cba8a18`, is not named in the report (A8); it is below |
++| 3. Relevant source commit | **in part** (B3): lines 16 and 17 (v1 is identical to `dde1634`); the code exercised, `1837fa6` (lines 72 and 73) and `b0d4cd6` (line 128); the session 3 addendum's F2 (lines 186 and 187). The repair's own commit, `cba8a18`, is not named in the report (A8). Completed below |
+ | 4. Proposed change | §1, the "Repair in v2" column; §4, "v2" |
+ | 5. Verification commands | **in part**: §3 to §5 name the scripts, but not the commands. Completed below |
+ | 6. Test inputs and hashes | **in part**: lines 72 and 73 say `sigkill.json` records the sha256 of every orchestrator file it ran. Completed below |
+@@ -240,6 +244,17 @@ completions and the correction marked with its ids (A2 to A12).
+   (blob `c84528c4...`). So v1 passes it.
+ - R4's repair therefore rests on the real SIGKILL exercise (§3), which cannot run inside a runner
+   session (U3 UNKNOWN). This agrees with the runner Reviewer's F6: R4's reattach has no test.
++- **The same Reviewer rated "no duplicate execution after restart" UNKNOWN** (B1). This is check
++  U2-4 of `research/review/c05/runner/REVIEW.md`, line 39.
++  - It reproduced F8 (low, lines 128 to 134): a kill between the watchdog's spawn and the save of
++    the agent's pid leaves a live agent that the resumed runner does not wait for.
++  - That window is a gap in R4's repair itself.
++  - The SIGKILL exercise does not cover it: it killed the runner while the agent ran (§3, line 60).
++  - The session 3 addendum names F5, F3, F6 and F7, but not F8.
++- **The Outcome's claim, too** (lines 3 and 4, "each repair has a test that runner v1 fails"), does
++  not hold for R4 or for R2's tag retry (B2).
++  - The Reviewer's U1-test is FAIL: the R4 and R2b mutants survive (`REVIEW.md` line 35).
++  - Its U7 says the claim is "not reproduced for R4 and the R2 retry (F6, F7)" (line 51).
+ 
+ **Field 5.** The commands in `research/experiments/EXP-0051-runner-recovery.md`:
+ 
+@@ -264,7 +279,8 @@ $ python3 -m research.experiments.exp_0051_sandbox_probe --out research/experime
+   `python3 -m unittest discover -s tests -t .`.
+ 
+ **Field 6.** sha256 at `2fa5041`, from `git show 2fa5041:<path> | shasum -a 256`.
+-`git diff --stat HEAD -- <these paths>` printed no change to any of them in the working tree (A12).
++`git diff --stat HEAD --` over exactly these paths printed nothing, so none of them differs in the
++working tree (A12, B4; `addenda_facts.txt`).
+ 
+ | File | sha256 |
+ |---|---|
+diff --git a/tmp/claude-501/c05s07-fixcheck.XX8JD3/reports/RESEARCH_INTEGRITY_RECONCILIATION.md b/reports/RESEARCH_INTEGRITY_RECONCILIATION.md
+index cbdb2b4..5a27dcc 100644
+--- a/tmp/claude-501/c05s07-fixcheck.XX8JD3/reports/RESEARCH_INTEGRITY_RECONCILIATION.md
++++ b/reports/RESEARCH_INTEGRITY_RECONCILIATION.md
+@@ -137,7 +137,7 @@ rules as of the preflight; it stays as written. Changes and additions since:
+ 10. **GitHub commit and push status:** committed and pushed by the runner at the end of session 4;
+     not yet verified when this was written.
+ 
+-## Addendum, 2026-11-06: fields 9 and 10 (added by runner session 7; the text above is unchanged)
++## Addendum, 2026-11-06: fields 6, 9 and 10 (added by runner session 7; the text above is unchanged)
+ 
+ Session 7 checked §5 against taskbook §14 (lines 989 to 998): all ten fields are present. A fresh
+ fact-check of this addendum's first text (`research/review/c05/session07-addenda-check/FINDINGS.md`)

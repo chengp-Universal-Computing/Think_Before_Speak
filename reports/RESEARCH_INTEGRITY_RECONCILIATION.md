@@ -136,3 +136,24 @@ rules as of the preflight; it stays as written. Changes and additions since:
 9. **Reviewer decision:** PENDING (independent_review phase).
 10. **GitHub commit and push status:** committed and pushed by the runner at the end of session 4;
     not yet verified when this was written.
+
+## Addendum, 2026-11-06: fields 6, 9 and 10 (added by runner session 7; the text above is unchanged)
+
+Session 7 checked §5 against taskbook §14 (lines 989 to 998): all ten fields are present. A fresh
+fact-check of this addendum's first text (`research/review/c05/session07-addenda-check/FINDINGS.md`)
+asked for the two changes marked A13 and A14. A check of that revision
+(`research/review/c05/session07-fixcheck/FINDINGS_addenda.md`) asked for the heading to name
+field 6 too (B10), and a third check for this mention of the second (C8).
+- **Field 6, in part by the other addenda's standard** (A13). §5 gives only 16-digit prefixes, and
+  only for `pool.json`. The full sha256 values, printed by session 7 with
+  `git show <commit>:research/candidates/pool.json | shasum -a 256`:
+  - at `13062db`: `c882263ace3a06fb1d33e90dff83f43fd6e21cfc96034dad7c33e845be54577d`;
+  - at `dad4d48`: `bfb53c403708b7769db6cf88f29b22dd3ed984465e7178dc02e6954f9eb5d745`, unchanged at
+    `2fa5041`.
+- **Field 10, now checked.** `git log` gives `dad4d48` ("Cycle 05 session 4: D-02 in pool
+  (AUDIT-0002), integrity reconciliation, context selection proposal") as the only commit of this
+  file. The runner's log has, at line 22, "[2026-11-06T08:34:45Z] pushed: session 4: remote
+  dev/tbs-stabilization-cycle-05 = dad4d48ce0 (verified)" (`orchestrator/state/runner/runner.log`).
+- **Field 9** stays PENDING: the independent_review phase starts at 13:04:01Z.
+- **This addendum** is to be committed and pushed by the runner at the end of session 7. That was
+  not verified when this was written (A14).
