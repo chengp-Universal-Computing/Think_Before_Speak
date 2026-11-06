@@ -385,3 +385,33 @@ class Controls(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UnexpectedErrors(Base):
+    def test_one_error_is_recorded_recovered_and_the_run_goes_on(self):
+        calls = {"n": 0}
+
+        def flaky(repo, changed, h, champion):
+            calls["n"] += 1
+            if calls["n"] == 2:
+                raise OSError("a transient failure in the gate process")
+            return gates_ok(repo, changed, h, champion)
+        r, agent = self.make(gate_fn=flaky, cycles=1, cycle_hours=6)
+        r.init()
+        self.assertEqual(r.run(), "completed")
+        self.assertEqual(len([e for e in r.state["events"] if e["kind"] == "runner_error"]), 1)
+        nums = [s["n"] for s in r.state["sessions"]]
+        self.assertEqual(len(nums), len(set(nums)))
+        self.assertEqual(agent.calls, len(nums), "the interrupted session was finished, not repeated")
+        self.assertTrue(all(s.get("integrated") == "committed" for s in r.state["sessions"]))
+        self.assertEqual(git(self.remote, "rev-parse", f"refs/heads/{BRANCH}"), git(self.repo, "rev-parse", "HEAD"))
+
+    def test_repeated_errors_stop_the_run_cleanly(self):
+        def broken(repo, changed, h, champion):
+            raise OSError("the gate process cannot start")
+        r, agent = self.make(gate_fn=broken, cycles=1, cycle_hours=6, max_runner_errors=3)
+        r.init()
+        self.assertEqual(r.run(), "stopped_error")
+        self.assertEqual(len([e for e in r.state["events"] if e["kind"] == "runner_error"]), 3)
+        self.assertEqual(agent.calls, 1, "no new session while the first one cannot be integrated")
+        self.assertIsNotNone(r.state["inflight"], "the session stays recorded for a later run")

@@ -53,6 +53,7 @@ import subprocess
 import sys
 import tarfile
 import io
+import traceback
 import uuid
 from dataclasses import dataclass, field
 from fnmatch import fnmatch
@@ -110,6 +111,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "heartbeat_gap_seconds": 600,
     "heartbeat_save_seconds": 60,
     "max_restarts": 6,
+    "max_runner_errors": 3,        # consecutive unexpected errors before the runner stops cleanly
     "push_retries": 4,
     "final_push_attempts": 6,
     "final_push_backoff_seconds": 30,
@@ -487,12 +489,21 @@ class Runner:
             if self.state["current_cycle"] == 0:
                 self.state["current_cycle"] = k
                 self._start_cycle(k)
+            if self.state.get("inflight"):  # a session an unexpected error interrupted
+                if not self._guard(self._recover_inflight):
+                    return self.state["status"]
+                continue
             # close every cycle whose window has passed (several, after long downtime)
             while self.state["current_cycle"] < k:
-                self.checkpoint_cycle(self.state["current_cycle"])
+                if not self._guard(self.checkpoint_cycle, self.state["current_cycle"]):
+                    return self.state["status"]
+                if not self.state["cycles"].get(str(self.state["current_cycle"]), {}).get("checkpointed"):
+                    break  # the error path backed off; try the checkpoint again on the next pass
                 self.state["current_cycle"] += 1
                 if self.state["current_cycle"] <= self.cfg["cycles"]:
                     self._start_cycle(self.state["current_cycle"])
+            if self.state["current_cycle"] < k:
+                continue
             if now >= self.state["ends_at"] or k > self.cfg["cycles"]:
                 return self._complete("the authorized window ended; no further sessions will start")
             finish = self._finish_request()
@@ -529,9 +540,36 @@ class Runner:
             if remaining_cycle < self.cfg["min_session_minutes"] * 60:
                 self._sleep(max(1.0, remaining_cycle))  # too little time for a session
                 continue
-            self._one_session(k, min(self.cfg["session_timeout_minutes"] * 60, remaining_cycle,
-                                     self.state["ends_at"] - now))
+            if not self._guard(self._one_session, k, min(self.cfg["session_timeout_minutes"] * 60, remaining_cycle,
+                                                         self.state["ends_at"] - now)):
+                return self.state["status"]
             it += 1
+
+    def _guard(self, fn, *args) -> bool:
+        """Run one step; an unexpected error is recorded, backed off and retried on the next pass, and
+        after ``max_runner_errors`` in a row the runner stops cleanly. RunnerError (a safety refusal)
+        and BaseException (a kill) are never caught. Returns False when the loop must return."""
+        try:
+            fn(*args)
+            self.state["runner_errors"] = 0
+            return True
+        except RunnerError:
+            raise
+        except Exception as ex:
+            n = self.state.get("runner_errors", 0) + 1
+            self.state["runner_errors"] = n
+            self._event("runner_error", f"{fn.__name__}: {type(ex).__name__}: {str(ex)[:300]}",
+                        traceback=traceback.format_exc()[-3000:])
+            if n >= int(self.cfg.get("max_runner_errors") or 3):
+                self.state["status"] = "stopped_error"
+                self._event("stopped_error", f"{n} unexpected errors in a row; stopping cleanly (state kept)")
+                try:
+                    self._deliver()
+                except Exception:  # never mask the stop
+                    pass
+                return False
+            self._sleep(float(self.cfg["failure_backoff_seconds"]))
+            return True
 
     def _deliver(self) -> bool:
         """Final delivery: retry what is pending, record the outcome in the state (E9)."""
@@ -866,9 +904,12 @@ class Runner:
         snap = self._snapshot()
         env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH",)}
         env["PYTHONDONTWRITEBYTECODE"] = "1"
-        cp = subprocess.run([sys.executable, "-c", GATE_SNIPPET, str(snap), str(self.paths.repo), json.dumps(changed),
-                             self.state.get("trusted_manifest_hash") or "", json.dumps(self.champion())],
-                            cwd=self.paths.repo, capture_output=True, text=True, env=env, timeout=1800)
+        try:
+            cp = subprocess.run([sys.executable, "-c", GATE_SNIPPET, str(snap), str(self.paths.repo), json.dumps(changed),
+                                 self.state.get("trusted_manifest_hash") or "", json.dumps(self.champion())],
+                                cwd=self.paths.repo, capture_output=True, text=True, env=env, timeout=1800)
+        except subprocess.TimeoutExpired:
+            return _GateReport([_GateResult("trusted_gate_process", False, "the trusted gates timed out after 1800 s")])
         line = next((l for l in cp.stdout.splitlines() if l.startswith("TBS_GATES_JSON ")), None)
         if cp.returncode != 0 or line is None:
             return _GateReport([_GateResult("trusted_gate_process", False,
@@ -1217,7 +1258,7 @@ def main(argv: list[str] | None = None) -> int:
                 print("error: the remote is behind (pending pushes); run `python -m orchestrator run` again to "
                       "retry, or check the network and credentials", file=sys.stderr)
                 return 4
-            if out in ("usage_unknown", "stopped_restart_limit"):
+            if out in ("usage_unknown", "stopped_restart_limit", "stopped_error"):
                 return 5
         elif a.cmd == "status":
             print(json.dumps(runner.status(), indent=2, default=str))
