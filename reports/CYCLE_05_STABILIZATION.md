@@ -123,7 +123,46 @@ recorded in their result files. The final figure for the preflight session is re
 
 ## Launch
 
-LAUNCH_BLOCK
+Preflight at 2026-11-06T06:27:52Z (`python3 -m orchestrator.preflight --config orchestrator/config.cycle05.json`;
+record `orchestrator/state/runner/preflight.json`, git-ignored): **all nine mandatory gates PASS**.
+
+| Gate | Outcome | Evidence |
+|---|---|---|
+| 1 permissions | PASS | probe 20/20 PASS; same profile as the runner's: True; command problems: []; agent_sandbox: True |
+| 2 accounting | PASS | Ran 31 tests in 3.061s |  | OK; usage_policy stop |
+| 3 crash resume | PASS | 8/8 crash verdicts PASS; evidence code == current code: True |
+| 4 orphans | PASS | 2/2 orphan verdicts PASS; agent tests: Ran 6 tests in 1.665s |  | OK |
+| 5 delivery | PASS | 4/4 delivery verdicts PASS; origin/dev/tbs-stabilization-cycle-05 61030480da == HEAD 61030480da: True |
+| 6 configuration | PASS | config config.cycle05.json: mismatches none |
+| 7 no next cycle | PASS | cycles 1; Ran 1 test in 6.249s |  | OK |
+| 8 authentication | PASS | ANTHROPIC_API_KEY set: False; allow_api_key: False; probe apiKeySource: none; claude --version: 2.1.319 (Claude Code) |
+| 9 record | PASS | tree clean: True; HEAD 61030480da5485dfd89646f47573effcc1fde4fc pushed: True |
+
+**Launch record** (`python3 -m orchestrator --config orchestrator/config.cycle05.json init`, then
+`python3 -m orchestrator.supervisor install`):
+
+| Item | Value |
+|---|---|
+| Run | `run-28617b6b` |
+| Cycle start (runner `init`) | **2026-11-06T06:28:01Z** |
+| Absolute deadline | **2026-11-06T18:28:01Z** (12.0 h; pauses never extend it) |
+| Starting commit (the trusted commit) | `61030480da5485dfd89646f47573effcc1fde4fc` |
+| Configuration | `orchestrator/config.cycle05.json`, sha256 `a2bfd814bbf985a6da6ba3142edc3bf814c4814b2c778e0e70d71b630bf0e9cc`; runner config hash `c1d024a8e0ce267778375662df58b76304e2005279fc17dbf3be9b22c48765fd` |
+| Trusted manifest hash | `111c36fa807db5b94126639e4541299f8d651ef198e2a6efab1f7ee16766ab68` |
+| Supervisor | `launchd gui/501/com.univcompute.tbs.cycle05` (plist `/Users/user/Library/LaunchAgents/com.univcompute.tbs.cycle05.plist`); the pid is recorded in `orchestrator/state/runner/launch.json` after install |
+| Log | `orchestrator/state/runner/runner.log` |
+| State | `orchestrator/state/runner/run_state.json`; agent logs `orchestrator/state/runner/agent/`; usage `orchestrator/token_ledger/usage-run-28617b6b.jsonl` |
+
+Commands (from `/Users/user/Think_Before_Speak`):
+
+```bash
+python3 -m orchestrator.supervisor status      # launchd job state and pid, plus the runner's status
+tail -f orchestrator/state/runner/runner.log   # follow the runner
+python3 -m orchestrator.supervisor stop        # graceful: stop after the current session
+python3 -m orchestrator.supervisor stop-now    # SIGTERM: end the agent's turn, integrate it, exit
+python3 -m orchestrator.supervisor uninstall   # after the run has ended
+```
+
 
 ## Acceptance matrix
 
