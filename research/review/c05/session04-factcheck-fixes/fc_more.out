@@ -1,0 +1,79 @@
+== grep HEAD for registered threshold on P1
+research/review/c05/values-0.3-followup/REVIEW.md 120 questions. (b) The F2 row (line 96) says "no registered threshold on P1 exists", but the pre-launch review only
+research/review/c05/values-0.3-followup/REVIEW.md 121 says "I found no registered threshold on P1 (searched `governance/`, `research/hypotheses`, `research/decisions`,
+research/review/c05/values-0.3/REVIEW.md 22 **F2 (medium): P1 now fails on 60 packets.** EXP-0046's frozen `check_case` on the 810 packets gives P1 810 and P2 479 for 0.2, against P1 750 and P2 539 for 0.3. All 60 P1 failures are in separator_key or separator_json, because P1's matcher does not recognise escaped values. This matches EXP-0049 
+reports/VALUES_02_SECURITY_REVIEW.md 96 | F2 | medium | EXP-0046's frozen P1 does not recognise escaped values, so 0.3 fails P1 on 60 of 810 packets (0.2: 0); P1 itself is unchanged and no registered threshold on P1 exists |
+== values follow-up F4 in review files
+research/review/c05/values-0.3-followup/REVIEW.md 35 | V2 | F1 to F5 carried over: substance, severity, disposition | `report_text_checks.py` → `report_text_checks.out` (part A); report lines 93-131; pre-launch REVIEW.md lines 20-28 | Severities match (medium, medium, low, low, low at report lines 95-99, against review lines 20, 22, 24, 26 and 28), an
+research/review/c05/values-0.3-followup/REVIEW.md 74 | 8 | "one decision is the founder's (§9)" | wording | §9 lists four items (finding F4) |
+research/review/c05/values-0.3-followup/REVIEW.md 85 **F1 (low): the report gives no disposition for the pre-launch findings F3, F4 and F5.** The brief (V2) asks
+research/review/c05/values-0.3-followup/REVIEW.md 86 that each finding carry one: fixed, open, or a founder decision. F1 and F2 have one (§9 items 2 and 1). F3, F4
+research/review/c05/values-0.3-followup/REVIEW.md 88 accepted, or go to the founder. F4's overclaim ("so none can reorder or hide part of a key or value written as
+research/review/c05/values-0.3-followup/REVIEW.md 94 docstring overclaims in the frozen file; corrected only in a later version" for F4. Or move them into §9 for the
+research/review/c05/values-0.3-followup/REVIEW.md 119 **F4 (low): wording.** (a) Line 8 says "one decision is the founder's (§9)", but §9 asks the founder four
+research/review/c05/values-0.3/REVIEW.md 26 **F4 (low): the docstring overclaims.** It says escaping means no character can "hide part of a key". That holds for Cf only. Invisible characters in other categories stay raw inside tokens: U+034F, U+FE0F and U+E0100 (Mn), and U+3164 and U+115F (Lo), for example in the key `"k:\u3164"`. No line is 
+== diffstat
+ orchestrator/token_ledger/usage-run-28617b6b.jsonl |  1 +
+ reports/CYCLE_05_STABILIZATION.md                  | 38 ++++++++++++++++++++++
+ reports/INDEPENDENT_REVIEW_C05.md                  |  8 +++++
+ reports/VALUES_02_SECURITY_REVIEW.md               | 12 +++++++
+ research/candidates/pool.json                      |  3 +-
+ 5 files changed, 61 insertions(+), 1 deletion(-)
+
+== IR diff (first 30 lines)
+diff --git a/reports/INDEPENDENT_REVIEW_C05.md b/reports/INDEPENDENT_REVIEW_C05.md
+index 06e863f..ae6375d 100644
+--- a/reports/INDEPENDENT_REVIEW_C05.md
++++ b/reports/INDEPENDENT_REVIEW_C05.md
+@@ -392,0 +393,8 @@ Session 3 applied all nine corrections. Findings: `research/review/c05/session03
++
++## Note, 2026-11-06 (added by runner session 4; the text above is unchanged)
++
++- The item "Still open" above (line 372) is done: values 0.2's registry entry records D-02 in an
++  appended note, with no status step (`research/candidates/AUDIT-0002-values-0.2.md`).
++- Written by session 4 and fact-checked by fresh contexts, but **not yet reviewed**:
++  `reports/RESEARCH_INTEGRITY_RECONCILIATION.md`, `research/proposals/CONTEXT_SELECTION_VNEXT.md` and
++  AUDIT-0002. They join the list above for the independent_review phase.
+
+== C05:250 | G07 Browser Extension | the headless Chrome 156 record reviewed (J5a PASS: a real browser, 7 of 7 steps, with the approximations listed); the re-run was blocked by the sandbox (J5b UNKNOWN); a physical toolbar click, the real shortcut, chat sites and other browsers never tested | PASS for the automated headless steps (not reproduced); the rest UNKNOWN |
+== IR 14-19, 214-226
+14 source) on its own clean copies and got the same output. The most serious: the trusted gates can be forged by files a
+15 session may write (sandbox F1, F3), and gating runs agent-written code with the runner's
+16 unsandboxed privileges (sandbox F2). None of the high findings was found to have affected this
+17 run's results: the live ledger and EXP-0050 do not use the broken resume form, the live relaunch came
+18 before the double-counting threshold, and no planted file was found in the working tree. Two lower
+19 findings did occur live: runner F3 (sessions 1 and 2 committed and pushed as "verified progress") and
+214   §2); F9 (the preflight's profile comparison ignores the read-deny list and the file-tool rules).
+215 
+216 **Session 3's check of the real tree (not part of the review).** Because F1 and F3 would let a session
+217 forge the gates of this very run, session 3 checked the working tree at 07:17Z
+218 (`research/experiments/C05/session03/pyc_and_shadow_check.py`, `.out`): no root-level file shadows a
+219 standard-library module (root-level Python names: `gates`, `orchestrator`, `research`, `tbs`,
+220 `tests`), and of 314 cached `.pyc` files, 0 hold code that differs from a fresh compile of their
+221 source under a header Python would accept (3 are stale caches that Python would recompile). A
+222 positive control on a copy with a planted `.pyc` and a root `json.py` flagged both
+223 (`pyc_check_control.py`, `.out`). `git status` showed no change under `tests/`, `tbs/`,
+224 `research/benchmarks/`, `gates/` or `orchestrator/` other than the runner's own ledger
+225 (`gated_paths_status.txt`). So no planted file was found in this run at 07:18Z; the defect remains
+226 open until the founder changes the runner and gates.
+== cycles 1-20
+1 {
+2   "5": {
+3     "title": "Cycle 05: Stabilization & Research Integrity (the one authorized 12-hour cycle)",
+4     "directive": "docs/directives/v3.1-cycle05.md and docs/directives/v3.1-cycle05-launch.md; decisions in gov
+5     "done_before_launch_by_the_attended_preflight_session": [
+6       "Historical refs verified; branch dev/tbs-stabilization-cycle-05 pushed; baseline 1,385 tests and 5 gate
+7       "Usage ledger v2 (orchestrator/usage_ledger.py, usage_sources.py) with the taskbook's test cases (tests/
+8       "Runner v2: R1 to R5, E6, E7, E9 repaired; watchdog; fail-closed budget; trusted gate snapshot; sandbox 
+9       "Values 0.3 candidate fixing REV-0006 F1 on branch candidate/values-0.3-f1 (EXP-0049), not promoted; an 
+10       "JavaScript parity under Node 24 and jsc (415/415), extension packaging, headless Chrome smoke test (rep
+11       "Governance package: governance/PIN_PROPOSAL_C05.md, PROTOCOL_D1_D8_REVIEW.md, GATES_AND_DATA_INVENTORY.
+12     ],
+13     "objectives": [
+14       "Independent review, in fresh Reviewer contexts working from clean copies, of: the usage ledger v2 and t
+15       "reports/TOKEN_LEDGER_AUDIT.md, reports/RUNNER_RECOVERY_AUDIT.md, reports/VALUES_02_SECURITY_REVIEW.md (
+16       "Linker v2's registry correction: append the pool steps scored and rejected (rejected for promotion, D-0
+17       "research/proposals/CONTEXT_SELECTION_VNEXT.md and research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md
+18       "Keep the acceptance matrix (taskbook section 13) current in reports/CYCLE_05_STABILIZATION.md; the last
+19     ],
+20     "boundaries": [

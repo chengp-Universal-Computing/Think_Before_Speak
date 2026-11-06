@@ -1,0 +1,282 @@
+=== docs/directives/v3.1-cycle05.md (clean, 1145 newline lines)
+--- 171-240
+171: # 2. Historical Baseline and Git Preservation
+172: 
+173: Before modifying code, inspect the existing repository.
+174: 
+175: Verify the reported references:
+176: 
+177: - `dev/tbs-autonomous-research`
+178: - `dde1634`
+179: - `d550233`
+180: - `tbs-cycle-04`
+181: - Existing GitHub remote
+182: 
+183: Do not assume the report's references are accurate without checking Git.
+184: 
+185: ## Mandatory initial inspection
+186: 
+187: Execute the equivalent of:
+188: 
+189: - `git status --short --branch`
+190: - `git remote -v`
+191: - `git fetch origin --tags`
+192: - `git log --oneline --decorate -15`
+193: - `git rev-parse HEAD`
+194: - `git ls-remote --heads origin`
+195: 
+196: Inspect any existing `CLAUDE.md`, development instructions, run configuration, test infrastructure, and research logs.
+197: 
+198: If the working tree contains uncommitted changes, preserve and investigate them before continuing.
+199: 
+200: Do not discard another process's work.
+201: 
+202: ## Development branch
+203: 
+204: Create a dedicated stabilization branch derived from the verified historical development baseline.
+205: 
+206: Suggested name:
+207: 
+208: `dev/tbs-stabilization-cycle-05`
+209: 
+210: Use separate Git worktrees or branches for risky candidate changes.
+211: 
+212: Do not force-push.
+213: 
+214: Do not rewrite historical commits.
+215: 
+216: Do not move existing historical tags.
+217: 
+218: Do not alter historical experimental inputs, raw outputs, or accepted checkpoint records.
+219: 
+220: Corrections must be added as new records, not silently substituted for previous records.
+221: 
+222: ## GitHub Continuous Delivery
+223: 
+224: The existing connected GitHub repository is the authoritative remote.
+225: 
+226: After each meaningful, testable unit of work:
+227: 
+228: 1. Review the changed files.
+229: 2. Run relevant checks.
+230: 3. Confirm no credentials or sensitive data are included.
+231: 4. Commit with a descriptive message.
+232: 5. Push to the appropriate development branch.
+233: 6. Verify that the remote contains the expected commit.
+234: 
+235: A local commit without verified remote acknowledgement is not a successful push.
+236: 
+237: If pushing fails, preserve the local commit and retry safely.
+238: 
+239: Never force-push to conceal divergence.
+240: 
+--- 444-502
+444: # 5. Priority P0 — Repair Values 0.2 F1 Defect
+445: 
+446: A high-severity defect was reported in Values 0.2.
+447: 
+448: The issue involves line separators within keys or JSON values potentially producing forged records in the rendered representation.
+449: 
+450: Treat this as a serialization and parser integrity problem.
+451: 
+452: ## Required actions
+453: 
+454: 1. Locate the exact reported F1 reproduction.
+455: 2. Preserve the original failing input.
+456: 3. Reproduce the failure before patching.
+457: 4. Analyze the parsing and escaping boundary.
+458: 5. Design a canonical encoding or escaping strategy.
+459: 6. Fix the vulnerability in an isolated candidate.
+460: 7. Add regression and adversarial tests.
+461: 8. Have an independent Reviewer evaluate the fix.
+462: 
+463: Test at least:
+464: 
+465: - Newline characters
+466: - Carriage returns
+467: - CRLF
+468: - Embedded separators
+469: - Unusual Unicode line separators
+470: - Escaped JSON strings
+471: - Malicious property names
+472: - Nested structures
+473: - Empty values
+474: - Long values
+475: - Encoding and decoding round trips
+476: 
+477: The precise valid input domain must be defined by the protocol.
+478: 
+479: Do not solve the issue by silently discarding legal input data.
+480: 
+481: ## Preserve Earlier Findings
+482: 
+483: Maintain EXP-0041, EXP-0042, EXP-0046, and REV-0006 historical evidence.
+484: 
+485: Do not alter the earlier reported 22% token savings measurement.
+486: 
+487: A successful security fix is not proof that the earlier token-saving result remains valid.
+488: 
+489: Remeasure compression after the fix.
+490: 
+491: ## Promotion Policy
+492: 
+493: Even after passing all technical tests:
+494: 
+495: **Values 0.2 remains NOT APPROVED FOR PROMOTION.**
+496: 
+497: Create a promotion review proposal for human approval.
+498: 
+499: Do not merge it into the stable protocol automatically.
+500: 
+501: ---
+502: 
+--- 544-613
+544: # 7. Priority P1 — Trusted Gates and Human Approval
+545: 
+546: The existing research contains proposed protocol decisions and evaluation rules that have not received founder approval.
+547: 
+548: These must be reviewed before being treated as authoritative.
+549: 
+550: ## Prepare a Human Review Package
+551: 
+552: Produce a document containing:
+553: 
+554: - Current Gate definitions
+555: - Trusted evaluator entrypoints
+556: - Existing benchmark dataset inventory
+557: - Dataset hashes
+558: - Benchmark registration history
+559: - Proposed protocol defaults D1–D8
+560: - Previously rejected protocol cases
+561: - Relevant ADR-0004/0005/0006 provisions
+562: - Known evaluation limitations
+563: - Proposed fixes requiring Gate modifications
+564: 
+565: For each D1–D8 item, include:
+566: 
+567: 1. Original wording
+568: 2. Practical meaning
+569: 3. Alternatives
+570: 4. Compatibility impact
+571: 5. Risks
+572: 6. Recommended decision
+573: 
+574: Do not guess the content of D1–D8 from their identifiers.
+575: 
+576: Retrieve their actual definitions from the repository.
+577: 
+578: ## Separate Three Types of Records
+579: 
+580: ### Historical record
+581: 
+582: What the first 48-hour run actually did.
+583: 
+584: Historical execution can be acknowledged without endorsing every design choice.
+585: 
+586: ### Proposed rule
+587: 
+588: A future evaluation or protocol decision awaiting human approval.
+589: 
+590: ### Approved rule
+591: 
+592: An explicitly reviewed and accepted rule with recorded provenance.
+593: 
+594: Never automatically convert a proposed rule into an approved one.
+595: 
+596: ## Gate Pinning
+597: 
+598: Inspect `python -m gates pin` and its actual behavior.
+599: 
+600: Prepare a proposal identifying exactly which files and hashes would be frozen.
+601: 
+602: The human operator must review this proposal and authorize the pin.
+603: 
+604: Do not execute the human-controlled pin on the operator's behalf without that approval.
+605: 
+606: A candidate Developer Agent must not be capable of replacing frozen test cases or evaluator logic.
+607: 
+608: Changes to trusted evaluation infrastructure require a separate governance change, independent review, and new approval record.
+609: 
+610: Historical benchmarks must continue to be reproducible against their original definitions.
+611: 
+612: ---
+613: 
+--- 678-706
+678: # 9. Correct Historical Candidate Status
+679: 
+680: Inspect the candidate registry.
+681: 
+682: Verify that the reported Linker v2 experiment corresponds to the correct commit, evaluation inputs, and experimental configuration.
+683: 
+684: Add a new audit record showing:
+685: 
+686: - Candidate identity
+687: - Original registered criteria
+688: - Measured outcomes
+689: - Failed criteria
+690: - Historical decision
+691: - Current promotion status
+692: 
+693: The current Linker v2 candidate should be marked:
+694: 
+695: **SCORED — REJECTED FOR PROMOTION**
+696: 
+697: Do not delete the candidate.
+698: 
+699: Do not change the original experiment measurements.
+700: 
+701: Do not revise the historical threshold to transform failure into success.
+702: 
+703: If any previous candidate status was misrecorded, append a correction with an explicit link to the original record.
+704: 
+705: ---
+706: 
+--- 969-1015
+969: # 14. Required Reports and Artifacts
+970: 
+971: Use existing repository conventions where possible.
+972: 
+973: Suggested deliverables:
+974: 
+975: - `reports/CYCLE_05_STABILIZATION.md`
+976: - `reports/RESEARCH_INTEGRITY_RECONCILIATION.md`
+977: - `reports/TOKEN_LEDGER_AUDIT.md`
+978: - `reports/RUNNER_RECOVERY_AUDIT.md`
+979: - `reports/VALUES_02_SECURITY_REVIEW.md`
+980: - `reports/JS_BROWSER_VALIDATION.md`
+981: - `reports/INDEPENDENT_REVIEW_C05.md`
+982: - `governance/PIN_PROPOSAL_C05.md`
+983: - `governance/PROTOCOL_D1_D8_REVIEW.md`
+984: - `research/proposals/CONTEXT_SELECTION_VNEXT.md`
+985: - `research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md`
+986: 
+987: For each completed repair, include:
+988: 
+989: 1. Original failure
+990: 2. Root cause
+991: 3. Relevant source commit
+992: 4. Proposed change
+993: 5. Verification commands
+994: 6. Test inputs and hashes
+995: 7. Observed results
+996: 8. Remaining limitations
+997: 9. Reviewer decision
+998: 10. GitHub commit and push status
+999: 
+1000: Keep raw historical evidence immutable.
+1001: 
+1002: Store large experimental files outside Git when necessary, with reproducible references and hashes.
+1003: 
+1004: The final report must distinguish:
+1005: 
+1006: - Implemented
+1007: - Tested
+1008: - Independently Reviewed
+1009: - Human Approved
+1010: - Pending
+1011: - Failed
+1012: - Unknown
+1013: 
+1014: ---
+1015: 
+

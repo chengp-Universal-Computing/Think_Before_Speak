@@ -176,3 +176,15 @@ mentions D-02; an appended pool step recording D-02 (as AUDIT-0001 did for Linke
 which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
 (`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
 end of session 3. Values 0.3 itself stays on `candidate/values-0.3-f1` (`a6f6d64`), not merged and not promoted.
+
+## Addendum, 2026-11-06: the registry records D-02 (added by runner session 4; the text above is unchanged)
+
+The item the session 3 addendum left open (follow-up finding F5) is done: values 0.2's entry in
+`research/candidates/pool.json` has a dated note appended to its `next` list. The note says that the
+founder's decision D-02 answers the Cycle 3 promotion proposal (first written in `1581a0f`): values
+0.2 is **NOT APPROVED FOR PROMOTION**. No status step was added, so the status stays `scored`,
+because D-02 freezes promotion and does not reject the candidate. The correction record, with the
+original line and the checks, is `research/candidates/AUDIT-0002-values-0.2.md`.
+`python3 -m research.pool check` reports `ok: 8 candidates, 0 problems` after the change, and a
+structural check finds the change append-only (`research/experiments/C05/session04/`). Not yet
+independently reviewed.

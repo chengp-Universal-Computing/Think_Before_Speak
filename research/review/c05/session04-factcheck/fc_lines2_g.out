@@ -1,0 +1,179 @@
+=== governance/GATES_AND_DATA_INVENTORY.md (clean, 342 newline lines)
+--- 36-58
+36:   their files today (`python3 -m research.frozen check`: `ok: 240 entries, 0 problems`).
+37: 
+38: ## 1. The five gates
+39: 
+40: All five are in `gates/gates.py` and run in this order by `run_gates` (lines 164-172), from the
+41: runner after each session (`orchestrator/runner.py:428-432`) and from `python3 -m gates check`.
+42: 
+43: | Gate | Function | What it checks | Data it reads | Thresholds |
+44: |---|---|---|---|---|
+45: | `evaluator_integrity` | `gate_integrity` (93-112) | The manifest exists; its sha256 equals the expected hash when one is given; every listed file has its pinned sha256; every `PROTECTED` path is listed. | `gates/TRUSTED_MANIFEST.json` and the 7 files it lists. | Exact sha256. Expected hash: the run state's `trusted_manifest_hash` (runner) or `None` (`gates check`). |
+46: | `no_secrets` | `gate_secrets` (127-143) | Changed files only: secret-like file names, and six secret patterns (`anthropic_key`, `openai_key`, `aws_access_key`, `github_token`, `private_key`, `slack_token`). | The changed files. | Files over `MAX_FILE_BYTES` are skipped (the next gate fails them). |
+47: | `file_size` | `gate_file_size` (146-149) | No changed file is larger than the limit. | The changed files. | `MAX_FILE_BYTES = 1_000_000`. |
+48: | `unit_tests` | `gate_tests` (115-124) | `python -m unittest discover -s tests -t .` exits 0. | `tests/` as found in the working tree (only `tests/test_gates.py` is pinned). | 900 s timeout. |
+49: | `benchmark_non_regression` | `gate_benchmark` (152-161) | `python -m research.benchmarks.elicitation_bench --json` runs, and its F1 is not below the champion's. | `research/benchmarks/elicitation_bench.py`, `research/benchmarks/data/elicitation_v1.jsonl`, `tbs/elicitation.py` (the code under test), `orchestrator/checkpoints/champion.json` (F1 0.9388, `elicitation_v1`). | `REGRESSION_TOLERANCE = 0.0` with a 1e-9 slack; 300 s timeout; passes when there is no champion. |
+50: 
+51: > "REGRESSION_TOLERANCE = 0.0  # candidate F1 must be >= champion F1" — gates/gates.py:34
+52: 
+53: "Changed files" are the runner's `git` changes minus `commit_exclude` (`orchestrator/runner.py:437-439`),
+54: or `git status --porcelain -uall` for `gates check` (`gates/__main__.py:26-28`). The benchmark gate
+55: reads only `elicitation_v1.jsonl`; the pinned `elicitation_holdout_v1.jsonl` is not used by any gate.
+56: 
+57: ## 2. Trusted evaluator entrypoints
+58: 
+--- 286-350
+286: | G9 | A promotion's owner-approval reference must name a dated entry of `governance/FOUNDER_DECISIONS_C05.md` at a founder-signed commit; pin `research/pool.py` | any string passes today (`research/pool.py:270-271`) | **requires a human-approved gate change** (pool rules under a pin) |
+287: 
+288: Changes that need no gate edit, for completeness: fixing the cost checker's Cycle 4 tests (a test
+289: outside `gates/`, but its result feeds the `unit_tests` gate), and checker v1's mention-versus-use
+290: reading (a new checker version under the evaluator rule, never an in-place edit).
+291: 
+292: ## 8. Historical records, proposed rules and approved rules
+293: 
+294: Following `governance/FOUNDER_DECISIONS_C05.md` ("Three kinds of record"):
+295: 
+296: **Approved rules (a human decision is on record).**
+297: - D-01 to D-07, recorded as given in `governance/FOUNDER_DECISIONS_C05.md`. D-06 is the one about
+298:   this inventory: "Trusted gates, frozen datasets and protocol defaults need human review" and
+299:   candidate agents "may not silently modify frozen evaluators".
+300: - No gate, pin, dataset freeze or evaluator rule has a recorded human decision. The current
+301:   manifest predates the run (commit `a962713`, authored as `Claude <noreply@anthropic.com>`); it
+302:   is the trust anchor the runner used, but no owner approval of its contents is recorded.
+303: 
+304: **Proposed rules (awaiting a human decision).**
+305: - Everything in §7 (G1 to G9), the expanded protected set and the approval procedure of
+306:   `governance/PIN_PROPOSAL_C05.md`, and the mitigations M1 to M4 there.
+307: - ADR-0005 §3's evaluator rule and its "registry as a protected list"; ADR-0004's, ADR-0005's and
+308:   ADR-0006's provisions quoted in §5 (all three ADRs are proposed).
+309: - The pool's promotion preconditions as `research/pool.py` implements them.
+310: - The protocol's draft defaults (`governance/PROTOCOL_D1_D8_REVIEW.md`).
+311: 
+312: **Historical records (what the first 48-hour run did; kept as they are, not endorsed).**
+313: - The 7-file manifest and the runner's use of it during `run-976d7098`.
+314: - `research/frozen.json` and its 240 entries, the registrations of §4, the held-back batches and
+315:   their recorded outcomes, and every experiment record that relied on them.
+316: - The registered numbers of EXP-0024, EXP-0034 and EXP-0044, including those EXP-0047 showed to be
+317:   checker misses: they stay as recorded, and a corrected reading is a new record (ADR-0005 §4,
+318:   quoted in §5).
+319: 
+320: ## How the quotes were checked
+321: 
+322: A throwaway stdlib script in the session's scratchpad compared every `> "…" — path:line` line with
+323: the cited lines at `85dbf86` (whitespace collapsed, `\"` read as `"`). The table in §3 and the
+324: counts were generated by the committed inventory script.
+325: 
+326: ---
+327: 
+328: ## Addendum, 2026-11-06 (added by runner session 3; the text above, written at `85dbf86`, is unchanged)
+329: 
+330: **Status: PENDING.** No human decision is recorded in `governance/FOUNDER_DECISIONS_C05.md`.
+331: 
+332: The independent governance review passed this inventory's hashes and lists (G3:
+333: `research/review/c05/governance/REVIEW.md`). Its finding F1 applies here too: the runner references
+334: at lines 41 and 53 (`orchestrator/runner.py:428-432` and `:437-439`) are runner v1's lines at
+335: `85dbf86` and do not match the file at `bf3ad7f`. For each loophole's status at `bf3ad7f` see the
+336: addendum at the end of `governance/PIN_PROPOSAL_C05.md`. On G5 (line 282) in particular: runner v2
+337: runs the gates from a snapshot of the trusted commit, but **without** the `python3 -I` that G5 asks
+338: for (`orchestrator/runner.py:908`: `[sys.executable, "-c", GATE_SNIPPET, ...]` with `cwd` the
+339: repository). That gap is how the sandbox review's F1 forges the gates with a root-level `json.py`
+340: (`research/review/c05/sandbox/REVIEW.md`; reproduced in
+341: `research/experiments/C05/session03/verify_sandbox_F1_F3.out`). G5 still requires a human-approved
+342: gate and runner change.
+
+=== reports/JS_BROWSER_VALIDATION.md (clean, 354 newline lines)
+--- 1-20
+1: # JavaScript and browser validation of the extension prototype (Cycle 05)
+2: 
+3: **Run:** 2026-11-06, 04:51Z to 05:22Z (UTC), branch `c05/js-browser`, based on `85dbf86`. Machine:
+4: macOS 15.8.1 (24H32), x86_64. Raw logs: `research/experiments/C05/js/`.
+5: 
+6: **Full test suite:** `python3 -m unittest discover -s tests -t .` gave `Ran 1393 tests in
+7: 235.063s`, `OK (skipped=1)`, exit 0, from 05:17:43Z to 05:21:38Z. That is the baseline 1,385
+8: plus the 8 new packager tests; the skip is the opt-in JavaScript test. The suite ran before
+9: this line and `full_suite.txt` were added.
+10: 
+11: **In one paragraph.** For the first time, the extension's JavaScript ran:
+12: - the parity test passed under Node.js and under macOS JavaScriptCore (415/415 each);
+13: - the packaged extension ran in a real Google Chrome 156 (headless), driven over the DevTools
+14:   protocol against a local copy of `extension/test_page.html`. All 7 smoke-test steps passed.
+15: 
+16: That run is real browser evidence for Chrome 156 on macOS only. It does not cover:
+17: - a physical toolbar click or key press: the action was invoked with the protocol's
+18:   `Extensions.triggerAction`;
+19: - the Load unpacked file dialog;
+20: - the popup's look on screen;
+--- 128-142
+128:   det_v2p.js
+129:   generated/tbs_data.js
+130:   manifest.json
+131:   popup.css
+132:   popup.html
+133:   popup.js
+134: sha256 e9be8ad5e3bf2e1c0a5f759d9f3d8deafe1c1ad4378569128f1b67973387adf7  <OUT_DIR>/tbs-extension-0.1.0-experimental-unpublished.zip
+135: ```
+136: 
+137: - **Size.** 6 files, 76,170 bytes.
+138: - **Contents.** The files are the closure of manifest → popup HTML → module imports.
+139:   `INSTALL.md` and `test_page.html` stay out.
+140: - **Determinism.** Entries are stored uncompressed, in sorted order, with a fixed 1980-01-01
+141:   timestamp and mode 0644. Every build checked in this session had the sha256 above: two
+142:   command-line builds compared with `cmp`, a final build, and the builds inside smoke runs 2, 3
+--- 300-400
+300: scratch dir> --log <file.jsonl>`. It exits 0 only if all 7 steps pass. Read section 6's incident
+301: note first.
+302: 
+303: ## 8. Limitations
+304: 
+305: - Headless only: no visible toolbar, and no screenshot was taken.
+306: - The action ran through `Extensions.triggerAction`, a testing protocol method. Clicks and typing
+307:   went through the protocol's input pipeline, not the OS. The fixture saw them as `isTrusted`
+308:   true; the extension's own `input` event was false.
+309: - One machine, one Chrome build, one local fixture. The fixture is instrumented, and its
+310:   Enter-to-send imitates chat sites; it is not one.
+311: - The condensed "clarify first" instruction is still untested with any model (as the popup says).
+312:   This work tested only that the text is inserted.
+313: 
+314: ---
+315: 
+316: ## Addendum, 2026-11-06: independent review (added by runner session 3; the text above is unchanged)
+317: 
+318: **Reviewer decision (taskbook §14, field 9): UNKNOWN.** A fresh Reviewer on a clean copy of `bf3ad7f`
+319: (`research/review/c05/js-browser/REVIEW.md`; summary `reports/INDEPENDENT_REVIEW_C05.md`).
+320: 
+321: - **Reproduced (PASS):** Node.js v24.22.2 and jsc parity, `det_v2p parity: 415/415 equal` under both,
+322:   and the opt-in Python test (15 tests OK) (J1, J2); the parity test is a real case-by-case comparison
+323:   and a broken port fails it (J3); two package builds are byte-identical with sha256 `e9be8ad5…`, the
+324:   manifest is Manifest V3 with only `activeTab` and `scripting`, and nothing extra is packed (J4); the
+325:   Chrome record shows a real Chrome 156 (headless) loading the packaged extension and passing all 7
+326:   steps (J5a).
+327: - **Not reproduced (UNKNOWN):** the Chrome re-run (J5b): Chrome quit at startup (exit 21) because the
+328:   review's sandbox blocked its single-instance socket folder, its crash reporter and writes to the
+329:   owner's Chrome crash folder. And 6 of the report's 35 claims cannot be fully checked offline (J6).
+330: - **Approximations the Reviewer lists for the browser test:** the action was started by
+331:   `Extensions.triggerAction`, not a toolbar click or the real shortcut; the extension was loaded
+332:   through the protocol, not the Load unpacked dialog; typing went through protocol input commands;
+333:   no screenshot was taken; the disable toggle was clicked by script.
+334: 
+335: **Findings.** F1 (medium): the committed 415-case fixture misses 5 of 8 one-line mutants of
+336: `extension/det_v2p.js`, all caught by a 6,014-case set on which the unmutated port passes 6014/6014.
+337: **F7 (medium, for the founder):** the `--disable-breakpad --disable-crash-reporter` flags do not keep
+338: Chrome away from the owner's crash folder, which still has uploads on, so re-running the documented
+339: smoke command outside a sandbox could upload another crash report. Low: F2 (the parity script exits 0
+340: even when cases differ; the reported `exit=0` lines are not a pass signal, the printed N/M line is);
+341: F3 (line 137's "76,170 bytes" is the total of the six files; the Reviewer measured the zip at 76,790
+342: bytes; not re-checked by session 3); F4 (the step-1 permission summary leaves out
+343: `hostAccess: "ON_ALL_SITES"`); F5 (the "no other URLs" statement leaves out 9 `data:` URLs and one
+344: Chrome built-in extension, none external); F6 (the step-7 event list leaves out the recorded focus and
+345: blur events).
+346: 
+347: **Reproducibility note.** Node.js is not installed on the machine: the binary used is in the
+348: preflight session's temporary scratch folder (`research/experiments/C05/js/parity_runs.txt:2`), which
+349: may be cleaned up.
+350: 
+351: **Commit and push (field 10):** this report was committed in `16afd47`, an ancestor of `bf3ad7f`,
+352: which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
+353: (`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
+354: end of session 3.
+

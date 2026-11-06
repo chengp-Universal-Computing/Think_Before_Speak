@@ -390,3 +390,12 @@ Session 3 applied all nine corrections. Findings: `research/review/c05/session03
   `research/proposals/CONTEXT_SELECTION_VNEXT.md`, `research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md`
   and the benchmark infrastructure (phase independent_review, from 13:04:01Z).
 - Runner patch P01 (a Developer proposal by session 3).
+
+## Note, 2026-11-06 (added by runner session 4; the text above is unchanged)
+
+- The item "Still open" above (line 372) is done: values 0.2's registry entry records D-02 in an
+  appended note, with no status step (`research/candidates/AUDIT-0002-values-0.2.md`).
+- Written by session 4 and **not yet reviewed**: `reports/RESEARCH_INTEGRITY_RECONCILIATION.md` and
+  `research/proposals/CONTEXT_SELECTION_VNEXT.md` (both fact-checked by fresh contexts,
+  `research/review/c05/session04-factcheck*/`), and AUDIT-0002. They join the list above for the
+  independent_review phase.

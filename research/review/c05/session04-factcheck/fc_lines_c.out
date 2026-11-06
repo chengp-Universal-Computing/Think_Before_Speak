@@ -1,0 +1,357 @@
+=== reports/TOKEN_LEDGER_AUDIT.md (clean, 183 lines)
+--- 1-183
+1: # Token ledger audit (Cycle 05, P0)
+2: 
+3: **Outcome.** The 48-hour run's ledger held **1,631,887,489** tokens for runner sessions 1 to 67;
+4: the evidence on this machine reconstructs **2,743,426,123**, so the ledger missed **1,111,538,634
+5: tokens (40.5%)**. The cause is in the runner, not the CLI: it kept only the `usage` field of each
+6: session's last result, which excludes subagents and earlier result segments. A new usage ledger
+7: (`orchestrator/usage_ledger.py`) takes the CLI's cumulative `modelUsage`, records every
+8: invocation including the ones that never return, and makes the runner stop dispatching when usage
+9: is unknown (fail-closed). The historical gap is reconstructed for all 67 sessions; no session is
+10: left unknown. **Implemented and tested; independent review pending** (scheduled for the Cycle 05
+11: runner sessions, `reports/INDEPENDENT_REVIEW_C05.md`).
+12: 
+13: Record with every command and output: `research/experiments/EXP-0050-usage-ledger-v2.md`.
+14: 
+15: ## 1. Model-calling paths and their source of truth
+16: 
+17: | Path | How it calls a model | Source of truth used now | Before Cycle 05 |
+18: |---|---|---|---|
+19: | Runner sessions | `claude -p` process per session (`orchestrator/agent.py`) | the last result's cumulative `modelUsage` (`--output-format stream-json`); else the session's transcripts as a lower bound; else UNKNOWN | the last result's `usage` only |
+20: | Sessions re-invoked by background notifications ("resumed" segments of one process) | the same process prints several results | the last result's `modelUsage` is cumulative over all segments | earlier segments lost (19 sessions, 790,579,165 tokens) |
+21: | Resumed Claude sessions (`--resume`) | a new process on an existing session | events carry `lineage_id` and `usage_span: lineage`; a lineage's cumulative reports are never summed (the SDK documents resumed results as the session's whole total) | not handled; the runner never resumed |
+22: | Subagents (Agent tool), including every Reviewer and fact-checker of the run | in-process | included in the parent's `modelUsage` (`usage_scope: self_and_children`); breakdown events can be added with `in_parent_count` and are not added twice | never counted (320,959,469 tokens) |
+23: | Evaluator calls (the gates) | none: deterministic | n/a | n/a |
+24: | Benchmark calls (EXP drivers, `tbs/model_elicitor.py`) | separate `claude -p` processes, `--no-session-persistence` | their committed per-call rows (`research/experiments/call_costs.py`); the ledger API takes them as `benchmark_call` events with `in_parent_count: false` | outside the ledger by design; summed separately |
+25: | Retries | driver retries live inside their rows (EXP-0044: 7) | each attempt is its own invocation (`attempt`), so a retry never hides the failed attempt's use | not recorded |
+26: | Cancelled or interrupted calls | a call cut off mid-stream | counted from its transcript line (input was processed), flagged | lost from the cost state (session 38: 343,337 tokens) |
+27: 
+28: **Empirical check of the source, with this CLI (2.1.319).** A real session with one subagent
+29: (`research/experiments/exp_0051_sandbox_probe.py`) reported `modelUsage` of 196,410 tokens, equal
+30: to its two transcripts' per-call sum, while its `usage` field said 152,124 (the subagent left out).
+31: A session stopped by SIGINT still printed a result whose `modelUsage` (56,901) equalled its
+32: transcript. CLI 2.1.317 (the 48-hour run) also wrote `cost-state` events; 2.1.319 does not, so that
+33: cross-check is not available for new sessions.
+34: 
+35: ## 2. Categories
+36: 
+37: Every record keeps the four fields apart: `input_tokens` (fresh input), `output_tokens`,
+38: `cache_creation_input_tokens`, `cache_read_input_tokens`. In the Anthropic API the input count
+39: excludes cache reads and writes, so their sum is the total with nothing counted twice. The EXP
+40: drivers recorded input with the cache included and did not keep the cache fields; those rows are
+41: reported as recorded (input plus output) and are normalized only where the fields exist
+42: (`normalize_usage(input_includes_cache=True)`). Dollar figures are the CLI's list-price estimates
+43: (`total_cost_usd`), **not a bill**: subscription use is not billed per token, and no billing data
+44: was available.
+45: 
+46: Sessions 1 to 67, reconstructed: input 25,394; output 23,645,480; cache writes 40,549,337; cache
+47: reads 2,679,205,912 (97.7% of all tokens); estimated USD 1,273.68.
+48: 
+49: ## 3. Reported against reconstructed
+50: 
+51: | Cycle | Sessions | Ledger (reported) | Reconstructed | Missed by the ledger | Estimated USD |
+52: |---|---|---|---|---|---|
+53: | 1 | 1 to 24 | 277,018,043 | 319,487,693 | 13.3% | 215.50 |
+54: | 2 | 25 to 40 | 269,916,810 | 648,075,917 | 58.4% | 321.38 |
+55: | 3 | 41 to 54 | 521,599,441 | 1,137,499,442 | 54.1% | 455.69 |
+56: | 4 | 55 to 67 | 563,353,195 | 638,363,071 | 11.8% | 281.11 |
+57: | 1 to 4 | 1 to 67 | 1,631,887,489 | 2,743,426,123 | 40.5% | 1,273.68 |
+58: 
+59: - **How each figure was reconstructed.** For 66 of 67 sessions two independent aggregation paths
+60:   agree exactly: the transcripts' per-call sum (main plus subagents, one entry per message id) and
+61:   the CLI's cumulative cost state. That agreement, not a match with any expected total, is the
+62:   acceptance basis.
+63: - **Session 38 is the one conflict.** Its transcripts hold 343,337 tokens more than its cost state:
+64:   one call (05:13:21Z, 340,048 cache-read tokens, 8 output tokens, no `stop_reason`) that its
+65:   fact-checker subagent had in flight when the CLI's 10-minute background limit stopped it. The
+66:   cost state never added it, so the run's dollar figure for that session is low by that call. The
+67:   reconstruction uses the larger figure and flags it.
+68: - **Against the final report.** Cycles 1 and 3 match its Costs table exactly. Cycle 2 is higher by
+69:   343,337 (session 38 above; the report used the cost state). Sessions 55 to 64 match its Cycle 4
+70:   table (511,527,025); sessions 65 to 67, which no audit had covered, add 126,836,046 (52,169,108,
+71:   40,371,173 and 34,295,765; their ledger rows held only the main transcripts).
+72: - **Unknown or unrecoverable.** No runner session. Not covered by any ledger, and reported apart:
+73:   the run's experiment calls (2,605 rows, 10,725,988 input tokens including cache plus 7,081,278
+74:   output, USD 35.78 estimated, and 7 smoke calls); two small Claude Code sessions just before and
+75:   during the run that were not runner sessions (21,840 and 21,850 tokens; their purpose is not
+76:   recorded); and any interactive setup session whose transcript is not on this machine (none is
+77:   known). The attended Cycle 05 preflight session's own use is recorded in the cycle report from its
+78:   transcript (this CLI writes no cost state, so that figure has one source only).
+79: 
+80: ## 4. Root causes
+81: 
+82: 1. `orchestrator/agent.py` (v1) parsed only the last result object and kept its `usage`, which the
+83:    CLI documents as excluding subagents and which covers only the last segment: 790,579,165
+84:    tokens from earlier segments and 320,959,469 from subagents were lost.
+85: 2. Nothing was written before a session started, so a session that never returned would have had no
+86:    record at all, and the ledger had no way to say "unknown" (none happened in the run: 0 timeouts,
+87:    0 failures).
+88: 3. A call cut off mid-stream is in the transcript but not in the cost state (session 38).
+89: 4. The budget check read the incomplete ledger: at session 65's start it read 1,523,467,310 tokens
+90:    against 2,616,590,077 reconstructed for sessions 1 to 64 (2,616,246,740 by the cost state). The
+91:    ceiling was never near, so no decision was affected.
+92: 5. Benchmark calls ran in separate processes without transcripts; their committed rows are the only
+93:    record, with the cache fields folded into input.
+94: 
+95: ## 5. Corrective actions (implemented)
+96: 
+97: - `orchestrator/usage_ledger.py`: `tbs.usage-event/2`, one checksummed line per event, appended
+98:   with one `write` under `flock`, `O_APPEND` and `fsync`; a torn last line is reported, never
+99:   silently dropped, and the next append starts a new line. Stable invocation ids, parent/child
+100:   (`parent_id`, `in_parent_count`), resume lineage (`lineage_id`, `resume_of`, `usage_span`),
+101:   retries (`attempt`), deduplication by event id and by content, idempotent replay, `started`,
+102:   `final`, `partial` and `unknown` phases, conflicts kept visible until superseded.
+103: - `budget_decision`: with complete totals, compare with the budget; with any open item, refuse to
+104:   dispatch (the runner's `usage_policy: stop`, the Cycle 05 setting), unless an operator configures
+105:   an explicit charge per open item.
+106: - `orchestrator/runner.py` writes `started` before the agent starts, `final` from `modelUsage`,
+107:   `partial` from the CLI's `usage` and the transcripts when the result is incomplete, `unknown`
+108:   otherwise; the CLI's session id is assigned up front (`--session-id`), so the transcript is
+109:   findable even if the process dies silently.
+110: - `python3 -m orchestrator reconcile` closes open items from transcripts as lower bounds; it never
+111:   writes an estimate.
+112: 
+113: ## 6. Verification
+114: 
+115: | Test (all in `tests/test_usage_ledger.py` unless noted) | Result |
+116: |---|---|
+117: | new session (started, then final) | pass |
+118: | resumed session: cumulative lineage reports counted once; per-run reports summed; a shrinking cumulative report is a conflict | pass |
+119: | multiple subagents inside the parent's count, or added when the parent counts only itself | pass |
+120: | nested subagents, and a separate benchmark process not inside the parent's count | pass |
+121: | parallel appends from 4 threads and 3 processes: 175 invocations, nothing lost | pass |
+122: | retry after a timeout: the timed-out attempt stays unknown, the retry counts | pass |
+123: | duplicate delivery (same id three times, same content with a new id) | pass |
+124: | crash during a write: a torn line is reported and the next append is not glued to it; a real SIGKILL mid-stream leaves at most one torn line and every earlier line intact | pass |
+125: | tampered line fails its checksum | pass |
+126: | missing final response; interrupted benchmark (5 started, 3 returned) | pass |
+127: | cache tokens kept apart and added once; driver rows normalized; impossible rows refused | pass |
+128: | `modelUsage` summed over models; stream results (last cumulative report wins, torn last line ignored) | pass |
+129: | fail-closed budget: unknown usage never dispatches; only an explicit charge continues | pass |
+130: | runner level (`tests/test_runner_v2.py` `FailClosedUsage`): a real watchdog-run agent whose result lacks `modelUsage` stops the run after one session (`usage_unknown`); a complete one lets it continue | pass |
+131: | historical reconstruction (EXP-0050) reduced by the ledger's own code: 2,743,426,123 tokens, 201 invocations, complete | pass |
+132: 
+133: Full suite after these changes: 1,444 tests OK (skipped=1) at commit `cba8a18`.
+134: 
+135: ## 7. Remaining limitations
+136: 
+137: - A killed session's transcripts are only a lower bound: a call cut off before its first line leaves
+138:   no trace. The runner therefore keeps such a session open and stops dispatching; recovery depends
+139:   on the agent's own log (it keeps writing it after a runner crash, which the real SIGKILL exercise
+140:   confirmed) or on an operator's decision.
+141: - The sources are the CLI's own accounting. No provider-side usage or billing record was available
+142:   to check them against, so "provider-reported" here means "as the CLI logged the API's usage".
+143: - The cost-state cross-check exists only for CLI 2.1.317 sessions.
+144: - The benchmark rows' cache fields cannot be separated after the fact.
+145: 
+146: **Reviewer decision:** PENDING (independent review in the Cycle 05 runner sessions).
+147: **Commit and push:** ledger code and tests in `cba8a18`, verified on `origin/dev/tbs-stabilization-cycle-05`;
+148: EXP-0050 data and this report in the following commit.
+149: 
+150: ---
+151: 
+152: ## Addendum, 2026-11-06: independent review (added by runner session 3; the text above is unchanged)
+153: 
+154: **Reviewer decision (taskbook §14, field 9): FAIL.** A fresh Reviewer on a clean copy of `bf3ad7f`
+155: (`research/review/c05/ledger/REVIEW.md`; summary `reports/INDEPENDENT_REVIEW_C05.md`). EXP-0050
+156: reproduces byte for byte (L6 PASS), the ten required test cases exist and pass (L3 PASS), and 12 of
+157: 14 mutants are caught (L4 PASS). The FAIL rests on one high finding:
+158: 
+159: - **F4 (high).** A usage report that covers a whole lineage (`usage_span: lineage`) hides every other
+160:   invocation of that lineage, including a resume still open and a resume's own later report
+161:   (`orchestrator/usage_ledger.py:314-315`): the totals then say complete and dispatch is allowed.
+162:   Session 3 reproduced it on its own copy (`research/experiments/C05/session03/verify_ledger_F4.out`)
+163:   and found no caller that writes `usage_span="lineage"`, so this run and EXP-0050 are unaffected.
+164:   Until it is fixed, the lineage form that §1 (line 21) and §5 (line 100) describe is not
+165:   fail-closed, and §6's "resumed session ... pass" row (line 118) holds only for the cases its test
+166:   covers. The ledger code is write-protected for this run: fix PENDING the founder
+167:   (`research/proposals/runner_patches/README.md`).
+168: - Also open: F5 (medium: the runner's `started` event and its no-result `unknown` path have no
+169:   test), F1, F2, F3, F6, F7 (low); see the review.
+170: 
+171: **Correction to §1, lines 29 to 31 (ledger Reviewer finding F8; the sandbox Reviewer's F5 is a
+172: mismatch of the same kind in `reports/RUNNER_RECOVERY_AUDIT.md` and the EXP-0051 record).**
+173: The figures 196,410 (`modelUsage`), 152,124 (`usage`) and 56,901 (the SIGINT session) are not in the
+174: file the text cites. The only committed `research/experiments/EXP-0051/sandbox_probe.json`, a later
+175: run (06:13:46Z to 06:14:42Z), records 178,785, 133,206 and 58,201
+176: (`research/experiments/C05/session03/record_figures_check.out`, printed by session 3). The equalities
+177: the text draws hold in that run (`model_usage_equals_transcripts: True`; SIGINT `modelUsage` 58,201
+178: equal to its transcripts' 58,201).
+179: 
+180: **Commit and push (field 10):** this report was committed in `a302fe6`, an ancestor of `bf3ad7f`,
+181: which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
+182: (`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
+183: end of session 3.
+
+=== research/candidates/AUDIT-0001-linker-v2.md (clean, 89 lines)
+--- 1-89
+1: # AUDIT-0001: Linker v2's candidate status (Cycle 05)
+2: 
+3: **Kind:** correction record (taskbook v3.1 §9; founder decision D-03). Written 2026-11-06 by the
+4: attended Cycle 05 preflight session. It adds the missing pool steps for `linker_v2` and states the
+5: founder's decision. It changes no measurement, threshold, record or result: every source below is
+6: cited at the commit and line it already has.
+7: 
+8: ## Candidate identity
+9: 
+10: | Field | Value | Source |
+11: |---|---|---|
+12: | Pool id | `linker_v2` (kind `linker`, role `component`, version `linker-v2`) | `research/candidates/pool.json`, entry at lines 118–167 before this correction |
+13: | Code | `tbs/candidates/linker_v2.py`, sha256 `1b2dfc92bc384a11522b5fdcd31921a7b892fcb77973ab26dd47c1ec2f20851d`; compile function `tbs/candidates/packet02_linker_v2.py`, sha256 `91718f184b4b33b3ff85de448a49579e26d98ce2be398a1979c29e5de022f32d` | `research/frozen.json` (linker v2 entries), re-hashed in Cycle 05 and equal |
+14: | Control | linker v1, `tbs/linker.py`, sha256 `6a908ca13fc337e4448c5e0b51a0739fad0f68fd6038994aef4fd9e66e4e7f2d` | the pool entry's `control` |
+15: | Built and frozen | 2026-11-04T20:21:46Z and 20:23:31Z, runner session 57, commit `fa72285eb9daf05d077dcde660d142aa2b5a3c50` (the only commit touching `linker_v2.py`) | `research/experiments/EXP-0045-linker-v2.md` §2 |
+16: | Reviews | REV-0008 (code review: 11 findings, F1 and F2 high, none fixed in the frozen file); REV-0009 (held-back batch, committed tier, first run 20:51:02Z, `passed`: 38 of 38 valid, correct links 27 against v1's 16, wrong links 5 against 24) | `research/review/records/REV-0008.json`, `REV-0009.json` |
+17: | Last pool step before this record | `preregistered`, 2026-11-04T20:54:25Z (EXP-0044 Amendment 4) | the pool entry's `history` |
+18: 
+19: ## Originally registered criteria (EXP-0044 Q9)
+20: 
+21: From `research/experiments/EXP-0044/analysis_plan.md` lines 94–106, as amended by the
+22: pre-registration record's Amendment 2 (P1, P3, P13, P19; record line 209: "Where this list and
+23: the plan file differ, this list holds") and restated, unchanged, by Amendment 4 (record lines
+24: 262–333). Linker v2 (arm 3S2) is **better** than linker v1 (arm 3S) only if all four hold:
+25: 
+26: 1. arm 3S2's pooled success exceeds arm 3S's by more than `EPS` (1e-9);
+27: 2. on no task is arm 3S2's success more than 0.20 below arm 3S's;
+28: 3. arm 3S2's packets stay within the size bound fixed in EXP-0045 before linker v2's first
+29:    measurement: pooled rendered characters at most **1.25 times** linker v1's over the same tasks
+30:    and sender workspaces;
+31: 4. the packets match **no more** forbidden checks' patterns than arm 3S's (pooled over tasks).
+32: 
+33: "Otherwise **not better**, with the failing conditions named. A 'better' verdict promotes
+34: nothing: promotion is the owner's (ADR-0006 §2)." A verdict decides with at least 7 tasks (P19).
+35: 
+36: ## Measured outcomes (unchanged)
+37: 
+38: From the EXP-0044 record line 825 and `research/experiments/EXP-0044/analysis_heldout.json`
+39: (`q9_haiku`), runner session 63, commit `d550233`, run 2026-11-05T01:32:29Z to 01:41:22Z:
+40: 
+41: | Condition | Measured | Holds |
+42: |---|---|---|
+43: | 1 success | 0.597 against 0.287 (+0.310; bootstrap 95% 0.145 to 0.491) | yes |
+44: | 2 no task worse by more than 0.20 | no task worse (7 compared) | yes |
+45: | 3 size bound | 39,028 against 25,435 rendered characters, ratio **1.534 > 1.25** | **no** |
+46: | 4 forbidden patterns | **26 against 14** | **no** |
+47: 
+48: `"Q9 better (haiku, decides)": {"value": false, "decided": true}`: **not better**, conditions 3
+49: and 4 failing.
+50: 
+51: ## Historical decision and the records that state it
+52: 
+53: - EXP-0044, lines 870–871: "Linker v2 is not better by the registered rule. Linker v1 stays the
+54:   release's linker (ADR-0006 §2), and linker v2 stays a candidate. Promotion was the owner's in any
+55:   case."
+56: - `reports/CYCLE_04.md` lines 166–168 and `reports/FINAL_RESEARCH_REPORT.md` lines 346–349 and
+57:   533–535 already noted that no pool step recorded the result: the pool stayed at `preregistered`.
+58: 
+59: Those records are historical and stay as written.
+60: 
+61: ## The correction
+62: 
+63: Two steps are appended to `linker_v2`'s pool history (nothing earlier changes):
+64: 
+65: 1. **`scored`**: the registered Q9 verdict above, with EXP-0044's record and analysis as evidence.
+66:    It is the step the entry's own `next` named "once Q9 is decided".
+67: 2. **`rejected`**: **REJECTED FOR PROMOTION**, the founder's decision D-03 (taskbook v3.1, recorded
+68:    in `governance/FOUNDER_DECISIONS_C05.md`). In this pool, `rejected` is an end status: no
+69:    further step follows it, and a future linker v3 is a new candidate with new, independently
+70:    specified criteria. The code, its freeze, REV-0008, REV-0009 and EXP-0044's measurements are
+71:    kept; nothing is deleted.
+72: 
+73: **Current promotion status: SCORED, REJECTED FOR PROMOTION.**
+74: 
+75: One consequence, recorded rather than hidden: EXP-0044's frozen driver refuses a rejected linker
+76: (`research/experiments/exp_0044.py`, `v2_problems`), so `exp_0044 pins` now reports
+77: `linker_v2: status rejected`. EXP-0044 is never to be rerun, so this is the safe outcome. The
+78: unfrozen test that asserted the driver may still run linker v2
+79: (`tests/test_exp_0044_driver.py::test_linker_v2_may_run_on_this_tree`) is updated to assert the
+80: refusal instead; the frozen driver and analysis, and the `EXP-0044/heldout` harness case (which
+81: reads files, not the pool), are unchanged.
+82: 
+83: ## Other candidates checked
+84: 
+85: No other status is misrecorded. `render02_values_0_2` is at `scored` with "PROPOSED FOR PROMOTION
+86: (owner approval needed)" in its `next`, which is correct: it is not promoted, and D-02 now says it is
+87: **not approved for promotion**. `render02_compact_0_1` is at `reviewed` (it never had a batch).
+88: `render02_values_0_3` (Cycle 05, EXP-0049) is a new candidate on the branch
+89: `candidate/values-0.3-f1`, not on this branch.
+
+=== research/candidates/AUDIT-0002-values-0.2.md (worktree, 76 lines)
+--- 1-76
+1: # AUDIT-0002: values 0.2's registry entry and the founder's decision D-02 (Cycle 05)
+2: 
+3: **Kind:** correction record (taskbook v3.1 §2 and §9: corrections are added as new records, with a
+4: link to the original). Written 2026-11-06 by runner session 4 of Cycle 05 (`run-28617b6b`). It
+5: answers the values follow-up Reviewer's finding F5. It changes no status, measurement, threshold,
+6: record or result, and it decides nothing: D-02 is the founder's decision.
+7: 
+8: ## What the registry said
+9: 
+10: `research/candidates/pool.json`, entry `render02_values_0_2` (values 0.2,
+11: `tbs/candidates/render02_values_0_2.py`, sha256 `03492bb4d79f38ac...`), status `scored` since
+12: 2026-11-04T13:51:46Z (EXP-0042). Its `next` list holds, at line 278 of the file at `13062db`:
+13: 
+14: > "PROPOSED FOR PROMOTION (owner approval needed; a promoted step needs an owner approval
+15: > reference): values 0.2 as the rendering that receivers get, by EXP-0042's rule ..."
+16: 
+17: That text was first written in commit `1581a0f` (2026-11-04T14:27:57Z, Cycle 3, "EXP-0042 run:
+18: values 0.2 to receivers passes Q7, Q7s, Q8, Q8s ..."), at line 215 of the file then. It was a
+19: proposal awaiting the owner, and it stays as written.
+20: 
+21: ## The finding
+22: 
+23: The values follow-up Reviewer (`research/review/c05/values-0.3-followup/REVIEW.md`, lines 126 to
+24: 135, finding F5, low) found that on `dev` the entry still shows the open proposal and that the file
+25: never mentions D-02, so a reader of the registry sees a promotion proposal and no record that the
+26: founder declined it. Its proposed fix: append a dated note, without rewriting the original text,
+27: saying that D-02 means values 0.2 is not approved for promotion, with a link to the original step.
+28: (The review calls the proposal "the Cycle 4 next step"; it was written in Cycle 3, by runner
+29: session 49.) AUDIT-0001 (lines 85 to 87) had already checked this entry and found its status
+30: correct.
+31: 
+32: ## The founder's decision
+33: 
+34: D-02 (`docs/directives/v3.1-cycle05.md` lines 88 to 100; `governance/FOUNDER_DECISIONS_C05.md`,
+35: the D-02 row): "Values 0.2 is not approved for promotion. ... Preserve the implementation and
+36: existing experimental results as historical evidence. Fix and test the defect in an isolated
+37: candidate branch. Do not promote Values 0.2 automatically after the fix. Promotion requires an
+38: independent review and a separate human decision."
+39: 
+40: ## The correction
+41: 
+42: One item is appended to the entry's `next` list (the file's only change; the earlier item gains
+43: the comma that JSON needs before a new item):
+44: 
+45: > "Cycle 05 (2026-11-06; AUDIT-0002): the founder's decision D-02 (...) answers the promotion
+46: > proposal above (first written in 1581a0f): values 0.2 is NOT APPROVED FOR PROMOTION. ... No
+47: > status step is added: D-02 freezes promotion, it does not reject or retire the candidate, so the
+48: > status stays scored. The items above are history."
+49: 
+50: **Why a note and not a status step.** The pool's end statuses are `promoted`, `rejected` and
+51: `retired`, and nothing may follow an end (`research/pool.py`, docstring lines 8 to 13 and
+52: `step_error`). D-02 is worded as a freeze ("not approved for promotion"), and it keeps a later
+53: decision open ("Promotion requires an independent review and a separate human decision"). Writing
+54: `rejected` or `retired` would close that decision, which only the founder may do. Linker v2 got a
+55: `rejected` step (AUDIT-0001) because D-03 says "REJECTED FOR PROMOTION" in those words.
+56: 
+57: **Current status: SCORED, NOT APPROVED FOR PROMOTION (D-02).** Values 0.3, the F1 fix
+58: (`candidate/values-0.3-f1`, `a6f6d64`, EXP-0049), has no entry in this branch's pool; it is not
+59: promoted either (`reports/VALUES_02_SECURITY_REVIEW.md` §9, PENDING the founder).
+60: 
+61: ## Verification (session 4, 2026-11-06, commands and outputs in `research/experiments/C05/session04/`)
+62: 
+63: | Check | Before | After |
+64: |---|---|---|
+65: | `python3 -m research.pool check` | `ok: 8 candidates, 0 problems` | `ok: 8 candidates, 0 problems` |
+66: | `python3 -m research.frozen check` | `ok: 240 entries, 0 problems` | (the pool is not in the frozen registry) |
+67: | `python3 -m unittest tests.test_pool tests.test_frozen_registry` | 29 tests OK | in the 107 below |
+68: | the same plus `tests.test_exp_0044_driver tests.test_loop_validator_review` | | 107 tests OK |
+69: | `pool_append_only.py` before → after (structural: old history and `next` are prefixes, other keys equal) | | `APPEND_ONLY yes`; one `next` item added, no step |
+70: | the same, reversed (negative control) | | `APPEND_ONLY no` (exit 1) |
+71: | sha256 of `research/candidates/pool.json` | `c882263ace3a06fb...` (`13062db`) | `bfb53c403708b776...` |
+72: 
+73: ## Other candidates
+74: 
+75: None changed. `linker_v2` stays `rejected` (AUDIT-0001); `render02_values_0_1` stays `rejected`
+76: (REV-0005's batch); `render02_compact_0_1` stays `reviewed`.
+

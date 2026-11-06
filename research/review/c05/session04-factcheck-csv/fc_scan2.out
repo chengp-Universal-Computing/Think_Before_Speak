@@ -1,0 +1,108 @@
+== RIR line 27 (H5) full, and header rows
+  27: | H5 | FINAL:130-131 | "Values 0.2 showed no loss at about 22% fewer input tokens" (x0.7773 haiku, x0.7756 sonnet, EXP-0042), read "as no loss at fewer tokens, not as a gain"; REV-0006's 10 findings unfixed | Unchanged and kept: the taskbook forbids altering it (line 485) and says a fix is "not proof that the earlier token-saving result remains valid". Values 0.3 is byte-identical to 0.2 on EXP-0040's 62 and EXP-0042's 24 packets (x0.6844 characters on the 62); tokens were not remeasured, and no receiver has read 0.3's escaped text. On EXP-0046's 810 seeded packets, the 60 that differ grow by 300 characters (x1.0116; follow-up finding F3) | VALUES_02 §5 (lines 73-80) and the session 3 addendum (lines 169-171) | historical; stands as recorded, for 0.2 only |
+  22: |---|---|---|---|---|---|
+== REV-0008 record: F1, F2
+   {"id": "F1", "class": "false_reading", "severity": "high", "summary": "contract break that yields false links: descriptions() ends the head right after any possessive token (`if toks[nxt].possessive: break`, linker_v2.py lines 125-126). The docstring's head (item 1) has no possessive cut: it is the run of joined content words, at most MAX_HEAD, stopped only by stop words and the name+past-verb cut. With the undocumented cut, a lowercase possessive modifier ('the project's', 'our team's', 'the incident review's') becomes the whole head, which links the modifier or source concept and covers the real head noun: the EXP-0024 Q4 failure v2 is meant to remove. Same with a curly apostrophe.", "input": "C=lambda i,n:{'scope':[],'id':i,'name':n,'aliases':[]}; (a) text=\"Keep the project's retry limit from the incident review.\", concepts=[C('project-charter','Project charter'),C('retry-limit','Re
+   {"id": "F2", "class": "other", "severity": "high", "summary": "New kind, not in Known limits: the head and the tail do not stop at a verb or a non-source preposition, so in the common shape 'the X <verb> <prep> the Y' or 'the X with the Y' the head absorbs the verb and the tail covers a second concept named whole, which is then never linked. Y is not a source, owner, occasion or system of X (item 5's list); it is a separate referent. The receiver gets no definition of Y, which v1 links. The entry text also carries the verb ('The rollout plan depends').", "input": "C=lambda i,n:{'scope':[],'id':i,'name':n,'aliases':[]}; (a) text='The rollout plan depends on the staging freeze.', concepts=[C('rollout-plan','Rollout plan'),C('staging-freeze','Staging freeze')]; (b) text='Our retry limit depends on the payment gateway timeout.', concepts=[C('retry-limit','Retry limit'),C('pgt','Payment gatew
+== EXP-0024 1525-1540
+  1527:   - Arm 4's one real failure is an uncomputed derived value (H04 `second_vehicle_fee`, stated as
+  1528:     "x1.5").
+  1529: - **Arm 3L: 28 of its 30 omitted values trace to linker v1** (`linker` field). The receiver could
+  1530:   not state a value its packet lacked.
+  1531:   - 8 come from the one mislink: H01's exam window linked to `academic-calendar`, so the exam dates
+  1532:     were never carried.
+  1533:   - 20 come from missed mentions:
+  1534:     - H03 "the build that cleared cert" (4);
+  1535:     - H06 "the refund-timing promise…" (4);
+  1536:     - H07 "Dmitri's exit rule" (4) and "the exemptions security asked for" (8).
+  1537:   - The other 2 are H04's derived amount, not computed although the concept was linked right.
+  1538:   - By the checker's flag-line rule, 27 of the 31 omitted values (all arms) were flagged as missing.
+== taskbook 23-52 numbered items, and D-01 57-87
+  23: # 0. Executive Mandate
+  25: You are continuing the Think Before Speak project after its first 48-hour autonomous research run.
+  27: The founder has reviewed the reported findings and made binding decisions.
+  29: These decisions supersede conflicting requirements in previous Master Development Directives.
+  31: Your task is to implement them faithfully, repair the research infrastructure, preserve historical evidence, and prepare the next independently valid research phase.
+  33: **Do not begin another 48-hour research run.**
+  35: You are authorized to conduct **one 12-hour stabilization cycle**, subject to the safety and preflight requirements below.
+  37: This is not a general feature-development sprint.
+  39: The immediate objective is:
+  41: **Restore the reliability of TBS development, measurement, evaluation, recovery, and delivery before further large-scale autonomous research.**
+  43: Do not claim that TBS has demonstrated superior communication efficiency.
+  45: Do not claim the first 48-hour run was independently validated.
+  47: Do not release a production version.
+  49: Begin actual engineering work after inspecting the repository. Do not stop at producing another plan.
+  51: ---
+  53: # 1. Binding Research Decisions
+  55: The founder has approved the following decisions.
+  57: ## D-01 — Preserve TBS, Redirect the Research
+  59: Continue developing Think Before Speak.
+  61: The primary research direction is now:
+  63: **Context Selection + Concept Elicitation**
+  65: The goal is to help a sender identify and transmit the information necessary for the recipient to understand and execute the intended task.
+  67: The system must distinguish:
+  69: - Essential information
+  70: - Optional background
+  71: - Relevant dependencies
+  72: - Current values
+  73: - Historical or rejected values
+  74: - Explicit constraints
+  75: - Missing information
+  76: - Uncertain inferences
+  78: Concept Representation, Concept References, Context Closure, and Portable Packages remain valid architectural tools.
+  80: However, no particular serialization format is assumed to improve receiver performance.
+  82: The output format should be selected according to measured utility, not ideology.
+  84: Preserve the original Think Before Speak principle:
+  86: **Communicate concepts, not just words.**
+== objective mentions in taskbook
+  39: The immediate objective is:
+  768: The objective is improved end-to-end task execution, including the cost of clarification and error recovery.
+== packet02 renderings
+  135: def blocks(entry: Mapping[str, Any]) -> bool:
+  142: def build(unit: Unit, intent: str, primaries: Sequence[Key | str], *, sender: str = "",
+  206: def compile_message(message: str, unit: Unit, **options: Any) -> dict[str, Any]:
+  217: def _import_entries(unit: Unit, cl: Closure, packages: Mapping[str, Mapping[str, Any]],
+  242: def _parity_problem(unit: Unit, doc: Mapping[str, Any], resolution: Sequence[Mapping[str, Any]]) -> str:
+  284: def _mentions(mentions: Iterable[Any]) -> list[dict[str, Any]]:
+  301: def packet_unit(doc: Mapping[str, Any], packages: Mapping[str, Mapping[str, Any]] | None = None) -> Unit:
+  324: def intent_references(unit: Unit, intent: str) -> list[tuple[str, Resolution]]:
+  331: def packet_resolution(unit: Unit, left_out: Iterable[Mapping[str, Any]], intent: str) -> list[dict[str, Any]]:
+  357: def open_questions(concepts: Iterable[Mapping[str, Any]]) -> list[dict[str, str]]:
+  362: def status(doc: Mapping[str, Any], resolution: Iterable[Mapping[str, Any]]) -> str:
+  371: def packet_digest(doc: Mapping[str, Any]) -> str:
+  381: def to_json(doc: Mapping[str, Any]) -> str:
+  386: def load(text: str, packages: Mapping[str, Mapping[str, Any]] | None = None) -> dict[str, Any]:
+  405: def _verified(doc: dict[str, Any], packages: Mapping[str, Mapping[str, Any]] | None) -> dict[str, Any]:
+  446: def load_any(text: str, packages: Mapping[str, Mapping[str, Any]] | None = None) -> Any:
+  458: def _check_concepts(concepts: list[Any], where: str) -> None:
+  470: def _check_imports(imports: list[Any], packages: Mapping[str, Mapping[str, Any]] | None) -> None:
+  495: def _check_closure(cl: Any) -> None:
+  505: def _settings_problem(s: Mapping[str, Any]) -> str:
+  520: def verify_closure(doc: Mapping[str, Any], unit: Unit) -> None:
+  653: def render_markdown(doc: Mapping[str, Any], packages: Mapping[str, Mapping[str, Any]] | None = None,
+  735: def _same(text: str) -> str:
+  739: def _concept_lines(c: Mapping[str, Any], primary: bool, label: str, tag: str | None = None,
+  760: def _text(value: Any, text: Callable[[str], str] = _same) -> str:
+  764: def inlining_added(doc: Mapping[str, Any], depth: int,
+  770: def _mention_question(m: Mapping[str, Any]) -> str:
+  776: def _blocking_words(e: Mapping[str, Any], carried: set[str] = frozenset()) -> str:
+== tbs/*.py list
+   ['__init__.py', '__main__.py', 'canonical.py', 'cli.py', 'closure.py', 'composer.py', 'concept.py', 'elicitation.py', 'extension_export.py', 'extension_package.py', 'inline.py', 'linker.py', 'model_elicitor.py', 'package.py', 'packet02.py', 'portable_regex.py', 'references.py', 'resolver.py', 'workspace.py']
+  candidates: ['__init__.py', 'compact_render.py', 'elicitation_det_v2.py', 'elicitation_det_v2p.py', 'linker_v2.py', 'packet02_linker_v2.py', 'render02_compact.py', 'render02_values.py', 'render02_values_0_2.py']
+== AUDIT-0001 40-50
+  38: From the EXP-0044 record line 825 and `research/experiments/EXP-0044/analysis_heldout.json`
+  39: (`q9_haiku`), runner session 63, commit `d550233`, run 2026-11-05T01:32:29Z to 01:41:22Z:
+  40: 
+  41: | Condition | Measured | Holds |
+  42: |---|---|---|
+  43: | 1 success | 0.597 against 0.287 (+0.310; bootstrap 95% 0.145 to 0.491) | yes |
+  44: | 2 no task worse by more than 0.20 | no task worse (7 compared) | yes |
+  45: | 3 size bound | 39,028 against 25,435 rendered characters, ratio **1.534 > 1.25** | **no** |
+  46: | 4 forbidden patterns | **26 against 14** | **no** |
+  47: 
+  48: `"Q9 better (haiku, decides)": {"value": false, "decided": true}`: **not better**, conditions 3
+  49: and 4 failing.
+  50: 
+== proposal mentions of AUDIT-0002 / REV-0008 / objective
+  53:   and a possessive cut, so a second concept named in the same phrase is never linked (REV-0008 F1,
+  117: | SFS schema, span check, coverage checks, SFS renderers, fact-identity check | none | first as deterministic benchmark infrastructure with tests (objective 4), moved into `tbs/` only after measuremen

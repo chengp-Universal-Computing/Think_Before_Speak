@@ -1,0 +1,76 @@
+# AUDIT-0002: values 0.2's registry entry and the founder's decision D-02 (Cycle 05)
+
+**Kind:** correction record (taskbook v3.1 §2 and §9: corrections are added as new records, with a
+link to the original). Written 2026-11-06 by runner session 4 of Cycle 05 (`run-28617b6b`). It
+answers the values follow-up Reviewer's finding F5. It changes no status, measurement, threshold,
+record or result, and it decides nothing: D-02 is the founder's decision.
+
+## What the registry said
+
+`research/candidates/pool.json`, entry `render02_values_0_2` (values 0.2,
+`tbs/candidates/render02_values_0_2.py`, sha256 `03492bb4d79f38ac...`), status `scored` since
+2026-11-04T13:51:46Z (EXP-0042). Its `next` list holds, at line 278 of the file at `13062db`:
+
+> "PROPOSED FOR PROMOTION (owner approval needed; a promoted step needs an owner approval
+> reference): values 0.2 as the rendering that receivers get, by EXP-0042's rule ..."
+
+That text was first written in commit `1581a0f` (2026-11-04T14:27:57Z, Cycle 3, "EXP-0042 run:
+values 0.2 to receivers passes Q7, Q7s, Q8, Q8s ..."), at line 215 of the file then. It was a
+proposal awaiting the owner, and it stays as written.
+
+## The finding
+
+The values follow-up Reviewer (`research/review/c05/values-0.3-followup/REVIEW.md`, lines 126 to
+135, finding F5, low) found that on `dev` the entry still shows the open proposal and that the file
+never mentions D-02, so a reader of the registry sees a promotion proposal and no record that the
+founder declined it. Its proposed fix: append a dated note, without rewriting the original text,
+saying that D-02 means values 0.2 is not approved for promotion, with a link to the original step.
+(The review calls the proposal "the Cycle 4 next step"; it was written in Cycle 3, by runner
+session 49.) AUDIT-0001 (lines 85 to 87) had already checked this entry and found its status
+correct.
+
+## The founder's decision
+
+D-02 (`docs/directives/v3.1-cycle05.md` lines 88 to 100; `governance/FOUNDER_DECISIONS_C05.md`,
+the D-02 row): "Values 0.2 is not approved for promotion. ... Preserve the implementation and
+existing experimental results as historical evidence. Fix and test the defect in an isolated
+candidate branch. Do not promote Values 0.2 automatically after the fix. Promotion requires an
+independent review and a separate human decision."
+
+## The correction
+
+One item is appended to the entry's `next` list (the file's only change; the earlier item gains
+the comma that JSON needs before a new item):
+
+> "Cycle 05 (2026-11-06; AUDIT-0002): the founder's decision D-02 (...) answers the promotion
+> proposal above (first written in 1581a0f): values 0.2 is NOT APPROVED FOR PROMOTION. ... No
+> status step is added: D-02 freezes promotion, it does not reject or retire the candidate, so the
+> status stays scored. The items above are history."
+
+**Why a note and not a status step.** The pool's end statuses are `promoted`, `rejected` and
+`retired`, and nothing may follow an end (`research/pool.py`, docstring lines 8 to 13 and
+`step_error`). D-02 is worded as a freeze ("not approved for promotion"), and it keeps a later
+decision open ("Promotion requires an independent review and a separate human decision"). Writing
+`rejected` or `retired` would close that decision, which only the founder may do. Linker v2 got a
+`rejected` step (AUDIT-0001) because D-03 says "REJECTED FOR PROMOTION" in those words.
+
+**Current status: SCORED, NOT APPROVED FOR PROMOTION (D-02).** Values 0.3, the F1 fix
+(`candidate/values-0.3-f1`, `a6f6d64`, EXP-0049), has no entry in this branch's pool; it is not
+promoted either (`reports/VALUES_02_SECURITY_REVIEW.md` §9, PENDING the founder).
+
+## Verification (session 4, 2026-11-06, commands and outputs in `research/experiments/C05/session04/`)
+
+| Check | Before | After |
+|---|---|---|
+| `python3 -m research.pool check` | `ok: 8 candidates, 0 problems` | `ok: 8 candidates, 0 problems` |
+| `python3 -m research.frozen check` | `ok: 240 entries, 0 problems` | (the pool is not in the frozen registry) |
+| `python3 -m unittest tests.test_pool tests.test_frozen_registry` | 29 tests OK | in the 107 below |
+| the same plus `tests.test_exp_0044_driver tests.test_loop_validator_review` | | 107 tests OK |
+| `pool_append_only.py` before → after (structural: old history and `next` are prefixes, other keys equal) | | `APPEND_ONLY yes`; one `next` item added, no step |
+| the same, reversed (negative control) | | `APPEND_ONLY no` (exit 1) |
+| sha256 of `research/candidates/pool.json` | `c882263ace3a06fb...` (`13062db`) | `bfb53c403708b776...` |
+
+## Other candidates
+
+None changed. `linker_v2` stays `rejected` (AUDIT-0001); `render02_values_0_1` stays `rejected`
+(REV-0005's batch); `render02_compact_0_1` stays `reviewed`.

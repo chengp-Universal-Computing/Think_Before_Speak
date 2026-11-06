@@ -1,0 +1,191 @@
+$ git diff --stat dde1634 HEAD -- reports/FINAL_RESEARCH_REPORT.md reports/CYCLE_01.md reports/CYCLE_02.md reports/CYCLE_03.md reports/CYCLE_04.md  [rc 0]
+
+$ git diff --stat dde1634 -- reports/FINAL_RESEARCH_REPORT.md reports/CYCLE_01.md reports/CYCLE_02.md reports/CYCLE_03.md reports/CYCLE_04.md  [rc 0]
+
+reports/FINAL_RESEARCH_REPORT.md dde1634==clean HEAD: True  dde1634==worktree: True  lines: 614
+reports/CYCLE_01.md dde1634==clean HEAD: True  dde1634==worktree: True  lines: 2238
+reports/CYCLE_02.md dde1634==clean HEAD: True  dde1634==worktree: True  lines: 1955
+reports/CYCLE_03.md dde1634==clean HEAD: True  dde1634==worktree: True  lines: 2149
+reports/CYCLE_04.md dde1634==clean HEAD: True  dde1634==worktree: True  lines: 1847
+
+$ git log -1 --format=%H %ad %s --date=iso-strict dde1634  [rc 0]
+dde1634e4fcc475633b67e9d1c84547c909153c1 2026-11-05T00:51:46-06:00 Cycle 4 checkpoint: report and state snapshot
+
+$ git log -1 --format=%H %ad %s --date=iso-strict 13062db  [rc 0]
+13062db94764953bbfd967bd53b36f684d587270 2026-11-06T01:45:32-06:00 Cycle 05 session 3: six independent reviews (3 FAIL, 2 UNKNOWN, 1 PASS), P01, record addenda
+
+$ git log -1 --format=%H %ad %s --date=iso-strict da8aa56  [rc 0]
+da8aa560b34c7e057cd7ed05877e590525b466c8 2026-11-06T00:34:02-06:00 Cycle 5 session 1: verified progress
+
+$ git log -1 --format=%H %ad %s --date=iso-strict bf3ad7f  [rc 0]
+bf3ad7f43d256820e6b134964c9786dc3f9c591d 2026-11-06T00:39:33-06:00 Cycle 5 session 2: verified progress
+
+$ git log -1 --format=%H %ad %s --date=iso-strict a962713  [rc 0]
+a9627135b8606762e5b3eb819601ca84921d1094 2026-11-03T04:21:08+00:00 Add trusted evaluation gates and elicitation benchmark
+
+$ git log -1 --format=%H %ad %s --date=iso-strict a6f6d64  [rc 0]
+a6f6d64260ada91a28e9579acdf0ea01d82cff23 2026-11-05T23:28:11-06:00 EXP-0049: values 0.3, REV-0006 F1 fixed in isolation (built and frozen, not promoted)
+
+$ git log -1 --format=%H %ad %s --date=iso-strict 1581a0f  [rc 0]
+1581a0fbbef3a6f375bc2356050e4d2f377ee1d4 2026-11-04T08:27:57-06:00 EXP-0042 run: values 0.2 to receivers passes Q7, Q7s, Q8, Q8s (final; tokens x0.777; USD 1.74), prop
+
+$ git log -1 --format=%H %ad %s --date=iso-strict 85dbf86  [rc 0]
+85dbf86178a8015739b4e848077566822002009d 2026-11-05T22:47:47-06:00 Cycle 05 preflight: refs verified, baseline 1,385 tests and 5 gates pass, first JS run 415/415
+
+$ git log -1 --format=%H %ad %s --date=iso-strict d550233  [rc 0]
+d5502334d0e4c61acd128228e1b58a7f1655948a 2026-11-04T20:29:01-06:00 Session 63: EXP-0044 held-out run and registered analysis (264 calls, USD 5.70; gold 62 of 62 confir
+
+$ git log -1 --format=%H %ad %s --date=iso-strict 6103048  [rc 0]
+61030480da5485dfd89646f47573effcc1fde4fc 2026-11-06T00:27:30-06:00 EXP-0051 record and runner recovery audit; end-to-end run 2 passes 9/9 on the fixed commit
+
+$ git log -1 --format=%H %ad %s --date=iso-strict 27c7eba  [rc 0]
+27c7eba39632daa0226bd9d27dc7e95f780a4fea 2026-11-06T00:28:10-06:00 Cycle 05 launch record: preflight 9/9 PASS; run-28617b6b, window 06:28:01Z to 18:28:01Z, start commit 6103048
+
+$ git tag --list  [rc 0]
+tbs-cycle-01
+tbs-cycle-02
+tbs-cycle-03
+tbs-cycle-04
+
+$ git branch -a --list *values*  [rc 0]
+  candidate/values-0.3-f1
+  remotes/origin/candidate/values-0.3-f1
+
+$ git branch -a --list *candidate*  [rc 0]
+  candidate/values-0.3-f1
+  remotes/origin/candidate/values-0.3-f1
+
+$ git branch -a --contains a6f6d64  [rc 0]
+  candidate/values-0.3-f1
+  remotes/origin/candidate/values-0.3-f1
+
+$ git log --format=%h %s -5 a6f6d64  [rc 0]
+a6f6d64 EXP-0049: values 0.3, REV-0006 F1 fixed in isolation (built and frozen, not promoted)
+85dbf86 Cycle 05 preflight: refs verified, baseline 1,385 tests and 5 gates pass, first JS run 415/415
+dde1634 Cycle 4 checkpoint: report and state snapshot
+6b8690e Session 67: run's last session; start check clean; session 66's post-check edits read (no clear erro
+5d4032a Session 66: Cycle 4 summary written once and fact-checked twice (19 and 9 findings, all answered); f
+
+$ git rev-parse candidate/values-0.3-f1  [rc 0]
+a6f6d64260ada91a28e9579acdf0ea01d82cff23
+
+$ git log --format=%h %ad %s --date=iso-strict -- gates/TRUSTED_MANIFEST.json  [rc 0]
+a962713 2026-11-03T04:21:08+00:00 Add trusted evaluation gates and elicitation benchmark
+
+$ git blame -L 270,285 HEAD -- research/candidates/pool.json  [rc 0]
+1581a0fb (user 2026-11-04 08:27:57 -0600 270)      "at": "2026-11-04T13:51:46Z",
+1581a0fb (user 2026-11-04 08:27:57 -0600 271)      "evidence": ["research/experiments/EXP-0042-values-receivers-preregistration.md", "research/experiments/EXP-0042/analysis.json"],
+1581a0fb (user 2026-11-04 08:27:57 -0600 272)      "note": "EXP-0042 run by session 49 (13:47:10Z to 13:51:23Z, 192 jobs, 0 errors, USD 1.735729; driver 16f0b59d0265... as frozen); analysis final. Q7 (haiku, 3V vs 3): success 0.9756 vs 0.9634 (+0.0122), every task >= 0, input tokens x0.7773: yes, decides (12 tasks). Q7s (sonnet): 0.9878 vs 0.9573 (+0.0305), every task >= 0, x0.7756: yes, decides. Q8 (haiku, 3SV vs 3S): 0.3780 vs 0.3780 (0), x0.8374: yes, decides. Q8s (sonnet): 0.3780 vs 0.3720 (+0.0061), x0.8360: yes, decides. No values arm failed a counted check more often than its control on any task; the advantages are the size of the controls' drift against EXP-0034 (-0.012 and -0.024 on arm 3), so read as no loss, not a gain. By the registration's rule promotion is proposed; it needs the owner's approval. REV-0006's ten findings stand (F1 high); none occurs on these packets."
+9a4c7755 (user 2026-11-04 06:27:26 -0600 273)     }
+9a4c7755 (user 2026-11-04 06:27:26 -0600 274)    ],
+9a4c7755 (user 2026-11-04 06:27:26 -0600 275)    "next": [
+08bedcce (user 2026-11-04 07:46:39 -0600 276)     "done in session 48: REV-0007's held-back batch passed (EXP-0041)",
+1581a0fb (user 2026-11-04 08:27:57 -0600 277)     "done in session 49: EXP-0042 ran and was scored (Q7, Q7s, Q8, Q8s yes and deciding, final)",
+1581a0fb (user 2026-11-04 08:27:57 -0600 278)     "PROPOSED FOR PROMOTION (owner approval needed; a promoted step needs an owner approval reference): values 0.2 as the rendering that receivers get, by EXP-0042's rule (Q7 and Q7s yes and deciding in a final analysis). The owner may prefer to wait for values 0.3 (REV-0006's fixes) and promote that once it passes the same batch rule and a receiver check",
+442e3d0f (user 2026-11-04 06:57:51 -0600 279)     "values 0.3 as a new file (control: 0.2), from REV-0006's findings and REV-0007's misses and leaks once its batch has run: write a marked attribute key, and every value written as JSON, with the characters of Unicode categories Cc, Cf, Zl and Zp escaped, so no line separator splits the line (F1, high); find a line's first character skipping every whitespace and format character before deciding to escape a leading # (F2); compare keys with the reserved words after NFKC, as names are (F9); do not count the bracketed source [message] of a mention or intent line as the label of a concept whose id is message (F3); label a heading whose name, normalised, equals another carried concept's label or a reference target in a kept text, in pinned mode too (F10); reserve the key attributes (F4); write a clarified question as JSON when it holds -> or a line break (F5, the control's too); escape a leading code fence and a setext underline line as # is escaped (F6); remove default-ignorable marks (variation selectors, combining grapheme joiner) in item 6c's comparison (F7); label a heading whose name is empty once format characters are removed (F8)"
+9a4c7755 (user 2026-11-04 06:27:26 -0600 280)    ]
+9a4c7755 (user 2026-11-04 06:27:26 -0600 281)   },
+9a4c7755 (user 2026-11-04 06:27:26 -0600 282)   {
+9a4c7755 (user 2026-11-04 06:27:26 -0600 283)    "id": "render02_compact_0_1",
+9a4c7755 (user 2026-11-04 06:27:26 -0600 284)    "kind": "representation",
+9a4c7755 (user 2026-11-04 06:27:26 -0600 285)    "role": "component",
+
+$ git log --format=%h %s -- research/candidates/pool.json  [rc 0]
+a302fe6 Token ledger audit (40.5% missed, 2,743,426,123 reconstructed), Values 0.3 review PASS, Linker v2 scored and rejected
+d8d98a7 Linker v2 passed its held-back batch (REV-0009: 38 of 38, wrong links 5 vs 24); EXP-0044 addendum re
+fa72285 Linker v2 built on development data and frozen (EXP-0045: carried 44 to 65 over sender workspaces at
+1581a0f EXP-0042 run: values 0.2 to receivers passes Q7, Q7s, Q8, Q8s (final; tokens x0.777; USD 1.74), prop
+08bedcc REV-0007 batch passes values 0.2 (scorer v3; EXP-0041); EXP-0042 values-to-receivers pre-registered,
+442e3d0 REV-0005 batch fails values 0.1 (one leak, B38); values 0.2 built and frozen (EXP-0040: x0.684, ever
+9a4c775 ADR-0005 section 6: values-only and compact 0.2 renderings as pool candidates (EXP-0039: x0.676 and
+f833f2f REV-0002 batch run: checker v2 0.2 fails (32 of 36) and is rejected; pre-register EXP-0034 (14 tasks
+7c37c3c Build ADR-0005 sections 2 to 4 (frozen registry, review records, candidate pool); reviews find 14 de
+
+$ git show --stat --format=%h %ad %s --date=iso-strict 1581a0f  [rc 0]
+1581a0f 2026-11-04T08:27:57-06:00 EXP-0042 run: values 0.2 to receivers passes Q7, Q7s, Q8, Q8s (final; tokens x0.777; USD 1.74), prop
+
+ orchestrator/token_ledger/ledger.jsonl             |     1 +
+ reports/CYCLE_03.md                                |   115 +
+ research/candidates/pool.json                      |    11 +-
+ .../experiments/EXP-0037-reproduction-harness.md   |     5 +-
+ research/experiments/EXP-0037/review.md            |    26 +
+ research/experiments/EXP-0037/w2_history.py        |    69 +
+ research/experiments/EXP-0038-recovery-drill.md    |    11 +
+ research/experiments/EXP-0038/drill_mutations.py   |    50 +
+ research/experiments/EXP-0038/review.md            |    37 +
+ .../EXP-0042-values-receivers-preregistration.md   |    90 +-
+ research/experiments/EXP-0042/analysis.json        |   315 +
+ research/experiments/EXP-0042/detail.json          |   899 +
+ .../experiments/EXP-0042/runs/heldout/haiku.json   | 16534 +++++++++++++++++++
+ .../experiments/EXP-0042/runs/heldout/sonnet.json  | 16534 +++++++++++++++++++
+ research/experiments/EXP-0042/runs/spend.json      |    16 +
+ research/experiments/call_costs.py                 |    26 +-
+ research/experiments/exp_0037_mutations.py         |    27 +-
+ research/experiments/exp_0038_recovery_drill.py    |    36 +-
+ research/experiments/exp_0042_detail.py            |   119 +
+ research/reproduce/__init__.py                     |   115 +-
+ tests/test_call_costs.py                           |    15 +
+ tests/test_exp_0037_mutations.py                   |     2 +-
+ tests/test_exp_0038_recovery_drill.py              |    24 +-
+ tests/test_exp_0042_detail.py                      |    51 +
+ tests/test_reproduce.py                            |   120 +-
+ 25 files changed, 35197 insertions(+), 51 deletions(-)
+
+pool.json sha256 at HEAD: c882263ace3a06fb1d33e90dff83f43fd6e21cfc96034dad7c33e845be54577d
+pool.json sha256 worktree: bfb53c403708b7769db6cf88f29b22dd3ed984465e7178dc02e6954f9eb5d745
+
+$ git diff --stat HEAD  [rc 0]
+ orchestrator/token_ledger/usage-run-28617b6b.jsonl |  1 +
+ reports/CYCLE_05_STABILIZATION.md                  | 25 ++++++++++++++++++++++
+ reports/VALUES_02_SECURITY_REVIEW.md               | 12 +++++++++++
+ research/candidates/pool.json                      |  3 ++-
+ 4 files changed, 40 insertions(+), 1 deletion(-)
+
+$ git diff HEAD -- research/candidates/pool.json  [rc 0]
+diff --git a/research/candidates/pool.json b/research/candidates/pool.json
+index 65ba8e3..e2aaaa0 100644
+--- a/research/candidates/pool.json
++++ b/research/candidates/pool.json
+@@ -276,7 +276,8 @@
+     "done in session 48: REV-0007's held-back batch passed (EXP-0041)",
+     "done in session 49: EXP-0042 ran and was scored (Q7, Q7s, Q8, Q8s yes and deciding, final)",
+     "PROPOSED FOR PROMOTION (owner approval needed; a promoted step needs an owner approval reference): values 0.2 as the rendering that receivers get, by EXP-0042's rule (Q7 and Q7s yes and deciding in a final analysis). The owner may prefer to wait for values 0.3 (REV-0006's fixes) and promote that once it passes the same batch rule and a receiver check",
+-    "values 0.3 as a new file (control: 0.2), from REV-0006's findings and REV-0007's misses and leaks once its batch has run: write a marked attribute key, and every value written as JSON, with the characters of Unicode categories Cc, Cf, Zl and Zp escaped, so no line separator splits the line (F1, high); find a line's first character skipping every whitespace and format character before deciding to escape a leading # (F2); compare keys with the reserved words after NFKC, as names are (F9); do not count the bracketed source [message] of a mention or intent line as the label of a concept whose id is message (F3); label a heading whose name, normalised, equals another carried concept's label or a reference target in a kept text, in pinned mode too (F10); reserve the key attributes (F4); write a clarified question as JSON when it holds -> or a line break (F5, the control's too); escape a leading code fence and a setext underline line as # is escaped (F6); remove default-ignorable marks (variation selectors, combining grapheme joiner) in item 6c's comparison (F7); label a heading whose name is empty once format characters are removed (F8)"
++    "values 0.3 as a new file (control: 0.2), from REV-0006's findings and REV-0007's misses and leaks once its batch has run: write a marked attribute key, and every value written as JSON, with the characters of Unicode categories Cc, Cf, Zl and Zp escaped, so no line separator splits the line (F1, high); find a line's first character skipping every whitespace and format character before deciding to escape a leading # (F2); compare keys with the reserved words after NFKC, as names are (F9); do not count the bracketed source [message] of a mention or intent line as the label of a concept whose id is message (F3); label a heading whose name, normalised, equals another carried concept's label or a reference target in a kept text, in pinned mode too (F10); reserve the key attributes (F4); write a clarified question as JSON when it holds -> or a line break (F5, the control's too); escape a leading code fence and a setext underline line as # is escaped (F6); remove default-ignorable marks (variation selectors, combining grapheme joiner) in item 6c's comparison (F7); label a heading whose name is empty once format characters are removed (F8)",
++    "Cycle 05 (2026-11-06; AUDIT-0002): the founder's decision D-02 (Cycle 05 taskbook v3.1 section 1, recorded in governance/FOUNDER_DECISIONS_C05.md) answers the promotion proposal above (first written in 1581a0f): values 0.2 is NOT APPROVED FOR PROMOTION. Its file, its history and the results of EXP-0040, EXP-0041, EXP-0042 and EXP-0046 stay as historical evidence. REV-0006 F1 is fixed only in a separate candidate, values 0.3 (branch candidate/values-0.3-f1, EXP-0049), which is not promoted either; promoting any values rendering needs an independent review and a separate human decision. No status step is added: D-02 freezes promotion, it does not reject or retire the candidate, so the status stays scored. The items above are history."
+    ]
+   },
+   {
+
+$ git diff HEAD -- reports/VALUES_02_SECURITY_REVIEW.md  [rc 0]
+diff --git a/reports/VALUES_02_SECURITY_REVIEW.md b/reports/VALUES_02_SECURITY_REVIEW.md
+index ed2aadb..9a8b185 100644
+--- a/reports/VALUES_02_SECURITY_REVIEW.md
++++ b/reports/VALUES_02_SECURITY_REVIEW.md
+@@ -176,3 +176,15 @@ mentions D-02; an appended pool step recording D-02 (as AUDIT-0001 did for Linke
+ which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
+ (`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
+ end of session 3. Values 0.3 itself stays on `candidate/values-0.3-f1` (`a6f6d64`), not merged and not promoted.
++
++## Addendum, 2026-11-06: the registry records D-02 (added by runner session 4; the text above is unchanged)
++
++The item the session 3 addendum left open (follow-up finding F5) is done: values 0.2's entry in
++`research/candidates/pool.json` has a dated note appended to its `next` list. The note says that the
++founder's decision D-02 answers the Cycle 3 promotion proposal (first written in `1581a0f`): values
++0.2 is **NOT APPROVED FOR PROMOTION**. No status step was added, so the status stays `scored`,
++because D-02 freezes promotion and does not reject the candidate. The correction record, with the
++original line and the checks, is `research/candidates/AUDIT-0002-values-0.2.md`.
++`python3 -m research.pool check` reports `ok: 8 candidates, 0 problems` after the change, and a
++structural check finds the change append-only (`research/experiments/C05/session04/`). Not yet
++independently reviewed.
+
+$ git status --short  [rc 0]
+ M orchestrator/token_ledger/usage-run-28617b6b.jsonl
+ M reports/CYCLE_05_STABILIZATION.md
+ M reports/VALUES_02_SECURITY_REVIEW.md
+ M research/candidates/pool.json
+?? reports/RESEARCH_INTEGRITY_RECONCILIATION.md
+?? research/candidates/AUDIT-0002-values-0.2.md
+?? research/experiments/C05/session04/
+?? research/review/c05/session04-factcheck/
+

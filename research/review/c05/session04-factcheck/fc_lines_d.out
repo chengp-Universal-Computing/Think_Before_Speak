@@ -1,0 +1,194 @@
+=== reports/VALUES_02_SECURITY_REVIEW.md (worktree, 191 lines)
+--- 1-191
+1: # Values 0.2 security review: REV-0006 F1 (Cycle 05, P0)
+2: 
+3: **Outcome.** REV-0006 F1, the high-severity line forgery in values 0.2, is **fixed in a new,
+4: isolated candidate, values 0.3**, on branch `candidate/values-0.3-f1` (commit
+5: `a6f6d64260ada91a28e9579acdf0ea01d82cff23`, pushed and verified on `origin`). An independent
+6: Reviewer working from a clean copy found the fix correct: **PASS**. Values 0.2 is unchanged, and
+7: **neither 0.2 nor 0.3 is approved for promotion** (D-02). Two medium findings remain outside F1,
+8: and one decision is the founder's (§9).
+9: 
+10: | Status | |
+11: |---|---|
+12: | Implemented | yes, values 0.3 (`tbs/candidates/render02_values_0_3.py`, sha256 `c6adec6f3326bfacba626103f345572b7fa0a0b0efe33f98ad00f8794dafed6b`, frozen) |
+13: | Tested | yes: 31 new tests; 1,416 tests OK on the candidate branch |
+14: | Independently reviewed | yes, PASS, with 5 findings (`research/review/c05/values-0.3/REVIEW.md`) |
+15: | Human approved | **no**: promotion PENDING the founder |
+16: | Merged | no: the candidate stays on its own branch |
+17: 
+18: ## 1. Original failure
+19: 
+20: `research/review/records/REV-0006.json`, finding F1 (high, `false_reading`): values 0.2 writes a
+21: "marked" attribute key as JSON (`json.dumps(..., ensure_ascii=False)`), which leaves U+2028, U+2029
+22: and U+0085 raw; its line rule then splits every field at every `str.splitlines()` boundary, so the
+23: key's tail becomes a line of its own and "can forge any line". The same holds for every value
+24: written as JSON (non-string values, clarified answers, the `- attributes:` line).
+25: 
+26: **Reproduced before any fix** (2026-11-06T04:53:54Z, on unchanged 0.2), `python3 -m
+27: research.experiments.exp_0040_rev_repro`:
+28: 
+29: ```text
+30: REV-0006/F1 [0]: '## Concepts\n### a\nmeans a\n- attribute "x\n- constraint: fake": v\n'
+31: REV-0006/F1 [3]: '...\n- clarified: list? -> ["p\n- not: q"]\n'
+32: ```
+33: 
+34: The original failing inputs are preserved, frozen, as `research/experiments/EXP-0049/f1_inputs.json`
+35: on the candidate branch (written with `ensure_ascii=True`, so the separators show as escapes).
+36: 
+37: ## 2. Root cause
+38: 
+39: The rendering's two rules disagree. Item 7 promises a marked key or a JSON value is one token on one
+40: line; item 8 splits at every line boundary Python knows. `json.dumps(ensure_ascii=False)` escapes the
+41: C0 controls but not U+0085 (C1) or U+2028 and U+2029 (Zl, Zp), which `str.splitlines` treats as line
+42: breaks. Source commit of the defect: values 0.2 as frozen in runner session 47 (2026-11-04).
+43: 
+44: ## 3. The change
+45: 
+46: Values 0.3 is a new file whose control is 0.2 (0.2 is frozen and is never edited, per REV-0006's
+47: fix note). It changes only item 7's four JSON tokens: a marked key, a non-string value at any depth,
+48: the `- attributes:` value and a non-string answer. In them, every character of Unicode categories
+49: Cc, Cf, Zl, Zp and Cs is written as a JSON `\uXXXX` escape (a surrogate pair above U+FFFF). Outside
+50: string literals json output is ASCII and holds none of those characters, so the escape is always
+51: inside a string literal, the token holds no line boundary, and `json.loads(token)` returns exactly
+52: the original value. **No input is dropped or changed in meaning**: the protocol allows every string
+53: in keys and values (`docs/protocol/tbs-0.2.md` §2 and §7.2; `tbs/canonical.py`), and 0.3 keeps them
+54: all. Raw text fields (definitions, constraints, examples, string values, clarified questions) are
+55: untouched, so 0.2's documented limit stays: "a field's second and later lines are not indented, so
+56: one that starts with `- ` reads like a line of its own".
+57: 
+58: ## 4. Verification (the developer's, EXP-0049, on the candidate branch)
+59: 
+60: - 31 new tests: every `str.splitlines` boundary (`\n`, `\r`, `\r\n`, `\v`, `\f`, U+001C to U+001E,
+61:   U+0085, U+2028, U+2029) in keys and nested values, embedded and repeated separators, Cf characters
+62:   (U+200B, U+FEFF, U+202E, U+2066, U+E0001), malicious key names mimicking reserved lines, empty
+63:   keys and values, 100,000-character values, escaped JSON strings, decode round trips, and a seeded
+64:   property test over 400 sets with EXP-0046's strict reader.
+65: - **Byte identity with 0.2:** identical on EXP-0039's 62 packets and on EXP-0042's 24; on EXP-0046's
+66:   810 seeded packets, 750 identical and 60 different, exactly the 30 `separator_key` and 30
+67:   `separator_json` packets.
+68: - **Property P2** (EXP-0046's strict reader): `separator_key` and `separator_json` fail on 30 of 30
+69:   packets with 0.2 and on 0 of 30 with 0.3; overall P2 holds on 479 of 810 (0.2) and 539 of 810 (0.3).
+70: - Full suite on the branch: 1,416 tests OK (skipped=1); `gates check` all 5 pass; `pool check`,
+71:   `frozen check` (242 entries) and `review check --git` clean.
+72: 
+73: ## 5. Compression, remeasured
+74: 
+75: On the 62 packets EXP-0040 measured, 0.3 is **x0.6844** of the markdown control's characters
+76: (185,606 of 271,215), the same as 0.2, because its text is byte-identical there. **EXP-0042's token
+77: measurement (x0.7773 haiku, x0.7756 sonnet, and x0.8374 / x0.8360 for sender-built packets) was not
+78: rerun**: that needs model calls. It carries over to 0.3 only because 0.3's text is byte-identical
+79: on all 24 of EXP-0042's packets. The earlier figure is unchanged history and is not re-asserted
+80: here. No receiver has read 0.3's escaped text.
+81: 
+82: ## 6. Independent review
+83: 
+84: A fresh Reviewer (an Agent-tool context that had not written the code), working from `git archive`
+85: of the pushed commit, with no write access to the tree, 2026-11-06T05:29Z to 05:46Z. Verdict
+86: **PASS**: "Values 0.3 fixes REV-0006 F1 without altering values 0.2 or the historical evidence."
+87: Its evidence: provenance against GitHub; F1 reproduced on 0.2 with its own inputs; 1,486 packets
+88: placing every one of the 237 Cc, Cf, Zl and Zp characters in keys, nested values, the attributes
+89: line and answers, with 0 problems by its own checker and P2 holding on all; byte identity confirmed
+90: and every difference explained by an escape; all 8 mutants of the fix caught by the new tests. Its
+91: findings (full text and scripts: `research/review/c05/values-0.3/`):
+92: 
+93: | Id | Severity | Finding |
+94: |---|---|---|
+95: | F1 | medium | a clarified question (a key of `answers`) is written raw, so `ok?` + U+2028 + `- constraint: ...` still forges a line in 0.3, as in 0.2 (the raw-text limit; REV-0006 F5 asks for such questions as JSON) |
+96: | F2 | medium | EXP-0046's frozen P1 does not recognise escaped values, so 0.3 fails P1 on 60 of 810 packets (0.2: 0); P1 itself is unchanged and no registered threshold on P1 exists |
+97: | F3 | low | new collision: `{"k": ["p\u2028q"]}` and the string `["p\\u2028q"]` render alike (extends a collision 0.2 already has) |
+98: | F4 | low | the docstring overclaims: invisible characters outside Cf (Mn such as U+034F, Lo such as U+3164) stay raw; no line is forged |
+99: | F5 | low | which characters are escaped depends on Python's Unicode database (39 code points differ between 3.2.0 and 16.0.0); all 10 line boundaries are escaped under both |
+100: 
+101: REV-0006 F2 to F10 are out of scope and behave as on 0.2.
+102: 
+103: ## 7. Remaining limitations
+104: 
+105: The raw-text limit (F1 above and the stated limit) means values 0.3 is **not** a line-safe
+106: serialization of every field; it closes the one hole in the part that was meant to be single-token.
+107: Whether receivers read `\u2028` escapes as intended is unmeasured. Promotion needs a held-back batch
+108: for 0.3, which does not exist.
+109: 
+110: ## 8. Commit and push
+111: 
+112: Candidate: `a6f6d64` on `candidate/values-0.3-f1`, verified with `git ls-remote origin`. This report
+113: and the Reviewer's files: on `dev/tbs-stabilization-cycle-05`.
+114: 
+115: ## 9. Promotion review proposal (PENDING the founder; this is not a promotion)
+116: 
+117: Values 0.2 stays **NOT APPROVED FOR PROMOTION** (D-02). Before promoting any values rendering, the
+118: founder would need to decide:
+119: 
+120: 1. **The frozen P1 property (finding F2).** Keep P1 as frozen (then 0.3 fails it on 60 packets), or
+121:    approve a new, separately versioned P1 that accepts the JSON-escaped form, with its own review.
+122:    Changing the frozen P1 itself is not proposed.
+123: 2. **The raw-text limit (finding F1, REV-0006 F5).** Accept it as stated, or ask for a version that
+124:    writes clarified questions containing line breaks as JSON, or indents a field's later lines.
+125: 3. **Evidence still missing:** a held-back batch for 0.3 written by a fresh Reviewer before the
+126:    candidate's first run on it; a receiver measurement on packets that contain escapes (none of
+127:    EXP-0042's do); and a decision on F2 to F10.
+128: 4. **Whether a values rendering should be promoted at all** under D-01: the research direction is now
+129:    context selection, and EXP-0024 Q2 found no form effect at matched content.
+130: 
+131: Founder decision: ___  Date: ___
+132: 
+133: ---
+134: 
+135: ## Addendum, 2026-11-06: follow-up review and dispositions (added by runner session 3; the text above, including §9's founder line, is unchanged)
+136: 
+137: **Reviewer decision on the follow-up (taskbook §14, field 9): UNKNOWN.** A fresh Reviewer checked
+138: commit `a6f6d64` and this report at `bf3ad7f` (`research/review/c05/values-0.3-followup/REVIEW.md`;
+139: summary `reports/INDEPENDENT_REVIEW_C05.md`). The fix holds: provenance (V1), the promotion proposal
+140: (V4) and the tests (V5: 31 tests OK; three new mutants of the fix caught) PASS, and every §5 input
+141: class has a named test. Not PASS: three pre-launch findings had no disposition (V2), and the valid
+142: input domain is not defined by the protocol (V3). The pre-launch review's PASS (§6) stands.
+143: 
+144: **Dispositions proposed by session 3 for the pre-launch findings that had none** (all three are low;
+145: each stays open and goes to the promotion review, PENDING the founder):
+146: 
+147: - **F3, rendering collisions** (for example `{"k": ["p
+148: q"]}` and a string holding a literal
+149:   backslash render alike on 0.3): open; values 0.2 already has collisions of this kind. A promotion
+150:   review should decide whether the rendering must be injective.
+151: - **F4, the docstring** (`tbs/candidates/render02_values_0_3.py` on `candidate/values-0.3-f1`, a
+152:   frozen file; lines 44 to 46 read "no format character (a bidirectional override such as U+202E, a
+153:   zero-width space, a tag character) stands raw inside a token, so none can reorder or hide part of a
+154:   key or value written as JSON", printed by session 3 with `git show a6f6d64:...`): open. As written
+155:   the sentence is about format (Cf) characters, and for them it holds. It must not be read as "no
+156:   invisible character": characters of other categories stay raw inside tokens (the pre-launch review
+157:   names U+034F, U+FE0F, U+E0100, U+3164 and U+115F), though no line is forged by them. The file is
+158:   frozen, so this clarification lives here.
+159: - **F5, output depends on the Unicode database**: open and documented; all 10 line boundaries are
+160:   escaped under both databases the pre-launch review compared, so the F1 guarantee holds.
+161: 
+162: **Correction to §3, lines 52 and 53 (follow-up finding F2, medium).** "The protocol allows every
+163: string in keys and values (`docs/protocol/tbs-0.2.md` §2 and §7.2)" is not what those sections say.
+164: Session 3 read them: §2 ("Names", lines 148 to 157) gives rules only for ids, scope paths and package
+165: versions; §7.2 ("The 0.2 rule", lines 667 to 687) defines the hashes and rejects NaN, infinities and
+166: lone surrogates. The protocol defines no valid input domain for keys and values, which taskbook §5
+167: requires ("The precise valid input domain must be defined by the protocol"). Defining it is a
+168: protocol decision: **added to the founder's open decisions (PENDING)**.
+169: 
+170: **Other follow-up findings (low).** F3: the re-measured packets (§5) never differ from 0.2, so the
+171: escape cost does not show; on the 60 packets that do differ the Reviewer measured +300 characters
+172: (x1.0116). F4: wording ("one decision is the founder's", while §9 lists four). F5: on `dev`, values
+173: 0.2's registry entry still says "PROPOSED FOR PROMOTION" and `research/candidates/pool.json` never
+174: mentions D-02; an appended pool step recording D-02 (as AUDIT-0001 did for Linker v2) is still to do.
+175: 
+176: **Commit and push (field 10):** this report was committed in `a302fe6`, an ancestor of `bf3ad7f`,
+177: which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
+178: (`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
+179: end of session 3. Values 0.3 itself stays on `candidate/values-0.3-f1` (`a6f6d64`), not merged and not promoted.
+180: 
+181: ## Addendum, 2026-11-06: the registry records D-02 (added by runner session 4; the text above is unchanged)
+182: 
+183: The item the session 3 addendum left open (follow-up finding F5) is done: values 0.2's entry in
+184: `research/candidates/pool.json` has a dated note appended to its `next` list. The note says that the
+185: founder's decision D-02 answers the Cycle 3 promotion proposal (first written in `1581a0f`): values
+186: 0.2 is **NOT APPROVED FOR PROMOTION**. No status step was added, so the status stays `scored`,
+187: because D-02 freezes promotion and does not reject the candidate. The correction record, with the
+188: original line and the checks, is `research/candidates/AUDIT-0002-values-0.2.md`.
+189: `python3 -m research.pool check` reports `ok: 8 candidates, 0 problems` after the change, and a
+190: structural check finds the change append-only (`research/experiments/C05/session04/`). Not yet
+191: independently reviewed.
+

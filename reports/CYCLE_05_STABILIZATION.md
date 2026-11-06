@@ -267,3 +267,43 @@ Reviewer decision, push status and corrections at the end of `reports/TOKEN_LEDG
 `reports/VALUES_02_SECURITY_REVIEW.md`, and to the three governance packages (a PENDING status line
 in each; each loophole's status at `bf3ad7f` in the pin proposal; the full D5 and D8 rows). Still to
 do: a pool step recording D-02 for values 0.2 (values follow-up F5).
+
+## Work log, continued (from session 4)
+
+The work log above ends with session 3; later sessions continue it here, so that line numbers other
+records cite above stay valid.
+
+- **Session 4** (from 07:45Z; limit 09:15:34Z): the rest of objective 2.
+  - **D-02 in the registry** (values follow-up F5): a dated note appended to values 0.2's `next`
+    list in `research/candidates/pool.json`, with no status step, because D-02 freezes promotion
+    and does not reject the candidate. Status stays `scored`. Record:
+    `research/candidates/AUDIT-0002-values-0.2.md`. `research.pool check`: 0 problems before and after;
+    107 pool-related tests OK; a structural check finds the change append-only, and its reversed
+    control fails as it should. Addendum at the end of `reports/VALUES_02_SECURITY_REVIEW.md`.
+  - **`reports/RESEARCH_INTEGRITY_RECONCILIATION.md`** (new): 14 statements of the first run's
+    reports (H1 to H14) and 10 of Cycle 05's own preflight records (C1 to C10). Each links its
+    original line and the record that corrects or qualifies it, and gives its kind (historical,
+    proposed, approved). No earlier record was edited. Among them: the reported 2,634,054,006 tokens
+    (sessions 1 to 64 plus calls) reconstruct to 2,634,397,343 for the same scope, and to 2,761,233,389
+    for the whole run with sessions 65 to 67 (`research/experiments/C05/session04/token_figures.out`).
+    Fact-checked by a fresh context (`research/review/c05/session04-factcheck/`: about 320 statements,
+    19 problems, none high; every number held), and all 19 answered. Not yet independently reviewed.
+  - **`research/proposals/CONTEXT_SELECTION_VNEXT.md`** (new, objective 4's first proposal; PROPOSED,
+    PENDING the founder): the sender design of taskbook §10, built on the first run's evidence. On why
+    the automatic senders omitted values, the records state one cause: the linker matched the
+    message's words to few of the blind sender's concept names (EXP-0034). The proposal adds two
+    inferences from the arm designs, that the sender's workspace was built without the message and
+    that no step checked coverage before sending (on arm 3S, haiku passed 62 of 62 carried values
+    and 0 of 102 not carried), and one lesson about measurement (score uses, not mentions;
+    EXP-0047). The design's unit is a Selected Fact Set, rendered as prose or as a TBS packet from the
+    same facts. Fact-checked by a second fresh context (`research/review/c05/session04-factcheck-csv/`:
+    19 problems, none high, all answered). Not yet independently reviewed.
+  - **A third fresh context checked the fixes** to both documents
+    (`research/review/c05/session04-factcheck-fixes/`): all 38 findings answered; 8 new problems,
+    none high, all answered.
+  - Full suite and gates on the working tree after the pool change: 1,454 tests OK (skipped=1), all
+    5 gates pass (`research/experiments/C05/session04/full_suite.txt`, `gates_check.txt`).
+  - Commands and outputs: `research/experiments/C05/session04/README.md`.
+- **Acceptance matrix:** no outcome changes in session 4. The matrix after the reviews (above) still
+  holds. G05's records stay UNKNOWN until a Reviewer checks session 3's dispositions and AUDIT-0002;
+  G09 is PENDING; G10 is UNKNOWN until the benchmark preregistration exists.

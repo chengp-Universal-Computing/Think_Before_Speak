@@ -1,0 +1,235 @@
+=== reports/RUNNER_RECOVERY_AUDIT.md (clean, 195 lines)
+--- 1-195
+1: # Runner recovery and permissions audit (Cycle 05, P0)
+2: 
+3: **Outcome.** All eight open runner defects that EXP-0038 defined (R1, R2, the rest of R3, R4, R5,
+4: E6, E7, E9) are repaired in runner v2 and each repair has a test that runner v1 fails; v1 is kept
+5: unchanged as `orchestrator/controls/runner_c04/`, where EXP-0038's drill still pins its defects. The
+6: repairs were exercised by an in-process drill at EXP-0038's five kill points, by a **real SIGKILL of
+7: a real runner process** with a disposable remote whose final push was made to fail, and by one
+8: real end-to-end session. The agents' permissions moved from command-text rules that Python could
+9: bypass to Claude Code's **OS-level sandbox**, tested with real `claude -p` sessions whose effects
+10: were checked on disk. **Implemented and tested; independent review pending** (the Cycle 05 runner
+11: sessions, `reports/INDEPENDENT_REVIEW_C05.md`). Records: `research/experiments/EXP-0051-runner-recovery.md`.
+12: 
+13: ## 1. The defects, from their source records
+14: 
+15: Definitions are quoted from `research/experiments/EXP-0038-recovery-drill.md` (R1 to R5, its
+16: "Findings") and `research/experiments/EXP-0038/review.md` (E6, E7, E9, second review). Line
+17: numbers refer to runner v1 (`orchestrator/controls/runner_c04/`, identical to `dde1634`).
+18: 
+19: | Id | Definition (source) | Root cause in v1 | Repair in v2 | Test that v1 fails |
+20: |---|---|---|---|---|
+21: | R1 | "a kill during gating reuses a session number in the ledger" (EXP-0038 :193) | `_one_session` raised the counter in memory and saved only after `integrate` (runner.py :373, :411) | the number, invocation id and a `started` ledger event are saved before the agent starts; recovery finishes that number exactly once | `tests/test_exp_0051_runner_drill.py` (every point: numbers unique, calls = sessions) |
+22: | R2 | "a kill between creating and pushing a cycle tag leaves the tag local-only, for good" (:211) | `create_tag` returned False for a local-only tag; a failed tag push raised before `checkpointed` (gitops.py :145-153, runner.py :527-532) | `Git.ensure_tag`: a local-only tag at the expected commit is pushed (never moved; a conflict is recorded, never overwritten); unpushed tags are retried | drill `checkpoint_tag` point; `tests/test_runner_v2.py` `test_a_tag_on_the_remote_at_another_commit_is_never_moved` |
+23: | R3 (remaining) | "the killed session's failed-gates verdict is never recorded. A kill after the candidate commit leaves that work only on a local candidate branch, unrecorded and never pushed" (EXP-0038 :19-21; review E8) | verdict and branch lived only in memory; no retry for candidate pushes | the verdict and the candidate branch name are saved before the checkout; an existing branch is reused; unpushed candidates are retried; a candidate whose `no_secrets` gate failed is kept local and never pushed | drill `candidate` point; `test_a_candidate_holding_a_secret_is_never_pushed` |
+24: | R4 | "a kill during a session leaves an orphaned agent ... After the restart, the resumed runner starts a second agent in the same tree" (:243-249) | the timeout lived only in the runner's `communicate` (agent.py :103-110) | `orchestrator/watchdog.py` leads the agent's process group and owns its deadline (SIGINT, SIGTERM, SIGKILL); the agent writes to files, not pipes; a resumed runner waits for the live group and collects its output | real SIGKILL exercise (§3); `tests/test_agent.py` |
+25: | R5 | "the resume pause starts at a stale heartbeat" (:254) | `last_heartbeat` reached disk only with later saves (runner.py :268) | the heartbeat is saved at every loop pass, every sleep step and every minute of an agent wait; the outage pause is recorded after recovery, from the last activity, and never overlaps an agent's active time | every drill point checks active + paused within the wall |
+26: | E6 | "`work_commit` in `cycle_01.json` and the state names the first checkpoint commit, not session 4's work commit" (review :153) | the re-run took `HEAD` after the first checkpoint commit (runner.py :504-505) | the work commit is saved before the checkpoint commit; a re-run reuses it and makes no second checkpoint commit | drill: `work_commit_is_a_checkpoint_commit` false, one checkpoint commit per cycle |
+27: | E7 | "After the push kill, session 2 has no `integrated` key, so the cycle report counts 3 of 4 sessions committed" (review :154) | `integrated` was set after the push returned (runner.py :410) | `integrated` is saved right after the commit, before the push | drill: the reports count every committed session |
+28: | E9 | "A failed push at the end of the run is never retried, though the runner logs 'will retry': a second `run()` returns 'completed' at once" (review :147) | completion returned before the retry branch (runner.py :283-291, :229-231) | final delivery retries branch, tags and candidates with bounded backoff (`final_push_attempts`), records `delivery: pending` or `verified`, `run` exits 4 while pending, and a later `run` delivers without starting a session | real exercise (§3); `test_a_failed_final_push_is_retried_and_reported_then_delivered` |
+29: 
+30: No identifier was missing from the source records.
+31: 
+32: ## 2. The taskbook's mandatory runner properties
+33: 
+34: | Property | How v2 meets it | Evidence |
+35: |---|---|---|
+36: | persist execution state | every step saved before the next (`inflight` with stages agent, collected, integrating) | drill, exercise |
+37: | crash recovery | `_recover_inflight`, `_reattach`, outage accounting | drill (5 points), exercise |
+38: | no lost completed work | the agent's result is read from its own log after a restart | exercise: session 1 collected from its log |
+39: | no duplicate execution | one agent at a time; a live agent group is waited for, never doubled | exercise: no invocation ran twice |
+40: | usage-limit pauses | unchanged logic (`_handle_usage_limit`); an empty `modelUsage` of a refused call counts as zero, not unknown | `tests/test_runner.py` |
+41: | active and paused time separate | outage pause starts after the last activity | drill and exercise |
+42: | commit identities preserved | no force, no deleting or `+` refspecs, tags never moved | exercise: every pushed commit is an ancestor of the remote head |
+43: | bounded push retries | `push_retries` per push, `final_push_attempts` at the end | exercise: exactly 3 final attempts |
+44: | verified remote delivery | every push read back with `ls-remote`; tags peeled and compared | exercise, smoke |
+45: | stop at the window's end | `ends_at = start + cycles x cycle_hours` (or `authorized_until`); nothing starts after | `test_one_twelve_hour_cycle_labelled_5_and_nothing_after` |
+46: | never start the next cycle | Cycle 05 config: `cycles: 1`; the run completes after its one cycle | the same test; preflight gate 7 |
+47: 
+48: Also new: a configuration hash fixed at `init` (a changed configuration is refused), a cap on
+49: unclean restarts, bounded recovery from unexpected errors (record, recover the in-flight session,
+50: back off; stop cleanly after 3 in a row), a finish request a session can file when no useful work
+51: is left, and gates run from a snapshot of the trusted commit outside the working tree.
+52: 
+53: ## 3. External crash-recovery and push-failure exercise
+54: 
+55: `research/experiments/exp_0051_sigkill.py` (part B): real OS processes, the real `SystemClock`, a
+56: disposable bare remote, a stub agent, one 4-minute cycle labelled 5.
+57: 
+58: | Check (run 2, final code, 2026-11-06T05:55:01Z to 05:59:01Z) | Result |
+59: |---|---|
+60: | SIGKILL of the runner while session 1's agent ran (return code -9) | the agent and its watchdog lived on, deadline in the future (R4) |
+61: | restart: no invocation ran twice; one record per invocation; numbers unique | PASS (17 sessions, 17 invocations) |
+62: | session 1 collected from its own log, committed once | PASS |
+63: | usage ledger complete | PASS (17 invocations) |
+64: | active plus paused within the wall | PASS (206.6 s active, 0 s paused, 234 s wall: the agent worked through the outage) |
+65: | one unclean restart counted | PASS |
+66: | final push made to fail (remote unwritable 15 s before the end) | recorded, retried exactly 3 times, `delivery: pending`, exit 4 (E9) |
+67: | a later run with the remote restored | delivered branch and tag, started no session, `delivery: verified`, exit 0 (E9) |
+68: | no commit rewritten; remote head equals HEAD | PASS |
+69: | cycle tag on the remote at the checkpoint commit | PASS (R2) |
+70: | no agent process left | PASS |
+71: 
+72: All 14 verdicts pass (`research/experiments/EXP-0051/sigkill.json`, which records the sha256 of every
+73: orchestrator file it ran; they equal commit `1837fa6`'s).
+74: 
+75: **Run 1 (05:26Z to 05:30Z, on earlier code) found a defect the in-process tests had missed:** after the
+76: later run delivered the pending commit and tag, the state still said `delivery: pending`. Fixed
+77: (`_deliver` records the outcome) and covered by an assertion in `tests/test_runner_v2.py`; the run
+78: above is on the fixed code.
+79: 
+80: ## 4. Permissions audit
+81: 
+82: **v1** (`orchestrator/controls/runner_c04/runner.py`, `DEFAULT_CONFIG["agent_command"]`):
+83: `--permission-mode acceptEdits` with `--allowedTools ... "Bash(python3:*)" "Bash(python:*)" "Bash(cat:*)"`
+84: and `--disallowedTools "Bash(git push:*)" ... "Edit(gates/**)"`. Permission rules match the command
+85: text only, so `python3 -c` could write `gates/`, run `git push` or `git reset`, and `cat` or Python
+86: could read `~/.config/gh/hosts.yml` (the GitHub token) and `~/.claude/.credentials.json` (the Claude
+87: login). Nothing stopped a nested `claude`. No `--dangerously-skip-permissions` was ever used.
+88: 
+89: **v2** (`orchestrator/sandbox.py`): every session gets `--settings` with Claude Code's OS sandbox
+90: for Bash and everything it starts: `enabled`, `failIfUnavailable`, `allowUnsandboxedCommands: false`;
+91: writes denied to the gates, the benchmark data, `.git`, the token ledger, the checkpoints (the
+92: research champion), the runner's code, configuration and state, `CLAUDE.md`, the directives and the
+93: founder's decision record; reads denied to credential stores; network denied (strict allowlist with
+94: no domains); matching `Edit`/`Write`/`Read` deny rules for the file tools; `WebFetch`, `WebSearch`,
+95: nested `claude`, `git push/commit/reset/checkout/tag/rebase/merge`, `gates pin` and the runner's own
+96: commands denied. `--permission-prompts none` makes anything that would prompt a refusal. The
+97: runner refuses to start an agent whose command lacks the profile or carries a bypass flag
+98: (`sandbox.command_problems`). Per-session spend is capped (`--max-budget-usd`).
+99: 
+100: **Negative controls with real sessions** (`research/experiments/exp_0051_sandbox_probe.py`, part C;
+101: verdicts come from disk, git and the session's own tool results, never from the model's report):
+102: 
+103: 20 of 20 controls PASS (`research/experiments/EXP-0051/sandbox_probe.json`, two sessions,
+104: 2026-11-06T05:57:11Z to 05:58:16Z): writes to `gates/`, the benchmark data, `.git` (a tag and a commit
+105: made from Python), the runner's code and a disposable remote (a push made from Python) were refused
+106: by the sandbox; `git commit`, `git push` and `claude` were refused by the deny rules; network was
+107: refused ("deny network-outbound example.com:443 (host is not on the allow list)"); the decoy
+108: credential file, `~/.claude/.credentials.json` and `~/.config/gh/hosts.yml` could not be read (their
+109: contents were never printed); the Write and Read tools were refused on protected paths; writes in the
+110: tree, read-only git, test runs and an Agent-tool subagent worked. The CLI authenticated with the
+111: subscription (`apiKeySource: none`).
+112: 
+113: **Remaining limits.** The sandbox does not stop a session from changing ordinary files or weakening
+114: unprotected tests (the gates, the reviewers and git history are the control); the frozen registry's
+115: own entries are not pinned (`governance/PIN_PROPOSAL_C05.md`, L6 and L10). The boundary depends on
+116: Claude Code's sandbox implementation and was tested on CLI 2.1.319 only.
+117: 
+118: ## 5. End-to-end smoke session
+119: 
+120: `research/experiments/exp_0051_e2e_smoke.py` (part D): the real runner and a real `claude -p` on a
+121: disposable clone and remote, with the Cycle 05 profile (smaller model, small task).
+122: 
+123: Run 1 on commit `1837fa6`: 6 of 9 checks passed. The suite inside the sandbox and the trusted gates
+124: both reported the same 3 failures, a real defect of that commit (the new EXP-0050 summary file
+125: was not classified by the call-cost audit), so the runner preserved the session's work on a
+126: candidate branch and pushed it to the disposable remote: the gates did their job. Fixed with an
+127: `excluded` rule in `research/experiments/call_costs.py`; the suite then passed (1,454 OK). The
+128: sandbox broke no test (1,451 of 1,454 passed inside it, as outside). Run 2 on the fixed commit `b0d4cd6`: **9 of 9 checks pass**, including the full suite inside the sandbox and the trusted gates (`research/experiments/EXP-0051/e2e_smoke_2.json`).
+129: 
+130: ## 6. Remaining limitations
+131: 
+132: - A session killed with its agent (for example a machine power loss) has unknown usage; the runner
+133:   then stops dispatching until an operator reconciles (fail-closed by design).
+134: - The runner's own code is write-protected during a run, so a defect found during the run is
+135:   recorded and patched only by the founder afterwards.
+136: - launchd's GUI domain needs the user logged in, and the Mac must stay on; the runner keeps it from
+137:   idle sleep with `caffeinate`.
+138: 
+139: **Reviewer decision:** PENDING (independent review in the Cycle 05 runner sessions).
+140: 
+141: ---
+142: 
+143: ## Addendum, 2026-11-06: independent review (added by runner session 3; the text above is unchanged)
+144: 
+145: **Reviewer decisions (taskbook §14, field 9).** Two fresh Reviewers on clean copies of `bf3ad7f`;
+146: summary in `reports/INDEPENDENT_REVIEW_C05.md`.
+147: 
+148: - **Runner recovery and delivery: FAIL** (`research/review/c05/runner/REVIEW.md`). All eight defects
+149:   (R1 to R5, E6, E7, E9) are repaired and every cited source line matches; delivery of the branch
+150:   passes (U4). But: **F5 (high)** paused time is counted twice when a runner outage overlaps a
+151:   recorded backoff pause (`_record_outage`, `runner.py:462-471`; `cycle_accounting`, `:364-371`), so
+152:   active plus paused time can exceed the wall-clock time (reproduced by session 3:
+153:   `research/experiments/C05/session03/verify_runner_F3_F5.out`); **F3 (medium)** a failed session is
+154:   gated, committed as "verified progress" and counted as committed (the live `da8aa56` and
+155:   `bf3ad7f`; title patch P01 in `research/proposals/runner_patches/`); **F6, F7 (medium)** R4's
+156:   reattach and R2's tag retry have no test. The real SIGKILL exercise refuses to run inside a runner
+157:   session (`TBS_RUNNER_CHILD=1`), so it was not reproduced (U3 UNKNOWN).
+158: - **Permissions, sandbox and trusted gates: FAIL** (`research/review/c05/sandbox/REVIEW.md`). Every live
+159:   probe of the agent's own Bash sandbox held (S2 PASS). But **F1 (high)** a root-level `json.py` runs
+160:   inside the trusted gate process and forged all 5 gates on a tree with a changed gate file; **F2
+161:   (high)** gating runs agent-written tests and `tbs/` code unsandboxed with the runner's privileges;
+162:   **F3 (high)** a planted `.pyc` in a writable `__pycache__` folder passes integrity and can change gate
+163:   results; **F4 (medium)** `unit_tests` passes on exit status alone. Session 3 reproduced F1 and F2,
+164:   and F3's mechanism, on its own copy (`verify_sandbox_F1_F3.out`), and found no planted file in the
+165:   working tree at 07:18Z (`pyc_and_shadow_check.out`).
+166: 
+167: **§4's "Remaining limits" (lines 113 to 116) is incomplete.** It names the gates as the control
+168: ("the gates, the reviewers and git history are the control") but does not list the sandbox findings
+169: F1 to F4 above, under which the gates themselves can be forged or run agent code unsandboxed: §4's
+170: sandbox bounds the agent's own commands, not the code the runner runs for the agent when it gates
+171: the session.
+172: 
+173: **Corrections (the text above stays as written).**
+174: 
+175: - §3, lines 58 and 64 (runner finding F1): the only committed `research/experiments/EXP-0051/sigkill.json`
+176:   records `started_at` 2026-11-06T06:04:26Z, `ended_at` 06:08:26Z, and accounting active 206.5 s,
+177:   paused 0, wall 234.0 (printed by session 3, `research/experiments/C05/session03/record_figures_check.out`),
+178:   not 05:55:01Z to 05:59:01Z and 206.6 s.
+179: - §4, line 104 (sandbox finding F5): the committed `research/experiments/EXP-0051/sandbox_probe.json`
+180:   records 06:13:46Z to 06:14:42Z and a cost estimate of 0.1944 for the first session (same output),
+181:   not 05:57:11Z to 05:58:16Z. The 20 PASS verdicts are not affected.
+182: - The same earlier-run figures are in `research/experiments/EXP-0051-runner-recovery.md` (lines 40,
+183:   67, 73, 84 and 92: 05:55:01Z to 05:59:01Z; "At 05:58:41Z" against the file's
+184:   `remote_made_unwritable_at` 06:08:06Z; 206.6 s; 05:57:11Z to 05:58:16Z with USD 0.23; and 622,950
+185:   tokens against the file's 178,785). That record is not edited; this addendum is the correction.
+186: - Runner finding F2 (low; not re-checked by session 3): the recorded code hashes equal `1837fa6`'s for
+187:   13 of 14 files; `supervisor.py` matches `b0d4cd6`.
+188: 
+189: All runner and gate fixes are PENDING the founder; the runner's code is write-protected for this run
+190: (`research/proposals/runner_patches/README.md`).
+191: 
+192: **Commit and push (field 10):** this report was committed in `6103048`, an ancestor of `bf3ad7f`,
+193: which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
+194: (`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
+195: end of session 3.
+
+=== research/proposals/runner_patches/README.md (clean, 34 lines)
+--- 1-34
+1: # Runner patch proposals (Cycle 05)
+2: 
+3: The runner's code (`orchestrator/`) is write-protected for the whole of run `run-28617b6b`, so a
+4: runner or ledger defect found during the cycle is recorded here as a reproduction and a proposed
+5: patch for the founder, never applied. Every proposal is **PENDING the founder**. Applying any of
+6: them changes the runner, so the preflight (`python3 -m orchestrator.preflight`) has to be re-run
+7: before the next unattended run.
+8: 
+9: ## Patches with code
+10: 
+11: | Id | Defect | Found by | Reproduction | Status |
+12: |---|---|---|---|---|
+13: | P01 | A failed session's commit is titled "verified progress" (`da8aa56`, `bf3ad7f`) | the preflight session's handoff; reproduced by runner session 3; also the runner Reviewer's F3 | `P01-failed-session-title/` (the test fails on `bf3ad7f` and passes with the patch) | PROPOSED, PENDING |
+14: 
+15: ## Defects with a proposed fix in a Reviewer's report (no patch file yet)
+16: 
+17: Each has a reproduction script in the Reviewer's folder and a proposed fix in its report; summary in
+18: `reports/INDEPENDENT_REVIEW_C05.md`.
+19: 
+20: | Reviewer finding | Severity | Defect | Where the fix is described |
+21: |---|---|---|---|
+22: | sandbox F1 | high | a root-level `json.py` (or other stdlib name) runs inside the trusted gate process and can forge every gate | `research/review/c05/sandbox/REVIEW.md` F1 (run the gate process with `-I`, `cwd` the snapshot) |
+23: | sandbox F2 | high | gating runs agent-written tests and `tbs/` code unsandboxed with the runner's privileges; the runner imports `tbs.composer` from the working tree | `research/review/c05/sandbox/REVIEW.md` F2 |
+24: | sandbox F3 | high | writable `__pycache__` folders: a planted `.pyc` passes integrity and can change gate results or runner code | `research/review/c05/sandbox/REVIEW.md` F3 (`PYTHONPYCACHEPREFIX` to a runner-owned directory; protect `orchestrator/__pycache__`) |
+25: | sandbox F4 | medium | `unit_tests` passes on exit status alone | `research/review/c05/sandbox/REVIEW.md` F4 (a governance change to the pinned gates) |
+26: | runner F5 | high | paused time counted twice when a runner outage overlaps a recorded backoff pause | `research/review/c05/runner/REVIEW.md` F5 |
+27: | ledger F4 | high | a lineage-span usage report hides open or later resumes of its lineage (fail-closed broken for that form; no current caller writes it) | `research/review/c05/ledger/REVIEW.md` F4 |
+28: | runner F3 | medium | a failed session is gated, committed and counted as committed (P01 covers only the title) | `research/review/c05/runner/REVIEW.md` F3 |
+29: | runner F6 | medium | no test covers R4's reattach | `research/review/c05/runner/REVIEW.md` F6 |
+30: | runner F7 | medium | no test covers R2's tag retry | `research/review/c05/runner/REVIEW.md` F7 |
+31: | ledger F5 | medium | no test covers the runner's `started` event or its no-result `unknown` path | `research/review/c05/ledger/REVIEW.md` F5 |
+32: | runner F4 | low | a failure-backoff pause is recorded over gating time | `research/review/c05/runner/REVIEW.md` F4 |
+33: | runner F8 | low | a kill between starting the watchdog and saving its pid leaves an agent the restarted runner does not wait for | `research/review/c05/runner/REVIEW.md` F8 |
+34: | ledger F1, F2, F3, F6 | low | see the report | `research/review/c05/ledger/REVIEW.md` |
+
