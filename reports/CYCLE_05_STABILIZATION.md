@@ -352,3 +352,52 @@ records cite above stay valid.
   - Both were development checks by other contexts of the same model. They are not the cycle's
     independent review of the infrastructure, which the review phase does.
   - G10 stays UNKNOWN: it needs the preregistration, which is next.
+- **Session 6** (from 09:54:26Z; limit 11:24:26Z): objective 4's preregistration proposal, PROPOSED
+  and PENDING the founder. No benchmark model call, no benchmark data read or written, no run.
+  - **`research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md`** (new), taskbook §11's preregistration
+    proposal for the sender design of `research/proposals/CONTEXT_SELECTION_VNEXT.md`.
+    - **The arms.** A to D, with the C/D identity rule enforced by session 5's `assemble`. A
+      recommended diagnostic arm C\* renders the gold facts with the same renderer as C; it gives
+      the only selection-only contrast. B and C come from the same sender model and input, and B's
+      word limit is C's word count. Elicitation is held fixed by a frozen sender-answers document.
+    - **The hypotheses.**
+      - H1, primary for Q1: C better than B. This tests the selection pipeline as a whole, not
+        selection alone.
+      - H2: C non-inferior to A within 0.05, tested only if H1 holds.
+      - H3, primary for Q2: D against C, on the tasks with a valid SFS, decided as better, worse,
+        equivalent within ±0.10, or inconclusive.
+      - Length conditions are on message words. Decisions use t intervals. H1 has a ceiling guard.
+    - **The outcomes.** The primary outcome is Task Completion Accuracy, scored on uses, not
+      mentions. Critical Fact Coverage is the primary sender-side measure, reported but not
+      deciding. All eleven metrics of taskbook lines 824 to 834 are defined.
+    - **The tasks and the sample.** Difficulty rules, and a pilot on development tasks with frozen
+      prompts, guard against the ceiling that EXP-0044 hit (full context 1.000, digest 0.992).
+      - The sample is 60 tasks: power 0.864 for H1 at SD 0.25, the median of the first run's
+        per-task SDs between arms that carry different values (0.198 to 0.294).
+      - The figures are in `research/experiments/C05/session06/sample_size.out`, from committed
+        records only.
+    - **Randomization.** The founder records the seed after the task manifest hash is registered.
+    - **What is left.** §10 lists what must still be built before any run, including two harness
+      defects found by the check. `assemble` takes the intent from the SFS, unchecked, and the
+      docstring's `assign` example fails. §12 lists 20 decisions for the founder. An appendix maps
+      each requirement of taskbook §11 to its section.
+  - **A fresh-context check** of the first version ran on a clean copy (brief hashed at 10:08:55Z,
+    before it started; `research/review/c05/session06-prereg-check/`).
+    - It found 23 problems, none high and ten medium. Two of the medium ones were also found by
+      the session's own re-read.
+    - Its answers: accuracy FAIL (minor), coverage PASS, statistics FAIL, design validity FAIL,
+      governance PASS, consistency FAIL.
+    - All 23 are answered in the record's §6: 20 fixed, 1 fixed in part (P5), and 2 (P1, P16)
+      answered in the text. The harness code changes for those two are left for a later session.
+  - **A second fresh context checked the fixes** (`research/review/c05/session06-prereg-fixcheck/`;
+    inputs hashed at 10:31:17Z).
+    - Of P1 to P23 it found 20 fixed and 3 fixed in part. Every new number, citation and quotation
+      matched its source.
+    - It found 13 new problems in the fixes, none high. The two medium ones:
+      - checking the ceiling first could hide a clear loss by C;
+      - a summary written short could block H1 through its length condition.
+    - All 13 are answered in the record's §8. The answers have had no third check.
+  - Both were development checks by the same model, not the cycle's independent review.
+  - **Acceptance matrix:** no outcome changes. G10 stays **UNKNOWN**. Its evidence, an independently
+    reviewable preregistration (taskbook line 959), now exists as a proposal. It needs the review
+    phase's independent review before it can be PASS or FAIL.
