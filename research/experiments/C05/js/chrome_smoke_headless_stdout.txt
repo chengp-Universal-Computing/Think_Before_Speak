@@ -1,0 +1,105 @@
+2026-11-06T05:13:55Z
+$ python3 research/experiments/C05/js/chrome_smoke.py --work $SCRATCH --log research/experiments/C05/js/chrome_smoke_headless.jsonl
+observation browser: {"product": "Chrome/156.0.8078.81", "protocol": "1.3", "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36", "mode": "headless=new"}
+step 1 load: PASS  {"id": "cfdplmmdphankkddfalafkcfpflagkbg", "state": "ENABLED", "location": "UNPACKED", "manifestErrors": [], "runtimeErrors": [], "installWarnings": [], "permissions": {"runtimeHostPermissions": {"hasAllHosts": false, "hostAccess": "ON_ALL_SITES", "hosts": []}, "simplePermissions": []}, "commands": [{"description": "Activate the extension", "isActive": true, "isExtensionAction": true, "keybinding": "⇧⌘Y", "name": "_execute_action", "scope": "CHROME"}], "getExtensions": [{"id": "cfdplmmdphankkddfalafkcfpflagkbg", "name": "Think Before Speak (prototype)", "version": "0.1.0", "path": "/private/tm
+step 2 open fixture: PASS  {"url": "http://127.0.0.1:50736/tbs_fixture.html?tab=2", "initial": {"plain": "Make the export faster and use the budget we agreed.", "rich": "Tidy up the report for the client by Friday.", "active": "BODY", "sent": []}, "note": "instrumented copy of extension/test_page.html served from 127.0.0.1 only"}
+step 3 enter message: PASS  {"value": "Make the export faster and use the budget we agreed.", "focused": "plain", "route": "mouse click into the textarea, then Input.insertText"}
+step 4 invoke: PASS  {"route": "Extensions.triggerAction (runs the extension's default action for the fixture tab)", "popup_target": "chrome-extension://cfdplmmdphankkddfalafkcfpflagkbg/popup.html", "elicit_click": "mouse", "popup_after_check": {"status": "2 question(s). Answer any that apply, then add the answers to your message.", "questions": ["\"the budget we agreed\" points to a decision or source the receiver has not seen. What exactly is it?", "\"faster\" has no target. How much, measured how?"], "insertHidden": false}, "insert_click": "mouse", "status_after_insert": "Added. Read it over, then send."}
+step 5 preview correct: PASS  {"popup_questions": ["\"the budget we agreed\" points to a decision or source the receiver has not seen. What exactly is it?", "\"faster\" has no target. How much, measured how?"], "python_det_v2p_questions": ["\"the budget we agreed\" points to a decision or source the receiver has not seen. What exactly is it?", "\"faster\" has no target. How much, measured how?"], "page_unchanged_by_check": true, "textarea_after_insert": "Make the export faster and use the budget we agreed.\n\nClarifications:\n- \"faster\": under 2 seconds", "expected_textarea": "Make the export faster and use the budget we
+step 6 user keeps control of sending: PASS  {"fixture_events_during_extension": ["input:plain:False"], "forbidden_events": [], "fixture_network_requests": [], "popup_non_extension_requests": [], "popup_own_file_loads": ["chrome-extension://cfdplmmdphankkddfalafkcfpflagkbg/popup.html", "chrome-extension://cfdplmmdphankkddfalafkcfpflagkbg/popup.css", "chrome-extension://cfdplmmdphankkddfalafkcfpflagkbg/popup.js", "chrome-extension://cfdplmmdphankkddfalafkcfpflagkbg/generated/tbs_data.js", "chrome-extension://cfdplmmdphankkddfalafkcfpflagkbg/det_v2p.js"], "sent_before_user_click": [], "sent_after_user_click": [{"plain": "Make the export fa
+observation contenteditable + clarify first: {"result": "PASS", "click": "mouse", "status": "Added. Read it over, then send.", "rich_innerText": "Tidy up the report for the client by Friday.\n\n\nBefore you answer, check my request above for anything you would have to guess. Look for:\n- a quality, amount or goal with no criterion you could check (\"fast\", \"tidy up\");\n- a limit, budget, deadline or target that I name without giving its value;\n- something you have not seen and cannot look up: an earlier decision or conversation, an unnamed person or group, or a pronoun with nothing before it;\n- an unfilled slot (\"TBD\", \"[date]\",
+observation no focus: {"result": "PASS", "active": "BODY", "status": "No message box has focus. Click in the box, then try again.", "page_unchanged": true}
+observation pasted text: {"result": "PASS", "popup_questions": ["\"[DATE]\" is a placeholder. What value should replace it?", "\"the audit deadline\" has no value in the text. What is it exactly?", "What does \"QBR\" stand for here?"], "python_det_v2p_questions": ["\"[DATE]\" is a placeholder. What value should replace it?", "\"the audit deadline\" has no value in the text. What is it exactly?", "What does \"QBR\" stand for here?"], "status": "3 question(s). Answer any that apply, then add the answers to your message."}
+observation item 2 textarea + clarify first: {"result": "PASS", "status": "Added. Read it over, then send.", "textarea": "Make the export faster and use the budget we agreed.\n\nBefore you answer, check my request above for anything you would have to guess. Look for:\n- a quality, amount or goal with no criterion you could check (\"fast\", \"tidy up\");\n- a limit, budget, deadline or target that I name without giving its value;\n- something you have not seen and cannot look up: an earlier decision or conversation, an unnamed person or group, or a pronoun with nothing before it;\n- an unfilled slot (\"TBD\", \"[date]\", \"???\");\n- an a
+observation item 8 check the contenteditable box: {"result": "PASS", "popup_questions": ["\"Tidy up\" has no success criterion. What result counts as done?"], "python_det_v2p_questions": ["\"Tidy up\" has no success criterion. What result counts as done?"], "page_unchanged": true}
+observation item 11 all answers empty: {"result": "PASS", "status": "Type at least one answer first.", "page_unchanged": true}
+observation item 9 pasted: Ship the report as discussed, around 10ish.: {"result": "PASS", "popup_questions": ["\"as discussed\" assumes shared history. What exactly does it refer to?", "\"10ish\" is approximate. What exact value is meant?"], "python_det_v2p_questions": ["\"as discussed\" assumes shared history. What exactly does it refer to?", "\"10ish\" is approximate. What exact value is meant?"], "status": "2 question(s). Answer any that apply, then add the answers to your message."}
+observation item 9 pasted: Please send the March sales report to the finance team by Friday 5 pm.: {"result": "PASS", "popup_questions": [], "python_det_v2p_questions": [], "status": "The offline checker found nothing. It sees only surface patterns, so read your request over anyway."}
+observation route: popup.html as a tab: {"status": "This page cannot be read by extensions. Paste the text below instead.", "meaning": "the tab's own page is the active tab, so this route cannot read the fixture"}
+observation route: chrome.action.openPopup(): {"opened": true, "status": "This page cannot be read by extensions. Paste the text below instead.", "questions": [], "page": "Make the export faster and use the budget we agreed."}
+observation route: Command+Shift+Y as Input.dispatchKeyEvent: {"popup_opened": false, "meaning": "a synthetic page key event; says nothing about a real key press"}
+step 7 disable restores ordinary behaviour: PASS  {"control_before_install": {"label": "before the extension is installed", "typed_value": "Hello, this is an ordinary message.", "sent": [{"plain": "Hello, this is an ordinary message.", "rich": "Tidy up the report for the client by Friday."}], "event_types": ["focus", "click", "input", "blur", "focus", "click", "submit"]}, "disable_route": "click() on the item's #enableToggle in chrome://extensions", "state_after_toggle": "DISABLED", "getExtensions_when_disabled": [{"id": "cfdplmmdphankkddfalafkcfpflagkbg", "enabled": false}], "popup_url_when_disabled": ["chrome-error://chromewebdata/", "chrom
+observation load unpacked with __pycache__: {"loaded": false, "error": "Extensions.loadUnpacked: {'code': -32600, 'message': 'Cannot load extension with file or directory name __pycache__. Filenames starting with \"_\" are reserved for use by the system.'}"}
+observation crash database (read-only listing): {"unchanged": false, "before": ["completed/c8b3b275-1381-4681-a7c3-1a203f6ce115.dmp 845120 1793941693", "settings.dat 40 1793941882"], "after": ["completed/c8b3b275-1381-4681-a7c3-1a203f6ce115.dmp 845120 1793941693", "settings.dat 40 1793942035"]}
+observation cleanup: {"chrome_exit": 0, "leftover_chrome_pids": [], "server_requests": ["05:13:56 \"GET /tbs_fixture.html?tab=1 HTTP/1.1\" 200 -", "05:13:56 code 404, message File not found", "05:13:56 \"GET /favicon.ico HTTP/1.1\" 404 -", "05:13:56 \"GET /tbs_fixture.html?tab=2 HTTP/1.1\" 200 -", "05:13:57 \"GET /tbs_fixture.html?tab=2 HTTP/1.1\" 304 -", "05:13:58 \"GET /tbs_fixture.html?tab=2 HTTP/1.1\" 304 -", "05:13:59 \"GET /tbs_fixture.html?tab=2 HTTP/1.1\" 304 -", "05:13:59 \"GET /tbs_fixture.html?tab=2 HTTP/1.1\" 304 -", "05:14:01 \"GET /tbs_fixture.html?tab=3 HTTP/1.1\" 200 -", "05:14:01 \"GET /tbs_fixtur
+{
+ "steps": {
+  "1 load": "PASS",
+  "2 open fixture": "PASS",
+  "3 enter message": "PASS",
+  "4 invoke": "PASS",
+  "5 preview correct": "PASS",
+  "6 user keeps control of sending": "PASS",
+  "7 disable restores ordinary behaviour": "PASS"
+ },
+ "observations": [
+  {
+   "name": "browser"
+  },
+  {
+   "name": "contenteditable + clarify first",
+   "result": "PASS",
+   "status": "Added. Read it over, then send."
+  },
+  {
+   "name": "no focus",
+   "result": "PASS",
+   "status": "No message box has focus. Click in the box, then try again."
+  },
+  {
+   "name": "pasted text",
+   "result": "PASS",
+   "status": "3 question(s). Answer any that apply, then add the answers to your message."
+  },
+  {
+   "name": "item 2 textarea + clarify first",
+   "result": "PASS",
+   "status": "Added. Read it over, then send."
+  },
+  {
+   "name": "item 8 check the contenteditable box",
+   "result": "PASS"
+  },
+  {
+   "name": "item 11 all answers empty",
+   "result": "PASS",
+   "status": "Type at least one answer first."
+  },
+  {
+   "name": "item 9 pasted: Ship the report as discussed, around 10ish.",
+   "result": "PASS",
+   "status": "2 question(s). Answer any that apply, then add the answers to your message."
+  },
+  {
+   "name": "item 9 pasted: Please send the March sales report to the finance team by Friday 5 pm.",
+   "result": "PASS",
+   "status": "The offline checker found nothing. It sees only surface patterns, so read your request over anyway."
+  },
+  {
+   "name": "route: popup.html as a tab",
+   "status": "This page cannot be read by extensions. Paste the text below instead."
+  },
+  {
+   "name": "route: chrome.action.openPopup()",
+   "opened": true,
+   "status": "This page cannot be read by extensions. Paste the text below instead."
+  },
+  {
+   "name": "route: Command+Shift+Y as Input.dispatchKeyEvent",
+   "popup_opened": false
+  },
+  {
+   "name": "load unpacked with __pycache__",
+   "loaded": false,
+   "error": "Extensions.loadUnpacked: {'code': -32600, 'message': 'Cannot load extension with file or directory name __pycache__. Filenames starting with \"_\" are reserved for use by the system.'}"
+  },
+  {
+   "name": "crash database (read-only listing)"
+  },
+  {
+   "name": "cleanup"
+  }
+ ]
+}
+exit=0
+2026-11-06T05:14:11Z

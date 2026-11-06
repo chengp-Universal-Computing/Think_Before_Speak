@@ -1,7 +1,20 @@
 # Think Before Speak: Chrome extension prototype (MV3)
 
 **Status: second increment, runner session 29 (2026-11-03). Runner sessions cannot run a browser
-or JavaScript, so none of the JavaScript below has been run.** The structural checks in
+or JavaScript, so none of the JavaScript below had been run in those sessions.**
+
+**Cycle 05 (2026-11-06), outside the runner:**
+- The parity test passed under Node.js 24.22.2 and macOS JavaScriptCore (415/415).
+- A scripted smoke test ran the packaged extension in headless Chrome 156 on macOS against a local
+  copy of the test page (`research/experiments/C05/js/chrome_smoke.py`). On that test page only,
+  it passed items 2–4, 8, 9, 11 and 12 below. For item 1 it loaded with no errors and no host
+  access, read from chrome://extensions' data, not from its screen. For item 7 the popup made no
+  request beyond loading its own files.
+- Still unverified: a physical toolbar click, the real shortcut, the popup's appearance, chat
+  sites, frames and other browsers.
+- Details and manual steps: `reports/JS_BROWSER_VALIDATION.md`.
+
+The structural checks in
 `tests/test_extension.py` and `tests/test_det_v2p.py` do run in every session:
 - the manifest and its permissions;
 - no network or remote-code APIs in the bundle;
@@ -112,7 +125,11 @@ page is read or changed only after you click the toolbar button or press its sho
 - Regenerate the JavaScript parity cases with
   `python3 -m research.experiments.exp_0026_det_v2p_parity --write-js-cases`.
 - Run the structural tests with `python3 -m unittest tests.test_extension tests.test_det_v2p`.
-- **JavaScript parity** (not run in any session so far): `node tests/js/det_v2p_parity.js`
+- Build the experimental, unpublished zip with `python3 -m tbs.extension_package <out dir>`. It
+  holds only the runtime files, and prints its sha256. Keep `__pycache__` and other names
+  starting with "_" out of this folder: Chrome refuses to load a folder holding one.
+- **JavaScript parity** (first run in Cycle 05, 415/415 under Node 24.22.2 and jsc; see
+  `reports/JS_BROWSER_VALIDATION.md`): `node tests/js/det_v2p_parity.js`
   (Node 22.12 or later) or `jsc -m tests/js/det_v2p_parity.js` (macOS JavaScriptCore, at
   `/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc`). It runs the
   extension's checker on 415 cases and compares with the Python output; the last line should
