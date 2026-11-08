@@ -682,12 +682,16 @@ class Runner:
         return str(Path(path).relative_to(self.paths.repo))
 
     def _refused(self, rel: str, problem: str) -> None:
-        """Record a refused agent file once per session and problem (the loop may see it on every pass)."""
+        """Record a refused agent file once per session and problem. Several checks can refuse one file with
+        different problems in the same session, so every (session, problem) pair seen is kept (review p02 F1)."""
         seen = self.state.setdefault("agent_file_refusals", {})
+        keys = seen.get(rel)
+        if not isinstance(keys, list) or (len(keys) == 2 and isinstance(keys[0], int)):
+            keys = [keys] if isinstance(keys, list) else []  # an older state kept a single key per path
         key = [self.state.get("session_counter", 0), problem]
-        if seen.get(rel) == key:
+        if key in keys:
             return
-        seen[rel] = key
+        seen[rel] = (keys + [key])[-20:]
         self._event("agent_file_refused", problem, path=rel)
 
     def _agent_text(self, rel: str, max_bytes: int = AGENT_TEXT_MAX) -> str | None:

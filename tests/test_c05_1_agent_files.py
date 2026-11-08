@@ -10,6 +10,7 @@ import json
 import os
 import threading
 import unittest
+from unittest import mock
 from pathlib import Path
 
 try:
@@ -33,7 +34,9 @@ class Capture(Stub):
         return super().__call__(command, prompt, cwd, timeout_s, env)
 
 
-class RunnerAgentFiles(Base):
+class AgentFilesBase(Base):
+    """Helpers only (no tests)."""
+
     def setUp(self):
         super().setUp()
         self.outside = Path(self.tmp.name) / "outside"
@@ -76,6 +79,8 @@ class RunnerAgentFiles(Base):
             raise err[0]
         return out[0]
 
+
+class RunnerAgentFiles(AgentFilesBase):
     # -- commit_message.txt
     def test_a_symlinked_commit_message_is_refused(self):
         r, _ = self.make(agent=Stub(self.clock, actions={1: lambda c: os.symlink(self.secret, self.state(c, "commit_message.txt"))}),
@@ -228,6 +233,65 @@ class RunnerAgentFiles(Base):
         self.assertTrue(any("work/leak.txt" in e["detail"] for e in self.refusals(r)))
 
 
+class RunnerAgentFilesReview(AgentFilesBase):
+    """Review p02 (Cycle 05.1) F1 to F3: refusal counts, and the commit paths not covered before."""
+
+    def link_secret(self, c, rel="work/leak.txt"):
+        (c / rel).parent.mkdir(parents=True, exist_ok=True)
+        os.link(self.secret, c / rel)
+
+    def test_a_refused_file_is_recorded_once_per_session_and_problem(self):
+        def link(c):
+            (c / "reports").mkdir(exist_ok=True)
+            os.link(self.secret, c / "reports/CYCLE_01.md")
+        r, _ = self.make(agent=Stub(self.clock, actions={1: link}), cycles=1, cycle_hours=1, session_timeout_minutes=60)
+        r.init()
+        self.assertEqual(r.run(), "completed")
+        evs = [e["detail"] for e in self.refusals(r) if e.get("path") == "reports/CYCLE_01.md"]
+        self.assertTrue(evs)
+        self.assertEqual(len(evs), len(set(evs)), evs)
+        self.assertTrue(any(e["kind"] == "report_not_written" for e in r.state["events"]))
+
+    def test_a_hard_link_is_kept_off_a_pushed_candidate_branch(self):
+        from orchestrator.runner import _GateReport, _GateResult
+        failing = lambda repo, changed, h, champion: _GateReport([_GateResult("unit_tests", False, "stand-in")])
+        r, _ = self.make(agent=Stub(self.clock, actions={1: self.link_secret}), gate_fn=failing, cycles=1, cycle_hours=2)
+        r.init()
+        r.run(max_iterations=1)
+        self.assertEqual(r.state["sessions"][0]["integrated"], "candidate")
+        self.assertEqual(r.state["pending_candidates"], [])  # pushed
+        self.assertNotIn("work/leak.txt", git(self.remote, "ls-tree", "-r", "--name-only", "candidate/c01-s0001"))
+        self.assertNotIn(SECRET, self.everything_pushed())
+
+    def test_a_hard_link_is_kept_out_of_a_champion_promotion_commit(self):
+        from orchestrator.runner import _GateReport, _GateResult
+
+        def promoting(repo, changed, h, champion):
+            return _GateReport([_GateResult("unit_tests", True, "stand-in"),
+                                _GateResult("benchmark_non_regression", True, "f1",
+                                            {"benchmark": "b", "f1": 0.99, "precision": 1.0, "recall": 0.98})])
+
+        def act(c):
+            self.link_secret(c)
+        r, _ = self.make(agent=Stub(self.clock, actions={1: act}), gate_fn=promoting, cycles=1, cycle_hours=2)
+        r.init()
+        with mock.patch.object(r, "_commit_skip", wraps=r._commit_skip) as spy:
+            r.run(max_iterations=1)
+        self.assertTrue(any("Promote research champion" in m for m in git(self.repo, "log", "--format=%s").splitlines()))
+        self.assertNotIn("work/leak.txt", git(self.repo, "ls-tree", "-r", "--name-only", "HEAD"))
+        self.assertNotIn(SECRET, self.everything_pushed())
+        self.assertGreaterEqual(spy.call_count, 2)
+
+    def test_a_symlinked_handoff_json_is_refused_as_a_file(self):
+        """F3(c): the refusal happens at the file, not only later at the JSON parser."""
+        agent = Capture(self.clock, actions={1: lambda c: os.symlink(self.secret, self.state(c, "handoff.json"))})
+        r, _ = self.make(agent=agent, cycles=1, cycle_hours=4, handoff_mode="tbs")
+        r.init()
+        r.run(max_iterations=2)
+        self.assertTrue(any(e.get("path") == "orchestrator/state/handoff.json" for e in self.refusals(r)))
+        self.assertNotIn(SECRET, agent.prompts[1])
+
+
 class Module(unittest.TestCase):
     """The safe file functions directly, including the cases the P02 review found untested (F2)."""
 
@@ -293,6 +357,26 @@ class Module(unittest.TestCase):
         text, problem = af.read_text(self.root, "a/f.txt", 100)
         self.assertIsNone(text)
         self.assertIn("too large", problem)
+
+    def test_an_oversized_file_is_refused_before_any_read(self):
+        """F3(a): a huge or sparse file is refused from its size alone; nothing is read."""
+        with open(self.root / "a/big.txt", "wb") as f:
+            f.truncate(64 * 1024 * 1024)
+        real_read = os.read
+        with mock.patch.object(af.os, "read", side_effect=lambda *a: self.fail("read a file over the bound")):
+            text, problem = af.read_text(self.root, "a/big.txt", 1000)
+        self.assertIsNone(text)
+        self.assertIn("too large", problem)
+        self.assertIs(os.read, real_read)
+
+    def test_present_sees_a_dangling_link_without_following_it(self):
+        """F3(b): presence is lexists, so a dangling link is present (and then refused, not ignored)."""
+        os.symlink(self.root / "nowhere", self.root / "a/dangling")
+        self.assertTrue(af.present(self.root, "a/dangling"))
+        self.assertFalse(af.present(self.root, "a/absent"))
+        text, problem = af.read_text(self.root, "a/dangling", 100)
+        self.assertIsNone(text)
+        self.assertIn("symbolic link", problem)
 
     def test_bad_utf8_is_replaced_not_fatal(self):
         (self.root / "a/f.txt").write_bytes(b"ok \xff\xfe")
