@@ -502,8 +502,13 @@ class Runner:
             if not self._resume_bookkeeping():
                 return self.state["status"]
             try:
-                agent_end = self._recover_inflight()
-                self._record_outage(agent_end)
+                ends: list[float | None] = []
+
+                def first_recovery() -> None:
+                    ends.append(self._recover_inflight())
+                if not self._guard(first_recovery):  # an error here is retried like the loop's (g03 round 2, N5)
+                    return self.state["status"]
+                self._record_outage(ends[0] if ends else None)
                 return self._loop(max_iterations)
             finally:
                 self.state["last_heartbeat"] = self.clock.now()
@@ -640,6 +645,9 @@ class Runner:
                 self._event("unpause", "pause window over")
             if self._pending():
                 self._flush_pending(final=False)
+            now = self.clock.now()  # closing cycles and pushing above took time (g03 round 2, N4)
+            if now >= self.state["ends_at"]:
+                continue
             remaining_cycle = self.cycle_window(k)[1] - now
             if remaining_cycle < self.cfg["min_session_minutes"] * 60:
                 self._sleep(max(1.0, remaining_cycle))  # too little time for a session
@@ -688,6 +696,9 @@ class Runner:
         sha = self.git.commit_paths(f"Cycle {self.label(k)} runner records: usage ledger rows ({why}); no session work",
                                     ledgers)
         if sha:
+            inf = self.state.get("inflight")
+            if inf and inf.get("head_before"):  # the runner's own commit is not the session's (g03 round 2, N2)
+                inf["head_before"] = sha
             self.state["pending_push"] = True
             self._event("runner_records", f"committed the run's ledger rows ({why}) as {sha[:10]}", sha=sha)
 
@@ -1088,15 +1099,29 @@ class Runner:
             self._event("agent_unidentified", f"session {inf['n']}: {problem}; no further agent is started until a "
                                               "person checks it (then run again)")
             raise RunnerError(problem)
-        if pgid:
+        if pgid and how == "leftover processes":
+            self._event("reattach", f"session {inf['n']}'s watchdog and agent ended; ending the processes it left in "
+                                    f"group {pgid}, as a finishing session would")
+            kill_group(pgid)
+        elif pgid:
             st = self._status(inf)
             deadline, grace = self._reattach_deadline(inf, st)
             self._event("reattach", f"session {inf['n']}'s agent group {pgid} is still running ({how}); waiting for "
                                     f"it (deadline {iso(deadline)})")
-            hard = deadline + (grace if how == "orphaned agent" else 3 * grace + 60)
+            # an orphaned agent has no watchdog to enforce its deadline, so the runner does: SIGINT at the
+            # deadline (so the CLI can still print its result), then SIGTERM and SIGKILL after the grace (N9)
+            hard = deadline if how == "orphaned agent" else deadline + 3 * grace + 60
             while self._group_still_running(pgid) and self.clock.now() < hard:
                 self.clock.sleep(5)
                 self._beat()
+            if how == "orphaned agent" and self._group_still_running(pgid):
+                try:
+                    os.killpg(pgid, signal.SIGINT)
+                except OSError:
+                    pass
+                end = self.clock.now() + grace
+                while self._group_still_running(pgid) and self.clock.now() < end:
+                    self.clock.sleep(1)
             if self._group_still_running(pgid):
                 kill_group(pgid)
         log = inf.get("log_dir")
@@ -1156,22 +1181,66 @@ class Runner:
             pass
         return group_alive(pgid)
 
-    def _is_our_watchdog(self, pid: Any, inf: dict[str, Any]) -> bool:
-        """True if ``pid`` is alive and is this session's watchdog: ``watchdog.py`` with this session's status file."""
+    def _all_processes(self) -> list[tuple[int, int, str]] | None:
+        """(pid, pgid, command) of every process (``ps -A``), or None if ``ps`` cannot be used. A seam, like
+        ``_process_command``."""
+        try:
+            cp = subprocess.run(["ps", "-A", "-o", "pid=,pgid=,command="], capture_output=True, text=True, timeout=20)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        if cp.returncode != 0:
+            return None
+        out = []
+        for line in cp.stdout.splitlines():
+            parts = line.strip().split(None, 2)
+            if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
+                out.append((int(parts[0]), int(parts[1]), parts[2] if len(parts) > 2 else ""))
+        return out
+
+    def _is_our_watchdog(self, pid: Any, inf: dict[str, Any]) -> bool | None:
+        """True if ``pid`` is alive and is this session's watchdog (``watchdog.py`` with this session's status
+        file), False if it is not, None if it is alive but its command line cannot be read (g03 round 2, N7)."""
         pid = self._pid(pid)
         if not pid or not self._process_alive(pid):
             return False
         cmd = self._process_command(pid)
-        want = str(Path(inf.get("log_dir") or "/nonexistent") / "watchdog.json")
-        return bool(cmd) and "watchdog.py" in cmd and f"--status {want}" in cmd
+        if cmd is None:  # unreadable, or the process ended in between (then it is simply not running)
+            return None if self._process_alive(pid) else False
+        return "watchdog.py" in cmd and f"--status {self._status_path(inf)}" in cmd
+
+    @staticmethod
+    def _status_path(inf: dict[str, Any]) -> str:
+        return str(Path(inf.get("log_dir") or "/nonexistent") / "watchdog.json")
+
+    @staticmethod
+    def _in_session(pid: int, pgid: int) -> bool:
+        """Whether ``pid`` is in process group and session ``pgid`` (the watchdog started both with setsid)."""
+        try:
+            return os.getpgid(pid) == pgid and os.getsid(pid) == pgid
+        except OSError:
+            return False
 
     def _find_agent_group(self, inf: dict[str, Any]) -> tuple[int | None, str, str | None]:
-        """(pgid, how, None) for this session's live agent group, (None, "", None) if none runs, or
-        (None, "", problem) for a live group whose identity cannot be settled."""
+        """(pgid, how, None) for this session's live process group, (None, "", None) if none runs, or
+        (None, "", problem) for a live group whose identity cannot be settled. ``how`` is "watchdog",
+        "orphaned agent" (the watchdog died, the agent runs) or "leftover processes" (both ended, members stay)."""
         st = self._status(inf)
-        for cand in dict.fromkeys(x for x in (self._pid(inf.get("pid")), self._pid(st.get("watchdog_pid"))) if x):
-            if self._is_our_watchdog(cand, inf):
+        cands = list(dict.fromkeys(x for x in (self._pid(inf.get("pid")), self._pid(st.get("watchdog_pid"))) if x))
+        unreadable = []
+        for cand in cands:
+            ours = self._is_our_watchdog(cand, inf)
+            if ours:
                 return cand, "watchdog", None
+            if ours is None:
+                unreadable.append(cand)
+        if not cands:  # no pid saved and no usable status: look for a watchdog naming this session's status file
+            want = f"--status {self._status_path(inf)}"
+            for pid, _g, cmd in self._all_processes() or []:
+                if "watchdog.py" in cmd and want in cmd:
+                    return pid, "watchdog", None
+        if unreadable:
+            return None, "", (f"process {unreadable[0]} is alive but its command line cannot be read, so it cannot be "
+                              "identified as this session's watchdog or ruled out")
         pgid = next((x for x in (self._pid(inf.get("pgid")), self._pid(st.get("pgid")), self._pid(inf.get("pid")),
                                  self._pid(st.get("watchdog_pid"))) if x), None)
         if not pgid or not group_alive(pgid):
@@ -1180,15 +1249,16 @@ class Runner:
             # a live leader that is not this session's watchdog: the pid was reused, so the old group is gone
             # (a process group's id is not reused while the group has members)
             return None, "", None
-        # the group outlived its leader: it is this session's agent if the child the watchdog recorded is alive and
-        # still in the watchdog's process group and session (the watchdog started both with setsid)
         child = self._pid(st.get("child_pid"))
-        try:
-            same = bool(child) and os.getpgid(child) == pgid and os.getsid(child) == pgid
-        except OSError:
-            same = False
-        if same:
+        if child and self._in_session(child, pgid):
             return pgid, "orphaned agent", None
+        # a member whose session id is the watchdog's pid can only descend from that watchdog (it started the session
+        # with setsid). If the watchdog's status says it ended, those members are processes the session left behind
+        # (g03 round 2, N1); otherwise the group may still be the agent at work, so it gets the agent's deadline
+        members = [pid for pid, g, _c in (self._all_processes() or []) if g == pgid]
+        if any(self._in_session(pid, pgid) for pid in members):
+            ended = st.get("state") in ("exited", "deadline", "killed", "spawn_failed") or bool(st.get("ended_at"))
+            return pgid, ("leftover processes" if ended else "orphaned agent"), None
         return None, "", (f"process group {pgid} is still alive without its watchdog and could not be identified as "
                           "this session's agent")
 
@@ -1460,8 +1530,10 @@ class Runner:
             self._save()
             self._event("candidate", f"session {n} failed gates {integ['failed']}; preserved on {cand}"
                         + (" (LOCAL ONLY: a secret was found; not pushed)" if secrets_failed else ""), sha=sha)
-        if integ.get("agent_commits") and not self.state.get("push_hold"):
-            # the failed agent commits are on the dev branch: it is not pushed again until a person resolves it
+        if integ.get("agent_commits") and not integ.get("hold_raised") and not self.state.get("push_hold"):
+            # the failed agent commits are on the dev branch: it is not pushed again until a person resolves it and
+            # runs `release-hold`; the hold is raised once per integration, so a release is not undone on resume
+            integ["hold_raised"] = True
             self.state["push_hold"] = (f"session {n}'s agent made commits on {self.cfg['branch']} that failed the gates "
                                        f"{integ['failed']}")
             self.state["status"] = "stopped_push_hold"
@@ -1691,6 +1763,22 @@ class Runner:
             "state_file": str(self.paths.state), "champion": self.champion(),
         }
 
+    def release_hold(self, reason: str) -> dict[str, Any]:
+        """A person releases a push hold after resolving the failed agent commits on the branch (for example by
+        moving them to a candidate branch). The release and its reason are recorded; nothing is pushed here."""
+        self.state = read_json(self.paths.state) or {}
+        if not self.state:
+            raise RunnerError("no run state")
+        if not self.state.get("push_hold"):
+            raise RunnerError("no push hold to release")
+        if not reason.strip():
+            raise RunnerError("give the reason for the release (--reason)")
+        held = self.state.pop("push_hold")
+        if self.state.get("status") == "stopped_push_hold":
+            self.state["status"] = "stopped"
+        self._event("push_hold_released", f"released by a person: {reason.strip()[:300]} (the hold was: {held})")
+        return {"released": held, "status": self.state["status"]}
+
     def reconcile(self) -> dict[str, Any]:
         """Try to close open usage items from transcripts; never invents a number."""
         self.state = read_json(self.paths.state) or {}
@@ -1728,6 +1816,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("status")
     sub.add_parser("stop")
     sub.add_parser("reconcile")
+    rh = sub.add_parser("release-hold", help="release a push hold after resolving the failed agent commits by hand")
+    rh.add_argument("--reason", required=True)
     a = ap.parse_args(argv)
     runner = Runner(Path(a.repo), config_file=Path(a.config).resolve() if a.config else None)
     try:
@@ -1755,6 +1845,8 @@ def main(argv: list[str] | None = None) -> int:
             print("stop requested; the runner stops after its current session")
         elif a.cmd == "reconcile":
             print(json.dumps(runner.reconcile(), indent=2))
+        elif a.cmd == "release-hold":
+            print(json.dumps(runner.release_hold(a.reason), indent=2))
     except RunnerError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

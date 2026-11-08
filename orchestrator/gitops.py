@@ -133,11 +133,13 @@ class Git:
         FIFO, a socket, a hard link, a directory) is not staged. Returns the problems, one per path not staged."""
         problems: list[str] = []
         lines: list[bytes] = []
+        missing: list[str] = []
         for rel in paths:
             full = self.repo / rel
             try:
                 st = os.lstat(full)
             except FileNotFoundError:
+                missing.append(rel)
                 lines.append(b"0 " + b"0" * 40 + b"\t" + os.fsencode(rel) + b"\0")
                 continue
             except OSError as e:
@@ -172,6 +174,10 @@ class Git:
             sha = self._git_bytes("hash-object", "-w", "--stdin", data=b"".join(chunks)).strip()
             mode = b"100755" if st2.st_mode & 0o111 else b"100644"
             lines.append(mode + b" " + sha + b"\t" + os.fsencode(rel) + b"\0")
+        if missing:  # a path neither on disk nor in the index was named wrongly: say so (g03 round 2, N3)
+            known = set(self._git_bytes("ls-files", "-z", "--", *missing).split(b"\0"))
+            problems += [f"{rel}: not in the working tree or the index; not staged" for rel in missing
+                         if os.fsencode(rel) not in known]
         if lines:
             self._git_bytes("update-index", "-z", "--add", "--remove", "--index-info", data=b"".join(lines))
         return problems

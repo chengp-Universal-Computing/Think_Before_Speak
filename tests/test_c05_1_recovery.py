@@ -203,10 +203,22 @@ class Reattach(unittest.TestCase):
         if not PS_WORKS:
             self.seam = mock.patch.object(Runner, "_process_command", lambda _self, pid: self.commands.get(pid))
             self.seam.start()
+            self.seam2 = mock.patch.object(Runner, "_all_processes", lambda _self: self.fake_ps())
+            self.seam2.start()
+
+    def fake_ps(self):
+        out = []
+        for pid, cmd in self.commands.items():
+            try:
+                out.append((pid, os.getpgid(pid), cmd))
+            except OSError:
+                pass
+        return out
 
     def tearDown(self):
         if not PS_WORKS:
             self.seam.stop()
+            self.seam2.stop()
         for proc in self.groups:
             try:
                 os.killpg(proc.pid, 9)
@@ -305,21 +317,144 @@ class Reattach(unittest.TestCase):
         self.assertLess(time.time() - t0, 30)
         self.assertTrue(any(e["kind"] == "reattach" and "orphaned" in e["detail"] for e in self.r.state["events"]))
 
-    def test_a_live_group_that_cannot_be_identified_stops_the_run(self):
-        """F1: no second agent beside a live group the runner cannot identify."""
-        wd, log, deadline = self.spawn("e", 60)
+    def test_a_leaderless_group_without_a_status_gets_the_agent_s_deadline(self):
+        """The watchdog died and its status is gone; the group's members are in its session, so it is this
+        session's agent: waited for to the saved deadline, then ended (round-1 F1; round 2 N1)."""
+        wd, log, deadline = self.spawn("e", 60, deadline_in=4)
         child = json.loads((log / "watchdog.json").read_text())["child_pid"]
         os.kill(wd.pid, signal.SIGKILL)
         for _ in range(50):
             if not Runner._process_alive(wd.pid):
                 break
             time.sleep(0.1)
-        (log / "watchdog.json").unlink()  # nothing left to identify the agent by
+        (log / "watchdog.json").unlink()
         inf = self.inflight(log, pid=wd.pid, pgid=wd.pid, deadline=deadline, grace=1.0)
-        with self.assertRaises(RunnerError):
+        self.r._reattach(inf)
+        self.assertFalse(group_alive(wd.pid))
+        self.assertFalse(Runner._process_alive(child))
+
+    def test_processes_a_finished_session_left_behind_are_ended_without_a_stop(self):
+        """Round 2 N1: the watchdog exited normally, the agent too; a background job stays in the group."""
+        log = self.r.paths.agent_logs / "s"
+        log.mkdir(parents=True)
+        (log / "prompt.txt").write_text("p\n")
+        pidfile = Path(self.tmp.name) / "straggler.pid"
+        code = ("import subprocess, sys; p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)']); "
+                f"open({str(pidfile)!r}, 'w').write(str(p.pid))")
+        argv = [sys.executable, str(WATCHDOG), "--deadline", str(time.time() + 60), "--grace", "1",
+                "--status", str(log / "watchdog.json"), "--", sys.executable, "-c", code]
+        with open(log / "stdout.jsonl", "wb") as out, open(log / "stderr.txt", "wb") as err:
+            wd = subprocess.Popen(argv, stdout=out, stderr=err, start_new_session=True)
+        self.commands[wd.pid] = " ".join(argv)
+        self.reap(wd)
+        for _ in range(100):
+            if pidfile.exists() and json.loads((log / "watchdog.json").read_text()).get("state") == "exited":
+                break
+            time.sleep(0.1)
+        straggler = int(pidfile.read_text())
+        self.commands[straggler] = f"{sys.executable} -c import time; time.sleep(60)"
+        for _ in range(50):
+            if not Runner._process_alive(wd.pid):
+                break
+            time.sleep(0.1)
+        self.assertTrue(group_alive(wd.pid), "the background job keeps the group alive")
+        inf = self.inflight(log, pid=wd.pid, pgid=wd.pid, deadline=time.time() + 60, grace=1.0)
+        t0 = time.time()
+        self.r._reattach(inf)  # no RunnerError
+        self.assertLess(time.time() - t0, 20)
+        for _ in range(50):
+            if not Runner._process_alive(straggler):
+                break
+            time.sleep(0.1)
+        self.assertFalse(Runner._process_alive(straggler), "the leftover was ended, as a finishing session would")
+        self.assertTrue(any("left in group" in e["detail"] for e in self.r.state["events"] if e["kind"] == "reattach"))
+
+    def test_a_group_that_cannot_be_tied_to_the_session_stops_the_run(self):
+        """A leaderless group whose members are in another session (the saved pid was reused by a group that
+        setpgid made) cannot be identified: the run stops rather than start a second agent."""
+        log = self.r.paths.agent_logs / "u"
+        log.mkdir(parents=True)
+        pidfile = Path(self.tmp.name) / "member.pid"
+        code = ("import os, subprocess, sys; os.setpgid(0, 0); "
+                "p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)']); "
+                f"open({str(pidfile)!r}, 'w').write(str(p.pid))")
+        leader = subprocess.Popen([sys.executable, "-c", code])
+        leader.wait(30)
+        member = int(pidfile.read_text())
+        self.commands[member] = f"{sys.executable} -c import time; time.sleep(60)"
+        try:
+            self.assertTrue(group_alive(leader.pid))
+            inf = self.inflight(log, pid=leader.pid, pgid=leader.pid, deadline=time.time() + 60, grace=1.0)
+            with self.assertRaises(RunnerError):
+                self.r._reattach(inf)
+            self.assertEqual(self.r.state["status"], "stopped_agent_unidentified")
+            self.assertTrue(Runner._process_alive(member), "nothing was killed")
+        finally:
+            try:
+                os.killpg(leader.pid, 9)
+            except OSError:
+                pass
+
+    def test_an_unreadable_command_line_is_not_taken_for_a_reused_pid(self):
+        """Round 2 N7: a live process whose command cannot be read is not ruled out; the run stops."""
+        wd, log, deadline = self.spawn("v", 30)
+        inf = self.inflight(log, pid=wd.pid, pgid=wd.pid, deadline=deadline, grace=1.0)
+        with mock.patch.object(Runner, "_process_command", lambda _self, pid: None):
+            with self.assertRaises(RunnerError):
+                self.r._reattach(inf)
+        self.assertTrue(group_alive(wd.pid))
+
+    def test_a_watchdog_is_found_by_its_status_file_when_nothing_was_saved(self):
+        """Round 2 N7: no saved pid and no status file; the process list names this session's watchdog."""
+        wd, log, _ = self.spawn("w", 3)
+        (log / "watchdog.json").unlink()
+        self.r._reattach(self.inflight(log))
+        self.assertFalse(group_alive(wd.pid), "the watchdog found in the process list was waited for")
+
+    def test_an_orphan_gets_sigint_at_its_deadline_and_the_grace_before_it_is_ended(self):
+        """Round 2 N9 and the M4 mutant: SIGINT at the deadline, the end only after the grace."""
+        code = "import signal, time; signal.signal(signal.SIGINT, signal.SIG_IGN); time.sleep(120)"
+        log = self.r.paths.agent_logs / "x"
+        log.mkdir(parents=True)
+        (log / "prompt.txt").write_text("p\n")
+        deadline = time.time() + 2
+        argv = [sys.executable, str(WATCHDOG), "--deadline", str(time.time() + 600), "--grace", "1",
+                "--status", str(log / "watchdog.json"), "--", sys.executable, "-c", code]
+        with open(log / "stdout.jsonl", "wb") as out, open(log / "stderr.txt", "wb") as err:
+            wd = subprocess.Popen(argv, stdout=out, stderr=err, start_new_session=True)
+        self.commands[wd.pid] = " ".join(argv)
+        self.reap(wd)
+        for _ in range(50):
+            try:
+                child = json.loads((log / "watchdog.json").read_text()).get("child_pid")
+            except (OSError, ValueError):
+                child = None
+            if child:
+                self.commands[child] = f"{sys.executable} -c {code}"
+                break
+            time.sleep(0.1)
+        os.kill(wd.pid, signal.SIGKILL)
+        for _ in range(50):
+            if not Runner._process_alive(wd.pid):
+                break
+            time.sleep(0.1)
+        sent = []
+        real_killpg = os.killpg
+        clock = self.r.clock
+
+        def spy(pgid, sig):
+            sent.append((sig, clock.now()))
+            return real_killpg(pgid, sig)
+        inf = self.inflight(log, pid=wd.pid, pgid=wd.pid, deadline=deadline, grace=3.0)
+        with mock.patch("orchestrator.runner.os.killpg", spy), mock.patch("orchestrator.agent.os.killpg", spy):
             self.r._reattach(inf)
-        self.assertEqual(self.r.state["status"], "stopped_agent_unidentified")
-        self.assertTrue(Runner._process_alive(child), "nothing was killed")
+        sigs = [s for s, _t in sent if s != 0]
+        self.assertEqual(sigs[0], signal.SIGINT, sent)
+        t_int = next(t for s, t in sent if s == signal.SIGINT)
+        t_term = next(t for s, t in sent if s == signal.SIGTERM)
+        self.assertGreaterEqual(t_int, deadline - 0.01)
+        self.assertGreaterEqual(t_term - t_int, 3.0 - 0.01, "the grace passed before the group was ended")
+        self.assertFalse(group_alive(wd.pid))
 
     def test_a_missing_status_file_still_lets_the_runner_wait(self):
         """F3: the saved pid's command line names this session's status file."""
@@ -370,6 +505,159 @@ class Reattach(unittest.TestCase):
         self.assertEqual((d, g), (1_900_000_000.0, 2.0))
         d, g = self.r._reattach_deadline({}, {"deadline": "soon", "grace": True})
         self.assertEqual(g, 30.0)
+
+
+class ReviewG03Round2(Base):
+    """Review g03 round 2 (Cycle 05.1): N2, N3, N4, N5 and the missing tests of N8."""
+
+    def test_the_runner_s_own_records_commit_is_not_taken_for_agent_commits(self):
+        """N2: a stop while a session is in flight commits the runner's ledger rows; the session's later gates
+        failing must not raise a push hold."""
+        calls = []
+
+        def gates(root, changed, h, champion):
+            calls.append(1)
+            if len(calls) <= 3:
+                raise ValueError("the gate process could not start")
+            return _GateReport([_GateResult("unit_tests", False, "stand-in")])
+        r, _ = self.make(gate_fn=gates, cycles=1, cycle_hours=4, max_runner_errors=3, failure_backoff_seconds=1)
+        r.init()
+        self.assertEqual(r.run(max_iterations=1), "stopped_error")
+        self.assertIn("runner records", git(self.repo, "log", "-1", "--format=%s", BRANCH))
+        r2, _ = self.make(gate_fn=gates, cycles=1, cycle_hours=4, max_runner_errors=3, failure_backoff_seconds=1)
+        r2.run(max_iterations=0)
+        self.assertNotEqual(r2.state.get("status"), "stopped_push_hold")
+        self.assertFalse(r2.state.get("push_hold"))
+        self.assertEqual(r2.state["sessions"][0]["integrated"], "candidate")
+
+    def test_a_released_hold_is_not_raised_again(self):
+        """N2: a person resolves the commits and runs release-hold; recovery does not hold again."""
+        def commit(c):
+            git(c, "add", "-A")
+            git(c, "commit", "-q", "-m", "agent commit")
+        failing = lambda root, changed, h, champion: _GateReport([_GateResult("unit_tests", False, "stand-in")])
+        r, _ = self.make(agent=Stub(self.clock, actions={1: commit}), gate_fn=failing, cycles=1, cycle_hours=4)
+        r.init()
+        with self.assertRaises(RunnerError):
+            r.run(max_iterations=1)
+        r2, _ = self.make(gate_fn=failing, cycles=1, cycle_hours=4)
+        with self.assertRaises(RunnerError):
+            r2.release_hold("")
+        out = r2.release_hold("moved the agent commit to a candidate branch by hand")
+        self.assertEqual(out["status"], "stopped")
+        r3, _ = self.make(gate_fn=failing, cycles=1, cycle_hours=4)
+        r3.run(max_iterations=0)
+        self.assertFalse(r3.state.get("push_hold"))
+        self.assertTrue(any(e["kind"] == "push_hold_released" for e in r3.state["events"]))
+
+    def test_a_path_found_nowhere_is_reported_by_stage(self):
+        """N3: a wrongly named path is a problem, not a silent no-op."""
+        from orchestrator.gitops import Git
+        problems = Git(self.repo).stage(["no/such/file.txt"])
+        self.assertEqual(len(problems), 1)
+        self.assertIn("not in the working tree or the index", problems[0])
+
+    def test_a_session_never_gets_a_budget_past_the_window_end(self):
+        """N4: closing a cycle takes time; the next session's budget is sized from a fresh clock."""
+        seen = []
+
+        def slow_gates(root, changed, h, champion):
+            self.clock.advance(1500)  # the checkpoint's gating
+            return _GateReport([_GateResult("unit_tests", True, "stand-in")])
+        agent = Failing(self.clock, fail_calls=set(), ok_minutes=50)
+        r, _ = self.make(agent=agent, gate_fn=slow_gates, cycles=2, cycle_hours=1, session_timeout_minutes=60,
+                         min_session_minutes=5)
+        r.init()
+        real = r._one_session
+
+        def capture(k, budget):
+            seen.append((self.clock.now(), budget))
+            return real(k, budget)
+        with mock.patch.object(r, "_one_session", capture):
+            r.run()
+        for now, budget in seen:
+            self.assertLessEqual(now + budget, r.state["ends_at"] + 1e-6)
+
+    def test_an_error_in_the_first_recovery_is_retried_not_raised(self):
+        """N5."""
+        r, _ = self.make(cycles=1, cycle_hours=2)
+        r.init()
+        real = r._recover_inflight
+        n = []
+
+        def flaky():
+            n.append(1)
+            if len(n) == 1:
+                raise ValueError("transient")
+            return real()
+        with mock.patch.object(r, "_recover_inflight", flaky):
+            r.run(max_iterations=0)
+        self.assertTrue(any(e["kind"] == "runner_error" and "first_recovery" in e["detail"] for e in r.state["events"]))
+
+    def test_a_kill_during_the_gates_does_not_count_a_failure_twice(self):
+        """N8 (mutant N7, after_done never set)."""
+        snap = {}
+
+        def gates(root, changed, h, champion):
+            if not snap:
+                snap["bytes"] = r.paths.state.read_bytes()
+                raise KeyboardInterrupt("killed during the gates")
+            return _GateReport([_GateResult("unit_tests", True, "stand-in")])
+        agent = Failing(self.clock, fail_calls={1}, work_on_fail=True)
+        r, _ = self.make(agent=agent, gate_fn=gates, cycles=1, cycle_hours=4, failure_backoff_seconds=300)
+        r.init()
+        with self.assertRaises(KeyboardInterrupt):
+            r.run(max_iterations=1)
+        r.paths.state.write_bytes(snap["bytes"])
+        r2, _ = self.make(agent=agent, gate_fn=gates, cycles=1, cycle_hours=4, failure_backoff_seconds=300)
+        r2.run(max_iterations=0)
+        self.assertEqual(r2.state["consecutive_failures"], 1)
+        self.assertEqual(len([e for e in r2.state["events"] if e["kind"] == "session_failed"]), 1)
+
+    def test_the_restart_limit_still_delivers_the_run_s_records(self):
+        """N8 (mutant N15)."""
+        r, _ = self.make(cycles=1, cycle_hours=2, max_restarts=0)
+        r.init()
+        st = json.loads(r.paths.state.read_text())
+        st["status"] = "running"
+        r.paths.state.write_text(json.dumps(st))
+        r2, _ = self.make(cycles=1, cycle_hours=2, max_restarts=0)
+        self.assertEqual(r2.run(), "stopped_restart_limit")
+        self.assertTrue(any(e["kind"] == "delivery" for e in r2.state["events"]))
+
+    def test_heartbeats_are_saved_around_the_gates_and_pushes(self):
+        """N8 (mutants N17, N17b, N17c): time spent gating and pushing is the runner's, not an outage."""
+        marks = {}
+
+        def gates(root, changed, h, champion):
+            marks["before"] = json.loads(r.paths.state.read_text())["last_heartbeat"]
+            marks["gate_start"] = self.clock.now()
+            self.clock.advance(300)
+            marks["gate_end"] = self.clock.now()
+            return _GateReport([_GateResult("unit_tests", True, "stand-in")])
+        r, _ = self.make(gate_fn=gates, cycles=1, cycle_hours=4)
+        r.init()
+        real_push = r.git.push
+
+        def slow_push(branch, retries=4):
+            self.clock.advance(120)
+            res = real_push(branch, retries=retries)
+            marks["push_end"] = self.clock.now()
+            return res
+        real_start = r._start_backoff
+
+        def at_backoff():
+            marks["after"] = json.loads(r.paths.state.read_text())["last_heartbeat"]
+            return real_start()
+        with mock.patch.object(r.git, "push", slow_push), mock.patch.object(r, "_start_backoff", at_backoff):
+            r.run(max_iterations=1)
+        self.assertGreaterEqual(marks["before"], marks["gate_start"] - 1e-6, "a beat just before the gates")
+        self.assertGreaterEqual(marks["after"], marks["push_end"] - 1e-6, "beats after the gates and the push")
+
+    def test_kill_group_ignores_a_zombie_group(self):
+        """N8 (mutant N21): EPERM from killpg (only a zombie leader left) is not an error."""
+        with mock.patch("orchestrator.agent.os.killpg", side_effect=PermissionError(1, "Operation not permitted")):
+            kill_group(99999, grace=0.1)
 
 
 class ReviewG03(Base):
