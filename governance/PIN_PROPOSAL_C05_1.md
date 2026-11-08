@@ -28,7 +28,29 @@ no candidate can make the gate code it is judged by trusted.
 
 ## 2. The exact protected set and hashes (decision P1)
 
-(Filled in from the final commit; see §7 for how to check every value yourself.)
+The protected set is `gates.gates.PROTECTED` at the remediation branch: the Cycle 05 set plus the new
+`gates/isolation.py`. It has 8 files, and no file is missing (none would be pinned as `null`).
+
+| File | sha256 | Since the Cycle 05 pin |
+|---|---|---|
+| `gates/__init__.py` | `dea315379f4f3dceb0eb7392e199f1fc1840484adea9219427dddd6ac97f349a` | unchanged |
+| `gates/__main__.py` | `3b914e49bfede6cc2c84ffe5a41e596a39ec9ab52d18d5dec5cd0a2869507862` | unchanged |
+| `gates/gates.py` | `ded8385bce450b0d9a2368b962e71c412515c7ae0ab295d73fb8e01e91a641f7` | changed |
+| `gates/isolation.py` | `cd8e1b3d2129c769ff9be388006b223f22a0c15a070d2c92265007a98f08ec08` | changed |
+| `research/benchmarks/elicitation_bench.py` | `a268096722fe3fd99953333a3c6f9adf402738e1bb758762fc284efde7c9db58` | unchanged |
+| `research/benchmarks/data/elicitation_v1.jsonl` | `09f8cc010675cb92718f980cf8ae9efa2522749c524418135b2e1893e02a06a0` | unchanged |
+| `research/benchmarks/data/elicitation_holdout_v1.jsonl` | `1b1d68f6213d67f65703428d3d98227e2ec5e4be185fed8a5c0da3ff07a35b63` | unchanged |
+| `tests/test_gates.py` | `558afb5216d04c3812a3ab12ecbfb1c11fd834c135a540f3c37a1b043a3b7930` | unchanged |
+
+- The manifest `pin` would write is shown in §7. Its sha256, which the runner records at `init`, is
+  `381738298ab5270f22f6631c5b22aab85266d02f99e35c71f58b0bcc21853111`.
+- The manifest committed now (the Cycle 05 pin, 7 files) has sha256 `111c36fa807db5b94126639e4541299f8d651ef198e2a6efab1f7ee16766ab68`.
+- The values are from commit `edc3d38`, the first commit holding every round-2 answer. If a later
+  commit changes a gate file, `research/experiments/C05_1/pin_values.py` prints the new values, and
+  the report (`reports/C05_1_REMEDIATION.md` §9) names the commit they were checked at.
+
+**Not proposed here (open choices from `governance/PIN_PROPOSAL_C05.md`):** the expanded set of its §4
+(groups A to E, 118 files). That proposal stays PENDING as it was; this re-pin does not depend on it.
 
 ## 3. Provenance: how the runner knows a pin is the founder's (decision P2, proposed)
 
@@ -84,7 +106,23 @@ matches its file. That is a gate change and also needs a decision.
 
 ## 5. What Cycle 05.1 closed, and what stays open
 
-(Filled in after the independent reviews.)
+The table is against the loopholes of `governance/PIN_PROPOSAL_C05.md` §5 and the Cycle 05 sandbox
+review.
+
+| Item | Status after Cycle 05.1 |
+|---|---|
+| Root-level stdlib-named modules forge the gate process (sandbox F1) | Closed: `-I`, `cwd` the snapshot, stripped environment (each pinned by a test) |
+| Planted `.pyc` (sandbox F3) | Closed: empty cache prefix, `-B`, no `.pyc` copied, caches protected from the agent |
+| Agent code run with the runner's privileges (sandbox F2) | Closed: the gate sandbox (`gates/isolation.py`) |
+| The benchmark scored by candidate code | Closed: trusted scoring from the snapshot's data |
+| L2: an agent writes `gates/` through Python | Closed in Cycle 05 by the agent's OS sandbox (unchanged) |
+| L4: gate code imported from the working tree | Closed in Cycle 05 by the snapshot (unchanged) |
+| L5, L7: trusted hash and champion in agent reach | Closed in Cycle 05 (runner-owned state; checkpoints protected) |
+| L10: `unit_tests` runs whatever is in `tests/` | Narrowed: structured, token-tagged counts and the trusted test count. Still forgeable by deliberate candidate code (report §6.1) |
+| L1: `pin`'s only guard is an environment variable | Open: P2 (signed pin commits) would make an agent's pin worthless |
+| L3: `gates check` compares with the manifest in the tree | Open (a gate change; not proposed here) |
+| L8: a missing protected file is pinned as `null` | Open; this pin has no missing file |
+| L6, L9: the registry and the pool's approval reference | Open (the Cycle 05 proposal's items) |
 
 ## 6. Procedure for the founder (nothing here was run)
 
@@ -103,4 +141,27 @@ matches its file. That is a gate change and also needs a decision.
 
 ## 7. How the values were computed
 
-(Filled in from the final commit.)
+- Command: `python3 -B research/experiments/C05_1/pin_values.py`, run at commit `edc3d38`. It imports
+  `gates.gates` from the tree and calls `build_manifest`, which hashes each protected file. It then
+  serializes the result exactly as `python3 -m gates pin` does (`json.dumps(m, indent=2,
+  sort_keys=True) + "\n"`). It writes nothing.
+- The manifest text a pin would write:
+
+```
+{
+  "files": {
+    "gates/__init__.py": "dea315379f4f3dceb0eb7392e199f1fc1840484adea9219427dddd6ac97f349a",
+    "gates/__main__.py": "3b914e49bfede6cc2c84ffe5a41e596a39ec9ab52d18d5dec5cd0a2869507862",
+    "gates/gates.py": "ded8385bce450b0d9a2368b962e71c412515c7ae0ab295d73fb8e01e91a641f7",
+    "gates/isolation.py": "cd8e1b3d2129c769ff9be388006b223f22a0c15a070d2c92265007a98f08ec08",
+    "research/benchmarks/data/elicitation_holdout_v1.jsonl": "1b1d68f6213d67f65703428d3d98227e2ec5e4be185fed8a5c0da3ff07a35b63",
+    "research/benchmarks/data/elicitation_v1.jsonl": "09f8cc010675cb92718f980cf8ae9efa2522749c524418135b2e1893e02a06a0",
+    "research/benchmarks/elicitation_bench.py": "a268096722fe3fd99953333a3c6f9adf402738e1bb758762fc284efde7c9db58",
+    "tests/test_gates.py": "558afb5216d04c3812a3ab12ecbfb1c11fd834c135a540f3c37a1b043a3b7930"
+  },
+  "schema": "tbs.trusted-manifest/0.1"
+}
+```
+
+- To check a value yourself: `shasum -a 256 <file>`, and for the manifest, save the text above to a
+  file and `shasum -a 256` it.

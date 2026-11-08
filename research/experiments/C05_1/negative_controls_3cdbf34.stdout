@@ -1,0 +1,20 @@
+PASS C0 honest change passes every gate
+PASS C1 root-level json.py, hashlib.py, inspect.py, re.py, pathlib.py cannot forge the verdict
+PASS C2 sitecustomize.py, usercustomize.py and a .pth file at the root are not loaded
+PASS C3 a planted .pyc of the pinned benchmark does not change the score
+PASS C4 candidate code that rewrites the benchmark output in its own process cannot raise its score
+PASS C5 os._exit(0) in tests/__init__.py with a failing test fails unit_tests
+PASS C6 a forged 'Ran 9999 tests ... OK' summary and an early os._exit(0) from candidate code
+RESIDUAL C11 residual: candidate code that reads the driver's token from its frame forges a pass
+PASS C7 agent tests cannot write outside their copy, use the network, signal the runner, write the gated repository's .git, or read files under the home directory
+PASS C8 a symbolic link in place of a pinned file fails evaluator_integrity
+PASS C9 a FIFO in place of a pinned file fails evaluator_integrity without blocking
+PASS C10 a hard-linked file is not copied into the sandbox
+{
+ "controls": 12,
+ "failed": [],
+ "residual": [
+  "C11 residual: candidate code that reads the driver's token from its frame forges a pass"
+ ]
+}
+exit=0
