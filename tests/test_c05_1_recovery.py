@@ -588,7 +588,9 @@ class ReviewG03Round2(Base):
             if len(n) == 2:  # the checkpoint of cycle 1 (session 2 failed with no work, so its ledger rows wait)
                 self.clock.advance(1500)
             return _GateReport([_GateResult("unit_tests", True, "stand-in")])
-        agent = Failing(self.clock, fail_calls={2}, ok_minutes=55)
+        # session 1 works 50 min; session 2 fails at once inside cycle 1 (its ledger rows wait for the checkpoint);
+        # cycle 1's checkpoint gates them (25 min) in the pass that then sizes session 3
+        agent = Failing(self.clock, fail_calls={2}, ok_minutes=50)
         r, _ = self.make(agent=agent, gate_fn=gates, cycles=2, cycle_hours=1, session_timeout_minutes=60,
                          failure_backoff_seconds=120)
         r.init()
