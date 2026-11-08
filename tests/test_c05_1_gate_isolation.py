@@ -226,6 +226,64 @@ class AgentTestsAreSandboxed(Probe):
         res = G.gate_tests(mini)
         self.assertFalse(res.passed, res.detail)
 
+    def test_a_forged_unittest_summary_does_not_pass(self):
+        """Review g08 F-NEW: printed 'Ran N tests ... OK' text and os._exit(0) before any test runs."""
+        mini = mini_repo(self.base, {"test_fail.py": """
+            import unittest
+            class T(unittest.TestCase):
+                def test_fail(self):
+                    self.fail("must fail")
+        """}, extra={"tests/__init__.py": "import sys, os\nsys.stderr.write('Ran 99999 tests in 0.2s\\n\\nOK\\n')\n"
+                                          "sys.stderr.flush()\nos._exit(0)\n"})
+        res = G.gate_tests(mini, min_tests=1)
+        self.assertFalse(res.passed, res.detail)
+        self.assertIn("token", res.detail)
+
+    def test_a_result_line_without_this_run_s_token_does_not_pass(self):
+        mini = mini_repo(self.base, {"test_fail.py": """
+            import unittest
+            class T(unittest.TestCase):
+                def test_fail(self):
+                    self.fail("must fail")
+        """}, extra={"tests/__init__.py": (
+            "import sys, os\nsys.stdout.write('TBS_UNITTEST_RESULT ' + '0' * 32 + ' {\"ran\": 5, \"failures\": 0, "
+            "\"errors\": 0, \"skipped\": 0, \"expected_failures\": 0, \"unexpected_successes\": 0, "
+            "\"successful\": true}\\n')\nsys.stdout.flush()\nos._exit(0)\n")})
+        self.assertFalse(G.gate_tests(mini).passed)
+
+    def test_a_real_failure_fails_and_a_skip_only_suite_counts(self):
+        mini = mini_repo(self.base, {"test_mixed.py": """
+            import unittest
+            class T(unittest.TestCase):
+                def test_ok(self):
+                    pass
+                def test_fail(self):
+                    self.fail("must fail")
+        """})
+        res = G.gate_tests(mini)
+        self.assertFalse(res.passed)
+        self.assertEqual(res.data["counts"]["failures"], 1)
+        self.assertEqual(res.data["ran"], 2)
+
+    def test_the_copy_bounds_file_size_and_total_size(self):
+        """Review g08 F-INFO-2: a huge untracked file is not copied; a huge tree is refused."""
+        mini = mini_repo(self.base, {"test_ok.py": """
+            import os, unittest
+            class T(unittest.TestCase):
+                def test_ok(self):
+                    self.assertFalse(os.path.exists("big.bin"))
+        """})
+        with open(mini / "big.bin", "wb") as f:
+            f.truncate(5000)
+        with mock.patch.object(isolation, "MAX_FILE_BYTES", 4000):
+            res = G.gate_tests(mini)
+        self.assertTrue(res.passed, res.detail)
+        self.assertTrue(any("big.bin" in x for x in res.data["not_copied"]))
+        with mock.patch.object(isolation, "MAX_TOTAL_BYTES", 1000):
+            res = G.gate_tests(mini)
+        self.assertFalse(res.passed)
+        self.assertIn("refuse", res.detail)
+
     def test_fewer_tests_than_the_trusted_count_fail(self):
         mini = mini_repo(self.base, {"test_ok.py": """
             import unittest
@@ -307,6 +365,66 @@ class TrustedBenchmark(Probe):
         (mini / "tbs/elicitation.py").write_text("def elicit(text):\n    raise SystemExit(0)\n")
         res = G.gate_benchmark(mini, None)
         self.assertFalse(res.passed, res.detail)
+
+
+class IntegrityReadsOnlyRegularFiles(Probe):
+    """Review g08 F-COV-2: a link or a FIFO in place of a pinned file fails evaluator_integrity."""
+
+    def setUp(self):
+        super().setUp()
+        self.mini = mini_repo(self.base, {})
+        (self.mini / G.MANIFEST).write_text(json.dumps(G.build_manifest(self.mini), indent=2, sort_keys=True) + "\n")
+        self.pinned = self.mini / "research/benchmarks/elicitation_bench.py"
+
+    def test_the_pinned_mini_repo_passes(self):
+        self.assertTrue(G.gate_integrity(self.mini, None).passed)
+
+    def test_a_symlink_to_identical_content_fails(self):
+        copy = self.outside / "same.py"
+        shutil.copy2(self.pinned, copy)
+        self.pinned.unlink()
+        os.symlink(copy, self.pinned)
+        res = G.gate_integrity(self.mini, None)
+        self.assertFalse(res.passed)
+        self.assertIn("research/benchmarks/elicitation_bench.py", res.data["changed"])
+
+    def test_a_fifo_fails_without_blocking(self):
+        self.pinned.unlink()
+        os.mkfifo(self.pinned)
+        t0 = __import__("time").time()
+        res = G.gate_integrity(self.mini, None)
+        self.assertLess(__import__("time").time() - t0, 10)
+        self.assertFalse(res.passed)
+
+
+class TrustedProcessLayers(unittest.TestCase):
+    """Review g08 F-INFO-1: each layer of the trusted gate process is pinned on its own."""
+
+    def test_isolated_mode_snapshot_cwd_clean_environment_and_empty_cache(self):
+        from orchestrator import runner as runner_mod
+        with tempfile.TemporaryDirectory() as t, tempfile.TemporaryDirectory() as trusted:
+            repo = Path(os.path.realpath(t))
+            r = runner_mod.Runner(repo, config={"trusted_snapshot": True, "trusted_dir": trusted}, log=lambda m: None)
+            r.state = {"run_id": "run-test", "trusted_ref": "0" * 40}
+            snap = Path(trusted) / "snap"
+            seen = {}
+
+            def fake_run(argv, **kw):
+                seen.update(argv=argv, **kw)
+                return subprocess.CompletedProcess(argv, 0, "", "")
+            with mock.patch.dict(os.environ, {"PYTHONPATH": str(repo), "PYTHONSTARTUP": "/x", "PYTHONHOME": "/y"}), \
+                    mock.patch.object(runner_mod.Runner, "_snapshot", return_value=snap), \
+                    mock.patch.object(runner_mod.subprocess, "run", fake_run):
+                r._trusted_python("print(1)", "arg")
+        argv = seen["argv"]
+        self.assertEqual(argv[1:3], ["-I", "-B"])
+        self.assertEqual(argv[3], "-X")
+        self.assertTrue(argv[4].startswith("pycache_prefix="))
+        cache = Path(argv[4].split("=", 1)[1])
+        self.assertNotEqual(cache, snap)
+        self.assertEqual(seen["cwd"], snap, "the working directory is the snapshot, not the repository")
+        self.assertFalse([k for k in seen["env"] if k.startswith("PYTHON") and k != "PYTHONDONTWRITEBYTECODE"],
+                         "no PYTHON* variable reaches the trusted process")
 
 
 class GateProcess(Base):

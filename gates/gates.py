@@ -154,39 +154,96 @@ def gate_integrity(repo: Path, expected_manifest_hash: str | None) -> GateResult
                       {"changed": changed + missing_from_pin})
 
 
-UNITTEST_ARGV = ("-B", "-s", "-m", "unittest", "discover", "-s", "tests", "-t", ".")
-RAN_RE = re.compile(r"^Ran (\d+) tests? in [0-9.]+s$", re.M)
-OK_RE = re.compile(r"^OK( \([a-z_]+=\d+(, [a-z_]+=\d+)*\))?$")
+UNITTEST_ARGV = ("-B", "-s", "-m", "unittest", "discover", "-s", "tests", "-t", ".")  # how a person runs the suite
+# The trusted driver (Cycle 05.1 review g08 F-NEW). It reads a per-run token from an inherited pipe before any
+# candidate module is imported, runs discovery with unittest's own result object, and prints the counts tagged
+# with the token. The gate decides from those counts only, so a printed "Ran N tests ... OK" or an early
+# os._exit(0) no longer passes. Candidate code shares the driver's process, so this is not a security boundary:
+# code that deliberately reads the token from the driver's memory, or patches unittest, can still forge a pass
+# (documented in reports/C05_1_REMEDIATION.md). The verdict that cannot be forged is the benchmark's.
+UNITTEST_DRIVER = """\
+import json, os, sys, unittest
+
+def _main():
+    with os.fdopen(int(sys.argv[1]), "rb") as f:
+        token = f.read(64).decode("ascii")
+    del sys.argv[1:]
+    suite = unittest.defaultTestLoader.discover("tests", top_level_dir=".")
+    res = unittest.TextTestRunner(stream=sys.stderr, verbosity=1).run(suite)
+    counts = {"ran": res.testsRun, "failures": len(res.failures), "errors": len(res.errors),
+              "skipped": len(res.skipped), "expected_failures": len(res.expectedFailures),
+              "unexpected_successes": len(res.unexpectedSuccesses), "successful": res.wasSuccessful()}
+    sys.stdout.flush()
+    sys.stdout.write("\\nTBS_UNITTEST_RESULT " + token + " " + json.dumps(counts) + "\\n")
+    sys.stdout.flush()
+    os._exit(0 if res.wasSuccessful() else 1)
+
+_main()
+"""
+RESULT_RE = re.compile(r"^TBS_UNITTEST_RESULT ([0-9a-f]{32}) (\{.*\})$", re.M)
+
+
+def _driver_counts(stdout: str, token: str) -> tuple[dict[str, Any] | None, str | None]:
+    """The counts the trusted driver printed with this run's token, or why there are none."""
+    found = [(t, c) for t, c in RESULT_RE.findall(stdout or "")]
+    mine = [c for t, c in found if t == token]
+    if len(mine) != 1:
+        return None, ("no result line with this run's token (the driver did not finish)" if not mine
+                      else f"{len(mine)} result lines with this run's token")
+    if len(found) != 1:
+        return None, f"{len(found)} result lines; expected exactly one"
+    try:
+        counts = json.loads(mine[0])
+    except json.JSONDecodeError:
+        return None, "the result line is not valid JSON"
+    keys = ("ran", "failures", "errors", "skipped", "expected_failures", "unexpected_successes")
+    if not isinstance(counts, dict) or not all(isinstance(counts.get(k), int) and not isinstance(counts.get(k), bool)
+                                               and counts[k] >= 0 for k in keys) \
+            or not isinstance(counts.get("successful"), bool):
+        return None, "the result line has malformed counts"
+    return counts, None
 
 
 def gate_tests(repo: Path, timeout: int = 900, min_tests: int | None = None) -> GateResult:
-    """The candidate's test suite, run in a sandboxed disposable copy (G08 F2). It passes only with exit
-    status 0, a "Ran N tests" line, a final OK line, and N at least ``min_tests`` (G08 F4)."""
+    """The candidate's test suite, run by the trusted driver in a sandboxed disposable copy (G08 F2). It
+    passes only on the driver's token-tagged counts: no failures, errors or unexpected successes, at least
+    one test, at least ``min_tests`` (the trusted count), and exit status 0 (G08 F4)."""
+    token = os.urandom(16).hex()
+    r, w = os.pipe()
     try:
+        os.write(w, token.encode("ascii"))
+        os.close(w)
+        w = None
         with isolation.workspace(repo) as ws:
-            cp = ws.run([sys.executable, *UNITTEST_ARGV], timeout=timeout)
+            cp = ws.run([sys.executable, "-B", "-s", "-c", UNITTEST_DRIVER, str(r)], timeout=timeout, pass_fds=(r,))
             skipped = ws.skipped
-    except isolation.SandboxUnavailable as e:
+    except (isolation.SandboxUnavailable, isolation.CopyRefused) as e:
         return GateResult("unit_tests", False, str(e))
     except subprocess.TimeoutExpired:
         return GateResult("unit_tests", False, f"timed out after {timeout}s")
-    err = cp.stderr or ""
-    tail = err.strip().splitlines()[-3:]
-    runs = RAN_RE.findall(err)
-    ran = int(runs[-1]) if len(runs) == 1 else None
-    last = err.strip().splitlines()[-1] if err.strip() else ""
-    ok_line = bool(OK_RE.match(last))
-    enough = ran is not None and ran > 0 and (min_tests is None or ran >= min_tests)
-    passed = cp.returncode == 0 and ok_line and enough
-    why = [] if passed else [x for x, bad in (
-        (f"exit status {cp.returncode}", cp.returncode != 0),
-        ("no single 'Ran N tests' line", ran is None),
-        ("the last line is not OK", not ok_line),
-        (f"ran {ran} tests, fewer than the trusted count {min_tests}", ran is not None and min_tests is not None and ran < min_tests),
-    ) if bad]
+    finally:
+        os.close(r)
+        if w is not None:
+            os.close(w)
+    tail = (cp.stderr or "").strip().splitlines()[-3:]
+    counts, problem = _driver_counts(cp.stdout, token)
+    why = [problem] if problem else []
+    if counts is not None:
+        why += [x for x, bad in (
+            (f"{counts['failures']} failures", counts["failures"] > 0),
+            (f"{counts['errors']} errors", counts["errors"] > 0),
+            (f"{counts['unexpected_successes']} unexpected successes", counts["unexpected_successes"] > 0),
+            ("not successful", not counts["successful"]),
+            ("no tests ran", counts["ran"] == 0),
+            (f"ran {counts['ran']} tests, fewer than the trusted count {min_tests}",
+             min_tests is not None and counts["ran"] < min_tests),
+        ) if bad]
+    if cp.returncode != 0:
+        why.append(f"exit status {cp.returncode}")
+    passed = not why
     return GateResult("unit_tests", passed, " | ".join(tail + (["refused: " + "; ".join(why)] if why else [])),
-                      {"ran": ran, "returncode": cp.returncode, "min_tests": min_tests, "ok_line": ok_line,
-                       "sandboxed": True, "not_copied": skipped[:50]})
+                      {"ran": counts["ran"] if counts else None, "counts": counts, "returncode": cp.returncode,
+                       "min_tests": min_tests, "sandboxed": True, "not_copied": skipped[:50]})
 
 
 def count_tests(tree: Path | str, timeout: int = 600) -> int | None:
@@ -197,7 +254,7 @@ def count_tests(tree: Path | str, timeout: int = 600) -> int | None:
     try:
         with isolation.workspace(Path(tree)) as ws:
             cp = ws.run([sys.executable, "-B", "-s", "-c", code], timeout=timeout)
-    except (isolation.SandboxUnavailable, subprocess.TimeoutExpired):
+    except (isolation.SandboxUnavailable, isolation.CopyRefused, subprocess.TimeoutExpired):
         return None
     m = re.search(r"^TBS_COUNT (\d+)$", cp.stdout, re.M)
     return int(m.group(1)) if cp.returncode == 0 and m else None
@@ -294,7 +351,7 @@ def gate_benchmark(repo: Path, champion: dict[str, Any] | None, trusted_root: Pa
         with isolation.workspace(repo) as ws:
             cp = ws.run([sys.executable, "-B", "-s", "-c", PREDICT_SNIPPET], timeout=300,
                         stdin=json.dumps([{"id": it["id"], "text": it["text"]} for it in items]))
-    except isolation.SandboxUnavailable as e:
+    except (isolation.SandboxUnavailable, isolation.CopyRefused) as e:
         return GateResult("benchmark_non_regression", False, str(e))
     except subprocess.TimeoutExpired:
         return GateResult("benchmark_non_regression", False, "the candidate's predictions timed out after 300 s")

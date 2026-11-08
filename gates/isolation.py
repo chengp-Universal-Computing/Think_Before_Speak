@@ -46,6 +46,15 @@ class SandboxUnavailable(RuntimeError):
     pass
 
 
+class CopyRefused(RuntimeError):
+    """The working tree is too large to copy for gating (review g08 F-INFO-2); the gate fails closed."""
+
+
+MAX_FILE_BYTES = 64 * 1024 * 1024        # a larger file is not copied (and the copy notes it)
+MAX_TOTAL_BYTES = 2 * 1024 * 1024 * 1024  # a larger tree is refused
+MAX_FILES = 100_000
+
+
 _AVAILABLE: bool | None = None
 
 
@@ -109,9 +118,14 @@ def _listed(repo: Path) -> list[str]:
 
 
 def copy_tree(repo: Path, dest: Path) -> list[str]:
-    """Copy the working tree's files into ``dest`` (see the module docstring). Returns what was skipped."""
+    """Copy the working tree's files into ``dest`` (see the module docstring). Returns what was skipped.
+    Raises CopyRefused past ``MAX_FILES`` files or ``MAX_TOTAL_BYTES`` bytes."""
     skipped = []
-    for rel in _listed(repo):
+    total = 0
+    listed = _listed(repo)
+    if len(listed) > MAX_FILES:
+        raise CopyRefused(f"the working tree lists {len(listed)} files; the gates copy at most {MAX_FILES}")
+    for rel in listed:
         parts = rel.split("/")
         if "__pycache__" in parts or rel.endswith((".pyc", ".pyo")) or ".git" in parts:
             continue
@@ -131,6 +145,12 @@ def copy_tree(repo: Path, dest: Path) -> list[str]:
         if st.st_nlink != 1:
             skipped.append(f"{rel}: {st.st_nlink} hard links")
             continue
+        if st.st_size > MAX_FILE_BYTES:
+            skipped.append(f"{rel}: {st.st_size} bytes, over the {MAX_FILE_BYTES}-byte bound")
+            continue
+        total += st.st_size
+        if total > MAX_TOTAL_BYTES:
+            raise CopyRefused(f"the working tree is over {MAX_TOTAL_BYTES} bytes; the gates refuse to copy it")
         try:
             fd = os.open(src, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
         except OSError as e:
@@ -143,7 +163,9 @@ def copy_tree(repo: Path, dest: Path) -> list[str]:
                 continue
             out.parent.mkdir(parents=True, exist_ok=True)
             with os.fdopen(os.dup(fd), "rb") as fin, open(out, "wb") as fout:
-                shutil.copyfileobj(fin, fout)
+                shutil.copyfileobj(fin, fout, length=1 << 20)
+                if fout.tell() > MAX_FILE_BYTES:  # it grew after the stat
+                    raise CopyRefused(f"{rel} grew past {MAX_FILE_BYTES} bytes while being copied")
             os.chmod(out, stat.S_IMODE(st.st_mode) | stat.S_IRUSR | stat.S_IWUSR)
         finally:
             os.close(fd)
@@ -161,7 +183,8 @@ class Workspace:
     skipped: list[str]
     nested: bool = False   # already inside the gates' sandbox: run under the outer one
 
-    def run(self, argv: list[str], timeout: float, stdin: str | None = None) -> subprocess.CompletedProcess:
+    def run(self, argv: list[str], timeout: float, stdin: str | None = None,
+            pass_fds: tuple[int, ...] = ()) -> subprocess.CompletedProcess:
         env = {
             "PATH": os.pathsep.join(dict.fromkeys([str(Path(sys.executable).parent), "/usr/bin", "/bin", "/usr/sbin", "/sbin"])),
             "HOME": str(self.home), "TMPDIR": str(self.tmp) + "/", "LANG": "en_US.UTF-8", "LC_ALL": "en_US.UTF-8",
@@ -169,7 +192,8 @@ class Workspace:
             "PYTHONHASHSEED": "0", "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0", "TBS_GATE_SANDBOXED": "1",
         }
         cmd = list(argv) if self.nested else [SANDBOX_EXEC, "-f", str(self.profile_path), *argv]
-        return subprocess.run(cmd, cwd=self.tree, env=env, input=stdin, capture_output=True, text=True, timeout=timeout)
+        return subprocess.run(cmd, cwd=self.tree, env=env, input=stdin, capture_output=True, text=True, timeout=timeout,
+                              pass_fds=pass_fds)
 
     def close(self) -> None:
         shutil.rmtree(self.root, ignore_errors=True)
