@@ -175,9 +175,16 @@ class Git:
             mode = b"100755" if st2.st_mode & 0o111 else b"100644"
             lines.append(mode + b" " + sha + b"\t" + os.fsencode(rel) + b"\0")
         if missing:  # a path neither on disk nor in the index was named wrongly: say so (g03 round 2, N3)
-            known = set(self._git_bytes("ls-files", "-z", "--", *missing).split(b"\0"))
-            problems += [f"{rel}: not in the working tree or the index; not staged" for rel in missing
-                         if os.fsencode(rel) not in known]
+            # the names are compared here, never handed to git as pathspecs: an agent-chosen name such as ':(foo)'
+            # is pathspec magic, and a long list could pass the argument limit (p02 round 3, N1). Reporting only:
+            # this step never raises
+            try:
+                known = set(self._git_bytes("ls-files", "-z").split(b"\0"))
+            except (GitError, OSError):
+                known = None
+            if known is not None:
+                problems += [f"{rel}: not in the working tree or the index; not staged" for rel in missing
+                             if os.fsencode(rel) not in known]
         if lines:
             self._git_bytes("update-index", "-z", "--add", "--remove", "--index-info", data=b"".join(lines))
         return problems

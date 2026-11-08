@@ -13,7 +13,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from orchestrator import agent_files
+try:
+    from orchestrator import agent_files
+except ImportError:  # the unpatched runner (the reproduction run) has no such module
+    agent_files = None
 from orchestrator.gitops import Git
 from orchestrator.runner import _GateReport, _GateResult
 from tests.helpers import git, make_repo_with_remote
@@ -87,6 +90,17 @@ class FrozenGating(Base):
         for n in names:
             self.assertIn(os.fsencode("work/" + n), listed, n)
         self.assertEqual(git(self.repo, "status", "--porcelain"), "", "nothing left behind")
+
+    def test_deleting_a_file_named_like_pathspec_magic_does_not_stop_the_run(self):
+        """Review p02 round 3, N1: ':(foo)' committed in one session and deleted in the next."""
+        r, _ = self.make(agent=Stub(self.clock, actions={1: lambda c: (c / ":(foo)").write_text("x\n"),
+                                                         2: lambda c: (c / ":(foo)").unlink()}),
+                         cycles=1, cycle_hours=4)
+        r.init()
+        self.assertEqual(r.run(max_iterations=2), "paused")
+        self.assertFalse([e for e in r.state["events"] if e["kind"] == "runner_error"])
+        self.assertNotIn(":(foo)", git(self.repo, "ls-tree", "-r", "--name-only", "HEAD").splitlines())
+        self.assertIn(":(foo)", git(self.repo, "ls-tree", "-r", "--name-only", "HEAD~1").splitlines())
 
     def test_a_candidate_branch_holds_no_ledger_rows(self):
         """F-B3: the index staged for gating is reset before the candidate commit."""
@@ -207,6 +221,11 @@ class SafeStaging(unittest.TestCase):
             problems = self.g.stage(["fifo", "soft"])
         self.assertEqual(len(problems), 2, problems)
         self.assertEqual(self.staged(), [])
+
+    def test_reporting_missing_paths_never_raises(self):
+        """N1: a missing path that is pathspec magic, and many missing paths, are reported, not raised."""
+        problems = self.g.stage([":(foo)"] + [f"gone/{i:06d}.txt" for i in range(30000)])
+        self.assertEqual(len(problems), 30001)
 
     def test_staged_bytes_are_the_bytes_read(self):
         (self.repo / "a.txt").write_bytes(b"\x00\xffbinary\n")

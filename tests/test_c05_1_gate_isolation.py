@@ -452,6 +452,21 @@ class TrustedBenchmark(Probe):
         self.assertFalse(res.passed, res.detail)
 
 
+@NEEDS_SANDBOX
+class GatesCheckCli(Probe):
+    """`python -m gates check` reads exact paths (NUL-separated status), so an oddly named file is still scanned."""
+
+    def test_a_secret_in_a_file_with_a_non_ascii_name_is_found(self):
+        mini = mini_repo(self.base, {})
+        (mini / "café key.txt").write_text("AKIA" + "ABCDEFGHIJKLMNOP" + "\n")
+        cp = subprocess.run([sys.executable, "-B", "-m", "gates", "check"], cwd=mini, capture_output=True, text=True,
+                            timeout=600)
+        rep = json.loads(cp.stdout)
+        res = {r["name"]: r for r in rep["results"]}
+        self.assertFalse(res["no_secrets"]["passed"], res["no_secrets"])
+        self.assertIn("café key.txt", json.dumps(res["no_secrets"]["data"], ensure_ascii=False))
+
+
 class IntegrityReadsOnlyRegularFiles(Probe):
     """Review g08 F-COV-2: a link or a FIFO in place of a pinned file fails evaluator_integrity."""
 
