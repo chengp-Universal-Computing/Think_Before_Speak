@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE = "35a144bb1aaab0ef4ebf0d31982ef349c6ee803d"
-MODULES = ("recovery", "ledger", "failed_sessions", "agent_files", "gate_isolation")
+MODULES = ("recovery", "ledger", "failed_sessions", "agent_files", "gate_isolation", "frozen_gating")
 
 
 def archive(commit: str, dest: Path) -> None:

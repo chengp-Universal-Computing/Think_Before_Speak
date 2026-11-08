@@ -63,7 +63,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import agent_files, sandbox
-from .agent import SessionResult, collect, group_alive, kill_group, run_session
+from .agent import SessionResult, collect, group_alive, kill_group, read_status, run_session
 from .clock import SystemClock, iso, parse_iso
 from .gitops import Git, GitError
 from .ledger import TokenLedger, total_tokens
@@ -480,6 +480,8 @@ class Runner:
         self.state = read_json(self.paths.state) or {}
         if not self.state:
             raise RunnerError("no run state; run `python -m orchestrator init` first")
+        if self.state.get("push_hold"):
+            raise RunnerError(f"push held: {self.state['push_hold']}; a person must resolve it before the run goes on")
         recorded = self.state.get("config_hash")
         if recorded and recorded != config_hash(self.cfg):
             raise RunnerError(f"the configuration changed since init ({recorded[:12]} -> "
@@ -547,6 +549,7 @@ class Runner:
         if self.state.get("restarts", 0) > self.cfg["max_restarts"]:
             self.state["status"] = "stopped_restart_limit"
             self._event("restart_limit", f"{self.state['restarts']} unclean restarts; not dispatching more work")
+            self._deliver()
             return False
         self.state["status"] = "running"
         self._beat(force=True)
@@ -672,8 +675,28 @@ class Runner:
             self._sleep(float(self.cfg["failure_backoff_seconds"]))
             return True
 
+    def _commit_runner_records(self, why: str) -> None:
+        """At a stop without a checkpoint, commit the run's own ledger rows (only those files), under a title that
+        claims no session work, so they are not left behind (g03 F8)."""
+        if self.state.get("push_hold"):
+            return
+        dirty = set(self.git.changed_files())
+        ledgers = [p for p in self._ledger_paths() if p in dirty]
+        if not ledgers:
+            return
+        k = self.state.get("current_cycle") or 1
+        sha = self.git.commit_paths(f"Cycle {self.label(k)} runner records: usage ledger rows ({why}); no session work",
+                                    ledgers)
+        if sha:
+            self.state["pending_push"] = True
+            self._event("runner_records", f"committed the run's ledger rows ({why}) as {sha[:10]}", sha=sha)
+
     def _deliver(self) -> bool:
         """Final delivery: retry what is pending, record the outcome in the state (E9)."""
+        try:
+            self._commit_runner_records(str(self.state.get("status") or "stop"))
+        except GitError as ex:
+            self._event("runner_records_failed", str(ex)[:300])
         delivered = self._flush_pending(final=True)
         self.state["delivery"] = "verified" if delivered else "pending"
         self._event("delivery", "every pending push delivered and verified on the remote" if delivered else
@@ -835,19 +858,26 @@ class Runner:
         self.state["sessions"].append(rec)
         self.state["inflight"] = {"n": n, "cycle": k, "mode": mode, "invocation_id": inv, "session_id": sid,
                                   "stage": "agent", "started_at": now, "budget_s": budget_s,
-                                  "log_dir": str(self.paths.agent_logs / f"s{n:04d}")}
+                                  "log_dir": str(self.paths.agent_logs / f"s{n:04d}"),
+                                  "head_before": self.git.head()}  # so an agent's own commits are gated (g03 F7)
         self._save()  # R1: the number is taken before anything can fail
         title_rel = self._rel(self.paths.state_dir / "commit_message.txt")
         if agent_files.present(self.paths.repo, title_rel):  # a leftover title must never name this session (P01 F1)
-            self._agent_remove(title_rel)
-            self._event("stale_commit_message", f"session {n}: removed a commit_message.txt left by an earlier session")
+            problem = agent_files.remove(self.paths.repo, title_rel)
+            if problem:  # it stays, so no agent title is used for this session (g03 F9)
+                self._refused(title_rel, problem)
+                self.state["inflight"]["ignore_agent_title"] = True
+                self._event("stale_commit_message_kept", f"session {n}: a commit_message.txt left by an earlier session "
+                            f"could not be removed ({problem}); this session gets no agent title")
+            else:
+                self._event("stale_commit_message", f"session {n}: removed a commit_message.txt left by an earlier session")
         # the prompt's usage figure covers the sessions before this one (ledger review F2); the started event
         # is still on disk before the agent runs, so its usage is open while it runs (fail-closed)
         prompt = self.build_prompt(k, mode, budget_s)
         self.usage.append(make_event(inv, "started", kind="session", lineage_id=sid, source="runner",
                                      at=iso(now), event_id=f"{inv}/started"))
         self._log(f"session {n} (cycle {self.label(k)}, {self.phase(now)}, handoff={mode}, limit {budget_s/60:.0f} min)")
-        head_before = self.git.head()
+        head_before = self.state["inflight"]["head_before"]
         cmd = self._agent_command(sid)
         env = {"TBS_HANDOFF_MODE": mode, "TBS_CYCLE": str(self.label(k)), "TBS_INVOCATION_ID": inv,
                **{str(a): str(b) for a, b in (self.cfg.get("agent_env") or {}).items()}}
@@ -895,7 +925,12 @@ class Runner:
             text = self._agent_text(rel, 64_000) if agent_files.present(self.paths.repo, rel) else None
             self._agent_remove(rel)
             lines = (text or "").strip().splitlines()
-            inf["agent_title"] = re.sub(r"\s+", " ", lines[0]).strip()[:100] if lines and lines[0].strip() else None
+            inf["agent_title"] = (re.sub(r"\s+", " ", lines[0]).strip()[:100]
+                                  if lines and lines[0].strip() and not inf.get("ignore_agent_title") else None)
+        # the outcome is saved together with stage "collected", so a kill before _after_session cannot lose the
+        # backoff or the failure count (g03 F5)
+        inf["outcome"] = {"interrupted": bool(res.interrupted), "usage_limited": bool(res.usage_limited), "ok": bool(res.ok),
+                          "exit_code": res.exit_code, "timed_out": bool(res.timed_out), "reset_at": res.reset_at}
         if res.session_id and sid and res.session_id != sid and self.real_agent:
             self._event("session_id_mismatch", f"session {n}: assigned {sid}, the CLI reported {res.session_id}")
         self._usage_event(inf, res)
@@ -945,9 +980,22 @@ class Runner:
         why = "no result and no transcript" if self.real_agent else "the stand-in reported no usage"
         self.usage.append(make_event(inv, "unknown", reason=why, source="runner", event_id=f"{inv}/unknown", **common))
 
-    def _after_session(self, n: int, res: SessionResult) -> None:
-        """Count the outcome and note the backoff it calls for. The backoff itself starts after the session's
-        integration (``_start_backoff``), so gating time is never recorded as paused (runner review F4)."""
+    def _after_session(self, n: int, res: SessionResult | None = None) -> None:
+        """Count the outcome and note the backoff it calls for, once (the in-flight record says when it is done).
+        The backoff itself starts after the session's integration (``_start_backoff``), so gating time is never
+        recorded as paused (runner review F4). Without ``res`` the outcome saved by ``_collect`` is used."""
+        from types import SimpleNamespace
+        inf = self.state.get("inflight") or {}
+        if inf.get("after_done"):
+            return
+        if res is None:
+            res = SimpleNamespace(**inf["outcome"])
+        if inf:
+            inf["after_done"] = True  # persisted by the first save that also holds the counted outcome (atomic)
+        self._count_outcome(n, res)
+        self._save()
+
+    def _count_outcome(self, n: int, res: Any) -> None:
         if res.interrupted:
             self._event("session_interrupted", f"session {n} was interrupted by a runner restart; not counted as a failure")
             return
@@ -1017,6 +1065,8 @@ class Runner:
             agent_end = res.ended_at
             self._collect(inf, res)
             self._after_session(inf["n"], res)
+        elif inf.get("outcome") and not inf.get("after_done"):
+            self._after_session(inf["n"])  # killed between collection and counting the outcome (g03 F5)
         if inf["stage"] in ("collected", "integrating"):
             self._integrate_session(inf)
         self.state["inflight"] = None
@@ -1025,27 +1075,30 @@ class Runner:
         return agent_end
 
     def _reattach(self, inf: dict[str, Any]) -> SessionResult:
-        """Wait for a still-running agent group (bounded by its deadline), then collect its files."""
-        pid = inf.get("pid")
-        if not pid:
-            # a kill between the watchdog's spawn and on_spawn's save leaves no pid in the state, but the
-            # watchdog writes its own at once (runner review F8); the log directory is runner-owned
-            pid = (read_json(Path(inf.get("log_dir") or "/nonexistent") / "watchdog.json", {}) or {}).get("watchdog_pid")
-        elif not self._is_our_watchdog(pid, inf):
-            # the saved pid is not this session's watchdog (reused); the status file may still name the live one
-            alt = (read_json(Path(inf.get("log_dir") or "/nonexistent") / "watchdog.json", {}) or {}).get("watchdog_pid")
-            pid = alt if alt and alt != pid else None
-        if pid and self._is_our_watchdog(pid, inf):
-            self._event("reattach", f"session {inf['n']}'s agent group {pid} is still running; waiting for it "
-                                    f"(deadline {iso(inf.get('deadline') or self.clock.now())})")
-            wd = read_json(Path(inf.get("log_dir") or "/nonexistent") / "watchdog.json", {}) or {}
-            hard = (float(inf.get("deadline") or wd.get("deadline") or self.clock.now())
-                    + 3 * float(inf.get("grace") or wd.get("grace") or 30) + 60)
-            while group_alive(pid) and self.clock.now() < hard:
+        """Wait for this session's agent group if it still runs (bounded), then collect its files.
+
+        The group is this session's when its leader's command line is ``watchdog.py`` with this session's own
+        status file (g03 F4: not any watchdog), whether the pid was saved or only the watchdog's status names it
+        (F8, F3). If the watchdog died but its agent lives on, the group is identified by the recorded child, and
+        the runner waits out the recorded deadline in its place (F1). A live group that cannot be identified stops
+        the run: a second agent is never started beside it."""
+        pgid, how, problem = self._find_agent_group(inf)
+        if problem:
+            self.state["status"] = "stopped_agent_unidentified"
+            self._event("agent_unidentified", f"session {inf['n']}: {problem}; no further agent is started until a "
+                                              "person checks it (then run again)")
+            raise RunnerError(problem)
+        if pgid:
+            st = self._status(inf)
+            deadline, grace = self._reattach_deadline(inf, st)
+            self._event("reattach", f"session {inf['n']}'s agent group {pgid} is still running ({how}); waiting for "
+                                    f"it (deadline {iso(deadline)})")
+            hard = deadline + (grace if how == "orphaned agent" else 3 * grace + 60)
+            while self._group_still_running(pgid) and self.clock.now() < hard:
                 self.clock.sleep(5)
                 self._beat()
-            if group_alive(pid):
-                kill_group(pid)
+            if self._group_still_running(pgid):
+                kill_group(pgid)
         log = inf.get("log_dir")
         outage = getattr(self, "_outage", None)
         last = float(outage[0] if outage else (self.state.get("last_heartbeat") or inf["started_at"]))
@@ -1054,15 +1107,90 @@ class Runner:
         return SessionResult(exit_code=None, started_at=inf["started_at"], ended_at=max(last, inf["started_at"]),
                              interrupted=True, usage_complete=False)
 
-    def _is_our_watchdog(self, pid: int, inf: dict[str, Any]) -> bool:
-        """True if ``pid`` is alive and is this session's watchdog (guards against a reused pid)."""
-        if not group_alive(pid):
+    def _status(self, inf: dict[str, Any]) -> dict[str, Any]:
+        """The session's ``watchdog.json`` as a dict; ``{}`` if missing, corrupt or not an object (g03 F2)."""
+        st = read_status(Path(inf.get("log_dir") or "/nonexistent"))
+        return st if isinstance(st, dict) else {}
+
+    @staticmethod
+    def _pid(value: Any) -> int | None:
+        return value if isinstance(value, int) and not isinstance(value, bool) and value > 1 else None
+
+    def _reattach_deadline(self, inf: dict[str, Any], st: dict[str, Any]) -> tuple[float, float]:
+        """The session's deadline and grace: the saved ones, else the watchdog's own record (g03 F12, M12)."""
+        def num(*xs):
+            for x in xs:
+                if isinstance(x, (int, float)) and not isinstance(x, bool) and x > 0:
+                    return float(x)
+            return None
+        deadline = num(inf.get("deadline"), st.get("deadline")) or self.clock.now()
+        grace = num(inf.get("grace"), st.get("grace")) or 30.0
+        return deadline, grace
+
+    def _process_command(self, pid: int) -> str | None:
+        """A process's command line (``ps``), or None. A seam: tests replace it where ``ps`` is denied (g03 F10)."""
+        try:
+            cp = subprocess.run(["ps", "-o", "command=", "-p", str(pid)], capture_output=True, text=True, timeout=10)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        return cp.stdout.strip() or None
+
+    @staticmethod
+    def _process_alive(pid: int) -> bool:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
             return False
-        status = read_json(Path(inf.get("log_dir") or "/nonexistent") / "watchdog.json", {}) or {}
-        if status.get("watchdog_pid") != pid:
+        except PermissionError:
+            return True
+        return True
+
+    @staticmethod
+    def _group_still_running(pgid: int) -> bool:
+        """``group_alive``, after reaping the leader if it is this process's own finished child (g03 F11)."""
+        try:
+            os.waitpid(pgid, os.WNOHANG)
+        except ChildProcessError:
+            pass
+        except OSError:
+            pass
+        return group_alive(pgid)
+
+    def _is_our_watchdog(self, pid: Any, inf: dict[str, Any]) -> bool:
+        """True if ``pid`` is alive and is this session's watchdog: ``watchdog.py`` with this session's status file."""
+        pid = self._pid(pid)
+        if not pid or not self._process_alive(pid):
             return False
-        cp = subprocess.run(["ps", "-o", "command=", "-p", str(pid)], capture_output=True, text=True)
-        return "watchdog.py" in cp.stdout
+        cmd = self._process_command(pid)
+        want = str(Path(inf.get("log_dir") or "/nonexistent") / "watchdog.json")
+        return bool(cmd) and "watchdog.py" in cmd and f"--status {want}" in cmd
+
+    def _find_agent_group(self, inf: dict[str, Any]) -> tuple[int | None, str, str | None]:
+        """(pgid, how, None) for this session's live agent group, (None, "", None) if none runs, or
+        (None, "", problem) for a live group whose identity cannot be settled."""
+        st = self._status(inf)
+        for cand in dict.fromkeys(x for x in (self._pid(inf.get("pid")), self._pid(st.get("watchdog_pid"))) if x):
+            if self._is_our_watchdog(cand, inf):
+                return cand, "watchdog", None
+        pgid = next((x for x in (self._pid(inf.get("pgid")), self._pid(st.get("pgid")), self._pid(inf.get("pid")),
+                                 self._pid(st.get("watchdog_pid"))) if x), None)
+        if not pgid or not group_alive(pgid):
+            return None, "", None
+        if self._process_alive(pgid):
+            # a live leader that is not this session's watchdog: the pid was reused, so the old group is gone
+            # (a process group's id is not reused while the group has members)
+            return None, "", None
+        # the group outlived its leader: it is this session's agent if the child the watchdog recorded is alive and
+        # still in the watchdog's process group and session (the watchdog started both with setsid)
+        child = self._pid(st.get("child_pid"))
+        try:
+            same = bool(child) and os.getpgid(child) == pgid and os.getsid(child) == pgid
+        except OSError:
+            same = False
+        if same:
+            return pgid, "orphaned agent", None
+        return None, "", (f"process group {pgid} is still alive without its watchdog and could not be identified as "
+                          "this session's agent")
 
     # ------------------------------------------------------------ integration
     def run_gates(self, changed: list[str], root: Path | None = None):
@@ -1230,7 +1358,10 @@ class Runner:
             changed = self._changed()
             skip = self._commit_skip(changed)
             changed = [f for f in changed if f not in skip]
-            if not cpt and set(changed) <= set(self._ledger_paths()):
+            # an agent's own commits are gated like any work (g03 F7); the sandbox denies agents .git, so this
+            # is a backstop
+            integ["agent_commits"] = bool(not cpt and inf.get("head_before") and self.git.head() != inf["head_before"])
+            if not cpt and not integ["agent_commits"] and set(changed) <= set(self._ledger_paths()):
                 # only the runner's own ledger rows changed: nothing to gate or commit; the rows go with the next
                 # commit (in Cycle 05 two failed sessions were gated and pushed as "verified progress": runner F3)
                 verdict = "no_changes" if rec.get("ok") else "failed_no_work"
@@ -1240,7 +1371,7 @@ class Runner:
                 if verdict == "failed_no_work":
                     self._event("failed_no_work", f"session {n} {self._outcome(rec)} and changed nothing; not gated or committed")
                 return verdict
-            if not changed:
+            if not changed and not integ["agent_commits"]:
                 integ["verdict"] = "no_changes"
                 rec["integrated"] = "no_changes"
                 self._save()
@@ -1254,10 +1385,12 @@ class Runner:
             integ["tree"] = self.git.write_tree()
             self._save()
             root = self._export_for_gates(integ["tree"])
+            self._beat(force=True)  # time before the gates is the runner's, not an outage (g03 F6)
             try:
                 report = self.run_gates(changed, root)
             finally:
                 shutil.rmtree(root, ignore_errors=True)
+                self._beat(force=True)
             atomic_write_json(self.paths.sessions_dir / f"session_{n:04d}_gates.json", report.to_dict())
             integ.update({"verdict": "pass" if report.passed else "fail", "failed": report.failed(),
                           "summary": report.summary()})
@@ -1312,6 +1445,13 @@ class Runner:
             self._save()
             self._event("candidate", f"session {n} failed gates {integ['failed']}; preserved on {cand}"
                         + (" (LOCAL ONLY: a secret was found; not pushed)" if secrets_failed else ""), sha=sha)
+        if integ.get("agent_commits") and not self.state.get("push_hold"):
+            # the failed agent commits are on the dev branch: it is not pushed again until a person resolves it
+            self.state["push_hold"] = (f"session {n}'s agent made commits on {self.cfg['branch']} that failed the gates "
+                                       f"{integ['failed']}")
+            self.state["status"] = "stopped_push_hold"
+            self._event("push_hold", self.state["push_hold"] + "; the branch is not pushed and no session starts")
+            raise RunnerError(self.state["push_hold"])
         self._flush_pending(final=False)
         return "candidate"
 
@@ -1342,6 +1482,10 @@ class Runner:
                     or self.state.get("pending_candidates"))
 
     def _push(self, why: str) -> bool:
+        if self.state.get("push_hold"):
+            self.state["pending_push"] = True
+            self._event("push_held", f"{why}: not pushed ({self.state['push_hold']})")
+            return False
         res = self.git.push(self.cfg["branch"], retries=int(self.cfg["push_retries"]))
         self.state["pending_push"] = not res.ok
         if res.ok:
@@ -1349,6 +1493,7 @@ class Runner:
             self._event("pushed", f"{why}: remote {self.cfg['branch']} = {res.local_sha[:10]} (verified)")
         else:
             self._event("push_failed", f"{why}: local commit kept, will retry: {res.error[:200]}")
+        self._beat(force=True)
         self._save()
         return res.ok
 
@@ -1396,6 +1541,7 @@ class Runner:
         end = min(now, e)
         if "work_commit" not in c:
             self.integrate(k, self.state["session_counter"], "checkpoint")
+            self._beat(force=True)
             c["work_commit"] = self.git.head()
             self._save()  # E6: the work commit is fixed before the checkpoint commit exists
         work_sha = c["work_commit"]
@@ -1450,6 +1596,7 @@ class Runner:
         path = self.paths.repo / self.cfg["report_file"].format(label=self.label(k))
         h = lambda sec: f"{sec/3600:.2f} h"
         sess = cp["sessions"]
+        committed = sum(1 for x in sess if x.get("integrated") == "committed")
         ok = sum(1 for x in sess if x.get("integrated") == "committed" and x.get("ok"))
         failed = sum(1 for x in sess if x.get("ok") is False)
         u = cp["usage"]
@@ -1461,7 +1608,8 @@ class Runner:
             f"- Actual start: {cp['started_at']}; checkpoint at: {cp['ended_at']}",
             f"- Active (agent sessions): {h(cp['active_seconds'])}; paused: {h(cp['paused_seconds'])}; "
             f"idle/overhead: {h(cp['idle_seconds'])}",
-            f"- Sessions: {len(sess)} ({ok} committed after passing gates by working sessions; {failed} failed or interrupted)",
+            f"- Sessions: {len(sess)} ({committed} committed after passing gates, {ok} of them by working sessions; "
+            f"{failed} failed or interrupted)",
             f"- Work commit: `{cp['work_commit']}` on `{cp['branch']}`; pushed and read back from remote: "
             f"{'yes' if cp['work_commit_pushed_verified'] else 'NO (push failed; local commit kept, retry pending)'}",
             f"- This report is committed on top of the work commit and tagged `tbs-cycle-{cp['cycle']:02d}` if that tag did not already exist",

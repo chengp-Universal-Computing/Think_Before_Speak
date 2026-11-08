@@ -147,10 +147,11 @@ class FailedSessions(Base):
         r.init()
         self.assertEqual(r.run(), "completed")
         rep = (self.repo / "reports/CYCLE_01.md").read_text()
-        m = re.search(r"- Sessions: (\d+) \((\d+) committed after passing gates by working sessions; "
+        m = re.search(r"- Sessions: (\d+) \((\d+) committed after passing gates, (\d+) of them by working sessions; "
                       r"(\d+) failed or interrupted\)", rep)
         self.assertIsNotNone(m, rep)
-        total, working, failed = map(int, m.groups())
+        total, committed, working, failed = map(int, m.groups())
+        self.assertEqual(committed, 2, "session 2 (failed, with work) and session 3")
         self.assertEqual(failed, 2)
         self.assertEqual(working, 1, "only session 3 did work and passed; later sessions changed nothing")
         self.assertGreaterEqual(total, 3)

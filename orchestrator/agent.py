@@ -139,6 +139,7 @@ def collect(log_dir: Path, started_at: float, ended_at: float, exit_code: int | 
     out = (log / "stdout.jsonl").read_text(encoding="utf-8", errors="replace") if (log / "stdout.jsonl").exists() else ""
     err = (log / "stderr.txt").read_text(encoding="utf-8", errors="replace") if (log / "stderr.txt").exists() else ""
     wd = read_status(log)
+    wd = wd if isinstance(wd, dict) else {}  # a corrupt or non-object status is no status (g03 F2)
     if exit_code is None:
         exit_code = wd.get("exit_code")
     timed_out = bool(wd.get("timed_out"))
@@ -151,7 +152,7 @@ def collect(log_dir: Path, started_at: float, ended_at: float, exit_code: int | 
     if limited and exit_code == 0 and data and not data.get("is_error"):
         limited, reset = False, None  # a successful run that merely mentions "rate limit"
     transient = (not limited) and exit_code not in (0, None) and any(p.search(err + out[-20000:]) for p in TRANSIENT_PATTERNS)
-    if wd.get("ended_at"):
+    if isinstance(wd.get("ended_at"), (int, float)) and not isinstance(wd.get("ended_at"), bool):
         ended_at = float(wd["ended_at"])
     return SessionResult(
         exit_code=exit_code, started_at=started_at, ended_at=ended_at, timed_out=timed_out,
@@ -180,7 +181,7 @@ def kill_group(pgid: int, grace: float = 10.0) -> None:
     for sig, wait in ((signal.SIGTERM, grace), (signal.SIGKILL, 0.0)):
         try:
             os.killpg(pgid, sig)
-        except ProcessLookupError:
+        except (ProcessLookupError, PermissionError):  # gone, or only a zombie leader is left (g03 F11)
             return
         end = time.time() + wait
         while time.time() < end and group_alive(pgid):
