@@ -1,0 +1,87 @@
+{
+ "schema": "tbs.exp0046.kept_fields/1",
+ "about": "EXP-0046 (ADR-0006 section 5, step 2): for each 0.2 rendering, the packet fields it keeps, listed and hashed before the fidelity properties first run (runner session 61, 2026-11-04). Property P1 checks that every value of a kept field appears in the rendering. A field a rendering drops by design is not checked; the drop is listed with the reason the rendering's docstring gives. Field paths: concept.<field> for each carried concept (own and self-contained imports), packet.<field> for the packet's own fields.",
+ "fields": {
+  "concept.name": "the concept's name",
+  "concept.label": "the qualified id (<package>:<qualified id> for an imported concept)",
+  "concept.kind": "the kind",
+  "concept.definition": "the definition (an empty one has no value)",
+  "concept.aliases": "each alias",
+  "concept.constraints": "each constraint that differs from the definition (one equal to it is the definition's text, so every rendering writes it once)",
+  "concept.attribute_keys": "each attribute key other than an answers object's",
+  "concept.attribute_values": "each attribute value other than an answers object (non-string values as JSON); a non-object attributes value as a whole (JSON), none when null",
+  "concept.answer_questions": "each question of an answers object",
+  "concept.answer_values": "each answer of an answers object (non-string as JSON)",
+  "concept.examples": "each example",
+  "concept.counterexamples": "each counterexample",
+  "concept.relation_types": "each relation's type",
+  "concept.relation_targets": "each relation's target as written (compact: or the name of the carried concept it resolves to, its item 4)",
+  "concept.relation_notes": "each relation's note, when not empty",
+  "packet.intent": "the intent (the message)",
+  "packet.status": "the status word",
+  "packet.hash": "the packet digest",
+  "packet.sender_receiver": "the sender and the receiver, when either is not empty",
+  "packet.mention_texts": "each open mention's text",
+  "packet.mention_candidates": "each ambiguous mention's candidates",
+  "packet.open_questions": "each open question's text",
+  "packet.blocking_targets": "each blocking reference's target as written",
+  "packet.pinned_imports": "each pinned import's name, version and hash",
+  "packet.left_out_targets": "each left-out reference's target",
+  "packet.left_out_sources": "each left-out reference's source label (compact: or the source concept's name, its item 7)",
+  "packet.notes": "each note"
+ },
+ "renderings": {
+  "markdown": {
+   "callable": "tbs.packet02.render_markdown",
+   "role": "the 0.2 default rendering; control of values 0.1 and compact 0.1",
+   "keeps": ["concept.name", "concept.label", "concept.kind", "concept.definition", "concept.aliases", "concept.constraints", "concept.attribute_keys", "concept.attribute_values", "concept.answer_questions", "concept.answer_values", "concept.examples", "concept.counterexamples", "concept.relation_types", "concept.relation_targets", "concept.relation_notes", "packet.intent", "packet.status", "packet.hash", "packet.sender_receiver", "packet.mention_texts", "packet.mention_candidates", "packet.open_questions", "packet.blocking_targets", "packet.pinned_imports", "packet.left_out_targets", "packet.left_out_sources", "packet.notes"],
+   "drops": {}
+  },
+  "values_0_1": {
+   "callable": "tbs.candidates.render02_values.render_values",
+   "role": "values 0.1 (rejected by REV-0005's batch; control of values 0.2)",
+   "keeps": ["concept.name", "concept.definition", "concept.constraints", "concept.attribute_keys", "concept.attribute_values", "concept.answer_questions", "concept.answer_values", "concept.examples", "concept.counterexamples", "packet.mention_texts", "packet.mention_candidates", "packet.open_questions", "packet.blocking_targets", "packet.pinned_imports", "packet.left_out_targets", "packet.left_out_sources", "packet.notes"],
+   "drops": {
+    "concept.label": "kept only where its item 6 says (a resolved in-text reference names it, or a name is shared)",
+    "concept.kind": "item 3: no kind",
+    "concept.aliases": "item 3: aliases dropped",
+    "concept.relation_types": "item 3: relations dropped",
+    "concept.relation_targets": "item 3: relations dropped",
+    "concept.relation_notes": "item 3: relations dropped",
+    "packet.intent": "item 1: the message travels beside the rendering",
+    "packet.status": "item 1: the status line is dropped (a packet that is not ready keeps its Clarify section)",
+    "packet.hash": "item 1",
+    "packet.sender_receiver": "item 1"
+   }
+  },
+  "values_0_2": {
+   "callable": "tbs.candidates.render02_values_0_2.render_values",
+   "role": "values 0.2 (batch passed, EXP-0042 scored; proposed for promotion); the control of values 0.3",
+   "keeps": ["concept.name", "concept.definition", "concept.constraints", "concept.attribute_keys", "concept.attribute_values", "concept.answer_questions", "concept.answer_values", "concept.examples", "concept.counterexamples", "packet.mention_texts", "packet.mention_candidates", "packet.open_questions", "packet.blocking_targets", "packet.pinned_imports", "packet.left_out_targets", "packet.left_out_sources", "packet.notes"],
+   "drops": {
+    "concept.label": "kept only where its item 6 says (and always for an imported concept, item 4)",
+    "concept.kind": "item 1",
+    "concept.aliases": "item 1",
+    "concept.relation_types": "item 1",
+    "concept.relation_targets": "item 1",
+    "concept.relation_notes": "item 1",
+    "packet.intent": "item 1: the message travels beside the rendering",
+    "packet.status": "item 1 (a packet that is not ready keeps its Clarify section)",
+    "packet.hash": "item 1",
+    "packet.sender_receiver": "item 1"
+   }
+  },
+  "compact_0_1": {
+   "callable": "tbs.candidates.render02_compact.render_compact",
+   "role": "compact 0.1 (reviewed by REV-0004; no receiver test, ADR-0005 section 6)",
+   "keeps": ["concept.name", "concept.kind", "concept.definition", "concept.aliases", "concept.constraints", "concept.attribute_keys", "concept.attribute_values", "concept.answer_questions", "concept.answer_values", "concept.examples", "concept.counterexamples", "concept.relation_types", "concept.relation_targets", "concept.relation_notes", "packet.intent", "packet.mention_texts", "packet.mention_candidates", "packet.open_questions", "packet.blocking_targets", "packet.pinned_imports", "packet.left_out_targets", "packet.left_out_sources", "packet.notes"],
+   "drops": {
+    "concept.label": "kept only where its item 8 says",
+    "packet.status": "written only when not ready (item 2)",
+    "packet.hash": "item 1: no hash",
+    "packet.sender_receiver": "item 1: no sender or receiver"
+   },
+   "property_2": "not checked: the reader of property P2 is for the line grammar of the three markdown renderings (headings and field lines); compact writes each concept as parts of one line, and no reader for its parts was built"
+  }
+ }
+}

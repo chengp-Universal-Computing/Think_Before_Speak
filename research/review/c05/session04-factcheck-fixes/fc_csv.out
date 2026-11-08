@@ -1,0 +1,120 @@
+== reports/FINAL_RESEARCH_REPORT.md
+127: | **A closure of the referenced concepts matched full context at less than half the input tokens, on the authors' workspaces** (Q1 yes). With haiku receivers at G0, arm 3 passed 108 of 110 required checks against the full context's 106 of 110 (arm 2), at 0.482 of arm 2's mean input tokens (limit 0.5). **Q2, no form effect:** a prose digest of the same content at arm 3's length did as well (+0.009). The saving comes from what is selected, not from the packet form. **Q3:** no fabrication headroom; no arm fabricated a gap value. 8 held-out tasks. | EXP-0024 (Cycle 2) | EXP-0024/heldout, EXP-0024/dev | Pre-registered. Linker v1 was frozen before any task existed, and the analysis assembly was written before any held-out call (session 33). Its code review found 4 defects and 3 readings. A failure review of all 52 failed checks, which no harness case reproduces, found no wrong value: 21 are ch...
+128: | **On 12 fresh held-out tasks, the author's closure kept full-context success at 0.531 of the input tokens:** Q1 is not replicated, on tokens only. Success was 0.976 against arm 2's 0.963, with no task worse. Net of the prompt overhead the ratio is 0.42. Q1s (sonnet): 0.982 against 0.982, ratio 0.529. **Q5 no, Q6 not matched:** a blind sender's workspace compiled by linker v1 (arm 3S) succeeded 0.378, against 0.982 for a natural-language digest (arm 5). Arm 3S's packets carry 31 of the 82 counted values, and the receivers pass what the packets carry (haiku 62 of the 62 carried results). | EXP-0034 (Cycle 3) | EXP-0034/heldout, EXP-0034/extra, EXP-0034/dev | Pre-registered. The analysis plan, prompts, analysis code and driver part 1 were fixed before any held-out reading. Before that reading, fresh Reviewers found 25 plan issues (6 high), 12 code findings (3 high) and 18 driver findings,...
+129: | **Linker v1 finds the concepts a message names, but not at the registered precision.** On the authors' workspaces: recall 0.855 and precision 0.890 (EXP-0024 Q4), then recall 0.892 and precision 0.857 (EXP-0034 Q4). It clears the model bar both times, but misses the 0.950 precision bar that the surface rules set. By EXP-0024's failure review, which no harness case reproduces, 28 of arm 3L's 30 omitted values over G0 and G1 trace to linker v1: 20 to missed mentions and 8 to one mislink. On H12 (EXP-0034) it linked none of the message's mentions over the sender's workspace. | EXP-0024, EXP-0034 | EXP-0024/heldout (EXP-0024 Q4), EXP-0034/extra (EXP-0034 Q4) | As the two rows above |
+130: | **Values 0.2 showed no loss at about 22% fewer input tokens** (16% for sender-built packets; Q7, Q7s, Q8 and Q8s yes). Receivers read x0.7773 (haiku) and x0.7756 (sonnet) of the author-packet control's input tokens, and x0.8374 and x0.8360 for the sender-built packets, with no task worse. This reads as no loss at fewer tokens, not as a gain. | EXP-0042 (Cycle 3) | EXP-0042/analysis, EXP-0042/detail | Pre-registered. The driver's code review found 8 findings in version 1, and the same Reviewer's two checks of the fixes found 3 more (F9 to F11, all low). Version 4's fix of F11, about 10 lines, had no Reviewer check; only its two regression tests cover it. Calls: USD 1.74 of a USD 5 cap. |
+520:   - carried values rose from 44 to 65 over the 14 blind senders' workspaces, at 1.243 times
+521:     v1's characters;
+524: - **The code review (REV-0008)** found 11 issues. None is fixed in the frozen file. Two are high:
+525:   a possessive cut (F1), and heads that take in verbs, so a second concept named in the tail is
+526:   never linked (F2).
+581: **The wrong-value review** (ADR-0006 §5, step 1; EXP-0047; session 61).
+582: - Two blind readers classed all 32 of EXP-0034 arm 3S's wrong values (16 per receiver) as
+583:   **checker misses**, and agreed on 32 of 32.
+584: - In each artifact, the right value is used. The old or rejected value is mentioned under the
+585:   packet's own "previous" or "rejected" framing, and checker v1's forbidden pattern matches the
+586:   mention. One item is borderline: in haiku H16 r0 r1 the artifact gives the old value a role
+587:   before the change date. Both readers flagged it, and both kept it a checker miss.
+588: - EXP-0034's registered results stand. Its "forbidden kept out" counts understate arm 3S.
+== research/experiments/EXP-0034-cross-context-v2-preregistration.md
+1028: 
+1029: - **Arm 3S fails through its material, not through the receiver.** Its packets carry 31 of the
+1030:   82 counted values, against arm 3's 70 and arm 5's 80.
+1031:   - Haiku passes 62 of the 62 carried results and 0 of the 102 not carried; sonnet passes 61 of
+1032:     62.
+1033:   - Its defined referents are mostly flagged as unresolved: haiku 0.583, sonnet 0.667.
+1034:   - So the receivers mostly report the missing values. But 0.133 of the outcomes on each receiver,
+1035:     16 of 120, are wrong values.
+1036:   - The cause is upstream: linker v1 links the message's descriptions to few of the blind
+1037:     sender's concept names. On H12 it linked none, so the packet holds no concept.
+1038:   - The plan named this risk before any data.
+1039: - **Arm 5 matches arms 2 and 3 on required checks, but keeps out fewer forbidden values.**
+1040:   - Haiku keeps out 80 of 144 superseded or distractor values on arm 5, against 111 on arm 3 and
+1041:     107 on arm 2. Sonnet keeps out 93 against 116 and 118.
+1042:   - So arm 5's defined referents are less often "correct": haiku 0.55, against arm 3's 0.717.
+1043:   - A digest that mentions old values may let a receiver copy them.
+1044:   - This is a reported difference; no registered question compares arm 5 with arm 3.
+1045: - **Arm 3L** (linker v1 over the authors' workspaces): 0.701 on both receivers. It carries 51 of
+1046:   82 values.
+1047: - **The carried split (item 20; haiku).** For each arm: carried values, then passes on carried,
+1048:   then passes on not carried.
+1049: 
+1050:   | arm | carried | passes, carried | passes, not carried |
+1051:   |---|---|---|---|
+1052:   | 2 | 70 of 82 | 136/140 | 22/24 |
+1053:   | 3 | 70 of 82 | 136/140 | 24/24 |
+1054:   | 3L | 51 of 82 | 97/102 | 18/62 |
+1055:   | 3S | 31 of 82 | 62/62 | 0/102 |
+1056:   | 5 | 80 of 82 | 157/160 | 4/4 |
+1057: 
+1058:   Arms 2 and 3 pass the derived checks they do not carry, by computing them.
+1105:   - It costs 0.53 of the input tokens. That narrowly misses the registered 0.5, so by the rule
+1106:     EXP-0024's Q1 does not replicate.
+1114: - **What the next candidate must fix is the link between the message's words and the
+1115:   workspace's names.** The rendering and the receivers are not the problem: haiku passes 62 of
+1116:   the 62 carried results on arm 3S, and sonnet 61 of 62.
+1117: - **The NL digest's cost is in forbidden values.** It lets in superseded or distractor values more
+1118:   often than the closure.
+1119:   - On haiku, arm 5 lets in 64 of the 144 forbidden results and arm 3 lets in 33. Split by tag,
+1120:     that is 38 superseded and 26 distractor values against 19 and 14.
+1121:   - On sonnet: 51 against 28, that is 34 and 17 against 16 and 12.
+1122:   - These counts come from a `python3 -c` over the rescored rows and the tasks' check tags
+1123:     (10:53Z), and are not in the analysis files.
+1124:   - A future registered question could compare arm 5 with arm 3 on this.
+== research/experiments/EXP-0034/analysis_plan.md
+49: - **Arms 3 and 3L** are as EXP-0024 §4:
+50:   - closure by spec §5's defaults;
+51:   - the compiler's default markdown rendering;
+52:   - in 3L, unresolved and ambiguous mentions are listed as open questions.
+53: - **Arm 3S, the sender-built workspace.**
+54:   - One `claude -p` call per task, with the CLI default model, no tools and an empty working
+55:     directory. The sender sees the context documents only: not the message, the work order, the
+56:     referents or any budget.
+67:   - The message is then compiled exactly as in arm 3L, over this workspace: linker v1, the
+68:     closure and the rendering. **The workspace is built once per task** and used for every
+69:     receiver and repeat.
+70: - **Arm 5, the natural-language selection baseline.**
+71:   - One `claude -p` call per task, with the CLI default model, no tools and an empty working
+72:     directory. The writer sees the full context and the message, but not the work order, the
+73:     referents or the workspace.
+74:   - It is asked to write, for the colleague who will act on the message, what the message needs
+80:   - Arm 5 is written per message: its cost is not amortised.
+== research/experiments/EXP-0044-cross-context-v3-preregistration.md
+825: | **Q9** (decides) | 3S2 (linker v2) against 3S (linker v1), the same sender workspaces | Success 0.597 against 0.287 (+0.310; bootstrap 95% 0.145 to 0.491), and no task worse (7 compared): conditions 1 and 2 hold. **Condition 3 fails:** 39,028 against 25,435 rendered characters, ratio 1.534, above the 1.25 bound. **Condition 4 fails:** the packets match 26 forbidden checks' patterns, against 14. | **Not better** (conditions 3 and 4 fail) |
+826: | Q9L (reported) | 3L2 against 3L, the authors' workspaces | 0.694 against 0.645 (+0.048; −0.085 to 0.186). H38 is 0.25 below, and H33 0.143. Size ratio 1.014 and forbidden-in-packets 24 against 24 both hold. | Not better (condition 2 fails) |
+827: | **Q1r** (decides) | 3 against 2 | 1.000 against 1.000 on 7 tasks, and no task worse. Mean input tokens are 0.571 of arm 2's, above the 0.5 limit. | **No**, on tokens only |
+828: | Q1s (reported) | sonnet: 3 against 2 | 0.976 against 1.000 (−0.024) on 8 tasks; H38 is −0.1875; tokens 0.563 | No, on tokens only |
+829: | **Q5r** (decides) | 3S against 2 | 0.287 against 1.000 (−0.713), and every task more than 0.20 below. At M = 10, 3,228 input tokens per message against arm 2's 4,867, above half. | **No**: all three conditions fail |
+830: | **Q5v2** (decides) | 3S2 against 2 | 0.597 against 1.000 (−0.403); 3,909 tokens against 4,867. Arm 3S2's receiver input alone, 2,794.5, is above half of arm 2's. | **No**: all three fail |
+831: | **Q6r** (decides) | 3S against 5 | 0.287 against 0.992 (−0.705; −0.846 to −0.556). All 7 tasks are more than 0.20 apart. | **Not matched**; arm 5 has the higher success |
+832: | **Q6v2** (decides) | 3S2 against 5 | 0.597 against 0.992 (−0.395; −0.542 to −0.220). 5 of 8 tasks are more than 0.20 apart. | **Not matched**; arm 5 higher |
+== research/experiments/EXP-0024-cross-context-preregistration.md
+1529: - **Arm 3L: 28 of its 30 omitted values trace to linker v1** (`linker` field). The receiver could
+1530:   not state a value its packet lacked.
+1531:   - 8 come from the one mislink: H01's exam window linked to `academic-calendar`, so the exam dates
+1532:     were never carried.
+1533:   - 20 come from missed mentions:
+1534:     - H03 "the build that cleared cert" (4);
+1535:     - H06 "the refund-timing promise…" (4);
+1536:     - H07 "Dmitri's exit rule" (4) and "the exemptions security asked for" (8).
+1537:   - The other 2 are H04's derived amount, not computed although the concept was linked right.
+== orchestrator/cycles_c05.json
+17:       "research/proposals/CONTEXT_SELECTION_VNEXT.md and research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md (arms A to D, with C and D carrying exactly the same selected facts), and deterministic benchmark infrastructure with tests (arm assembly, fact-identity check between C and D, hashing, seed...
+== docs/directives/v3.1-cycle05.md
+736: Do not presume that simply replacing deterministic extraction with LLM extraction guarantees success.
+854: This 12-hour stabilization cycle may implement benchmark infrastructure, create the preregistration proposal, and run limited diagnostic smoke tests.
+858: Any new confirmatory benchmark must wait until the required frozen evaluation assets and approval are in place.
+== tbs/model_elicitor.py
+1: """Model-backed Concept Elicitation (candidate, opt-in).
+2: 
+3: The deterministic elicitor in ``tbs.elicitation`` stays the trusted baseline and
+4: the only elicitor the gates run. This module asks a model the same question:
+== candidates ['__init__.py', 'compact_render.py', 'elicitation_det_v2.py', 'elicitation_det_v2p.py', 'linker_v2.py', 'packet02_linker_v2.py', 'render02_compact.py', 'render02_values.py', 'render02_values_0_2.py']
+== REV research/review/records/REV-0008.json
+  g31:    "id": "F1",
+  g45:    "id": "F2",
+  g174:    "summary": "New kind, not in Known limits; same cause as F2 (the head does not stop at a verb) with a different effect: the verb and its object join the head, so the object's word plus a word of the subject give a second concept MIN_SHARED words and a false
+  g190:   "v1's conformance cases (docs/protocol/conformance/linker-0.2.json) run through v2: 17 of 27 give v1's expected entries; the other 10 differ as the rules intend (determiner included in the entry text, a source in a covered tail, the past-verb cut 'the cap | 
+  g191:   "Findings F2, F3, F4, F5, F11 are outputs the rules produce (class other or robustness) and are new kinds not in Known limits; F1 and F7 are code-against-docstring breaks; F6 and F8 are robustness.",
+  g203:   "The findings, notes and not_checked are the Reviewer's final reply, which its scratch file (orchestrator/state/s57_rev8_findings.json) matched. The Developer read that file at about 20:32Z (F1 to F4) and 20:36Z (F1 to F10) and wrote the reproduction cases f
+== REV research/review/briefs/REV-0008.md

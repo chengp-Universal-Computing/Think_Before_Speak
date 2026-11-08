@@ -1,0 +1,941 @@
+diff --git a/tmp/claude-501/c05s05-review/research/benchmarks/selected_fact_set.py b/tmp/claude-501/c05s05-fixcheck/research/benchmarks/selected_fact_set.py
+index 9550f3d..f4fc6c5 100644
+--- a/tmp/claude-501/c05s05-review/research/benchmarks/selected_fact_set.py
++++ b/tmp/claude-501/c05s05-fixcheck/research/benchmarks/selected_fact_set.py
+@@ -26,10 +26,12 @@ What this module provides:
+ - ``render_prose(sfs)`` (arm C) and ``render_packet(sfs)`` (arm D, a ``tbs.packet/0.2`` built by
+   the product's own ``tbs.packet02.build`` and rendered by its ``render_markdown``), both from the
+   same facts in the same order.
+-- ``identity(sfs, prose, packet_json, packet_markdown)``: the C/D fact-identity check. It reads
+-  the facts back **from the delivered texts alone** (a strict, total parser for the prose; the
+-  product's verifying loader for the packet, whose markdown must be its rendering) and requires
+-  both to equal the SFS's rendered facts, in order, with nothing more and nothing less.
++- ``identity(sfs, prose, packet_json, packet_markdown)``: the C/D fact-identity check. Each
++  delivered text must be byte for byte the canonical rendering of the SFS, so neither arm carries
++  anything the renderers do not write (the packet's JSON-only fields included). And the facts read
++  back **from the delivered texts alone** (a strict, total parser for the prose; the product's
++  verifying loader for the packet, whose markdown must be its rendering) must equal the SFS's
++  rendered facts, in order, with nothing more and nothing less, which checks the renderers.
+ 
+ Choices this module makes where the proposal is open (each one is for the founder and the
+ preregistration to confirm or change):
+@@ -44,18 +46,29 @@ preregistration to confirm or change):
+ 3. **Statuses and roles** are proposal §4.1's vocabularies. ``role: missing`` if and only if
+    ``status: unknown``; a ``missing`` fact has a question and no value, every other fact has no
+    question; ``uncertain: true`` only on ``role: inference``.
+-4. **Sources.** A list of ``{document, span}``. It may be empty only for a ``missing`` fact or a
+-   derived one (``derived_from`` not empty). A sender's answer to an elicitation question cites
+-   the document that records the answers, so one span rule covers both (the proposal's "sender
+-   answers"). Span matching is exact: case, whitespace and punctuation as in the source
+-   (proposal §6 leaves the strictness open).
+-5. **Valid input domain for text** (taskbook §5's lesson from the values 0.2 F1 defect, where line
+-   separators inside a value forged records): every text field is one line with no leading or
+-   trailing whitespace; no character ``str.splitlines`` breaks on (LF, CR, VT, FF, FS, GS, RS, NEL,
+-   U+2028, U+2029), no other C0 or C1 control character, no lone surrogate; and no ``[[`` or
+-   ``]]``, which TBS reserves for references. A ``key`` also has no ``,`` or ``:`` (the prose
+-   parser needs them) and is not of the form ``fact N`` (arm D's name for a fact without a key).
+-   Input outside the domain is refused, never silently changed.
++4. **Sources.** A list of distinct ``{document, span}``. It may be empty only for a ``missing``
++   fact or a derived one (proposal §6: "Derived values need ``derived_from``"), and a derived fact
++   without a source must be **grounded**: every fact it is derived from is a fact with a source, or
++   a grounded derived fact, and none is ``missing``. A sender's answer to an elicitation question
++   cites the document that records the answers, so one span rule covers both (the proposal's
++   "sender answers"; the proposal would let their source be empty). A fact with a ``value`` and a
++   source, and no ``derived_from``, must have its value verbatim in at least one cited span
++   (§4.1: "the value as written in the source"). Span matching is exact: case, whitespace and
++   punctuation as in the source (proposal §6 leaves the strictness open). The checks bound what a
++   fact may cite, not what it may claim: whether a span supports its statement, and whether a
++   derived value follows from its inputs, are not checked.
++5. **Valid input domain** (taskbook §5's lesson from the values 0.2 F1 defect, where line
++   separators inside a value forged records). Every **rendered** text field (the intent and each
++   fact's ``statement``, ``key``, ``value`` and ``question``) and every document id is one line
++   with no leading or trailing whitespace; no character ``str.splitlines`` breaks on (LF, CR, VT,
++   FF, FS, GS, RS, NEL, U+2028, U+2029), no other C0 or C1 control character, no invisible format
++   character (Unicode category Cf: zero-width, bidirectional controls, tags, U+FEFF), no lone
++   surrogate; and no ``[[`` or ``]]``, which TBS reserves for references. A ``key`` also has no
++   ``,`` or ``:`` (the prose parser needs them) and is not of the form ``fact N`` (arm D's name
++   for a fact without a key). Spans are never rendered, so a span may be any non-empty text
++   without a lone surrogate, line breaks included, to match a document verbatim. Input outside the
++   domain is refused, never silently changed. Two current facts for one key are refused when the
++   keys are equal after case folding and collapsing whitespace.
+ 
+     python3 -m research.benchmarks.vnext_harness check SFS.json [--context DIR]
+ """
+@@ -65,6 +78,7 @@ from __future__ import annotations
+ import copy
+ import json
+ import re
++import unicodedata
+ from typing import Any, Mapping, Sequence
+ 
+ from tbs import packet02
+@@ -126,6 +140,8 @@ def text_problem(value: Any, *, empty_ok: bool = False) -> str:
+             return f"contains a control character (U+{o:04X})"
+         if 0xD800 <= o <= 0xDFFF:
+             return f"contains a lone surrogate (U+{o:04X})"
++        if unicodedata.category(ch) == "Cf":
++            return f"contains an invisible format character (U+{o:04X})"
+     if value != value.strip():
+         return "has leading or trailing whitespace"
+     if "[[" in value or "]]" in value:
+@@ -133,6 +149,22 @@ def text_problem(value: Any, *, empty_ok: bool = False) -> str:
+     return ""
+ 
+ 
++def span_problem(value: Any) -> str:
++    """Why ``value`` cannot be a source span, or ``""``. Spans are never rendered, so any
++    non-empty text is allowed, line breaks included, except a lone surrogate (no UTF-8 form)."""
++    if not isinstance(value, str):
++        return "is not a string"
++    if not value:
++        return "is empty"
++    bad = [ch for ch in value if 0xD800 <= ord(ch) <= 0xDFFF]
++    return f"contains a lone surrogate (U+{ord(bad[0]):04X})" if bad else ""
++
++
++def key_form(key: str) -> str:
++    """The form in which two keys count as the same: case folded, whitespace collapsed."""
++    return " ".join(key.casefold().split())
++
++
+ # ---------------------------------------------------------------------------- schema and rules
+ def problems(sfs: Any) -> list[str]:
+     """Every schema and Coverage Verification problem of ``sfs``; empty means valid."""
+@@ -213,14 +245,21 @@ def _fact_problems(f: Mapping[str, Any]) -> list[str]:
+     if not isinstance(src, list):
+         out.append("source must be a list")
+     else:
++        seen: set[tuple[str, str]] = set()
+         for j, s in enumerate(src):
+             if not isinstance(s, Mapping) or sorted(s) != sorted(SOURCE_FIELDS):
+                 out.append(f"source {j} must be {{document, span}}")
+                 continue
+-            for name in SOURCE_FIELDS:
+-                p = text_problem(s[name])
+-                if p:
+-                    out.append(f"source {j} {name} {p}")
++            p = text_problem(s["document"])
++            if p:
++                out.append(f"source {j} document {p}")
++            p = span_problem(s["span"])
++            if p:
++                out.append(f"source {j} span {p}")
++            if isinstance(s["document"], str) and isinstance(s["span"], str):
++                if (s["document"], s["span"]) in seen:
++                    out.append(f"source {j} repeats an earlier source")
++                seen.add((s["document"], s["span"]))
+     der = f["derived_from"]
+     if not isinstance(der, list) or not all(isinstance(x, str) for x in der):
+         out.append("derived_from must be a list of fact ids")
+@@ -228,6 +267,10 @@ def _fact_problems(f: Mapping[str, Any]) -> list[str]:
+         out.append("derived_from lists an id twice")
+     if isinstance(src, list) and isinstance(der, list) and not src and not der and not missing:
+         out.append("source may be empty only for a missing fact or a derived one")
++    if (value and isinstance(src, list) and src and isinstance(der, list) and not der
++            and not any(isinstance(s, Mapping) and isinstance(s.get("span"), str)
++                        and value in s["span"] for s in src)):
++        out.append("value must occur verbatim in at least one cited span")
+     return out
+ 
+ 
+@@ -244,39 +287,59 @@ def _set_problems(facts: Sequence[Mapping[str, Any]]) -> list[str]:
+         cycle = _cycle(by_id)
+         if cycle:
+             out.append(f"derived_from has a cycle: {' -> '.join(cycle)}")
++    if not out:
++        grounded = _grounded(by_id)
++        for f in facts:
++            if f["role"] != "missing" and not f["source"] and f["id"] not in grounded:
++                out.append(f"fact {f['id']!r} has no source and is not derived only from facts "
++                           f"that rest on sources")
+     current: dict[str, list[str]] = {}
+     for f in facts:
+         if f["key"] and f["status"] == "current":
+-            current.setdefault(f["key"], []).append(f["id"])
++            current.setdefault(key_form(f["key"]), []).append(f["id"])
+     for key, which in sorted(current.items()):
+         if len(which) > 1:
+             out.append(f"key {key!r} has {len(which)} current facts: {sorted(which)}")
+     return out
+ 
+ 
++def _grounded(by_id: Mapping[str, Mapping[str, Any]]) -> set[str]:
++    """Facts that rest on sources: a non-missing fact with a source, or a non-missing derived fact
++    whose every input is grounded. Needs an acyclic ``derived_from`` graph."""
++    done: set[str] = set()
++    changed = True
++    while changed:
++        changed = False
++        for n, f in by_id.items():
++            if n in done or f["role"] == "missing":
++                continue
++            if f["source"] or (f["derived_from"] and all(d in done for d in f["derived_from"])):
++                done.add(n)
++                changed = True
++    return done
++
++
+ def _cycle(by_id: Mapping[str, Mapping[str, Any]]) -> list[str]:
++    """A cycle in ``derived_from`` as a path, or ``[]``. Iterative, so long chains do not hit the
++    recursion limit."""
+     state: dict[str, int] = {}
+-    path: list[str] = []
+-
+-    def visit(n: str) -> list[str]:
+-        state[n] = 1
+-        path.append(n)
+-        for m in sorted(by_id[n]["derived_from"]):
+-            if state.get(m) == 1:
+-                return path[path.index(m):] + [m]
+-            if m not in state:
+-                found = visit(m)
+-                if found:
+-                    return found
+-        state[n] = 2
+-        path.pop()
+-        return []
+-
+-    for n in sorted(by_id):
+-        if n not in state:
+-            found = visit(n)
+-            if found:
+-                return found
++    for start in sorted(by_id):
++        if start in state:
++            continue
++        path = [start]
++        stack = [iter(sorted(by_id[start]["derived_from"]))]
++        state[start] = 1
++        while stack:
++            nxt = next(stack[-1], None)
++            if nxt is None:
++                state[path.pop()] = 2
++                stack.pop()
++            elif state.get(nxt) == 1:
++                return path[path.index(nxt):] + [nxt]
++            elif nxt not in state:
++                state[nxt] = 1
++                path.append(nxt)
++                stack.append(iter(sorted(by_id[nxt]["derived_from"])))
+     return []
+ 
+ 
+@@ -476,6 +539,8 @@ def parse_packet(packet_json: str, packet_markdown: str) -> tuple[str, list[tupl
+         probs.append("the markdown is not the rendering of the packet")
+     if doc["imports"] or doc["mentions"] or doc["notes"] or doc["closure"]["left_out"]:
+         probs.append("the packet has imports, mentions, notes or left-out entries")
++    if doc["sender"] or doc["receiver"]:
++        probs.append("the packet names a sender or receiver, which its markdown would show")
+     ids = [c["id"] for c in doc["concepts"]]
+     if ids != [f"f{n}" for n in range(1, len(ids) + 1)] or doc["primary"] != ids:
+         probs.append("concepts must be f1..fN, all primary, in order")
+@@ -483,8 +548,12 @@ def parse_packet(packet_json: str, packet_markdown: str) -> tuple[str, list[tupl
+     facts: list[tuple[Any, ...]] = []
+     for n, c in enumerate(doc["concepts"], 1):
+         a = dict(c["attributes"])
+-        role, status = a.pop("role", None), words.get(a.pop("status", None))
++        role, raw_status = a.pop("role", None), a.pop("status", None)
++        status = words.get(raw_status) if isinstance(raw_status, str) else None
+         certainty = a.pop("certainty", None)
++        if not isinstance(role, str) or not (certainty is None or isinstance(certainty, str)):
++            probs.append(f"concept {c['id']!r} is not in the form render_packet writes")
++            continue
+         if (a or role not in ROLES or status is None or certainty not in (None, UNCERTAIN_WORDS)
+                 or c["scope"] or c["aliases"] or c["relations"] or c["constraints"]
+                 or c["examples"] or c["counterexamples"] or len(c["open_questions"]) > 1
+@@ -501,16 +570,28 @@ def parse_packet(packet_json: str, packet_markdown: str) -> tuple[str, list[tupl
+ def identity(sfs: Mapping[str, Any], prose: str, packet_json: str, packet_markdown: str) -> dict[str, Any]:
+     """The C/D fact-identity check. ``{"outcome": "PASS" | "FAIL", "problems": [...], ...}``.
+ 
+-    PASS only if the SFS is valid, and the facts read back from arm C's text and from arm D's
+-    packet (and its markdown) are each exactly ``rendered_facts(sfs)``, in order, with the SFS's
+-    intent: no fact missing, none added, none changed in any rendered field."""
++    PASS only if the SFS is valid; arm C's text, arm D's packet JSON and arm D's markdown are each
++    byte for byte the canonical rendering of the SFS (``render_prose``; ``packet02.to_json`` and
++    ``render_markdown`` of ``render_packet``), so neither arm can carry anything the renderers do
++    not write, in any field (the packet's JSON-only fields included); and the facts read back from
++    arm C's text and from arm D's packet are each exactly ``rendered_facts(sfs)``, in order, with
++    the SFS's intent, which checks the renderers themselves: no fact missing, none added, none
++    changed in any rendered field."""
+     probs = problems(sfs)
+     if probs:
+         return {"outcome": "FAIL", "problems": ["SFS: " + p for p in probs]}
+     want = rendered_facts(sfs)
+     out: dict[str, Any] = {"sfs": sfs_digest(sfs), "facts": len(want)}
++    doc, markdown = render_packet(sfs)
++    canonical = {"C": [] if prose == render_prose(sfs) else
++                 ["the text is not the canonical prose rendering of the SFS"],
++                 "D": ([] if packet_json == packet02.to_json(doc) else
++                       ["the packet JSON is not the canonical packet of the SFS"])
++                 + ([] if packet_markdown == markdown else
++                    ["the markdown is not the canonical rendering of the SFS's packet"])}
+     for arm, (intent, got, p) in (("C", parse_prose(prose)),
+                                   ("D", parse_packet(packet_json, packet_markdown))):
++        p = canonical[arm] + p
+         if intent != sfs["intent"]:
+             p.append("the intent differs from the SFS's")
+         if got != want:
+diff --git a/tmp/claude-501/c05s05-review/research/benchmarks/vnext_harness.py b/tmp/claude-501/c05s05-fixcheck/research/benchmarks/vnext_harness.py
+index eaeddc1..bf41401 100644
+--- a/tmp/claude-501/c05s05-review/research/benchmarks/vnext_harness.py
++++ b/tmp/claude-501/c05s05-fixcheck/research/benchmarks/vnext_harness.py
+@@ -17,18 +17,21 @@ outside the paths it is given.
+   since counting them needs the model's tokenizer).
+ - ``assignment(task_ids, arms, seed)``: a seeded, balanced assignment. Items are ranked by the
+   SHA-256 of seed, salt and item, which, unlike ``random.shuffle``, does not depend on the Python
+-  version. Each task gets a rotation of a seeded arm order (a Latin square): ``order[j]`` is the
+-  arm of the task's j-th slot. When the number of tasks is a multiple of the number of arms, each
+-  arm takes each slot equally often, so ``order[0]`` alone also allocates tasks to arms in equal
+-  numbers. ``verify_assignment`` recomputes a record from its seed.
+-- ``dataset_manifest(root)`` and ``verify_manifest(root, manifest)``: every regular file under a
+-  directory with its size and SHA-256, the manifest's own digest, and the differences later.
+-  Symbolic links are refused, so a manifest cannot silently cover a file outside its tree.
++  version. Each task, in seeded order, gets the next row of a Williams design over a seeded arm
++  order: ``order[j]`` is the arm of the task's j-th slot. When the number of tasks is a multiple
++  of the design's rows (the number of arms if it is even, twice it if odd), each arm takes each
++  slot equally often and each ordered pair of arms is adjacent equally often, so ``order[0]`` alone
++  also allocates tasks to arms in equal numbers. ``verify_assignment`` recomputes a record from its
++  seed and compares it with the registered hash when given.
++- ``dataset_manifest(root)`` and ``verify_manifest(root, manifest, expected_hash)``: every regular
++  file under a directory with its size and SHA-256, the manifest's own digest, and the differences
++  later. Symbolic links, special files and unreadable directories are refused, so a manifest cannot
++  silently cover a file outside its tree or leave one out. Empty directories are not recorded.
+ 
+     python3 -m research.benchmarks.vnext_harness check SFS.json [--context DIR]
+-    python3 -m research.benchmarks.vnext_harness arms SFS.json --context DIR [--summary FILE]
++    python3 -m research.benchmarks.vnext_harness arms SFS.json --task ID --context DIR [--summary FILE]
+     python3 -m research.benchmarks.vnext_harness assign --seed SEED --arms A B C D --tasks T1 T2 ...
+-    python3 -m research.benchmarks.vnext_harness manifest DIR [--verify MANIFEST.json]
++    python3 -m research.benchmarks.vnext_harness manifest DIR [--verify MANIFEST.json [--expect HASH]]
+ """
+ 
+ from __future__ import annotations
+@@ -49,7 +52,7 @@ from tbs.canonical import digest, is_slug
+ ARMS_SCHEMA = "tbs.vnext-arms/0.1"
+ ASSIGNMENT_SCHEMA = "tbs.vnext-assignment/0.1"
+ MANIFEST_SCHEMA = "tbs.dataset-manifest/0.1"
+-ASSIGNMENT_ALGORITHM = "sha256-rank, latin rotation (vnext_harness 0.1)"
++ASSIGNMENT_ALGORITHM = "sha256-rank, Williams design (vnext_harness 0.1)"
+ ARM_NAMES = {"A": "full context", "B": "conventional model summary",
+              "C": "selected facts as prose", "D": "the same selected facts as a TBS packet"}
+ _SEED = re.compile(r"[A-Za-z0-9._-]{1,64}")
+@@ -141,14 +144,32 @@ def _check_seed(seed: Any) -> None:
+         raise ValueError("a seed is 1 to 64 characters from A-Z, a-z, 0-9, '.', '_' and '-'")
+ 
+ 
++def williams_rows(k: int) -> list[list[int]]:
++    """A Williams design for ``k`` arms (as indexes): ``k`` rows for an even ``k``, ``2k`` (the
++    rows and their reverses) for an odd one. Each index takes each slot equally often, and each
++    ordered pair of different indexes is adjacent (first-order carryover) equally often."""
++    if k < 1:
++        raise ValueError("a design needs at least one arm")
++    seq, lo, hi = [0], 1, k - 1
++    while len(seq) < k:
++        seq.append(lo if len(seq) % 2 else hi)
++        if len(seq) % 2:
++            hi -= 1
++        else:
++            lo += 1
++    rows = [[(x + r) % k for x in seq] for r in range(k)]
++    return rows + [row[::-1] for row in rows] if k % 2 else rows
++
++
+ def assignment(task_ids: Sequence[str], arms: Sequence[str], seed: str) -> dict[str, Any]:
+     """A seeded, balanced assignment record (see the module docstring), with its digest."""
+     tasks = seeded_order(list(task_ids), seed, "tasks")
+     base = seeded_order(list(arms), seed, "arms")
+-    k = len(base)
+-    if not tasks or not k:
++    if not tasks or not base:
+         raise ValueError("an assignment needs tasks and arms")
+-    rows = [{"task_id": t, "order": base[i % k:] + base[:i % k]} for i, t in enumerate(tasks)]
++    design = williams_rows(len(base))
++    rows = [{"task_id": t, "order": [base[x] for x in design[i % len(design)]]}
++            for i, t in enumerate(tasks)]
+     body = {"schema": ASSIGNMENT_SCHEMA, "algorithm": ASSIGNMENT_ALGORITHM, "seed": seed,
+             "arms": sorted(arms), "task_ids": sorted(task_ids), "assignment": rows}
+     return {**body, "balance": balance(rows, base), "hash": digest(body)}
+@@ -160,19 +181,32 @@ def balance(rows: Sequence[Mapping[str, Any]], arms: Sequence[str]) -> dict[str,
+             for a in sorted(arms)}
+ 
+ 
+-def verify_assignment(record: Mapping[str, Any]) -> list[str]:
+-    """Recompute an assignment record from its seed, arms and tasks; list every difference."""
++def carryover(rows: Sequence[Mapping[str, Any]]) -> dict[str, int]:
++    """How often each ordered pair of arms is adjacent (``"A>B"``: B in the slot after A)."""
++    out: dict[str, int] = {}
++    for r in rows:
++        for a, b in zip(r["order"], r["order"][1:]):
++            out[f"{a}>{b}"] = out.get(f"{a}>{b}", 0) + 1
++    return dict(sorted(out.items()))
++
++
++def verify_assignment(record: Mapping[str, Any], expected_hash: str | None = None) -> list[str]:
++    """Recompute an assignment record from its seed, arms and tasks and list every difference.
++    ``expected_hash`` is the registered hash: a record recomputed in full under another seed is
++    self-consistent, so only the registered hash tells it apart."""
+     try:
+         again = assignment(record["task_ids"], record["arms"], record["seed"])
+     except (KeyError, TypeError, ValueError) as e:
+         return [f"the record cannot be recomputed: {e}"]
+     probs = []
+-    for k in ("schema", "algorithm", "assignment", "balance", "hash"):
++    for k in ("schema", "algorithm", "arms", "task_ids", "assignment", "balance", "hash"):
+         if record.get(k) != again[k]:
+             probs.append(f"{k} differs from the recomputed record")
+     extra = sorted(set(record) - set(again))
+     if extra:
+         probs.append(f"unexpected fields: {extra}")
++    if expected_hash is not None and record.get("hash") != expected_hash:
++        probs.append("the hash is not the registered one")
+     return probs
+ 
+ 
+@@ -181,7 +215,11 @@ def _files(root: Path) -> list[str]:
+     if root.is_symlink() or not root.is_dir():
+         raise ValueError(f"{root} is not a directory (or is a symbolic link)")
+     out = []
+-    for here, dirs, files in os.walk(root):
++
++    def fail(err: OSError) -> None:              # os.walk would skip an unreadable directory
++        raise ValueError(f"cannot read {err.filename}: {err.strerror}")
++
++    for here, dirs, files in os.walk(root, onerror=fail):
+         for name in sorted(dirs) + sorted(files):
+             p = Path(here) / name
+             if p.is_symlink():
+@@ -206,19 +244,40 @@ def dataset_manifest(root: str | Path) -> dict[str, Any]:
+     return {"schema": MANIFEST_SCHEMA, "files": files, "hash": digest(files)}
+ 
+ 
+-def verify_manifest(root: str | Path, manifest: Mapping[str, Any]) -> list[str]:
+-    """Every difference between ``root`` now and ``manifest``: a manifest whose digest does not
+-    match its own file list, and files missing, added or changed."""
++def verify_manifest(root: str | Path, manifest: Mapping[str, Any],
++                    expected_hash: str | None = None) -> list[str]:
++    """Every difference between ``root`` now and ``manifest``: a manifest that is not exactly the
++    form ``dataset_manifest`` writes (fields, entries of exactly ``{path, bytes, sha256}``, no path
++    twice, sorted), whose digest does not match its file list, or whose hash is not the registered
++    ``expected_hash``; and files missing, added or changed. A self-consistent forged manifest is
++    found only through ``expected_hash``."""
+     probs = []
++    if sorted(manifest) != ["files", "hash", "schema"]:
++        probs.append("manifest fields must be schema, files and hash")
+     if manifest.get("schema") != MANIFEST_SCHEMA:
+         probs.append(f"schema must be {MANIFEST_SCHEMA!r}")
+     files = manifest.get("files")
+     if not isinstance(files, list):
+         return probs + ["the manifest has no file list"]
+-    if manifest.get("hash") != digest(files):
+-        probs.append("the manifest's hash is not the digest of its file list")
++    good = [f for f in files if isinstance(f, Mapping) and sorted(f) == ["bytes", "path", "sha256"]
++            and isinstance(f["path"], str) and isinstance(f["bytes"], int)
++            and isinstance(f["sha256"], str) and re.fullmatch(r"[0-9a-f]{64}", f["sha256"])]
++    if len(good) != len(files):
++        probs.append(f"{len(files) - len(good)} entr(ies) are not exactly {{path, bytes, sha256}}")
++    paths = [f["path"] for f in good]
++    if len(set(paths)) != len(paths):
++        probs.append("a path is listed twice")
++    if paths != sorted(paths):
++        probs.append("the file list is not sorted by path")
++    try:
++        if manifest.get("hash") != digest(files):
++            probs.append("the manifest's hash is not the digest of its file list")
++    except (TypeError, ValueError):
++        probs.append("the file list has no canonical form")
++    if expected_hash is not None and manifest.get("hash") != expected_hash:
++        probs.append("the manifest's hash is not the registered one")
+     now = {f["path"]: f for f in dataset_manifest(root)["files"]}
+-    then = {f.get("path"): f for f in files if isinstance(f, Mapping)}
++    then = {f["path"]: f for f in good}
+     probs += [f"missing: {p}" for p in sorted(set(then) - set(now), key=str)]
+     probs += [f"added: {p}" for p in sorted(set(now) - set(then))]
+     probs += [f"changed: {p}" for p in sorted(set(now) & set(then)) if now[p] != then[p]]
+@@ -235,6 +294,7 @@ def main(argv: Sequence[str] | None = None) -> int:
+     c.add_argument("--context")
+     a = sub.add_parser("arms", help="assemble a task's arms as JSON on stdout")
+     a.add_argument("sfs")
++    a.add_argument("--task", required=True, help="the task the SFS must belong to")
+     a.add_argument("--context", required=True)
+     a.add_argument("--summary")
+     s = sub.add_parser("assign", help="a seeded, balanced assignment record")
+@@ -244,6 +304,7 @@ def main(argv: Sequence[str] | None = None) -> int:
+     m = sub.add_parser("manifest", help="a dataset manifest, or verify one")
+     m.add_argument("root")
+     m.add_argument("--verify")
++    m.add_argument("--expect", help="the registered manifest hash")
+     args = ap.parse_args(argv)
+     if args.cmd == "check":
+         doc = json.loads(Path(args.sfs).read_text(encoding="utf-8"))
+@@ -257,7 +318,7 @@ def main(argv: Sequence[str] | None = None) -> int:
+         doc = json.loads(Path(args.sfs).read_text(encoding="utf-8"))
+         summary = Path(args.summary).read_text(encoding="utf-8") if args.summary else None
+         try:
+-            rec = assemble(doc.get("task_id", ""), load_context(args.context), doc, summary)
++            rec = assemble(args.task, load_context(args.context), doc, summary)
+         except ValueError as e:
+             print(json.dumps({"outcome": "FAIL", "problems": [str(e)]}, indent=2))
+             return 1
+@@ -267,7 +328,8 @@ def main(argv: Sequence[str] | None = None) -> int:
+         print(json.dumps(assignment(args.tasks, args.arms, args.seed), indent=2))
+         return 0
+     if args.verify:
+-        probs = verify_manifest(args.root, json.loads(Path(args.verify).read_text(encoding="utf-8")))
++        probs = verify_manifest(args.root, json.loads(Path(args.verify).read_text(encoding="utf-8")),
++                                args.expect)
+         print(json.dumps({"outcome": "PASS" if not probs else "FAIL", "problems": probs}, indent=2))
+         return 0 if not probs else 1
+     print(json.dumps(dataset_manifest(args.root), indent=2))
+diff --git a/tmp/claude-501/c05s05-review/tests/test_selected_fact_set.py b/tmp/claude-501/c05s05-fixcheck/tests/test_selected_fact_set.py
+index 8ed87b1..aefee3b 100644
+--- a/tmp/claude-501/c05s05-review/tests/test_selected_fact_set.py
++++ b/tmp/claude-501/c05s05-fixcheck/tests/test_selected_fact_set.py
+@@ -11,7 +11,8 @@ from tbs import packet02
+ 
+ CONTEXT = {
+     "thread.md": ("We said the release date was 2026-11-03. Update: the release date is now "
+-                  "2026-11-10.\nDo not change the public API."),
++                  "2026-11-10.\nDo not change the public API.\nThe team moved to weekly releases "
++                  "in October."),
+     "answers.md": "Q: Who reviews? A: Dana reviews the fix.",
+ }
+ 
+@@ -41,7 +42,7 @@ def example():
+              role="missing", question="Who signs off the release?"),
+         fact("weekly", "The team moved to weekly releases in October.", role="background",
+              status="historical",
+-             source=[{"document": "thread.md", "span": "We said the release date"}]),
++             source=[{"document": "thread.md", "span": "moved to weekly releases in October"}]),
+     ]}
+ 
+ 
+@@ -149,8 +150,16 @@ class SchemaTests(unittest.TestCase):
+                 sfs["intent"] = "Ship" + ch + "now"
+                 self.assertTrue(any(p.startswith("intent") for p in S.problems(sfs)))
+             with self.subTest(char=hex(ord(ch)), field="span"):
++                # Spans are never rendered: only a lone surrogate (no UTF-8 form) is refused.
+                 sfs = with_fact(example(), "api", source=[{"document": "thread.md",
+                                                            "span": "Do not" + ch + "change"}])
++                if 0xD800 <= ord(ch) <= 0xDFFF:
++                    self.assertTrue(any("lone surrogate" in p for p in S.problems(sfs)))
++                else:
++                    self.assertEqual(S.problems(sfs), [])
++            with self.subTest(char=hex(ord(ch)), field="document"):
++                sfs = with_fact(example(), "api", source=[{"document": "thread" + ch + ".md",
++                                                           "span": "Do not change"}])
+                 self.assertNotEqual(S.problems(sfs), [])
+ 
+     def test_the_domain_keeps_legal_unicode(self):
+@@ -160,6 +169,67 @@ class SchemaTests(unittest.TestCase):
+                                                                       "span": "We said"}])
+         self.assertEqual(S.problems(sfs), [])
+ 
++    def test_spans_may_hold_line_breaks_tabs_and_brackets(self):
++        context = {**CONTEXT, "notes.md": "Ship on\n2026-11-10, see [[plan]].\tDone."}
++        sfs = with_fact(example(), "api", source=[
++            {"document": "notes.md", "span": "Ship on\n2026-11-10, see [[plan]].\tDone."}])
++        self.assertEqual(S.verify(sfs, context), [])
++
++    def test_invisible_format_characters_are_refused_in_rendered_text(self):
++        for c in (0x200B, 0x200D, 0x202E, 0x2066, 0xFEFF, 0x00AD, 0xE0041):
++            with self.subTest(char=hex(c)):
++                text = "Do not" + chr(c) + " change the public API."
++                self.assertIn("invisible format character", S.text_problem(text))
++                sfs = with_fact(example(), "api", statement=text)
++                self.assertNotEqual(S.problems(sfs), [])
++                sfs = with_fact(example(), "api", source=[{"document": "thread.md", "span": text}])
++                self.assertEqual(S.problems(sfs), [])
++
++    def test_duplicate_sources_are_refused(self):
++        span = {"document": "thread.md", "span": "Do not change the public API."}
++        sfs = with_fact(example(), "api", source=[span, dict(span)])
++        self.assertTrue(any("repeats an earlier source" in p for p in S.problems(sfs)))
++
++    def test_a_value_must_occur_in_a_cited_span(self):
++        sfs = with_fact(example(), "reviewer", statement="Kim reviews the fix.", value="Kim")
++        self.assertTrue(any("in at least one cited span" in p for p in S.problems(sfs)))
++        sfs = with_fact(sfs, "reviewer", source=[{"document": "answers.md", "span": "Dana reviews"},
++                                                 {"document": "answers.md", "span": "Kim"}])
++        self.assertEqual(S.problems(sfs), [])
++        derived = fact("total", "The fix and the review take 3 days.", "duration", "3 days",
++                       role="inference", derived_from=["days"])
++        sfs = example()
++        sfs["facts"].append(derived)
++        self.assertEqual(S.problems(sfs), [])
++
++    def test_a_fact_without_a_source_must_rest_on_sourced_facts(self):
++        sfs = example()
++        sfs["facts"].append(fact("made-up", "The release date is 2026-12-01.", "deadline",
++                                 "2026-12-01", derived_from=["approver"]))
++        self.assertTrue(any("not derived only from facts" in p for p in S.problems(sfs)))
++        sfs["facts"][-1]["derived_from"] = ["approver", "api"]
++        self.assertTrue(any("not derived only from facts" in p for p in S.problems(sfs)))
++        sfs["facts"][-1]["derived_from"] = ["api", "days"]
++        self.assertEqual(S.problems(sfs), [])
++
++    def test_keys_are_compared_with_case_and_spaces_folded(self):
++        for key in ("Release date", "release  date", "RELEASE DATE"):
++            with self.subTest(key=key):
++                sfs = with_fact(example(), "release-old", status="current", key=key)
++                self.assertTrue(any("2 current facts" in p for p in S.problems(sfs)))
++
++    def test_a_long_derivation_chain_is_checked_without_recursion(self):
++        sfs = example()
++        sfs["facts"].append(fact("c0", "Step 0 holds.", source=[{"document": "thread.md",
++                                                                  "span": "Do not change"}]))
++        for n in range(1, 3000):
++            sfs["facts"].append(fact(f"c{n}", f"Step {n} holds.", role="inference",
++                                     derived_from=[f"c{n - 1}"]))
++        self.assertEqual(S.problems(sfs), [])
++        sfs["facts"][-3000]["derived_from"] = ["c2999"]
++        sfs["facts"][-3000]["source"] = []
++        self.assertTrue(any("cycle" in p for p in S.problems(sfs)))
++
+     def test_reference_brackets_are_reserved(self):
+         for text in ("See [[api]].", "x ]] y"):
+             self.assertIn("reserves", S.text_problem(text))
+@@ -426,6 +496,92 @@ class IdentityNegativeControls(unittest.TestCase):
+         self.assertFails(self.check(packet_json=packet02.to_json(doc),
+                                     md=packet02.render_markdown(doc)), "D")
+ 
++    def test_a_packet_naming_a_sender_or_receiver_fails(self):
++        concepts = S._concepts(self.sfs)
++        from tbs.resolver import Unit
++        for who in ({"sender": "the CFO"}, {"receiver": "release team"}):
++            with self.subTest(who=who):
++                doc = packet02.build(Unit(concepts), self.sfs["intent"], [c["id"] for c in concepts],
++                                     **who)
++                md = packet02.render_markdown(doc)
++                self.assertIn(list(who.values())[0], md)
++                self.assertFails(self.check(packet_json=packet02.to_json(doc), md=md), "D")
++
++    def test_json_only_changes_to_the_packet_fail(self):
++        # Review F2: concept source, confidence and version are outside every digest.
++        for field, value in (("source", "SECRET: the real release date is 2026-12-01"),
++                             ("confidence", 0.123), ("version", 99)):
++            with self.subTest(field=field):
++                doc = json.loads(self.packet_json)
++                doc["concepts"][0][field] = value
++                text = packet02.to_json(doc)
++                self.assertEqual(packet02.load(text)["hash"], doc["hash"])
++                self.assertEqual(packet02.render_markdown(packet02.load(text)), self.md)
++                self.assertFails(self.check(packet_json=text), "D")
++
++    def test_reordered_attributes_fail(self):
++        # Review F3: same packet hash, different markdown.
++        doc = json.loads(self.packet_json)
++        doc["concepts"][0]["attributes"] = dict(reversed(list(doc["concepts"][0]["attributes"].items())))
++        text = packet02.to_json(doc)
++        md = packet02.render_markdown(packet02.load(text))
++        self.assertNotEqual(md, self.md)
++        self.assertFails(self.check(packet_json=text, md=md), "D")
++
++    def test_other_closure_settings_fail(self):
++        # Review F4: settings that only the JSON shows.
++        concepts = S._concepts(self.sfs)
++        from tbs.resolver import Unit
++        for settings in ({"max_concepts": 1234}, {"depth": 777}, {"text_refs": False},
++                         {"max_chars": 987654}):
++            with self.subTest(settings=settings):
++                doc = packet02.build(Unit(concepts), self.sfs["intent"],
++                                     [c["id"] for c in concepts], **settings)
++                md = packet02.render_markdown(doc)
++                self.assertEqual(md.split("\n")[4:], self.md.split("\n")[4:])
++                self.assertFails(self.check(packet_json=packet02.to_json(doc), md=md), "D")
++
++    def test_a_malformed_attribute_fails_without_raising(self):
++        # Review F5: a list where a string belongs used to raise TypeError.
++        concepts = S._concepts(self.sfs)
++        concepts[0]["attributes"]["status"] = ["Current"]
++        from tbs.resolver import Unit
++        doc = packet02.build(Unit(concepts), self.sfs["intent"], [c["id"] for c in concepts])
++        out = self.check(packet_json=packet02.to_json(doc), md=packet02.render_markdown(doc))
++        self.assertFails(out, "D")
++
++    def test_the_read_back_catches_a_faulty_renderer(self):
++        # The byte-equality compares an arm with the renderer's own output, so it would pass a
++        # faulty renderer; the read-back is what checks the renderers.
++        original_prose, original_packet = S.render_prose, S.render_packet
++        a = "Current, on release date: The release date is 2026-11-10."
++        b = "Superseded, do not use, on release date: The release date was 2026-11-03."
++
++        def swapped(sfs):
++            return original_prose(sfs).replace(a + "\n" + b, b + "\n" + a)
++
++        def retitled(sfs):
++            return original_prose(sfs).replace("Ship the fix.", "Ship the fix today.", 1)
++
++        def with_sender(sfs):
++            from tbs.resolver import Unit
++            cs = S._concepts(sfs)
++            doc = packet02.build(Unit(cs), sfs["intent"], [c["id"] for c in cs], sender="the CFO")
++            return doc, packet02.render_markdown(doc)
++
++        try:
++            for fake in (swapped, retitled):
++                with self.subTest(fake=fake.__name__):
++                    S.render_prose = fake
++                    self.assertNotEqual(fake(self.sfs), self.prose)
++                    self.assertFails(S.identity(self.sfs, fake(self.sfs), self.packet_json, self.md), "C")
++            S.render_prose = original_prose
++            S.render_packet = with_sender
++            doc, md = with_sender(self.sfs)
++            self.assertFails(S.identity(self.sfs, self.prose, packet02.to_json(doc), md), "D")
++        finally:
++            S.render_prose, S.render_packet = original_prose, original_packet
++
+     def test_arms_of_another_set_fail(self):
+         other = with_fact(self.sfs, "api", statement="Do not change the public CLI.",
+                           source=[{"document": "thread.md", "span": "Do not change"}])
+@@ -447,8 +603,112 @@ class IdentityNegativeControls(unittest.TestCase):
+         self.assertFails(self.check(prose=self.prose.rstrip("\n")), "C")
+ 
+ 
++class ReaderTests(unittest.TestCase):
++    """The two readers on their own. ``identity`` also compares each arm with its canonical
++    rendering, which would hide a broken reader; these controls keep each reader check visible
++    (review F18: mutants M1, M2, M3, M5, M8, M10, M11, M16 and M18 survived the first tests)."""
++
++    def setUp(self):
++        self.sfs = example()
++        self.prose = S.render_prose(self.sfs)
++        self.concepts = S._concepts(self.sfs)
++
++    def packet(self, concepts=None, **settings):
++        from tbs.resolver import Unit
++        cs = self.concepts if concepts is None else concepts
++        doc = packet02.build(Unit(cs), self.sfs["intent"], [c["id"] for c in cs], **settings)
++        return packet02.to_json(doc), packet02.render_markdown(doc)
++
++    def assertPacketRefused(self, concepts=None, words="", **settings):
++        intent, facts, probs = S.parse_packet(*self.packet(concepts, **settings))
++        self.assertNotEqual(probs, [])
++        if words:
++            self.assertTrue(any(words in p for p in probs), probs)
++
++    def test_the_canonical_packet_reads_back(self):
++        intent, facts, probs = S.parse_packet(*self.packet())
++        self.assertEqual((intent, facts, probs), (self.sfs["intent"], S.rendered_facts(self.sfs), []))
++
++    def test_concept_fields_render_packet_never_writes(self):
++        for field, value in (("aliases", ["release day"]), ("constraints", ["Keep it."]),
++                             ("examples", ["2026-11-10"]), ("counterexamples", ["2026-11-03"]),
++                             ("relations", [{"type": "related_to", "target": "f2"}])):
++            with self.subTest(field=field):
++                cs = copy.deepcopy(self.concepts)
++                cs[0][field] = value
++                self.assertPacketRefused(cs, "not in the form")
++
++    def test_imports_mentions_or_left_out_entries(self):
++        self.assertPacketRefused(words="imports, mentions", max_concepts=2)
++        from tbs.resolver import Unit
++        doc = packet02.build(Unit(self.concepts), self.sfs["intent"], [c["id"] for c in self.concepts],
++                             mentions=[{"kind": "unresolved", "text": "the board"}])
++        probs = S.parse_packet(packet02.to_json(doc), packet02.render_markdown(doc))[2]
++        self.assertTrue(any("imports, mentions" in p for p in probs), probs)
++
++    def test_ids_other_than_f1_to_fn(self):
++        cs = copy.deepcopy(self.concepts)
++        for n, c in enumerate(cs, 1):
++            c["id"] = f"g{n}"
++        self.assertPacketRefused(cs, "f1..fN")
++
++    def test_a_kind_render_packet_never_writes(self):
++        cs = copy.deepcopy(self.concepts)
++        cs[0]["kind"] = "goal"
++        self.assertPacketRefused(cs, "not in the form")
++        cs[0]["kind"] = "constraint"
++        self.assertPacketRefused(cs, "not in the form")
++
++    def test_a_certainty_render_packet_never_writes(self):
++        cs = copy.deepcopy(self.concepts)
++        cs[0]["attributes"] = {"certainty": "certain", **cs[0]["attributes"]}
++        self.assertPacketRefused(cs, "not in the form")
++
++    def test_an_extra_attribute(self):
++        cs = copy.deepcopy(self.concepts)
++        cs[0]["attributes"]["deadline"] = "Friday"
++        self.assertPacketRefused(cs, "not in the form")
++
++    def test_markdown_that_is_not_the_packets_rendering(self):
++        text, md = self.packet()
++        probs = S.parse_packet(text, md.replace("- role: essential", "- role: background", 1))[2]
++        self.assertIn("the markdown is not the rendering of the packet", probs)
++
++    def test_a_packet_that_does_not_verify(self):
++        doc = json.loads(self.packet()[0])
++        doc["concepts"][0]["definition"] = "The release date is 2026-12-01."
++        probs = S.parse_packet(json.dumps(doc), "")[2]
++        self.assertTrue(probs and probs[0].startswith("the packet does not load"), probs)
++
++    def test_prose_roles_out_of_order_or_repeated(self):
++        paras = self.prose.rstrip("\n").split("\n\n")
++        swapped = "\n\n".join([paras[0], paras[2], paras[1]] + paras[3:]) + "\n"
++        probs = S.parse_prose(swapped)[2]
++        self.assertTrue(any("out of order" in p for p in probs), probs)
++        repeated = "\n\n".join(paras + [paras[2]]) + "\n"
++        probs = S.parse_prose(repeated)[2]
++        self.assertTrue(any("repeated or out of order" in p for p in probs), probs)
++
++    def test_a_missing_fact_without_its_ask_line(self):
++        for line in ("Query: Who signs off the release?", "Ask: "):
++            with self.subTest(line=line):
++                text = self.prose.replace("Ask: Who signs off the release?", line)
++                probs = S.parse_prose(text)[2]
++                self.assertTrue(any("expected an Ask line" in p for p in probs), probs)
++
++    def test_the_text_must_end_with_exactly_one_newline(self):
++        for text in (self.prose + "\n", self.prose.rstrip("\n")):
++            with self.subTest(end=repr(text[-2:])):
++                probs = S.parse_prose(text)[2]
++                self.assertIn("the text must end with exactly one newline", probs)
++
++    def test_the_canonical_prose_reads_back(self):
++        self.assertEqual(S.parse_prose(self.prose),
++                         (self.sfs["intent"], S.rendered_facts(self.sfs), []))
++
++
+ # The digest of example() when this file was written (runner session 5, Cycle 05).
+-PINNED_EXAMPLE_DIGEST = "sha256:96971acf2ab5ca7e5a7bca235ba38375732608be1edeade120f8c903713b6baa"
++PINNED_EXAMPLE_DIGEST = "sha256:0b62a46d2282a6eb5e641e530183af1e2db1229afccf86032ff82e3af081c2c0"
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/tmp/claude-501/c05s05-review/tests/test_vnext_harness.py b/tmp/claude-501/c05s05-fixcheck/tests/test_vnext_harness.py
+index 184922f..f4958a6 100644
+--- a/tmp/claude-501/c05s05-review/tests/test_vnext_harness.py
++++ b/tmp/claude-501/c05s05-fixcheck/tests/test_vnext_harness.py
+@@ -120,6 +120,26 @@ class AssignmentTests(unittest.TestCase):
+             firsts = [row["order"][0] for row in rec["assignment"]]
+             self.assertEqual({arm: firsts.count(arm) for arm in ARMS}, {arm: 3 for arm in ARMS})
+ 
++    def test_carryover_is_balanced_as_well(self):
++        # Review F14: a cyclic Latin square always puts the same arm after a given arm.
++        for arms, tasks in ((ARMS, TASKS), (["A", "B", "C"], TASKS[:6]), (["A", "B"], TASKS[:4]),
++                            (["A", "B", "C", "D", "E", "F"], [f"t{n:02d}" for n in range(1, 7)])):
++            with self.subTest(arms=len(arms)):
++                rec = H.assignment(tasks, arms, "s1")
++                pairs = H.carryover(rec["assignment"])
++                self.assertEqual(len(pairs), len(arms) * (len(arms) - 1))
++                self.assertEqual(len(set(pairs.values())), 1, pairs)
++                self.assertEqual(len(set(v for b in rec["balance"].values() for v in b)), 1)
++
++    def test_the_design_rows(self):
++        for k in range(1, 9):
++            rows = H.williams_rows(k)
++            self.assertEqual(len(rows), k if k % 2 == 0 else 2 * k)
++            for row in rows:
++                self.assertEqual(sorted(row), list(range(k)))
++        with self.assertRaises(ValueError):
++            H.williams_rows(0)
++
+     def test_unbalanced_counts_are_reported_not_hidden(self):
+         rec = H.assignment(TASKS[:10], ARMS, "s1")
+         self.assertEqual(sorted(sum(v) for v in rec["balance"].values()), [10, 10, 10, 10])
+@@ -147,6 +167,19 @@ class AssignmentTests(unittest.TestCase):
+                 self.assertNotEqual(H.verify_assignment(bad), [])
+         self.assertNotEqual(H.verify_assignment({"seed": "s1"}), [])
+ 
++    def test_verify_compares_the_stored_lists_and_the_registered_hash(self):
++        # Review F13.
++        rec = H.assignment(TASKS, ARMS, "s1")
++        for field in ("arms", "task_ids"):
++            with self.subTest(field=field):
++                bad = copy.deepcopy(rec)
++                bad[field] = list(reversed(bad[field]))
++                self.assertIn(f"{field} differs from the recomputed record", H.verify_assignment(bad))
++        other = H.assignment(TASKS, ARMS, "s2")
++        self.assertEqual(H.verify_assignment(other), [])
++        self.assertEqual(H.verify_assignment(other, rec["hash"]), ["the hash is not the registered one"])
++        self.assertEqual(H.verify_assignment(rec, rec["hash"]), [])
++
+     def test_bad_seeds_and_items_are_refused(self):
+         for seed in ("", "a b", "x" * 65, "s" + chr(0x1F), 7):
+             with self.subTest(seed=seed):
+@@ -210,6 +243,27 @@ class ManifestTests(unittest.TestCase):
+             self.assertIn("the manifest's hash is not the digest of its file list", probs)
+             self.assertIn("changed: README.md", probs)
+ 
++    def test_a_forged_but_self_consistent_list_is_found(self):
++        # Review F16: wrong entries before the right ones, junk entries, the hash recomputed.
++        from tbs.canonical import digest
++        with tempfile.TemporaryDirectory() as tmp:
++            write_tree(tmp, self.FILES)
++            man = H.dataset_manifest(tmp)
++            wrong = dict(man["files"][1], sha256="0" * 64)
++            files = [wrong] + man["files"] + ["junk", 7]
++            forged = {"schema": man["schema"], "files": files, "hash": digest(files)}
++            probs = H.verify_manifest(tmp, forged)
++            self.assertIn("a path is listed twice", probs)
++            self.assertTrue(any("not exactly {path, bytes, sha256}" in p for p in probs), probs)
++            self.assertEqual(H.verify_manifest(tmp, man, man["hash"]), [])
++            self.assertIn("the manifest's hash is not the registered one",
++                          H.verify_manifest(tmp, forged, man["hash"]))
++            shuffled = {**man, "files": list(reversed(man["files"]))}
++            shuffled["hash"] = digest(shuffled["files"])
++            self.assertIn("the file list is not sorted by path", H.verify_manifest(tmp, shuffled))
++            self.assertIn("manifest fields must be schema, files and hash",
++                          H.verify_manifest(tmp, {**man, "note": "x"}))
++
+     def test_symbolic_links_are_refused(self):
+         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
+             write_tree(tmp, self.FILES)
+@@ -223,6 +277,18 @@ class ManifestTests(unittest.TestCase):
+             with self.assertRaisesRegex(ValueError, "symbolic link"):
+                 H.dataset_manifest(tmp)
+ 
++    @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root reads unreadable directories")
++    def test_an_unreadable_directory_is_refused_not_skipped(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            write_tree(tmp, self.FILES)
++            locked = Path(tmp) / "tasks"
++            os.chmod(locked, 0)
++            try:
++                with self.assertRaisesRegex(ValueError, "cannot read"):
++                    H.dataset_manifest(tmp)
++            finally:
++                os.chmod(locked, 0o755)
++
+     def test_load_context_reads_strict_utf8(self):
+         with tempfile.TemporaryDirectory() as tmp:
+             write_tree(tmp, CONTEXT)
+@@ -247,13 +313,15 @@ class CliTests(unittest.TestCase):
+             sfs_file.write_text(json.dumps(example()), encoding="utf-8")
+             code, out = self.run_main(["check", str(sfs_file), "--context", str(ctx)])
+             self.assertEqual((code, out["outcome"], out["sfs"]), (0, "PASS", S.sfs_digest(example())))
+-            code, out = self.run_main(["arms", str(sfs_file), "--context", str(ctx)])
++            code, out = self.run_main(["arms", str(sfs_file), "--task", "t01", "--context", str(ctx)])
+             self.assertEqual((code, out["identity"]["outcome"]), (0, "PASS"))
++            code, out = self.run_main(["arms", str(sfs_file), "--task", "t99", "--context", str(ctx)])
++            self.assertEqual((code, out["outcome"]), (1, "FAIL"))
+             bad = with_fact(example(), "api", source=[{"document": "thread.md", "span": "nowhere"}])
+             sfs_file.write_text(json.dumps(bad), encoding="utf-8")
+             code, out = self.run_main(["check", str(sfs_file), "--context", str(ctx)])
+             self.assertEqual((code, out["outcome"]), (1, "FAIL"))
+-            code, out = self.run_main(["arms", str(sfs_file), "--context", str(ctx)])
++            code, out = self.run_main(["arms", str(sfs_file), "--task", "t01", "--context", str(ctx)])
+             self.assertEqual((code, out["outcome"]), (1, "FAIL"))
+             code, out = self.run_main(["assign", "--seed", "c05-vnext-test", "--arms", *ARMS,
+                                        "--tasks", *TASKS])
+@@ -264,14 +332,19 @@ class CliTests(unittest.TestCase):
+             man_file.write_text(json.dumps(man), encoding="utf-8")
+             code, out = self.run_main(["manifest", str(ctx), "--verify", str(man_file)])
+             self.assertEqual((code, out["outcome"]), (0, "PASS"))
++            code, out = self.run_main(["manifest", str(ctx), "--verify", str(man_file),
++                                       "--expect", "sha256:" + "0" * 64])
++            self.assertEqual((code, out["outcome"]), (1, "FAIL"))
+             (ctx / "answers.md").write_text("changed\n", encoding="utf-8")
+             code, out = self.run_main(["manifest", str(ctx), "--verify", str(man_file)])
+             self.assertEqual((code, out["problems"]), (1, ["changed: answers.md"]))
+ 
+ 
+ # Values printed when this file was written (runner session 5, Cycle 05).
+-PINNED_ASSIGNMENT_HASH = "sha256:d2e62f266f2e7b42e60bf2f5d9afb24a1752a0f05163c3535ed5474f3047a8dd"
+-PINNED_FIRST_ROW = {"task_id": "t06", "order": ["C", "D", "B", "A"]}
++# The first pins (cyclic Latin rotation) were sha256:d2e62f26...a8dd and t06 C, D, B, A; the
++# Williams design (review F14) replaced them.
++PINNED_ASSIGNMENT_HASH = "sha256:d1546a9d4dbe9cd4c503c83e972ddc2dd53489c04a115142499004f82d2cb91d"
++PINNED_FIRST_ROW = {"task_id": "t06", "order": ["C", "D", "A", "B"]}
+ 
+ 
+ if __name__ == "__main__":

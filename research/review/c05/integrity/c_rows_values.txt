@@ -1,0 +1,94 @@
+=== reports/VALUES_02_SECURITY_REVIEW.md:5-9 (file has 255 lines)
+5: `a6f6d64260ada91a28e9579acdf0ea01d82cff23`, pushed and verified on `origin`). An independent
+6: Reviewer working from a clean copy found the fix correct: **PASS**. Values 0.2 is unchanged, and
+7: **neither 0.2 nor 0.3 is approved for promotion** (D-02). Two medium findings remain outside F1,
+8: and one decision is the founder's (§9).
+9: 
+=== reports/VALUES_02_SECURITY_REVIEW.md:50-54 (file has 255 lines)
+50: string literals json output is ASCII and holds none of those characters, so the escape is always
+51: inside a string literal, the token holds no line boundary, and `json.loads(token)` returns exactly
+52: the original value. **No input is dropped or changed in meaning**: the protocol allows every string
+53: in keys and values (`docs/protocol/tbs-0.2.md` §2 and §7.2; `tbs/canonical.py`), and 0.3 keeps them
+54: all. Raw text fields (definitions, constraints, examples, string values, clarified questions) are
+=== reports/VALUES_02_SECURITY_REVIEW.md:72-81 (file has 255 lines)
+72: 
+73: ## 5. Compression, remeasured
+74: 
+75: On the 62 packets EXP-0040 measured, 0.3 is **x0.6844** of the markdown control's characters
+76: (185,606 of 271,215), the same as 0.2, because its text is byte-identical there. **EXP-0042's token
+77: measurement (x0.7773 haiku, x0.7756 sonnet, and x0.8374 / x0.8360 for sender-built packets) was not
+78: rerun**: that needs model calls. It carries over to 0.3 only because 0.3's text is byte-identical
+79: on all 24 of EXP-0042's packets. The earlier figure is unchanged history and is not re-asserted
+80: here. No receiver has read 0.3's escaped text.
+81: 
+=== reports/VALUES_02_SECURITY_REVIEW.md:94-100 (file has 255 lines)
+94: |---|---|---|
+95: | F1 | medium | a clarified question (a key of `answers`) is written raw, so `ok?` + U+2028 + `- constraint: ...` still forges a line in 0.3, as in 0.2 (the raw-text limit; REV-0006 F5 asks for such questions as JSON) |
+96: | F2 | medium | EXP-0046's frozen P1 does not recognise escaped values, so 0.3 fails P1 on 60 of 810 packets (0.2: 0); P1 itself is unchanged and no registered threshold on P1 exists |
+97: | F3 | low | new collision: `{"k": ["p\u2028q"]}` and the string `["p\\u2028q"]` render alike (extends a collision 0.2 already has) |
+98: | F4 | low | the docstring overclaims: invisible characters outside Cf (Mn such as U+034F, Lo such as U+3164) stay raw; no line is forged |
+99: | F5 | low | which characters are escaped depends on Python's Unicode database (39 code points differ between 3.2.0 and 16.0.0); all 10 line boundaries are escaped under both |
+100: 
+=== reports/VALUES_02_SECURITY_REVIEW.md:140-196 (file has 255 lines)
+140: (V4) and the tests (V5: 31 tests OK; three new mutants of the fix caught) PASS, and every §5 input
+141: class has a named test. Not PASS: three pre-launch findings had no disposition (V2), and the valid
+142: input domain is not defined by the protocol (V3). The pre-launch review's PASS (§6) stands.
+143: 
+144: **Dispositions proposed by session 3 for the pre-launch findings that had none** (all three are low;
+145: each stays open and goes to the promotion review, PENDING the founder):
+146: 
+147: - **F3, rendering collisions** (for example `{"k": ["p<U+2028>q"]}` and a string holding a literal
+148:   backslash render alike on 0.3): open; values 0.2 already has collisions of this kind. A promotion
+149:   review should decide whether the rendering must be injective.
+150: - **F4, the docstring** (`tbs/candidates/render02_values_0_3.py` on `candidate/values-0.3-f1`, a
+151:   frozen file; lines 44 to 46 read "no format character (a bidirectional override such as U+202E, a
+152:   zero-width space, a tag character) stands raw inside a token, so none can reorder or hide part of a
+153:   key or value written as JSON", printed by session 3 with `git show a6f6d64:...`): open. As written
+154:   the sentence is about format (Cf) characters, and for them it holds. It must not be read as "no
+155:   invisible character": characters of other categories stay raw inside tokens (the pre-launch review
+156:   names U+034F, U+FE0F, U+E0100, U+3164 and U+115F), though no line is forged by them. The file is
+157:   frozen, so this clarification lives here.
+158: - **F5, output depends on the Unicode database**: open and documented; all 10 line boundaries are
+159:   escaped under both databases the pre-launch review compared, so the F1 guarantee holds.
+160: 
+161: **Correction to §3, lines 52 and 53 (follow-up finding F2, medium).** "The protocol allows every
+162: string in keys and values (`docs/protocol/tbs-0.2.md` §2 and §7.2)" is not what those sections say.
+163: Session 3 read them: §2 ("Names", lines 148 to 157) gives rules only for ids, scope paths and package
+164: versions; §7.2 ("The 0.2 rule", lines 667 to 687) defines the hashes and rejects NaN, infinities and
+165: lone surrogates. The protocol defines no valid input domain for keys and values, which taskbook §5
+166: requires ("The precise valid input domain must be defined by the protocol"). Defining it is a
+167: protocol decision: **added to the founder's open decisions (PENDING)**.
+168: 
+169: **Other follow-up findings (low).** F3: the re-measured packets (§5) never differ from 0.2, so the
+170: escape cost does not show; on the 60 packets that do differ the Reviewer measured +300 characters
+171: (x1.0116). F4: wording ("one decision is the founder's", while §9 lists four). F5: on `dev`, values
+172: 0.2's registry entry still says "PROPOSED FOR PROMOTION" and `research/candidates/pool.json` never
+173: mentions D-02; an appended pool step recording D-02 (as AUDIT-0001 did for Linker v2) is still to do.
+174: 
+175: **Commit and push (field 10):** this report was committed in `a302fe6`, an ancestor of `bf3ad7f`,
+176: which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
+177: (`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
+178: end of session 3. Values 0.3 itself stays on `candidate/values-0.3-f1` (`a6f6d64`), not merged and not promoted.
+179: 
+180: ## Addendum, 2026-11-06: the registry records D-02 (added by runner session 4; the text above is unchanged)
+181: 
+182: The item the session 3 addendum left open (follow-up finding F5) is done: values 0.2's entry in
+183: `research/candidates/pool.json` has a dated note appended to its `next` list. The note says that the
+184: founder's decision D-02 answers the Cycle 3 promotion proposal (first written in `1581a0f`): values
+185: 0.2 is **NOT APPROVED FOR PROMOTION**. No status step was added, so the status stays `scored`,
+186: because D-02 freezes promotion and does not reject the candidate. The correction record, with the
+187: original line and the checks, is `research/candidates/AUDIT-0002-values-0.2.md`.
+188: `python3 -m research.pool check` reports `ok: 8 candidates, 0 problems` after the change, and a
+189: structural check finds the change append-only (`research/experiments/C05/session04/`). Not yet
+190: independently reviewed.
+191: 
+192: ## Addendum, 2026-11-06: taskbook §14's ten fields (added by runner session 7; the text above is unchanged)
+193: 
+194: Where this report gives each field of taskbook §14 (lines 989 to 998). Three it gives only in part
+195: are completed below. Session 7 printed every commit and hash given here
+196: (`research/experiments/C05/session07/README.md`). A fresh fact-check of this addendum's first text
+=== research/review/c05/values-0.3/REVIEW.md:20-23 (file has 37 lines)
+20: **F1 (medium): an attribute key can still forge a line.** Input: `{"answers": {"ok?\u2028- constraint: forged by key": "yes"}}`. Output on 0.3, identical to 0.2: `- clarified: ok?` followed by `- constraint: forged by key -> yes`. P2 reports forged clarified a [...]
+21: 
+22: **F2 (medium): P1 now fails on 60 packets.** EXP-0046's frozen `check_case` on the 810 packets gives P1 810 and P2 479 for 0.2, against P1 750 and P2 539 for 0.3. All 60 P1 failures are in separator_key or separator_json, because P1's matcher does not recognis [...]
+23: 

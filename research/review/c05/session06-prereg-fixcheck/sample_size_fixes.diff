@@ -1,0 +1,59 @@
+--- /tmp/claude-501/c05s06-prereg.V8fNJr/research/experiments/C05/session06/sample_size.py	2026-11-06 04:08:55
++++ research/experiments/C05/session06/sample_size.py	2026-11-06 04:27:10
+@@ -98,6 +98,7 @@
+ def history() -> None:
+     print("== 1. Per-task differences in the first run's held-out analyses (read only) ==")
+     print("file | comparison | receiver | tasks | mean diff | SD of per-task diff")
++    different = []   # rows comparing arms that carry different values: q5*, q6*, q9_ (not q9L)
+     for rel in ANALYSES:
+         data = json.loads((ROOT / rel).read_text(encoding="utf-8"))
+         for name in sorted(data):
+@@ -108,6 +109,15 @@
+             sd = f"{stdev(diffs):.3f}" if len(diffs) > 1 else "n/a"
+             print(f"{rel.split('/')[2]} | {name} ({q.get('a')} vs {q.get('b')}) | "
+                   f"{q.get('receiver')} | {len(diffs)} | {mean(diffs):+.3f} | {sd}")
++            if name.startswith(("q5", "q6", "q9_")) and len(diffs) > 1:
++                different.append(stdev(diffs))
++    different.sort()
++    mid = len(different) // 2
++    median = (different[mid] if len(different) % 2
++              else (different[mid - 1] + different[mid]) / 2)
++    print(f"rows comparing arms that carry different values (q5*, q6*, q9_): {len(different)}; "
++          f"SD min {different[0]:.3f}, median {median:.4f}, max {different[-1]:.3f} "
++          "(added by session 6 after the fresh check's P8)")
+ 
+ 
+ def tables() -> None:
+@@ -150,6 +160,16 @@
+           + " | ".join(f"{power_tost(40, 0.05, s, 0.05):.3f}" for s in sigmas))
+     print("equivalence (TOST), alpha 0.05, true diff 0 | 0.10 | "
+           + " | ".join(f"{power_tost(40, 0.10, s, 0.05):.3f}" for s in sigmas))
++    for n in (52, 60):
++        print()
++        print(f"== 2f. Power at {n} tasks (added by session 6 after the fresh check's P8) ==")
++        print("test | delta or margin | " + " | ".join(f"sigma {s:.2f}" for s in sigmas))
++        print("superiority, alpha 0.025 | 0.10 | "
++              + " | ".join(f"{power_one_sided(n, 0.10, s, 0.025):.3f}" for s in sigmas))
++        print("non-inferiority, alpha 0.025, true diff 0 | 0.05 | "
++              + " | ".join(f"{power_one_sided(n, 0.05, s, 0.025):.3f}" for s in sigmas))
++        print("equivalence (TOST), alpha 0.05, true diff 0 | 0.10 | "
++              + " | ".join(f"{power_tost(n, 0.10, s, 0.05):.3f}" for s in sigmas))
+ 
+ 
+ def calls() -> None:
+@@ -168,6 +188,15 @@
+           f"plus at most {tasks} selector repairs")
+     print(f"Williams design rows for 4 arms: 4; for 5 arms: 10; 40 tasks is a multiple of both: "
+           f"{40 % 4 == 0 and 40 % 10 == 0}")
++    # Added by session 6 after the fresh check (P2, P8): 60 tasks with the gold-facts arm C*.
++    tasks, arms = 60, 5
++    print(f"(revised design) one-shot receiver calls: {tasks} tasks x {arms} arms (A, B, C, C*, D) "
++          f"x {repeats} repeats x {receivers} receivers = {tasks * arms * repeats * receivers}")
++    print(f"(revised design) interactive condition, deciding receiver, arms A to D: {tasks} x 4 x "
++          f"{repeats} = {tasks * 4 * repeats} first turns, so at most {tasks * 4 * repeats * 3} calls")
++    print(f"(revised design) sender calls: {tasks} x 2 = {tasks * 2}, plus at most {tasks} selector "
++          f"repairs and up to 2 retries per sender call; 60 tasks is a multiple of 4 and of 10: "
++          f"{60 % 4 == 0 and 60 % 10 == 0}")
+ 
+ 
+ if __name__ == "__main__":

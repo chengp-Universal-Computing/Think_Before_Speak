@@ -1,0 +1,37 @@
+diff --git a/orchestrator/runner.py b/orchestrator/runner.py
+index f64f603..2e86a01 100644
+--- a/orchestrator/runner.py
++++ b/orchestrator/runner.py
+@@ -958,7 +958,7 @@ class Runner:
+                 if found and marker + "," in found[1]:
+                     sha = found[0]  # a killed runner had committed but not saved
+                 else:
+-                    title = self._agent_commit_title() or f"Cycle {self.label(k)} session {n}: verified progress"
++                    title = self._agent_commit_title() or self._default_title(k, n, rec, self._changed())
+                     sha = self.git.commit_all(title + tail, self.cfg["commit_exclude"])
+                 integ["commit"] = sha
+                 rec["integrated"] = "committed"
+@@ -1005,6 +1005,23 @@ class Runner:
+                "stage": "collected", "checkpoint": True}
+         return self._integrate_session(inf)
+ 
++    def _default_title(self, k: int, n: int, rec: dict[str, Any], changed: list[str]) -> str:
++        """The title when the agent wrote no commit_message.txt. A failed session must not read as progress."""
++        head = f"Cycle {self.label(k)} session {n}: "
++        if rec.get("ok") is not False:  # a working session, or a checkpoint (no session record)
++            return head + "verified progress"
++        if rec.get("interrupted"):
++            status = "interrupted by a runner restart"
++        elif rec.get("usage_limited"):
++            status = "stopped by a usage limit"
++        elif rec.get("timed_out"):
++            status = "timed out"
++        else:
++            status = f"failed (exit {rec.get('exit_code')})"
++        ledgers = {str(self._run_path(self.cfg[c]).relative_to(self.paths.repo)) for c in ("legacy_ledger", "usage_ledger")}
++        what = "runner records only" if changed and set(changed) <= ledgers else "its gated changes"
++        return f"{head}session {status}, no commit message; {what}"
++
+     def _agent_commit_title(self) -> str | None:
+         p = self.paths.state_dir / "commit_message.txt"
+         if p.exists():

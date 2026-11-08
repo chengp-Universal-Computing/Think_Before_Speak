@@ -1,0 +1,153 @@
+"""Git operations for continuous delivery.
+
+Rules this module enforces:
+* never force-push, never rewrite history, never delete branches;
+* tags are created only if absent locally and on the remote;
+* a push is only reported as done after the remote ref is read back and
+  matches the local commit.
+"""
+
+from __future__ import annotations
+
+import fnmatch
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+
+
+class GitError(RuntimeError):
+    pass
+
+
+@dataclass
+class PushResult:
+    ok: bool
+    local_sha: str
+    remote_sha: str | None
+    attempts: int
+    error: str = ""
+
+
+class Git:
+    def __init__(self, repo: Path, remote: str = "origin", sleep=None):
+        self.repo = Path(repo)
+        self.remote = remote
+        self._sleep = sleep or (lambda s: None)
+
+    def run(self, *args: str, check: bool = True, timeout: int = 120) -> subprocess.CompletedProcess:
+        if any(a in ("--force", "-f", "--force-with-lease", "--mirror") for a in args) and args[0] == "push":
+            raise GitError("force push is forbidden")
+        cp = subprocess.run(["git", *args], cwd=self.repo, capture_output=True, text=True, timeout=timeout)
+        if check and cp.returncode != 0:
+            raise GitError(f"git {' '.join(args)} failed: {cp.stderr.strip() or cp.stdout.strip()}")
+        return cp
+
+    # ---- inspection ----------------------------------------------------
+    def head(self) -> str:
+        return self.run("rev-parse", "HEAD").stdout.strip()
+
+    def branch(self) -> str:
+        return self.run("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+
+    def is_dirty(self) -> bool:
+        return bool(self.run("status", "--porcelain").stdout.strip())
+
+    def changed_files(self) -> list[str]:
+        out = self.run("status", "--porcelain", "-uall").stdout.splitlines()
+        files = []
+        for line in out:
+            path = line[3:]
+            if " -> " in path:
+                path = path.split(" -> ", 1)[1]
+            files.append(path.strip('"'))
+        return files
+
+    def remote_sha(self, ref: str) -> str | None:
+        cp = self.run("ls-remote", self.remote, ref, check=False, timeout=60)
+        if cp.returncode != 0:
+            return None
+        for line in cp.stdout.splitlines():
+            sha, name = line.split("\t", 1)
+            if name in (ref, f"refs/heads/{ref}", f"refs/tags/{ref}"):
+                return sha
+        return None
+
+    # ---- branch --------------------------------------------------------
+    def ensure_branch(self, name: str) -> None:
+        if self.branch() == name:
+            return
+        exists = self.run("rev-parse", "--verify", "--quiet", f"refs/heads/{name}", check=False).returncode == 0
+        if exists:
+            self.run("checkout", name)
+        else:
+            self.run("checkout", "-b", name)
+
+    def branch_exists(self, name: str) -> bool:
+        return self.run("rev-parse", "--verify", "--quiet", f"refs/heads/{name}", check=False).returncode == 0
+
+    def unique_branch(self, base: str) -> str:
+        name, i = base, 2
+        while self.branch_exists(name):
+            name, i = f"{base}-{i}", i + 1
+        return name
+
+    # ---- commit --------------------------------------------------------
+    def commit_all(self, message: str, exclude: list[str] | None = None) -> str | None:
+        """Stage everything except excluded globs and commit. Returns sha or None."""
+        exclude = exclude or []
+        files = [f for f in self.changed_files()
+                 if not any(fnmatch.fnmatch(f, pat) for pat in exclude)]
+        if not files:
+            return None
+        self.run("add", "-A", "--", *files)
+        if not self.run("diff", "--cached", "--name-only").stdout.strip():
+            return None
+        self.run("commit", "-m", message)
+        return self.head()
+
+    def commit_to_candidate(self, candidate: str, message: str, exclude: list[str] | None = None) -> str | None:
+        """Move uncommitted work onto a new candidate branch, then return to the
+        original branch with a clean tree. Nothing is discarded."""
+        base = self.branch()
+        self.run("checkout", "-b", candidate)
+        try:
+            sha = self.commit_all(message, exclude)
+        finally:
+            self.run("checkout", base)
+        return sha
+
+    # ---- push ----------------------------------------------------------
+    def push(self, branch: str, retries: int = 4) -> PushResult:
+        local = self.head() if self.branch() == branch else self.run("rev-parse", branch).stdout.strip()
+        err = ""
+        delay = 2.0
+        for attempt in range(1, retries + 2):
+            cp = self.run("push", "-u", self.remote, branch, check=False, timeout=180)
+            if cp.returncode == 0:
+                remote = self.remote_sha(f"refs/heads/{branch}")
+                if remote == local:
+                    return PushResult(True, local, remote, attempt)
+                err = f"remote ref {remote} does not match local {local}"
+            else:
+                err = (cp.stderr or cp.stdout).strip()
+                if "rejected" in err or "non-fast-forward" in err:
+                    break  # retrying will not help, and we never force
+            if attempt <= retries:
+                self._sleep(delay)
+                delay *= 2
+        return PushResult(False, local, self.remote_sha(f"refs/heads/{branch}"), attempt, err)
+
+    # ---- tags ----------------------------------------------------------
+    def tag_exists(self, tag: str) -> bool:
+        local = self.run("rev-parse", "--verify", "--quiet", f"refs/tags/{tag}", check=False).returncode == 0
+        return local or self.remote_sha(f"refs/tags/{tag}") is not None
+
+    def create_tag(self, tag: str, message: str) -> bool:
+        """Create and push an annotated tag. Returns False if it already exists."""
+        if self.tag_exists(tag):
+            return False
+        self.run("tag", "-a", tag, "-m", message)
+        cp = self.run("push", self.remote, f"refs/tags/{tag}", check=False, timeout=120)
+        if cp.returncode != 0:
+            raise GitError(f"tag {tag} created locally but push failed: {cp.stderr.strip()}")
+        return True

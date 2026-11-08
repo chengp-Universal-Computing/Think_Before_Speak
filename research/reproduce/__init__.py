@@ -170,6 +170,8 @@ REC = {
     41: f"{E}/EXP-0041-rev7-values-0.2.md",
     42: f"{E}/EXP-0042-values-receivers-preregistration.md",
     43: f"{E}/EXP-0043-cycle3-handoff-comparison.md",
+    44: f"{E}/EXP-0044-cross-context-v3-preregistration.md",
+    48: f"{E}/EXP-0048-cycle4-handoff-comparison.md",
 }
 CONFORMANCE = "docs/protocol/conformance/packets-0.2.json"
 ADR5 = "research/decisions/ADR-0005-cycle3-plan.md"  # its Review (session 39) records the case writers' output
@@ -389,6 +391,23 @@ CASES: tuple[Case, ...] = (
                  r"sender 50: packet 13,076 chars, prose 7,197 chars, ratio 1\.82 \(1\.8169\)"),
                 (REC[43], 381, "both files on disk (the copies in `EXP-0043/handoffs/`)",
                  r"\nresults\.json: the same pair and the same two sha256\n"))),
+    # Cycle 4, session 63: EXP-0044's registered analysis (frozen, version 2) over the committed
+    # held-out rows, as EXP-0034/heldout; no call. (No dev case: dev_summary.json holds the spend
+    # file's total and entry count, which the held-out run changed after the summary was made.)
+    Case("EXP-0044/heldout", REC[44], "research.experiments.exp_0044_analysis",
+         stdout=f"{E}/EXP-0044/analysis_heldout.json"),
+    # Cycle 4, session 65: EXP-0048's last-pair case (ADR-0006 §9), as EXP-0043/c3-last: the last
+    # sender's C3 pair (session 64) from the committed copies, checked against results.json, and
+    # sender 63's descriptive pair, checked against the record's step 0 (a) sha256
+    Case("EXP-0048/c4-last", REC[48], "research.experiments.exp_0048_c4_last", stdout=_x("EXP-0048/c4-last"),
+         facts=((REC[48], 453, "| 64 | 17,546 | 8,460 | 2.07 |",
+                 r"sender 64: packet 17,546 chars, prose 8,460 chars, ratio 2\.07 \(2\.074\)"),
+                (REC[48], 453, "both files on disk (the copies in `EXP-0048/handoffs/`)",
+                 r"\nresults\.json: the same pair and the same two sha256\n"),
+                (REC[48], 454, "| 63 | 20,969 | 10,782 | 1.94 |",
+                 r"sender 63: packet 20,969 chars, prose 10,782 chars, ratio 1\.94 \(1\.9448\)"),
+                (REC[48], 454, "checked against step 0 (a)'s two sha256",
+                 r"\nstep 0 \(a\): the same two sha256\n"))),
 )
 
 

@@ -1,0 +1,776 @@
+--- /tmp/claude-501/c05s06-prereg.V8fNJr/research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md	2026-11-06 04:08:55
++++ research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md	2026-11-06 04:30:48
+@@ -6,17 +6,22 @@
+   §11 (`docs/directives/v3.1-cycle05.md`, lines 772 to 858) and founder decision D-01.
+ - **What it builds on.** The companion sender design, `research/proposals/CONTEXT_SELECTION_VNEXT.md`
+   (§4 and §5), and session 5's deterministic infrastructure (§9 below).
+-- **What this cycle does not do.** Taskbook line 858: "Any new confirmatory benchmark must wait until
+-  the required frozen evaluation assets and approval are in place." So Cycle 05 runs no confirmatory
+-  study, no pilot and no model call for this benchmark. A run also needs a new authorization: D-07
+-  says "Any further autonomous research requires another explicit authorization".
++- **What this cycle does not do.**
++  - Taskbook line 858: "Any new confirmatory benchmark must wait until the required frozen
++    evaluation assets and approval are in place." So Cycle 05 runs no confirmatory study.
++  - Line 856 says the cycle "must **not** automatically start an unrestricted new research
++    campaign". D-07 says "Any further autonomous research requires another explicit
++    authorization". So Cycle 05 runs no pilot and makes no model call for this benchmark either.
+ - **Approval.** Each rule below is a proposed rule in the sense of
+   `governance/FOUNDER_DECISIONS_C05.md`. It is not an approved rule until the founder records a
+   decision. §12 lists the choices that need one.
+ - **Numbers.** The sample-size figures come from `research/experiments/C05/session06/sample_size.py`,
+   which reads committed records only; its output is `sample_size.out` in the same folder.
+-- **Review.** Not yet independently reviewed. The taskbook's gate G10 asks for "Independently
+-  reviewable benchmark preregistration" (line 959).
++- **Checks so far.** One fresh-context development check
++  (`research/review/c05/session06-prereg-check/FINDINGS.md`, 23 findings, none high). This version
++  answers it, and the answers are in `research/experiments/C05/session06/README.md`. The document is
++  not yet independently reviewed. The taskbook's gate G10 asks for "Independently reviewable
++  benchmark preregistration" (line 959).
+ 
+ ## 1. Questions
+ 
+@@ -25,13 +30,14 @@
+ - **Q1, selection.** Does better context selection improve communication?
+ - **Q2, format.** Does concept formatting add anything when the selected information is identical?
+ 
+-The four arms answer them as follows:
++The arms answer them as follows:
+ 
+ | Comparison | What it isolates | Question |
+ |---|---|---|
+-| C against B | an automated, verified selection against an ordinary model summary of matched length; both written by the same sender model from the same message and context | Q1 |
+-| C against A | whether selection loses task accuracy compared with everything, and what it saves | Q1 |
+-| D against C | rendering only: the same Selected Fact Set, as a TBS packet or as prose | Q2 |
++| C against B | the **selection pipeline as a whole** against an ordinary model summary of matched length. The pipeline is model selection, deterministic verification with its repair turn, and the prose template. Both arms are written by the same sender model from the same intent and context. A difference cannot be credited to selection alone, because C also differs from B in its template (fresh check P2) | Q1 |
++| C against C\* | **selection alone**: the selector's facts against the gold facts, through the same renderer | Q1 |
++| C against A | whether the pipeline loses task accuracy compared with everything, and what it saves | Q1 |
++| D against C | **rendering only**: the same Selected Fact Set, as a TBS packet or as prose | Q2 |
+ 
+ The evaluation principle is the taskbook's (lines 766 and 768). A shorter message that omits a
+ needed fact is worse, not better. The cost counted is end to end, with clarification and recovery
+@@ -39,69 +45,105 @@
+ 
+ ## 2. What the first run tells this design
+ 
+-These are historical records, cited through the companion proposal §2, which gives the sources.
++These are historical records. Most are cited through the companion proposal §2, which gives the
++sources.
+ 
+ - **Selection, not form, carried the saving** (EXP-0024).
+-- **Form had no effect at matched length:** H-0001 was not supported (p = 0.72).
++- **Form added nothing at matched length.**
++  - In EXP-0019, packet senders at 150 content words carried 32.50 values against 32.83 for a note
++    given the packets' rendered length (p = 0.72; H-0007 not supported). That is a sender-side
++    measure of carried values, not receiver success (`research/hypotheses/H-0001-tbs-handoffs.md`,
++    line 19; EXP-0019's record, line 92).
++  - H-0001 is "not supported on any stage measured" (the same file, line 13).
+ - **The automatic sender path lost the values** (EXP-0034, EXP-0044). On EXP-0044's held-out tasks,
+-  the sender-built packets succeeded 0.287 (linker v1) and 0.597 (linker v2).
+-- **The conventional arms were at or near the ceiling.** On the same tasks, full context succeeded
+-  1.000 and the digest arm 0.992 (E44:825, 829-832; haiku, 108 of 108 and 123 of 124 required
+-  checks, E44:854).
++  with haiku, the sender-built packets succeeded 0.287 with linker v1 (over 7 tasks) and 0.597 with
++  linker v2 (over 8; E44:819, 825).
++- **The conventional arms were at or near the ceiling.** On EXP-0044, with haiku, full context
++  succeeded 1.000 over 7 tasks (108 of 108 required checks) and the digest arm 0.992 over 8 (123 of
++  124; E44:814-819, 829-832, 854).
+ 
+ The digest arm (arm 5) was a natural-language digest written by a model that saw the full context
+ and the message. That is close to this design's arm B. So a benchmark built like EXP-0044 would
+-leave no room for C to beat B. That is the ceiling effect the taskbook forbids (line 816), and §5.3
+-is written against it.
++leave no room for C to beat B. That is the ceiling effect the taskbook forbids (line 816), and
++§5.1, §5.3 and the ceiling guard of §4.2 are written against it.
+ 
+ ## 3. Arms
+ 
+-Every arm gives the receiver the same receiver instruction, the same task statement and the same
+-output budget. The arms differ only in the message.
++**What is the same in every arm.** The receiver gets the same receiver instruction, the same task
++statement and the same output limit; the arms differ only in the message. The output limit is set
++before the pilot and recorded (§12). Where the receiver's interface has no output limit, the
++receiver instruction states one word limit for the artifact, the same in every arm. Every arm
++uses the identical task definition (taskbook line 814).
+ 
+ | Arm | Message | Produced by |
+ |---|---|---|
+-| **A** Full context | the sender's intent, then every permitted document under a `Document <id>:` line | `vnext_harness.render_full_context` (deterministic) |
+-| **B** Conventional model summary | an ordinary prose summary for the recipient. Its word limit is arm C's word count for the same task, stated in the summarizer prompt; the text is used as written, never truncated | the **sender model**, which sees the intent and the full permitted context, with a frozen summarizer prompt |
+-| **C** Selected context as prose | the task's Selected Fact Set (SFS) rendered as prose | the **sender model** with a frozen selector prompt, which sees the intent and the full permitted context and writes an SFS (`tbs.sfs/0.1`). Deterministic Coverage Verification follows, then `selected_fact_set.render_prose` |
+-| **D** The same SFS as a TBS packet | the same SFS rendered as a `tbs.packet/0.2` (its markdown rendering is what the receiver reads) | `selected_fact_set.render_packet`, which calls the product's `tbs.packet02.build` and `render_markdown` |
++| **A** Full context | the task's **frozen intent**, then every permitted document under a `Document <id>:` line | `vnext_harness.render_full_context` (deterministic) |
++| **B** Conventional model summary | an ordinary prose summary for the recipient. Its word limit is arm C's word count for the same task, stated in the summarizer prompt; the text is used as written, never truncated. Every selector runs before any summarizer. For a task with no valid SFS, the limit is the median of C's word counts over the other tasks | the **sender model**, which sees the frozen intent and the full permitted context, with a frozen summarizer prompt |
++| **C** Selected context as prose | the task's Selected Fact Set (SFS) rendered as prose | the **sender model** with a frozen selector prompt, which sees the frozen intent and the full permitted context and writes an SFS (`tbs.sfs/0.1`). The deterministic checks follow, then `selected_fact_set.render_prose` |
++| **C\*** Gold facts as prose (recommended, §12) | the task's gold facts, written as an SFS, rendered by the same `render_prose` | the task's gold (deterministic) |
++| **D** The same SFS as a TBS packet | the same SFS as C, rendered as a `tbs.packet/0.2`; the receiver reads its markdown rendering | `selected_fact_set.render_packet`, which calls the product's `tbs.packet02.build` and `render_markdown` |
+ 
+-**The C/D identity rule (taskbook line 796).**
++**The frozen intent** (fresh check P1). The intent is part of the task file, frozen with it.
++- As built, `vnext_harness.assemble` takes the intent from the SFS (`sfs["intent"]`), checks only its
++  form, and writes it at the head of arms A, C and D. So a selector could put an unsourced claim in
++  all three arms, and the identity check would pass. The fresh check showed this on the smoke
++  example.
++- The rule proposed here: `assemble` takes the task's frozen intent, and refuses any SFS whose
++  intent is not byte for byte the same. This is a harness change, listed in §10 item 3. Until it
++  is made, no run may start.
++
++**The C/D identity rule** (taskbook line 796).
+ - `vnext_harness.assemble` refuses to return arms C and D unless `selected_fact_set.identity`
+   passes. That check needs each delivered text to be byte for byte the canonical rendering of the
+   SFS. It also needs the facts read back from the delivered texts alone to equal the SFS's facts,
+   in order, with nothing added.
+-- Every task's identity record is stored. No receiver call is made for a task until its identity
+-  check passes.
+-- A failure is a harness defect, to be fixed before the run. A task is never dropped for it.
++- Every task's identity record is stored. Every sender call and every identity check finishes
++  before the first receiver call (§8).
+ 
+ **Same sender model for B and C.** B and C use the same sender model and see the same input. So C
+-against B compares methods (free summary, against structured selection with verification), not
+-models.
++against B compares the methods (a free summary, or structured selection with verification and a
++template), not the models. C against C\* then separates the selector's own loss from the template
++(§1).
+ 
+-**Coverage Verification in this benchmark** is deterministic only (proposal §4.2):
+-`selected_fact_set.problems` and `span_problems`. The optional model-backed coverage check of
+-proposal §4.2 is not part of any arm.
++**Verification in this benchmark** (fresh check P10).
++- The deterministic checks are `selected_fact_set.problems` and `span_problems`: the form, the
++  spans, at most one current value per key, `derived_from` ids, and a question for every missing
++  fact.
++- They do not check that the facts the task needs are present. That is the taskbook's Coverage
++  Verification ("Check whether required facts are present", line 740), and the proposal's model-backed
++  check (§4.2) does it. That check is not part of any arm here.
++- So this benchmark does not test the proposal's cause C3 (no coverage check before sending).
++  Whether to add a coverage-checked arm is for the founder (§12).
+ 
+-**Sender failures.** These are proposed rules, written to count against the arm whose sender failed.
++**Selection without the concept graph** (fresh check P9). The proposal's selection stage "expands
++dependencies through the concept graph" (proposal §4.2). Raw documents have no concept graph, and no
++such step exists in the infrastructure. Arm C here has no dependency expansion beyond the
++selector's own `derived_from`. This differs from the proposal and is listed in §12.
++
++**Sender failures**, with one rule for both senders (fresh check P5).
++- **Errors.** A sender call (selector or summarizer) that errors, refuses or returns nothing is
++  retried up to 2 times. EXP-0044 allowed its digest writers "at most one retry each"
++  (`research/experiments/EXP-0044/analysis_plan.md`, line 148).
+ - **Facts that fail a check.** A fact that fails a per-fact check (for example, a span that is not in
+-  the context) is removed by the verification stage, as proposal §4.2 intends ("refused before
+-  rendering"). Each removal is recorded.
+-- **A set that fails.** If the set fails as a whole (for example, two current values for one key, or
+-  a `derived_from` cycle), the selector gets one repair turn with the problem list.
+-- **If the repair fails.** If no valid SFS results, arms C and D of that task score 0 on every
+-  required check and are reported. B is treated the same way if the summarizer returns no text.
++  the context) is removed, as proposal §4.2 intends ("refused before rendering"). Each removal is
++  recorded.
++- **A set that fails.** If the set fails as a whole (for example, two current values for one key),
++  the selector gets one repair turn with the problem list. This is part of method C. B has no
++  machine check, so it has no such turn.
++- **If no valid SFS results,** C and D of that task score 0 on every required check in H1 and H2,
++  and H3 leaves the task out (§4.2). If the summarizer still returns nothing, B scores 0 the same
++  way.
+ 
+-**Elicitation is held fixed.** Each task ships a frozen **sender answers** document: the answers the
+-sender would give to the task's material questions (proposal §4.2's Concept Elicitation output). It
+-is part of the permitted context in every arm, and an SFS cites it like any other document
+-(`selected_fact_set` choice 4). The elicitor itself is evaluated apart (§6.3), not in the A to D
+-decision.
++**Elicitation is held fixed** (a difference from the proposal, §12).
++- Each task ships a frozen **sender answers** document: the answers the sender gave to the task's
++  material questions before sending. This stands in for proposal §4.2's Concept Elicitation output.
++- It is part of the permitted context in every arm, and an SFS cites it like any other document
++  (`selected_fact_set` choice 4).
++- The elicitor itself is evaluated apart (§6.3), and does not enter the A to D decision.
+ 
+-**An optional diagnostic arm C\*** (for the founder, §12): the task's **gold** facts rendered as prose
+-by `render_prose`. It would measure how much the selector loses against perfect selection. It is
+-reported only, and never decides. With 5 arms, the Williams design has 10 rows (§7). 40 tasks fits
+-both 4 and 5 arms.
++**Arm C\*** is reported only and never decides. It is recommended because it is the only contrast
++that isolates selection (fresh check P2). With 5 arms the Williams design has 10 rows, so the
++number of tasks is a multiple of 10 (§5.2, §7).
+ 
+ ## 4. Hypotheses, outcomes and thresholds
+ 
+@@ -119,41 +161,58 @@
+   for comparison.
+ - **Receivers.** The deciding receiver is the one named before the run (§12). The second receiver is
+   reported, and does not decide.
++- **The primary sender-side measure** is Critical Fact Coverage (§4.3), which is selection recall
++  against the gold facts. The companion proposal makes selection recall "a primary measure, not an
++  assumption" (its §6). It is reported first for every arm, with intervals, but no hypothesis is
++  decided on it, because the taskbook judges end-to-end task execution (line 768). The founder may
++  make it a deciding measure (§12).
+ 
+ ### 4.2 Hypotheses and decision rules
+ 
+-Let d(X, Y) be the mean over tasks of TCA(X) minus TCA(Y). Each interval is a paired bootstrap over
+-tasks (§8).
++- **Notation.** d(X, Y) is the mean over tasks of TCA(X) minus TCA(Y). Intervals are paired t
++  intervals over tasks; the bootstrap is reported beside them (§8).
++- **Length is measured on the message alone** (fresh check P4). The token conditions use the words
++  of the arm's message text as `vnext_harness.measure` counts them, before any call. Shared prompt
++  parts (the instruction and the task statement) would otherwise shrink the gap between arms. The
++  providers' prompt tokens are reported (§4.3).
+ 
+ | Id | Hypothesis | Decided as | Prediction stated now |
+ |---|---|---|---|
+-| **H1** (primary, Q1) | C completes tasks better than B | **Supported** if the lower bound of the two-sided 95% interval of d(C, B) is above 0, d(C, B) is at least +0.05, and C's mean receiver prompt tokens are at most 1.10 times B's. **Length not matched** (not decided) if that token condition fails. **Not supported** otherwise | no direction is predicted. The first run's digest arm was near the ceiling, and its automatic senders lost values |
+-| **H2** (secondary, Q1; tested only if H1 is supported, so Q1's error rate stays at one-sided 0.025) | C is not worse than A by more than 0.05 | **Non-inferior** if the lower bound of the 95% interval of d(C, A) is above −0.05 and C's mean receiver prompt tokens are at most 0.5 times A's. Otherwise **not shown** | non-inferiority is uncertain. At 40 tasks this test has power 0.873 only if the SD of the per-task differences is 0.10, and 0.534 at 0.15 (§5.2) |
+-| **H3** (primary, Q2) | D and C differ in TCA | **D better** if the 95% interval of d(D, C) is above 0; **D worse** if it is below 0; **equivalent within ±0.10** if the 90% interval (two one-sided tests at 0.05) lies inside (−0.10, +0.10); **inconclusive** otherwise. Whether the 90% interval also lies inside ±0.05 is reported | equivalent or inconclusive (H-0001 was not supported, p = 0.72) |
++| **H1** (primary, Q1) | C completes tasks better than B | The ceiling verdict below is checked first. **Supported** if the lower bound of the two-sided 95% interval of d(C, B) is above 0, d(C, B) is at least +0.05, and C's mean message words are at most 1.10 times B's. **Length not matched** (not decided) if both accuracy conditions hold but the length condition fails. **Not supported** in every other case, with any length mismatch noted. **Ceiling: not informative** if B's mean TCA is 0.95 or more, since +0.05 would then be out of reach | no direction is predicted. The first run's digest arm was near the ceiling, and its automatic senders lost values |
++| **H2** (secondary, Q1; tested only if H1 is supported, so Q1's error rate stays at one-sided 0.025) | C is not worse than A by more than 0.05 | **Non-inferior** if the lower bound of the 95% interval of d(C, A) is above −0.05, C's mean message words are at most 0.5 times A's, and the sensitivity analysis of §8 that leaves out tasks with failed runs agrees. Otherwise **not shown** | non-inferiority is uncertain. At 60 tasks, this test has power 0.969 if the SD of the per-task differences is 0.10, 0.719 at 0.15 and 0.474 at 0.20 (§5.2) |
++| **H3** (primary, Q2) | D and C differ in TCA | **D better** if the 95% interval of d(D, C) is above 0; **D worse** if it is below 0; **equivalent within ±0.10** if the 90% interval (two one-sided tests at 0.05) lies inside (−0.10, +0.10); **inconclusive** if none of these holds. A direction and equivalence can both hold, and are then both reported ("D better, by less than 0.10"). Whether the 90% interval also lies inside ±0.05 is reported. H3 uses only the tasks with a valid SFS (below) | equivalent or inconclusive (form added nothing at matched length in EXP-0019, §2) |
+ 
+ - **Multiplicity.** H1 and H3 answer the taskbook's two separate questions, and each is decided at
+   its own level, with no correction between them. The alternative, for the founder (§12), is
+-  Bonferroni over the two: one-sided 0.0125, which needs 41 rather than 34 tasks at SD 0.20 (§5.2).
+-- **The ceiling guard.** If both arms of a comparison have mean TCA of 0.98 or more, the comparison
+-  is reported as **"ceiling: not informative"**, never as a null result.
+-- **H2's token condition** is on the receiver's prompt tokens, the recipient's burden.
++  Bonferroni over the two: one-sided 0.0125, which needs 62 rather than 51 tasks at SD 0.25 (§5.2).
++- **The ceiling guard.**
++  - For H1 it is the condition in the table: B at 0.95 or more.
++  - H2 and H3 have no guard. A non-inferiority or equivalence result at the ceiling is reported as
++    such, with both arms' means beside it, because it is still a result about these tasks.
++- **Tasks without a valid SFS.**
++  - In H1 and H2 they count, with C at 0 (§3), because selection failed there.
++  - H3 leaves them out, because D and C would both be 0 by rule. That would add a difference of 0
++    that says nothing about format, and would push the result toward "equivalent" (fresh check P6).
++  - How many tasks are left out is reported. If more than 10% of the tasks have no valid SFS, H3
++    is reported as **"not decided: data quality"**.
++- **H2's length condition** is on the message, the recipient's burden.
+   - The total cost is different. Arm C's sender reads the whole context, so for one recipient, C's
+     total model tokens (selector plus receiver) are expected to be higher than A's.
+   - The companion proposal §6 says the same: selection "cannot be amortised over messages the way a
+     standing workspace could".
+-  - Total tokens are therefore reported (§6.2) and never hidden behind the prompt-token condition.
++  - Total tokens are therefore reported (§6.2) and never hidden behind the length condition.
+ 
+ ### 4.3 Secondary outcomes (reported for every arm; none decides)
+ 
+ | Metric (taskbook lines 824 to 834) | Level | Definition | How measured |
+ |---|---|---|---|
+-| Critical Fact Coverage | message | share of the task's gold critical facts that the message carries as current | labeller for every arm; for C and D also deterministic from the SFS (a current fact whose value equals the gold value). A carries every stated fact by construction |
++| Critical Fact Coverage (the primary sender-side measure, §4.1) | message | share of the task's gold critical facts that the message carries as current | the labeller, for B, C, C\* and D alike (fresh check P23). For C and D, a deterministic figure from the SFS (a current fact whose value equals the gold value) is reported beside it as a cross-check. A carries every stated fact by construction |
+ | Current-Value Accuracy | artifact | share of required checks on **changed keys** (keys with an older, rejected or superseded value in the context) that pass; and the **stale-use rate**, the share of those slots that hold an older value | frozen checker (uses, not mentions) |
+-| Semantic Fidelity | message | share of the message's factual statements that the labeller judges supported by the permitted context, with the right status | labeller; A is the context itself, so 1 by definition |
++| Semantic Fidelity | message | share of the message's factual statements that the labeller judges supported by the permitted context, with the right status | labeller. A is the frozen intent plus the context, so 1 by definition once the frozen-intent rule of §3 holds |
+ | Task Completion Accuracy, strict | artifact | share of runs that pass every required check, use no stale value and make no unsupported inference | frozen checker |
+-| Unsupported Inference | artifact and message | artifact: share of missing-fact slots, and of any slot with no support in the context, filled with a concrete value instead of the declared unknown marker. Message: statements that the context does not support and that are not marked as an inference | checker (artifact); labeller (message) |
++| Unsupported Inference | artifact and message | artifact: share of missing-fact slots, and of any slot with no support in the context, filled with a concrete value instead of the declared unknown marker (in the interactive condition, a value taken from the stand-in's answer counts as supported). Message: statements that the context does not support and that are not marked as an inference | checker (artifact); labeller (message) |
+ | Missing Dependency Rate | message and artifact | message: share of gold dependency facts (the inputs of derived values) not carried. Artifact: share of derived-value checks failed | labeller (message); checker (artifact) |
+-| Prompt Tokens | run | the receiver's input tokens as the provider reports them (input plus cache writes plus cache reads). The harness's characters, UTF-8 bytes and words for every arm text are recorded before any call | usage records through usage ledger v2; `vnext_harness.measure` |
++| Prompt Tokens | run | the receiver's input tokens as the provider reports them (input plus cache writes plus cache reads). The harness's characters, UTF-8 bytes and words for every message are recorded before any call. Shared prompt parts are the same in every arm, so they shrink ratios; the message's own size is reported beside them | usage records through usage ledger v2; `vnext_harness.measure` |
+ | Total Model Tokens | task and arm | sender tokens (the summarizer for B; the selector and any repair for C and D, counted once per task and shown for both) plus receiver tokens (input and output) plus any interactive turns. Evaluation tokens (labeller, gold review) are reported apart | usage ledger v2 |
+ | Latency | call and task | wall-clock of each sender and receiver call; per task and arm, the sum along the path | driver timestamps |
+ | Clarification Turns | run | one-shot: the questions in the artifact's questions field. Interactive (§6.1): question rounds and questions | checker; driver |
+@@ -168,19 +227,24 @@
+ - **Previously unseen.** The tasks are authored after this preregistration is approved, by blind
+   authors in fresh contexts from one frozen authoring brief. No sender, selector, summarizer or
+   receiver prompt is developed on them.
+-- **New domains.** No domain repeats one of EXP-0024's, EXP-0034's or EXP-0044's tasks. The tasks
+-  cover at least 8 domain families, at most 5 tasks each, with mixed artifact formats (YAML, JSON,
+-  markdown).
++- **New domains.** No domain repeats one of EXP-0024's, EXP-0034's or EXP-0044's tasks, or Cycle 1's
++  paired-handoff tasks (E44:121-123). The tasks cover at least 12 domain families, at most 5 tasks
++  each (so 60 tasks fit), with mixed artifact formats (YAML, JSON, markdown).
+ - **What each task contains** (a task schema to be built, `tbs.vnext-task/0.1`):
+-  - the sender's **intent**: short and underspecified, as a real message is;
++  - the sender's **intent**: short and underspecified, as a real message is, and frozen with the
++    task (§3);
+   - 4 to 8 **permitted documents** of mixed kinds (thread, decision log, specification, meeting
+     notes, change log), plus the **sender answers** document;
+   - the **artifact specification**: one slot per required value, a declared unknown marker, and a
+     questions field;
+   - the **gold**: critical facts with keys, current values, statuses and supporting spans;
+     superseded, rejected and historical values; dependencies and derived values; constraints;
+-    missing facts, each with its question; and the required checks, the stale-use checks and the
+-    missing-fact checks over the artifact's slots.
++    missing facts; and the required checks, the stale-use checks and the missing-fact checks over
++    the artifact's slots.
++  - A **missing fact** is one the task needs that no permitted document states, the sender answers
++    included. Each has its question, and the answer the sender gives when asked. These answers form
++    the **answer key**, which is in no arm's message or context; only the stand-in of §6.1 holds
++    it.
+ - **Difficulty, frozen in the brief before any task is authored** (taskbook lines 816 and 818:
+   "realistic opportunities for omission or misunderstanding"). Each task needs:
+   - at least 10 required checks;
+@@ -189,23 +253,26 @@
+   - at least 2 constraints;
+   - at least 1 missing fact, with an unknown slot;
+   - at least 3 distractor values (plausible values of other keys, or hypothetical values);
+-  - permitted documents of 5,000 to 10,000 words in all (a proposed band, §12).
++  - permitted documents of 5,000 to 10,000 words in all.
++  
++  Each of these numbers is a proposed value (§12).
+ - **Gold review** (taskbook line 811, "Independent or human-reviewed labels"). The first run's labels
+   were all Claude models (proposal §6). Here a human reviews every required check and its span
+   before the gold is frozen (who does it is for the founder, §12).
+ 
+-### 5.2 Sample size: 40 tasks, R = 3 runs per (task, arm), 2 receivers
++### 5.2 Sample size: 60 tasks, R = 3 runs per (task, arm), 2 receivers
+ 
+ - **The quantity that matters** is the standard deviation (SD) of the per-task difference between
+   two arms. The first run's held-out analyses give anchors (`sample_size.out` §1, read from the
+   `per_task_diff` of EXP-0034's and EXP-0044's registered comparisons):
+-  - **Arms that carry different values:** SDs from 0.198 to 0.294, over 7 to 12 tasks (3S against 2
+-    or 5; 3S2 against 2, 5 or 3S).
++  - **Arms that carry different values** (3S against 2 or 5; 3S2 against 2, 5 or 3S): 14 rows over
++    7 to 12 tasks each. Their SDs run from 0.198 to 0.294, with a median of 0.2524.
+   - **Two linkers on the same author workspaces** (3L2 against 3L): 0.207.
+   - **Arms both at the ceiling** (3 against 2): 0.000 to 0.073, which says nothing about tasks
+     built to avoid the ceiling.
+-- **The design point:** SD 0.20 and a minimal important difference of 0.10 for H1. Tasks needed for
+-  one-sided α 0.025 (`sample_size.out` §2a; normal approximation with a t correction):
++- **The design point:** SD 0.25, about the median anchor, not the smallest one (fresh check P8). The
++  minimal important difference for H1 is 0.10. Tasks needed for one-sided α 0.025
++  (`sample_size.out` §2a; normal approximation with a t correction):
+ 
+   | Difference | Power | SD 0.10 | SD 0.15 | SD 0.20 | SD 0.25 | SD 0.30 |
+   |---|---|---|---|---|---|---|
+@@ -213,49 +280,60 @@
+   | 0.10 | 0.90 | 13 | 26 | 44 | 68 | 97 |
+   | 0.05 | 0.80 | 34 | 73 | 128 | 198 | 285 |
+ 
+-- **Proposed: 40 tasks.** That is above 34, a multiple of the Williams design's 4 rows, and also a
+-  multiple of its 10 rows for the optional fifth arm (36, the next multiple of 4, is not a multiple
+-  of 10). At 40 tasks (`sample_size.out` §2d and §2e):
+-  - **H1** (difference 0.10, one-sided 0.025) has power 0.873 at SD 0.20 and 0.694 at SD 0.25.
+-    The smallest difference detectable with power 0.80 is 0.091 at SD 0.20.
+-  - **H2** (margin 0.05, true difference 0) has power 0.873 at SD 0.10, 0.534 at SD 0.15 and
+-    0.329 at SD 0.20. It is underpowered unless C and A are close on most tasks, as H2's
+-    prediction says.
+-  - **H3, equivalence** (two one-sided tests at 0.05, true difference 0) has power 0.989 at SD 0.15
+-    and 0.860 at SD 0.20 for a ±0.10 margin. For a ±0.05 margin it has 0.860 at SD 0.10 and 0.328
+-    at SD 0.15. Hence the ±0.10 decision margin, with ±0.05 reported.
+-- **Alternatives for the founder** (§12):
+-  - **52 tasks** for power 0.80 at SD 0.25 (51, rounded up to a multiple of 4).
+-  - **44 tasks** under Bonferroni over H1 and H3 (41 at SD 0.20, `sample_size.out` §2b).
+-- **R = 3 repeats** reduce noise within a task. The anchors above came from 2 repeats per task, arm
+-  and receiver (all 144 entries of EXP-0034's `by_task` record `"rows": 2`; EXP-0044's
+-  `analysis_plan.md` line 82), so they may overstate the SD for R = 3.
+-- **Call counts** (`sample_size.out` §3):
+-  - one-shot receiver calls: 40 × 4 × 3 × 2 = 960;
+-  - the interactive condition on the deciding receiver: at most 1,440 calls;
+-  - senders: 80 calls, plus at most 40 selector repairs;
++  The fresh check computed the exact noncentral-t power. The approximation is optimistic by at most
++  0.004, and 51 tasks at SD 0.25 give 0.7999. So, by the exact computation, 52 is the smallest number
++  of tasks with power 0.80 at SD 0.25.
++- **Proposed: 60 tasks.** That is above 51, and a multiple of both Williams designs: 4 rows for arms
++  A to D, and 10 for A to D with C\*. 52 is a multiple of 4 only. At 60 tasks (`sample_size.out`
++  §2f):
++  - **H1** (difference 0.10, one-sided 0.025) has power 0.864 at SD 0.25 and 0.969 at SD 0.20.
++  - **H2** (margin 0.05, true difference 0) has power 0.969 at SD 0.10, 0.719 at SD 0.15 and
++    0.474 at SD 0.20. It is underpowered unless C and A are close on most tasks.
++  - **H3, equivalence** (two one-sided tests at 0.05, true difference 0, ±0.10 margin) has power
++    0.847 at SD 0.25 and 0.972 at SD 0.20. For a ±0.05 margin, 40 tasks gave only 0.860 at SD 0.10
++    and 0.328 at SD 0.15 (`sample_size.out` §2e). Hence the ±0.10 decision margin, with ±0.05 reported.
++- **Not relied on: R = 3.** Three repeats reduce noise within a task, and the anchors came from 2
++  repeats per task, arm and receiver (all 144 entries of EXP-0034's `by_task` record `"rows": 2`;
++  EXP-0044's `analysis_plan.md` line 82). The reduction is not quantified, and the design point
++  does not assume it.
++- **Alternatives for the founder** (§12), noting the Williams rows:
++  - **52 tasks** without C\* (power 0.810 at SD 0.25, `sample_size.out` §2f; a multiple of 4, not of 10).
++  - **Bonferroni over H1 and H3:** 62 tasks at SD 0.25 (`sample_size.out` §2b), so 64 for arms A
++    to D or 70 with C\*.
++  - **40 tasks**, the first draft's choice, rests on SD 0.20 (power 0.873 there, 0.694 at SD 0.25;
++    `sample_size.out` §2e).
++- **Call counts for 60 tasks with C\*** (`sample_size.out` §3, revised design):
++  - one-shot receiver calls: 60 × 5 × 3 × 2 = 1,800;
++  - the interactive condition, on the deciding receiver and arms A to D: at most 2,160 calls;
++  - senders: 120 calls, plus at most 60 selector repairs and up to 2 retries per sender call;
+   - labellers and the gold review on top.
+ - **Tokens and cost are UNKNOWN until measured.** Billing must stay on the existing subscription: the
+   taskbook prohibits unapproved paid API billing (line 1061).
+ 
+ ### 5.3 A pilot against the ceiling, on development tasks only
+ 
+-1. Author 8 **development** tasks with the frozen brief. They are never used in the confirmatory
+-   analysis, and are published as development data.
+-2. Run the whole pipeline on them to find defects. Only arms A and B count for the calibration
+-   rule; C's and D's development results never change the tasks.
+-3. **The calibration rule** (proposed). The pilot passes if, on the deciding receiver, arm A's mean
++1. **Freeze the prompts first** (fresh check P11). The selector, summarizer, receiver and stand-in
++   prompts are frozen before the pilot. If the pilot shows a defect in the selector's or the
++   summarizer's prompt, both may be revised. Each revision is recorded with its reason, and both
++   are frozen again before any confirmatory task is authored.
++2. **The development tasks.** Author 8 development tasks with the frozen brief. They are never used
++   in the confirmatory analysis, and are published as development data.
++3. **Run the whole pipeline on them** to find defects. Only arms A and B count for the calibration
++   rule; C's, C\*'s and D's development results never change the tasks.
++4. **The calibration rule** (proposed). The pilot passes if, on the deciding receiver, arm A's mean
+    TCA is at least 0.80 and arm B's is at most 0.90.
+    - The first condition makes the tasks doable with everything, so that failures measure
+      communication, not receiver capacity.
+    - The second leaves room for H1's 0.10.
+-4. **If the pilot fails,** the difficulty parameters of §5.1 are moved once, along a ladder fixed
++   - The pilot also reports the message-word ratio of C to B, and the SD of the per-task
++     differences between A and B.
++5. **If the pilot fails,** the difficulty parameters of §5.1 are moved once, along a ladder fixed
+    now: more changed keys, then longer documents, then more distractors. A new set of development
+    tasks is authored. After a second failure, the founder decides.
+-5. **The order.** Confirmatory tasks are authored only after the parameters are frozen. The pilot's
++6. **The order.** Confirmatory tasks are authored only after the parameters are frozen. The pilot's
+    results are reported in full. This is not "regenerate a favorable test set" (taskbook line
+-   1057): it happens before any confirmatory task exists, on a fixed rule, and never looks at C or
+-   D.
++   1057): it happens before any confirmatory task exists, on a fixed rule, and never looks at C, C\*
++   or D. Its known bias is in §11.
+ 
+ ## 6. Conditions and secondary studies
+ 
+@@ -264,11 +342,10 @@
+ - **One-shot (primary).** The receiver gets the receiver instruction, the task statement and its
+   message, and returns the artifact. If something is missing it may fill the questions field and
+   use the unknown marker.
+-- **Interactive (secondary, deciding receiver only; recommended, §12).**
++- **Interactive (secondary, deciding receiver only, arms A to D; recommended, §12).**
+   - **Turn 1.** The receiver may return the artifact, or up to 3 questions.
+   - **Answers.** A **stand-in sender** answers the questions. It is a model with a frozen prompt,
+-    the full permitted context and the gold answers for missing facts, and it is the same in every
+-    arm.
++    the full permitted context and the answer key (§5.1), and it is the same in every arm.
+   - **Turn 2.** The receiver then returns the artifact.
+   - **Measured:** clarification turns, recovery cost, and the final TCA. Questions about facts the
+     message omitted are told apart from questions about truly missing facts (labeller).
+@@ -289,11 +366,13 @@
+ 
+ ## 7. Randomization and assignment
+ 
+-- **Why an assignment, when every task gets every arm.** The design is within-task: every task is
+-  run in all arms, so the task distributions are matched by construction (taskbook line 804). Each receiver call is a fresh context, so no arm carries over into another
+-  inside a model receiver. The seeded assignment fixes the **order** in which a task's arms are run
+-  and labelled. That balances drift in the model service over the run, and labeller fatigue, across
+-  the arms.
++- **Why an assignment, when every task gets every arm.**
++  - The design is within-task: every task is run in all arms, so the task distributions are matched
++    by construction (taskbook line 804).
++  - Each receiver call is a fresh context, so no arm carries over into another inside a model
++    receiver.
++  - The seeded assignment fixes the **order** in which a task's arms are run and labelled. That
++    balances, across the arms, drift in the model service over the run and labeller fatigue.
+ - **The algorithm** is `vnext_harness.assignment(task_ids, arms, seed)`, algorithm string
+   "sha256-rank, Williams design (vnext_harness 0.1)":
+   - tasks are ranked by SHA-256 of the seed, a salt and the task id, which does not depend on the
+@@ -303,47 +382,61 @@
+   - When the number of tasks is a multiple of the design's rows (4 for 4 arms, 10 for 5), each arm
+     takes each slot equally often, and each ordered pair of arms is adjacent equally often.
+ - **Command:** `python3 -m research.benchmarks.vnext_harness assign --seed SEED --arms A B C D
+-  --tasks T1 ... T40`.
++  --tasks t01 t02 ... t60`.
++  - Task ids must be lowercase slugs. The harness docstring's own example, `--tasks T1 T2 ...`,
++    fails with "items must be slugs or single capital letters" (fresh check P16; §10 item 6).
++  - With C\* the arm list needs a single capital letter for it, for example `E`, because arm ids
++    are single capital letters or slugs.
+ - **Verification** is `vnext_harness.verify_assignment(record, expected_hash=REGISTERED_HASH)`. It
+   recomputes the record from its seed and compares the stored lists and the registered hash.
+   - There is no CLI subcommand for it yet. One should be added and reviewed before registration
+-    (§10).
+-- **The seed** (a choice for the founder, §12). Proposed: the founder chooses the seed and records
+-  it in a dated entry after the confirmatory tasks and gold are frozen and their manifest hash is
+-  registered. Nobody who authored tasks or wrote prompts sees it before then. The assignment hash is
+-  then registered before any sender call.
++    (§10 item 6).
++- **The seed** (a choice for the founder, §12).
++  - The harness accepts 1 to 64 characters from `A-Z a-z 0-9 . _ -` (its `_SEED` pattern).
++  - Proposed: the founder chooses the seed, and records it in a dated entry after the confirmatory
++    tasks and gold are frozen and their manifest hash is registered.
++  - Nobody who authored tasks or wrote prompts sees it before then.
++  - The assignment hash is then registered before any sender call.
+ - **The analysis seed** for the bootstrap is recorded in the same entry.
+ 
+ ## 8. Analysis
+ 
+ - **Unit.** The task. Let y(t, a) be the mean TCA over the R runs of task t in arm a. For each
+   comparison the analysis takes the paired differences y(t, X) − y(t, Y) and their mean.
+-- **Intervals.**
+-  - A paired percentile bootstrap over tasks, with 10,000 resamples.
+-  - Resampling indices come from SHA-256 of (analysis seed, resample number, draw number), so the
+-    interval does not depend on the Python version, as the assignment does not.
+-  - 95% two-sided intervals; 90% intervals for the equivalence test.
+-  - Reported beside them: a paired t interval, and the count of tasks better, equal and worse
+-    (sensitivity).
+-- **Missing data.**
++- **Intervals** (fresh check P15).
++  - The decisions use **paired t intervals** over tasks, which the sample-size reasoning assumes:
++    95% two-sided, and 90% for the equivalence test.
++  - Reported beside them are a paired percentile bootstrap over tasks (10,000 resamples, indices
++    from SHA-256 of the analysis seed, the resample number and the draw number, so it does not
++    depend on the Python version), and the count of tasks better, equal and worse.
++  - If the bootstrap would give a different verdict, both verdicts are reported, and the verdict
++    is marked as **method-sensitive**. The t verdict stands.
++- **Order of the calls** (fresh check P14).
++  - Every sender call and every identity check finishes before the first receiver call.
++  - Every message is then frozen and hashed.
++- **Amendments.**
++  - Allowed only before the first confirmatory **sender** output exists, each one dated and with its
++    reason.
++  - EXP-0044's amendments closed in a similar way, at its first held-out reading (E44:158-159).
++    Here the senders' outputs and B's lengths come first, so the rule closes earlier.
++  - After that, nothing about the primary outcome, the hypotheses, the thresholds or the analysis
++    changes (taskbook line 850).
++- **Missing data** (fresh check P13).
+   - A receiver call that errors or refuses is retried up to 2 times.
+   - A run with no usable artifact after that scores 0 on every check, in the primary analysis.
+-  - A sensitivity analysis leaves out every task with such a run in any arm.
+-  - If more than 10% of an arm's runs have no usable artifact, every comparison with that arm is
++  - A sensitivity analysis leaves out every task with such a run in any arm. H2's "non-inferior"
++    needs it to agree (§4.2).
++  - The data-quality limit is counted per arm and per receiver, over receiver runs. If more than
++    10% of an arm's runs have no usable artifact, every comparison with that arm on that receiver is
+     reported as **"not decided: data quality"**.
++  - Sender failures are counted apart, by §3 and H3's rule in §4.2.
+ - **Model versions.**
+   - Every call records the model id the CLI reports, and the CLI version.
+   - A call answered by another model is re-run once. If it is still another model, the task is
+     reported apart and left out of the primary analysis, with a sensitivity analysis that keeps it.
+-- **Secondary outcomes.** Means per arm with 95% bootstrap intervals, and the same three paired
+-  comparisons. No decisions and no multiplicity correction; they are labelled as secondary.
++- **Secondary outcomes.** Means per arm with 95% intervals, and the same paired comparisons. No
++  decisions and no multiplicity correction; they are labelled as secondary.
+ - **Second receiver.** The same analysis, reported as a replication. It does not decide.
+-- **Amendments.**
+-  - Allowed only before the first confirmatory receiver output is read, each one dated and with its
+-    reason. EXP-0044's amendments closed in the same way, at its first held-out reading
+-    (E44:158-159).
+-  - After that, nothing about the primary outcome, the hypotheses, the thresholds or the analysis
+-    changes (taskbook line 850).
+ - **No interim analysis.** The study stops early only for a safety, budget or authorization reason,
+   as taskbook §15 lists.
+ 
+@@ -363,12 +456,13 @@
+   - `assemble`;
+   - the seeded Williams assignment;
+   - dataset manifests: `dataset_manifest` and `verify_manifest(root, manifest, expected_hash)`.
+-- **CLI.**
++- **CLI.** The commands as the harness docstring gives them. The `assign` example needs lowercase
++  task ids, as in §7.
+ 
+   ```
+   python3 -m research.benchmarks.vnext_harness check SFS.json [--context DIR]
+   python3 -m research.benchmarks.vnext_harness arms SFS.json --task ID --context DIR [--summary FILE]
+-  python3 -m research.benchmarks.vnext_harness assign --seed SEED --arms A B C D --tasks T1 T2 ...
++  python3 -m research.benchmarks.vnext_harness assign --seed SEED --arms A B C D --tasks t01 t02 ...
+   python3 -m research.benchmarks.vnext_harness manifest DIR [--verify MANIFEST.json [--expect HASH]]
+   ```
+ 
+@@ -380,33 +474,43 @@
+ - **Checked by two development checks** by fresh contexts of the same model
+   (`research/review/c05/session05-infra/`, `session05-fixcheck/`). They were not the cycle's
+   independent review, which is due in the review phase.
+-- **Known limits** (session 5's record §6):
+-  - The checks bound what a fact may cite, not what it may claim.
+-  - Model tokens are UNKNOWN in the harness.
+-  - Arm B needs a model call.
+-  - Manifests do not record empty directories.
+-  - Arm D writes each statement on a line of its own.
+-  - The smoke example is tiny: there, arm A had 259 characters against C's 610 and D's 954.
+-- **The hashes to register** are the ones at the registration commit. These may differ after the
+-  review; the table above is today's state, not a registration.
++- **Known limits.**
++  - From session 5's record §6:
++    - The checks bound what a fact may cite, not what it may claim.
++    - Model tokens are UNKNOWN in the harness.
++    - Arm B needs a model call.
++    - Manifests do not record empty directories.
++    - Arm D writes each statement on a line of its own.
++    - The smoke example is tiny: there, arm A had 259 characters against C's 610 and D's 954.
++  - From this proposal's fresh check:
++    - The intent is taken from the SFS (P1).
++    - The docstring's `assign` example fails (P16).
++- **The hashes to register** are the ones at the registration commit. These will differ after the
++  changes of §10 and the review; the table above is today's state, not a registration.
+ 
+ ## 10. What must exist before a confirmatory run (none of it exists yet)
+ 
+ Each item needs tests, an independent review on a clean copy, and its hash in the registration entry.
+ 
+-1. The task schema `tbs.vnext-task/0.1` and its checks; the authoring brief with the difficulty rules
+-   of §5.1; a freeze tool that copies accepted tasks byte for byte.
+-2. The artifact checker: slots, normalisation, required, stale-use and missing-fact checks; uses,
+-   not mentions.
+-3. The selector and summarizer prompts, and the sender driver (the repair turn, the removal record,
+-   the failure rule of §3).
+-4. The receiver instruction and driver for the one-shot and interactive conditions; the stand-in
+-   sender's prompt.
+-5. The labeller brief, for coverage, fidelity, unsupported inference in messages, and the
+-   elicitation matches. Plus the human sampling rule (§12).
+-6. The analysis code: bootstrap indices from SHA-256, every decision rule of §4, the ceiling guard,
+-   the data-quality rule, and an `assign --verify` CLI with `--expect`.
+-7. The registration entry, holding:
++1. **The task.** The task schema `tbs.vnext-task/0.1` and its checks, with the frozen intent; the
++   authoring brief with the difficulty rules of §5.1; a freeze tool that copies accepted tasks byte
++   for byte.
++2. **The artifact checker.** Slots, normalisation, and the required, stale-use and missing-fact
++   checks; uses, not mentions.
++3. **The senders.** The selector and summarizer prompts, and the sender driver: the retries, the
++   removal record, the repair turn and the failure rule of §3. Also the change to `assemble` that
++   takes the task's frozen intent and refuses an SFS whose intent differs (§3, fresh check P1), and
++   the gold-facts SFS for arm C\*.
++4. **The receivers.** The receiver instruction, its output limit, and the driver for the one-shot and
++   interactive conditions; the stand-in sender's prompt.
++5. **The labeller brief.** Coverage, fidelity, unsupported inference in messages, and the elicitation
++   matches; plus the human sampling rule (§12).
++6. **The analysis code and the CLI.**
++   - The analysis code: the t intervals and the SHA-256 bootstrap, every decision rule of §4, the
++     ceiling guard, the data-quality rules and the sensitivity analyses.
++   - An `assign --verify` CLI with `--expect`.
++   - A corrected `assign` example in the harness docstring.
++7. **The registration entry**, holding:
+    - this document's hash once approved;
+    - every hash above;
+    - the dataset and gold manifest hashes, from `vnext_harness manifest`;
+@@ -419,12 +523,24 @@
+ 
+ ## 11. Risks and limits
+ 
++- **C against B measures the pipeline, not selection alone** (§1). C\* gives the selection-only
++  contrast, and it is reported only.
+ - **The SFS check bounds citation, not truth.** A statement can cite a real span and still misstate
+   it. Semantic Fidelity measures that, through a labeller.
++- **No coverage check, no concept graph.** The tested arm C lacks two parts of the proposal's
++  design (§3), so a negative H1 would not show that the full design fails.
+ - **B's limit depends on C.** If the selector over-selects, B gets a larger budget too. H1's
+-  token condition reports whether the lengths really matched.
+-- **Format is visible.** Receivers and labellers can see which format they read; that is the
+-  treatment in D against C, but labellers are only partly blind.
++  length condition, on message words, reports whether the lengths really matched. B's words are
++  checked against a word limit, while tokens are reported apart.
++- **The pilot's ladder adds the very difficulties the SFS design addresses** (changed keys, longer
++  documents, distractors). It is fixed now and applied on A and B alone. Even so, harder tasks of
++  this kind may favour a selector with status words over a free summary. The per-task difficulty
++  features are reported with the results.
++- **The gold mirrors the SFS's structure** (keys, statuses, spans). Authors who write gold in that
++  form may favour the selector, and a labeller may find C's and D's facts easier to match. The
++  labeller's figure is used for every arm, and this risk is reported.
++- **Format is visible.** Receivers and labellers can see which format they read. That is the
++  treatment in D against C, but it means the labellers are only partly blind.
+ - **Same-family models.** If the authors, senders, receivers and labellers are all Claude models,
+   shared style may favour one arm. The human gold review limits this, and the models used are
+   recorded.
+@@ -432,7 +548,7 @@
+   recorded as UNKNOWN (not settable), and R = 3 repeats carry the variability (taskbook line 807:
+   "where supported").
+ - **The calibration can fail.** The confirmatory tasks may still sit at the ceiling. The ceiling
+-  guard then reports "not informative", not a null.
++  guard then reports "not informative" for H1, not a null.
+ - **A refusal-prone domain** can cost a task's rows: on EXP-0044, haiku's comparisons with arms 2
+   and 3S rest on 7 tasks "because H38's rows were refused" (E44:881-882). The pilot should expose
+   such domains.
+@@ -445,40 +561,73 @@
+ 2. Approve or change the decisions in the companion proposal §7. These cover the SFS as the unit of
+    selection; whether the selector sees the message; the vocabularies; who labels; and the linkers
+    as controls only.
+-3. The deciding receiver, the second receiver and the sender model, each by model id.
+-4. n = 40 tasks with R = 3; or 52 (power at SD 0.25); or 44 (Bonferroni over H1 and H3).
+-5. H1's thresholds (above 0, at least +0.05, token ratio at most 1.10); H2's margin 0.05 and token
+-   ratio 0.5; H3's ±0.10 decision margin; the ceiling guard at 0.98; the data-quality limit of 10%.
+-6. Multiplicity: no correction between H1 and H3 (proposed), or Bonferroni.
+-7. The pilot rule (A at least 0.80, B at most 0.90), its ladder, and the 5,000 to 10,000 word band.
+-8. The interactive condition (recommended), the optional arm C\*, and the elicitation study.
+-9. Who reviews the gold; whether every message label is reviewed by a human or a seeded 20% sample
+-   (if the sample's agreement with the model labeller is below 0.90, all are reviewed).
+-10. Who draws the seed, and when (proposed: the founder, after the manifest hash is registered).
++3. The deciding receiver, the second receiver and the sender model, each by model id; the
++   receivers' output limit.
++4. n = 60 tasks with R = 3 and C\* (proposed); 52 without C\*; 64 or 70 under Bonferroni; or 40 (SD
++   0.20).
++5. **The thresholds.**
++   - H1: above 0, at least +0.05, and a message-word ratio of at most 1.10.
++   - H2: the margin of 0.05 and a message-word ratio of 0.5.
++   - H3: the ±0.10 decision margin.
++   - The ceiling guard for H1 at B ≥ 0.95, and no guard for H2 and H3.
++   - The data-quality limits of 10% (receiver runs per arm and receiver; tasks without a valid SFS
++     for H3).
++6. **The analysis rules.**
++   - Multiplicity: no correction between H1 and H3 (proposed), or Bonferroni.
++   - t intervals decide; the bootstrap (10,000 resamples) is reported.
++   - Amendments close at the first confirmatory sender output.
++7. **The tasks.**
++   - The difficulty rules of §5.1 (10 checks, 4 on changed keys, 2 derived, 2 constraints, 1 missing
++     fact, 3 distractors, 5,000 to 10,000 words).
++   - The domain spread: at least 12 families, at most 5 tasks each.
++8. **The pilot.** Its size (8 development tasks), its rule (A at least 0.80, B at most 0.90), its
++   ladder, and the prompt-freeze rule of §5.3.
++9. **The arms.**
++   - The interactive condition (recommended), arm C\* (recommended), and the elicitation study.
++   - B's word-limit rule: C's word count, or the median for a task without a valid SFS.
++   - The sender rules of §3: 2 retries, the removal of failing facts, and one repair turn for the
++     selector.
++10. **Departures from the companion proposal** (fresh check P9, P10).
++    - Elicitation is held fixed by a frozen sender answers document.
++    - Selection has no concept-graph expansion.
++    - No arm has the model-backed coverage check, so cause C3 is not tested. A coverage-checked arm
++      could be added.
++    - Critical Fact Coverage is reported first but does not decide.
++11. **The labels.** Who reviews the gold. Whether every message label is reviewed by a human, or a
++    seeded 20% sample, in which case all are reviewed if the sample's agreement with the model
++    labeller is below 0.90.
++12. **The seed.** Who draws it, and when (proposed: the founder, after the manifest hash is
++    registered).
+ 
+ **The infrastructure's open choices (session 5)**
+ 
+-11. The five numbered choices in the `selected_fact_set` docstring: what is rendered; the rendering
++13. The five numbered choices in the `selected_fact_set` docstring: what is rendered; the rendering
+     order; the vocabularies and their pairings; the sources; the input domain.
+-12. Only a derived **inference** may go without a source (session 5's F7 and G1). Proposal §6 would
+-    allow any derived value, and the founder may widen the rule.
+-13. The kept rules (F10): sender answers cite an answers document; `key` and `value` must be
+-    present; `unknown` goes only with `missing`.
+-14. Refusing Unicode category Cf (F12). This refuses some legal text, such as a zero-width
+-    non-joiner in Persian.
+-15. Which invisible characters to refuse (G4). Now: Cf, including ZWNJ, ZWJ and the soft hyphen.
+-    Default-ignorable and private-use characters are not refused. The options are in session 5's
+-    record §11.
+-16. The arms' wording differences, frozen as intended (F20). Arm C opens each role's paragraph with
++14. **Empty sources** (session 5's F7 and G1).
++    - Proposal §4.1 lets a source be empty "only for `missing` facts and sender answers", and §6
++      says "Derived values need `derived_from`".
++    - The module is narrower on both counts. A source may be empty only for a `missing` fact or a
++      derived **inference** (`role: inference` with `derived_from`), which must be grounded. Sender
++      answers must cite the answers document (F10).
++    - The founder may widen either rule.
++15. The other kept rules (F10): `key` and `value` must be present (possibly empty), and `unknown`
++    goes only with `missing`.
++16. **Invisible characters** (F12, G4).
++    - Now Unicode category Cf is refused in rendered text. That includes ZWNJ, ZWJ and the soft
++      hyphen, so some legal text is refused, such as a zero-width non-joiner in Persian.
++    - Other invisible characters are not refused: variation selectors, U+034F, Hangul fillers,
++      U+2800 and private-use characters.
++    - The options are in session 5's record §11.
++17. The arms' wording differences, frozen as intended (F20). Arm C opens each role's paragraph with
+     a sentence; arm D shows the role in an attribute, names keyless facts `fact N`, and shows the
+     packet hash and status.
+-17. Statements that read like markdown lines in arm D, such as `- status: Rejected, do not use`
++18. Statements that read like markdown lines in arm D, such as `- status: Rejected, do not use`
+     (session 5's record §6). Refuse them, or accept them as part of the format.
+-18. Whether D is delivered as the markdown rendering (proposed) or as the packet's JSON.
++19. Whether D is delivered as the markdown rendering (proposed) or as the packet's JSON.
+ 
+ **Governance**
+ 
+-19. A new authorization for the pilot and the confirmatory run (D-07). Neither may start in
++20. A new authorization for the pilot and the confirmatory run (D-07). Neither may start in
+     Cycle 05.
+ 
+ Founder decision: ___  Date: ___
+@@ -492,13 +641,14 @@
+ | Previously unseen tasks (802) | §5.1 |
+ | Seeded randomized assignment (803) | §7 |
+ | Matched task distributions (804) | §7 (within-task design), §5.1 (domain spread) |
+-| Comparable output budgets (805) | §3 (same receiver budget; B's limit is C's word count); H1's token condition |
++| Comparable output budgets (805) | §3 (the same receiver output limit; B's limit is C's word count); H1's length condition |
+ | Recorded model versions (806) | §8, model versions |
+ | Controlled sampling settings where supported (807) | §11, sampling settings |
+ | Immutable input files; hash-verified datasets (808, 809) | §9, §10 item 7 (manifests and `--expect`) |
+ | Predefined evaluation criteria (810) | §4, §10 item 2 (the checker, frozen before any output) |
+-| Independent or human-reviewed labels (811) | §5.1 (human gold review), §12 item 9 |
++| Independent or human-reviewed labels (811) | §5.1 (human gold review), §12 item 11 |
+ | Uncertainty estimates (812) | §8 |
++| Identical task definitions across arms (814) | §3 (what is the same in every arm) |
+ | No ceiling effect; difficult, realistic tasks (816, 818) | §2, §5.1 (difficulty rules), §5.3 (pilot), §4.2 (ceiling guard) |
+ | The metrics (824 to 834), with variance or intervals (836) | §4.1, §4.3, §8 |
+ | Hypothesis (842) | §4.2 |

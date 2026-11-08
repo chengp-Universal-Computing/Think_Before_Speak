@@ -1,0 +1,30 @@
+builder: /tmp/claude-501/c05rev-ledger/tree/research/experiments/exp_0050_reconcile.py
+A1 reconciliation.json rerun vs committed: 5 differences
+    /experiment_calls/tally/experiments/EXP-0051: only in rerun
+    /experiment_calls/tally/total/calls: rerun 2610 != committed 2605
+    /experiment_calls/tally/total/cost_usd: rerun 36.129561210000006 != committed 35.78032283
+    /experiment_calls/tally/total/input_tokens: rerun 11127785 != committed 10725988
+    /experiment_calls/tally/total/output_tokens: rerun 7086840 != committed 7081278
+A2 reconstructed jsonl sha256 rerun e0e27b5f44b8e685 committed e0e27b5f44b8e685 equal True
+A3 rerun: ledger 1,631,887,489 reconstructed 2,743,426,123 missed 1,111,538,634 (40.5%) agree 66 conflict [38] unknown [] cut-off 1 USD 1273.68
+   cycle 1 (1 to 24): ledger 277,018,043 reconstructed 319,487,693 missed 13.3% USD 215.5
+   cycle 2 (25 to 40): ledger 269,916,810 reconstructed 648,075,917 missed 58.4% USD 321.38
+   cycle 3 (41 to 54): ledger 521,599,441 reconstructed 1,137,499,442 missed 54.1% USD 455.69
+   cycle 4 (55 to 67): ledger 563,353,195 reconstructed 638,363,071 missed 11.8% USD 281.11
+A4 committed jsonl reduced by the ledger code: total 2,743,426,123 complete True invocations 201 usage {'input_tokens': 25394, 'output_tokens': 23645480, 'cache_creation_input_tokens': 40549337, 'cache_read_input_tokens': 2679205912} cache_read share 97.7% cost 1273.68
+   events by (kind, scope, in_parent_count): {('session', 'self', False): 67, ('subagent', 'self', True): 134}
+A5 experiment calls total: {'calls': 2610, 'input_tokens': 11127785, 'output_tokens': 7086840, 'cost_usd': 36.129561210000006} | tally keys: ['experiments', 'smoke', 'total']
+A6 outside the runner: [('3438583c', 0, 0), ('eff12c87', 1, 21840), ('afa35d5c', 1, 21850)]
+B0 session 38: ledger 15,640,729 main 15,640,729 subagents 16,435,837 files 2 cost_state 31733229 transcripts 32,076,566 cs_usd 13.649000399999998 ledger_usd 13.649000399999998
+B0 session 65: ledger 46,990,091 main 46,990,091 subagents 5,179,017 files 3 cost_state 52169108 transcripts 52,169,108 cs_usd 21.083367999999993 ledger_usd 21.083367999999993
+B0 session 66: ledger 32,494,246 main 32,494,246 subagents 7,876,927 files 3 cost_state 40371173 transcripts 40,371,173 cs_usd 17.525665800000006 ledger_usd 17.525665800000006
+B0 session 67: ledger 28,935,842 main 28,935,842 subagents 5,359,923 files 4 cost_state 34295765 transcripts 34,295,765 cs_usd 15.396193400000003 ledger_usd 15.396193400000003
+B1 sessions 67: session ids match state files 67; file lists match 67; all file sha256 match 67; cost state matches record 67; one ledger row with the recorded tokens 67; transcripts == cost state (agree) 66
+B2 mismatches: 0
+B3 my sums: ledger 1,631,887,489 main 2,422,466,654 subagents 320,959,469 main-minus-ledger (earlier segments) 790,579,165 fields(in,out,cw,cr) [25394, 23645480, 40549337, 2679205912] total 2,743,426,123; sessions with result_index>0: 19
+B4 sessions 1-64: ledger 1,523,467,310 reconstructed 2,616,590,077 cost state 2,616,246,740; sessions 55-64 reconstructed 511,527,025
+B5 session 38 subagent last message: {'input_tokens': 2, 'output_tokens': 8, 'cache_creation_input_tokens': 3279, 'cache_read_input_tokens': 340048} stop_reason None timestamp 2026-11-04T05:13:21.457Z
+B6 live 04a12e28: transcript lines 23, assistant messages with usage 1, tokens 0, subagent dir exists False
+B6 live 15165981: transcript lines 23, assistant messages with usage 1, tokens 0, subagent dir exists False
+python3 research/review/c05/ledger/reproduce_exp0050.py  9.99s user 1.06s system 96% cpu 11.416 total
+exit=0

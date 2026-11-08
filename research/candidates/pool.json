@@ -127,7 +127,7 @@
     "sha256": "6a908ca13fc337e4448c5e0b51a0739fad0f68fd6038994aef4fd9e66e4e7f2d",
     "note": "linker v1, frozen and pinned by EXP-0034; v2 imports its masking, tokens, joins, labels and Entry, and its compile function is tbs/candidates/packet02_linker_v2.py (91718f184b4b...), since tbs.packet02.compile_message calls v1"
    },
-   "status": "preregistered",
+   "status": "rejected",
    "history": [
     {
      "status": "built",
@@ -158,11 +158,24 @@
      "at": "2026-11-04T20:54:25Z",
      "evidence": ["research/experiments/EXP-0044-cross-context-v3-preregistration.md", "research/review/records/REV-0009.json"],
      "note": "session 58: EXP-0044's one addendum (its Amendment 4, written from 20:53:37Z; the record's sha256 at 20:54:25Z was 22c81f24fe3c...) states this file's sha256 (1b2dfc92bc38...), its compile function's (91718f184b4b...) and EXP-0045 section 1's size bound, quoted unchanged, before any EXP-0044 model call and before the 02:30:00Z cut-off. Arms 3L2 and 3S2 run with this linker as frozen (P23: never replaced). The driver reads the expected sha256 from this step (P12)."
+    },
+    {
+     "status": "scored",
+     "at": "2026-11-06T05:45:15Z",
+     "evidence": ["research/experiments/EXP-0044-cross-context-v3-preregistration.md", "research/experiments/EXP-0044/analysis_heldout.json", "research/candidates/AUDIT-0001-linker-v2.md"],
+     "note": "Cycle 05 correction (AUDIT-0001), recorded 2026-11-06: the step this entry's next named for after Q9. EXP-0044 decided Q9 in runner session 63 (2026-11-05, d550233): not better by the registered rule. Conditions 1 and 2 hold (success 0.597 against 0.287, no task worse); condition 3 fails (39,028 against 25,435 rendered characters, ratio 1.534 above the 1.25 bound); condition 4 fails (26 forbidden matches against 14). No session took this step at the time (reports/CYCLE_04.md lines 166-168). EXP-0044's results, thresholds and files are unchanged."
+    },
+    {
+     "status": "rejected",
+     "at": "2026-11-06T05:45:15Z",
+     "evidence": ["governance/FOUNDER_DECISIONS_C05.md", "docs/directives/v3.1-cycle05.md", "research/candidates/AUDIT-0001-linker-v2.md"],
+     "note": "REJECTED FOR PROMOTION: the founder's decision D-03 (Cycle 05 taskbook v3.1, recorded in governance/FOUNDER_DECISIONS_C05.md). The code, its freeze (EXP-0045), REV-0008, REV-0009 and EXP-0044's measurements are kept; nothing is deleted. Nothing follows a rejected step: a linker v3 would be a new candidate with new, independently specified criteria."
     }
    ],
    "next": [
     "done in session 58: REV-0009's first run passed (batch_passed at 20:51:38Z), and EXP-0044's one addendum (Amendment 4) stated this hash and the size bound (preregistered at 20:54:25Z); next, EXP-0044's driver runs arms 3L2 and 3S2 with this file, then the pool step scored once Q9 is decided",
-    "linker v2.1 as a new file (control this one), from REV-0008: no possessive cut, or one the docstring states and that keeps the noun after the possessive in the head (F1); end the head before a verb and do not let a tail that is not a source phrase cover a concept named whole (F2, F11); cut before a name only when the word after it is a verb, not a participle inside a name (F3); prefer the concept that matches the head's last word when two concepts match disjoint words (F4); read a reference followed by a source tail as a linked head (F5); sort tied keys safely (F6); 'led' and 'fed' (F7); score each distinct head once (F8); domain-neutral docstring examples (F9, F10). It needs its own review and batch, and EXP-0044 takes one linker only"
+    "linker v2.1 as a new file (control this one), from REV-0008: no possessive cut, or one the docstring states and that keeps the noun after the possessive in the head (F1); end the head before a verb and do not let a tail that is not a source phrase cover a concept named whole (F2, F11); cut before a name only when the word after it is a verb, not a participle inside a name (F3); prefer the concept that matches the head's last word when two concepts match disjoint words (F4); read a reference followed by a source tail as a linked head (F5); sort tied keys safely (F6); 'led' and 'fed' (F7); score each distinct head once (F8); domain-neutral docstring examples (F9, F10). It needs its own review and batch, and EXP-0044 takes one linker only",
+    "Cycle 05 (2026-11-06): scored, then rejected for promotion by the founder (D-03; AUDIT-0001). Nothing follows a rejected step; the items above are history."
    ]
   },
   {
@@ -263,7 +276,8 @@
     "done in session 48: REV-0007's held-back batch passed (EXP-0041)",
     "done in session 49: EXP-0042 ran and was scored (Q7, Q7s, Q8, Q8s yes and deciding, final)",
     "PROPOSED FOR PROMOTION (owner approval needed; a promoted step needs an owner approval reference): values 0.2 as the rendering that receivers get, by EXP-0042's rule (Q7 and Q7s yes and deciding in a final analysis). The owner may prefer to wait for values 0.3 (REV-0006's fixes) and promote that once it passes the same batch rule and a receiver check",
-    "values 0.3 as a new file (control: 0.2), from REV-0006's findings and REV-0007's misses and leaks once its batch has run: write a marked attribute key, and every value written as JSON, with the characters of Unicode categories Cc, Cf, Zl and Zp escaped, so no line separator splits the line (F1, high); find a line's first character skipping every whitespace and format character before deciding to escape a leading # (F2); compare keys with the reserved words after NFKC, as names are (F9); do not count the bracketed source [message] of a mention or intent line as the label of a concept whose id is message (F3); label a heading whose name, normalised, equals another carried concept's label or a reference target in a kept text, in pinned mode too (F10); reserve the key attributes (F4); write a clarified question as JSON when it holds -> or a line break (F5, the control's too); escape a leading code fence and a setext underline line as # is escaped (F6); remove default-ignorable marks (variation selectors, combining grapheme joiner) in item 6c's comparison (F7); label a heading whose name is empty once format characters are removed (F8)"
+    "values 0.3 as a new file (control: 0.2), from REV-0006's findings and REV-0007's misses and leaks once its batch has run: write a marked attribute key, and every value written as JSON, with the characters of Unicode categories Cc, Cf, Zl and Zp escaped, so no line separator splits the line (F1, high); find a line's first character skipping every whitespace and format character before deciding to escape a leading # (F2); compare keys with the reserved words after NFKC, as names are (F9); do not count the bracketed source [message] of a mention or intent line as the label of a concept whose id is message (F3); label a heading whose name, normalised, equals another carried concept's label or a reference target in a kept text, in pinned mode too (F10); reserve the key attributes (F4); write a clarified question as JSON when it holds -> or a line break (F5, the control's too); escape a leading code fence and a setext underline line as # is escaped (F6); remove default-ignorable marks (variation selectors, combining grapheme joiner) in item 6c's comparison (F7); label a heading whose name is empty once format characters are removed (F8)",
+    "Cycle 05 (2026-11-06; AUDIT-0002): the founder's decision D-02 (Cycle 05 taskbook v3.1 section 1, recorded in governance/FOUNDER_DECISIONS_C05.md) answers the promotion proposal above (first written in 1581a0f): values 0.2 is NOT APPROVED FOR PROMOTION. Its file, its history and the results of EXP-0040, EXP-0041, EXP-0042 and EXP-0046 stay as historical evidence. REV-0006 F1 is fixed only in a separate candidate, values 0.3 (branch candidate/values-0.3-f1, EXP-0049), which is not promoted either; promoting any values rendering needs an independent review and a separate human decision. No status step is added: D-02 freezes promotion, it does not reject or retire the candidate, so the status stays scored. The items above are history."
    ]
   },
   {

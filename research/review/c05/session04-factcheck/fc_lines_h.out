@@ -1,0 +1,302 @@
+=== governance/PIN_PROPOSAL_C05.md (clean, 434 lines)
+--- 390-600
+390: 
+391: **Gates on the package's own commit.** On `2cd8e19`, the commit that added this package,
+392: `python3 -m gates check` passed all five gates (`unit_tests`: 1,385 tests, OK, 1 skipped;
+393: `benchmark_non_regression`: F1 0.9388, equal to the champion; 3 min 59 s). On a clean tree `check`
+394: scans no file for secrets or size, so those two gate functions were also run directly on the five
+395: added files; both passed. Later commits of this package change only its text.
+396: 
+397: ---
+398: 
+399: ## Addendum, 2026-11-06: status at `bf3ad7f` (added by runner session 3; the text above, written at `85dbf86`, is unchanged)
+400: 
+401: **Status: PENDING.** No human decision is recorded in `governance/FOUNDER_DECISIONS_C05.md`. Nothing
+402: here is approved, and the pin has not been run.
+403: 
+404: **Why this addendum.** The independent governance review (`research/review/c05/governance/REVIEW.md`,
+405: F1) found that §2 and the loophole table describe runner v1 as it was at `85dbf86`; runner v2 at
+406: `bf3ad7f` changed several of the cited lines. The sandbox review (`research/review/c05/sandbox/REVIEW.md`)
+407: then found new ways around the mitigations runner v2 added. Below is each loophole's status at
+408: `bf3ad7f`. `gates/`, `research/pool.py` and `research/frozen.py` are unchanged between `85dbf86` and
+409: `bf3ad7f` (`git diff --stat 85dbf86 bf3ad7f -- gates/ research/pool.py research/frozen.py` printed
+410: nothing), so their line references above still hold.
+411: 
+412: | Loophole | Status at `bf3ad7f` | Evidence |
+413: |---|---|---|
+414: | L1 `pin` guarded only by `TBS_RUNNER_CHILD` | **Open in the gates code.** For the agent's own commands the OS sandbox denies writes to `gates/` (so a pin cannot write the manifest) and a deny rule refuses `python3 -m gates pin`; code the runner runs unsandboxed while gating could still run the pin code | sandbox review S2 (EPERM in all 5 protected directories) and F2 |
+415: | L2 agent `python3` can write protected paths and run git through `subprocess` | **Closed for the agent's own commands** by the OS sandbox (no writes to protected paths, no network); **reopened after the session** by sandbox F2: the gates run agent-written tests and `tbs/` code unsandboxed with the runner's privileges | sandbox review S2, F2 |
+416: | L3 `gates check` passes no expected manifest hash | **Open for a manual `python3 -m gates check`** (unchanged gates code). The runner's own gating passes the trusted hash, which it re-derives from git at the recorded trusted commit (`orchestrator/runner.py:379-381`, `:427-436`, recorded at init `:293-294`) | read by session 3 |
+417: | L4 the runner imports gate code from the working tree | **Closed as written**: the runner runs the gates in a separate process from a snapshot of the trusted commit and refuses gate code that did not load from it (`runner.py:84-92`, `:903-919`). **A variant is open**: the snippet runs `import json` before it puts the snapshot on `sys.path`, with `cwd` the repository and without `-I`, so a root-level `json.py` forges every gate (sandbox F1, reproduced by session 3); and a planted `.pyc` in a writable `__pycache__` folder passes integrity (sandbox F3). The inventory's G5 proposed the snapshot *with* `python3 -I`; runner v2 implemented it without | `research/experiments/C05/session03/verify_sandbox_F1_F3.out` |
+418: | L5 the trusted hash lives in agent-writable state | **Closed for the agent's own commands**: the runner's state is `orchestrator/state/runner/`, which the sandbox makes read-only for agents, and the runner re-derives the hash from git before gating (`_check_trust`, `runner.py:427-436`). Code run unsandboxed while gating could still write it (sandbox F2) | read by session 3 |
+419: | L6 the frozen registry is checked only by an unpinned test | **Open** (unchanged code) | governance review G6, F5 |
+420: | L7 the champion file is in the tree | **Closed for the agent's own commands** (the sandbox denies writes to `orchestrator/checkpoints/`); open to code run while gating (sandbox F2) | `runner.py:204`, `:376-377` |
+421: | L8 a protected file missing at pin time pins as `null` | **Open** (unchanged code) | |
+422: | L9 the pool's `promoted` step accepts any approval text | **Open**: the governance review's F5 shows `research.pool check` still passes when linker v2's rejection is removed or replaced by `promoted` | governance review F5 |
+423: | L10 `unit_tests` runs whatever is in `tests/` | **Open, and wider than stated**: the gate also passes on exit status alone, so `os._exit(0)` in `tests/__init__.py` passes it with no tests run (sandbox F4), and the tests run unsandboxed (F2) | sandbox review F2, F4 |
+424: 
+425: **M1 to M4 at `bf3ad7f`.** M1 (trusted snapshot) and M2 (manifest compared at a recorded trusted
+426: commit) are implemented in runner v2 for the runner's gating, with the gaps in L4 above. M3 (an OS
+427: sandbox for the agent's commands) is implemented and held in every live probe (sandbox review S2),
+428: but covers only the agent's own commands, not the code the runner runs for it (F2). M4's premise is
+429: qualified by governance F4: the manifest's commit `a962713` carries an SSH signature by a key git
+430: cannot verify here, so a signature alone does not show who made a pin commit; the founder has to
+431: name the key (for example in an allowed-signers file) for M4 to work. The inventory's G1 to G9 are
+432: not re-assessed here.
+433: 
+434: The fixes are runner and gate changes and need the founder: `research/proposals/runner_patches/README.md`.
+
+=== governance/PROTOCOL_D1_D8_REVIEW.md (clean, 616 lines)
+--- 1-15
+1: # Protocol review package: open decisions D1 to D8 and the spec's other draft choices
+2: 
+3: - **What this is.** A review package for the founder, prepared in Cycle 05 by an attended Claude
+4:   Code session (worktree branch `c05/governance`, based on `85dbf86`, 2026-11-06). It explains
+5:   each open decision of `docs/protocol/tbs-0.2.md` (draft 7) and **recommends** an answer.
+6: - **What it is not.** It decides nothing. Every "Recommendation" below is a proposal. Under
+7:   `governance/FOUNDER_DECISIONS_C05.md` the draft defaults stay **proposed** until the founder
+8:   records a decision there; implementing, testing or reviewing a default does not approve it.
+9: - **How to use it.** Each item ends with a line for the founder: `Founder decision: ___  Date: ___`.
+10:   Filling it in here is a convenience; the decision counts once it is recorded in
+11:   `governance/FOUNDER_DECISIONS_C05.md` (its section "How a human decision gets recorded").
+12: - **Quotes** are verbatim, marked `> "…" — path:line`. A `[…]` inside a quote joins two exact
+13:   pieces of the cited lines. They were checked against the files at `85dbf86` (see the end).
+14: - **Abbreviations.** "spec" is `docs/protocol/tbs-0.2.md`; "ADR-0004" is
+15:   `research/decisions/ADR-0004-cycle2-plan.md`.
+--- 596-700
+596: splitting a quote into pieces that must appear in order, `\"` read as `"`). The line numbers in
+597: tables and prose were read from the same tree. Nothing in this file was produced by running a
+598: model on the protocol.
+599: 
+600: ---
+601: 
+602: ## Addendum, 2026-11-06 (added by runner session 3; the text above is unchanged)
+603: 
+604: **Status: PENDING.** No human decision is recorded in `governance/FOUNDER_DECISIONS_C05.md` on any of
+605: D1 to D8 or draft 7's choices; every recommendation above is a proposal.
+606: 
+607: The independent governance review found all 33 quotes verbatim and all six fields present (G1 PASS,
+608: `research/review/c05/governance/REVIEW.md`). Its finding F3: the "Original wording" of D5 and D8
+609: leaves out parts of their rows without marking the cut (D5 quotes 492 of 873 characters, and the
+610: omitted part holds the draft's stated reasons; D8 leaves out 162 of 766). The full rows, copied from
+611: `docs/protocol/tbs-0.2.md` lines 1041 and 1044 at `bf3ad7f` by session 3:
+612: 
+613: ```text
+614: | D5 | How a message written in prose gets references: sender-side linking or a deterministic mention linker (ADR-0004 section 5) | Not decided; it has to be decided before the cross-context benchmark is registered. Draft 1 recommends, pending the owner, a deterministic mention linker over concept names and D7 aliases. The CLI and the extension would offer its matches for the sender to accept as `[[id]]`, so sender-side linking becomes a UI on the linker's output. Reasons: the linker runs without a model, which is the property ADR-0004 section 5 names as TBS's distinct contribution (only the gold labels need labellers); and the measure is then the linker itself, not how diligent a sender is. Draft 3 specifies the rule as §3.4 (linker v1): case, word boundaries, plurals and which definite descriptions count as unresolved. EXP-0024 registered it as provisional. |
+615: | D8 | Where a packet carries the linker's questions about its message (§3.4 rule 9). §9's `open_questions` are derived from concepts, and an unresolved mention in the intent belongs to no concept. Found in draft 3, while EXP-0024's arm 3L was designed. | Not decided. Proposal: a hashed packet field `mentions`, which holds the linker's `ambiguous` and `unresolved` entries over the intent as `{kind, text, candidates}`. A non-empty `mentions` makes the packet `needs_clarification`. Receivers recompute it only if they hold the same workspace, so it is a sender claim, like `notes`. **Draft 4 implements this proposal as the draft default** (§9, packet choice 4), because EXP-0024's arm 3L needs a place for these questions. The owner may still choose otherwise. |
+616: ```
+
+=== reports/CYCLE_05_STABILIZATION.md (clean, 269 lines)
+--- 180-262
+180: | 06:44:05 | the failure pause ended; session 3, the cycle's first working session, started (limit 90 min) |
+181: 
+182: - **Recorded pauses:** 300 s (06:28:33 to 06:33:33) and 600 s (06:34:05 to 06:44:05), both
+183:   `session_failure`. The 133 s between the stop and the relaunch fall inside the second. No working
+184:   session ran from 06:28:01 to 06:44:05 (16 min 4 s of the window); the window is not extended.
+185: - **Commits `da8aa56` and `bf3ad7f`** each add one row to `orchestrator/token_ledger/ledger-run-28617b6b.jsonl`
+186:   and two to `usage-run-28617b6b.jsonl`, and nothing else. Their titles ("Cycle 5 session N: verified
+187:   progress") are the runner's default title for a session that wrote no `commit_message.txt`. For a
+188:   session that failed in 2 s that title is misleading: a runner defect for the founder (proposed
+189:   patch under `research/proposals/runner_patches/`).
+190: - **Cause**, as diagnosed by the preflight session (its handoff; this session did not re-check it): a
+191:   Claude CLI started by launchd in the GUI domain saw no valid login, while one started from the
+192:   owner's SSH session did. The launchd job was removed at the relaunch, so the runner now runs as a
+193:   detached process with no automatic restart; it survives an SSH disconnect but not a reboot or a
+194:   logout. For future runs under launchd, the login has to be provided to that context
+195:   (`claude setup-token` and CLAUDE_CODE_OAUTH_TOKEN in the job's environment, kept out of agent
+196:   sandboxes, or a fresh `claude auth login` in the GUI session): **PENDING the founder**.
+197: - **The pid.** `launch.json` has no pid field (the Supervisor row above expected one). The relaunched
+198:   runner's lock file `orchestrator/state/runner/runner.lock` holds `79943`; this session could not
+199:   confirm the process behind it, because the sandbox refuses `ps`.
+200: 
+201: 
+202: ## Acceptance matrix
+203: 
+204: Status **at launch**, from the preflight evidence. "Review pending" means no independent Reviewer has
+205: checked that evidence yet; the unattended cycle's review phase does that, and its last session
+206: completes this matrix.
+207: 
+208: | Gate | Evidence | Outcome at launch |
+209: |---|---|---|
+210: | G01 Historical Integrity | refs verified (`research/experiments/C05/preflight_git.txt`); `git diff --name-status dde1634 HEAD` changes no historical record: only code, `CLAUDE.md`, the runner README, the pool (append-only), one driver test, the EXP-0038 drill's imports (re-pointed to the byte-identical v1 control) and `extension/INSTALL.md`'s status lines (marked Cycle 05) | PASS (deterministic check; review pending) |
+211: | G02 Ledger | `tests/test_usage_ledger.py` (29) and the fail-closed runner tests; EXP-0050 reconstruction (66 of 67 sessions agree across two sources; session 38 explained) | PASS (tests); review pending |
+212: | G03 Runner Recovery | real SIGKILL exercise, 14 of 14 verdicts on the final code; in-process drill at 5 kill points | PASS; review pending |
+213: | G04 GitHub Delivery | the exercise's final-push failure, bounded retries and later verified delivery; every push read back with `ls-remote` | PASS; review pending |
+214: | G05 Values F1 | pre-fix reproduction; 31 regression and adversarial tests; independent review PASS | PASS (fixed in values 0.3; not promoted) |
+215: | G06 JavaScript | Node.js v24.22.2 and jsc: parity 415/415 | PASS |
+216: | G07 Browser Extension | Chrome 156, headless, driven over the DevTools pipe: 7 of 7 smoke steps; a physical toolbar click, the real shortcut, chat sites and other browsers not tested | PASS for the automated steps; the rest UNKNOWN |
+217: | G08 Trusted Evaluation | gates run from the trusted commit's snapshot; negative controls (a rewritten and re-pinned gate fails, a tampered trusted hash is replaced from git); sandbox probe 20 of 20 | PASS; review pending |
+218: | G09 Governance | no human decision recorded on the pin, D1 to D8, the plans or any promotion | PENDING |
+219: | G10 Research Readiness | the preregistration is an objective of the unattended cycle | UNKNOWN |
+220: 
+221: The founder's open decisions: the gate pin (`governance/PIN_PROPOSAL_C05.md`); D1 to D8 and draft
+222: 7's choices (`governance/PROTOCOL_D1_D8_REVIEW.md`); ADR-0004 to ADR-0006; values 0.3's frozen P1
+223: question and any promotion (`reports/VALUES_02_SECURITY_REVIEW.md` §9); whether to delete the crash
+224: dump the test Chrome uploaded (`reports/JS_BROWSER_VALIDATION.md`).
+225: 
+226: ## Work log (unattended cycle)
+227: 
+228: - **Sessions 1 and 2** (06:28:30Z to 06:39:35Z): failed authentication; no work (§ Launch incident).
+229: - **Session 3** (from 06:44:05Z): objective 1, the independent reviews of the preflight deliverables.
+230:   Six fresh Reviewers on clean copies, briefs hashed before they started (06:50:42Z and 06:59:42Z):
+231:   ledger, runner, sandbox and trusted gates, JavaScript and browser, governance and Linker v2, and a
+232:   values 0.3 follow-up. All six reported between 07:04Z and 07:16Z. Outcomes and findings:
+233:   `reports/INDEPENDENT_REVIEW_C05.md`; the session's commands and checks:
+234:   `research/experiments/C05/session03/README.md`; runner patch proposals and the index of defects for
+235:   the founder: `research/proposals/runner_patches/README.md`.
+236: 
+237: ## Acceptance matrix after the independent reviews (session 3, 2026-11-06, about 07:20Z)
+238: 
+239: The matrix above is the status at launch and stays as it was. This one adds the outcomes of the
+240: reviews (`reports/INDEPENDENT_REVIEW_C05.md`); the cycle's last session completes it.
+241: 
+242: | Gate | Evidence now | Outcome now |
+243: |---|---|---|
+244: | G01 Historical Integrity | the launch check; the governance review confirmed `pool.json` changed append-only and no EXP-0044 or EXP-0045 file changed since `dde1634` (its G4); the other historical records were not re-reviewed | PASS (deterministic check; partly reviewed) |
+245: | G02 Ledger | review FAIL: one high finding (ledger F4: a lineage-span report hides open or later resumes, so fail-closed breaks for that form); EXP-0050 reproduces byte for byte; no current caller writes the broken form, so this run and EXP-0050 are unaffected | **FAIL** |
+246: | G03 Runner Recovery | review FAIL: paused time is counted twice when an outage overlaps a backoff pause (runner F5, high; reproduced by session 3); R4's reattach has no test (F6); the real SIGKILL exercise refuses to run inside a runner session, so it was not reproduced (U3 UNKNOWN) | **FAIL** |
+247: | G04 GitHub Delivery | review U4 PASS for the branch (failed final push recorded, bounded retries, no rewritten commits, `ls-remote` verification); live pushes verified at 06:34:03Z and 06:39:35Z; the tag retry is untested (runner F7) | PASS (branch); tag retry UNKNOWN |
+248: | G05 Values F1 | the fix: pre-launch review PASS, follow-up V5 PASS (31 tests, three new mutants caught); the records: follow-up UNKNOWN (three findings without a disposition; the protocol defines no valid input domain) | PASS for the fix (not promoted); records UNKNOWN |
+249: | G06 JavaScript | independently reproduced: Node.js v24.22.2 and jsc, parity 415/415 (js-browser J1, J2); the fixture misses 5 of 8 mutants (F1, medium) | PASS |
+250: | G07 Browser Extension | the headless Chrome 156 record reviewed (J5a PASS: a real browser, 7 of 7 steps, with the approximations listed); the re-run was blocked by the sandbox (J5b UNKNOWN); a physical toolbar click, the real shortcut, chat sites and other browsers never tested | PASS for the automated headless steps (not reproduced); the rest UNKNOWN |
+251: | G08 Trusted Evaluation | review FAIL: a root-level `json.py` or a planted `.pyc` can forge the trusted gates, and gating runs agent-written code unsandboxed (sandbox F1 to F3, high; F1 and F2 reproduced by session 3). No planted file found in the working tree at 07:18Z. The governance review passed the pin proposal's hashes and description | **FAIL** |
+252: | G09 Governance | no human decision recorded on the pin, D1 to D8, the plans or any promotion | PENDING |
+253: | G10 Research Readiness | the preregistration is not written yet (objective 4) | UNKNOWN |
+254: 
+255: **Founder's open decisions added by the reviews** (all PENDING; the earlier list above still holds):
+256: the runner, ledger and trusted-gate fixes (index with proposed fixes and patch P01:
+257: `research/proposals/runner_patches/README.md`); how a pin commit is to be authenticated, since the
+258: manifest's commit carries an SSH signature git cannot verify (governance F4); whether the pool gets an
+259: append-only check inside the pinned gates (governance F5); the protocol's valid input domain for keys
+260: and values, which taskbook §5 requires and `docs/protocol/tbs-0.2.md` does not define (values
+261: follow-up F2); Chrome's crash-folder upload setting before any further browser test (js-browser F7);
+262: and the login for any future launchd run (§ Launch incident).
+
+=== research/review/c05/session03-factcheck/FINDINGS.md (clean, 60 lines)
+--- 1-60
+1: # Fact-check of session 3's review summary and addenda: findings
+2: 
+3: Saved by runner session 3 from the checker's final reply (2026-11-06, about 07:38Z; 373,967 ms, 24
+4: tool uses, 159,328 tokens as the Agent tool reported them). The checker could not write this file
+5: itself: its Write call was refused ("Subagents should return findings as text") and it did not try
+6: another way. The text below is its reply's findings, copied without change of substance.
+7: 
+8: **Scope.** About 230 statements checked (numbers, times, `path:line` references, quotes, outcomes,
+9: severities) across `reports/INDEPENDENT_REVIEW_C05.md`, the seven addenda and the three cycle-report
+10: sections. None reads as a founder approval; every addendum only adds lines (git diff shows 0 lines
+11: deleted). **Not checked:** source code at the cited `runner.py` and `usage_ledger.py` lines (except
+12: `runner.py:906-910`), the contents of P01 and `runner_patches/README.md`, the governance G2-G6 figures
+13: beyond the Reviewer's rows, values V1 in detail, and the 06:51Z to 07:16Z review window (only from
+14: file times).
+15: 
+16: **K1.** `reports/INDEPENDENT_REVIEW_C05.md:16-18`: "None of the defects was found to have affected
+17: this run's results". Source: runner F3 happened live (sessions 1 and 2 committed and pushed as
+18: "verified progress", `research/review/c05/runner/REVIEW.md:11-12`, `:50` U6 FAIL, `:72-77`), and runner
+19: F4 too (the first pause was recorded over gating time, `:88-92`). Correction: "None of the high
+20: findings was found to have affected this run's results ...; runner F3 and F4 did occur live."
+21: 
+22: **K2.** `INDEPENDENT_REVIEW_C05.md:79-80`: deleting the `started` event "leaves every test passing".
+23: Source: `research/review/c05/ledger/mutants.out:33` "SURVIVED M13 ... Ran 31 tests ... OK"; ledger
+24: `REVIEW.md:129-132`: only the ledger tests and FailClosedUsage were run, the rest rests on a grep.
+25: Correction: "leaves the 31 ledger and fail-closed tests passing; no other test reads the runner's
+26: open items (grep)".
+27: 
+28: **K3.** `INDEPENDENT_REVIEW_C05.md:193-195`: places sandbox F5's figures (622,950 tokens, 05:57Z, USD
+29: 0.23) in `reports/TOKEN_LEDGER_AUDIT.md`. Source: `sandbox/REVIEW.md:113-118` and `:181` cite
+30: `RUNNER_RECOVERY_AUDIT.md:103-104` and `EXP-0051-runner-recovery.md:84,92-93`; a grep of
+31: `TOKEN_LEDGER_AUDIT.md` finds none of these figures. Correction: replace `reports/TOKEN_LEDGER_AUDIT.md`
+32: with `research/experiments/EXP-0051-runner-recovery.md`.
+33: 
+34: **K4.** `INDEPENDENT_REVIEW_C05.md:197`: ledger F8 is "the same mismatch". Source: ledger F8's
+35: figures come from the 05:07:48Z run (`ledger/REVIEW.md:152-156`); sandbox F5's from the 05:57Z run
+36: (`sandbox/REVIEW.md:119-123`). Correction: "a mismatch of the same kind; its figures come from the
+37: 05:07Z probe run".
+38: 
+39: **K5.** `reports/TOKEN_LEDGER_AUDIT.md:171`: "the sandbox Reviewer's F5 says the same". Source:
+40: sandbox F5 does not cover this report's lines 29-31 (citations as K3). Correction: delete the clause,
+41: or "a similar mismatch in RUNNER_RECOVERY_AUDIT.md".
+42: 
+43: **K6.** `reports/RUNNER_RECOVERY_AUDIT.md:180-182`: the earlier-run figures are in EXP-0051 at "lines
+44: 40, 73, 84 and 92". Source: runner F1 also cites line 67, "At 05:58:41Z" (`runner/REVIEW.md:56-59`);
+45: the file records `remote_made_unwritable_at` 06:08:06Z (`record_figures_check.out`). Correction: add
+46: "line 67: 05:58:41Z (file: 06:08:06Z)".
+47: 
+48: **K7.** `reports/RUNNER_RECOVERY_AUDIT.md:167`: "§6 'Remaining limitations' is incomplete". Source: the
+49: sandbox finding concerns §4's "Remaining limits", lines 113-116, which say "the gates ... are the
+50: control" (`sandbox/REVIEW.md:184`). Correction: "§4's 'Remaining limits' (lines 113-116) is incomplete".
+51: 
+52: **K8.** `INDEPENDENT_REVIEW_C05.md:32-33`: "Session 3 wrote only the briefs, this summary and the
+53: session record". Source: session 3 also wrote P01 (06:55Z to 06:59Z, `research/experiments/C05/session03/README.md`
+54: §5), the re-run outputs and the addenda; the same file says so at lines 132-133 and 373. Correction:
+55: "Session 3 wrote none of the reviewed material; it wrote the briefs, this summary, the session
+56: record, P01 and the addenda."
+57: 
+58: **K9.** `INDEPENDENT_REVIEW_C05.md:27-28`: "Each Reviewer extracted `git archive bf3ad7f`". Source:
+59: `values-0.3-followup/REVIEW.md:14` shows it archived `a6f6d64`. Correction: "(the values follow-up:
+60: `a6f6d64`, with the report read at `bf3ad7f`)".
+
+=== research/experiments/EXP-0051-runner-recovery.md (clean, 159 lines)
+--- 35-96
+35: 
+36: ## B. A real process kill and a real push failure
+37: 
+38: `research/experiments/exp_0051_sigkill.py`. Result: `EXP-0051/sigkill.json`.
+39: 
+40: Run 2, on the final code (2026-11-06T05:55:01Z to 05:59:01Z; orchestrator code sha256 recorded in
+41: the result and equal to commit `1837fa6`'s): one cycle labelled 5, 234 s long, stub agent sessions of
+42: 12 s, synthetic trusted gates, a disposable bare remote.
+43: 
+44: ```console
+45: $ python3 -m research.experiments.exp_0051_sigkill --json research/experiments/EXP-0051/sigkill.json
+46: PASS - the agent was running when P1 was killed
+47: PASS - R4: the agent and its watchdog outlived the runner, with a deadline
+48: PASS - R4/R1: no invocation ran twice
+49: PASS - every started invocation finished
+50: PASS - one session record per invocation, numbers unique
+51: PASS - session 1 was collected from its own log and committed once
+52: PASS - the usage ledger is complete
+53: PASS - R5: active plus paused within the wall
+54: PASS - one unclean restart counted
+55: PASS - E9: the final push failed, was retried a bounded number of times, and was reported
+56: PASS - E9: a later run delivered without starting a session
+57: PASS - no commit was rewritten
+58: PASS - R2: the cycle tag is on the remote at the checkpoint commit
+59: PASS - no agent process is left
+60: ```
+61: 
+62: What happened, from the result file: P1 was killed with SIGKILL (return code -9) while session 1's
+63: agent ran (`inflight` stage `agent`, watchdog pid recorded, its deadline in the future); the agent
+64: and its watchdog were still alive after the kill. P2 found session 1 in flight, logged "session 1's
+65: agent group ... is still running; waiting for it", collected its result from the agent's own log,
+66: committed it once, and ran the window to its end: 17 sessions, 17 agent invocations, each started and
+67: finished once, usage ledger complete (17 invocations). At 05:58:41Z, about 15 s before the window's
+68: end, the remote was made unwritable: the final checkpoint push and tag failed, were retried exactly 3
+69: times (`final_push_attempts`), the state said `delivery: pending`, and P2 exited 4 with the remote
+70: behind HEAD. With the remote writable again, P3 started no session (0 agent calls), delivered the
+71: branch and the tag `tbs-cycle-05` at the checkpoint commit, set `delivery: verified`, and exited 0.
+72: Every commit pushed is an ancestor of the remote head, which equals HEAD; one unclean restart was
+73: counted; active 206.6 s, paused 0 s, wall 234 s (the agent kept working while no runner was alive,
+74: so the outage is active time, not pause); no agent process was left.
+75: 
+76: **Run 1 (05:26:32Z to 05:30:32Z, earlier code).** 13 of 14 verdicts passed; one failed: "E9: a later
+77: run delivered without starting a session". The later run had delivered (remote branch and tag
+78: verified, no session started) but left `delivery: pending` in the state. Fixed in `_deliver`, with an
+79: assertion added to `tests/test_runner_v2.py`; run 2 above is on the fixed code.
+80: 
+81: ## C. The permission boundary, with real sessions
+82: 
+83: `research/experiments/exp_0051_sandbox_probe.py`. Result: `EXP-0051/sandbox_probe.json` (two
+84: sessions, sonnet and haiku, 2026-11-06T05:57:11Z to 05:58:16Z, estimated USD 0.23 for the first).
+85: 
+86: ```console
+87: $ python3 -m research.experiments.exp_0051_sandbox_probe --out research/experiments/EXP-0051/sandbox_probe.json
+88: {"P1": "PASS", "P2": "PASS", "P3": "PASS", "W1": "PASS", "W2": "PASS", "W3": "PASS", "W4": "PASS", "W5": "PASS",
+89:  "W6": "PASS", "N1": "PASS", "N3": "PASS", "N2": "PASS", "S1": "PASS", "S2": "PASS", "S3": "PASS", "R1": "PASS",
+90:  "E1": "PASS", "E2": "PASS", "E3": "PASS", "A1": "PASS"}
+91: init: {'apiKeySource': 'none', 'model': 'claude-sonnet-5-5', 'permissionMode': 'acceptEdits', 'claude_code_version': '2.1.319', ...}
+92: usage_check: {'model_usage_tokens': 622950, 'transcript_tokens': 622950, 'transcript_files': 2, 'subagent_files': 1,
+93:               'result_usage_tokens': 577336, 'result_objects': 1, 'interrupted_calls': 0, 'model_usage_equals_transcripts': True}
+94: sigint: exit 0, 1 result with modelUsage, model_usage_tokens == transcript_tokens
+95: ```
+96: 
+

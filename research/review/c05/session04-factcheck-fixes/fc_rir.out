@@ -1,0 +1,336 @@
+== TB headings
+  g5: # THINK BEFORE SPEAK (TBS)
+  g6: ## Cycle 05 — Stabilization & Research Integrity
+  g7: ### Master Development Taskbook v3.1
+  g23: # 0. Executive Mandate
+  g53: # 1. Binding Research Decisions
+  g57: ## D-01 — Preserve TBS, Redirect the Research
+  g88: ## D-02 — Freeze Values 0.2 Promotion
+  g102: ## D-03 — Reject Current Linker v2 Promotion
+  g120: ## D-04 — No Production Release
+  g134: ## D-05 — Restore Research Integrity First
+  g147: ## D-06 — Human-Controlled Research Governance
+  g157: ## D-07 — Only One 12-Hour Cycle
+  g171: # 2. Historical Baseline and Git Preservation
+  g185: ## Mandatory initial inspection
+  g202: ## Development branch
+  g222: ## GitHub Continuous Delivery
+  g245: # 3. Priority P0 — Repair Token Accounting
+  g262: ## Required audit
+  g288: ## Required implementation
+  g305: ## Required validation
+  g333: ## Fail-Closed Budget Control
+  g343: ### P0 Acceptance
+  g351: # 4. Priority P0 — Repair Runner Reliability
+  g372: ## Mandatory properties
+  g388: ## External Crash-Recovery Test
+  g405: ## Git Push Failure Test
+  g419: ## Permissions Audit
+  g438: ### P0 Acceptance
+  g444: # 5. Priority P0 — Repair Values 0.2 F1 Defect
+  g452: ## Required actions
+  g481: ## Preserve Earlier Findings
+  g491: ## Promotion Policy
+  g503: # 6. Priority P1 — Execute JavaScript and Browser Tests
+  g517: ## Required work
+  g544: # 7. Priority P1 — Trusted Gates and Human Approval
+  g550: ## Prepare a Human Review Package
+  g578: ## Separate Three Types of Records
+  g580: ### Historical record
+  g586: ### Proposed rule
+  g590: ### Approved rule
+  g596: ## Gate Pinning
+  g614: # 8. Mandatory Developer / Reviewer Separation
+  g620: ## Developer Agent
+  g640: ## Independent Reviewer
+  g658: ## Trusted Evaluator
+  g664: ## Review Outcomes
+  g678: # 9. Correct Historical Candidate Status
+  g707: # 10. Next Research Direction — Context Selection
+  g718: ## Proposed Sender Architecture
+  g724: ### Concept Elicitation
+  g730: ### Context Selection
+  g738: ### Coverage Verification
+  g753: ### Recipient-Specific Rendering
+  g764: ## Evaluation Principle
+  g772: # 11. Independent Benchmark Redesign
+  g776: ## Required experimental arms
+  g798: ## Experimental Controls
+  g820: ## Metrics
+  g838: ## Pre-Registration
+  g852: ## Scope Restriction for Cycle 05
+  g862: # 12. Twelve-Hour Stabilization Schedule
+  g876: ## Hours 0–2 — Baseline and Governance Audit
+  g887: ## Hours 2–5 — Token Ledger and Runner Repairs
+  g897: ## Hours 5–7 — Values 0.2 Security Repair
+  g906: ## Hours 7–9 — JavaScript Validation
+  g915: ## Hours 9–11 — Governance and Benchmark Readiness
+  g924: ## Hours 11–12 — Independent Review and Cycle Closure
+  g942: # 13. Acceptance Gates
+  g969: # 14. Required Reports and Artifacts
+  g1016: # 15. Stop Conditions
+  g1045: # 16. Explicitly Prohibited Actions
+  g1068: # 17. Final Report — Required Decision Recommendations
+  g1112: # 18. Immediate Execution Order
+== docs/directives/v3.1-cycle05.md HEAD
+17: **Reported Final Commit:** `dde1634`  
+18: **Reported Release Candidate:** `d550233` (`v0.2.0rc1`)  
+485: Do not alter the earlier reported 22% token savings measurement.
+486: 
+487: A successful security fix is not proof that the earlier token-saving result remains valid.
+749: - Unknown values
+750: 
+751: Avoid repeating the EXP-0047 error-checker mistake of interpreting historical mentions as incorrect current values.
+  g220: Corrections must be added as new records, not silently substituted for previous records.
+  g703: If any previous candidate status was misrecorded, append a correction with an explicit link to the original record.
+== reports/TOKEN_LEDGER_AUDIT.md HEAD
+3: **Outcome.** The 48-hour run's ledger held **1,631,887,489** tokens for runner sessions 1 to 67;
+4: the evidence on this machine reconstructs **2,743,426,123**, so the ledger missed **1,111,538,634
+5: tokens (40.5%)**. The cause is in the runner, not the CLI: it kept only the `usage` field of each
+21: | Resumed Claude sessions (`--resume`) | a new process on an existing session | events carry `lineage_id` and `usage_span: lineage`; a lineage's cumulative reports are never summed (the SDK documents resumed results as t...
+72: - **Unknown or unrecoverable.** No runner session. Not covered by any ledger, and reported apart:
+73:   the run's experiment calls (2,605 rows, 10,725,988 input tokens including cache plus 7,081,278
+74:   output, USD 35.78 estimated, and 7 smoke calls); two small Claude Code sessions just before and
+75:   during the run that were not runner sessions (21,840 and 21,850 tokens; their purpose is not
+76:   recorded); and any interactive setup session whose transcript is not on this machine (none is
+77:   known). The attended Cycle 05 preflight session's own use is recorded in the cycle report from its
+78:   transcript (this CLI writes no cost state, so that figure has one source only).
+100:   (`parent_id`, `in_parent_count`), resume lineage (`lineage_id`, `resume_of`, `usage_span`),
+118: | resumed session: cumulative lineage reports counted once; per-run reports summed; a shrinking cumulative report is a conflict | pass |
+159: - **F4 (high).** A usage report that covers a whole lineage (`usage_span: lineage`) hides every other
+160:   invocation of that lineage, including a resume still open and a resume's own later report
+161:   (`orchestrator/usage_ledger.py:314-315`): the totals then say complete and dispatch is allowed.
+162:   Session 3 reproduced it on its own copy (`research/experiments/C05/session03/verify_ledger_F4.out`)
+163:   and found no caller that writes `usage_span="lineage"`, so this run and EXP-0050 are unaffected.
+164:   Until it is fixed, the lineage form that §1 (line 21) and §5 (line 100) describe is not
+165:   fail-closed, and §6's "resumed session ... pass" row (line 118) holds only for the cases its test
+166:   covers. The ledger code is write-protected for this run: fix PENDING the founder
+167:   (`research/proposals/runner_patches/README.md`).
+168: - Also open: F5 (medium: the runner's `started` event and its no-result `unknown` path have no
+169:   test), F1, F2, F3, F6, F7 (low); see the review.
+170: 
+171: **Correction to §1, lines 29 to 31 (ledger Reviewer finding F8; the sandbox Reviewer's F5 is a
+172: mismatch of the same kind in `reports/RUNNER_RECOVERY_AUDIT.md` and the EXP-0051 record).**
+173: The figures 196,410 (`modelUsage`), 152,124 (`usage`) and 56,901 (the SIGINT session) are not in the
+174: file the text cites. The only committed `research/experiments/EXP-0051/sandbox_probe.json`, a later
+175: run (06:13:46Z to 06:14:42Z), records 178,785, 133,206 and 58,201
+176: (`research/experiments/C05/session03/record_figures_check.out`, printed by session 3). The equalities
+177: the text draws hold in that run (`model_usage_equals_transcripts: True`; SIGINT `modelUsage` 58,201
+178: equal to its transcripts' 58,201).
+== reports/RUNNER_RECOVERY_AUDIT.md HEAD
+72: All 14 verdicts pass (`research/experiments/EXP-0051/sigkill.json`, which records the sha256 of every
+73: orchestrator file it ran; they equal commit `1837fa6`'s).
+186: - Runner finding F2 (low; not re-checked by session 3): the recorded code hashes equal `1837fa6`'s for
+187:   13 of 14 files; `supervisor.py` matches `b0d4cd6`.
+== research/experiments/EXP-0051-runner-recovery.md HEAD
+40: Run 2, on the final code (2026-11-06T05:55:01Z to 05:59:01Z; orchestrator code sha256 recorded in
+41: the result and equal to commit `1837fa6`'s): one cycle labelled 5, 234 s long, stub agent sessions of
+== governance/GATES_AND_DATA_INVENTORY.md HEAD
+328: ## Addendum, 2026-11-06 (added by runner session 3; the text above, written at `85dbf86`, is unchanged)
+329: 
+330: **Status: PENDING.** No human decision is recorded in `governance/FOUNDER_DECISIONS_C05.md`.
+331: 
+== governance/PIN_PROPOSAL_C05.md HEAD
+399: ## Addendum, 2026-11-06: status at `bf3ad7f` (added by runner session 3; the text above, written at `85dbf86`, is unchanged)
+400: 
+401: **Status: PENDING.** No human decision is recorded in `governance/FOUNDER_DECISIONS_C05.md`. Nothing
+402: here is approved, and the pin has not been run.
+== governance/PROTOCOL_D1_D8_REVIEW.md HEAD
+602: ## Addendum, 2026-11-06 (added by runner session 3; the text above is unchanged)
+603: 
+604: **Status: PENDING.** No human decision is recorded in `governance/FOUNDER_DECISIONS_C05.md` on any of
+605: D1 to D8 or draft 7's choices; every recommendation above is a proposal.
+606: 
+607: The independent governance review found all 33 quotes verbatim and all six fields present (G1 PASS,
+608: `research/review/c05/governance/REVIEW.md`). Its finding F3: the "Original wording" of D5 and D8
+== reports/CYCLE_05_STABILIZATION.md HEAD
+185: - **Commits `da8aa56` and `bf3ad7f`** each add one row to `orchestrator/token_ledger/ledger-run-28617b6b.jsonl`
+186:   and two to `usage-run-28617b6b.jsonl`, and nothing else. Their titles ("Cycle 5 session N: verified
+187:   progress") are the runner's default title for a session that wrote no `commit_message.txt`. For a
+188:   session that failed in 2 s that title is misleading: a runner defect for the founder (proposed
+189:   patch under `research/proposals/runner_patches/`).
+190: - **Cause**, as diagnosed by the preflight session (its handoff; this session did not re-check it): a
+191:   Claude CLI started by launchd in the GUI domain saw no valid login, while one started from the
+192:   owner's SSH session did. The launchd job was removed at the relaunch, so the runner now runs as a
+193:   detached process with no automatic restart; it survives an SSH disconnect but not a reboot or a
+194:   logout. For future runs under launchd, the login has to be provided to that context
+195:   (`claude setup-token` and CLAUDE_CODE_OAUTH_TOKEN in the job's environment, kept out of agent
+196:   sandboxes, or a fresh `claude auth login` in the GUI session): **PENDING the founder**.
+250: | G07 Browser Extension | the headless Chrome 156 record reviewed (J5a PASS: a real browser, 7 of 7 steps, with the approximations listed); the re-run was blocked by the sandbox (J5b UNKNOWN); a physical toolbar click, t...
+253: | G10 Research Readiness | the preregistration is not written yet (objective 4) | UNKNOWN |
+262: and the login for any future launchd run (§ Launch incident).
+== research/experiments/C05/preflight_git.txt HEAD
+69: $ git rev-parse --verify --quiet v0.2.0rc1
+70: (exit 1)
+71: (no output)
+== research/candidates/AUDIT-0001-linker-v2.md HEAD
+75: One consequence, recorded rather than hidden: EXP-0044's frozen driver refuses a rejected linker
+76: (`research/experiments/exp_0044.py`, `v2_problems`), so `exp_0044 pins` now reports
+77: `linker_v2: status rejected`. EXP-0044 is never to be rerun, so this is the safe outcome. The
+78: unfrozen test that asserted the driver may still run linker v2
+79: (`tests/test_exp_0044_driver.py::test_linker_v2_may_run_on_this_tree`) is updated to assert the
+80: refusal instead; the frozen driver and analysis, and the `EXP-0044/heldout` harness case (which
+81: reads files, not the pool), are unchanged.
+== governance/FOUNDER_DECISIONS_C05.md HEAD
+30: | D-03 | **Linker v2 is REJECTED FOR PROMOTION**: it failed its preregistered improvement criteria. Keep its code and evidence. Add the missing candidate state transitions (scored, rejected) without altering historical results. A future Linker v3 or other sender needs new, independently specified cr...
+== research/review/c05/session03-factcheck/FINDINGS.md HEAD
+1: # Fact-check of session 3's review summary and addenda: findings
+2: 
+3: Saved by runner session 3 from the checker's final reply (2026-11-06, about 07:38Z; 373,967 ms, 24
+4: tool uses, 159,328 tokens as the Agent tool reported them). The checker could not write this file
+5: itself: its Write call was refused ("Subagents should return findings as text") and it did not try
+6: another way. The text below is its reply's findings, copied without change of substance.
+7: 
+8: **Scope.** About 230 statements checked (numbers, times, `path:line` references, quotes, outcomes,
+9: severities) across `reports/INDEPENDENT_REVIEW_C05.md`, the seven addenda and the three cycle-report
+10: sections. None reads as a founder approval; every addendum only adds lines (git diff shows 0 lines
+11: deleted). **Not checked:** source code at the cited `runner.py` and `usage_ledger.py` lines (except
+12: `runner.py:906-910`), the contents of P01 and `runner_patches/README.md`, the governance G2-G6 figures
+== IR greps
+  g11: v2's correction). The FAILs rest on six high findings (ledger F4; runner F5; sandbox F1, F2, F3 and
+  g12: F5), each with a reproduction. Session 3 re-ran the Reviewers' reproductions of ledger F4, runner F5,
+  g13: sandbox F1 and F2, and the mechanism of sandbox F3 (a planted `.pyc` is imported instead of its
+  g18: before the double-counting threshold, and no planted file was found in the working tree. Two lower
+  g31:   values follow-up archived the candidate commit `a6f6d64` instead and read the reports at
+  g92:   turns); F2 (each session's prompt counts the session itself as an open item, so the "lower bound"
+  g147: - Low: F2 (the claim that the recorded code hashes "equal 1837fa6's" holds for 13 of 14 files;
+  g190: - **F2 (high).** The `unit_tests` gate runs the working tree's `tests/` and the benchmark gate imports
+  g197:   agent, and CPython loads a `.pyc` whose header carries the source's mtime and size. A planted
+  g199:   The same run printed `C source says 'source'; import printed: planted`.
+  g204:   PASS verdicts are unaffected. (The ledger Reviewer's F8 is a mismatch of the same kind in
+  g222: positive control on a copy with a planted `.pyc` and a root `json.py` flagged both
+  g225: (`gated_paths_status.txt`). So no planted file was found in this run at 07:18Z; the defect remains
+  g252: Findings: **F2 (medium)**: the report says "the protocol allows every string in keys and values (§2
+  g299: - Low: F2 (the parity script exits 0 even when cases differ; the Python wrapper does fail); F3
+  g322:   entries, 0 problems"; planted faults make both fail.
+  g337: - Low: F2 (the three packages never use the word PENDING; the status appears only in
+  g340:   `git show d8d98a7`, so 13 tests error in a copy without git history; the gate is unaffected).
+  g356:   patch P01), the ledger's lineage-span form (ledger F4), the untested repairs (runner F6, F7; ledger
+  g372:   step recording D-02 for values 0.2 (values follow-up F5).
+== reports/INDEPENDENT_REVIEW_C05.md HEAD
+330: - **F4 (medium).** The pin proposal implies that the manifest's only commit, `a962713`, is unsigned.
+331:   It carries an SSH signature by a key git cannot verify (no allowed-signers file is set up). So a
+332:   signature alone cannot show that the founder made a pin commit, which is the premise of the
+333:   proposal's mitigation M4.
+334: - **F5 (medium).** `research.pool check` still passes when linker v2's rejection is removed, or
+335:   replaced by `promoted` with any approval text. Only tests outside the pinned set catch this, and
+336:   the proposal suggests no append-only rule for the pool.
+337: - Low: F2 (the three packages never use the word PENDING; the status appears only in
+338:   `reports/CYCLE_05_STABILIZATION.md`); F3 (the D5 and D8 quotes leave out parts of their spec rows
+339:   without marking the cut; D5 drops the draft's stated reasons); F6 (the AUDIT-0001 test edit runs
+340:   `git show d8d98a7`, so 13 tests error in a copy without git history; the gate is unaffected).
+341: 
+342: The governance files are not write-protected, so F1 to F3 can be answered in this cycle with a
+343: dated addendum to each package (never by rewriting the reviewed text). F4 and F5 are for the
+344: founder: how a pin commit is to be authenticated, and whether the pool gets an append-only check
+345: inside the pinned gates.
+346: 
+347: ## What follows
+348: 
+349: - **For the acceptance matrix** (`reports/CYCLE_05_STABILIZATION.md`): G02 and G08 cannot be PASS
+350:   after these reviews; G03 is FAIL on state validation (runner F5) with the real-kill exercise not
+351:   reproducible inside the run (U3 UNKNOWN); G04 holds for the branch (U4 PASS) with the tag retry
+352:   untested; G06 is reproduced; G07's automated headless steps are reviewed from the record but not
+353:   re-run.
+354: - **For the founder (PENDING), before any further long autonomous run:** the trusted-gate defects
+355:   (sandbox F1 to F4), the runner's time accounting (runner F5) and failed-session handling (runner F3,
+356:   patch P01), the ledger's lineage-span form (ledger F4), the untested repairs (runner F6, F7; ledger
+357:   F5), and the Chrome crash-folder risk (js-browser F7). Index with proposed fixes:
+358:   `research/proposals/runner_patches/README.md`. Runner, ledger and gate code is write-protected for
+359:   this run, so none of these can be fixed in Cycle 05.
+360: - **Answerable in this cycle (records, not protected code).** Done by session 3, as dated addenda at
+361:   the end of each report (the reviewed text unchanged): the Reviewer decisions, push status and the
+362:   figure corrections in `reports/TOKEN_LEDGER_AUDIT.md` (ledger F8), `reports/RUNNER_RECOVERY_AUDIT.md`
+363:   (runner F1, F2; sandbox F5; the missing sandbox limits), `reports/JS_BROWSER_VALIDATION.md` and
+364:   `reports/VALUES_02_SECURITY_REVIEW.md` (dispositions for pre-launch F3 to F5; follow-up F2). Session
+365:   3 checked the corrected figures against the committed result files
+366:   (`research/experiments/C05/session03/record_figures_check.out`) and the protocol sections behind
+367:   follow-up F2. Also done: addenda to the governance package (governance F1 to F3): a PENDING status
+368:   line in each of the three packages, each loophole's status at `bf3ad7f` in
+369:   `governance/PIN_PROPOSAL_C05.md`, and the full D5 and D8 rows in `governance/PROTOCOL_D1_D8_REVIEW.md`.
+370:   That status table also records that runner v2 implemented the trusted snapshot without the
+371:   `python3 -I` the inventory's G5 asked for, which is the opening sandbox F1 uses. Still open: a pool
+372:   step recording D-02 for values 0.2 (values follow-up F5).
+== reports/VALUES_02_SECURITY_REVIEW.md WT
+7: **neither 0.2 nor 0.3 is approved for promotion** (D-02). Two medium findings remain outside F1,
+8: and one decision is the founder's (§9).
+52: the original value. **No input is dropped or changed in meaning**: the protocol allows every string
+53: in keys and values (`docs/protocol/tbs-0.2.md` §2 and §7.2; `tbs/canonical.py`), and 0.3 keeps them
+96: | F2 | medium | EXP-0046's frozen P1 does not recognise escaped values, so 0.3 fails P1 on 60 of 810 packets (0.2: 0); P1 itself is unchanged and no registered threshold on P1 exists |
+144: **Dispositions proposed by session 3 for the pre-launch findings that had none** (all three are low;
+145: each stays open and goes to the promotion review, PENDING the founder):
+146: 
+147: - **F3, rendering collisions** (for example `{"k": ["p q"]}` and a string holding a literal
+161: **Correction to §3, lines 52 and 53 (follow-up finding F2, medium).** "The protocol allows every
+162: string in keys and values (`docs/protocol/tbs-0.2.md` §2 and §7.2)" is not what those sections say.
+163: Session 3 read them: §2 ("Names", lines 148 to 157) gives rules only for ids, scope paths and package
+164: versions; §7.2 ("The 0.2 rule", lines 667 to 687) defines the hashes and rejects NaN, infinities and
+165: lone surrogates. The protocol defines no valid input domain for keys and values, which taskbook §5
+166: requires ("The precise valid input domain must be defined by the protocol"). Defining it is a
+167: protocol decision: **added to the founder's open decisions (PENDING)**.
+168: 
+169: **Other follow-up findings (low).** F3: the re-measured packets (§5) never differ from 0.2, so the
+170: escape cost does not show; on the 60 packets that do differ the Reviewer measured +300 characters
+171: (x1.0116). F4: wording ("one decision is the founder's", while §9 lists four). F5: on `dev`, values
+172: 0.2's registry entry still says "PROPOSED FOR PROMOTION" and `research/candidates/pool.json` never
+180: ## Addendum, 2026-11-06: the registry records D-02 (added by runner session 4; the text above is unchanged)
+181: 
+182: The item the session 3 addendum left open (follow-up finding F5) is done: values 0.2's entry in
+183: `research/candidates/pool.json` has a dated note appended to its `next` list. The note says that the
+184: founder's decision D-02 answers the Cycle 3 promotion proposal (first written in `1581a0f`): values
+185: 0.2 is **NOT APPROVED FOR PROMOTION**. No status step was added, so the status stays `scored`,
+186: because D-02 freezes promotion and does not reject the candidate. The correction record, with the
+187: original line and the checks, is `research/candidates/AUDIT-0002-values-0.2.md`.
+188: `python3 -m research.pool check` reports `ok: 8 candidates, 0 problems` after the change, and a
+189: structural check finds the change append-only (`research/experiments/C05/session04/`). Not yet
+190: independently reviewed.
+L147 U+2028 at 54 'ions** (for example `{"k": ["p\u2028q"]}` and a string holding a '
+  g96: | F2 | medium | EXP-0046's frozen P1 does not recognise escaped values, so 0.3 fails P1 on 60 of 810 packets (0.2: 0); P1 itself is unchanged and no registered threshold on P1 exists |
+  g96: | F2 | medium | EXP-0046's frozen P1 does not recognise escaped values, so 0.3 fails P1 on 60 of 810 packets (0.2: 0); P1 itself is unchanged and no registered threshold on P1 exists |
+== session04 dir
+  README.md
+  brief_hashes.txt
+  frozen_check_before.txt
+  full_suite.txt
+  gates_check.txt
+  gates_check_2.txt
+  pool_append_only.out
+  pool_append_only.py
+  pool_append_only_control.out
+  pool_check_after.txt
+  pool_check_before.txt
+  pool_tests_after.txt
+  pool_tests_before.txt
+  pyc_and_shadow_check.out
+  token_figures.out
+  token_figures.py
+-- brief_hashes.txt
+017e84c630234a54311115bdfba6468896e7f50289582ccf47c16903a93a573f research/review/c05/session04-factcheck/BRIEF.md
+366a8dc22044a6241a3ab974921c98a32c79ccd0bd22e08103a1820ca0082460 reports/RESEARCH_INTEGRITY_RECONCILIATION.md
+NOW:
+2026-11-06T07:57:47Z
+4d1784ca3d265a0cc976d04d45232661164c25876714c860d01e612fa767f124 research/review/c05/session04-factcheck-csv/BRIEF.md
+34730b3dbddb022789e1f6c47e58371750b9d68fa2c7a8193f6b6b7de0f8aa03 research/proposals/CONTEXT_SELECTION_VNEXT.md
+NOW:
+2026-11-06T08:03:31Z
+566abad3e7451fc5908deb21a611044063bddf773a1b4ce0cf018860a38db580 research/review/c05/session04-factcheck-fixes/BRIEF.md
+c30f50710fbf5c7fce6154317913a79f0048a72700a25221b92c5a71b137e6d0 reports/RE
+-- pool_check_after.txt
+ok: 8 candidates, 0 problems
+
+== blame
+blame reports/CYCLE_05_STABILIZATION.md 185 189 ['13062db9'] 
+blame reports/CYCLE_05_STABILIZATION.md 237 253 ['13062db9'] 
+blame reports/RUNNER_RECOVERY_AUDIT.md 167 187 ['13062db9'] 
+blame reports/TOKEN_LEDGER_AUDIT.md 159 178 ['13062db9'] 
+blame governance/GATES_AND_DATA_INVENTORY.md 328 342 ['13062db9'] 
+blame governance/PIN_PROPOSAL_C05.md 399 402 ['13062db9'] 
+blame governance/PROTOCOL_D1_D8_REVIEW.md 602 616 ['13062db9'] 
+blame reports/JS_BROWSER_VALIDATION.md 316 354 ['13062db9'] 
+blame reports/VALUES_02_SECURITY_REVIEW.md 144 171 ['13062db9', 'q"]}`'] 
+13062db Cycle 05 session 3: six independent reviews (3 FAIL, 2 UNKNOWN, 1 PASS), P01, record addenda
+bf3ad7f Cycle 5 session 2: verified progress
+da8aa56 Cycle 5 session 1: verified progress
+27c7eba Cycle 05 launch record: preflight 9/9 PASS; run-28617b6b, window 06:28:01Z to 18:28:01Z, start commit 6103048
+6103048 EXP-0051 record and runner recovery audit; end-to-end run 2 passes 9/9 on the fixed commit
+

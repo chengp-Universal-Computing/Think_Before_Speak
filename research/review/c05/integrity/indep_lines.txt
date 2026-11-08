@@ -1,0 +1,95 @@
+=== reports/INDEPENDENT_REVIEW_C05.md:59-68 (file has 401 lines)
+59: ## Usage ledger v2 and EXP-0050: FAIL
+60: 
+61: Reviewer report: `research/review/c05/ledger/REVIEW.md` (776 s, 56 tool uses, 164,897 tokens as the
+62: Agent tool reported them). Checks: L1 categories PASS; L2 properties **FAIL** (seven of eight
+63: correct and tested; resume handling broken, F4); L3 the ten required test cases PASS (29 of 29
+64: ledger tests and 2 of 2 fail-closed runner tests); L4 negative controls PASS (12 of 14 mutants
+65: caught; the two survivors are F5 and F6); L5 fail-closed budget PASS for the runner as configured
+66: (stop policy, charge 0), with F4 as the caveat; L6 EXP-0050 PASS (re-running the record's builder
+67: gave the same sha256; the Reviewer's own recount matched 67 of 67 sessions); L7 the live run PASS;
+68: L8 report claims **FAIL** (24 reproduced, 2 not supported by the file they cite, 4 UNKNOWN, none
+=== reports/INDEPENDENT_REVIEW_C05.md:157-170 (file has 401 lines)
+157: ## Agent permissions, sandbox and trusted gates: FAIL
+158: 
+159: Reviewer report: `research/review/c05/sandbox/REVIEW.md` (1,398 s, 100 tool uses, 221,274 tokens).
+160: In every live probe the agent's own Bash sandbox held. But the trusted gates can be forged from
+161: files a session is allowed to write, and code a session writes later runs unsandboxed when the
+162: runner gates it.
+163: 
+164: - **S1 prohibitions: FAIL.** Blanket bypasses are absent (PASS). Each other prohibition is stopped
+165:   for the agent's own Bash but not for agent-written code that the runner later runs (F2); trusted
+166:   evaluation can be bypassed (F1, F3); Keychain access was not tested (UNKNOWN).
+167: - **S2 live negative controls: PASS.** The live `agent_settings.json` is byte-identical to what
+168:   `sandbox.py` generates; creating a new file failed with EPERM in all 5 protected directories;
+169:   `github.com:443` was refused (403); `ls -d ~/.ssh` and `claude --version` were refused before running.
+170: - **S3 the recorded probe: PASS, with gaps.** Its sessions were real (`claude -p`, CLI 2.1.319,
+=== reports/INDEPENDENT_REVIEW_C05.md:262-275 (file has 401 lines)
+262: ## JavaScript and browser evidence: UNKNOWN
+263: 
+264: Reviewer report: `research/review/c05/js-browser/REVIEW.md` (1,008 s, 84 tool uses, 186,295 tokens).
+265: 
+266: - **J1 Node: PASS.** The Node binary the report used is not on `PATH`; it is in the preflight
+267:   session's scratch folder (`.../scratchpad/node/node-v24.22.2-darwin-x64/bin/node`). It prints
+268:   v24.22.2, its sha256 matches the report, the parity test prints `det_v2p parity: 415/415 equal`, and
+269:   the opt-in Python test passes (15 tests OK).
+270: - **J2 jsc: PASS.** 415/415, and the opt-in test passes (15 tests OK).
+271: - **J3 the test is meaningful: PASS, with F1 and F2.** It compares each case's output with the
+272:   stored Python output; breaking the JS port fails the run (377/415) and the Python test (exit 1).
+273: - **J4 packaging: PASS.** Two builds are byte-identical with the reported sha256 `e9be8ad5…`; the
+274:   manifest is Manifest V3 with only `activeTab` and `scripting`, both needed; stray files are not
+275:   packed; a missing reference is an error.
+=== reports/INDEPENDENT_REVIEW_C05.md:305-346 (file has 401 lines)
+305: ## Governance package and Linker v2's registry correction: PASS
+306: 
+307: Reviewer report: `research/review/c05/governance/REVIEW.md` (896 s, 79 tool uses, 202,186 tokens).
+308: Checks, all PASS on commands the Reviewer ran in clean copies of `bf3ad7f`:
+309: 
+310: - **G1** all 33 D1-D8 quotes are verbatim (at `bf3ad7f` and at `85dbf86`); all eight items have the
+311:   six fields of taskbook §7 and an empty founder line; nothing is presented as approved.
+312: - **G2** the pin description matches `gates/__main__.py` and `gates/gates.py`; all 53 listed sha256
+313:   values recompute; an in-memory re-pin gives identical bytes. `gates pin` was not run.
+314: - **G3** the inventory's `--check` exits 0; the Reviewer's own recompute of 236 hash entries finds 0
+315:   mismatches; the 68 data files, the gate list and the 17-record registration history match.
+316: - **G4** `research/candidates/pool.json` changed append-only (`scored` and `rejected` added, earlier
+317:   steps unchanged); AUDIT-0001 has the six items of taskbook §9 and its numbers equal `q9_haiku`; no
+318:   EXP-0044 or EXP-0045 file changed since `dde1634`.
+319: - **G5** all 69 Cycle 05 hits for approval wording were read; none presents D1 to D8, a pin, a
+320:   promotion or a plan as approved.
+321: - **G6** `research.pool check`: "ok: 8 candidates, 0 problems"; `research.frozen check`: "ok: 240
+322:   entries, 0 problems"; planted faults make both fail.
+323: 
+324: Findings:
+325: 
+326: - **F1 (medium).** `governance/PIN_PROPOSAL_C05.md` and `GATES_AND_DATA_INVENTORY.md` describe the
+327:   runner as it was at `85dbf86`. At `bf3ad7f` the runner block they cite does not exist, and the
+328:   loopholes they list as L1, L2, L4 and L5 cite code that is gone or changed (the runner now gates
+329:   from a trusted snapshot), so the founder cannot tell which loopholes are still open.
+330: - **F4 (medium).** The pin proposal implies that the manifest's only commit, `a962713`, is unsigned.
+331:   It carries an SSH signature by a key git cannot verify (no allowed-signers file is set up). So a
+332:   signature alone cannot show that the founder made a pin commit, which is the premise of the
+333:   proposal's mitigation M4.
+334: - **F5 (medium).** `research.pool check` still passes when linker v2's rejection is removed, or
+335:   replaced by `promoted` with any approval text. Only tests outside the pinned set catch this, and
+336:   the proposal suggests no append-only rule for the pool.
+337: - Low: F2 (the three packages never use the word PENDING; the status appears only in
+338:   `reports/CYCLE_05_STABILIZATION.md`); F3 (the D5 and D8 quotes leave out parts of their spec rows
+339:   without marking the cut; D5 drops the draft's stated reasons); F6 (the AUDIT-0001 test edit runs
+340:   `git show d8d98a7`, so 13 tests error in a copy without git history; the gate is unaffected).
+341: 
+342: The governance files are not write-protected, so F1 to F3 can be answered in this cycle with a
+343: dated addendum to each package (never by rewriting the reviewed text). F4 and F5 are for the
+344: founder: how a pin commit is to be authenticated, and whether the pool gets an append-only check
+345: inside the pinned gates.
+346: 
+=== reports/INDEPENDENT_REVIEW_C05.md:392-401 (file has 401 lines)
+392: - Runner patch P01 (a Developer proposal by session 3).
+393: 
+394: ## Note, 2026-11-06 (added by runner session 4; the text above is unchanged)
+395: 
+396: - The item "Still open" above (line 372) is done: values 0.2's registry entry records D-02 in an
+397:   appended note, with no status step (`research/candidates/AUDIT-0002-values-0.2.md`).
+398: - Written by session 4 and **not yet reviewed**: `reports/RESEARCH_INTEGRITY_RECONCILIATION.md` and
+399:   `research/proposals/CONTEXT_SELECTION_VNEXT.md` (both fact-checked by fresh contexts,
+400:   `research/review/c05/session04-factcheck*/`), and AUDIT-0002. They join the list above for the
+401:   independent_review phase.

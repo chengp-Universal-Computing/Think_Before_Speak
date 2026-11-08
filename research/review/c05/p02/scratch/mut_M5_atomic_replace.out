@@ -1,0 +1,24 @@
+F.....F....
+======================================================================
+FAIL: test_a_dangling_report_link_creates_nothing_outside (tests.test_runner_agent_files.AgentFiles.test_a_dangling_report_link_creates_nothing_outside)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s10rev-p02/scratch/mut_M5_atomic_replace/tests/test_runner_agent_files.py", line 140, in test_a_dangling_report_link_creates_nothing_outside
+    self.assertFalse(created.exists())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_a_linked_report_is_not_written_through (tests.test_runner_agent_files.AgentFiles.test_a_linked_report_is_not_written_through)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s10rev-p02/scratch/mut_M5_atomic_replace/tests/test_runner_agent_files.py", line 132, in test_a_linked_report_is_not_written_through
+    self.assertEqual(self.victim.read_text(), before)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '# Cycle 01 report\n\n<!-- runner:begin (g[1048 chars].)\n' != 'a file outside the repository\n'
+Diff is 1146 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 11 tests in 25.945s
+
+FAILED (failures=2)

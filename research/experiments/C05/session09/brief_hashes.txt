@@ -1,0 +1,33 @@
+Runner session 9 (Cycle 05), brief hashes printed by `shasum -a 256` at 13:09:53Z on 2026-11-06,
+before the records-s08 Reviewer started:
+
+b8b31209178d45f9e065fcfc0d7e71e6f718ea90db8d4aeb80d53193719c1c57  research/review/c05/BRIEF_COMMON_REVIEW_PHASE.md
+2649e1daa53687fe825362555b837b2524ca469e5d2912a0cc8ccc3cfbf1d746  research/review/c05/records-s08/BRIEF.md
+
+Clean copy for records-s08: /tmp/claude-501/s09rev-records/tree, from `git archive ec49e32c0d`;
+research/experiments/C05/session08/clean_copy_check.py printed
+"MATCH /tmp/claude-501/s09rev-records/tree: missing 0, different 0, extra 0" for 1339 files
+(clean_copy_records.out).
+
+Printed by `shasum -a 256` at 13:27:44Z, before the vnext-infra-fixes checker started:
+
+3e81b5f5beefadbbdd5fb0b6ec6f9e1acb437b2a598c4b98b39bee63e9f3bbac  research/review/c05/vnext-infra-fixes/BRIEF.md
+2127989b02b33bda94ac4ddd293870a561866b303785da1848ebf99a9fbdf6a4  research/review/c05/vnext-infra-fixes/fixes.diff
+b8b31209178d45f9e065fcfc0d7e71e6f718ea90db8d4aeb80d53193719c1c57  research/review/c05/BRIEF_COMMON_REVIEW_PHASE.md
+
+Tree for vnext-infra-fixes: /tmp/claude-501/s09rev-fixes/tree, `git archive ec49e32c0d` with
+fixes.diff applied by `git apply` ("Applied patch ... cleanly" for all 5 files).
+research/experiments/C05/session08/clean_copy_check.py printed "DIFFER ...: missing 0, different 4,
+extra 1" (exactly the patch's 4 changed files and 1 new file), and fixes_tree_check.out shows those
+5 files byte for byte equal to the working tree's.
+
+Printed by `shasum -a 256` at 14:00:26Z, before the narrow fixes2 checker started:
+
+30b7092ddc901d7457b8010b91be72ce193594e9e000d683e0530bf07a4ba3e6  research/review/c05/vnext-infra-fixes/BRIEF_FIXES2.md
+2127989b02b33bda94ac4ddd293870a561866b303785da1848ebf99a9fbdf6a4  research/review/c05/vnext-infra-fixes/fixes.diff
+75977732f0796d2d7de00773f24370cbace40ba455ef6e4ed42199119042e5a7  research/review/c05/vnext-infra-fixes/fixes2.diff
+b8b31209178d45f9e065fcfc0d7e71e6f718ea90db8d4aeb80d53193719c1c57  research/review/c05/BRIEF_COMMON_REVIEW_PHASE.md
+
+Tree: /tmp/claude-501/s09rev-fx2/tree = `git archive ec49e32c0d` + fixes.diff + fixes2.diff (`git
+apply`); clean_copy_check.py printed "DIFFER ...: missing 0, different 4, extra 1" (the patches'
+files) and fixes2_tree_check.out shows the 5 files byte for byte equal to the working tree's.

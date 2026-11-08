@@ -31,6 +31,12 @@ Kill points (ADR-0005 section 8, and the review's D1):
 
 A subprocess kill of ``python3 -m orchestrator run`` is not run here: the runner refuses to start
 inside a session (``TBS_RUNNER_CHILD``), so that drill is the owner's (ADR-0005, Review, item 4).
+
+Cycle 05 (2026-11-06): the live runner was repaired (EXP-0051). So that this drill keeps
+documenting the runner it was written for, it now imports ``orchestrator.controls.runner_c04``,
+a byte-identical copy of the runner package at ``dde1634`` (``orchestrator/controls/README.md``
+lists the sha256 of each file). Only the five imports below changed; every observation and pin
+is the same as before. The repaired runner has its own drill, ``exp_0051_runner_drill.py``.
 """
 
 from __future__ import annotations
@@ -49,11 +55,11 @@ from typing import Any
 from unittest import mock
 
 from gates.gates import GateReport, GateResult
-from orchestrator.agent import SessionResult
-from orchestrator.clock import FakeClock
-from orchestrator.gitops import Git
-from orchestrator.runner import Runner
-from orchestrator.state import RunLock, _alive
+from orchestrator.controls.runner_c04.agent import SessionResult
+from orchestrator.controls.runner_c04.clock import FakeClock
+from orchestrator.controls.runner_c04.gitops import Git
+from orchestrator.controls.runner_c04.runner import Runner
+from orchestrator.controls.runner_c04.state import RunLock, _alive
 
 CONFIG = {"cycles": 2, "cycle_hours": 4, "session_timeout_minutes": 60, "poll_seconds": 300}
 BRANCH = "dev/tbs-autonomous-research"

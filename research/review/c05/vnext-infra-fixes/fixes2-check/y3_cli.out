@@ -1,0 +1,6 @@
+manifest make: (0, '{   "schema": "tbs.dataset-manifest/0.1",   "files": [     {       "path": "answers.md",       "bytes": 40,       "sha256": "b6d3acc5fcf25381eaa37b4d699dc3b0be6ebf7d89935bdaa19a199f51d5929c"     },     {       "path": "thread.md",')
+manifest --verify '': (1, '{   "outcome": "FAIL",   "problems": [     "cannot be read: : Is a directory"   ] }', '')
+arms good: 0
+arms refused id: (1, '{   "outcome": "FAIL",   "kind": "input_error",   "problems": [     "document id \' lead.md\' has leading or trailing whitespace"   ] }', '')
+arms symlink: (1, '{   "outcome": "FAIL",   "kind": "input_error",   "problems": [     "symbolic link refused: l.md"   ] }', '')
+arms non-UTF-8: (1, '{   "outcome": "FAIL",   "kind": "input_error",   "problems": [     "\'utf-8\' codec can\'t decode byte 0xff in position 0: invalid start byte"   ] }', '')

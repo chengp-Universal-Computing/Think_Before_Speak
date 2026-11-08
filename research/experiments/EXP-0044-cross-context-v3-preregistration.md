@@ -46,6 +46,15 @@
     no error (see "The dev run (step 5; session 59)" at the end).
   - Its pipeline review: see that section.
   - No held-out model call has been made, and no session has read a v3 task's text.
+- **Status (session 63, 2026-11-05): run and analysed.**
+  - **The run.** The held-out chain ran from 01:27:46Z to 01:41:22Z: 264 calls, USD 5.702681, and
+    USD 6.51724 in all of the USD 10 cap.
+  - **The gold verdict.** No check was suspect, so amendments closed at 01:30:57Z.
+  - **The verdicts.** Q9 is not better: the size bound and the forbidden values in the packets
+    fail. Q1r is no, on tokens only. Q5r and Q5v2 are no. Q6r and Q6v2 are not matched. See
+    "Results: the registered verdicts" at the end.
+  - **The refusals.** 5 haiku rows on H38 were refused by the API's usage policy (`[bio]`), and
+    left out as EXP-0034's rule says.
 
 ## What later sessions do (the plan as amended)
 
@@ -592,3 +601,287 @@ sha256 were printed by `python3 orchestrator/state/hashes.py` at 21:54:31Z.
   check and the tests hashed `merged/heldout.json` without loading it. Session 59 has read no v3
   task, no author's reply and not `exp_0044_briefs.py`, and its searches skipped the v3 folder.
   The pipeline Reviewer opened nothing on the held-out paths.
+
+## The held-out run, part 1: steps 6 to 8 (session 63, 2026-11-05, 01:27:46Z to 01:30:38Z)
+
+Runner session 63, Cycle 4 testing_verification, which began at 01:27:46Z. The driver is version 3,
+the registered file (`90cfb5ab014e…`, as every phase printed it), and `claude --version` printed
+`2.1.317 (Claude Code)`. One background chain ran session 62's command
+(`orchestrator/state/s62/part1_command.txt`, git-ignored). It was launched at about 01:23Z and
+slept until 01:27:46Z (`orchestrator/state/s51_wait.py`). Each step appended its output and an exit
+marker to `research/experiments/EXP-0044/runs/heldout_log.txt`:
+
+    python3 -u -m research.experiments.exp_0044 validity --set heldout              01:27:46Z, exit 0
+    python3 -u -m research.experiments.exp_0044 run --phase senders --set heldout   01:27:46Z to 01:28:41Z, exit 0
+    python3 -u -m research.experiments.exp_0044 run --phase writers --set heldout   01:28:41Z to 01:29:28Z, exit 0
+    python3 -u -m research.experiments.exp_0044 material --set heldout              to 01:29:29Z, exit 0
+    python3 -u -m research.experiments.exp_0044 run --phase gold                    01:29:29Z to 01:30:38Z, exit 0
+
+**What was read before the worksheet:** only that log, that is, the exit markers, the driver's
+printed JSON counts and its per-task lines. The log prints the same rows the driver saved in
+`validity_heldout.json` and `material_heldout.json`, and a scratch script summed those two
+files and `spend.json`. Nothing under `runs/senders`, `runs/writers` or `runs/gold` was opened.
+
+- **Step 6, validity (counts only): all 8 tasks, H31 to H38, and none fails.**
+  - Each task has 0 task check issues. Its oracle and null scores are as they must be.
+  - No required value is in the message, the work order or arm 1's prompt.
+  - `arm2_missing` and `arm2_inputs_missing` are 0 on every task.
+  - The tasks have 62 required checks in all (10, 6, 7, 8, 5, 11, 7 and 8), of which 11 are
+    derived.
+  - Arm 3 carries 51 of the 62, with no derived input missing.
+- **Step 7, senders and writers (opus).**
+  - All 8 senders were accepted on their first call: 8 calls, USD 1.299548. Each made 24 to 30
+    concepts, with as many objects, and dropped nothing.
+  - All 8 writers were accepted: 7 on the first call and H35 on its second, so 9 calls and USD
+    0.699515.
+  - No task took more than 2 calls, so plan §7's one retry held (pipeline review V6).
+- **P5's counts after step 7, as per-task totals** (`material_heldout.json`; carried counts are
+  required values matched in the material, so no check id is printed):
+
+  | Task | Required | Arms 2 and 3 carry | 3S: carries, chars, concepts | 3S2: carries, chars, concepts | 3L: carries, chars | 3L2: carries, chars | 5: carries, words |
+  |---|---|---|---|---|---|---|---|
+  | H31 | 10 | 9 and 9 | 0, 843, 0 | 4, 4,857, 5 | 0, 843 | 3, 2,795 | 10, 797 |
+  | H32 | 6 | 4 and 4 | 2, 1,518, 1 | 5, 3,114, 5 | 3, 3,260 | 3, 4,757 | 6, 848 |
+  | H33 | 7 | 6 and 6 | 1, 3,197, 4 | 2, 4,441, 6 | 4, 6,000 | 4, 4,929 | 7, 1,022 |
+  | H34 | 8 | 7 and 7 | 4, 4,368, 7 | 5, 4,709, 8 | 5, 3,923 | 5, 3,626 | 8, 697 |
+  | H35 | 5 | 4 and 4 | 2, 4,654, 5 | 4, 7,008, 10 | 2, 4,496 | 3, 4,274 | 5, 807 |
+  | H36 | 11 | 8 and 8 | 3, 2,755, 3 | 3, 4,635, 8 | 8, 5,151 | 8, 4,519 | 9, 742 |
+  | H37 | 7 | 6 and 6 | 2, 4,295, 6 | 7, 5,832, 10 | 4, 4,184 | 4, 4,187 | 7, 801 |
+  | H38 | 8 | 7 and 7 | 5, 3,805, 4 | 5, 4,432, 5 | 7, 3,481 | 5, 2,678 | 8, 703 |
+  | **All** | **62** | **51 and 51** | **19, 25,435, 30** | **35, 39,028, 57** | **33, 31,338** | **35, 31,765** | **60, 6,417** |
+
+  - No 3S2 packet is byte-identical to its 3S packet, and no 3L2 packet to its 3L packet
+    (`same_as_3S` and `3L2_same_as_3L` are false on all 8). So P13's "tasks where they differ"
+    are all 8.
+  - On these counts, arm 3S2's pooled characters are 1.534 times arm 3S's (39,028 over 25,435).
+    That is above Amendment 4's bound of 1.25. Arm 3L2's are 1.014 times arm 3L's (31,765 over
+    31,338). The registered analysis decides condition 3. These counts are written here before
+    it runs, as the plan's P5 asks.
+  - H31's 3S packet links no concept. It and H31's 3L packet both have 843 characters and carry
+    0 of 10.
+- **Step 8, the gold run** (opus and sonnet, the reference prompt). 16 calls in two chunks,
+  `gold/opus` and `gold/sonnet`, 8 rows each, 0 errors. USD 1.028826 (opus 0.693232, sonnet
+  0.335594). **The run printed: required 62, confirmed 62, suspect 0, pending 0, gold_errors 0.**
+- **Spend so far** (`runs/spend.json`): USD 3.842448 of the USD 10 cap. That is the dev run's
+  0.814559 plus 1.299548, 0.699515 and 1.028826. The held-out calls so far are 33: 8 senders, 9
+  writers and 16 gold.
+- **The run files, hashed before any analysis read them** (`python3 orchestrator/state/hashes.py`,
+  01:30:54Z):
+
+  | File (`research/experiments/EXP-0044/runs/`) | sha256 |
+  |---|---|
+  | `senders/H31.json` | `813879657b94fea2dbdf46b7aead90dc5c8b4c4277664af2b629e0ae640dcf03` |
+  | `senders/H32.json` | `6574c4a3620237467d8fd1ed77d0c00e81bb1d24fe116f47ca5afc817494840a` |
+  | `senders/H33.json` | `ed17566601e8e08dabc57dc16ae806a964e378f34bfc2e175ed52148cc9432d4` |
+  | `senders/H34.json` | `da6c14b09d71d4bdb316c1b2706c7fecf722a03124235e164b639a641c5585df` |
+  | `senders/H35.json` | `95bcb99e473acd0893f07254bdb0197089482b5df51a720b7c30c156daa0a2fc` |
+  | `senders/H36.json` | `2a4d2336916ed06abff7dacaabd19cd9bcc0e2db19f9a03c8a059173861b37ea` |
+  | `senders/H37.json` | `1483d0d73f63bf261375415fe1fcc140892ac564958ab8fe560ac37543d833cc` |
+  | `senders/H38.json` | `4fec8415b503dd001fda562f130f02b5eb89b5058d80c430b386dc13fea8e74a` |
+  | `writers/H31.json` | `9e918bd3f796a0727007fa0472a143102e9fd9cde3d1f0ff32498b682ba6736e` |
+  | `writers/H32.json` | `43cff2d6049da9aa9fb3bacfe899dd36f7a740710517e0614fcda563affbeed7` |
+  | `writers/H33.json` | `85f008a38dc6ecaf36260d440198b16b2162eea4d7139fa8cb80135b4baa7bbe` |
+  | `writers/H34.json` | `4af49d9b1f6401c659fb9cc06477227c116a0fb03f26fe8e77a1c0cc912073ee` |
+  | `writers/H35.json` | `dcb850473d30e4f7e03c0757552ddcb60eb6b4fd7d4fd01f088fc18b97877e5d` |
+  | `writers/H36.json` | `c3844427363f3efd69d7c850e2e10867580a5efeee356296126853b29fab689a` |
+  | `writers/H37.json` | `eea57aecc978468e9bbbf26b67b10c561e318333afe301a9924114d56c6784fc` |
+  | `writers/H38.json` | `6d639ed77c46e1c5e78709e79226cf0b5527c549c2aa27066f4040ea5b9ee825` |
+  | `gold/opus.json` | `1890650cd1c48b584023437ec735721f36eb6669a24df95d42284bb0b13209be` |
+  | `gold/sonnet.json` | `aa6104b4c38fdba9c30af37ba7312cac0467e02e816b0186b678e818a9885d85` |
+  | `validity_heldout.json` | `268d2361ca82961e0589662461277c1f5878cb65830fb04a5d2110c45d092bac` |
+  | `material_heldout.json` | `0161ddfa921653f8c681338eccdea73d138f4f8cb589bdcfbf7d19416d041476` |
+
+## The gold check's verdict (session 63, 01:30:57Z; the first held-out reading)
+
+`python3 -m research.experiments.exp_0044 worksheet > orchestrator/state/s63/worksheet.json` ran at
+01:30:57Z and printed `[]`. **No required check is suspect.** By the rule of EXP-0024 §7 (from
+EXP-0013), a check is confirmed when the opus or the sonnet gold run passes it. Every one of the 62
+was confirmed.
+
+- No check needed a kept-or-dropped reading, and no check was edited.
+- No `gold_verdicts.json` is written. The held-out phase needs one only while a check is suspect.
+- All 62 required checks are scored, so no referent leaves the referent outcomes.
+- **Amendments closed at 01:30:57Z** (EXP-0034's P1, carried over by P20). From here, only a fix of
+  a recorded pipeline bug is allowed, reported as a deviation.
+- **P17: the reader saw no per-check carried list.** Before the worksheet it saw only the per-task
+  totals above, and the worksheet named no check.
+- **Blindness up to here (P6, P7).** Session 63 read no v3 task, no author's reply, not
+  `exp_0044_briefs.py` and no author brief. Every search skipped the v3 folder.
+- **No receiver call** had been made at the verdict.
+
+## The held-out receivers and the registered analysis (step 9; session 63, 01:32:29Z to 01:41:22Z)
+
+Run with driver version 3 after the verdict above was recorded. One background chain ran session
+62's second command (`orchestrator/state/s62/part2_command.txt`) and appended to the same log:
+
+    python3 -u -m research.experiments.exp_0044 run --phase heldout          01:32:29Z to 01:41:17Z, exit 0
+    python3 -m research.experiments.exp_0044_analysis > research/experiments/EXP-0044/analysis_heldout.json
+                                                                             to 01:41:22Z, exit 0, stderr empty
+
+No receiver reply, artifact or score was read before the analysis had run.
+
+- **Chunks.** All 14 ran in the registered order: haiku's arms 2, 3, 3S2, 3S, 5, 3L2 and 3L, then
+  sonnet's.
+  - Each chunk has 16 rows, so 224 in all (8 tasks × 2 repeats × 7 arms × 2 receivers).
+  - No row is missing material, and none was skipped or interrupted.
+- **Calls.** 231 receiver calls: every row once, plus 7 retries, all on haiku's H38 rows. Every
+  call reported the model it was given (`models_apart` is empty).
+- **Errors: 5 rows, all haiku on H38.** They are arm 2 at both repeats, arm 3 at repeat 1, and arm
+  3S at both repeats. Each failed its call and its one retry with `is_error`.
+  - **The cause, as far as it is stored.** A row keeps only its last attempt's reply. Each of the
+    5 stored replies, read after the analysis, is the API's usage-policy refusal: "API Error:
+    Haiku 5.5 can't help with this. Start a new session to continue.", with the details `[bio]`.
+    H38 is germination testing at a national seed bank, a benign task, so this looks like a false
+    positive of the receiver model's safety classifier.
+  - **The two other retries.** The H38 haiku rows of arm 3S2 and arm 3L at repeat 1 failed once
+    with `is_error` and passed on the retry. So 12 of haiku's 21 calls on H38 ended with
+    `is_error`. The 7 failed first attempts kept no reply, so their cause is not recorded. Sonnet
+    had no error.
+  - **Nothing was rerun.** The driver's one retry is the plan's (§7), and each refusal is recorded
+    as it came.
+  - **How they are scored.** EXP-0034's frozen rule (its analysis docstring; its Amendment 2, item
+    2) leaves a row with a CLI error after the retry out of success and tokens, and counts it. Its
+    dollars count.
+  - So haiku's arms 2 and 3S have no scored H38 row, and arm 3 has one.
+- **Cost.** USD 2.674792 as the driver printed it. The chunk records give haiku USD 0.230775 and
+  sonnet USD 2.444018, which sum to 2.674793: a rounding difference. Tokens were 723,964 input and
+  482,527 output.
+- **The whole experiment's spend:** USD 6.51724 of the USD 10 cap, as the driver printed it.
+  `runs/spend.json`'s `total_usd` is 6.517241.
+  - The dev run: USD 0.814559 (32 calls).
+  - The held-out run: USD 5.702681 (264 calls). That is senders USD 1.299548 (8 calls), writers
+    USD 0.699515 (9), gold USD 1.028826 (16) and receivers USD 2.674792 (231). These are the
+    driver's printed figures; `spend.json`'s entries sum to 5.702682 and 2.674793, a rounding
+    difference.
+  - Pipeline review V6 had projected about USD 6.58 at dev prices.
+  - **`python3 -m research.experiments.call_costs`** (02:14:40Z) reports EXP-0044 as 289 calls, 5
+    errors, 927,713 input and 629,432 output tokens and USD 6.52, and its audit is clean.
+    - It counts one call per row: 32 dev, 8 sender, 9 writer (H35's record has 2 rows), 16 gold
+      and 224 receiver rows.
+    - A retried receiver row holds both attempts, so the 7 receiver retries are not counted
+      apart, and 289 is 7 below the 296 calls made.
+    - Its row tokens are the last attempt's: H38's haiku arm 2 row at repeat 0 shows 10,109 input
+      tokens, its last call's, while the first call had 10,113.
+- **The analysis reproduces.** Run again between 01:44:33Z and 01:44:55Z, `exp_0044_analysis`
+  wrote a byte-identical file. A new harness case, `EXP-0044/heldout` (`research/reproduce/__init__.py`, as
+  `EXP-0034/heldout`), printed `match` (`python3 -m research.reproduce --only EXP-0044/heldout`,
+  5.5 s).
+- **The files, hashed after the analysis had read them** (`python3 orchestrator/state/hashes.py`,
+  01:44:33Z). The analysis reads these files and does not write them. Session 62's fixed command
+  ran it right after the receivers, so there was no point between the two at which to hash.
+
+  | File (`research/experiments/EXP-0044/`) | sha256 |
+  |---|---|
+  | `runs/heldout/haiku_arm2.json` | `0acbca203f1007ecf6988680940c0d0301dda940b3f637b3e1cd23e64b60f4c2` |
+  | `runs/heldout/haiku_arm3.json` | `a8892d28e06e119c3780f2d8980490c7d705f91fb9bdbe8c8dc4eb8ed0f4a5a7` |
+  | `runs/heldout/haiku_arm3S2.json` | `0b9a5713c2d45a484c456f5216cf0cbe501ea32d4f6c1b2064cd50c5930a2b9c` |
+  | `runs/heldout/haiku_arm3S.json` | `57e0e4293224cda79d276a6b78a16e40979b3fd4cba8bc1e6bc722f2d5a22d41` |
+  | `runs/heldout/haiku_arm5.json` | `a06ac030b3af031286ef9139631a0d14f7fccb8d70f132f16c8ccca0248c3e43` |
+  | `runs/heldout/haiku_arm3L2.json` | `fd89c80cc6b0e823cb51e8933e0955e8193548ec4308b11a999c19003a2bd6cd` |
+  | `runs/heldout/haiku_arm3L.json` | `25035d1b1051ed47a686dc990c5ab4296e11042a34e322dba97f71732f968a98` |
+  | `runs/heldout/sonnet_arm2.json` | `cb863398ce25313ee04993b955b09a5b0a375f7449b8e290d30166b3e1ddc2d8` |
+  | `runs/heldout/sonnet_arm3.json` | `0116cd6f9d5f2161844a0fc40635296e5c99245075c888ab2df2cb15e2b63763` |
+  | `runs/heldout/sonnet_arm3S2.json` | `5a6b1432a3962deb6eef1965ede38db5cb2294da16e5745e6f20e92a2dc49db7` |
+  | `runs/heldout/sonnet_arm3S.json` | `480e56b65a1b674c8cc0045214ed307e1041231bb477bdf92e1202447eab2b4a` |
+  | `runs/heldout/sonnet_arm5.json` | `2c5f7143a94d9ba59375ae5472fe269a6e2069ac40e260487c0f9b6b29b0c597` |
+  | `runs/heldout/sonnet_arm3L2.json` | `ff8e5342be9c325e450abd51e1cb24044739f7ec72eafe7eb1dc62420c78421e` |
+  | `runs/heldout/sonnet_arm3L.json` | `8e543def57117a718b748eeef9977de3bdc5f0250a9ab0e0034415692bdfbc55` |
+  | `runs/spend.json` (after the last model call) | `2b0ac74245ee27d7c9e1bb0a0b75ecdb6d5d81ff3c75f1414531d2d0bc45be16` |
+  | `analysis_heldout.json` | `786c73904bde6761bc97725535ebb83c36441645c57674eaad594cc2810f69cd` |
+
+  The dev run's files (session 59), unchanged by the held-out run, hashed at the same time so that
+  they can be frozen with it:
+
+  | File (`research/experiments/EXP-0044/`) | sha256 |
+  |---|---|
+  | `runs/senders/D11.json` | `cef7abbc19a84b85cb4c786eee7956684948a6bd82a6a77242a97e85b7f7a70a` |
+  | `runs/senders/D12.json` | `f68cb9300caba18f44fa7ff6b1d0d6263b0255e0016e980189bb7d57fcc76b2c` |
+  | `runs/writers/D11.json` | `57caaa398424f4cd582c897fb5734d3a734be2a07b4b25589fe858a0dc49b843` |
+  | `runs/writers/D12.json` | `c5b6c7a9725ad06ecc644df71a84b4dc57218878895209cd3bd94f6c138bfd0b` |
+  | `runs/dev/haiku.json` | `fcce4d0f9877825e7cf1de82a75b8681b8afcf9d21946ca177d9ba65e8f4c2b0` |
+  | `runs/dev/sonnet.json` | `3b74a279977c6f77592907e22f994e319ed94dd032dd75d384915d3b1cfe57f2` |
+  | `runs/validity_dev.json` | `f18d9e1f42e6b179579f9a30b27c69420f37466cb1990d75f9f9ec8b41d4f684` |
+  | `runs/material_dev.json` | `77ce3ec471cd1bbf23516037a96006ec5671186baaa479736f0010711afef88b` |
+  | `dev_summary.json` | `680ca41f5f3f05826f2ff36b0206de34b830c24bbe334e749bd2c4b379b0e1f3` |
+
+## Results: the registered verdicts (session 63; `analysis_heldout.json`, analysis version 2)
+
+- **The analysis itself.** It printed `final: true` and `pending: []`. It found no missing chunk,
+  no skipped job, no rescore mismatch and no model apart.
+- **The gold account.** 62 required checks, all confirmed; none suspect, kept or dropped.
+- **Every question was decided.** Each one's rows exist (P16), and each compares at least
+  `MIN_TASKS` = 7 tasks (P19).
+- **Seven tasks, not eight.** The haiku comparisons that use arm 2 or arm 3S compare 7 tasks,
+  because those arms have no scored H38 row. Q9L, Q6v2 and the sonnet comparisons compare 8.
+- **How pooled success is taken (stated, not changed).** EXP-0034's frozen `compare` takes each
+  arm's pooled success over that arm's own scored rows. Its per-task condition compares only the
+  tasks both arms have.
+  - So in Q9, arm 3S2's 0.597 is over all 8 tasks, and arm 3S's 0.287 over 7.
+  - Without H38, arm 3S2 would be 64 of 108 checks, 0.593. That figure is this session's
+    arithmetic from the by-task table, not part of the registered analysis.
+
+| Question | Arms (haiku unless named) | Numbers | Verdict |
+|---|---|---|---|
+| **Q9** (decides) | 3S2 (linker v2) against 3S (linker v1), the same sender workspaces | Success 0.597 against 0.287 (+0.310; bootstrap 95% 0.145 to 0.491), and no task worse (7 compared): conditions 1 and 2 hold. **Condition 3 fails:** 39,028 against 25,435 rendered characters, ratio 1.534, above the 1.25 bound. **Condition 4 fails:** the packets match 26 forbidden checks' patterns, against 14. | **Not better** (conditions 3 and 4 fail) |
+| Q9L (reported) | 3L2 against 3L, the authors' workspaces | 0.694 against 0.645 (+0.048; −0.085 to 0.186). H38 is 0.25 below, and H33 0.143. Size ratio 1.014 and forbidden-in-packets 24 against 24 both hold. | Not better (condition 2 fails) |
+| **Q1r** (decides) | 3 against 2 | 1.000 against 1.000 on 7 tasks, and no task worse. Mean input tokens are 0.571 of arm 2's, above the 0.5 limit. | **No**, on tokens only |
+| Q1s (reported) | sonnet: 3 against 2 | 0.976 against 1.000 (−0.024) on 8 tasks; H38 is −0.1875; tokens 0.563 | No, on tokens only |
+| **Q5r** (decides) | 3S against 2 | 0.287 against 1.000 (−0.713), and every task more than 0.20 below. At M = 10, 3,228 input tokens per message against arm 2's 4,867, above half. | **No**: all three conditions fail |
+| **Q5v2** (decides) | 3S2 against 2 | 0.597 against 1.000 (−0.403); 3,909 tokens against 4,867. Arm 3S2's receiver input alone, 2,794.5, is above half of arm 2's. | **No**: all three fail |
+| **Q6r** (decides) | 3S against 5 | 0.287 against 0.992 (−0.705; −0.846 to −0.556). All 7 tasks are more than 0.20 apart. | **Not matched**; arm 5 has the higher success |
+| **Q6v2** (decides) | 3S2 against 5 | 0.597 against 0.992 (−0.395; −0.542 to −0.220). 5 of 8 tasks are more than 0.20 apart. | **Not matched**; arm 5 higher |
+
+**Reported, not deciding:**
+- **P18 as stated before any data: condition 4 binds.**
+  - On haiku's artifacts, over the 14 (task, repeat) pairs both arms have, arm 3S2 kept out 52 of
+    70 forbidden values and arm 3S 56 of 70 (P2).
+  - Over each arm's rows, arm 3S2 has 22 forbidden failures and arm 3S 14. Of these, 20 and 13
+    are on rows where a required check of the same item passed.
+- **P13: no task's 3S2 packet is byte-identical to its 3S packet.** So conditions 1 and 2 on the
+  tasks where they differ are the ones above.
+- **Q9c, the carried values (haiku).** Of the 62 required values, the arms carry: arm 3 51,
+  arm 3S 19, arm 3S2 35, arm 3L 33 and arm 3L2 35.
+  - **Carried values:** haiku passed every one in arms 3, 3S2, 3L and 3L2 (95 of 95, 70 of 70,
+    66 of 66 and 70 of 70 row-checks), and 27 of 28 in arm 3S.
+  - **Values not carried:** it passed 21 of 21 in arm 3, but only 4 of 80 in arm 3S, 4 of 54 in
+    arm 3S2, 14 of 58 in arm 3L and 16 of 54 in arm 3L2.
+  - **So, as in EXP-0034,** the receivers pass what the packet carries, and the loss is in what
+    the packet carries.
+- **Required checks passed, per arm, over the scored rows:**
+
+  | Receiver | 2 | 3 | 3S2 | 3S | 5 | 3L2 | 3L |
+  |---|---|---|---|---|---|---|---|
+  | haiku | 108/108 | 116/116 | 74/124 | 31/108 | 123/124 | 86/124 | 80/124 |
+  | sonnet | 124/124 | 121/124 | 74/124 | 41/124 | 123/124 | 86/124 | 80/124 |
+
+- **Mean input tokens (haiku):** arm 2 4,867; arm 3 2,778; arm 3S2 2,794.5; arm 3S 2,114; arm 5 2,620;
+  arm 3L2 2,446; arm 3L 2,429. The sender's mean is 11,145 tokens (USD 0.1624), the writer's USD
+  0.0874.
+- **The predictions stated before any data (plan §6), against the results:**
+  - **Q1r:** "replication on success is expected; the token condition may fail again". Both
+    happened: success 1.000 against 1.000, tokens 0.571 (EXP-0034: 0.531).
+  - **Q5r:** expected to fail, and it did.
+  - **Q6r:** arm 5 was expected to have the higher success, and it did.
+  - **Q9:** no expected direction. Linker v2 raised success by 0.31, but failed the size bound
+    fixed before its first measurement, and the packets' forbidden-value condition, which P18
+    expected to bind.
+
+**What this means.**
+- **Linker v2 is not better by the registered rule.** Linker v1 stays the release's linker
+  (ADR-0006 §2), and linker v2 stays a candidate. Promotion was the owner's in any case.
+- **The gains are real but come at a cost.** Linker v2 carries 35 of 62 values against v1's 19, and
+  its success is 0.597 against 0.287. But its packets are 1.53 times larger, and they match more
+  forbidden values.
+- **EXP-0034's results replicate a second time:**
+  - the author's closure (arm 3) keeps full-context success, but not at half the tokens;
+  - a sender-built packet (3S, and now 3S2) loses to full context and to a prose digest by wide
+    margins.
+
+**Limits.**
+- **Few tasks.** There are 8 tasks and one sender per task. Haiku's comparisons with arms 2 and 3S
+  rest on 7 tasks, `MIN_TASKS` itself, because H38's rows were refused.
+- **Checker v1 only.** Its forbidden patterns count mentions as well as uses. EXP-0047 found that
+  all 32 of EXP-0034 arm 3S's wrong values were such mentions.
+- **The tasks' style.** The authors wrote from EXP-0034's template, which is the style linker v2
+  was developed on (stated before any data).
+- **No held-out mislink measure** (P18): there was no labeller.

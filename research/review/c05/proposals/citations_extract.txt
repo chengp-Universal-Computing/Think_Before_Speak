@@ -1,0 +1,156 @@
+=== /tmp/claude-501/s08rev-proposals/scratch/FINAL_dde1634.md :127-130
+127: | **A closure of the referenced concepts matched full context at less than half the input tokens, on the authors' workspaces** (Q1 yes). With haiku receivers at G0, arm 3 passed 108 of 110 required checks against the full context's 106 of 110 (arm 2), at 0.482 of arm 2's mean input tokens (limit 0.5). **Q2, no form effect:** a prose digest of the same content at arm 3's length did as well (+0.009). The saving comes from what is selected, not from the packet form. **Q3:** no fabrication headroom; no arm fabricated a gap value. 8 held-out tasks. | EXP-0024 (Cycle 2) | EXP-0024/heldout, EXP-0024/dev | Pre-registered. Linker v1 was frozen before any task existed, and the analysis assembly was written before any held-out call (session 33). Its code review found 4 defects and 3 readings. A failure review of all 52 failed checks, which no harness case reproduces, found no wrong value: 21 are checker misses. |
+128: | **On 12 fresh held-out tasks, the author's closure kept full-context success at 0.531 of the input tokens:** Q1 is not replicated, on tokens only. Success was 0.976 against arm 2's 0.963, with no task worse. Net of the prompt overhead the ratio is 0.42. Q1s (sonnet): 0.982 against 0.982, ratio 0.529. **Q5 no, Q6 not matched:** a blind sender's workspace compiled by linker v1 (arm 3S) succeeded 0.378, against 0.982 for a natural-language digest (arm 5). Arm 3S's packets carry 31 of the 82 counted values, and the receivers pass what the packets carry (haiku 62 of the 62 carried results). | EXP-0034 (Cycle 3) | EXP-0034/heldout, EXP-0034/extra, EXP-0034/dev | Pre-registered. The analysis plan, prompts, analysis code and driver part 1 were fixed before any held-out reading. Before that reading, fresh Reviewers found 25 plan issues (6 high), 12 code findings (3 high) and 18 driver findings, and the assembly and reported-apart reviews found 12 (4 high). Afterwards, a fact-checker found 8 problems in the results text. Calls: USD 8.91 of a USD 15 cap. |
+129: | **Linker v1 finds the concepts a message names, but not at the registered precision.** On the authors' workspaces: recall 0.855 and precision 0.890 (EXP-0024 Q4), then recall 0.892 and precision 0.857 (EXP-0034 Q4). It clears the model bar both times, but misses the 0.950 precision bar that the surface rules set. By EXP-0024's failure review, which no harness case reproduces, 28 of arm 3L's 30 omitted values over G0 and G1 trace to linker v1: 20 to missed mentions and 8 to one mislink. On H12 (EXP-0034) it linked none of the message's mentions over the sender's workspace. | EXP-0024, EXP-0034 | EXP-0024/heldout (EXP-0024 Q4), EXP-0034/extra (EXP-0034 Q4) | As the two rows above |
+130: | **Values 0.2 showed no loss at about 22% fewer input tokens** (16% for sender-built packets; Q7, Q7s, Q8 and Q8s yes). Receivers read x0.7773 (haiku) and x0.7756 (sonnet) of the author-packet control's input tokens, and x0.8374 and x0.8360 for the sender-built packets, with no task worse. This reads as no loss at fewer tokens, not as a gain. | EXP-0042 (Cycle 3) | EXP-0042/analysis, EXP-0042/detail | Pre-registered. The driver's code review found 8 findings in version 1, and the same Reviewer's two checks of the fixes found 3 more (F9 to F11, all low). Version 4's fix of F11, about 10 lines, had no Reviewer check; only its two regression tests cover it. Calls: USD 1.74 of a USD 5 cap. |
+=== /tmp/claude-501/s08rev-proposals/scratch/FINAL_dde1634.md :176-179
+176: - **Form had no effect at matched length.** H-0001 is not supported on any stage measured
+177:   (Cycle 1). At 150 words the packet's lead over a note is its rendered length; it does not beat a
+178:   length-matched note (p = 0.72, EXP-0019; H-0007 not supported). In EXP-0024, a prose digest at
+179:   arm 3's length did as well as the packet (Q2, +0.009).
+=== /tmp/claude-501/s08rev-proposals/scratch/FINAL_dde1634.md :222-224
+222: - **Every author, labeller, sender, receiver and Reviewer was a Claude model.** There are no
+223:   human labels, and Reviewer independence is partial: the Developer and the Reviewers share a
+224:   model family.
+=== /tmp/claude-501/s08rev-proposals/scratch/FINAL_dde1634.md :520-526
+520:   - carried values rose from 44 to 65 over the 14 blind senders' workspaces, at 1.243 times
+521:     v1's characters;
+522:   - over the authors' workspaces, they rose from 55 to 58 (EXP-0024) and from 57 to 65 (EXP-0034);
+523:   - on the 24 labelled tasks, correct links rose from 87 to 96 and wrong links fell from 23 to 9.
+524: - **The code review (REV-0008)** found 11 issues. None is fixed in the frozen file. Two are high:
+525:   a possessive cut (F1), and heads that take in verbs, so a second concept named in the tail is
+526:   never linked (F2).
+=== /tmp/claude-501/s08rev-proposals/scratch/FINAL_dde1634.md :581-588
+581: **The wrong-value review** (ADR-0006 §5, step 1; EXP-0047; session 61).
+582: - Two blind readers classed all 32 of EXP-0034 arm 3S's wrong values (16 per receiver) as
+583:   **checker misses**, and agreed on 32 of 32.
+584: - In each artifact, the right value is used. The old or rejected value is mentioned under the
+585:   packet's own "previous" or "rejected" framing, and checker v1's forbidden pattern matches the
+586:   mention. One item is borderline: in haiku H16 r0 r1 the artifact gives the old value a role
+587:   before the change date. Both readers flagged it, and both kept it a checker miss.
+588: - EXP-0034's registered results stand. Its "forbidden kept out" counts understate arm 3S.
+=== research/experiments/EXP-0034-cross-context-v2-preregistration.md :1029-1044
+1029: - **Arm 3S fails through its material, not through the receiver.** Its packets carry 31 of the
+1030:   82 counted values, against arm 3's 70 and arm 5's 80.
+1031:   - Haiku passes 62 of the 62 carried results and 0 of the 102 not carried; sonnet passes 61 of
+1032:     62.
+1033:   - Its defined referents are mostly flagged as unresolved: haiku 0.583, sonnet 0.667.
+1034:   - So the receivers mostly report the missing values. But 0.133 of the outcomes on each receiver,
+1035:     16 of 120, are wrong values.
+1036:   - The cause is upstream: linker v1 links the message's descriptions to few of the blind
+1037:     sender's concept names. On H12 it linked none, so the packet holds no concept.
+1038:   - The plan named this risk before any data.
+1039: - **Arm 5 matches arms 2 and 3 on required checks, but keeps out fewer forbidden values.**
+1040:   - Haiku keeps out 80 of 144 superseded or distractor values on arm 5, against 111 on arm 3 and
+1041:     107 on arm 2. Sonnet keeps out 93 against 116 and 118.
+1042:   - So arm 5's defined referents are less often "correct": haiku 0.55, against arm 3's 0.717.
+1043:   - A digest that mentions old values may let a receiver copy them.
+1044:   - This is a reported difference; no registered question compares arm 5 with arm 3.
+=== research/experiments/EXP-0034-cross-context-v2-preregistration.md :1050-1058
+1050:   | arm | carried | passes, carried | passes, not carried |
+1051:   |---|---|---|---|
+1052:   | 2 | 70 of 82 | 136/140 | 22/24 |
+1053:   | 3 | 70 of 82 | 136/140 | 24/24 |
+1054:   | 3L | 51 of 82 | 97/102 | 18/62 |
+1055:   | 3S | 31 of 82 | 62/62 | 0/102 |
+1056:   | 5 | 80 of 82 | 157/160 | 4/4 |
+1057: 
+1058:   Arms 2 and 3 pass the derived checks they do not carry, by computing them.
+=== research/experiments/EXP-0034-cross-context-v2-preregistration.md :1114-1115
+1114: - **What the next candidate must fix is the link between the message's words and the
+1115:   workspace's names.** The rendering and the receivers are not the problem: haiku passes 62 of
+=== research/experiments/EXP-0034/analysis_plan.md :52-56
+52:   - in 3L, unresolved and ambiguous mentions are listed as open questions.
+53: - **Arm 3S, the sender-built workspace.**
+54:   - One `claude -p` call per task, with the CLI default model, no tools and an empty working
+55:     directory. The sender sees the context documents only: not the message, the work order, the
+56:     referents or any budget.
+=== research/experiments/EXP-0034/analysis_plan.md :67-74
+67:   - The message is then compiled exactly as in arm 3L, over this workspace: linker v1, the
+68:     closure and the rendering. **The workspace is built once per task** and used for every
+69:     receiver and repeat.
+70: - **Arm 5, the natural-language selection baseline.**
+71:   - One `claude -p` call per task, with the CLI default model, no tools and an empty working
+72:     directory. The writer sees the full context and the message, but not the work order, the
+73:     referents or the workspace.
+74:   - It is asked to write, for the colleague who will act on the message, what the message needs
+=== research/experiments/EXP-0034/analysis_plan.md :80
+80:   - Arm 5 is written per message: its cost is not amortised.
+=== research/experiments/EXP-0044-cross-context-v3-preregistration.md :121-123
+121:   None repeats a domain of Cycle 1's paired-handoff tasks, all of which are software work
+122:   (billing proration, a mobile release, a data pipeline, SSO, a search reindex, alerting, a
+123:   model rollout, autoscaling, accessibility). None repeats EXP-0024's 10 or EXP-0034's 14 either;
+=== research/experiments/EXP-0044-cross-context-v3-preregistration.md :158-159
+158: - **Amendments** are dated, give a reason, and are listed below. They close at the first
+159:   held-out reading, the gold verdicts (EXP-0034's P1).
+=== research/experiments/EXP-0044-cross-context-v3-preregistration.md :814-832
+814: - **Seven tasks, not eight.** The haiku comparisons that use arm 2 or arm 3S compare 7 tasks,
+815:   because those arms have no scored H38 row. Q9L, Q6v2 and the sonnet comparisons compare 8.
+816: - **How pooled success is taken (stated, not changed).** EXP-0034's frozen `compare` takes each
+817:   arm's pooled success over that arm's own scored rows. Its per-task condition compares only the
+818:   tasks both arms have.
+819:   - So in Q9, arm 3S2's 0.597 is over all 8 tasks, and arm 3S's 0.287 over 7.
+820:   - Without H38, arm 3S2 would be 64 of 108 checks, 0.593. That figure is this session's
+821:     arithmetic from the by-task table, not part of the registered analysis.
+822: 
+823: | Question | Arms (haiku unless named) | Numbers | Verdict |
+824: |---|---|---|---|
+825: | **Q9** (decides) | 3S2 (linker v2) against 3S (linker v1), the same sender workspaces | Success 0.597 against 0.287 (+0.310; bootstrap 95% 0.145 to 0.491), and no task worse (7 compared): conditions 1 and 2 hold. **Condition 3 fails:** 39,028 against 25,435 rendered characters, ratio 1.534, above the 1.25 bound. **Condition 4 fails:** the packets match 26 forbidden checks' patterns, against 14. | **Not better** (conditions 3 and 4 fail) |
+826: | Q9L (reported) | 3L2 against 3L, the authors' workspaces | 0.694 against 0.645 (+0.048; −0.085 to 0.186). H38 is 0.25 below, and H33 0.143. Size ratio 1.014 and forbidden-in-packets 24 against 24 both hold. | Not better (condition 2 fails) |
+827: | **Q1r** (decides) | 3 against 2 | 1.000 against 1.000 on 7 tasks, and no task worse. Mean input tokens are 0.571 of arm 2's, above the 0.5 limit. | **No**, on tokens only |
+828: | Q1s (reported) | sonnet: 3 against 2 | 0.976 against 1.000 (−0.024) on 8 tasks; H38 is −0.1875; tokens 0.563 | No, on tokens only |
+829: | **Q5r** (decides) | 3S against 2 | 0.287 against 1.000 (−0.713), and every task more than 0.20 below. At M = 10, 3,228 input tokens per message against arm 2's 4,867, above half. | **No**: all three conditions fail |
+830: | **Q5v2** (decides) | 3S2 against 2 | 0.597 against 1.000 (−0.403); 3,909 tokens against 4,867. Arm 3S2's receiver input alone, 2,794.5, is above half of arm 2's. | **No**: all three fail |
+831: | **Q6r** (decides) | 3S against 5 | 0.287 against 0.992 (−0.705; −0.846 to −0.556). All 7 tasks are more than 0.20 apart. | **Not matched**; arm 5 has the higher success |
+832: | **Q6v2** (decides) | 3S2 against 5 | 0.597 against 0.992 (−0.395; −0.542 to −0.220). 5 of 8 tasks are more than 0.20 apart. | **Not matched**; arm 5 higher |
+=== research/experiments/EXP-0044-cross-context-v3-preregistration.md :854
+854:   | haiku | 108/108 | 116/116 | 74/124 | 31/108 | 123/124 | 86/124 | 80/124 |
+=== research/experiments/EXP-0044-cross-context-v3-preregistration.md :881-882
+881: - **Few tasks.** There are 8 tasks and one sender per task. Haiku's comparisons with arms 2 and 3S
+882:   rest on 7 tasks, `MIN_TASKS` itself, because H38's rows were refused.
+=== research/experiments/EXP-0024-cross-context-preregistration.md :1529-1537
+1529: - **Arm 3L: 28 of its 30 omitted values trace to linker v1** (`linker` field). The receiver could
+1530:   not state a value its packet lacked.
+1531:   - 8 come from the one mislink: H01's exam window linked to `academic-calendar`, so the exam dates
+1532:     were never carried.
+1533:   - 20 come from missed mentions:
+1534:     - H03 "the build that cleared cert" (4);
+1535:     - H06 "the refund-timing promise…" (4);
+1536:     - H07 "Dmitri's exit rule" (4) and "the exemptions security asked for" (8).
+1537:   - The other 2 are H04's derived amount, not computed although the concept was linked right.
+=== research/hypotheses/H-0001-tbs-handoffs.md :13
+13: | H-0001 | A TBS packet handoff lets a fresh receiver answer task questions more accurately than a prose handoff of similar length. | Paired handoff benchmark: same task, two arms, deterministic scoring, at least 10 tasks per arm. | inconclusive: EXP-0003 (12 tasks x 3 repeats) hit a ceiling, 100% accuracy in every arm. EXP-0004 (v2: traps, 10 tasks x 2 repeats, opus and haiku) is also at a ceiling, with one miss by haiku+tbs_json out of 1020 scored answers. EXP-0008 (prose, tbs_md and prose_digest; 3 repeats; opus and haiku) is at the ceiling again, with 1 wrong answer in 1530 (haiku+tbs_md, the same T07 combine question). EXP-0009 (pilot, 2 long threads of about 2,350 words, prose only) gives **no-go** for length alone by its pre-registered rule: haiku 3.3% errors (threshold 5%), opus and sonnet 0%. Post-hoc: all of haiku's errors in EXP-0004, EXP-0008 and EXP-0009 (6) are `combine` questions, and 5 of them are false UNKNOWNs (combine error rate 16.7% in the pilot). EXP-0010 (pre-registered pilot: 2 combine-heavy threads by 2 blind authors, 12 of 20 questions combine, 23 of 24 combine questions needing 4 to 8 facts spread over 655 or more words, all trap-carrying) gives **no-go**: haiku 0 wrong in 120 (threshold 10%), opus and sonnet 0 in 80. Cued multi-hop combination is at a ceiling too. Every EXP-0010 combine question named its inputs; two of EXP-0009's three false-UNKNOWN questions did not (see H-0006). EXP-0011 (cue ablation on the same tasks) is also **no-go**: haiku 1 wrong in 120 uncued. Quiz answers about handoffs are at the ceiling in every design tried (EXP-0003 to EXP-0011). EXP-0012 (blind relabel) leaves only 1 confirmed required clarification on the long threads, which is too few for a clarification-centred benchmark. **EXP-0013** (pre-registered work-order pilot) is also **no-go**. The receiver writes the artifact (a YAML rollout config or a markdown cutover runbook) from a 2,000-word thread, and deterministic value checks score it: 46 checks, all confirmed by opus and sonnet with 0 failures in 92 each. haiku failed 6 of 138 (4.35%; threshold 10%). All 6 are mentions of a forbidden value set aside as "out of scope" or "do not use", so its real failure rate is 0 (81 of 81 required values, including every changed and derived one). Caveat: both threads' last message lists the artifact's contents. **No receiver-side design tried so far separates handoff forms when the receiver has the whole thread** (ADR-0002). Next: the sender side. Do the needed facts survive when a handoff is condensed (fidelity, `blind_sender.py`), and do receivers of condensed handoffs fail where fidelity is lost? **EXP-0014** (pre-registered; 8 blind senders, opus and haiku, prose note vs TBS packet, a 300-word budget on the 2 EXP-0013 tasks) is **no-go**: required values stated, note 0.962 vs packet 0.981, with no pair differing by more than 1. Exploratory: on W01 both notes lost a value and neither packet did, counting derivable inputs (2 of 2 pairs, one task). Packets named traps as counterexamples 20 times vs 3. Next: a 150-word budget on tasks without a final content list, then receivers on the condensed handoffs. **EXP-0015** (pre-registered; 2 fresh blind tasks whose last message lists nothing; 16 isolated blind senders at 150 words; haiku receivers that see only the handoff) is **no-go**: carried share note 0.9546, packet 0.9659, and read literally all 16 handoffs carry 11 of 11 (the misses are "12-minute" forms the patterns reject). No sender or receiver signal (1 pair for the packet, 7 ties). haiku made 2 omissions in 528 required outcomes, and 0 of 33 forbidden matches were real uses (blind review). The difference: packets mention traps 54 times against 14, and their receivers write 18 set-aside lines ("excluded: fraud-primary") against 5. **EXP-0016** (pre-registered budget sweep on the same tasks): carried share is 1.0/1.0 at 75 words and 0.9659/0.9659 at 40 words, no-go and no signal at either. Receiver failures sit only on values the handoff lost (carried values: 1,037 of 1,038 stated). opus kept all 11 values in 35 to 39 words of prose. Packet receivers read 13% more input tokens. **H-0001 is not supported on any stage measured (EXP-0003 to EXP-0016); the measured effects of the packet form are costs.** **EXP-0018** (pre-registered large-content pilot: four merged dev tasks, 49 required values with 37 scored for fidelity, 4 artifacts, an 8,453-word thread; 32 blind senders, 98 receiver calls) gives **go** by its registered rule on the no-budget arm: packet 0.875 against note 1.000. The cause is one invalid 99-concept packet (a relation written as an unknown field). Every other handoff carried 37 of 37 at natural length (notes 1,339 to 1,783 words), and receivers stated 888 of 888 and 776 of 777 carried values. So large content does not cause loss at natural length in either form. The repaired packet also carries 37 of 37 (exploratory). At 150 words both forms lose values (note 0.902, packet 0.929), with no registered signal (sender pairs 4 / 1 / 3, receiver pairs 5 / 3 / 0). The direction favours packets in every fidelity scope, but the rendering adds 21 to 50% to a packet's content words (see H-0007). **EXP-0019** (pre-registered, 36 fresh haiku senders) shows that this lead is length. Packets beat notes on the same content budget (32.50 against 29.25 values, p = 0.0001), but not a note given the packet's rendered length (32.83, p = 0.72). Status: **not supported on any stage measured, including large content at natural length and tight budgets with length matched; no lead remains. Not closed by rule** (ADR-0003 addendum 2). |
+=== research/hypotheses/H-0001-tbs-handoffs.md :19
+19: | H-0007 | Under a tight content budget on large content, a packet sender carries more required values than a note sender, and more than the packet's extra rendered length explains. | Pre-registered EXP-0019 (ADR-0003 addendum 2): fresh isolated haiku senders on the frozen merged task. Arms: note at 150 words, packet at 150 content words, and a note at about the packets' mean rendered length. At least 12 senders per arm; unpaired rules fixed in advance. A positive result needs fresh tasks before any claim. | **not supported (EXP-0019, pre-registered; 36 fresh haiku senders, 12 per arm).** Packet at 150 content words carried 32.50 values (of 37 scored), note at 150 words 29.25: the direction replicates (one-sided permutation p = 0.0001). A note at 208 words (the length-matched control) carried 32.83, so the packet's lead does not exceed length (p = 0.72). The packet rendered to 196.7 words on a 149.5-content-word budget; length alone adds 3.6 values (p = 0.0001). The lead is the words the packet's rendering adds outside its content budget; per word the receiver reads, the forms are equal. Lesson: a content-word budget favours packets by construction, so future form comparisons must budget or report what the receiver reads. Origin: proposed from EXP-0018's exploratory results. At 150 words for 49 values (37 scored), haiku packets carried 30, 32, 33 and 33 values against 30, 30, 30 and 30 for haiku notes. Registered sender rule: packet 4, note 1, tie 3 (no signal). Two of four pre-registered sensitivity scopes show a signal (5 / 1 / 2 and 7 / 0 / 1). A non-blind literal reading gives 5 / 0 / 3. Confound: the rendering adds 21 to 50% to a packet's content words, and packet receivers read 8.5% more input tokens. Earlier hints were similar in size: EXP-0014 (W01, 2 of 2 pairs), and none at 40 or 75 words on 11-value tasks (EXP-0016). |
+=== research/experiments/EXP-0019-tight-budget-length-matched.md :92
+92: - **Rule 2 (beyond length), packet at 150 > note at 208: p = 0.72, fail.** A note given about the
+=== research/experiments/EXP-0044/analysis_plan.md :82
+82: - 2 repeats per held-out task, arm and receiver, and 1 on the dev tasks.
+=== research/experiments/EXP-0044/analysis_plan.md :148
+148: | Arm 5 writers, one per held-out task (plus at most one retry each) | 8 |
+=== docs/directives/v3.1-cycle05.md :1045-1067
+1045: # 16. Explicitly Prohibited Actions
+1046: 
+1047: During Cycle 05, you must not:
+1048: 
+1049: - Start another 48-hour autonomous run.
+1050: - Treat the 6B-token ceiling as a consumption target.
+1051: - Promote Values 0.2 automatically.
+1052: - Promote the rejected Linker v2 candidate.
+1053: - Publish a production TBS release.
+1054: - Force-merge changes into main.
+1055: - Change historical experiment outcomes.
+1056: - Rewrite frozen evaluation criteria.
+1057: - Regenerate a favorable test set to replace an unfavorable one.
+1058: - Fabricate missing token usage.
+1059: - Claim independent verification from an unreviewed self-evaluation.
+1060: - Treat proposed D1–D8 defaults as approved standards.
+1061: - Use unapproved paid API billing.
+1062: - Hide unresolved bugs or failed experiments.
+1063: 
+1064: If instructions conflict, these restrictions take precedence.
+1065: 
+1066: ---
+1067: 
+=== tbs/model_elicitor.py :1
+1: """Model-backed Concept Elicitation (candidate, opt-in).

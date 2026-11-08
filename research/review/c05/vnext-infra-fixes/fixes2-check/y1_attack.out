@@ -1,0 +1,20 @@
+canonical: [] PASS
+max digits: 4300
+label 'f11111111111' 4302 -> the Clarify section names f1111111111111111111111111111111111111111111 | identity FAIL
+label 'f11111111111' 5001 -> the Clarify section names f1111111111111111111111111111111111111111111 | identity FAIL
+label 'f10000000000' 100002 -> the Clarify section names f1000000000000000000000000000000000000000000 | identity FAIL
+label 'f0' 2 -> the Clarify section lists no question | identity FAIL
+label 'f01' 3 -> the Clarify section lists no question | identity FAIL
+label 'f١' 2 -> the Clarify section lists no question | identity FAIL
+label 'F7' 2 -> the Clarify section lists no question | identity FAIL
+label 'f-1' 3 -> the Clarify section lists no question | identity FAIL
+label 'f7 ' 3 -> the Clarify section lists no question | identity FAIL
+label 'f99' 3 -> the Clarify section names f99, which is not a concept read here | identity FAIL
+fuzz texts 20000, exceptions 0, non-canonical accepted with no problem 495
+canonical clarify labels: ['f7'] blocks: 7
+NON-CANONICAL ACCEPTED ('f1',)
+NON-CANONICAL ACCEPTED ('f1', 'f7')
+clarify sequences 84, order-flag mismatches 0
+identity int of 5000 digits RAISES ValueError Exceeds the limit (4300 digits) for integer string conversion: value has 5001 digits; use 
+identity nested 100000 -> FAIL
+identity prose int label -> FAIL

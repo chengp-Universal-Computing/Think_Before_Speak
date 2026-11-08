@@ -1,0 +1,145 @@
+$ /usr/local/bin/python3 -I /tmp/claude-501/fc_clean_55wx8yni/research/experiments/C05/session04/token_figures.py  [rc 0]
+ok   final: sessions 1-64 complete count = 2,616,246,740  (reports/FINAL_RESEARCH_REPORT.md:308)
+ok   final: sessions 1-64 ledger = 1,523,467,310  (reports/FINAL_RESEARCH_REPORT.md:308)
+ok   final: calls EXP-0001..0048 input = 10,725,988  (reports/FINAL_RESEARCH_REPORT.md:313)
+ok   final: calls EXP-0001..0048 output = 7,081,278  (reports/FINAL_RESEARCH_REPORT.md:313)
+ok   final: sessions 1-64 plus calls = 2,634,054,006  (reports/FINAL_RESEARCH_REPORT.md:326)
+ok   final: sessions 1-54 complete count = 2,104,719,715  (reports/FINAL_RESEARCH_REPORT.md:267)
+ok   final: sessions 1-54 ledger = 1,068,534,294  (reports/FINAL_RESEARCH_REPORT.md:267)
+ok   final: cycle 2 complete count = 647,732,580  (reports/FINAL_RESEARCH_REPORT.md:265)
+ok   audit: cycle 1 reconstructed = 319,487,693  (reports/TOKEN_LEDGER_AUDIT.md:53)
+ok   audit: cycle 2 ledger = 269,916,810  (reports/TOKEN_LEDGER_AUDIT.md:54)
+ok   audit: cycle 2 reconstructed = 648,075,917  (reports/TOKEN_LEDGER_AUDIT.md:54)
+ok   audit: cycle 3 reconstructed = 1,137,499,442  (reports/TOKEN_LEDGER_AUDIT.md:55)
+ok   audit: sessions 1-67 ledger = 1,631,887,489  (reports/TOKEN_LEDGER_AUDIT.md:57)
+ok   audit: sessions 1-67 reconstructed = 2,743,426,123  (reports/TOKEN_LEDGER_AUDIT.md:57)
+ok   audit: sessions 1-64 reconstructed = 2,616,590,077  (reports/TOKEN_LEDGER_AUDIT.md:90)
+ok   audit: sessions 65-67 added = 126,836,046  (reports/TOKEN_LEDGER_AUDIT.md:70)
+ok   audit: session 38 cut-off call = 343,337  (reports/TOKEN_LEDGER_AUDIT.md:63)
+calls EXP-0001..0048, input plus output = 17,807,266
+final report's sessions 1-64 plus calls, recomputed = 2,634,054,006 (equal to its printed figure: True)
+sessions 1-64: reconstructed minus final report's complete count = 343,337 (equal to session 38's cut-off call: True)
+sessions 65-67 = reconstructed 1-67 minus reconstructed 1-64 = 126,836,046 (equal to the audit's 65-67 figure: True)
+same scope as the final report's figure, reconstructed (sessions 1-64 plus calls) = 2,634,397,343
+whole run, reconstructed (sessions 1-67 plus calls) = 2,761,233,389
+sessions 1-54 reconstructed (cycles 1-3) = 2,105,063,052
+sessions 1-54 missed by the ledger, reconstructed = 49.24%  (final report: 49.23%)
+cycle 2 missed by the ledger, reconstructed = 58.35%  (final report's count: 58.33%)
+sessions 1-67 missed by the ledger = 40.52%
+sessions 1-64 missed by the ledger, reconstructed = 41.78%  (final report: 41.77%)
+TOKEN_FIGURES_DONE
+
+clean re-run output == worktree token_figures.out: True
+
+cycle 2 missed (audit ledger / audit recon): 58.35105%
+cycle 2 missed (ledger / final count): 58.32897%
+1-54 missed vs recon: 49.23980%
+1-67 missed: 40.51644%  missed tokens: 1111538634
+55-64 missed: 11.06374%
+cycle 1 recon: 13.29305%  cycle 3 recon: 54.14508%
+2634397343-2634054006 = 343337
+2743426123+17807266 = 2761233389
+2616590077+17807266 = 2634397343
+recon 1-64 sum of cycles: 2616590077
+660 = 60 packets x ? ; 300/ (300/0.0116) base chars = 25862.068965517243
+
+07:56:56Z reports/RESEARCH_INTEGRITY_RECONCILIATION.md
+07:50:58Z research/candidates/AUDIT-0002-values-0.2.md
+07:49:20Z research/candidates/pool.json
+07:51:16Z reports/VALUES_02_SECURITY_REVIEW.md
+07:57:38Z research/review/c05/session04-factcheck/BRIEF.md
+08:04:09Z research/experiments/C05/session04/README.md
+08:03:31Z research/experiments/C05/session04/brief_hashes.txt
+07:47:34Z research/experiments/C05/session04/frozen_check_before.txt
+08:05:00Z research/experiments/C05/session04/full_suite.txt
+07:50:06Z research/experiments/C05/session04/pool_append_only.out
+07:49:59Z research/experiments/C05/session04/pool_append_only.py
+07:50:06Z research/experiments/C05/session04/pool_append_only_control.out
+07:49:34Z research/experiments/C05/session04/pool_check_after.txt
+07:47:34Z research/experiments/C05/session04/pool_check_before.txt
+07:49:39Z research/experiments/C05/session04/pool_tests_after.txt
+07:47:35Z research/experiments/C05/session04/pool_tests_before.txt
+07:59:36Z research/experiments/C05/session04/pyc_and_shadow_check.out
+07:54:11Z research/experiments/C05/session04/token_figures.out
+07:54:06Z research/experiments/C05/session04/token_figures.py
+
+$ git blame -s -L 185,189 HEAD -- reports/CYCLE_05_STABILIZATION.md  [rc 0]
+13062db9 185) - **Commits `da8aa56` and `bf3ad7f`** each add one row to `orchestrator/token_ledger/ledger-run-28617b6b.jsonl`
+13062db9 186)   and two to `usage-run-28617b6b.jsonl`, and nothing else. Their titles ("Cycle 5 session N: verified
+13062db9 187)   progress") are the runner's default title for a session that wrote no `commit_message.txt`. For a
+13062db9 188)   session that failed in 2 s that title is misleading: a runner defect for the founder (proposed
+13062db9 189)   patch under `research/proposals/runner_patches/`).
+
+$ git blame -s -L 237,241 HEAD -- reports/CYCLE_05_STABILIZATION.md  [rc 0]
+13062db9 237) ## Acceptance matrix after the independent reviews (session 3, 2026-11-06, about 07:20Z)
+13062db9 238) 
+13062db9 239) The matrix above is the status at launch and stays as it was. This one adds the outcomes of the
+13062db9 240) reviews (`reports/INDEPENDENT_REVIEW_C05.md`); the cycle's last session completes it.
+13062db9 241)
+
+$ git blame -s -L 202,206 HEAD -- reports/CYCLE_05_STABILIZATION.md  [rc 0]
+85dbf861 202) ## Acceptance matrix
+85dbf861 203) 
+61030480 204) Status **at launch**, from the preflight evidence. "Review pending" means no independent Reviewer has
+61030480 205) checked that evidence yet; the unattended cycle's review phase does that, and its last session
+61030480 206) completes this matrix.
+
+orchestrator/runner.py:118: "handoff_mode": "alternate",
+orchestrator/runner.py:607: def handoff_mode(self) -> str:
+orchestrator/runner.py:608: mode = self.cfg["handoff_mode"]
+orchestrator/runner.py:609: if mode == "alternate":
+orchestrator/runner.py:610: return "tbs" if self.state["session_counter"] % 2 == 0 else "nl"
+orchestrator/runner.py:645: "handoff_mode": mode,
+orchestrator/runner.py:675: mode = self.handoff_mode()
+
+research/experiments/C05/preflight_git.txt:69: $ git rev-parse --verify --quiet v0.2.0rc1
+
+$ git ls-remote --tags --refs . v0.2.0rc1  [rc 0]
+
+1581a0f pool.json:215:     "PROPOSED FOR PROMOTION (owner approval needed; a promoted step needs an owner approval reference): values 0.2 as th
+HEAD pool.json:278:     "PROPOSED FOR PROMOTION (owner approval needed; a promoted step needs an owner approval reference): values 0.2 as th
+
+=== pool_check_before.txt
+ok: 8 candidates, 0 problems
+
+=== pool_check_after.txt
+ok: 8 candidates, 0 problems
+
+=== frozen_check_before.txt
+ok: 240 entries, 0 problems
+
+=== pool_tests_before.txt
+.............................
+----------------------------------------------------------------------
+Ran 29 tests in 0.982s
+
+OK
+
+=== pool_tests_after.txt
+...........................................................................................................
+----------------------------------------------------------------------
+Ran 107 tests in 5.265s
+
+OK
+
+=== pool_append_only.out
+render02_values_0_2: status scored -> scored; history steps added 0; next items added 1
+APPEND_ONLY yes
+CHECK_EXIT0
+
+=== pool_append_only_control.out
+render02_values_0_2: status scored -> scored; history steps added 0; next items added -1
+PROBLEM render02_values_0_2: next is not an extension of the old next list
+APPEND_ONLY no
+CONTROL_EXIT_NONZERO
+
+=== brief_hashes.txt
+017e84c630234a54311115bdfba6468896e7f50289582ccf47c16903a93a573f research/review/c05/session04-factcheck/BRIEF.md
+366a8dc22044a6241a3ab974921c98a32c79ccd0bd22e08103a1820ca0082460 reports/RESEARCH_INTEGRITY_RECONCILIATION.md
+NOW:
+2026-11-06T07:57:47Z
+4d1784ca3d265a0cc976d04d45232661164c25876714c860d01e612fa767f124 research/review/c05/session04-factcheck-csv/BRIEF.md
+34730b3dbddb022789e1f6c47e58371750b9d68fa2c7a8193f6b6b7de0f8aa03 research/proposals/CONTEXT_SELECTION_VNEXT.md
+NOW:
+2026-11-06T08:03:31Z
+

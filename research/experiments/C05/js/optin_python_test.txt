@@ -1,0 +1,57 @@
+# Raw log: opt-in Python test tests.test_det_v2p with each JavaScript engine
+# NODE=/private/tmp/claude-501/-Users-user-Think-Before-Speak/06973bac-e110-4601-adb4-f38e456658af/scratchpad/node/node-v24.22.2-darwin-x64/bin/node
+# JSC=/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc
+$ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-11-06T04:54:51Z
+$ python3 --version
+Python 3.14.10
+$ TBS_JS_ENGINE=$NODE python3 -m unittest tests.test_det_v2p -v
+test_every_python_step_has_a_javascript_function (tests.test_det_v2p.JavaScriptMirror.test_every_python_step_has_a_javascript_function) ... ok
+test_javascript_gives_the_python_output (tests.test_det_v2p.JavaScriptMirror.test_javascript_gives_the_python_output) ... ok
+test_javascript_reads_every_rule_group (tests.test_det_v2p.JavaScriptMirror.test_javascript_reads_every_rule_group) ... ok
+test_js_cases_fixture_is_current (tests.test_det_v2p.JavaScriptMirror.test_js_cases_fixture_is_current) ... ok
+test_benchmark_texts_and_shared_cases (tests.test_det_v2p.ParityWithControl.test_benchmark_texts_and_shared_cases) ... ok
+test_defined_terms_are_skipped (tests.test_det_v2p.ParityWithControl.test_defined_terms_are_skipped) ... ok
+test_non_ascii_ambiguities_match (tests.test_det_v2p.ParityWithControl.test_non_ascii_ambiguities_match) ... ok
+test_random_and_structured_texts (tests.test_det_v2p.ParityWithControl.test_random_and_structured_texts) ... ok
+test_split_sentences_matches (tests.test_det_v2p.ParityWithControl.test_split_sentences_matches) ... ok
+test_ordered_alternatives_cover_det_v2s_regexes (tests.test_det_v2p.Portability.test_ordered_alternatives_cover_det_v2s_regexes) ... ok
+test_other_space_is_every_other_python_space (tests.test_det_v2p.Portability.test_other_space_is_every_other_python_space) ... ok
+test_port_uses_no_regular_expressions (tests.test_det_v2p.Portability.test_port_uses_no_regular_expressions) ... ok
+test_rule_literals_are_ascii (tests.test_det_v2p.Portability.test_rule_literals_are_ascii) ... ok
+test_unicode_ranges_decode_to_the_tests (tests.test_det_v2p.Portability.test_unicode_ranges_decode_to_the_tests) ... ok
+test_unicode_tables_equal_this_pythons_tests (tests.test_det_v2p.Portability.test_unicode_tables_equal_this_pythons_tests) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 3.422s
+
+OK
+exit=0
+$ TBS_JS_ENGINE=$JSC python3 -m unittest tests.test_det_v2p -v
+test_every_python_step_has_a_javascript_function (tests.test_det_v2p.JavaScriptMirror.test_every_python_step_has_a_javascript_function) ... ok
+test_javascript_gives_the_python_output (tests.test_det_v2p.JavaScriptMirror.test_javascript_gives_the_python_output) ... ok
+test_javascript_reads_every_rule_group (tests.test_det_v2p.JavaScriptMirror.test_javascript_reads_every_rule_group) ... ok
+test_js_cases_fixture_is_current (tests.test_det_v2p.JavaScriptMirror.test_js_cases_fixture_is_current) ... ok
+test_benchmark_texts_and_shared_cases (tests.test_det_v2p.ParityWithControl.test_benchmark_texts_and_shared_cases) ... ok
+test_defined_terms_are_skipped (tests.test_det_v2p.ParityWithControl.test_defined_terms_are_skipped) ... ok
+test_non_ascii_ambiguities_match (tests.test_det_v2p.ParityWithControl.test_non_ascii_ambiguities_match) ... ok
+test_random_and_structured_texts (tests.test_det_v2p.ParityWithControl.test_random_and_structured_texts) ... ok
+test_split_sentences_matches (tests.test_det_v2p.ParityWithControl.test_split_sentences_matches) ... ok
+test_ordered_alternatives_cover_det_v2s_regexes (tests.test_det_v2p.Portability.test_ordered_alternatives_cover_det_v2s_regexes) ... ok
+test_other_space_is_every_other_python_space (tests.test_det_v2p.Portability.test_other_space_is_every_other_python_space) ... ok
+test_port_uses_no_regular_expressions (tests.test_det_v2p.Portability.test_port_uses_no_regular_expressions) ... ok
+test_rule_literals_are_ascii (tests.test_det_v2p.Portability.test_rule_literals_are_ascii) ... ok
+test_unicode_ranges_decode_to_the_tests (tests.test_det_v2p.Portability.test_unicode_ranges_decode_to_the_tests) ... ok
+test_unicode_tables_equal_this_pythons_tests (tests.test_det_v2p.Portability.test_unicode_tables_equal_this_pythons_tests) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 3.395s
+
+OK
+exit=0
+$ python3 -m unittest tests.test_det_v2p -v   # no engine: the JS test must skip
+test_javascript_gives_the_python_output (tests.test_det_v2p.JavaScriptMirror.test_javascript_gives_the_python_output) ... skipped 'set TBS_JS_ENGINE to a node or jsc binary to run the JavaScript'
+Ran 15 tests in 3.203s
+OK (skipped=1)
+$ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-11-06T04:55:01Z

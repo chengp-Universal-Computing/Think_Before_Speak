@@ -1,0 +1,34 @@
+baseline modules: OK (Ran 116 tests in 0.946s OK) 1.1s
+baseline product packet tests: OK (Ran 56 tests in 2.826s OK) 3.1s
+M1 text_problem accepts Cf format characters: modules FAILED (Ran 116 tests in 0.904s FAILED (failures=8)) -> caught
+M2 LINE_BREAKS lacks U+2028: modules FAILED (Ran 116 tests in 0.934s FAILED (failures=2)) -> caught
+M3 [[ ]] not reserved: modules FAILED (Ran 116 tests in 0.944s FAILED (failures=2)) -> caught
+M4 key may contain , or :: modules FAILED (Ran 116 tests in 0.951s FAILED (failures=2)) -> caught
+M5 key may be 'fact N': modules FAILED (Ran 116 tests in 0.945s FAILED (failures=1)) -> caught
+M6 occurs ignores token boundaries: modules FAILED (Ran 116 tests in 0.948s FAILED (failures=1)) -> caught
+M7 current-key rule on raw keys: modules FAILED (Ran 116 tests in 0.949s FAILED (failures=5)) -> caught
+M8 a missing fact counts as grounded: modules OK (Ran 116 tests in 0.947s OK) -> NOT CAUGHT
+M9 identity skips D's JSON byte check: modules FAILED (Ran 116 tests in 0.951s FAILED (failures=3)) -> caught
+M10 identity skips C's byte check: modules OK (Ran 116 tests in 0.916s OK) -> NOT CAUGHT
+M11 identity skips the intent comparison: modules FAILED (Ran 116 tests in 0.943s FAILED (failures=1)) -> caught
+M12 parse_packet ignores kind: modules FAILED (Ran 116 tests in 0.938s FAILED (failures=1)) -> caught
+M13 parse_prose accepts roles out of order: modules FAILED (Ran 116 tests in 0.947s FAILED (failures=1)) -> caught
+M14 intent compared after NFC: modules FAILED (Ran 116 tests in 0.962s FAILED (failures=2)) -> caught
+M15 task id not compared: modules FAILED (Ran 116 tests in 0.959s FAILED (failures=2, errors=3)) -> caught
+M16 verify ignores the registered hash: modules FAILED (Ran 116 tests in 0.941s FAILED (failures=2)) -> caught
+M17 verify compares with == (not type-strict): modules FAILED (Ran 116 tests in 0.942s FAILED (failures=1)) -> caught
+M18 special files accepted: modules OK (Ran 116 tests in 0.940s OK) -> NOT CAUGHT
+M19 unreadable directories skipped: modules FAILED (Ran 116 tests in 0.952s FAILED (failures=1)) -> caught
+M20 changed files not reported: modules FAILED (Ran 116 tests in 0.946s FAILED (failures=4)) -> caught
+M21 duplicate JSON keys accepted: modules FAILED (Ran 116 tests in 0.946s FAILED (failures=4, errors=1)) -> caught
+M22 odd k without the reversed rows: modules FAILED (Ran 116 tests in 0.957s FAILED (failures=2)) -> caught
+M23 assemble returns arms when identity fails: modules FAILED (Ran 116 tests in 0.976s FAILED (failures=1)) -> caught
+M24 spans matched case-insensitively: modules FAILED (Ran 116 tests in 0.978s FAILED (failures=1)) -> caught
+M25 manifest hash not compared with the registered one: modules FAILED (Ran 116 tests in 0.959s FAILED (failures=2)) -> caught
+M26 manifest entries' sort order not checked: modules FAILED (Ran 116 tests in 0.952s FAILED (failures=1)) -> caught
+R1 markdown omits the role attribute: modules FAILED (Ran 116 tests in 0.961s FAILED (failures=2)) -> caught; product packet tests OK (Ran 56 tests in 2.868s OK)
+R2 markdown omits the certainty attribute: modules OK (Ran 116 tests in 0.951s OK) -> NOT CAUGHT; product packet tests OK (Ran 56 tests in 2.867s OK)
+R3 markdown omits open questions: modules FAILED (Ran 116 tests in 0.962s FAILED (failures=1)) -> caught; product packet tests FAILED (Ran 56 tests in 2.872s FAILED (failures=2))
+R4 markdown drops a definition's last character: modules FAILED (Ran 116 tests in 0.962s FAILED (failures=1)) -> caught; product packet tests FAILED (Ran 56 tests in 2.863s FAILED (failures=18))
+mutant tree restored to the clean files: True
+exit 0

@@ -43,6 +43,8 @@ NUMBER_FREE_FACTS = {
     ("call-costs", rp.REC[34], 908): "the regex pins the audit's clean line",
     ("EXP-0043/c3-last", rp.REC[43], 381): "the regex pins the driver's check that the pair and both sha256 "
                                            "equal results.json's",
+    ("EXP-0048/c4-last", rp.REC[48], 453): "the regex pins the driver's check that the pair and both sha256 "
+                                           "equal results.json's",
 }
 
 

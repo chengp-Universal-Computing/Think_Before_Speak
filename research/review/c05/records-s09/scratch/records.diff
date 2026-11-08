@@ -1,0 +1,540 @@
+diff --git a/reports/CYCLE_05_STABILIZATION.md b/reports/CYCLE_05_STABILIZATION.md
+index e2fc066..2ff186e 100644
+--- a/reports/CYCLE_05_STABILIZATION.md
++++ b/reports/CYCLE_05_STABILIZATION.md
+@@ -546,0 +547,54 @@ records cite above stay valid.
++- **Session 9** (from 13:07:44Z; limit 14:37:44Z; independent_review): a review of session 8's
++  records, and the infrastructure's fixes. No benchmark model call, no benchmark data, no run.
++  Commands and outputs: `research/experiments/C05/session09/README.md`.
++  - **A correction to session 8's entry above** (`records-s08` F5): its "Gates again, with the
++    answers in place, from 12:48:13Z to 12:53:14Z" ran on the draft answers, before the
++    corrections, since it ended before the check of the answers did (12:56:02Z). The runner gated
++    the corrected tree before committing it ("session 8 passed gates", 13:07:42Z, `runner.log`).
++  - **`records-s08`, an independent review** of session 8's committed records at `ec49e32`, from a
++    clean copy (brief hashed at 13:09:53Z; the Reviewer's last printed time 13:24:50Z): **FAIL**.
++    - What holds: 808 lines added and 0 removed, all at file ends; nothing proposed called
++      approved; every finding answered or open with a reason; the G01 and G10 rows each give one
++      outcome with supporting evidence; 15 of the 17 earlier problems K1 to K17 corrected.
++    - F1 (high): AUDIT-0002's addendum says two of six `pool.json` mutants get through the
++      repeatable checks; four do, and one of them turns the note's NOT APPROVED into APPROVED.
++      Answered by a dated correction in AUDIT-0002.
++    - F2 to F7 (low): wording, a launch time, the gates statement above, a table row, the founder
++      list. Answered in dated notes (`reports/INDEPENDENT_REVIEW_C05.md`, session 9's section).
++  - **The infrastructure's fixes** (`vnext-infra` F1, F3 to F6 and F8), in
++    `research/benchmarks/selected_fact_set.py`, `vnext_harness.py` and their tests (PROPOSED,
++    PENDING the founder):
++    - F1: `identity` now reads arm D's delivered markdown back with a strict reader,
++      `parse_markdown`, so a renderer fault in the markdown fails it;
++    - F3: a task id that is not a slug is a `HarnessDefect`; F6: document ids are checked against
++      the text domain, and arm A's dropping of trailing newlines is documented;
++    - F4: two `manifest` CLI gaps; F8: combining marks belong to a word;
++    - F5: tests that kill the review's surviving mutants M8, M18 and R2.
++    - F2 (statements shaped like markdown in arm D) and F7 (the Unicode version) stay for the
++      founder: preregistration §12 items 18 and 19, and new items 27 (arm A's layout) and 28.
++    - Tests: 116 before, 131 after, all OK. The new mutation check catches all 46 of its mutants
++      (31 at first, 15 added after the checks below); session 7's still leaves its one equivalent
++      mutant (1 of 35), and session 5's its three recorded survivors.
++  - **A fresh check of the fixes** (`vnext-infra-fixes`), from a clean copy of `ec49e32` with the
++    hashed patch applied (13:28:02Z to 13:44:54Z): **UNKNOWN**, no high finding. F1's fix held under
++    attack (the review's faults and 13 more fail identity; 89,856 fuzzed texts, none accepted), and
++    F3, F4, F6 and F8 are fixed without breaking legal input. FX1 (medium): the new reader raised
++    `ValueError` on a Clarify label of more than 4,300 digits, so it was not total (it failed
++    closed). FX2 to FX5 (low): six surviving mutants, `--verify ""`, the CLI's kind for a refused
++    file name, two docstrings. All five answered (`research/review/c05/vnext-infra-fixes/fixes2.diff`).
++    A narrow second check of those answers (14:00:46Z to 14:05:58Z): **UNKNOWN**; FX1 to FX5 answered
++    correctly, and one older gap, FY1 (low): `identity` raised on a packet JSON with an integer of
++    more than 4,300 digits. FY1 to FY3 (low) answered in `fixes3.diff`, which has had no check of
++    its own.
++  - **Gates on the working tree**: with the fixes as checked, from 13:31:25Z to 13:36:28Z, all 5
++    pass, 1,583 tests OK (skipped=1), benchmark f1 0.9388, equal to the champion
++    (`research/experiments/C05/session09/gates_check.txt`); with the answers, from 13:51:58Z to
++    13:57:03Z, all 5 pass, 1,583 tests OK (skipped=1), benchmark f1 0.9388 (`gates_check_final.txt`);
++    on the last code, from 14:08:31Z to 14:13:35Z, all 5 pass, 1,585 tests OK (skipped=1), benchmark
++    f1 0.9388 (`gates_check_last.txt`).
++  - **The acceptance matrix:** no outcome changes. G10 stays PASS as taskbook line 959 defines it,
++    with the infrastructure's fixes (checked UNKNOWN twice, the second time for an older low gap;
++    the last answers unchecked) in its evidence. G01 stays
++    PASS (the `records-s08` Reviewer re-checked the historical refs).
++  - **Open for the rest of the review phase:** an independent review of session 9's committed
++    records and of `fixes3.diff`; P01 stays a proposal for the founder.
+diff --git a/reports/INDEPENDENT_REVIEW_C05.md b/reports/INDEPENDENT_REVIEW_C05.md
+index ebb4113..4880b39 100644
+--- a/reports/INDEPENDENT_REVIEW_C05.md
++++ b/reports/INDEPENDENT_REVIEW_C05.md
+@@ -624,0 +625,130 @@ began (13:04:01Z), because everything they review was already committed. Command
++
++## Review phase, continued: session 8's records, and the infrastructure's fixes (added by runner session 9, 2026-11-06; the text above is unchanged)
++
++Commands and checks: `research/experiments/C05/session09/README.md`. Session 9 wrote neither of the
++records the first review covers; it wrote the code change the second one checks.
++
++### How they were run
++
++- **`records-s08`, an independent review.** One fresh Agent-tool context (general-purpose, the
++  session's model). It reviewed session 8's committed records at `ec49e32` (HEAD, pushed and
++  verified at 13:07:44Z by `orchestrator/state/runner/runner.log`) from a `git archive` copy, which
++  session 9 checked against the commit's 1,339 blobs, none missing, different or extra. Brief:
++  `research/review/c05/records-s08/BRIEF.md`, hashed at 13:09:53Z with the common brief
++  (`research/experiments/C05/session09/brief_hashes.txt`); the Reviewer printed both hashes at
++  13:10:09Z, and both matched. Deadline 14:00Z; its last printed time was 13:24:50Z. The Agent
++  tool reported 953,845 ms, 61 tool uses and 232,802 tokens. Reading rule as before: it read the
++  development check of an earlier draft (`session08-answers-check`) only for its check A7, after its
++  own checks, and read no handoff. Its reply is saved as `research/review/c05/records-s08/REVIEW.md`,
++  extracted byte for byte from the Agent tool's transcript by a script that printed only its
++  length and hash (so no escaped characters had to be restored), with the scratch files it named
++  (sha256 in `research/experiments/C05/session09/evidence_records-s08.txt`).
++- **`vnext-infra-fixes`, a fresh check of a change not yet committed.** See below.
++
++### `records-s08`: FAIL
++
++- **What holds.** Every addition (808 lines in nine files, 0 removed) is at the end of its file
++  (A3). Nothing proposed is called approved (A4). Every finding of the four reviews has an answer
++  or a stated reason why it is open (A5). The G01 and G10 rows each give one outcome as taskbook §13
++  defines it, with supporting evidence (A8); the Reviewer re-checked the historical refs
++  (`refs_check.out`). Of the 17 problems the development check had found (K1 to K17), 15 are
++  corrected (A7).
++- **Why FAIL: its F1 (high).** AUDIT-0002's addendum says two of the integrity Reviewer's six
++  `pool.json` mutants get through the repeatable checks. Four do (m1, m2, m5 and m6), and m6 turns
++  the note's NOT APPROVED into APPROVED. The Reviewer reproduced it in a clone
++  (`mutant_tests_all.out`); session 9 confirmed the source lines (`integrity/REVIEW.md` I1c,
++  `pool_controls.out`, `pool_mutants.py` line 59). The error came in through the correction of K7,
++  whose premise was wrong. **Answer:** a dated correction at the end of
++  `research/candidates/AUDIT-0002-values-0.2.md`. The addendum's conclusion stands, more strongly:
++  nothing repeatable protects the note, and governance F5 stays the cure, PENDING the founder.
++- **Low findings and their answers**, given here as the review allows:
++  - **F2.** In the integrity summary above ("The 10 modified files (371 added, 0 deleted)"), 371
++    and 0 are counts of files, not lines: since `dde1634`, 371 files were added, 10 modified and 0
++    deleted (integrity I6e). The 10 are named in the cycle report's G01 row.
++  - **F3.** Records 1 to 5 say their answers "have had no check of their own". They had one
++    development check of an earlier draft (`session08-answers-check`, K1 to K17); `records-s08` is
++    the first check of the committed text, corrections included.
++  - **F4.** "Started in one message just before 12:10:33Z" (session 8's section, "How they were
++    run"): 12:10:33Z is the session's own `date -u` after the launches. The launches came before
++    12:10:15Z, the first time a Reviewer printed, as that section's opening paragraph says. (K3 was
++    corrected in one of its two places only.)
++  - **F5.** The cycle report's "Gates again, with the answers in place, from 12:48:13Z to
++    12:53:14Z" ran on the draft answers, before the corrections: it ended before the check finished
++    (12:56:02Z). The runner gated the corrected tree ("session 8 passed gates", 13:07:42Z).
++    Answered in the cycle report's session 9 entry.
++  - **F6.** Session 8's record omits P5f from its answers table: a dated note at its end.
++  - **F7.** Session 8's founder list above is incomplete. With the items session 8 itself named, the
++    founder's open items from these reviews are: preregistration §12 items 1 to 26 (item 9, arm B's
++    frozen intent, with proposals F4; items 21 to 26 new); context selection §7 items 1 to 7 (6 and
++    7 new); P01 and any revision of it; integrity F9 and governance F5; `vnext-infra` F2 (items 18
++    and 19) and F7. All are marked PENDING in their own files.
++
++### `vnext-infra-fixes`: UNKNOWN
++
++- **What it checked.** Session 9's fixes for `research/review/c05/vnext-infra/REVIEW.md`, before the
++  commit, as the patch `research/review/c05/vnext-infra-fixes/fixes.diff` (sha256 `2127989b…f6a4`)
++  applied to a `git archive` copy of `ec49e32`. Brief `research/review/c05/vnext-infra-fixes/BRIEF.md`,
++  hashed with the patch at 13:27:44Z. The checker's first `date -u` printed 13:28:02Z, all three
++  hashes matched, it rebuilt the tree itself (`diff -r` empty), and its last `date -u` printed
++  13:44:54Z (the Agent tool: 1,090,802 ms, 49 tool uses, 218,948 tokens). It is a check by another context of the same model of a change
++  this session wrote, not a review of committed work; its reply is saved byte for byte from the
++  transcript as `REVIEW.md` (sha256 `a9ec1e3d…92c2`), with the files it named.
++- **What holds.** X1 (129 tests and the product's 50 packet tests pass), X2a and X2b (the review's
++  five renderer faults and 13 more all fail identity through the markdown read-back; 89,856 fuzzed
++  non-canonical texts, none accepted), X3 (F2 is left undecided: 3,000 random legal sets give the
++  same PASS before and after), X4 (F3, F4, F6 and F8 fixed without breaking legal input; the pinned
++  digest, the assignment hash and the arm texts unchanged), X5 (the session's 31 mutants all caught),
++  X6 (no root-level module, no cache file, no network, git or credential code; the FIFO test cannot
++  hang).
++- **Why UNKNOWN.** FX1 (medium): `parse_markdown`, and so `identity`, was not total as its docstrings
++  said: a Clarify label of more than 4,300 digits raised `ValueError` (Python's limit on converting
++  digit strings). It failed closed, never a wrong PASS, and `assemble` cannot reach it. FX2 (low):
++  six non-equivalent mutants of the new checks survived the tests (its O1, O2, O3, O9, O10, O13),
++  and O6. FX3 to FX5 (low): `--verify ""` changed behaviour without a test, a refused file name is
++  an `input_error` in the CLI but a `HarnessDefect` in `assemble`, and two docstrings.
++- **The answers** (`research/review/c05/vnext-infra-fixes/fixes2.diff`, sha256 `75977732…e5a7`,
++  from the checked files to the final ones; applied to the checked tree it reproduces them byte for
++  byte):
++  - FX1: the Clarify labels are compared by their place among the concepts read, with no `int`; a
++    test with a 5,000-digit label.
++  - FX2: test cases for each surviving mutant (a free line after the title, an empty Clarify
++    section, a `fact 99` heading and a `fact sheet` key, upper-case attribute prefixes, Mc and Me
++    marks, an unreadable file in make mode, the task id checked first, `--expect ""`).
++  - FX3: `--verify ""` is a failed verification, now commented and tested. FX4: the module docstring
++    defines `input_error` to include a refused file name. FX5: both docstrings corrected.
++  - The session's mutation check now holds 45 mutants, including one for each of the check's
++    surviving mutants except O8 (which the check itself shows equivalent, through the byte check)
++    and one for FX1's `int`: 0 survive. Session 7's check still leaves its equivalent N5 (1 of
++    35) and session 5's its three recorded survivors.
++  - **A narrow second check of `fixes2.diff`** (brief `BRIEF_FIXES2.md`, hashed at 14:00:26Z with
++    both patches; tree `git archive ec49e32` plus both patches; its `date -u` 14:00:46Z to
++    14:05:58Z; the Agent tool: 343,527 ms, 33 tool uses, 99,055 tokens; reply saved byte for byte as
++    `research/review/c05/vnext-infra-fixes/REVIEW_FIXES2.md`, its files in `fixes2-check/`):
++    **UNKNOWN**. FX1 to FX5 are answered correctly: 4,302- to 100,002-character labels and other
++    malformed labels give problems, 20,000 fuzzed texts raise nothing, the first check's own mutants
++    now leave only the equivalent O8 (1 of 15), and the session's 45 mutants are all caught. The
++    UNKNOWN is FY1 (low, older than this session's change): `identity` still raised `ValueError` on
++    a packet JSON holding an integer of more than 4,300 digits, because `parse_packet` caught only
++    `PacketError`. FY2 (low): the `input_error` wording left out symbolic links. FY3 (low): the
++    mode-000 case was skipped silently where mode bits are not enforced.
++  - **The answers to FY1 to FY3** (`fixes3.diff`, sha256 `fa3f0396…3d22`, from the `fixes2` state to
++    the final files; it reproduces them byte for byte): `parse_packet` catches `ValueError` (which
++    `PacketError` is) and `RecursionError`, with a test; the docstring names symbolic links and
++    special files; the mode-000 case is a test of its own that reports a skip. 131 tests OK; the
++    session's mutation check, now 46 mutants (one for FY1), leaves 0. **`fixes3.diff` has had no
++    check of its own.**
++
++### What follows (session 9)
++
++- **The acceptance matrix.** No outcome changes. G01 stays PASS: the `records-s08` Reviewer
++  re-checked the historical refs (A8). G10 stays PASS as taskbook line 959 defines it (an
++  independently reviewable preregistration); its evidence column now holds the infrastructure's
++  fixes (checked UNKNOWN; their answers checked UNKNOWN, for a low finding older than them; the
++  last answers, `fixes3.diff`, unchecked). The registry correction's record (AUDIT-0002;
++  gates G01 and G09 in the outcomes table above) gains one correction (`records-s08` F1); G09 stays
++  PENDING.
++- **Not yet reviewed.** Session 9's answers: the AUDIT-0002 correction, this section, the notes in
++  session 8's record, the preregistration and the context selection proposal, the cycle report's
++  session 9 entry, and `fixes3.diff` (the narrow check covered `fixes2.diff`).
++- **For the founder (PENDING).** As listed under `records-s08` F7 above, plus the preregistration's
++  new §12 items 27 (arm A's layout) and 28 (the Unicode version).
+diff --git a/research/candidates/AUDIT-0002-values-0.2.md b/research/candidates/AUDIT-0002-values-0.2.md
+index f38bd92..8757381 100644
+--- a/research/candidates/AUDIT-0002-values-0.2.md
++++ b/research/candidates/AUDIT-0002-values-0.2.md
+@@ -108,0 +109,18 @@ None changed. `linker_v2` stays `rejected` (AUDIT-0001); `render02_values_0_1` s
++
++## Correction, 2026-11-06 (added by runner session 9; the text above is unchanged)
++
++The addendum's F2 bullet above ("Two of the Reviewer's six mutants (m1 to m6) get through") is
++**wrong**. An independent review of session 8's records found it
++(`research/review/c05/records-s08/REVIEW.md`, its F1, high):
++- **Four of the six get through `research.pool check`:** m1 (deletes an earlier `next` item), m2
++  (edits one), m5 (deletes this record's note) and m6 (rewrites the note in place: its NOT APPROVED
++  becomes APPROVED; `research/review/c05/integrity/pool_mutants.py` line 59). Each prints `ok: 8 candidates, 0 problems` with exit 0. Only m3 and m4
++  are caught (`research/review/c05/integrity/REVIEW.md` I1c; `integrity/pool_controls.out`).
++- **The same four get through the 107 tests.** The integrity Reviewer ran the tests with m5 and m2
++  only. The records-s08 Reviewer ran them with all six, in a clone at `ec49e32`: m1, m2, m5 and m6
++  each give "Ran 107 tests ... OK"; m3 and m4 give `FAILED (failures=1)`
++  (`research/review/c05/records-s08/mutant_tests_all.out`).
++- The conclusion stands, more strongly: nothing repeatable protects this record's note, not even
++  against an in-place change of its NOT APPROVED. Only `pool_append_only.py`, run by hand against
++  the right "before" file, catches all six. The cure is still governance F5 (an append-only check
++  of the pool inside the pinned gates), PENDING the founder.
+diff --git a/research/experiments/C05/session08/README.md b/research/experiments/C05/session08/README.md
+index 5bfdfbc..b33e12e 100644
+--- a/research/experiments/C05/session08/README.md
++++ b/research/experiments/C05/session08/README.md
+@@ -265,0 +266,11 @@ choice are the founder's, as is a revised P01.
++
++## Note, 2026-11-06 (added by runner session 9; the text above is unchanged)
++
++An independent review of this record and session 8's other records
++(`research/review/c05/records-s08/REVIEW.md`, topic `records-s08`, of commit `ec49e32`) found that
++the answers table above leaves out P5f in its P01 row (its F6, low). The P01 README's addendum
++answers P5f too (its lines 104 to 113), as `reports/INDEPENDENT_REVIEW_C05.md` line 611 says. The
++row should read "p01 F1 to F4, P5e and P5f; no revised patch". The same review found one false
++statement in AUDIT-0002's addendum (its F1, high), corrected by a dated correction at the end of
++`research/candidates/AUDIT-0002-values-0.2.md`, and the other points that session 9's section of
++`reports/INDEPENDENT_REVIEW_C05.md` answers.
+diff --git a/research/experiments/C05/session09/README.md b/research/experiments/C05/session09/README.md
+new file mode 100644
+index 0000000..4779e47
+--- /dev/null
++++ b/research/experiments/C05/session09/README.md
+@@ -0,0 +1,218 @@
++# Cycle 05, runner session 9: a review of session 8's records, and the vnext-infra fixes
++
++**Run** `run-28617b6b`. **Phase:** independent_review (13:04:01Z to 16:04:01Z). **Session:** started
++13:07:44Z by the runner, limit 14:37:44Z; the session's first `date -u` printed 13:07:48Z. HEAD at
++the start: `ec49e32c0ddff04ab76c3dfb76de094213372d4c` (session 8's commit; `runner.log`:
++"13:07:42Z integrated: session 8 passed gates; committed ec49e32c0d", "13:07:44Z pushed: ... =
++ec49e32c0d (verified)"). Every time below is one that `date -u` or a tool printed.
++
++What this session did:
++1. An **independent review** (topic `records-s08`) of session 8's committed records, including whether
++   the 17 problems of the earlier development check (K1 to K17) were corrected.
++2. **Fixes of the `vnext-infra` review's findings** (`research/review/c05/vnext-infra/REVIEW.md`):
++   F1, F3, F4, F5, F6 and F8 in code and tests; F2 and F7 recorded for the founder.
++3. A **fresh check of those fixes** (topic `vnext-infra-fixes`), before the commit, as a patch.
++4. **Answers** to the `records-s08` review, as dated, append-only notes.
++
++No benchmark model call, no benchmark data read or written, no run. Nothing approved, pinned or
++promoted. No runner, ledger or gate file was written.
++
++## 1. The `records-s08` review
++
++- **Brief:** `research/review/c05/records-s08/BRIEF.md` (written by session 9), following the common
++  brief `research/review/c05/BRIEF_COMMON_REVIEW_PHASE.md` §1 to §7. Both hashed at 13:09:53Z
++  (`brief_hashes.txt`).
++- **Clean copy:** `/tmp/claude-501/s09rev-records/tree`, `git archive ec49e32c0d`;
++  `research/experiments/C05/session08/clean_copy_check.py HEAD <dir>` printed "MATCH ...: missing 0,
++  different 0, extra 0" for 1,339 files (`clean_copy_records.out`).
++- **Launch:** one general-purpose Agent-tool context, started right after 13:09:53Z, deadline 14:00Z.
++  It printed its brief hashes at 13:10:09Z (both matched) and finished at 13:24:50Z (its last
++  `date -u`). The Agent tool reported 953,845 ms, 61 tool uses, 232,802 tokens.
++- **Saving the reply.** `orchestrator/state/c05/s09/extract_reply.py` (git-ignored scratch) read the
++  Agent tool's JSONL transcript, wrote the last assistant text to a file and printed only its length
++  (17,334 characters), its sha256 and marker checks. The transcript holds the text unescaped (0
++  `&lt;`, 0 `&gt;`, 0 `&amp;`; 30 literal `<br>`), so nothing had to be restored, unlike the
++  notification text, which showed `&lt;br&gt;`. Saved as `research/review/c05/records-s08/REVIEW.md`
++  (sha256 `ce57cd0f…62b5`). The scratch files it named are copied beside it; their sha256 are in
++  `evidence_records-s08.txt`. Not copied, as it asked: its repository clone, its draft copy, its
++  generated mutants and two copies of committed `pool.json` files.
++- **Outcome: FAIL.** One high finding, F1: AUDIT-0002's addendum says two of the integrity
++  Reviewer's six `pool.json` mutants get through the repeatable checks; four do (m1, m2, m5, m6).
++  Six low findings (F2 to F7). A7: 15 of K1 to K17 corrected; K3 partly (= F4), and K7's correction
++  introduced F1.
++- **Session 9's own check of F1's source** (before writing the correction):
++  `research/review/c05/integrity/REVIEW.md` line 34 (I1c) reads "`research.pool check` still prints
++  ok for m1, m2, m5 and m6, and the record's 107 tests pass with m5 or m2 in place";
++  `integrity/pool_controls.out` shows `ok: 8 candidates, 0 problems` with `exit=0` for m1, m2, m5
++  and m6 and `FAIL: 8 candidates, 1 problems` for m3 and m4; `integrity/pool_mutants.py` line 59
++  makes m6 by replacing "NOT APPROVED" with "APPROVED". The Reviewer's `mutant_tests_all.out` gives
++  "Ran 107 tests ... OK" for m1, m2, m5 and m6 and `FAILED (failures=1)` for m3 and m4.
++
++## 2. Answers to `records-s08`
++
++All are dated and appended at the end of their files; no earlier line was changed.
++
++| Finding | Answer |
++|---|---|
++| F1 (high) | `research/candidates/AUDIT-0002-values-0.2.md`: "Correction, 2026-11-06 (added by runner session 9)" |
++| F2, F3, F4, F7 (low) | `reports/INDEPENDENT_REVIEW_C05.md`, session 9's section |
++| F5 (low) | `reports/CYCLE_05_STABILIZATION.md`, session 9's entry |
++| F6 (low) | `research/experiments/C05/session08/README.md`: "Note, 2026-11-06 (added by runner session 9)" |
++
++## 3. The `vnext-infra` fixes
++
++Files: `research/benchmarks/selected_fact_set.py`, `research/benchmarks/vnext_harness.py`,
++`tests/test_selected_fact_set.py`, `tests/test_vnext_harness.py` (PROPOSED infrastructure, PENDING
++the founder; none of them is a frozen evaluator, a gate or benchmark data).
++
++| Finding | What changed |
++|---|---|
++| F1 (medium) | New `selected_fact_set.parse_markdown(text, packet_hash=None)`: a strict, total reader of arm D's markdown in the layout `tbs.packet02.render_markdown` writes for `render_packet`'s packets (title and intent; status line, which must fit the Clarify section; hash line, which must show the packet's hash; the Clarify list; one block per concept: heading with `fN` and kind, definition line, attribute lines). `identity` now reads the facts back from the markdown too and compares them with `rendered_facts(sfs)`; its problems are labelled `arm D markdown:`. The module and `identity` docstrings say what is checked, and that the byte checks alone cannot find a renderer fault. |
++| F2 (medium) | Not decided (preregistration §12 items 18 and 19). The reader reads each field by position, so a statement shaped like a heading or an attribute line is read back as itself and identity passes, as before. A new test pins this and its evidence: 8 lines starting with `### ` for 7 facts, and 9 starting with `- status: `. |
++| F3 (low) | `vnext_harness.assemble` raises `HarnessDefect` first for a task id that is not a slug. |
++| F4 (low) | `manifest DIR --expect HASH` without `--verify` is a usage error (exit 2, "--expect needs --verify"); make mode prints a JSON FAIL with exit 1 instead of a traceback. |
++| F5 (low) | Tests for the review's survivors: M8 (a missing fact with a source grounds no inference), M18 (a FIFO is refused by `dataset_manifest` and `load_context`; the call runs in a daemon thread with a 10 s join, and a blocked reader is released by opening the FIFO's writing end) and R2 (`packet02.render_markdown` faked with ten faults, R2's dropped certainty among them; each must fail identity through the markdown read-back). |
++| F6 (medium) | New `vnext_harness.context_problem(context)`: a context must map document ids to texts, with every id in the SFS text domain. `assemble` raises `HarnessDefect` for a context that fails it; `load_context` raises `ValueError` for such a file name. Arm A's dropping of trailing newlines is documented and pinned by a test, not changed; document delimiters that a document's text cannot forge are not added (both for the founder). |
++| F7 (low) | Not changed (for the founder: refuse unassigned code points, or record and pin the Python and Unicode versions). |
++| F8 (low) | `occurs` counts letters, combining marks and numbers (Unicode categories L, M, N) as word characters, so `Dana` does not occur in `Dana` followed by U+0301. |
++
++**Tests.** `python3 -B -m unittest tests.test_selected_fact_set tests.test_vnext_harness`: 116 tests
++before the change; 129 after it, all OK (13:24:58Z run: "Ran 129 tests in 1.089s", "OK").
++
++**Mutation checks** (in memory; no file written):
++- `mutate_check.py` (new, this folder): 31 mutants of the new code and of the review's survivors M8,
++  M18 and R2 (R2 by exec'ing a mutated `tbs.packet02._concept_lines` and putting the original
++  function back). The first run left 5 survivors (P9, P11, P13, P15, P16; `P16` was equivalent,
++  because the block length was checked twice). The code was simplified so the length is checked once,
++  five layout cases were added to the tests, and a reader control for session 5's M19 was added.
++  Final run: "survivors: 0 of 31" (`mutate_check.txt`).
++- Session 7's `research/experiments/C05/session07/mutate_check.py`: "survivors: 1 of 35" (N5, the
++  equivalent mutant it recorded before) (`mutate_check_session07.txt`).
++- Session 5's `research/experiments/C05/session05/mutants/mutate_check.py`: "survivors: 3 of 33"
++  (M20, M22 and M29, as it recorded before), and "M1 trailing-newline check off: SNIPPET NOT FOUND
++  EXACTLY ONCE (2)", because `parse_markdown` has the same line; this session's P17 covers M1
++  (`mutate_check_session05.txt`). Its M19 survived once, because the markdown read-back now also
++  catches a sender line; the new reader test `test_a_sender_or_receiver` keeps the packet reader's
++  own check visible, and M19 is caught again.
++
++## 4. The fresh check of the fixes (`vnext-infra-fixes`)
++
++- **Patch:** `research/review/c05/vnext-infra-fixes/fixes.diff` = `git diff ec49e32` of the four files
++  plus `git diff --no-index /dev/null` of this folder's `mutate_check.py`; sha256 `2127989b…f6a4`.
++- **Tree:** `/tmp/claude-501/s09rev-fixes/tree` = `git archive ec49e32c0d` + `git apply` of the
++  patch ("Applied patch ... cleanly" for all 5 files). `clean_copy_check.py` printed "DIFFER ...:
++  missing 0, different 4, extra 1", exactly the patch's files, and `fixes_tree_check.out` shows those
++  5 files byte for byte equal to the working tree's.
++- **Brief:** `research/review/c05/vnext-infra-fixes/BRIEF.md`, hashed with the patch at 13:27:44Z.
++- **Launch:** one general-purpose Agent-tool context, right after 13:27:44Z; deadline 14:08Z.
++- **Outcome:** §5.
++
++## 5. The fix check's outcome, and the answers
++
++- **Outcome: UNKNOWN**, no high finding (`research/review/c05/vnext-infra-fixes/REVIEW.md`, saved
++  byte for byte from the transcript by `extract_reply.py`: 14,589 characters, sha256 `a9ec1e3d…92c2`;
++  0 escaped entities). The checker's first `date -u` printed 13:28:02Z, its three hashes all matched, and it
++  finished at 13:44:54Z (its last `date -u`); the Agent tool reported 1,090,802 ms, 49 tool uses, 218,948 tokens. The files it named
++  are copied beside its reply (its whole trees `base/`, `ref/`, `mutcopy/` and its CLI fixtures are
++  not, as it asked).
++- **Its findings:** FX1 (medium): `parse_markdown` raised `ValueError` for a Clarify label of more than
++  4,300 digits (`int()` of the label), so neither it nor `identity` was total. FX2 (low): 11 of its 15
++  own mutants survived; six are shown non-equivalent (O1, O2, O3, O9, O10, O13), and O6 too. FX3 (low):
++  `manifest DIR --verify ""` changed from make mode to a FAIL without a test. FX4 (low): a refused
++  file name is an `input_error` in the CLI and a `HarnessDefect` in `assemble`. FX5 (low): two
++  docstrings ("made first"; `HarnessDefect`'s list).
++- **Session 9 saw FX1 early** in the checker's running output (`x2_attack.out`, read just after `date -u` printed 13:36:45Z) and
++  prepared the answers in a scratch copy (`/tmp/claude-501/s09next/tree`), copying them into the
++  working tree only after the reply (13:51:35Z).
++- **The answers** (`research/review/c05/vnext-infra-fixes/fixes2.diff`, written by `difflib` from the
++  checked files to the final ones; sha256 `75977732…e5a7`; `git apply` of it on a copy of the checked
++  tree reproduces all five final files byte for byte, `cmp` SAME):
++  - FX1: labels are compared by their place among the concepts read (`known[label]`), never with `int`;
++    a 5,000-digit label is now a problem ("not a concept read here"), with a test case.
++  - FX2: new cases in the layout test (a free line after the title, another status-line prefix,
++    `- rule:` and `- ROLE:` role prefixes, a `- STATUS:` attribute prefix, a `fact 99` heading for f3,
++    a 5,000-digit label), an empty Clarify section under `needs_clarification` for a set with no
++    missing fact, a key `fact sheet`, Mc (U+0903) and Me (U+0488) marks and the values `-5` and `5-`
++    in `occurs`, the task id checked before a bad intent and context, `--expect ""` without
++    `--verify`, and an unreadable file in make mode (skipped where mode bits are not enforced).
++  - FX3: a comment and a test (run on a link-free directory, since a first version ran it after the
++    symlink was made and so could not tell make mode from a FAIL; mutant F5 found that).
++  - FX4: the module docstring's `input_error` now includes a context file name `load_context`
++    refuses. FX5: both docstrings corrected.
++- **Tests and mutants on the final code:** 129 tests OK. `mutate_check.py` now has 45 mutants (14
++  added: P19 to P26, W3, W4, T2, F3 to F5, matching the checker's survivors and FX1's `int`):
++  "survivors: 0 of 45" (in a run that ended by 13:54:36Z, into `mutate_check_final.txt`, which §5b's run later
++  overwrote; the narrow check's Y4b printed the same line). Session 7's: "survivors: 1 of 35" (N5)
++  (`mutate_check_session07_final.txt`). Session 5's: "survivors: 3 of 33" (M20, M22, M29; M1 not
++  applied, as in §3) (`mutate_check_session05_final.txt`). (`mutate_check.txt` and the two
++  `mutate_check_session0*.txt` files are the first round's outputs, §3.)
++- **Final hashes** (printed at 13:54:40Z): `selected_fact_set.py` `2421615b…f77a`, `vnext_harness.py`
++  `1abe95ce…9934`, `tests/test_selected_fact_set.py` `8623c630…4548`, `tests/test_vnext_harness.py`
++  `de6766ff…48cc`, `mutate_check.py` `659f8eda…85bf` (full values in the preregistration's session 9
++  addendum).
++- **The answers have had no check of their own.**
++
++## 5b. A narrow check of the answers, and the last answers
++
++- **Check:** brief `research/review/c05/vnext-infra-fixes/BRIEF_FIXES2.md`, hashed with `fixes.diff`,
++  `fixes2.diff` and the common brief at 14:00:26Z (`brief_hashes.txt`). Tree
++  `/tmp/claude-501/s09rev-fx2/tree` = `git archive ec49e32c0d` + `fixes.diff` + `fixes2.diff`
++  (`fixes2_tree_check.out`: the 5 files equal the working tree's). One general-purpose context, right
++  after 14:00:26Z, deadline 14:20Z; its `date -u` printed 14:00:46Z first and 14:05:58Z last; the
++  Agent tool reported 343,527 ms, 33 tool uses, 99,055 tokens. Reply saved byte for byte by
++  `extract_reply.py` (7,366 characters, sha256 `991a4c65…25c7`) as `REVIEW_FIXES2.md`, its files in
++  `research/review/c05/vnext-infra-fixes/fixes2-check/` (hashes appended to
++  `evidence_vnext-infra-fixes.txt`).
++- **Outcome: UNKNOWN.** FX1 to FX5 answered correctly (Y1a, Y1b, Y2, Y3, Y4 PASS: long and malformed
++  labels give problems; "fuzz texts 20000, exceptions 0"; the first check's mutants leave only the
++  equivalent O8, "survivors: 1 of 15"; "survivors: 0 of 45"; nothing beyond FX1 to FX5 changed). The
++  UNKNOWN is Y1c, FY1 (low, older than session 9's change): `identity` raised `ValueError` on a
++  packet JSON holding a 5,001-digit integer (`parse_packet` caught only `PacketError`, and
++  `json.loads` raises a plain `ValueError`). FY2 (low): the `input_error` definition left out
++  symbolic links. FY3 (low): the mode-000 case was skipped without a report where mode bits are not
++  enforced.
++- **The answers** (`research/review/c05/vnext-infra-fixes/fixes3.diff`, 103 lines, sha256
++  `fa3f0396…3d22`, from the `fixes2` state to the final files; `git apply` on a copy of that tree
++  reproduces all five byte for byte, `fixes3_tree_check.out`): `parse_packet` catches `ValueError` and
++  `RecursionError` (`PacketError` is a `ValueError`), with the test
++  `test_a_packet_json_with_a_huge_integer_fails_without_raising`; the module docstring's
++  `input_error` names symbolic links and special files; the mode-000 case is its own test,
++  `test_manifest_make_mode_reports_an_unreadable_file`, which calls `skipTest` where the file stays
++  readable. Mutant P27 (parse_packet catching only `PacketError`) added.
++- **Last results** (printed at 14:08:25Z and 14:09:56Z): "Ran 131 tests ... OK"; session 9's
++  check "survivors: 0 of 46" (`mutate_check_final.txt`, overwritten by this run); session 7's
++  "survivors: 1 of 35" (N5); session 5's "survivors: 3 of 33" (M20, M22, M29; M1 not applied)
++  (`mutate_check_session07_last.txt`, `mutate_check_session05_last.txt`).
++- **Final hashes** (14:09:56Z): `selected_fact_set.py` `dd1040d5…a2e1`, `vnext_harness.py`
++  `c0e6236a…b23f`, `tests/test_selected_fact_set.py` `00564a1e…fd0a`, `tests/test_vnext_harness.py`
++  `43110cf6…e687`, `mutate_check.py` `429c6858…f9f872`. §5's hashes are the `fixes2` state.
++- **`fixes3.diff` has had no check of its own.**
++
++## 6. Gates and planted-file check on the working tree
++
++- `python3 -B -m gates check`, from 13:31:25Z to 13:36:28Z, with the fixes and the answers of §2 in
++  place: all 5 gates pass; `unit_tests` "Ran 1583 tests in 302.921s ... OK (skipped=1)" (1,570 at
++  session 8 plus 13 new); `benchmark_non_regression` "f1=0.9388 champion=0.9388"; `GATES_EXIT0`
++  (`gates_check.txt`).
++- `research/experiments/C05/session03/pyc_and_shadow_check.py` at 13:32:51Z: no root-level module
++  shadows a standard-library name; of 318 `.pyc` files, 3 are stale caches Python would recompile
++  (the same 3 as in session 8's run) and 0 would load code that differs from its source
++  (`pyc_and_shadow_check.txt`).
++- `python3 -B -m gates check` again, from 13:51:58Z to 13:57:03Z, on the final code (§5's answers in
++  place; records were still being written): all 5 gates pass; `unit_tests` "Ran 1583 tests in
++  304.008s ... OK (skipped=1)"; `benchmark_non_regression` "f1=0.9388 champion=0.9388";
++  `GATES_EXIT0` (`gates_check_final.txt`).
++- `python3 -B -m gates check` a third time, from 14:08:31Z to 14:13:35Z, on the last code (§5b's
++  answers in place): all 5 gates pass; `unit_tests` "Ran 1585 tests in 302.840s ... OK (skipped=1)"
++  (two new tests); `benchmark_non_regression` "f1=0.9388 champion=0.9388"; `GATES_EXIT0`
++  (`gates_check_last.txt`). The runner gates the committed tree again.
++- The planted-file check again at the end (`pyc_and_shadow_check_final.txt`): no shadowing module;
++  0 caches that would load code differing from its source.
++
++## 7. What this session did not do
++
++- No check of its record answers (§2) or of `fixes3.diff` (§5b). They are the next session's to check.
++- No change to F2 (preregistration §12 items 18 and 19) or F7 (new item 28); no new arm A delimiters
++  (new item 27). No revised P01 patch.
++- No benchmark model call, no benchmark data read or written, no run; nothing approved, pinned,
++  promoted, merged or tagged; no runner, ledger or gate file written.
+diff --git a/research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md b/research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md
+index 2d0c4f6..de78a54 100644
+--- a/research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md
++++ b/research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md
+@@ -859,0 +860,61 @@ review's F1 is answered in `research/experiments/C05/session06/README.md`, and F
++
++## Addendum, 2026-11-06: the infrastructure's fixes (added by runner session 9; the text above is unchanged)
++
++These notes answer the `vnext-infra` review (FAIL; its F1 to F8; session 8's addendum above).
++Record: `research/experiments/C05/session09/README.md`. PROPOSED and PENDING the founder.
++
++**New hashes.** §9's tables and session 7's note under them stay as they were. At `ec49e32` the four
++files still had session 7's hashes; session 9 changed all four.
++
++| File | sha256 after session 9 (printed at 14:09:56Z) |
++|---|---|
++| `research/benchmarks/selected_fact_set.py` | `dd1040d5cc4fc44a65c0e568a5dce50d275894f5bf672c35b2a3fe7466bba2e1` |
++| `research/benchmarks/vnext_harness.py` | `c0e6236a22f4983896b3f48138e4efe60581d690e45e0ba22bfcd64fc154b23f` |
++| `tests/test_selected_fact_set.py` | `00564a1e8dc031443bb18b5d16077a273913a1cc5627f0a5c994ec863bb2fd0a` |
++| `tests/test_vnext_harness.py` | `43110cf6ebe7146b97496076033303a896447671748d1678b654eda5f1b3e687` |
++
++(Two earlier versions were checked, both in `research/review/c05/vnext-infra-fixes/`. The fix check
++read the state of `fixes.diff` (13:30:28Z: `74dabf77…4aca`, `5944643e…489a`, `c66ca426…cd22`,
++`e91cec28…a414`); its FX1 to FX5 are answered by `fixes2.diff` (13:54:40Z: `2421615b…f77a`,
++`1abe95ce…9934`, `8623c630…4548`, `de6766ff…48cc`). A narrow second check read that state; its FY1
++to FY3 are answered by `fixes3.diff`, which gives the version above.)
++
++**What §3 says, now.**
++- **The C/D identity rule (lines 117 to 121).** "The facts read back from the delivered texts alone"
++  now holds for arm D's markdown too: `identity` reads it back with the new strict reader
++  `parse_markdown`, and a renderer fault in the markdown fails the check (F1). The reader takes each
++  field from its position in the layout. Whether a receiver reads a statement shaped like markdown
++  as structure is item 18 below; no parser can settle it.
++- **The task id (lines 107 to 108).** Now true as written: a task id that is not a slug is a
++  `HarnessDefect`, checked first (F3).
++- **Arm A (line 89).** Document ids are now checked against the SFS text domain (F6): `assemble`
++  refuses such a context as a `HarnessDefect`, and `load_context` refuses such a file name. Arm A
++  still drops each document's trailing newlines (now documented and pinned by a test), and a
++  document's own text can still hold a line such as `Document x:`. New item 27.
++- **The rest of the review.** F4 (the `manifest` CLI), F5 (tests for the surviving mutants M8, M18
++  and R2) and F8 (combining marks) are fixed. F2 is open: items 18 and 19 (its evidence is the test
++  `test_markdown_like_statements_are_read_by_position`). F7 is new item 28.
++
++**New founder items for §12** (PROPOSED, PENDING the founder; Founder decision: ___ Date: ___):
++
++27. Arm A's layout (`vnext-infra` F6): keep dropping each document's trailing newlines, or carry
++    every document byte for byte; and whether to use document delimiters that a document's text
++    cannot forge.
++28. The text domain's dependence on the Python version's Unicode database (`vnext-infra` F7): refuse
++    unassigned code points (category Cn) in rendered text, or record `unicodedata.unidata_version`
++    and the Python version in the arms record and the registration, or pin the Python version for
++    the run.
++
++**The check of these fixes.** A fresh context checked them as a hashed patch on a clean copy of
++`ec49e32` (`research/review/c05/vnext-infra-fixes/REVIEW.md`): **UNKNOWN**, with no high finding.
++F1's fix held under attack (the review's faults and 13 more all fail identity; 89,856 fuzzed
++non-canonical markdown texts, none accepted), and F3, F4, F6 and F8 are fixed without breaking
++legal input; the pinned digest, assignment and arm texts are unchanged. Its FX1 (medium): the new
++reader was not total, since a Clarify label of more than 4,300 digits raised `ValueError` (failing
++closed). FX2 to FX5 (low): six mutants of the new checks that the tests missed, `--verify ""`,
++the `input_error` kind for a refused file name, and two docstrings. Session 9 answered all five
++(`fixes2.diff`: the label is no longer converted with `int`; new test cases; docstrings). A narrow
++second check of `fixes2.diff` (`REVIEW_FIXES2.md` in the same folder) found FX1 to FX5 answered
++correctly and gave UNKNOWN for one pre-existing gap, FY1 (low): `identity` still raised on a packet
++JSON holding an integer of more than 4,300 digits. FY1 to FY3 (low) are answered by `fixes3.diff`,
++which has had no check of its own.
+diff --git a/research/proposals/CONTEXT_SELECTION_VNEXT.md b/research/proposals/CONTEXT_SELECTION_VNEXT.md
+index 63d778d..0e43197 100644
+--- a/research/proposals/CONTEXT_SELECTION_VNEXT.md
++++ b/research/proposals/CONTEXT_SELECTION_VNEXT.md
+@@ -209,0 +210,12 @@ These notes are PROPOSED and PENDING the founder, and have had no check of their
++
++## Note, 2026-11-06 (added by runner session 9; the text above is unchanged)
++
++Lines 127 to 128 say a deterministic fact-identity check "would confirm that both carry exactly its
++facts". The check built for it (`research/benchmarks/selected_fact_set.identity`) did not do that
++for arm D's delivered markdown at `1087174`: it compared the markdown only with a second call of
++the same renderer (`research/review/c05/vnext-infra/REVIEW.md`, F1). Since runner session 9 it reads
++the facts back from the markdown too (`parse_markdown`). It reads each field by its position, so it
++confirms that the renderers wrote the same facts into both texts. Whether a receiver reads a
++statement shaped like markdown (a heading, an attribute line) as structure is not something such a
++check can confirm: that is the preregistration's §12 item 18, PENDING the founder. Record:
++`research/experiments/C05/session09/README.md`.

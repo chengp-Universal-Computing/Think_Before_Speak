@@ -52,6 +52,7 @@ RULES: tuple[tuple[str, str, str], ...] = (
     ("EXP-0005/smoke_haiku.json", SMOKE, "predictions.*.replies[]"),
     ("EXP-0005/v2_analysis.json", EXCLUDED, "summary of the EXP-0005/v2 elicitor runs"),
     ("EXP-0019/analysis.json", EXCLUDED, "summary of EXP-0019/senders.json"),
+    ("EXP-0050/reconciliation.json", EXCLUDED, "Cycle 05 summary: embeds this module's tally of rows counted elsewhere"),
     ("EXP-000[57]/*/model_*.json", CALLS, "predictions.*.replies[]"),
     ("EXP-0008/calibration.json", CALLS, "opus[] haiku[]"),
     ("EXP-002[01]/elicitor.json", CALLS, "rows[].replies[]"),

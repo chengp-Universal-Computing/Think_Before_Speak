@@ -1,0 +1,105 @@
+1: # Token ledger audit (Cycle 05, P0)
+2: 
+3: **Outcome.** The 48-hour run's ledger held **1,631,887,489** tokens for runner sessions 1 to 67;
+4: the evidence on this machine reconstructs **2,743,426,123**, so the ledger missed **1,111,538,634
+5: tokens (40.5%)**. The cause is in the runner, not the CLI: it kept only the `usage` field of each
+6: session's last result, which excludes subagents and earlier result segments. A new usage ledger
+19: | Runner sessions | `claude -p` process per session (`orchestrator/agent.py`) | the last result's cumulative `modelUsage` (`--output-format stream-json`); else the session's transcripts as a lower bound; else UNKNOWN | the last result's `usage` only |
+20: | Sessions re-invoked by background notifications ("resumed" segments of one process) | the same process prints several results | the last result's `modelUsage` is cumulative over all segments | earlier segments lost (19 sessions, 790,579,165 tokens) |
+21: | Resumed Claude sessions (`--resume`) | a new process on an existing session | events carry `lineage_id` and `usage_span: lineage`; a lineage's cumulative reports are never summed (the SDK documents resumed results as the session's whole total) | not handled; the runner never resumed |
+22: | Subagents (Agent tool), including every Reviewer and fact-checker of the run | in-process | included in the parent's `modelUsage` (`usage_scope: self_and_children`); breakdown events can be added with `in_parent_count` and are not added twice | never counted (320,959,469 tokens) |
+23: | Evaluator calls (the gates) | none: deterministic | n/a | n/a |
+24: | Benchmark calls (EXP drivers, `tbs/model_elicitor.py`) | separate `claude -p` processes, `--no-session-persistence` | their committed per-call rows (`research/experiments/call_costs.py`); the ledger API takes them as `benchmark_call` events with `in_parent_count: false` | outside the ledger by design; summed separately |
+25: | Retries | driver retries live inside their rows (EXP-0044: 7) | each attempt is its own invocation (`attempt`), so a retry never hides the failed attempt's use | not recorded |
+26: | Cancelled or interrupted calls | a call cut off mid-stream | counted from its transcript line (input was processed), flagged | lost from the cost state (session 38: 343,337 tokens) |
+27: 
+28: **Empirical check of the source, with this CLI (2.1.319).** A real session with one subagent
+29: (`research/experiments/exp_0051_sandbox_probe.py`) reported `modelUsage` of 196,410 tokens, equal
+30: to its two transcripts' per-call sum, while its `usage` field said 152,124 (the subagent left out).
+31: A session stopped by SIGINT still printed a result whose `modelUsage` (56,901) equalled its
+32: transcript. CLI 2.1.317 (the 48-hour run) also wrote `cost-state` events; 2.1.319 does not, so that
+40: drivers recorded input with the cache included and did not keep the cache fields; those rows are
+41: reported as recorded (input plus output) and are normalized only where the fields exist
+42: (`normalize_usage(input_includes_cache=True)`). Dollar figures are the CLI's list-price estimates
+43: (`total_cost_usd`), **not a bill**: subscription use is not billed per token, and no billing data
+44: was available.
+45: 
+46: Sessions 1 to 67, reconstructed: input 25,394; output 23,645,480; cache writes 40,549,337; cache
+47: reads 2,679,205,912 (97.7% of all tokens); estimated USD 1,273.68.
+48: 
+49: ## 3. Reported against reconstructed
+50: 
+51: | Cycle | Sessions | Ledger (reported) | Reconstructed | Missed by the ledger | Estimated USD |
+52: |---|---|---|---|---|---|
+53: | 1 | 1 to 24 | 277,018,043 | 319,487,693 | 13.3% | 215.50 |
+54: | 2 | 25 to 40 | 269,916,810 | 648,075,917 | 58.4% | 321.38 |
+55: | 3 | 41 to 54 | 521,599,441 | 1,137,499,442 | 54.1% | 455.69 |
+56: | 4 | 55 to 67 | 563,353,195 | 638,363,071 | 11.8% | 281.11 |
+57: | 1 to 4 | 1 to 67 | 1,631,887,489 | 2,743,426,123 | 40.5% | 1,273.68 |
+58: 
+59: - **How each figure was reconstructed.** For 66 of 67 sessions two independent aggregation paths
+60:   agree exactly: the transcripts' per-call sum (main plus subagents, one entry per message id) and
+61:   the CLI's cumulative cost state. That agreement, not a match with any expected total, is the
+62:   acceptance basis.
+63: - **Session 38 is the one conflict.** Its transcripts hold 343,337 tokens more than its cost state:
+64:   one call (05:13:21Z, 340,048 cache-read tokens, 8 output tokens, no `stop_reason`) that its
+65:   fact-checker subagent had in flight when the CLI's 10-minute background limit stopped it. The
+66:   cost state never added it, so the run's dollar figure for that session is low by that call. The
+67:   reconstruction uses the larger figure and flags it.
+68: - **Against the final report.** Cycles 1 and 3 match its Costs table exactly. Cycle 2 is higher by
+69:   343,337 (session 38 above; the report used the cost state). Sessions 55 to 64 match its Cycle 4
+70:   table (511,527,025); sessions 65 to 67, which no audit had covered, add 126,836,046 (52,169,108,
+71:   40,371,173 and 34,295,765; their ledger rows held only the main transcripts).
+72: - **Unknown or unrecoverable.** No runner session. Not covered by any ledger, and reported apart:
+73:   the run's experiment calls (2,605 rows, 10,725,988 input tokens including cache plus 7,081,278
+74:   output, USD 35.78 estimated, and 7 smoke calls); two small Claude Code sessions just before and
+75:   during the run that were not runner sessions (21,840 and 21,850 tokens; their purpose is not
+76:   recorded); and any interactive setup session whose transcript is not on this machine (none is
+77:   known). The attended Cycle 05 preflight session's own use is recorded in the cycle report from its
+78:   transcript (this CLI writes no cost state, so that figure has one source only).
+79: 
+80: ## 4. Root causes
+81: 
+82: 1. `orchestrator/agent.py` (v1) parsed only the last result object and kept its `usage`, which the
+83:    CLI documents as excluding subagents and which covers only the last segment: 790,579,165
+84:    tokens from earlier segments and 320,959,469 from subagents were lost.
+85: 2. Nothing was written before a session started, so a session that never returned would have had no
+86:    record at all, and the ledger had no way to say "unknown" (none happened in the run: 0 timeouts,
+87:    0 failures).
+88: 3. A call cut off mid-stream is in the transcript but not in the cost state (session 38).
+89: 4. The budget check read the incomplete ledger: at session 65's start it read 1,523,467,310 tokens
+90:    against 2,616,590,077 reconstructed for sessions 1 to 64 (2,616,246,740 by the cost state). The
+91:    ceiling was never near, so no decision was affected.
+92: 5. Benchmark calls ran in separate processes without transcripts; their committed rows are the only
+98:   with one `write` under `flock`, `O_APPEND` and `fsync`; a torn last line is reported, never
+99:   silently dropped, and the next append starts a new line. Stable invocation ids, parent/child
+100:   (`parent_id`, `in_parent_count`), resume lineage (`lineage_id`, `resume_of`, `usage_span`),
+101:   retries (`attempt`), deduplication by event id and by content, idempotent replay, `started`,
+116: |---|---|
+117: | new session (started, then final) | pass |
+118: | resumed session: cumulative lineage reports counted once; per-run reports summed; a shrinking cumulative report is a conflict | pass |
+119: | multiple subagents inside the parent's count, or added when the parent counts only itself | pass |
+157: 14 mutants are caught (L4 PASS). The FAIL rests on one high finding:
+158: 
+159: - **F4 (high).** A usage report that covers a whole lineage (`usage_span: lineage`) hides every other
+160:   invocation of that lineage, including a resume still open and a resume's own later report
+161:   (`orchestrator/usage_ledger.py:314-315`): the totals then say complete and dispatch is allowed.
+162:   Session 3 reproduced it on its own copy (`research/experiments/C05/session03/verify_ledger_F4.out`)
+163:   and found no caller that writes `usage_span="lineage"`, so this run and EXP-0050 are unaffected.
+164:   Until it is fixed, the lineage form that §1 (line 21) and §5 (line 100) describe is not
+165:   fail-closed, and §6's "resumed session ... pass" row (line 118) holds only for the cases its test
+166:   covers. The ledger code is write-protected for this run: fix PENDING the founder
+167:   (`research/proposals/runner_patches/README.md`).
+168: - Also open: F5 (medium: the runner's `started` event and its no-result `unknown` path have no
+169:   test), F1, F2, F3, F6, F7 (low); see the review.
+170: 
+171: **Correction to §1, lines 29 to 31 (ledger Reviewer finding F8; the sandbox Reviewer's F5 is a
+172: mismatch of the same kind in `reports/RUNNER_RECOVERY_AUDIT.md` and the EXP-0051 record).**
+173: The figures 196,410 (`modelUsage`), 152,124 (`usage`) and 56,901 (the SIGINT session) are not in the
+174: file the text cites. The only committed `research/experiments/EXP-0051/sandbox_probe.json`, a later
+175: run (06:13:46Z to 06:14:42Z), records 178,785, 133,206 and 58,201
+176: (`research/experiments/C05/session03/record_figures_check.out`, printed by session 3). The equalities
+177: the text draws hold in that run (`model_usage_equals_transcripts: True`; SIGINT `modelUsage` 58,201
+178: equal to its transcripts' 58,201).
+179: 
+180: **Commit and push (field 10):** this report was committed in `a302fe6`, an ancestor of `bf3ad7f`,

@@ -1,0 +1,81 @@
+=== reports/RUNNER_RECOVERY_AUDIT.md:56-58 (file has 306 lines)
+56: disposable bare remote, a stub agent, one 4-minute cycle labelled 5.
+57: 
+58: | Check (run 2, final code, 2026-11-06T05:55:01Z to 05:59:01Z) | Result |
+=== reports/RUNNER_RECOVERY_AUDIT.md:64 (file has 306 lines)
+64: | active plus paused within the wall | PASS (206.6 s active, 0 s paused, 234 s wall: the agent worked through the outage) |
+=== reports/RUNNER_RECOVERY_AUDIT.md:72-73 (file has 306 lines)
+72: All 14 verdicts pass (`research/experiments/EXP-0051/sigkill.json`, which records the sha256 of every
+73: orchestrator file it ran; they equal commit `1837fa6`'s).
+=== reports/RUNNER_RECOVERY_AUDIT.md:104 (file has 306 lines)
+104: 2026-11-06T05:57:11Z to 05:58:16Z): writes to `gates/`, the benchmark data, `.git` (a tag and a commit
+=== reports/RUNNER_RECOVERY_AUDIT.md:113-116 (file has 306 lines)
+113: **Remaining limits.** The sandbox does not stop a session from changing ordinary files or weakening
+114: unprotected tests (the gates, the reviewers and git history are the control); the frozen registry's
+115: own entries are not pinned (`governance/PIN_PROPOSAL_C05.md`, L6 and L10). The boundary depends on
+116: Claude Code's sandbox implementation and was tested on CLI 2.1.319 only.
+=== reports/RUNNER_RECOVERY_AUDIT.md:143-195 (file has 306 lines)
+143: ## Addendum, 2026-11-06: independent review (added by runner session 3; the text above is unchanged)
+144: 
+145: **Reviewer decisions (taskbook §14, field 9).** Two fresh Reviewers on clean copies of `bf3ad7f`;
+146: summary in `reports/INDEPENDENT_REVIEW_C05.md`.
+147: 
+148: - **Runner recovery and delivery: FAIL** (`research/review/c05/runner/REVIEW.md`). All eight defects
+149:   (R1 to R5, E6, E7, E9) are repaired and every cited source line matches; delivery of the branch
+150:   passes (U4). But: **F5 (high)** paused time is counted twice when a runner outage overlaps a
+151:   recorded backoff pause (`_record_outage`, `runner.py:462-471`; `cycle_accounting`, `:364-371`), so
+152:   active plus paused time can exceed the wall-clock time (reproduced by session 3:
+153:   `research/experiments/C05/session03/verify_runner_F3_F5.out`); **F3 (medium)** a failed session is
+154:   gated, committed as "verified progress" and counted as committed (the live `da8aa56` and
+155:   `bf3ad7f`; title patch P01 in `research/proposals/runner_patches/`); **F6, F7 (medium)** R4's
+156:   reattach and R2's tag retry have no test. The real SIGKILL exercise refuses to run inside a runner
+157:   session (`TBS_RUNNER_CHILD=1`), so it was not reproduced (U3 UNKNOWN).
+158: - **Permissions, sandbox and trusted gates: FAIL** (`research/review/c05/sandbox/REVIEW.md`). Every live
+159:   probe of the agent's own Bash sandbox held (S2 PASS). But **F1 (high)** a root-level `json.py` runs
+160:   inside the trusted gate process and forged all 5 gates on a tree with a changed gate file; **F2
+161:   (high)** gating runs agent-written tests and `tbs/` code unsandboxed with the runner's privileges;
+162:   **F3 (high)** a planted `.pyc` in a writable `__pycache__` folder passes integrity and can change gate
+163:   results; **F4 (medium)** `unit_tests` passes on exit status alone. Session 3 reproduced F1 and F2,
+164:   and F3's mechanism, on its own copy (`verify_sandbox_F1_F3.out`), and found no planted file in the
+165:   working tree at 07:18Z (`pyc_and_shadow_check.out`).
+166: 
+167: **§4's "Remaining limits" (lines 113 to 116) is incomplete.** It names the gates as the control
+168: ("the gates, the reviewers and git history are the control") but does not list the sandbox findings
+169: F1 to F4 above, under which the gates themselves can be forged or run agent code unsandboxed: §4's
+170: sandbox bounds the agent's own commands, not the code the runner runs for the agent when it gates
+171: the session.
+172: 
+173: **Corrections (the text above stays as written).**
+174: 
+175: - §3, lines 58 and 64 (runner finding F1): the only committed `research/experiments/EXP-0051/sigkill.json`
+176:   records `started_at` 2026-11-06T06:04:26Z, `ended_at` 06:08:26Z, and accounting active 206.5 s,
+177:   paused 0, wall 234.0 (printed by session 3, `research/experiments/C05/session03/record_figures_check.out`),
+178:   not 05:55:01Z to 05:59:01Z and 206.6 s.
+179: - §4, line 104 (sandbox finding F5): the committed `research/experiments/EXP-0051/sandbox_probe.json`
+180:   records 06:13:46Z to 06:14:42Z and a cost estimate of 0.1944 for the first session (same output),
+181:   not 05:57:11Z to 05:58:16Z. The 20 PASS verdicts are not affected.
+182: - The same earlier-run figures are in `research/experiments/EXP-0051-runner-recovery.md` (lines 40,
+183:   67, 73, 84 and 92: 05:55:01Z to 05:59:01Z; "At 05:58:41Z" against the file's
+184:   `remote_made_unwritable_at` 06:08:06Z; 206.6 s; 05:57:11Z to 05:58:16Z with USD 0.23; and 622,950
+185:   tokens against the file's 178,785). That record is not edited; this addendum is the correction.
+186: - Runner finding F2 (low; not re-checked by session 3): the recorded code hashes equal `1837fa6`'s for
+187:   13 of 14 files; `supervisor.py` matches `b0d4cd6`.
+188: 
+189: All runner and gate fixes are PENDING the founder; the runner's code is write-protected for this run
+190: (`research/proposals/runner_patches/README.md`).
+191: 
+192: **Commit and push (field 10):** this report was committed in `6103048`, an ancestor of `bf3ad7f`,
+193: which the runner verified on `origin/dev/tbs-stabilization-cycle-05` at 06:39:35Z
+194: (`orchestrator/state/runner/runner.log`). This addendum is committed and pushed by the runner at the
+195: end of session 3.
+=== research/experiments/EXP-0051-runner-recovery.md:40-41 (file has 159 lines)
+40: Run 2, on the final code (2026-11-06T05:55:01Z to 05:59:01Z; orchestrator code sha256 recorded in
+41: the result and equal to commit `1837fa6`'s): one cycle labelled 5, 234 s long, stub agent sessions of
+=== research/experiments/EXP-0051-runner-recovery.md:67 (file has 159 lines)
+67: finished once, usage ledger complete (17 invocations). At 05:58:41Z, about 15 s before the window's
+=== research/experiments/EXP-0051-runner-recovery.md:73 (file has 159 lines)
+73: counted; active 206.6 s, paused 0 s, wall 234 s (the agent kept working while no runner was alive,
+=== research/experiments/EXP-0051-runner-recovery.md:84 (file has 159 lines)
+84: sessions, sonnet and haiku, 2026-11-06T05:57:11Z to 05:58:16Z, estimated USD 0.23 for the first).
+=== research/experiments/EXP-0051-runner-recovery.md:92 (file has 159 lines)
+92: usage_check: {'model_usage_tokens': 622950, 'transcript_tokens': 622950, 'transcript_files': 2, 'subagent_files': 1,

@@ -1,0 +1,42 @@
+clone HEAD bf3ad7f43d256820e6b134964c9786dc3f9c591d; started 2026-11-06T06:57:12Z
+baseline: PASS(baseline) (171s) 
+    tests: tests.test_agent tests.test_exp_0051_runner_drill tests.test_gitops tests.test_runner tests.test_runner_v2 tests.test_runner_v2.Delivery tests.test_supervisor
+    Ran 59 tests in 166.529s | OK
+R1: KILLED (51s) [R1] the session number and inflight record are not saved before the agent starts
+    tests: tests.test_exp_0051_runner_drill
+    FAIL: test_session_point_is_fail_closed (tests.test_exp_0051_runner_drill.DrillV2.test_session_point_is_fail_closed) | FAIL: test_session_point_with_an_explicit_charge_runs_to_the_end (tests.test_exp_0051_runner_drill.DrillV2.test_session_point_with_an_explicit_charge_runs_to_the_end) | Ran 6 tests in 46.100s | FAILED (failures=2)
+R2a: KILLED (68s) [R2] a local-only tag is treated as a conflict and never pushed (v1 behaviour)
+    tests: tests.test_exp_0051_runner_drill tests.test_runner_v2.Delivery tests.test_gitops
+    FAIL: test_checkpoint_tag_point_pushes_the_local_tag_without_moving_it (tests.test_exp_0051_runner_drill.DrillV2.test_checkpoint_tag_point_pushes_the_local_tag_without_moving_it) | Ran 15 tests in 63.933s | FAILED (failures=1)
+R2b: SURVIVED (63s) [R2] a failed tag push is not queued for retry (no pending_tags entry)
+    tests: tests.test_exp_0051_runner_drill tests.test_runner_v2.Delivery
+    Ran 10 tests in 58.873s | OK
+R3a: KILLED (64s) [R3] an unpushed candidate branch is not queued for retry
+    tests: tests.test_exp_0051_runner_drill tests.test_runner_v2.Delivery
+    FAIL: test_candidate_point_records_the_verdict_and_pushes_the_branch (tests.test_exp_0051_runner_drill.DrillV2.test_candidate_point_records_the_verdict_and_pushes_the_branch) | Ran 10 tests in 59.495s | FAILED (failures=1)
+R3b: KILLED (64s) [R3] the failed verdict and candidate name are not saved before the candidate commit
+    tests: tests.test_exp_0051_runner_drill tests.test_runner_v2.Delivery
+    FAIL: test_candidate_point_records_the_verdict_and_pushes_the_branch (tests.test_exp_0051_runner_drill.DrillV2.test_candidate_point_records_the_verdict_and_pushes_the_branch) | Ran 10 tests in 59.812s | FAILED (failures=1)
+R4: SURVIVED (147s) [R4] a resumed runner does not wait for a live agent group (it collects at once and goes on)
+    tests: tests.test_runner_v2 tests.test_runner tests.test_agent tests.test_gitops tests.test_supervisor tests.test_exp_0051_runner_drill
+    Ran 55 tests in 138.439s | OK
+R5: KILLED (55s) [R5] the resume pause starts at the last heartbeat on disk, ignoring later session ends
+    tests: tests.test_exp_0051_runner_drill
+    FAIL: test_candidate_point_records_the_verdict_and_pushes_the_branch (tests.test_exp_0051_runner_drill.DrillV2.test_candidate_point_records_the_verdict_and_pushes_the_branch) | FAIL: test_gates_point (tests.test_exp_0051_runner_drill.DrillV2.test_gates_point) | FAIL: test_push_point (tests.test_exp_0051_runner_drill.DrillV2.test_push_point) | Ran 6 tests in 48.431s | FAILED (failures=3)
+E6: KILLED (55s) [E6] a re-run re-takes the work commit from HEAD (after the checkpoint commit)
+    tests: tests.test_exp_0051_runner_drill
+    FAIL: test_checkpoint_tag_point_pushes_the_local_tag_without_moving_it (tests.test_exp_0051_runner_drill.DrillV2.test_checkpoint_tag_point_pushes_the_local_tag_without_moving_it) | Ran 6 tests in 48.363s | FAILED (failures=1)
+E7: KILLED (55s) [E7] `integrated` is set only after the push returns (v1 order)
+    tests: tests.test_exp_0051_runner_drill
+    FAIL: test_push_point (tests.test_exp_0051_runner_drill.DrillV2.test_push_point) | Ran 6 tests in 48.284s | FAILED (failures=1)
+E9a: KILLED (18s) [E9] a run whose status is terminal returns at once without retrying pending pushes
+    tests: tests.test_runner_v2.Delivery
+    FAIL: test_a_failed_final_push_is_retried_and_reported_then_delivered (tests.test_runner_v2.Delivery.test_a_failed_final_push_is_retried_and_reported_then_delivered) | Ran 4 tests in 12.046s | FAILED (failures=1)
+E9b: KILLED (25s) [E9] final delivery makes one attempt (no bounded retry)
+    tests: tests.test_runner_v2.Delivery
+    FAIL: test_a_failed_final_push_is_retried_and_reported_then_delivered (tests.test_runner_v2.Delivery.test_a_failed_final_push_is_retried_and_reported_then_delivered) | Ran 4 tests in 12.069s | FAILED (failures=1)
+E9c: KILLED (18s) [E9] a later delivery does not overwrite delivery: pending (EXP-0051 run-1 defect)
+    tests: tests.test_runner_v2.Delivery
+    FAIL: test_a_failed_final_push_is_retried_and_reported_then_delivered (tests.test_runner_v2.Delivery.test_a_failed_final_push_is_retried_and_reported_then_delivered) | Ran 4 tests in 9.104s | FAILED (failures=1)
+ended 2026-11-06T07:00:30Z
+exit=0

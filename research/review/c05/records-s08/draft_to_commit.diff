@@ -1,0 +1,160 @@
+--- draft/reports/CYCLE_05_STABILIZATION.md	2026-11-06 07:18:36
++++ /tmp/claude-501/s09rev-records/tree/reports/CYCLE_05_STABILIZATION.md	2026-11-06 07:07:42
+@@ -490 +490,2 @@
+-  - **Four independent Reviewers** started at about 12:10:30Z, before the phase boundary, since
++  - **Four independent Reviewers** started just before 12:10:15Z (the first time one printed),
++    before the phase boundary, since
+@@ -499 +500 @@
+-      from the commit. One medium finding, F5: nothing anchors the quality of arm B's summarizer
++      from the commit, except one citation (F10). One medium finding, F5: nothing anchors the quality of arm B's summarizer
+@@ -502 +503 @@
+-      receiver reads:
++      receiver reads, through two medium findings:
+@@ -504,2 +505 @@
+-      - F2: a legal statement can forge headings and attribute lines in arm D;
+-      - F6: arm A's document ids are not checked.
++      - F2: a legal statement can forge headings and attribute lines in arm D.
+@@ -507,2 +507,3 @@
+-      These three are medium. There are also five low findings. The rest holds under attack: the
+-      frozen intent, the digest, the seeded assignment, the verifier and the manifests.
++      A third medium finding, F6, concerns arm A: its document ids are not checked. There are
++      also five low findings. The rest holds under attack: the frozen intent, the digest, the
++      seeded assignment, the verifier and the manifests.
+@@ -518 +519 @@
+-    | G10 Research Readiness | the `proposals` review: an independently reviewable preregistration (G10 PASS; F5 medium). The `vnext-infra` review: the infrastructure fails the C/D identity rule at the delivered text (F1, F2, F6) | PASS for the preregistration; the infrastructure FAIL until F1, F2 and F6 are answered and checked |
++    | G10 Research Readiness | the `proposals` review: an independently reviewable preregistration (G10 PASS; F5 medium; its verdict says all ten of its findings should be fixed before registration). The `vnext-infra` review: FAIL for the infrastructure the preregistration cites, because the C/D identity rule fails at the delivered text (F1, F2), and arm A's document ids are not checked (F6). F2's fix waits on founder items 18 and 19 | PASS, as taskbook line 959 defines G10 (an independently reviewable preregistration); the infrastructure's FAIL is in the evidence |
+@@ -523 +524 @@
+-  - **The record answers** are dated addenda (PROPOSED), each appended under the text it answers:
++  - **The record answers** are dated addenda, each appended at the end of the file it answers:
+@@ -530,2 +531,12 @@
+-    A development check of these answers was started by session 8
+-    (`research/review/c05/session08-answers-check/`).
++    **A development check of these answers and of these summaries**
++    (`research/review/c05/session08-answers-check/FINDINGS.md`, from 12:45:54Z to 12:56:02Z) found
++    17 problems:
++    - two high: K1, F6 listed as a C/D identity failure; K4, an overstated agreement of the quoted
++      powers;
++    - one medium: K13, the preregistration's §3 claim about the task id left unqualified;
++    - 14 low.
++
++    Session 8 corrected all 17 in its own uncommitted text before the commit. The corrections
++    have had no check of their own.
++  - **Gates again**, with the answers in place, from 12:48:13Z to 12:53:14Z: all 5 pass, 1,570
++    tests OK (skipped=1), F1 0.9388 (`research/experiments/C05/session08/gates_check_final.txt`).
+--- draft/reports/INDEPENDENT_REVIEW_C05.md	2026-11-06 07:18:36
++++ /tmp/claude-501/s09rev-records/tree/reports/INDEPENDENT_REVIEW_C05.md	2026-11-06 07:07:42
+@@ -406 +406 @@
+-`1087174`. Session 8 started them at about 12:10:30Z. That was before the independent_review phase
++`1087174`. Session 8 started them just before 12:10:15Z, the first time one of them printed. That was before the independent_review phase
+@@ -449 +449 @@
+-| The vNext benchmark infrastructure | G10 (its infrastructure) | `1087174` | `research/review/c05/vnext-infra/REVIEW.md` | **FAIL**: no high finding, but the C/D identity rule fails at the delivered text (F1, F2, F6 medium; five low) |
++| The vNext benchmark infrastructure | G10 (its infrastructure) | `1087174` | `research/review/c05/vnext-infra/REVIEW.md` | **FAIL**: no high finding, but the C/D identity rule fails at the delivered text (F1, F2, medium); F6, also medium, concerns arm A; five low |
+@@ -487,3 +487,5 @@
+-  - **The statistics.** `sample_size.py` re-runs byte for byte. The Reviewer's own exact noncentral
+-    t and exact TOST powers are within 0.004 of every figure quoted, and the exact Bonferroni n at SD
+-    0.25 is 62, as quoted.
++  - **The statistics.** `sample_size.py` re-runs byte for byte.
++    - The Reviewer computed its own exact noncentral t and exact TOST powers. No quoted power is
++      higher than its exact value by more than 0.004, as §5.2 says. Two quoted powers are lower,
++      by 0.0041 and 0.0055 (its R3b).
++    - The exact Bonferroni n at SD 0.25 is 62, as quoted.
+@@ -497 +499,2 @@
+-  the prompts are frozen.
++  the prompts are frozen. Its verdict adds that all of its findings, F5 and the nine low ones,
++  "should be fixed before registration".
+@@ -543 +546,2 @@
+-  - F5: mutants M8, M18 and R2 survive and are not equivalent.
++  - F5: 4 of 30 mutants survive. M8, M18 and R2 are not equivalent; M10 is probably equivalent,
++    but that is not proven.
+@@ -605,3 +609,3 @@
+-  - Session 8 wrote the record answers as dated addenda (PROPOSED), each appended under the text
+-    it answers:
+-    - P01's README (F1 to F4, P5e);
++  - Session 8 wrote the record answers as dated addenda, each appended at the end of the file it
++    answers:
++    - P01's README (F1 to F4, P5e and P5f);
+@@ -613,2 +617,4 @@
+-  - A development check of these answers and of this section was started by session 8
+-    (`research/review/c05/session08-answers-check/`).
++  - A development check of these answers and of this section
++    (`research/review/c05/session08-answers-check/FINDINGS.md`) found 17 problems: two high (K1,
++    K4), one medium (K13) and 14 low. Session 8 corrected all of them in its own text before the
++    commit. The corrections have had no check of their own.
+--- draft/reports/RESEARCH_INTEGRITY_RECONCILIATION.md	2026-11-06 07:18:36
++++ /tmp/claude-501/s09rev-records/tree/reports/RESEARCH_INTEGRITY_RECONCILIATION.md	2026-11-06 07:07:42
+@@ -179 +179,3 @@
+-  not edited.
++  not edited. The review also asks for a new arithmetic script beside `token_figures.py`. That
++  script is not written, so that part is open; the row cites the Reviewer's scratch script
++  instead.
+@@ -183 +185 @@
+-| H15 | FINAL:286-288; FINAL:243-247 | "Total recorded use, sessions 1 to 54 and the calls of EXP-0001 to EXP-0043: 2,120,969,836 tokens (35.3% of the 6B soft ceiling) and $1021.84"; Cycle 4's cost rows: "no check covers them" | The total is low by session 38's cut-off call (343,337 tokens, H3): it is 2,121,313,173 tokens, 35.3552% of 6B, which rounds to 35.4%. The dollars are low by that call's price, which is not known (§4). Cycle 4's cost rows are now checked: sessions 55 to 64 match the final report's Cycle 4 table (511,527,025) | `reports/TOKEN_LEDGER_AUDIT.md` lines 63 and 68-70; the Reviewer's `final286_check.py` and `final286_check.out` in `research/review/c05/integrity/` | historical; qualified |
++| H15 | FINAL:286-288; FINAL:243-247 | "Total recorded use, sessions 1 to 54 and the calls of EXP-0001 to EXP-0043: 2,120,969,836 tokens (35.3% of the 6B soft ceiling) and $1021.84"; Cycle 4's cost rows: "no check covers them" | The total is low by session 38's cut-off call (343,337 tokens, H3): it is 2,121,313,173 tokens, 35.3552% of 6B, which rounds to 35.4%. The dollars are low by that call's price, which is not known (§4). Cycle 4's cost rows were matched once, by the ledger audit: sessions 55 to 64 equal the final report's Cycle 4 table (511,527,025). `final_report_numbers` still does not check them | `reports/TOKEN_LEDGER_AUDIT.md` lines 63 and 68-70; the Reviewer's `final286_check.py` and `final286_check.out` in `research/review/c05/integrity/` | historical; qualified |
+--- draft/research/candidates/AUDIT-0002-values-0.2.md	2026-11-06 07:18:36
++++ /tmp/claude-501/s09rev-records/tree/research/candidates/AUDIT-0002-values-0.2.md	2026-11-06 07:07:42
+@@ -98,3 +98,3 @@
+-  - The Reviewer made two mutants: m5 deletes this record's note from `pool.json`, and m2 rewrites
+-    the earlier proposal in place. With either, `research.pool check` still prints ok, and the 107
+-    tests still pass.
++  - Two of the Reviewer's six mutants (m1 to m6) get through. m5 deletes this record's note from
++    `pool.json`, and m2 rewrites the earlier proposal in place. With either, `research.pool check`
++    still prints ok, and the 107 tests still pass.
+--- draft/research/experiments/C05/session06/README.md	2026-11-06 07:18:36
++++ /tmp/claude-501/s09rev-records/tree/research/experiments/C05/session06/README.md	2026-11-06 07:07:42
+@@ -216 +216,2 @@
+-P19) and §8 of this record. §1 and §2 stay as written.
++P19) and §8 of this record. §1 and §2 stay as written. This note is at the end of the file, not
++below §2, so that the line numbers other records cite stay valid.
+--- draft/research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md	2026-11-06 07:18:36
++++ /tmp/claude-501/s09rev-records/tree/research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md	2026-11-06 07:07:42
+@@ -803 +803,2 @@
+-  should be settled before the prompts are frozen.
++  should be settled before the prompts are frozen. Its verdict says that all ten of its findings
++  "should be fixed before registration".
+@@ -810,0 +812,9 @@
++
++  The same review has six more findings, and two of them qualify §3:
++  - **Its F3 (low).** §3 lines 107 to 108 say that a fault in the task id the driver writes is a
++    `HarnessDefect`. At `1087174`, a task id that is not a slug is a `SelectionFailure`.
++  - **Its F6 (medium).** Arm A's document ids, which are file names, are not checked against the
++    text domain, so a file name can forge lines in arm A. Arm A also drops each document's
++    trailing newlines.
++  - **Its F4, F5, F7 and F8 (low).** The `manifest` CLI, mutants the tests miss, the Python
++    version's Unicode database, and combining marks.
+@@ -811,0 +822,2 @@
++  See the review for each finding's reproduction and proposed fix.
++
+--- draft/research/proposals/CONTEXT_SELECTION_VNEXT.md	2026-11-06 07:18:36
++++ /tmp/claude-501/s09rev-records/tree/research/proposals/CONTEXT_SELECTION_VNEXT.md	2026-11-06 07:07:42
+@@ -179 +179,2 @@
+-check R1 found taskbook §10 (lines 718 to 768) covered, with three low findings on this document.
++check R1 found taskbook §10 (lines 718 to 768) covered except for F7 and F8, and its check R7 found
++F10. All three are low.
+@@ -183,4 +184,7 @@
+-  - Line 137 says "the other renderings are candidates in `tbs/candidates/`". That folder holds
+-    compact and values renderings of the 0.2 packet (`compact_render.py`, `render02_compact.py`,
+-    `render02_values.py`, `render02_values_0_2.py`), and linker and elicitation candidates. None
+-    is a structured task handoff.
++  - Line 137 says "the other renderings are candidates in `tbs/candidates/`". That folder holds:
++    - `compact_render.py`, which by its docstring is kept for the EXP-0017 driver; the compact
++      rendering now lives in `ConceptPacket.render_compact`;
++    - the renderings `render02_compact.py`, `render02_values.py` and `render02_values_0_2.py`;
++    - linker and elicitation candidates.
++
++    None is a structured task handoff.
+--- draft/research/proposals/runner_patches/P01-failed-session-title/README.md	2026-11-06 07:18:36
++++ /tmp/claude-501/s09rev-records/tree/research/proposals/runner_patches/P01-failed-session-title/README.md	2026-11-06 07:07:42
+@@ -85 +85 @@
+-- **F2 (low): two further limits.** Add both to "Remaining limitations".
++- **F2 (low): two further limits**, not in "Remaining limitations" above.
+@@ -103,0 +104,10 @@
++- **P5f (UNKNOWN in the review): where the defect was found.**
++  - The index (`research/proposals/runner_patches/README.md` line 13) says "the preflight
++    session's handoff". The Reviewer could not check this, because the reading rule kept handoffs
++    from it.
++  - Session 8 checked it. `orchestrator/state/c05/build_handoff.py` builds session 1's handoff
++    from `orchestrator/state/c05/handoff_final.md`. That file says, at line 88, that the failed
++    sessions were "committed as `da8aa56` and `bf3ad7f` under the runner's default title
++    "verified progress"".
++  - The file is git-ignored. Its sha256 is
++    `1b8b955ba7863732cccf62de87824f013f0ea8bbcdd5ce6e5fa4ca614ad85533`.

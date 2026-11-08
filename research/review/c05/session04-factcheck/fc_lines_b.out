@@ -1,0 +1,258 @@
+=== docs/directives/v3.1-cycle05.md (clean, 1145 lines)
+--- 1-50
+1: (Recorded verbatim from the project owner's message to the attended Claude Code session
+2: `06973bac-e110-4601-adb4-f38e456658af` on 2026-11-06, received at about 04:33Z. The launch
+3: authorization that followed it is `docs/directives/v3.1-cycle05-launch.md`.)
+4: 
+5: # THINK BEFORE SPEAK (TBS)
+6: ## Cycle 05 — Stabilization & Research Integrity
+7: ### Master Development Taskbook v3.1
+8: 
+9: **Organization:** Universal Computing  
+10: **Project:** Think Before Speak (TBS) / 先想后说  
+11: **Development Platform:** Claude Code  
+12: **Status:** Authorized for one stabilization cycle  
+13: **Cycle Duration:** 12 hours maximum  
+14: **Execution Mode:** Supervised preflight followed by bounded autonomous execution  
+15: **GitHub:** Existing connected repository  
+16: **Baseline:** `dev/tbs-autonomous-research`  
+17: **Reported Final Commit:** `dde1634`  
+18: **Reported Release Candidate:** `d550233` (`v0.2.0rc1`)  
+19: **Next Phase:** Research integrity repair, not public release
+20: 
+21: ---
+22: 
+23: # 0. Executive Mandate
+24: 
+25: You are continuing the Think Before Speak project after its first 48-hour autonomous research run.
+26: 
+27: The founder has reviewed the reported findings and made binding decisions.
+28: 
+29: These decisions supersede conflicting requirements in previous Master Development Directives.
+30: 
+31: Your task is to implement them faithfully, repair the research infrastructure, preserve historical evidence, and prepare the next independently valid research phase.
+32: 
+33: **Do not begin another 48-hour research run.**
+34: 
+35: You are authorized to conduct **one 12-hour stabilization cycle**, subject to the safety and preflight requirements below.
+36: 
+37: This is not a general feature-development sprint.
+38: 
+39: The immediate objective is:
+40: 
+41: **Restore the reliability of TBS development, measurement, evaluation, recovery, and delivery before further large-scale autonomous research.**
+42: 
+43: Do not claim that TBS has demonstrated superior communication efficiency.
+44: 
+45: Do not claim the first 48-hour run was independently validated.
+46: 
+47: Do not release a production version.
+48: 
+49: Begin actual engineering work after inspecting the repository. Do not stop at producing another plan.
+50: 
+--- 240-260
+240: 
+241: Do not push incomplete secrets, credentials, temporary environments, or uncontrolled large artifacts.
+242: 
+243: ---
+244: 
+245: # 3. Priority P0 — Repair Token Accounting
+246: 
+247: The first research run reported approximately 2.63 billion tokens across its recorded scope.
+248: 
+249: However, the report also identified major accounting defects.
+250: 
+251: Reported discrepancies include:
+252: 
+253: - Sessions 1–54: approximately 49.2% of usage omitted from the ledger.
+254: - Sessions 55–64: approximately 11.1% omitted.
+255: - Sessions 65–67: excluded from the reported aggregate.
+256: - Resumed sessions and subagent usage were not accounted for completely.
+257: 
+258: These figures are historical findings, not proof that current code still behaves identically.
+259: 
+260: Reproduce the accounting discrepancy from available evidence.
+--- 478-490
+478: 
+479: Do not solve the issue by silently discarding legal input data.
+480: 
+481: ## Preserve Earlier Findings
+482: 
+483: Maintain EXP-0041, EXP-0042, EXP-0046, and REV-0006 historical evidence.
+484: 
+485: Do not alter the earlier reported 22% token savings measurement.
+486: 
+487: A successful security fix is not proof that the earlier token-saving result remains valid.
+488: 
+489: Remeasure compression after the fix.
+490: 
+--- 648-662
+648: - Investigating unexpected regressions
+649: - Confirming Git provenance
+650: - Assessing remaining risks
+651: 
+652: The Reviewer should operate from a clean, isolated checkout and should not edit the candidate being reviewed.
+653: 
+654: Use deterministic validators whenever possible.
+655: 
+656: A second Claude instance may provide process separation, but it is not equivalent to a fully independent human or different-model assessment.
+657: 
+658: ## Trusted Evaluator
+659: 
+660: Runs tests from a separately controlled snapshot.
+661: 
+662: The candidate must not control its evaluator, acceptance thresholds, or hidden evaluation data.
+--- 742-756
+742: Explicitly differentiate:
+743: 
+744: - Current values
+745: - Historical values
+746: - Rejected values
+747: - Superseded values
+748: - Hypothetical values
+749: - Unknown values
+750: 
+751: Avoid repeating the EXP-0047 error-checker mistake of interpreting historical mentions as incorrect current values.
+752: 
+753: ### Recipient-Specific Rendering
+754: 
+755: Support multiple representations:
+756: 
+
+=== governance/FOUNDER_DECISIONS_C05.md (clean, 60 lines)
+--- 1-60
+1: # Founder decisions for Cycle 05, as given
+2: 
+3: **Source.** *Think Before Speak (TBS), Cycle 05: Stabilization & Research Integrity, Master
+4: Development Taskbook v3.1* (Universal Computing). The operator gave it to an attended Claude Code
+5: session (CLI 2.1.319, session `06973bac-e110-4601-adb4-f38e456658af`) on 2026-11-06, about
+6: 04:33Z. This file records what that text decides, so later records can cite it. Claude Code is
+7: not making these decisions. Where this file and the taskbook differ, the taskbook holds.
+8: 
+9: The taskbook supersedes conflicting requirements in directives v2.0 and v3.0
+10: (`docs/directives/v3.0.md`). In particular, its branch (`dev/tbs-stabilization-cycle-05`) and its
+11: single 12-hour cycle replace v3.0's branch and four-cycle schedule for this work.
+12: 
+13: ## Three kinds of record (taskbook §7)
+14: 
+15: - **Historical record:** what the first 48-hour run (`run-976d7098`, 2026-11-03T06:51:46Z to
+16:   2026-11-05T06:51:46Z) actually did. It is kept as it is. Recording it does not endorse its
+17:   design choices.
+18: - **Proposed rule:** a future evaluation or protocol rule awaiting a human decision.
+19: - **Approved rule:** a rule a human reviewed and accepted, with its provenance recorded.
+20: 
+21: A proposed rule never becomes approved by being implemented, tested, reviewed by a model, or
+22: waiting long enough.
+23: 
+24: ## The decisions (taskbook §1)
+25: 
+26: | Id | What the taskbook decides | Kind |
+27: |---|---|---|
+28: | D-01 | Keep developing TBS. The primary research direction is now **Context Selection + Concept Elicitation**: help a sender identify and transmit the information the recipient needs to understand and carry out the task. The system distinguishes essential information, optional background, dependencies, current values, historical or rejected values, explicit constraints, missing information and uncertain inferences. Concept representation, references, context closure and portable packages stay valid tools, but no serialization format is assumed to improve receiver performance; the format is chosen by measured utility. | Approved (founder) |
+29: | D-02 | **Values 0.2 is not approved for promotion.** Keep its implementation and results as historical evidence. Fix and test the defect in an isolated candidate branch. Do not promote it automatically after the fix; promotion needs an independent review and a separate human decision. | Approved (founder) |
+30: | D-03 | **Linker v2 is REJECTED FOR PROMOTION**: it failed its preregistered improvement criteria. Keep its code and evidence. Add the missing candidate state transitions (scored, rejected) without altering historical results. A future Linker v3 or other sender needs new, independently specified criteria. Previous thresholds are not relaxed. | Approved (founder) |
+31: | D-04 | **No production release.** No stable TBS 0.2 release, no merge of an unreviewed release candidate into the default branch, no public extension, no stable release tag. Internal experimental builds and draft pull requests are allowed; any prerelease label must say it is experimental and not production-ready. | Approved (founder) |
+32: | D-05 | **Research integrity first**, in this order: token ledger correctness; runner reliability and recovery; the Values 0.2 F1 defect; JavaScript execution and parity; trusted gate and dataset governance; independent benchmark design. These come before new features and optimization. | Approved (founder) |
+33: | D-06 | **Human-controlled governance.** Trusted gates, frozen datasets and protocol defaults need human review. Claude Code may prepare a complete approval proposal but may not impersonate approval. Candidate agents may not silently modify frozen evaluators. | Approved (founder) |
+34: | D-07 | **One 12-hour cycle only.** No automatic move into another cycle and no new 48-hour run. At the end of the window: stop dispatching new work, checkpoint, push valid results, report. More autonomous research needs another explicit authorization. | Approved (founder) |
+35: 
+36: ## What stays unapproved
+37: 
+38: None of these has a human decision on record. They stay **proposed** (or historical) until one is
+39: recorded:
+40: 
+41: - the protocol's draft defaults D1 to D8 and draft 7's closure, packet, package and inlining
+42:   choices (`docs/protocol/tbs-0.2.md` §11 and the sections it cites); review package:
+43:   `governance/PROTOCOL_D1_D8_REVIEW.md`;
+44: - the plans ADR-0004, ADR-0005 and ADR-0006 (`research/decisions/`), and ADR-0005 §3's evaluator
+45:   rule;
+46: - any re-pin of the trusted manifest (`python3 -m gates pin`); proposal:
+47:   `governance/PIN_PROPOSAL_C05.md`;
+48: - the promotion of any candidate in `research/candidates/pool.json`, including values 0.2 and any
+49:   values 0.3;
+50: - merging anything into `main`, any release tag, and publishing the extension.
+51: 
+52: ## How a human decision gets recorded
+53: 
+54: Add a dated entry below with: the decision, who made it, when, and where it was given (for
+55: example a signed commit by the owner, or a message the owner sent). Claude Code may draft the
+56: entry text for the owner, but only the owner adds it.
+57: 
+58: ### Decisions recorded after this file was written
+59: 
+60: (none yet)
+
+=== taskbook headings
+5: # THINK BEFORE SPEAK (TBS)
+6: ## Cycle 05 — Stabilization & Research Integrity
+7: ### Master Development Taskbook v3.1
+23: # 0. Executive Mandate
+53: # 1. Binding Research Decisions
+57: ## D-01 — Preserve TBS, Redirect the Research
+88: ## D-02 — Freeze Values 0.2 Promotion
+102: ## D-03 — Reject Current Linker v2 Promotion
+120: ## D-04 — No Production Release
+134: ## D-05 — Restore Research Integrity First
+147: ## D-06 — Human-Controlled Research Governance
+157: ## D-07 — Only One 12-Hour Cycle
+171: # 2. Historical Baseline and Git Preservation
+185: ## Mandatory initial inspection
+202: ## Development branch
+222: ## GitHub Continuous Delivery
+245: # 3. Priority P0 — Repair Token Accounting
+262: ## Required audit
+288: ## Required implementation
+305: ## Required validation
+333: ## Fail-Closed Budget Control
+343: ### P0 Acceptance
+351: # 4. Priority P0 — Repair Runner Reliability
+372: ## Mandatory properties
+388: ## External Crash-Recovery Test
+405: ## Git Push Failure Test
+419: ## Permissions Audit
+438: ### P0 Acceptance
+444: # 5. Priority P0 — Repair Values 0.2 F1 Defect
+452: ## Required actions
+481: ## Preserve Earlier Findings
+491: ## Promotion Policy
+503: # 6. Priority P1 — Execute JavaScript and Browser Tests
+517: ## Required work
+544: # 7. Priority P1 — Trusted Gates and Human Approval
+550: ## Prepare a Human Review Package
+578: ## Separate Three Types of Records
+580: ### Historical record
+586: ### Proposed rule
+590: ### Approved rule
+596: ## Gate Pinning
+614: # 8. Mandatory Developer / Reviewer Separation
+620: ## Developer Agent
+640: ## Independent Reviewer
+658: ## Trusted Evaluator
+664: ## Review Outcomes
+678: # 9. Correct Historical Candidate Status
+707: # 10. Next Research Direction — Context Selection
+718: ## Proposed Sender Architecture
+724: ### Concept Elicitation
+730: ### Context Selection
+738: ### Coverage Verification
+753: ### Recipient-Specific Rendering
+764: ## Evaluation Principle
+772: # 11. Independent Benchmark Redesign
+776: ## Required experimental arms
+798: ## Experimental Controls
+820: ## Metrics
+838: ## Pre-Registration
+852: ## Scope Restriction for Cycle 05
+862: # 12. Twelve-Hour Stabilization Schedule
+876: ## Hours 0–2 — Baseline and Governance Audit
+887: ## Hours 2–5 — Token Ledger and Runner Repairs
+897: ## Hours 5–7 — Values 0.2 Security Repair
+906: ## Hours 7–9 — JavaScript Validation
+915: ## Hours 9–11 — Governance and Benchmark Readiness
+924: ## Hours 11–12 — Independent Review and Cycle Closure
+942: # 13. Acceptance Gates
+969: # 14. Required Reports and Artifacts
+1016: # 15. Stop Conditions
+1045: # 16. Explicitly Prohibited Actions
+1068: # 17. Final Report — Required Decision Recommendations
+1112: # 18. Immediate Execution Order

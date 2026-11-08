@@ -4,7 +4,11 @@
 the code freeze at 03:30:10Z on 2026-11-05 (ADR-0006 §2, still proposed). The release candidate is
 the commit that the first session of self_improvement finds at HEAD. That session runs the release
 checks on it and records its SHA in `reports/CYCLE_04.md`. Merging it into `main`, and any release
-tag, are the owner's decisions. `tbs.__version__` reads `0.2.0rc1` from runner session 59
+tag, are the owner's decisions.
+
+**The release candidate is `d5502334d0e4c61acd128228e1b58a7f1655948a`** (`d550233`, runner session
+63's commit), HEAD at the 03:30:10Z freeze. Runner session 64 ran the release checks on it from 03:30:10Z to 03:39:29Z, and all passed: the harness (42 cases, 34 match, uncommitted inputs 0), all 5 gates (1,380 tests OK; F1 0.9388), the frozen, pool and review checks, the installation check on `git archive HEAD` (10 of 10 commands; the export's suite OK) and the recovery drill (all 5 kill points resume). The record is `reports/CYCLE_04.md`,
+"Runner session 64", and the final report's Cycle 4 section names it. `tbs.__version__` reads `0.2.0rc1` from runner session 59
 (2026-11-04, by 21:39:32Z), before EXP-0044's dev run, so the dev run and the held-out run import the
 same `tbs/__init__.py`.
 
@@ -27,8 +31,12 @@ cites. These notes only point to it.
 - **Linker v2** (`tbs/candidates/linker_v2.py`, EXP-0045) is a named candidate. Session 57
   froze it and had it reviewed (REV-0008: 11 findings, none fixed, two high). Its held-back
   batch, REV-0009, passed on its first run in session 58 (38 of 38 items; wrong links 5 against
-  linker v1's 24), and EXP-0044's held-out run is to test it. Linker v1 stays what
-  `tbs.packet02.compile_message` and the CLI use.
+  linker v1's 24).
+  - **EXP-0044's held-out test (session 63) found it not better** by its pre-registered rule.
+  - Its packets raised haiku's success from 0.287 to 0.597.
+  - But they were 1.534 times linker v1's size, above the 1.25 bound fixed in advance, and they
+    matched more superseded or distractor values (26 against 14).
+  - Linker v1 stays what `tbs.packet02.compile_message` and the CLI use.
 - **A Chrome MV3 extension** (`extension/`, version `0.1.0`; Chrome takes integer versions only):
   unverified (below).
 - **The research tooling:** the 48-hour runner, the Trusted Evaluation Gates, the reproduction
@@ -61,7 +69,7 @@ against a reviewed standard.
 - Values 0.2 has 10 unfixed code-review findings (REV-0006; F1 is high: a line separator inside a
   marked key or a JSON value forges a line). None occurs on the 62 packets EXP-0042 measured.
 - Linker v1 misses descriptions that do not repeat a concept's name. Over a blind sender's
-  workspace, EXP-0034's arm 3S packets carried 31 of 82 counted values.
+  workspace, EXP-0034's arm 3S packets carried 31 of 82 counted values, and EXP-0044's 19 of 62.
 - In a `git archive` export, one test cannot run: it needs git history.
   - The test is `tests.test_pool.RepositoryPoolTest.test_committed_pool_holds`.
   - Since session 59 it is skipped there, with that reason. The installation check
@@ -69,8 +77,21 @@ against a reviewed standard.
     test failed there.
   - An export also gives the secrets and file-size gates no files to check, and the check says
     so.
-- Every author, labeller, sender and receiver in the experiments was a Claude model, and the
-  held-out pilots had 8 and 12 tasks (EXP-0024 and EXP-0034).
+- Every author, labeller, sender and receiver in the experiments was a Claude model. The
+  held-out tests had 8, 12 and 8 tasks (EXP-0024, EXP-0034 and EXP-0044).
+- In EXP-0044 the API's usage policy refused 5 of haiku's rows on a benign task (H38), so some
+  of haiku's comparisons there rest on 7 tasks.
+- **TBS handoffs have not been shown to improve the run's own development communication.**
+  EXP-0048 (session 65, after the freeze) compared Cycle 4's sessions by the handoff they
+  received, as Cycles 1 to 3 were compared: only the handoff's size is flagged (the packet about
+  twice the prose), and no session outcome. The comparison is observational (modes alternate,
+  n = 10), so a test needs seeded random modes and a TBS size cap, both owner options.
+- The cost checker (`research.experiments.final_report_numbers`) checks the final report's cost
+  tables for Cycles 1 to 3 only. Its tests cannot take Cycle 4 rows, a defect found after the
+  freeze, so the report gives Cycle 4's costs as the checker's printout, unchecked.
+- After the freeze, one harness case was added under ADR-0006 §2's allowance,
+  `EXP-0048/c4-last`, so the harness now has 43 cases. The release checks ran the 42 cases of the
+  release candidate.
 
 ## Installing
 

@@ -1,0 +1,34 @@
+== NC0: test module tests.test_exp_0044_driver in the archive (no .git) and in the clone
+Ran 41 tests in 4.199s
+
+FAILED (errors=13)
+archive exit=0
+archive rc=1
+Ran 41 tests in 4.230s
+
+OK
+clone rc=0
+== NC1: quote checker flags a one-word change in a D1 quote (copy of the tree)
+QUOTES total=64 ok_at_bf3ad7f=61 ok_at_85dbf86=63
+  QUOTE-PROBLEM governance/PROTOCOL_D1_D8_REVIEW.md 66 docs/protocol/tbs-0.2.md:1037-1037 bf3ad7f=not-verbatim 85dbf86=not-verbatim
+== NC2: quote checker flags a changed sha256 in the pin proposal
+HASHES checked=53 mismatches=1
+  HASH-PROBLEM governance/PIN_PROPOSAL_C05.md 141 gates/gates.py doc=506a5ac6c8ba bf3ad7f=506a5ac5c8ba
+== NC3: governance_inventory.py --check fails after one byte of a registered data file changes
+registered data or batches outside research/benchmarks: 29
+proposed protected files (not pinned): 118 {'A_governance_code': 13, 'B_registry_batch': 5, 'B_registry_data': 51, 'B_registry_evaluator': 9, 'B_registry_test': 1, 'C_behaviour_pin': 6, 'D_unpinned_benchmark_data': 25, 'E_unregistered_evaluator': 8}
+inventory --check rc=1
+a. path+sha256 objects=236 distinct_paths=137 mismatches=2
+   MISMATCH ('$.datasets', 'research/benchmarks/cross_context_v3/tasks/H31.json', '4765e378b453', '846aebf8c52d')
+   MISMATCH ('$.proposed_protected_set', 'research/benchmarks/cross_context_v3/tasks/H31.json', '4765e378b453', '846aebf8c52d')
+c. registry entries=240 by_kind={'analysis': 21, 'batch': 5, 'brief': 35, 'data': 51, 'evaluator': 9, 'module': 22, 'runs': 96, 'test': 1} differ=1 ['research/benchmarks/cross_context_v3/tasks/H31.json']
+== NC4: research.frozen check and research.pool check in a mutated copy of the clone
+entry 170 ('research/benchmarks/cross_context_v3/tasks/H31.json'): sha256 mismatch: listed 4765e378b453..., file 846aebf8c52d...
+FAIL: 240 entries, 1 problems
+frozen rc=1
+linker_v2 step 8: nothing follows the end status rejected
+linker_v2 step 8: promoted needs an owner approval reference
+FAIL: 8 candidates, 2 problems
+pool (promoted after rejected) rc=1
+ok: 8 candidates, 0 problems
+pool (earlier step edited) rc=0

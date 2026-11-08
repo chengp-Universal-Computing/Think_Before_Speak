@@ -1,0 +1,60 @@
+{
+  "schema": "tbs.vnext-arms/0.1",
+  "task_id": "t01",
+  "context": "sha256:af8b9767d75a908c710d1b3cd7820ac02c114b0c106b1ecb8c7c49a245111dd3",
+  "documents": 2,
+  "sfs": "sha256:0b62a46d2282a6eb5e641e530183af1e2db1229afccf86032ff82e3af081c2c0",
+  "facts_by_role": {
+    "essential": 2,
+    "background": 1,
+    "dependency": 1,
+    "constraint": 1,
+    "missing": 1,
+    "inference": 1
+  },
+  "identity": {
+    "sfs": "sha256:0b62a46d2282a6eb5e641e530183af1e2db1229afccf86032ff82e3af081c2c0",
+    "facts": 7,
+    "outcome": "PASS",
+    "problems": []
+  },
+  "arms": {
+    "A": {
+      "name": "full context",
+      "produced": true,
+      "text": "Ship the fix.\n\nDocument answers.md:\nQ: Who reviews? A: Dana reviews the fix.\n\nDocument thread.md:\nWe said the release date was 2026-11-03. Update: the release date is now 2026-11-10.\nDo not change the public API.\nThe team moved to weekly releases in October.\n",
+      "sha256": "sha256:4efba6b0f7ae7487d4c05db4c90a38e16894b8c3e9799608193c75635db38d0b",
+      "chars": 259,
+      "utf8_bytes": 259,
+      "words": 43,
+      "model_tokens": "UNKNOWN"
+    },
+    "B": {
+      "name": "conventional model summary",
+      "produced": false,
+      "reason": "a conventional summary needs a model call; none is made here"
+    },
+    "C": {
+      "name": "selected facts as prose",
+      "produced": true,
+      "text": "Ship the fix.\n\nWhat you need to know:\nCurrent, on release date: The release date is 2026-11-10.\nSuperseded, do not use, on release date: The release date was 2026-11-03.\n\nRules to keep to:\nCurrent: Do not change the public API.\n\nWhat this depends on:\nCurrent, on reviewer: Dana reviews the fix.\n\nWhat the sender inferred:\nCurrent, uncertain: The fix needs about two days.\n\nBackground, for context only:\nHistorical, no longer in force: The team moved to weekly releases in October.\n\nStill unknown; ask before acting:\nUnknown, on approver: Who signs off the release is not known.\nAsk: Who signs off the release?\n",
+      "sha256": "sha256:3ef4a0c006c843020a7895fd4a635814939149c82e85c1ccbf0b587a9998c7d7",
+      "chars": 610,
+      "utf8_bytes": 610,
+      "words": 102,
+      "model_tokens": "UNKNOWN"
+    },
+    "D": {
+      "name": "the same selected facts as a TBS packet",
+      "produced": true,
+      "text": "# TBS Packet: Ship the fix.\n\n- status: **needs_clarification**\n- hash: `sha256:9ca9d22c36b5ce1e4ccb62b35d79228a8f7a176c538b5aaec7e55f5dd7a10518`\n\n## Clarify before acting\n- [f7] Who signs off the release?\n\n## Concepts\n### release date `f1` · term\nThe release date is 2026-11-10.\n- role: essential\n- status: Current\n\n### release date `f2` · term\nThe release date was 2026-11-03.\n- role: essential\n- status: Superseded, do not use\n\n### fact 3 `f3` · constraint\nDo not change the public API.\n- role: constraint\n- status: Current\n\n### reviewer `f4` · term\nDana reviews the fix.\n- role: dependency\n- status: Current\n\n### fact 5 `f5` · term\nThe fix needs about two days.\n- certainty: uncertain\n- role: inference\n- status: Current\n\n### fact 6 `f6` · term\nThe team moved to weekly releases in October.\n- role: background\n- status: Historical, no longer in force\n\n### approver `f7` · term\nWho signs off the release is not known.\n- role: missing\n- status: Unknown\n",
+      "sha256": "sha256:125794079c0b4264e86c4b3adb9b281be78f044966e19501f07faadc01883031",
+      "chars": 954,
+      "utf8_bytes": 961,
+      "words": 159,
+      "model_tokens": "UNKNOWN",
+      "packet_hash": "sha256:9ca9d22c36b5ce1e4ccb62b35d79228a8f7a176c538b5aaec7e55f5dd7a10518",
+      "packet_json_sha256": "sha256:304528e667964ba88e485c8618f4a86b4fe2e8e6feef2bf189cbc193544e05e7"
+    }
+  }
+}

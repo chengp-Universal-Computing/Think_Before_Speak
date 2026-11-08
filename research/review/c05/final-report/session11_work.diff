@@ -1,0 +1,1286 @@
+diff --git a/reports/INDEPENDENT_REVIEW_C05.md b/reports/INDEPENDENT_REVIEW_C05.md
+index a011d89..112f9b6 100644
+--- a/reports/INDEPENDENT_REVIEW_C05.md
++++ b/reports/INDEPENDENT_REVIEW_C05.md
+@@ -897,3 +897,51 @@ two checks cover.
+     F6, and a second miscopied hash that session 10 found itself: the unpatched `runner.py` is
+     `9bf68ef5…0b4c`, not `…3c9c`, though the `p02` review's Q5 listed it as matching).
+ - **These answers have had no check of their own.**
++
++## Final phase: a check of session 10's answers (added by runner session 11, 2026-11-06; the text above is unchanged)
++
++Commands and checks: `research/experiments/C05/session11/README.md`. Session 11 wrote none of the text
++this check covers.
++
++### `records-s10-answers` (session 10's answers to the `records-s10` review): UNKNOWN
++
++- **How it ran.** One fresh general-purpose Agent-tool context reviewed `git archive 8e4b28f`
++  (session 10's commit). Session 11 checked that copy: 1,562 files, none missing, different or extra.
++  - The brief is `research/review/c05/records-s10-answers/BRIEF.md`. Session 11 hashed it with the
++    common brief at 15:17:36Z (`research/experiments/C05/session11/brief_hashes.txt`).
++  - The Reviewer printed matching hashes at 15:17:47Z and finished at 15:26:16Z. The Agent tool
++    reported 547,781 ms, 38 tool uses and 134,969 tokens.
++  - The reply is saved as `research/review/c05/records-s10-answers/REVIEW.md`: 9,741 characters plus
++    one final newline, which the saving script added. The files it named are in `scratch/` beside it.
++- **What holds:**
++  - after the reviewed patch, the commit only appended lines to six records, added the 15 files under
++    `research/review/c05/records-s10/`, and appended to the token ledger (A1);
++  - every hash, line number and count the Reviewer could recompute matches, except G6 (A3);
++  - the F2, F5 and F6 answers match their sources (A2);
++  - nothing proposed is called approved (A4).
++- **G1 to G6, all low.** A2, A3 and A5 FAIL, on low findings only.
++  - G1: the F5 answer narrows P02's directory case to one outcome.
++  - G2: the cycle report's `records-s10` entry leaves out that review's failed checks.
++  - G3: the third record that F2 named has no answer.
++  - G4: the P02 note calls F3 a wording fault.
++  - G5: this file's list of what the P02 note answers leaves out F4.
++  - G6: `evidence.txt`'s hash of the P02 README went stale when the note was added, and the note does
++    not say so.
++- **Answers.** Each is dated and appended, and each was checked against its source first.
++  - **G1:** in session 10's F5 answer above, "(its review's F3: the runner stops with
++    `stopped_error` and no checkpoint)" holds for two of the five paths. These are the results per
++    path, on temporary copies of the runner, unpatched and patched alike
++    (`research/review/c05/p02/scratch/probe_events_base.out` and `probe_events_patched.out`):
++    - `commit_message.txt` or the report path a directory: `stopped_error`, no checkpoint;
++    - `handoff.md` or `handoff.json`: `usage_unknown`, no further session;
++    - `REQUEST_FINISH`: `run()` raises `IsADirectoryError`.
++
++    The P02 README has the same correction.
++  - **G5:** besides F3, F6 and the second miscopied hash, the P02 README's note answers F4 as well
++    (its last bullet).
++  - **G2:** session 11's entry in `reports/CYCLE_05_STABILIZATION.md`.
++  - **G3:** §8 at the end of `research/experiments/C05/session10/README.md`.
++  - **G4:** a note at the end of the P02 README.
++  - **G6:** a note at the end of `research/experiments/C05/session10/evidence.txt`.
++- **No outcome in the acceptance matrix changes.** The G1 detail concerns how P02 stops the runner,
++  not whether it does.
+diff --git a/research/experiments/C05/session10/README.md b/research/experiments/C05/session10/README.md
+index 58cdc10..6f62ed3 100644
+--- a/research/experiments/C05/session10/README.md
++++ b/research/experiments/C05/session10/README.md
+@@ -212,3 +212,13 @@ promoted. No runner, ledger or gate file was written; no link or FIFO was create
+   14:56Z (the handoffs, these notes) are not in the reviewed patch.
+ - §6's bullet "No check of session 10's own records" was true when the reviewed patch was made; this
+   section records that check. What stays unchecked is what was written after 14:56Z.
++
++## 8. Note, 2026-11-06 (added by runner session 11; the text above is unchanged)
++
++A narrow independent check of session 10's answers (`research/review/c05/records-s10-answers/REVIEW.md`,
++G3, low) found a gap in §7's F2 row. That row names two answers, in `reports/INDEPENDENT_REVIEW_C05.md`
++and the cycle report. But the `records-s10` review's F2 named three places, and the third is §1's
++account of `records-s09` above (its "What holds", lines 63 to 67). That account should be read with the
++review's failed checks: B1, B2 and B7 FAIL (low only: its F4; F3 and F5; F1 and F2), and B3 to B6 and B8
++PASS. Session 11 read these outcomes in the checks table of `research/review/c05/records-s09/REVIEW.md`
++(lines 39, 40 and 45).
+diff --git a/research/experiments/C05/session10/evidence.txt b/research/experiments/C05/session10/evidence.txt
+index 3fa2afc..ee33046 100644
+--- a/research/experiments/C05/session10/evidence.txt
++++ b/research/experiments/C05/session10/evidence.txt
+@@ -126,3 +126,11 @@ Note, 2026-11-06 (added by runner session 10 after the records-s10 review, its F
+ research/review/c05/p02/scratch/jobA.log to jobD.log above are git-ignored (.gitignore line 6: *.log),
+ so the commit does not hold them; they are the p02 Reviewer's background job logs, which its reply does
+ not cite. The other 117 entries are files the commit holds.
++
++Note, 2026-11-06 (added by runner session 11 after a check of session 10's answers, its G6): the
++entry for research/proposals/runner_patches/P02-agent-file-links/README.md above (line 13,
++07ab50b206aa4abc1458f258f7f8b97101f3a697406dc9d4115afb16e9d09571) hashes the 172-line README of the
++reviewed patch. The committed README has 196 lines, with session 10's last note at lines 174 to 196,
++and its sha256 is 5b0b66f8c2d5a687886ce8e273f3daec692ff61dbde2201df837f48709924350. The hashed version
++is the committed file's first 172 lines, which give 07ab50b2...9571 again (computed by session 11). So of
++the other 117 entries, 116 match the files at 8e4b28f and this one does not.
+diff --git a/research/proposals/runner_patches/P02-agent-file-links/README.md b/research/proposals/runner_patches/P02-agent-file-links/README.md
+index 4186c8c..1497fb8 100644
+--- a/research/proposals/runner_patches/P02-agent-file-links/README.md
++++ b/research/proposals/runner_patches/P02-agent-file-links/README.md
+@@ -194,3 +194,22 @@ all findings low) found three wording faults here; session 10's own hash check f
+   (`f64f603b…`), where the probes recorded `stopped_error` and `usage_unknown`; "no push at the window's
+   end" was not observed. The mechanism named there (`os.fdopen` raising before the file type is
+   checked) is the patched runner's; the unpatched runner raises from `read_text`.
++
++## Note, 2026-11-06: two corrections after a check of session 10's answers (added by runner session 11; the text above is unchanged)
++
++A narrow independent check of session 10's answers (`research/review/c05/records-s10-answers/REVIEW.md`,
++all findings low) found two faults in the note above. Session 11 checked each against its source.
++- **The note's first sentence (that check's G4):** "found three wording faults here" is imprecise. The
++  `records-s10` review filed F3 under facts (a print time that no committed output shows), and F4 and
++  F6 under wording (`research/review/c05/records-s10/REVIEW.md`, its checks table, rows R2 and R7).
++- **The note's last bullet (G1):** "the probes recorded `stopped_error` and `usage_unknown`" gives
++  only two of the outcomes. These are the results per path, on temporary copies of the runner, the same
++  for the unpatched and the patched runner (the `dir_` result lines of
++  `research/review/c05/p02/scratch/probe_events_base.out` and `probe_events_patched.out`):
++  - `commit_message.txt` a directory: `stopped_error`; the cycle is not checkpointed;
++  - the report path a directory: `stopped_error`; no checkpoint commit;
++  - `handoff.md` or `handoff.json` a directory: `usage_unknown`; no further session;
++  - `REQUEST_FINISH` a directory: `run()` itself raised `IsADirectoryError`.
++
++  The events behind the first two (three `IsADirectoryError`s, then `stopped_error`) are quoted
++  from the patched runner's file (`research/review/c05/p02/REVIEW.md`, F3).
+diff --git a/reports/CYCLE_05_STABILIZATION.md b/reports/CYCLE_05_STABILIZATION.md
+index c19089a..ba3bc96 100644
+--- a/reports/CYCLE_05_STABILIZATION.md
++++ b/reports/CYCLE_05_STABILIZATION.md
+@@ -662,3 +662,320 @@ records cite above stay valid.
+       controls") that no §13 row names. The final report should name it among the blockers, not as a
+       G03 reason.
+     These answers have had no check of their own.
++- **Session 11** (from 15:15:35Z; limit 16:45:35Z; independent_review until 16:04:01Z, then
++  final_report): a check of session 10's answers, and the final report below. No benchmark model call,
++  no benchmark data, no run. Commands and outputs: `research/experiments/C05/session11/README.md`.
++  - **`records-s10-answers`, a narrow independent check** of session 10's answers to the `records-s10`
++    review, from a clean copy of `8e4b28f`. The brief was hashed at 15:17:36Z; the Reviewer's printed
++    times run from 15:17:47Z to 15:26:16Z.
++    - **Outcome: UNKNOWN**, with G1 to G6 all low.
++    - A1 PASS: after the reviewed patch, the commit only appended.
++    - A4 PASS: governance.
++    - A2, A3 and A5 FAIL, on low findings only.
++  - **The answers** are dated notes:
++    - session 11's section of `reports/INDEPENDENT_REVIEW_C05.md` (G1, G5);
++    - the P02 README (G1, G4);
++    - §8 of session 10's README (G3);
++    - `research/experiments/C05/session10/evidence.txt` (G6);
++    - the next bullet (G2).
++  - **G2, a correction to session 10's last bullet above.** Read the `records-s10` outcome with its
++    checks: R1, R2 and R7 FAIL (low only: F2; F1 and F3; F4 and F6), and R3 to R6 and R8 PASS
++    (`research/review/c05/records-s10/REVIEW.md`, its checks table).
++  - **The final report** is the next section. Session 11 drafted it in a git-ignored scratch file
++    from about 15:22Z. A fresh check read it as an uncommitted patch (recorded at the end of this
++    file), and it was appended here after 16:04:01Z.
++  - **Evidence files** in `research/experiments/C05/session11/`:
++    - `history_diff_dde1634_8e4b28f.out` and `history_diff_1087174_8e4b28f.out` (G01);
++    - `tags.out`;
++    - `pyc_and_shadow_check.txt`;
++    - `ledger_spans.py` and `ledger_spans.out`;
++    - `usage_totals_early.txt`;
++    - `gates_check.txt`.
++  - **The acceptance matrix:** no outcome changes before the final report.
++
++## Final report (written by runner session 11, 2026-11-06, in the final_report phase)
++
++**Status: final.** This section is the cycle's final report: the acceptance matrix (taskbook §13),
++the status of each deliverable in the terms of taskbook §14, the answers to taskbook §17 A to D, and
++one recommendation (§17 E). It supersedes the "Status: in progress" line at the top of this file. The
++earlier matrices (at launch, after session 3's reviews, and session 8's G01 and G10 rows) stay as
++they were written. When the runner closes the cycle at 18:28:01Z it appends its own record block
++after this section: the cycle's active, paused and idle time, the session count, the final commit,
++its push and tag, and the usage ledger's totals. Those figures are the runner's; this section does
++not predict them. Facts below come from the cited records or from commands session 11 ran
++(`research/experiments/C05/session11/`).
++
++### What ran
++
++- **Window:** 2026-11-06T06:28:01Z to 18:28:01Z, fixed at the runner's `init`. Pauses never extend
++  it. There is no Cycle 06 and no new 48-hour run.
++- **Sessions:** sessions 1 and 2 failed authentication about 2 s after starting (06:28:33Z, 06:34:05Z).
++  Their backoff pauses were 300 s and 600 s. The operator relaunched the same run detached at
++  06:41:48Z (§ Launch incident). Sessions 3 to 10 did the cycle's work, from 06:44:05Z to 15:15:32Z.
++  Session 11 started at 15:15:35Z (`orchestrator/state/runner/runner.log`, read-only). No working
++  session ran from 06:28:01Z to 06:44:05Z, so the cycle did not have 12 hours of working time.
++- **Pushes:** all 10 session commits so far, from `da8aa56` (06:34:03Z) to `8e4b28f` (15:15:35Z),
++  were pushed to `origin/dev/tbs-stabilization-cycle-05`, and each was logged "(verified)" by the
++  runner's read-back. No push failed during the cycle. The push-failure recovery was exercised only
++  in the preflight (EXP-0051).
++- **Two runner defects will show in the runner's block** (the founder should read it with these in
++  mind):
++  - Runner F3 (medium; P01): the block's "committed after passing gates" count will include
++    sessions 1 and 2, which failed.
++  - Runner F4 (low): failure-backoff pauses are recorded over time the runner spent gating. The
++    first, 300 s, lay wholly inside it, so part of the gating time counts as paused.
++
++### Acceptance matrix (final)
++
++One outcome per gate, as taskbook §13 (lines 948 to 959) defines it. Reviews are summarized in
++`reports/INDEPENDENT_REVIEW_C05.md`, with each full report in `research/review/c05/<topic>/REVIEW.md`.
++
++| Gate | Required evidence (§13) | Evidence | Outcome |
++|---|---|---|---|
++| G01 Historical Integrity | Original Git refs and historical evidence preserved | The tags `tbs-cycle-01` to `-04` still peel to `1133bfb`, `d88f5fd`, `353b404` and `dde1634`, as at the preflight. `dev/tbs-autonomous-research` is still `dde1634`, and `origin/main` (remote-tracking) is still `c0982ec` (session 11: `tags.out`, `git branch -a`). From `dde1634` to `8e4b28f`, 717 paths changed and 0 were deleted. The only edited files are the 9 that were already edited at `1087174`: code, instructions and documentation, and the pool's status field. The `integrity` review found no historical record changed (I6 PASS; its F9, low: two reworded lines in `extension/INSTALL.md`). One code file had lines inserted, and every other path was added (`history_diff_dde1634_8e4b28f.out`). Since `1087174`, every changed record only had lines appended. The 7 edited files are the 2 benchmark modules under development and the 5 draft briefs that session 8 made final before use (`history_diff_1087174_8e4b28f.out`). Reviews: `integrity` PASS; `records-s08` and `records-s09` re-checked the refs | **PASS** |
++| G02 Ledger | Accounting reconciliation and recovery tests | The ledger review: FAIL. F4 (high): a lineage-span usage report hides open or later resumes, so fail-closed breaks for that form; no current caller writes it. F5 (medium): the runner's `started` event and its no-result path have no test. The 29 ledger tests and the fail-closed runner tests pass, and EXP-0050 reproduces byte for byte. The fix is in write-protected code (PENDING) | **FAIL** |
++| G03 Runner Recovery | Real crash-resume test and state validation | The runner review: FAIL. F5 (high): paused time is counted twice when an outage overlaps a backoff, which breaks taskbook mandatory property 6 and the crash test's item 8 (lines 381 and 401). R4's reattach has no test (F6), and F8 leaves an agent unwaited. The preflight's real SIGKILL exercise (14 of 14 verdicts) was not reproduced by a Reviewer: it refuses to run inside a runner session (U3 UNKNOWN). P02 F3: a directory in an agent-writable path ends the runner's dispatch, with `stopped_error`, `usage_unknown` or an exception depending on the path (shown on temporary copies of the live runner's blob) | **FAIL** |
++| G04 GitHub Delivery | Push-failure recovery and confirmed remote SHA | In the preflight exercise a failed final push was recorded, retried within bounds, and later delivered and verified (runner U4 PASS for the branch). In this cycle, 10 of 10 session pushes were read back and verified. The tag retry has no test (runner F7, medium), and the cycle's last push and its tag happen after this report | **PASS** (branch delivery; tag retry untested) |
++| G05 Values F1 | Pre-fix reproduction and post-fix regression suite | The pre-fix reproduction (EXP-0049; the follow-up's V3 reproduced it byte for byte) and 31 regression and adversarial tests (V5 PASS; three mutants of the fix caught). Pre-launch review PASS. The follow-up was UNKNOWN for the records and for the input domain, which the protocol does not define (its F2; a protocol decision, PENDING). The fix exists only in candidate values 0.3 (`a6f6d64`). Values 0.2 is unchanged and NOT APPROVED (D-02) | **PASS** (the fix; nothing promoted) |
++| G06 JavaScript | Real Node.js test execution | Node.js v24.22.2 and jsc: parity 415/415, reproduced by the `js-browser` Reviewer (J1, J2). Limits: the fixture misses 5 of 8 mutants (F1, medium), and the Node binary sits in a scratch folder | **PASS** |
++| G07 Browser Extension | Actual browser smoke test | A real Chrome 156, headless, loaded the packaged extension and passed 7 of 7 steps over the DevTools protocol (preflight). The Reviewer checked the record (J5a PASS) but could not re-run it because the sandbox blocked Chrome (J5b UNKNOWN). Never tested: a physical toolbar click, the real shortcut, a chat site, a headed window, another browser | **PASS** (automated headless test only) |
++| G08 Trusted Evaluation | Gate integrity and negative controls | The sandbox review: FAIL. F1 to F3 (high): a root-level `json.py` or a planted `.pyc` forges the trusted gates, and gating runs agent-written code unsandboxed. F4 (medium): `unit_tests` passes on its exit status alone. The live negative controls held (S2 PASS). No planted file was found by session 3 at 07:18Z, by sessions 8, 9 and 10, or by session 11 at 15:19Z: 318 `.pyc` files, 0 that would load code differing from its source, and no root-level name shadowing a standard module (`pyc_and_shadow_check.txt`) | **FAIL** |
++| G09 Governance | Human approval status explicitly recorded | `governance/FOUNDER_DECISIONS_C05.md` still reads "(none yet)" under "Decisions recorded after this file was written". So none of these has a human decision: the gate pin, D1 to D8, ADR-0004 to ADR-0006, any promotion, the proposals' founder items, the runner patches | **PENDING** |
++| G10 Research Readiness | Independently reviewable benchmark preregistration | The `proposals` review: PASS, and G10 PASS (F5, medium: nothing anchors the quality of arm B's summarizer prompt). The infrastructure it cites failed `vnext-infra` at `1087174`. Four later checks of its fixes gave UNKNOWN, and the low gaps FZ1 and FZ2 stay open. No run | **PASS** |
++
++**Blockers that no §13 row names.** Taskbook §4's P0 acceptance (line 440) also requires
++"permission-boundary negative controls" before another long autonomous run is authorized, and §4
++lists "Prohibit: ... Secret extraction" (lines 427 and 431). Two defects fail this:
++
++- **P02:** the unsandboxed runner follows symbolic links in files agents can write. Through them, a
++  file the sandbox denies the agent reaches a pushed commit title, the next prompt and the pushed
++  report. This was reproduced only in temporary repositories with a fake secret. The `p02` review
++  confirmed the defect and that "high" is right, found the proposed patch not sufficient, and left
++  the reach of hard links UNKNOWN.
++- **Sandbox F2:** gating runs agent-written tests with the runner's privileges.
++
++Runner F3 (medium) also matters for the records: failed sessions are committed and pushed as
++"verified progress" (`da8aa56`, `bf3ad7f`; title patch P01).
++
++### Deliverables in the terms of taskbook §14
++
++"Independently reviewed" means a fresh-context Reviewer of the same model, on a clean copy
++(§ Roles). Every one of those Reviewers is a Claude model, so none of these reviews is a human or
++different-model assessment. "Human approved" is "no" throughout, because no human decision is
++recorded (G09).
++
++| Deliverable | Implemented | Tested | Independently reviewed | Now |
++|---|---|---|---|---|
++| Usage ledger v2 (`orchestrator/usage_ledger.py`, `usage_sources.py`) | yes (preflight) | 29 ledger tests, 2 fail-closed runner tests | **FAIL** (ledger F4 high; F5 medium) | **FAILED**; fixes PENDING the founder |
++| Historical token reconciliation (EXP-0050, `reports/TOKEN_LEDGER_AUDIT.md`) | yes | reproduces byte for byte (L6) | inside the ledger review: L6 PASS; L8 FAIL (two figures not in the file they cite; corrected by addendum) | done where sources permit. The reported 2,634,054,006 tokens reconstruct to 2,634,397,343 for the same scope (`research/experiments/C05/session04/token_figures.out`) |
++| Runner v2 (R1 to R5, E6, E7, E9; watchdog; persisted stages; delivery) | yes | drill at 5 kill points; real SIGKILL exercise 14 of 14 (preflight) | **FAIL** (runner F5 high; F1, F3, F6, F7 medium) | **FAILED**; PENDING |
++| Fail-closed budget | yes | the fail-closed runner tests | PASS for the runner as configured (ledger L5), with F4 as the caveat | held in this run |
++| Trusted gate snapshot | yes | 15 snapshot tests | **FAIL** (sandbox F1 to F4) | **FAILED**; PENDING |
++| Agent sandbox profile and probe | yes | probe 20 of 20 | live controls PASS (S2); prohibitions FAIL (S1, through F2); P02 found later | **FAILED** for the permission boundary; PENDING |
++| Values 0.3, the REV-0006 F1 fix (`candidate/values-0.3-f1`, `a6f6d64`) | yes, in a candidate | 31 tests (EXP-0049) | PASS (pre-launch); follow-up UNKNOWN (records, input domain) | fix done, **not promoted**; promotion PENDING (`reports/VALUES_02_SECURITY_REVIEW.md` §9) |
++| JavaScript parity (Node.js v24.22.2, jsc) | the tests existed; first run in Cycle 05's preflight | 415/415 | PASS (J1 to J3) | done; fixture gap (F1) |
++| Extension package | yes | two builds byte-identical | PASS (J4) | done; not published (D-04) |
++| Browser smoke test (Chrome 156, headless) | yes | 7 of 7 steps | the record PASS (J5a); re-run UNKNOWN (J5b) | done for headless automation; interactive use UNKNOWN |
++| Pin proposal, D1 to D8 review, gates and data inventory (`governance/`) | prepared | the inventory's `--check`; 236 hashes recomputed (G3) | PASS (governance; F4 and F5 for the founder) | **PENDING** |
++| Linker v2 registry correction (AUDIT-0001; pool steps `scored`, `rejected`) | yes | `research.pool check` | PASS (governance G4; `integrity` I6) | done (D-03 is the founder's decision) |
++| D-02 in the registry (AUDIT-0002) | yes (an appended note) | `research.pool check` | PASS (`integrity`); `records-s08` F1 corrected: nothing repeatable protects the note | done; its protection PENDING (governance F5) |
++| `reports/RESEARCH_INTEGRITY_RECONCILIATION.md` | yes | fact-checked by fresh contexts | PASS (`integrity`) | done |
++| `research/proposals/CONTEXT_SELECTION_VNEXT.md` | yes | fact-checked | PASS (`proposals`) | **PENDING** (§7 items 1 to 7) |
++| `research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md` | yes | sample-size script from committed records | PASS, and G10 PASS (`proposals`; F5 medium open) | **PENDING** (§12 items 1 to 28); not run |
++| vNext benchmark infrastructure (`research/benchmarks/selected_fact_set.py`, `vnext_harness.py`) | yes | 136 module tests; four mutation checks | FAIL at `1087174` (`vnext-infra`); four checks of the fixes UNKNOWN | **PENDING**; FZ1 and FZ2 (low) open |
++| Runner patch P01 | a proposal, not applied | its test fails on `bf3ad7f` and passes patched | UNKNOWN (`p01`; F1 medium) | **PENDING** |
++| Runner defect P02 | a proposal, not applied | 7 scenarios in temporary repositories | FAIL for the patch; defect confirmed (F3 high) | **PENDING**; a revised patch needed |
++
++The cycle's own records were reviewed as well:
++
++- `records-s08`: FAIL (one high finding, corrected).
++- `records-s09` and `records-s10`: UNKNOWN (low findings only, answered).
++- `records-s10-answers`, session 11's narrow check of session 10's answers: UNKNOWN (low findings
++  only, answered).
++
++### Answers to taskbook §17
++
++**A. Research infrastructure.**
++
++- **Is the token ledger now reliable enough?** For this run's form of use, it worked (ledger review
++  L7: the live run PASS). At 15:19:59Z
++  it held 11 invocations and 484,690,370 tokens, with no conflict, duplicate or corrupt row. The one
++  open item was session 11 itself, still running (`usage_totals_early.txt`). All 21 of its rows are
++  invocation spans, so F4's form did not occur (`ledger_spans.out`). The fail-closed rule held as
++  configured (ledger L5 PASS).
++
++  As a general instrument it is **not yet** reliable enough. F4 breaks taskbook §3's P0 acceptance
++  ("subagent/resume usage is included") for the resume form the module defines, and F5 leaves the
++  runner's `started` and no-result paths untested. The historical gap is reported, not invented:
++  `reports/TOKEN_LEDGER_AUDIT.md` and `reports/RESEARCH_INTEGRITY_RECONCILIATION.md`.
++
++- **Can the runner recover safely?** **Not yet.** In this cycle it handled two failed sessions with
++  backoff, a graceful stop and the operator's relaunch, and every pause was recorded. But four
++  defects stand:
++  - F5: paused time is double-counted after an outage that overlaps a backoff (this run escaped it
++    only because the relaunch came 133 s after the stop);
++  - F6 and F8: R4's reattach is untested and has a window in which an agent goes unwaited;
++  - F3: failed sessions are committed as "verified progress";
++  - P02: agent-writable files are followed as links, and a directory there stops the runner.
++
++  The real SIGKILL exercise ran once, in the preflight, and no Reviewer has reproduced it.
++
++- **Are GitHub pushes durable?** For the branch, yes on this cycle's evidence: 10 of 10 pushes were
++  read back and verified, and the preflight showed recovery from a failed final push. The tag retry
++  has no test (F7). The Reviewers had no network, so their checks rest on the runner's read-back and
++  the local remote-tracking refs, not on GitHub itself.
++
++**B. Protocol safety.**
++
++- **Was the values 0.2 F1 defect repaired?** In a candidate, yes. Values 0.3
++  (`candidate/values-0.3-f1`, `a6f6d64`) escapes every character of categories Cc, Cf, Zl, Zp and Cs
++  inside the four JSON tokens where the forgery happened: marked keys, non-string values, the
++  `- attributes:` value and non-string answers. So no line boundary is left in them. Raw text fields
++  keep 0.2's documented limit (`reports/VALUES_02_SECURITY_REVIEW.md` §3, §7).
++
++  The defect was reproduced before the fix, 31 regression and adversarial tests cover it, and an
++  independent review gave PASS. Values 0.2 itself is unchanged and **not approved for promotion**
++  (D-02).
++
++  Compression after the fix: x0.6844 of the control's characters on EXP-0040's 62 packets, the same
++  as 0.2, because the text is byte-identical there. On the 60 seeded packets where 0.3 differs, the
++  follow-up Reviewer measured +300 characters (x1.0116). The token measurement was not rerun, since it
++  needs model calls, and the earlier 22% record is unchanged.
++
++- **What remains before promotion can be reconsidered** (`reports/VALUES_02_SECURITY_REVIEW.md` §9 and
++  its addenda, all PENDING the founder):
++  - the frozen P1 property;
++  - the raw-text limit;
++  - a held-back batch for 0.3, a receiver measurement on packets that contain escapes, and a decision
++    on REV-0006 F2 to F10;
++  - whether a values rendering should be promoted at all under D-01;
++  - the valid input domain for keys and values, which taskbook §5 says the protocol must define;
++  - whether the rendering must be injective (pre-launch F3).
++
++**C. Product readiness.**
++
++- **Did the JavaScript tests actually run?** Yes. Their first execution was in Cycle 05's preflight
++  (§ Baseline). Under Node.js v24.22.2 and jsc, parity was 415/415, and an independent Reviewer
++  reproduced it. The fixture's
++  weakness (F1) and the parity script's exit status (F2, low) are recorded in
++  `reports/JS_BROWSER_VALIDATION.md`.
++- **Was the browser extension tested in a real browser?** Only headless and automated. A real
++  Chrome 156 ran 7 of 7 smoke steps over the DevTools protocol in the preflight, and the record was
++  reviewed. No record shows the extension used by a person in a headed browser, and it was not run on
++  a chat site or in another browser.
++- **Before any further browser test**, the founder should decide Chrome's crash-folder upload setting
++  (js-browser F7) and whether to delete the dump the test Chrome uploaded.
++- Nothing was released or published (D-04).
++
++**D. Scientific validity.**
++
++- **Are the gates and datasets properly governed?** **Not yet.**
++  - The data are intact: `research.frozen check` gives "ok: 240 entries, 0 problems", and the
++    inventory's 236 hashes recompute (governance G3, G6).
++  - The gates that guard them can be forged from files a session may write, and they run
++    agent-written code unsandboxed (G08).
++  - No re-pin of the trusted manifest has a human decision (G09). A pin commit's signature alone
++    cannot show that the founder made it (governance F4).
++  - The registry has no append-only check inside the pinned gates (governance F5; `records-s08` F1).
++
++- **Can a future benchmark distinguish information selection from message formatting?** By design,
++  yes; it has not been demonstrated.
++  - In the preregistration, arms C and D carry exactly the same selected facts. The identity check
++    reads both delivered texts back and refuses any difference, so D against C (H3) is a format
++    contrast at fixed content.
++  - C against B (H1) tests the selection pipeline as a whole, not selection alone. The diagnostic arm
++    C\* (the gold facts, rendered by the same renderer) gives the selection-only contrast.
++  - Open before a run:
++    - founder items 18 and 19 (statements shaped like markdown in arm D; D's delivered form);
++    - the `proposals` review's F5 (arm B's summarizer prompt);
++    - a pilot;
++    - a new authorization (§12 item 20; D-07).
++
++### E. Recommendation: CONDITIONAL GO
++
++**CONDITIONAL GO.** Approve a next bounded research cycle only after these blockers are resolved.
++Each fix must be independently reviewed from a clean copy, and the preflight's nine mandatory gates
++must be re-run on the fixed runner.
++
++1. **Trusted evaluation (G08).**
++   - Isolate the gate process: `-I`, `cwd` the trusted snapshot, and a runner-owned
++     `PYTHONPYCACHEPREFIX` (sandbox F1, F3).
++   - Run agent-written tests and code without the runner's privileges (F2).
++   - Make `unit_tests` count the tests that ran (F4).
++   - Then the re-pin, which is the founder's decision (`governance/PIN_PROPOSAL_C05.md`), with a way
++     to authenticate the pin commit (governance F4).
++2. **The permission boundary.** A revised P02 that refuses links, FIFOs, directories and multiply
++   linked files, with a check of its own. The founder's test, in a disposable environment, of whether
++   the agent sandbox allows `link(2)` to a read-denied file.
++3. **Runner recovery (G03).**
++   - Fix F5's time accounting.
++   - Add tests for R4's reattach (F6), F8 and R2's tag retry (F7).
++   - A real SIGKILL exercise reproduced by a Reviewer outside a runner session.
++4. **The ledger (G02):** fix F4 and test F5's paths.
++5. **Failed sessions:** runner F3 and P01 (P01's own F1 to F4), merged by hand with P02.
++6. **The login** for any unattended run under launchd (§ Launch incident).
++7. **The founder's decisions the research needs:**
++   - the preregistration (its §12 items, item 1 first) and the companion proposal's §7;
++   - a new authorization for the pilot and the run (§12 item 20; D-07).
++
++**Why not GO:** three P0 gates are FAIL (G02, G03, G08). Taskbook line 440 makes the runner's
++recovery tests and permission-boundary negative controls a condition "before another long autonomous
++run is authorized". Under G08, a research cycle's gate results could be forged.
++
++**Why not NO-GO:** every FAIL rests on a reproduced defect with a described fix
++(`research/proposals/runner_patches/README.md`). So far as the checks found, none of them affected
++this cycle's results: no planted file, no lineage-span report, no outage longer than the heartbeat
++gap. The research the next cycle would do is preregistered and independently reviewed (G10).
++Remaining time or tokens are not a reason for this recommendation; at 15:19:59Z the run had used
++484,690,370 of its 1,200,000,000 ceiling.
++
++### Taskbook §12, hours 11 to 12: the closing items
++
++| Item | Done? |
++|---|---|
++| Run the agreed test suite | The runner gated every session's commit with the full gates. The last full run inside a session was session 10's, from 14:49:16Z to 14:54:22Z: 1,590 tests OK (skipped=1), all 5 gates pass, f1 0.9388, equal to the champion. Session 11 ran them on its working tree from 15:29:19Z to 15:34:22Z, with its answer notes in place and before this section was appended. All 5 passed: 1,590 tests OK (skipped=1), f1 0.9388 (`research/experiments/C05/session11/gates_check.txt`). No test reads this file or `reports/INDEPENDENT_REVIEW_C05.md`; the one test that names this file reads a temporary repository's copy |
++| Execute negative controls | The Reviewers' mutants and probes, recorded in each review; the planted-file check, by session 11 at 15:19Z |
++| Verify no historical evidence was altered | G01 above |
++| Produce the independent review report | `reports/INDEPENDENT_REVIEW_C05.md` |
++| Check GitHub remote synchronization | the runner's verified read-back for every push. Sessions have no network, so session 11's `origin/*` refs are the local remote-tracking refs |
++| Generate the final stabilization report | this section |
++| Stop dispatching new tasks at the authorized deadline | the runner's, at 18:28:01Z; its block records it |
++
++### What stays with the founder (all PENDING)
++
++- The gate re-pin: `governance/PIN_PROPOSAL_C05.md`.
++- D1 to D8 and draft 7's choices: `governance/PROTOCOL_D1_D8_REVIEW.md`.
++- ADR-0004 to ADR-0006.
++- Values 0.3's §9 decisions and any promotion. Values 0.2 stays not approved; linker v2 stays rejected
++  for promotion.
++- The protocol's valid input domain.
++- The preregistration's §12 items 1 to 28, and the companion proposal's §7 items 1 to 7.
++- Every runner, ledger and gate fix: `research/proposals/runner_patches/README.md`, with P01, P02 and
++  the Reviewers' findings.
++- The sandbox's `link(2)` behaviour; how a pin commit is authenticated; an append-only check for the
++  pool.
++- Chrome's crash-folder setting and the uploaded dump.
++- The login for launchd runs.
++- Any next cycle (D-07).
++
++### What this report does not claim
++
++- That TBS communicates more efficiently than plain messages: no experiment in this cycle compared
++  them. The gates' elicitation benchmark only checks for regressions.
++- That the first 48-hour run was independently validated: this cycle checked its records' integrity
++  (refs, append-only changes, the token reconciliation), not its scientific claims.
++- That any review here is human or by a different model.
++- That anything was approved, pinned, promoted, merged into `main`, tagged as a release, or published.
++  The runner's checkpoint tag `tbs-cycle-05` marks a checkpoint, as `tbs-cycle-01` to `-04` did. It
++  is not a release.
++
++### Usage
++
++- At 15:19:59Z (`python3 -B -m orchestrator.usage_ledger totals orchestrator/token_ledger/usage-run-28617b6b.jsonl`):
++  - 484,690,370 tokens over 11 invocations (input 4,932; output 3,975,349; cache write 8,478,158;
++    cache read 472,231,931);
++  - complete: false, because session 11 was still open;
++  - estimated USD 226.61, the CLI's list-price estimate, not a bill.
++- The run's final figure is in the runner's block.
++- The attended preflight session had used 145,543,142 tokens at 05:59:44Z (§ Preflight session's own
++  usage). Its final figure was never recorded: **UNKNOWN**.
+diff --git a/research/experiments/C05/session11/README.md b/research/experiments/C05/session11/README.md
+new file mode 100644
+index 0000000..95c4af0
+--- /dev/null
++++ b/research/experiments/C05/session11/README.md
+@@ -0,0 +1,97 @@
++# Cycle 05, runner session 11: a check of session 10's answers, and the final report
++
++**Run** `run-28617b6b`.
++
++**Phases:** independent_review until 16:04:01Z, then final_report until 18:28:01Z.
++
++**Session:** the runner started it at 15:15:35Z, with its limit at 16:45:35Z (`runner.log` line 41:
++"session 11 (cycle 5, independent_review, handoff=tbs, limit 90 min)"). The session's first `date -u`
++printed 15:15:46Z. HEAD at the start was `8e4b28fe9bbc42c10ba33881fb13a037d00ec4b5`, session 10's commit
++(`runner.log` lines 39 to 40: "15:15:32Z integrated: session 10 passed gates; committed 8e4b28fe9b",
++"15:15:35Z pushed: ... = 8e4b28fe9b (verified)"). Every time below is one that `date -u` or a tool
++printed, unless it says "about".
++
++What this session did:
++1. A **narrow independent check** of session 10's answers to the `records-s10` review (topic
++   `records-s10-answers`), and dated answers to its findings.
++2. **Evidence for the final report**: the history diffs, tags and branches, the planted-file check,
++   the ledger's span types, usage totals, and the gates.
++3. **The final report** in `reports/CYCLE_05_STABILIZATION.md`, written after a fresh check of its
++   draft (§4).
++
++No benchmark model call, no benchmark data read or written, no run. Nothing was approved, pinned,
++promoted, merged or tagged. No runner, ledger or gate file was written. No link, FIFO or directory was
++created in place of an agent file the runner reads.
++
++## 1. The narrow check (`records-s10-answers`)
++
++- **Brief:** `research/review/c05/records-s10-answers/BRIEF.md` (written by this session), following
++  `research/review/c05/BRIEF_COMMON_REVIEW_PHASE.md` §1 to §7. Both were hashed at 15:17:36Z
++  (`brief_hashes.txt`: common `b8b31209…1c57`, topic `b3a43e7e…b6b5`).
++- **Clean copy:** `/tmp/claude-501/s11rev-ans/tree`, made by `git archive 8e4b28f`.
++  `research/experiments/C05/session08/clean_copy_check.py 8e4b28f` printed "MATCH ...: missing 0,
++  different 0, extra 0" over 1,562 files (`clean_copy_check.out`, 15:17:10Z).
++- **Launch:** one general-purpose Agent-tool context, right after 15:17:36Z, with a 15:50Z deadline.
++  It printed matching hashes at 15:17:47Z and finished at 15:26:16Z. The Agent tool's notification
++  reported 547,781 ms, 38 tool uses and 134,969 tokens; no committed output holds these figures.
++- **Saving:** `python3 -B orchestrator/state/c05/s10/extract_reply.py TRANSCRIPT OUT MARKER...`
++  (`extract_reply.out`) printed: "chars 9741 bytes 9805 sha256
++  966399f57193fa4efa7ca0495a8f06128533ada85cc1ef19712f8ba8de32b704 added_final_newline True"; all three
++  markers True; one `&lt;`, one `&gt;` and one `&amp;`. Those three are the Reviewer's own quotation of
++  entity strings in its A3 row: the transcript text is unescaped. So the saved
++  `research/review/c05/records-s10-answers/REVIEW.md` is **the reply plus one final newline**. The 12
++  files it named are copied into `scratch/` beside it; its tree copies and its faulty `a1_prefix` files
++  are not.
++- **Outcome: UNKNOWN.** G1 to G6 are all low. A1 and A4 PASS; A2, A3 and A5 FAIL, on low findings
++  only.
++
++## 2. Answers
++
++Each finding was checked against its source before it was answered. The notes were appended by
++`orchestrator/state/c05/s11/append_notes.py` (git-ignored scratch), which refuses a target that is not
++a regular file or does not end with a newline, and prints proof (`append_notes.out`: for each of the
++four targets, "prefix True").
++
++| Finding | Source checked | Answer |
++|---|---|---|
++| G1 (the F5 answer narrows P02's directory case) | the `dir_` result lines of `research/review/c05/p02/scratch/probe_events_base.out` and `probe_events_patched.out` (the same five results unpatched and patched), and `p02/REVIEW.md` F3 | session 11's section of `reports/INDEPENDENT_REVIEW_C05.md`; a note at the end of the P02 README |
++| G2 (`records-s10`'s failed checks left out of the cycle report) | `records-s10/REVIEW.md` lines 34, 35 and 40: R1 "FAIL (low only: F2)", R2 "FAIL (low only: F1, F3)", R7 "F4, F6", "FAIL (low only)" | session 11's entry in the cycle report |
++| G3 (F2's third record unanswered) | `records-s09/REVIEW.md` lines 39, 40 and 45: B1 "FAIL (low only: F4)", B2 "FAIL (low only: F3, F5)", B7 "F1, F2", "FAIL (low only)"; session 10's README lines 63 to 67 | §8 at the end of session 10's README |
++| G4 ("three wording faults") | `records-s10/REVIEW.md` checks table: F3 under R2, F4 and F6 under R7 | a note at the end of the P02 README |
++| G5 (F4 left out of a list) | P02 README lines 191 to 196 | session 11's section of `reports/INDEPENDENT_REVIEW_C05.md` |
++| G6 (a stale hash in `evidence.txt`) | a `python3 -B -c` hash by this session: the committed README is 196 lines, sha256 `5b0b66f8c2d5a687886ce8e273f3daec692ff61dbde2201df837f48709924350`; its first 172 lines give `07ab50b206aa4abc1458f258f7f8b97101f3a697406dc9d4115afb16e9d09571`, the value at `evidence.txt` line 13 | a note at the end of `evidence.txt` |
++
++## 3. Evidence for the final report
++
++Every command below is read-only, apart from the output file it writes in this folder.
++- `python3 -B research/experiments/C05/session08/history_diff.py dde1634 8e4b28f` → `history_diff_dde1634_8e4b28f.out`:
++  - "paths changed: 717", "deleted: 0", "edited: 9", "insert-only: 1"; every other path added;
++  - the 9 edited paths are the same as in session 8's `history_diff_dde1634_1087174.out`.
++- `python3 -B research/experiments/C05/session08/history_diff.py 1087174 8e4b28f` → `history_diff_1087174_8e4b28f.out`:
++  - "paths changed: 356", "deleted: 0";
++  - 11 append-only (the records and the two ledgers);
++  - 7 edited (`selected_fact_set.py`, `vnext_harness.py` and the five review briefs that session 8 made
++    final);
++  - 2 insert-only (the two test modules); the rest added.
++- `git for-each-ref ... refs/tags` → `tags.out`: `tbs-cycle-01` to `-04` peel to `1133bfb`, `d88f5fd`,
++  `353b404` and `dde1634`, as `research/experiments/C05/preflight_git.txt` recorded at the preflight.
++  `git branch -a` printed `dev/tbs-autonomous-research dde1634`, `origin/main c0982ec`,
++  `candidate/values-0.3-f1 a6f6d64` and `origin/dev/tbs-stabilization-cycle-05 8e4b28f`.
++- `python3 -B research/experiments/C05/session03/pyc_and_shadow_check.py` → `pyc_and_shadow_check.txt`
++  (15:19Z): "F1 shadowing names at the root: []"; "F3 .pyc files checked: 318"; "F3 caches Python
++  would load whose code differs from the source: 0" (3 stale caches, which Python would recompile).
++- `python3 -B research/experiments/C05/session11/ledger_spans.py orchestrator/token_ledger/usage-run-28617b6b.jsonl`
++  → `ledger_spans.out`: "rows: 21", "rows by usage_span: {'invocation': 21}", "lineage-span rows: 0".
++- `python3 -B -m orchestrator.usage_ledger totals orchestrator/token_ledger/usage-run-28617b6b.jsonl`
++  → `usage_totals_early.txt` (printed at 15:19:59Z):
++  - "total_tokens": 484690370 over 11 invocations, and "complete": false;
++  - one unknown: "run-28617b6b/s0011", "started, never closed", which is this session;
++  - "cost_usd_estimate": 226.610007.
++- `orchestrator/state/runner/runner.log` (read-only): 41 lines; every session commit from 1 to 10 has
++  a "pushed: ... (verified)" line.
++- `python3 -B -m gates check` on the working tree, with the notes of §2 in place → `gates_check.txt`
++  (outcome in §5).
++
++## 4. The fresh check of the final report's draft
++
++(Filled in below as it ran.)
+diff --git a/research/experiments/C05/session11/append_notes.out b/research/experiments/C05/session11/append_notes.out
+new file mode 100644
+index 0000000..a205bd3
+--- /dev/null
++++ b/research/experiments/C05/session11/append_notes.out
+@@ -0,0 +1,4 @@
++research/proposals/runner_patches/P02-agent-file-links/README.md: 16101 -> 17602 bytes; lines 196 -> 215; prefix True; sha256 9b616aaff7eb3e4d7ced64247b0b10836ad185aa99c3c9c63c6d9d05293447cb
++research/experiments/C05/session10/README.md: 17435 -> 18163 bytes; lines 214 -> 224; prefix True; sha256 69b3c2d524fe515501cec655fced838951ee03777cd9dac681d8b52b32249fb3
++research/experiments/C05/session10/evidence.txt: 15525 -> 16201 bytes; lines 128 -> 136; prefix True; sha256 e5f8d5f3bb2363dca5600a1c0395d3991d4cb077416862bbbd9c7e6779dd0b39
++reports/INDEPENDENT_REVIEW_C05.md: 68271 -> 71482 bytes; lines 899 -> 947; prefix True; sha256 44d0a1663f1c3f03a431fbf7997782fcc3f44db08cdb4d2e78c01eb0c72bb70c
+diff --git a/research/experiments/C05/session11/brief_hashes.txt b/research/experiments/C05/session11/brief_hashes.txt
+new file mode 100644
+index 0000000..d03b33e
+--- /dev/null
++++ b/research/experiments/C05/session11/brief_hashes.txt
+@@ -0,0 +1,3 @@
++2026-11-06T15:17:36Z
++b8b31209178d45f9e065fcfc0d7e71e6f718ea90db8d4aeb80d53193719c1c57  research/review/c05/BRIEF_COMMON_REVIEW_PHASE.md
++b3a43e7ed888f397f9b03845a61a32b877e017b7d354b6a5341f62293646b6b5  research/review/c05/records-s10-answers/BRIEF.md
+diff --git a/research/experiments/C05/session11/clean_copy_check.out b/research/experiments/C05/session11/clean_copy_check.out
+new file mode 100644
+index 0000000..d5e8f4b
+--- /dev/null
++++ b/research/experiments/C05/session11/clean_copy_check.out
+@@ -0,0 +1,2 @@
++commit 8e4b28fe9bbc42c10ba33881fb13a037d00ec4b5 files in tree: 1562
++MATCH /tmp/claude-501/s11rev-ans/tree: missing 0, different 0, extra 0
+diff --git a/research/experiments/C05/session11/extract_reply.out b/research/experiments/C05/session11/extract_reply.out
+new file mode 100644
+index 0000000..eebc292
+--- /dev/null
++++ b/research/experiments/C05/session11/extract_reply.out
+@@ -0,0 +1,8 @@
++chars 9741 bytes 9805 sha256 966399f57193fa4efa7ca0495a8f06128533ada85cc1ef19712f8ba8de32b704 added_final_newline True
++marker '## 1. Verdict' True
++marker '**G6 (Low).' True
++marker '15:26:16 UTC 2026' True
++count &lt; 1
++count &gt; 1
++count &amp; 1
++count <br> 17
+diff --git a/research/experiments/C05/session11/gates_check.txt b/research/experiments/C05/session11/gates_check.txt
+new file mode 100644
+index 0000000..f2176a1
+--- /dev/null
++++ b/research/experiments/C05/session11/gates_check.txt
+@@ -0,0 +1,57 @@
++2026-11-06T15:29:19Z
++{
++  "passed": true,
++  "results": [
++    {
++      "name": "evaluator_integrity",
++      "passed": true,
++      "detail": "protected files match pin",
++      "data": {
++        "changed": []
++      }
++    },
++    {
++      "name": "no_secrets",
++      "passed": true,
++      "detail": "clean",
++      "data": {
++        "hits": []
++      }
++    },
++    {
++      "name": "file_size",
++      "passed": true,
++      "detail": "ok",
++      "data": {
++        "large": []
++      }
++    },
++    {
++      "name": "unit_tests",
++      "passed": true,
++      "detail": "Ran 1590 tests in 302.729s |  | OK (skipped=1)",
++      "data": {
++        "ran": 1590,
++        "returncode": 0
++      }
++    },
++    {
++      "name": "benchmark_non_regression",
++      "passed": true,
++      "detail": "f1=0.9388 champion=0.9388",
++      "data": {
++        "benchmark": "elicitation_v1",
++        "items": 32,
++        "tp": 23,
++        "fp": 1,
++        "fn": 2,
++        "precision": 0.9583,
++        "recall": 0.92,
++        "f1": 0.9388,
++        "readiness_accuracy": 0.9375
++      }
++    }
++  ]
++}
++GATES_EXIT0
++2026-11-06T15:34:22Z
+diff --git a/research/experiments/C05/session11/history_diff_1087174_8e4b28f.out b/research/experiments/C05/session11/history_diff_1087174_8e4b28f.out
+new file mode 100644
+index 0000000..2c80112
+--- /dev/null
++++ b/research/experiments/C05/session11/history_diff_1087174_8e4b28f.out
+@@ -0,0 +1,32 @@
++base 1087174e75b08dc759ee4a251197a4d83638cd46
++head 8e4b28fe9bbc42c10ba33881fb13a037d00ec4b5
++paths changed: 356
++  orchestrator   {'append-only': 2}
++  reports        {'append-only': 3}
++  research       {'added': 336, 'append-only': 6, 'edited': 7}
++  tests          {'insert-only': 2}
++deleted: 0
++edited: 7
++    research/benchmarks/selected_fact_set.py (0 base lines removed, 17 replaced)
++    research/benchmarks/vnext_harness.py (0 base lines removed, 11 replaced)
++    research/review/c05/BRIEF_COMMON_REVIEW_PHASE.md (0 base lines removed, 4 replaced)
++    research/review/c05/integrity/BRIEF.md (0 base lines removed, 2 replaced)
++    research/review/c05/p01/BRIEF.md (0 base lines removed, 2 replaced)
++    research/review/c05/proposals/BRIEF.md (0 base lines removed, 2 replaced)
++    research/review/c05/vnext-infra/BRIEF.md (0 base lines removed, 2 replaced)
++binary: 0
++append-only: 11
++    orchestrator/token_ledger/ledger-run-28617b6b.jsonl
++    orchestrator/token_ledger/usage-run-28617b6b.jsonl
++    reports/CYCLE_05_STABILIZATION.md
++    reports/INDEPENDENT_REVIEW_C05.md
++    reports/RESEARCH_INTEGRITY_RECONCILIATION.md
++    research/candidates/AUDIT-0002-values-0.2.md
++    research/experiments/C05/session06/README.md
++    research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md
++    research/proposals/CONTEXT_SELECTION_VNEXT.md
++    research/proposals/runner_patches/P01-failed-session-title/README.md
++    research/proposals/runner_patches/README.md
++insert-only: 2
++    tests/test_selected_fact_set.py
++    tests/test_vnext_harness.py
+diff --git a/research/experiments/C05/session11/history_diff_dde1634_8e4b28f.out b/research/experiments/C05/session11/history_diff_dde1634_8e4b28f.out
+new file mode 100644
+index 0000000..6031222
+--- /dev/null
++++ b/research/experiments/C05/session11/history_diff_dde1634_8e4b28f.out
+@@ -0,0 +1,27 @@
++base dde1634e4fcc475633b67e9d1c84547c909153c1
++head 8e4b28fe9bbc42c10ba33881fb13a037d00ec4b5
++paths changed: 717
++  (root)         {'edited': 1}
++  docs           {'added': 2}
++  extension      {'edited': 1}
++  governance     {'added': 5}
++  orchestrator   {'added': 22, 'edited': 4}
++  reports        {'added': 7}
++  research       {'added': 663, 'edited': 2, 'insert-only': 1}
++  tbs            {'added': 1}
++  tests          {'added': 7, 'edited': 1}
++deleted: 0
++edited: 9
++    CLAUDE.md (0 base lines removed, 47 replaced)
++    extension/INSTALL.md (0 base lines removed, 2 replaced)
++    orchestrator/README.md (0 base lines removed, 47 replaced)
++    orchestrator/agent.py (0 base lines removed, 46 replaced)
++    orchestrator/gitops.py (0 base lines removed, 6 replaced)
++    orchestrator/runner.py (7 base lines removed, 172 replaced)
++    research/candidates/pool.json (0 base lines removed, 3 replaced)
++    research/experiments/exp_0038_recovery_drill.py (0 base lines removed, 5 replaced)
++    tests/test_exp_0044_driver.py (0 base lines removed, 4 replaced)
++binary: 0
++append-only: 0
++insert-only: 1
++    research/experiments/call_costs.py
+diff --git a/research/experiments/C05/session11/ledger_spans.out b/research/experiments/C05/session11/ledger_spans.out
+new file mode 100644
+index 0000000..7df05ba
+--- /dev/null
++++ b/research/experiments/C05/session11/ledger_spans.out
+@@ -0,0 +1,5 @@
++file: orchestrator/token_ledger/usage-run-28617b6b.jsonl
++rows: 21
++rows by usage_span: {'invocation': 21}
++rows by kind: {'session': 21}
++lineage-span rows: 0
+diff --git a/research/experiments/C05/session11/ledger_spans.py b/research/experiments/C05/session11/ledger_spans.py
+new file mode 100644
+index 0000000..459f03b
+--- /dev/null
++++ b/research/experiments/C05/session11/ledger_spans.py
+@@ -0,0 +1,28 @@
++"""Session 11: count this run's usage-ledger rows by `usage_span` (ledger review F4's form is `lineage`).
++
++Usage (from the repository root):
++    python3 -B research/experiments/C05/session11/ledger_spans.py orchestrator/token_ledger/usage-run-28617b6b.jsonl
++
++Read-only: it reads the ledger file and prints counts; it writes nothing.
++"""
++import collections
++import json
++import sys
++
++path = sys.argv[1]
++spans = collections.Counter()
++kinds = collections.Counter()
++rows = 0
++for line in open(path, encoding="utf-8"):
++    line = line.strip()
++    if not line:
++        continue
++    rec = json.loads(line)
++    rows += 1
++    spans[rec.get("usage_span")] += 1
++    kinds[rec.get("kind")] += 1
++print("file:", path)
++print("rows:", rows)
++print("rows by usage_span:", dict(sorted(spans.items(), key=lambda kv: str(kv[0]))))
++print("rows by kind:", dict(sorted(kinds.items(), key=lambda kv: str(kv[0]))))
++print("lineage-span rows:", spans.get("lineage", 0))
+diff --git a/research/experiments/C05/session11/pyc_and_shadow_check.txt b/research/experiments/C05/session11/pyc_and_shadow_check.txt
+new file mode 100644
+index 0000000..1bf3edc
+--- /dev/null
++++ b/research/experiments/C05/session11/pyc_and_shadow_check.txt
+@@ -0,0 +1,9 @@
++tree: /Users/user/Think_Before_Speak
++python: 3.14.10 magic: 2b0e0d0a
++root-level .py/.pth files and packages: ['gates', 'orchestrator', 'research', 'tbs', 'tests']
++F1 shadowing names at the root: []
++F3 .pyc files checked: 318; differing from a fresh compile: 3; other interpreter tags: 0; no source: 0; unreadable: 0
++   orchestrator/state/s60/__pycache__/test_reproduce_next.cpython-314.pyc -> stale cache (header does not match the source; Python would recompile)
++   research/experiments/__pycache__/exp_0051_sandbox_probe.cpython-314.pyc -> stale cache (header does not match the source; Python would recompile)
++   research/experiments/__pycache__/exp_0051_sigkill.cpython-314.pyc -> stale cache (header does not match the source; Python would recompile)
++F3 caches Python would load whose code differs from the source: 0
+diff --git a/research/experiments/C05/session11/tags.out b/research/experiments/C05/session11/tags.out
+new file mode 100644
+index 0000000..c6f1eb9
+--- /dev/null
++++ b/research/experiments/C05/session11/tags.out
+@@ -0,0 +1,4 @@
++tbs-cycle-01 tag f75ebf4 1133bfb
++tbs-cycle-02 tag 643a0ef d88f5fd
++tbs-cycle-03 tag effb352 353b404
++tbs-cycle-04 tag d98d786 dde1634
+diff --git a/research/experiments/C05/session11/usage_totals_early.txt b/research/experiments/C05/session11/usage_totals_early.txt
+new file mode 100644
+index 0000000..4110fe6
+--- /dev/null
++++ b/research/experiments/C05/session11/usage_totals_early.txt
+@@ -0,0 +1,23 @@
++{
++  "complete": false,
++  "conflicts": [],
++  "corrupt": [],
++  "cost_complete": false,
++  "cost_usd_estimate": 226.610007,
++  "duplicates": 0,
++  "invocations": 11,
++  "partial": [],
++  "total_tokens": 484690370,
++  "unknown": [
++    {
++      "invocation_id": "run-28617b6b/s0011",
++      "reason": "started, never closed (killed, crashed or no final response)"
++    }
++  ],
++  "usage": {
++    "cache_creation_input_tokens": 8478158,
++    "cache_read_input_tokens": 472231931,
++    "input_tokens": 4932,
++    "output_tokens": 3975349
++  }
++}
+diff --git a/research/review/c05/records-s10-answers/BRIEF.md b/research/review/c05/records-s10-answers/BRIEF.md
+new file mode 100644
+index 0000000..2e4858b
+--- /dev/null
++++ b/research/review/c05/records-s10-answers/BRIEF.md
+@@ -0,0 +1,57 @@
++# Brief: narrow check of session 10's answers to the `records-s10` review (topic `records-s10-answers`)
++
++**Kind:** an independent check in the review phase of Cycle 05 (taskbook
++`docs/directives/v3.1-cycle05.md` §8), by a fresh context. Written by runner session 11 (2026-11-06),
++which wrote none of the text under review. Hashed before the Reviewer started
++(`research/experiments/C05/session11/brief_hashes.txt`).
++
++**How to work:** follow `research/review/c05/BRIEF_COMMON_REVIEW_PHASE.md` §1 to §7 (the message that
++starts you gives its sha256; check it first). Changes to that brief:
++
++- **The commit under review is `8e4b28fe9bbc42c10ba33881fb13a037d00ec4b5`** (HEAD, session 10's commit).
++  Your clean copy is the message's directory, `git archive` of that commit (checked by the launching
++  session: 1,562 files, none missing, different or extra). This brief is not in your tree; read it in
++  the working tree at the path the message gives.
++- **Never create a link, a FIFO, a directory or any file in `/Users/user/Think_Before_Speak`.** The live
++  runner reads `orchestrator/state/` and `reports/` there. All your writes go in your own scratch
++  directory under `$TMPDIR`.
++- **This is a narrow check.** Session 10 had its records reviewed as one uncommitted patch
++  (`research/review/c05/records-s10/session10_work.diff`, on `ba8c39c`), got the review
++  `research/review/c05/records-s10/REVIEW.md` (findings F1 to F6, all low), and then wrote dated answers,
++  which no one has checked. Check only those answers and what changed after the reviewed patch. Do not
++  re-review the rest of session 10's records.
++
++## What is under review (all in your tree)
++
++1. `reports/INDEPENDENT_REVIEW_C05.md` lines 865 to 899 (the `records-s10` subsection and its answers).
++2. `reports/CYCLE_05_STABILIZATION.md` lines 652 to 664 (the last bullet of session 10's entry).
++3. `research/proposals/runner_patches/P02-agent-file-links/README.md` lines 174 to 196 (the last note).
++4. `research/experiments/C05/session10/evidence.txt` lines 125 to 128 (the note).
++5. `research/experiments/C05/session10/README.md` §7 (lines 183 to 214).
++
++## Checks
++
++- **A1 After the review.** Build the reviewed tree in your scratch directory (`git archive ba8c39c`, then
++  `git apply` the patch `research/review/c05/records-s10/session10_work.diff` from your tree) and compare
++  it with your clean copy of `8e4b28f`. Is every difference either lines added at the end of a file, or a
++  new file under `research/review/c05/records-s10/`, or the token ledger (`orchestrator/token_ledger/`,
++  written by the runner)? List anything else.
++- **A2 Fidelity.** Does each answer address what its finding (F1 to F6 of `records-s10/REVIEW.md`) says,
++  and does it say what the finding's source says? In particular: F2's B1, B2 and B7 outcomes and their
++  findings against `research/review/c05/records-s09/REVIEW.md`'s checks table; F5's account of G03
++  against taskbook lines 440 and 948 to 959; F6's quotation against taskbook lines 427 and 431.
++- **A3 Facts.** Recompute or look up every hash, line number, count and command result the answers state:
++  among them the unpatched `orchestrator/runner.py` sha256 at `ba8c39c` (`git show ba8c39c:orchestrator/runner.py`),
++  the test file's sha256, `.gitignore` line 6, the four git-ignored logs among `evidence.txt`'s 121
++  entries (`git check-ignore` in the real repository is read-only and allowed), and the `p02` review's Q5
++  and F1. Times that no committed output shows: say so rather than marking them wrong.
++- **A4 Governance.** Is anything proposed called approved, or decided for the founder?
++- **A5 Wording.** Is anything unclear, or claimed more strongly than the evidence supports? Does any
++  answer contradict another record of the same commit?
++
++## Report
++
++Put the whole report in your final reply (common brief §3, §7); the launching session saves it as
++`research/review/c05/records-s10-answers/REVIEW.md`. Number your findings G1, G2, ... in the order found
++and never renumber. For each: severity (common brief §4), file and line in your tree, what is wrong, and
++the fix. Overall verdict as in common brief §4. Do not start subagents. About 8,000 characters.
+diff --git a/research/review/c05/records-s10-answers/REVIEW.md b/research/review/c05/records-s10-answers/REVIEW.md
+new file mode 100644
+index 0000000..c8690db
+--- /dev/null
++++ b/research/review/c05/records-s10-answers/REVIEW.md
+@@ -0,0 +1,101 @@
++# Review: topic `records-s10-answers` (session 10's answers to the `records-s10` review), Cycle 05
++
++## 1. Verdict
++
++**UNKNOWN.** No finding is high and nothing proposed is called approved. But checks A2, A3 and A5 each found low defects (G1 to G6), so not every check is PASS (common brief §4).
++- **What holds:**
++  - After the review, the commit only appends lines to six records, adds the 15 files under `records-s10/`, and appends to the token ledger (A1).
++  - Every hash, line number and count I could recompute matches, except G6 (A3).
++  - The F2, F5 and F6 answers match their sources (A2).
++- **Another reading:** if low findings do not fail a check, every check is PASS. The session's own times, which no committed output shows, would still be UNKNOWN.
++
++## 2. Provenance
++
++- **Brief hashes.** At 15:17:47Z: common brief `b8b31209…1c57`, topic brief `b3a43e7e…b6b5`. Both equal the launch message.
++- **Commit.** `git rev-parse HEAD` printed `8e4b28fe9bbc42c10ba33881fb13a037d00ec4b5`. A fresh `git archive 8e4b28f` (in `scratch/prov`) equals the given tree: `diff -r` exit 0, 1,562 files, and `git ls-tree -r` also counts 1,562.
++- **Reviewed tree** (`scratch/reviewed`): `git archive ba8c39c` plus `git apply` of the tree's `session10_work.diff` (exit 0, 32 whitespace warnings).
++- **Reading rule.**
++  - I read no `orchestrator/state/handoff*` file and no `research/review/c05/session0*` folder.
++  - In the real repository I ran only read-only commands: `git rev-parse/log/show/archive/check-ignore/clone`, plus `ls -l` and `shasum` of `research/review/c05/p02/scratch/job*.log` (I did not read their contents).
++  - All my writes are in `/tmp/claude-501/s11rev-ans/scratch`.
++
++## 3. Checks
++
++| Id | What | Command / file | Observed | Outcome |
++|---|---|---|---|---|
++| A1 | After the review | `diff -rq` reviewed against the tree (`a1_diffq.txt`); `a1_nl.py` → `a1_nl.out`; `clean_copy_check.py ba8c39c reviewed` → `a1_clean_copy_check.out` | **Six records:** each old file is a byte prefix of the new one and ended with a newline. Lines added: CYCLE_05 652-664, INDEPENDENT 864-899, session10 README 182-214, `brief_hashes.txt` 35-46, `evidence.txt` 124-128, P02 README 173-196.<br>**Token ledger:** 2 files, prefix-extended. The patch has no ledger entry.<br>**New files:** 15, all under `records-s10/` (the 12 named scratch files, BRIEF, REVIEW, the diff).<br>**Nothing else differs.** I reproduced "DIFFER …: missing 0, different 8, extra 130" (1,417 files), as README:188 states. | PASS |
++| A2 | Fidelity | `records-s10/REVIEW.md` F1-F6 against the answers; `records-s09/REVIEW.md:39-46`; taskbook `:419-440`, `:942-959` | **F2:** B1 FAIL (F4) :39; B2 FAIL (F3, F5) :40; B7 FAIL (low only), findings "F1, F2" :45; B3-B6 and B8 PASS. This matches INDEPENDENT:883-886 and CYCLE_05:657-658, and the quotation is at INDEPENDENT:803.<br>**F5:** :952 is G03 "Real crash-resume test and state validation"; :440 has "permission-boundary negative controls"; §4 is :351-443 and §13 is :942-968; no §13 row names a permission boundary (G08's "negative controls" is about gate integrity); CYCLE_05:246 has G03 FAIL (runner F5, high).<br>**F6:** :427 "Prohibit:" and :431 "- Secret extraction".<br>**F1, F3, F4** follow their fixes.<br>**Gaps:** G3, G4. | FAIL (low only: G3, G4) |
++| A3 | Facts | `a3_facts.out`, `a3_checkignore.out`, `a3_patched_runner.out`, `a3_evidence117.out`, `g_evidence_p02readme.out` | **Match:**<br>• records-s10 BRIEF `0e6b29e5…cf47`; diff `364a4b4a…16f4`, with 138 entries (130 new, 0 deleted).<br>• REVIEW.md `29891d4c…fe00`: 12,534 characters plus one final newline. It has one each of `&lt;`, `&gt;`, `&amp;`; these are its only 3 raw `&`.<br>• Test file `9433850d…9fd8`.<br>• `runner.py` at `ba8c39c` and at `8e4b28f`: `9bf68ef5…0b4c`, blob `f64f603b`.<br>• README §4 (:95-96) has `94338509…9c03` and `9bf68ef5…3c9c`. The p02 review's Q5 (:30) lists `…3c9c` as matching; its F1 (:37) gives `9433850d…fd8`.<br>• The patched runner is `84a79671…a24f`, and the other §4 hashes are right.<br>• `.gitignore:6` is `*.log`. `git check-ignore -v` flags exactly `jobA.log` to `jobD.log` among the 121 entries; those 4 files exist with the listed hashes; the p02 reply never says "job".<br>• Reviewer times 14:56:43Z and 15:04:45Z (REVIEW.md:17, :132).<br>**Wrong:** G6.<br>**UNKNOWN (no committed output):** 14:56:03Z; "right after 14:56:26Z"; the deadline 15:22Z; 532,278 ms, 42 tool uses, 162,431 tokens; session 10's two `shasum` runs; its 14:36:05Z print (the note itself says so). | FAIL (low only: G6) |
++| A4 | Governance | `added_lines.py` → `added_lines.txt` (123 lines); `grep` → `a4_gov.out` | 4 hits: "acceptance item" 3 times (the taskbook's P0 acceptance) and R4's "nothing proposed is called approved". No "founder", no approval, no outcome change. CYCLE_05:662-663 is advice to the final report, not a decision. | PASS |
++| A5 | Wording | the added lines against their sources and each other | G1, G2, G5 | FAIL (low only) |
++
++## 4. Findings
++
++**G1 (Low). The F5 answer narrows P02's directory case.**
++- **Where.**
++  - INDEPENDENT:892-893: "(its review's F3: the runner stops with `stopped_error` and no checkpoint)".
++  - P02 README:194: "the probes recorded `stopped_error` and `usage_unknown`".
++- **What is wrong.** `p02/REVIEW.md:66-70` and `probe_events_patched.out` show different outcomes per path:
++  - `commit_message.txt` and the report: `stopped_error` with no checkpoint.
++  - `handoff.md` and `handoff.json`: `usage_unknown`, with session 2 pushed (:16, :28).
++  - `REQUEST_FINISH`: `run()` raises (:19).
++- **Fix.** A dated note giving the outcome for each path, "on temporary copies".
++
++**G2 (Low). The cycle report's `records-s10` entry repeats the omission that F2 found.**
++- **Where.** CYCLE_05:652-654 names the five checks that passed.
++- **What is wrong.** It leaves out R1, R2 and R7 FAIL (low only) (`records-s10/REVIEW.md:34-35`, :40), which F2 (:52-57) flagged for `records-s09`. INDEPENDENT:877 and README:197-198 do name them.
++- **Fix.** A dated note: "R1, R2 and R7 FAIL (low only)".
++
++**G3 (Low). F2's third record has no answer of its own.**
++- **Where.** session10 README:63-65 ("every hash, count and printed time it could recompute matches"), one of the three places F2 names (REVIEW.md:56).
++- **What is wrong.** Notes were added only to INDEPENDENT (:883-886) and CYCLE_05 (:657-658). §7's table row (README:204) states the outcome but names only those two places as the answer.
++- **Fix.** Add README :63-65 to that row.
++
++**G4 (Low). The P02 note calls F3 a wording fault.**
++- **Where.** P02 README:176-177: "found three wording faults here".
++- **What is wrong.** The Reviewer filed F3 under R2 Facts ("Wrong: F1, F3", REVIEW.md:35), and F4 and F6 under R7 Wording (:40). The answer to F3 itself (:186-190) is right.
++- **Fix.** "three faults (F3 a print no committed output shows; F4 and F6 wording)".
++
++**G5 (Low). INDEPENDENT's list of what the P02 note covers leaves out F4.**
++- **Where.** INDEPENDENT:896-898: "(F3, F6, and a second miscopied hash …)".
++- **What is wrong.** The note also answers F4 (P02 README:191-196), as README:206 says.
++- **Fix.** Add F4 to that list.
++
++**G6 (Low). After the answers, `evidence.txt`'s hash for the P02 README is stale, and the new note does not say so.**
++- **Where.** `evidence.txt:13` (`07ab50b2…9571`) and the note at :125-128 ("The other 117 entries are files the commit holds").
++- **What is wrong.**
++  - Of the 117 entries, 116 match their files and 1 differs.
++  - `07ab50b2…9571` is the 172-line README in the reviewed patch. The committed README has 196 lines (with the note at :174-196) and is `5b0b66f8c2d5a687886ce8e273f3daec692ff61dbde2201df837f48709924350`.
++  - No commit holds the hashed version. It can only be rebuilt by applying `session10_work.diff` to `ba8c39c`.
++- **Reproduction.** `a3_evidence117.out`, `g_evidence_p02readme.out`.
++- **Fix.** A dated note at the end of `evidence.txt` that gives both hashes.
++
++## 5. Commands run (exit codes)
++
++1. `date -u; shasum` (2 files): 0.
++2. `mkdir`, `ls`, `git rev-parse` (3 times), `git log`, `find | wc`: 0.
++3. `git archive 8e4b28f | tar`; `diff -r`: 0; `git ls-tree | wc`: 0.
++4. `git archive ba8c39c | tar`; `git apply --stat/--check`: 0. The exit code printed was `tail`'s, so I ran `git apply` again in 5.
++5. `git apply`: 0; `diff -rq`: 1 (differences listed).
++6. `a1_prefix.py`: 0. Its `rev_ends_nl` column is wrong because of a quoting bug in my script; `a1_nl.py` replaces it.
++7. `a1_nl.py`: 0.
++8. Reads of the briefs, REVIEW.md and the texts under review: no error.
++9. The facts batch: 0.
++10. `git check-ignore -v --stdin`: 0. The `--no-index` run printed 4 lines.
++11. to 19. `sed`, `grep`, `awk` and short Python reads of `records-s09`, the taskbook, `runner.py`, `p02/REVIEW.md`, the probe outputs and INDEPENDENT: 0 or no error.
++20. `grep -c` on the patch (printed 0): no error reported.
++21. `git clone` into scratch; `clean_copy_check.py`: 1 (DIFFER, as expected).
++22. `added_lines.py`: 0; the `grep`s: no error.
++23. and 24. `grep` and `sed`: 0.
++25. `git apply runner.patch` in scratch: 0; `shasum`: 0.
++26. The `evidence.txt` hash check; `ls -l` and `shasum` of the logs: no error.
++27. The README version hashes: 0.
++28. `ls`; `date -u`: 0.
++
++**Scratch files to copy** (`/tmp/claude-501/s11rev-ans/scratch/`): `a1_diffq.txt`, `a1_nl.out`, `a1_clean_copy_check.out`, `a3_facts.out`, `a3_checkignore.out`, `a3_patched_runner.out`, `a3_evidence117.out`, `g_evidence_p02readme.out`, `a4_gov.out`, `added_lines.txt`, `scripts/a1_nl.py`, `scripts/added_lines.py`.
++
++**Do not copy:** `prov/`, `reviewed/`, `clone/` and `p02patched/` (copies of committed files), and `a1_prefix.out` and `scripts/a1_prefix.py` (the wrong column).
++
++## 6. Finished
++
++`date -u`: **Fri Nov 6 15:26:16 UTC 2026**
+diff --git a/research/review/c05/records-s10-answers/scratch/a1_clean_copy_check.out b/research/review/c05/records-s10-answers/scratch/a1_clean_copy_check.out
+new file mode 100644
+index 0000000..f5e03b3
+--- /dev/null
++++ b/research/review/c05/records-s10-answers/scratch/a1_clean_copy_check.out
+@@ -0,0 +1,30 @@
++commit ba8c39c60256d14316cce17b75717a7a9c62b83b files in tree: 1417
++DIFFER /tmp/claude-501/s11rev-ans/scratch/reviewed: missing 0, different 8, extra 130
++    different reports/CYCLE_05_STABILIZATION.md
++    different reports/INDEPENDENT_REVIEW_C05.md
++    different research/benchmarks/selected_fact_set.py
++    different research/candidates/AUDIT-0002-values-0.2.md
++    different research/experiments/C05/session09/README.md
++    different research/proposals/BENCHMARK_VNEXT_PREREGISTRATION.md
++    different research/proposals/runner_patches/README.md
++    different tests/test_selected_fact_set.py
++    extra research/experiments/C05/session10/README.md
++    extra research/experiments/C05/session10/brief_hashes.txt
++    extra research/experiments/C05/session10/clean_copy_check.out
++    extra research/experiments/C05/session10/clean_copy_fx4.out
++    extra research/experiments/C05/session10/clean_copy_p02.out
++    extra research/experiments/C05/session10/evidence.txt
++    extra research/experiments/C05/session10/gates_check.txt
++    extra research/experiments/C05/session10/mutate_check.py
++    extra research/experiments/C05/session10/mutate_check.txt
++    extra research/experiments/C05/session10/mutate_check_session05.txt
++    extra research/experiments/C05/session10/mutate_check_session07.txt
++    extra research/experiments/C05/session10/mutate_check_session09.txt
++    extra research/experiments/C05/session10/pyc_and_shadow_check.txt
++    extra research/proposals/runner_patches/P02-agent-file-links/README.md
++    extra research/proposals/runner_patches/P02-agent-file-links/make_patch.py
++    extra research/proposals/runner_patches/P02-agent-file-links/modules_base.out
++    extra research/proposals/runner_patches/P02-agent-file-links/modules_patched.out
++    extra research/proposals/runner_patches/P02-agent-file-links/repro.py
++    extra research/proposals/runner_patches/P02-agent-file-links/repro_base.out
++    extra research/proposals/runner_patches/P02-agent-file-links/repro_patched.out
+diff --git a/research/review/c05/records-s10-answers/scratch/a1_diffq.txt b/research/review/c05/records-s10-answers/scratch/a1_diffq.txt
+new file mode 100644
+index 0000000..21df8f2
+--- /dev/null
++++ b/research/review/c05/records-s10-answers/scratch/a1_diffq.txt
+@@ -0,0 +1,9 @@
++Files /tmp/claude-501/s11rev-ans/scratch/reviewed/orchestrator/token_ledger/ledger-run-28617b6b.jsonl and /tmp/claude-501/s11rev-ans/tree/orchestrator/token_ledger/ledger-run-28617b6b.jsonl differ
++Files /tmp/claude-501/s11rev-ans/scratch/reviewed/orchestrator/token_ledger/usage-run-28617b6b.jsonl and /tmp/claude-501/s11rev-ans/tree/orchestrator/token_ledger/usage-run-28617b6b.jsonl differ
++Files /tmp/claude-501/s11rev-ans/scratch/reviewed/reports/CYCLE_05_STABILIZATION.md and /tmp/claude-501/s11rev-ans/tree/reports/CYCLE_05_STABILIZATION.md differ
++Files /tmp/claude-501/s11rev-ans/scratch/reviewed/reports/INDEPENDENT_REVIEW_C05.md and /tmp/claude-501/s11rev-ans/tree/reports/INDEPENDENT_REVIEW_C05.md differ
++Files /tmp/claude-501/s11rev-ans/scratch/reviewed/research/experiments/C05/session10/README.md and /tmp/claude-501/s11rev-ans/tree/research/experiments/C05/session10/README.md differ
++Files /tmp/claude-501/s11rev-ans/scratch/reviewed/research/experiments/C05/session10/brief_hashes.txt and /tmp/claude-501/s11rev-ans/tree/research/experiments/C05/session10/brief_hashes.txt differ
++Files /tmp/claude-501/s11rev-ans/scratch/reviewed/research/experiments/C05/session10/evidence.txt and /tmp/claude-501/s11rev-ans/tree/research/experiments/C05/session10/evidence.txt differ
++Files /tmp/claude-501/s11rev-ans/scratch/reviewed/research/proposals/runner_patches/P02-agent-file-links/README.md and /tmp/claude-501/s11rev-ans/tree/research/proposals/runner_patches/P02-agent-file-links/README.md differ
++Only in /tmp/claude-501/s11rev-ans/tree/research/review/c05: records-s10
+diff --git a/research/review/c05/records-s10-answers/scratch/a1_nl.out b/research/review/c05/records-s10-answers/scratch/a1_nl.out
+new file mode 100644
+index 0000000..79bcffc
+--- /dev/null
++++ b/research/review/c05/records-s10-answers/scratch/a1_nl.out
+@@ -0,0 +1,6 @@
++reports/CYCLE_05_STABILIZATION.md rev_ends_newline= True tree_ends_newline= True added_lines= 13
++reports/INDEPENDENT_REVIEW_C05.md rev_ends_newline= True tree_ends_newline= True added_lines= 36
++research/experiments/C05/session10/README.md rev_ends_newline= True tree_ends_newline= True added_lines= 33
++research/experiments/C05/session10/brief_hashes.txt rev_ends_newline= True tree_ends_newline= True added_lines= 12
++research/experiments/C05/session10/evidence.txt rev_ends_newline= True tree_ends_newline= True added_lines= 5
++research/proposals/runner_patches/P02-agent-file-links/README.md rev_ends_newline= True tree_ends_newline= True added_lines= 24
+diff --git a/research/review/c05/records-s10-answers/scratch/a1_nl.py b/research/review/c05/records-s10-answers/scratch/a1_nl.py
+new file mode 100644
+index 0000000..7a510b8
+--- /dev/null
++++ b/research/review/c05/records-s10-answers/scratch/a1_nl.py
+@@ -0,0 +1,6 @@
++import sys, os
++rev, tree = sys.argv[1], sys.argv[2]
++for f in sys.argv[3:]:
++    a = open(os.path.join(rev, f), 'rb').read()
++    b = open(os.path.join(tree, f), 'rb').read()
++    print(f, "rev_ends_newline=", a.endswith(bytes([10])), "tree_ends_newline=", b.endswith(bytes([10])), "added_lines=", b[len(a):].count(bytes([10])))
+diff --git a/research/review/c05/records-s10-answers/scratch/a3_checkignore.out b/research/review/c05/records-s10-answers/scratch/a3_checkignore.out
+new file mode 100644
+index 0000000..31114df
+--- /dev/null
++++ b/research/review/c05/records-s10-answers/scratch/a3_checkignore.out
+@@ -0,0 +1,4 @@
++.gitignore:6:*.log	research/review/c05/p02/scratch/jobA.log
++.gitignore:6:*.log	research/review/c05/p02/scratch/jobB.log
++.gitignore:6:*.log	research/review/c05/p02/scratch/jobC.log
++.gitignore:6:*.log	research/review/c05/p02/scratch/jobD.log
+diff --git a/research/review/c05/records-s10-answers/scratch/a3_evidence117.out b/research/review/c05/records-s10-answers/scratch/a3_evidence117.out
+new file mode 100644
+index 0000000..e190e46
+--- /dev/null
++++ b/research/review/c05/records-s10-answers/scratch/a3_evidence117.out
+@@ -0,0 +1 @@
++match 116 differ 1 ['research/proposals/runner_patches/P02-agent-file-links/README.md'] absent 4
+diff --git a/research/review/c05/records-s10-answers/scratch/a3_facts.out b/research/review/c05/records-s10-answers/scratch/a3_facts.out
+new file mode 100644
+index 0000000..0cb875d
+--- /dev/null
++++ b/research/review/c05/records-s10-answers/scratch/a3_facts.out
+@@ -0,0 +1,23 @@
++== sha256 (tree)
++0e6b29e576247a4fae696b897c41270df3cca4daac8a0cb4e0a75be1c0dccf47  research/review/c05/records-s10/BRIEF.md
++364a4b4af3ad8f9e1ee429723363bf0d731e79bb2975c7ef6ceab89be82416f4  research/review/c05/records-s10/session10_work.diff
++29891d4cd9940fed555321f3cb56950e7f27ad00e51e00c71ec02d53139dfe00  research/review/c05/records-s10/REVIEW.md
++9433850d9852e8a25544a8bc47e12906f0f38a18c099e6ccf4412cfdb0839fd8  research/proposals/runner_patches/P02-agent-file-links/test_runner_agent_files.py
++9bf68ef5fb338563ffd0ad4790ce1a6d340e0730273333aaf6e5cb61fc6f0b4c  orchestrator/runner.py
++== ba8c39c runner.py
++9bf68ef5fb338563ffd0ad4790ce1a6d340e0730273333aaf6e5cb61fc6f0b4c  -
++9bf68ef5fb338563ffd0ad4790ce1a6d340e0730273333aaf6e5cb61fc6f0b4c  -
++f64f603b7d6f82ae049d97450083b445a5c0fe18
++f64f603b7d6f82ae049d97450083b445a5c0fe18
++== diff --git count
++138
++new files:
++130
++== .gitignore:6
++*.log
++== REVIEW.md chars
++bytes 12640 chars 12535 ends_nl True chars_wo_final_nl 12534
++ent counts lt gt amp 1 1 1
++== evidence entries
++entries 121
++missing in tree 4 ['research/review/c05/p02/scratch/jobA.log', 'research/review/c05/p02/scratch/jobB.log', 'research/review/c05/p02/scratch/jobC.log', 'research/review/c05/p02/scratch/jobD.log']
+diff --git a/research/review/c05/records-s10-answers/scratch/a3_patched_runner.out b/research/review/c05/records-s10-answers/scratch/a3_patched_runner.out
+new file mode 100644
+index 0000000..26d0cc3
+--- /dev/null
++++ b/research/review/c05/records-s10-answers/scratch/a3_patched_runner.out
+@@ -0,0 +1,4 @@
++84a79671866bbf7f2515f134e1e67b069712f938e07e28bf079dd71ff2b5a24f  /tmp/claude-501/s11rev-ans/scratch/p02patched/orchestrator/runner.py
++ea760383edec2f84820ee02590a92364184655a93c376cc9bc85bde9cad6aa7f  research/proposals/runner_patches/P02-agent-file-links/repro.py
++2f661fd87a1bd2daa95e2a6f83c936e771c7f672d06c4375f08ffc51ee34f8a2  research/proposals/runner_patches/P02-agent-file-links/make_patch.py
++7fb1b9b133e2158ce90bcace19232bc70b9beb1c73bd8be913b568d2b346e71e  research/proposals/runner_patches/P02-agent-file-links/runner.patch
+diff --git a/research/review/c05/records-s10-answers/scratch/a4_gov.out b/research/review/c05/records-s10-answers/scratch/a4_gov.out
+new file mode 100644
+index 0000000..ee29eff
+--- /dev/null
++++ b/research/review/c05/records-s10-answers/scratch/a4_gov.out
+@@ -0,0 +1,4 @@
++10:reports/CYCLE_05_STABILIZATION.md:661:       state validation; P02's secret-read part is a §4 P0 acceptance item ("permission-boundary negative
++23:reports/INDEPENDENT_REVIEW_C05.md:873: - **What holds.** Every record only adds lines at its end (R3); nothing proposed is called approved
++44:reports/INDEPENDENT_REVIEW_C05.md:894:     acceptance item ("permission-boundary negative controls", line 440) that no §13 row names, and is
++75:research/experiments/C05/session10/README.md:207: | F5 (G03's "now also for P02") | `reports/INDEPENDENT_REVIEW_C05.md` and the cycle report: G03 FAIL on its existing evidence; P02's secret-read part is a §4 P0 acceptance item 
+diff --git a/research/review/c05/records-s10-answers/scratch/added_lines.py b/research/review/c05/records-s10-answers/scratch/added_lines.py
+new file mode 100644
+index 0000000..4f8efc2
+--- /dev/null
++++ b/research/review/c05/records-s10-answers/scratch/added_lines.py
+@@ -0,0 +1,9 @@
++import sys, os
++rev, tree = sys.argv[1], sys.argv[2]
++for f in sys.argv[3:]:
++    a = open(os.path.join(rev, f), 'rb').read()
++    b = open(os.path.join(tree, f), 'rb').read()
++    assert b.startswith(a)
++    start = a.count(bytes([10])) + 1
++    for i, line in enumerate(b[len(a):].decode('utf-8').splitlines(), start):
++        print(f"{f}:{i}: {line}")
+diff --git a/research/review/c05/records-s10-answers/scratch/added_lines.txt b/research/review/c05/records-s10-answers/scratch/added_lines.txt
+new file mode 100644
+index 0000000..425228a
+--- /dev/null
++++ b/research/review/c05/records-s10-answers/scratch/added_lines.txt
+@@ -0,0 +1,123 @@
++reports/CYCLE_05_STABILIZATION.md:652:   - **`records-s10`, an independent review of session 10's own records** as an uncommitted patch
++reports/CYCLE_05_STABILIZATION.md:653:     (14:56:43Z to 15:04:45Z): **UNKNOWN**, F1 to F6 all low; append-only, governance, completeness, the
++reports/CYCLE_05_STABILIZATION.md:654:     corrections and the matrix statements PASS. Answered in dated notes (session 10's section of
++reports/CYCLE_05_STABILIZATION.md:655:     `reports/INDEPENDENT_REVIEW_C05.md`, the P02 README, `research/experiments/C05/session10/evidence.txt`
++reports/CYCLE_05_STABILIZATION.md:656:     and `README.md`). Two of them concern this entry:
++reports/CYCLE_05_STABILIZATION.md:657:     - F2: the `records-s09` outcome above, with its checks: B1, B2 and B7 FAIL on low findings only;
++reports/CYCLE_05_STABILIZATION.md:658:       B3 to B6 and B8 PASS.
++reports/CYCLE_05_STABILIZATION.md:659:     - F5: "G03 stays **FAIL**, now also for P02" above: G03 ("Real crash-resume test and state
++reports/CYCLE_05_STABILIZATION.md:660:       validation") is FAIL on its existing evidence (runner F5, high). P02's directory case bears on its
++reports/CYCLE_05_STABILIZATION.md:661:       state validation; P02's secret-read part is a §4 P0 acceptance item ("permission-boundary negative
++reports/CYCLE_05_STABILIZATION.md:662:       controls") that no §13 row names. The final report should name it among the blockers, not as a
++reports/CYCLE_05_STABILIZATION.md:663:       G03 reason.
++reports/CYCLE_05_STABILIZATION.md:664:     These answers have had no check of their own.
++reports/INDEPENDENT_REVIEW_C05.md:864: 
++reports/INDEPENDENT_REVIEW_C05.md:865: ### `records-s10` (session 10's own records, before its commit): UNKNOWN
++reports/INDEPENDENT_REVIEW_C05.md:866: 
++reports/INDEPENDENT_REVIEW_C05.md:867: - One fresh general-purpose context, on `git archive ba8c39c` with the whole of session 10's work up to
++reports/INDEPENDENT_REVIEW_C05.md:868:   about 14:56Z applied as one patch (`research/review/c05/records-s10/session10_work.diff`: 8 changed
++reports/INDEPENDENT_REVIEW_C05.md:869:   files and 130 new; brief `research/review/c05/records-s10/BRIEF.md`; both hashed at 14:56:26Z). It
++reports/INDEPENDENT_REVIEW_C05.md:870:   checked the hashes at 14:56:43Z and its last printed time was 15:04:45Z; the Agent tool reported
++reports/INDEPENDENT_REVIEW_C05.md:871:   532,278 ms, 42 tool uses, 162,431 tokens. Reply: `research/review/c05/records-s10/REVIEW.md` (the reply
++reports/INDEPENDENT_REVIEW_C05.md:872:   plus one final newline), files in `scratch/` beside it.
++reports/INDEPENDENT_REVIEW_C05.md:873: - **What holds.** Every record only adds lines at its end (R3); nothing proposed is called approved
++reports/INDEPENDENT_REVIEW_C05.md:874:   (R4); every finding is answered or open with a reason (R5); the corrections match their sources (R6);
++reports/INDEPENDENT_REVIEW_C05.md:875:   each matrix statement gives one outcome the evidence supports (R8); every hash, count and Reviewer
++reports/INDEPENDENT_REVIEW_C05.md:876:   time it could recompute matches, and a scan of the 138 files found no secret pattern (R2).
++reports/INDEPENDENT_REVIEW_C05.md:877: - **F1 to F6, all low** (R1, R2 and R7 FAIL on low findings only): four git-ignored `*.log` files listed
++reports/INDEPENDENT_REVIEW_C05.md:878:   in `research/experiments/C05/session10/evidence.txt` (F1); the `records-s09` outcome reported without
++reports/INDEPENDENT_REVIEW_C05.md:879:   its failed checks (F2); a hash's print time that no committed output shows (F3); the directory case
++reports/INDEPENDENT_REVIEW_C05.md:880:   stated as a fact about the live runner (F4); G03's "now also for P02" (F5); a paraphrase in quotation
++reports/INDEPENDENT_REVIEW_C05.md:881:   marks (F6).
++reports/INDEPENDENT_REVIEW_C05.md:882: - **Answers** (dated, appended; nothing above changed):
++reports/INDEPENDENT_REVIEW_C05.md:883:   - **F2:** in the `records-s09` summary above, read "every hash, count and printed time the Reviewer
++reports/INDEPENDENT_REVIEW_C05.md:884:     could recompute matches (B2)" with its outcome: that Reviewer marked **B1, B2 and B7 FAIL (low
++reports/INDEPENDENT_REVIEW_C05.md:885:     only: its F4; F3 and F5; F1 and F2)** and B3 to B6 and B8 PASS (`research/review/c05/records-s09/REVIEW.md`,
++reports/INDEPENDENT_REVIEW_C05.md:886:     its checks table).
++reports/INDEPENDENT_REVIEW_C05.md:887:   - **F4:** in the `p02` summary above, "one `mkdir` in `orchestrator/state/` stops the live runner's
++reports/INDEPENDENT_REVIEW_C05.md:888:     loop" is an inference for the live runner; it was shown only on temporary copies of the same blob
++reports/INDEPENDENT_REVIEW_C05.md:889:     (`f64f603b…`). And "(`os.fdopen` raises before the file type is checked)" is the patched runner's
++reports/INDEPENDENT_REVIEW_C05.md:890:     mechanism; the unpatched runner raises from `read_text`.
++reports/INDEPENDENT_REVIEW_C05.md:891:   - **F5:** G03 ("Real crash-resume test and state validation", taskbook line 952) is FAIL on its existing
++reports/INDEPENDENT_REVIEW_C05.md:892:     evidence (runner F5, high). Of P02, the directory case (its review's F3: the runner stops with
++reports/INDEPENDENT_REVIEW_C05.md:893:     `stopped_error` and no checkpoint) bears on G03's state validation; the secret-read part is a §4 P0
++reports/INDEPENDENT_REVIEW_C05.md:894:     acceptance item ("permission-boundary negative controls", line 440) that no §13 row names, and is
++reports/INDEPENDENT_REVIEW_C05.md:895:     recorded here and in the cycle report, not as a G03 reason.
++reports/INDEPENDENT_REVIEW_C05.md:896:   - **F1, F3, F6:** a note at the end of `evidence.txt` (F1); a note at the end of the P02 README (F3,
++reports/INDEPENDENT_REVIEW_C05.md:897:     F6, and a second miscopied hash that session 10 found itself: the unpatched `runner.py` is
++reports/INDEPENDENT_REVIEW_C05.md:898:     `9bf68ef5…0b4c`, not `…3c9c`, though the `p02` review's Q5 listed it as matching).
++reports/INDEPENDENT_REVIEW_C05.md:899: - **These answers have had no check of their own.**
++research/experiments/C05/session10/README.md:182: 
++research/experiments/C05/session10/README.md:183: ## 7. The review of these records (`records-s10`), and the answers
++research/experiments/C05/session10/README.md:184: 
++research/experiments/C05/session10/README.md:185: - **Patch:** `research/review/c05/records-s10/session10_work.diff` (sha256 `364a4b4a…16f4`): `git diff ba8c39c`
++research/experiments/C05/session10/README.md:186:   of the 8 changed files plus `git diff --no-index /dev/null` of the 130 new files (the token ledger left
++research/experiments/C05/session10/README.md:187:   out). **Tree:** `/tmp/claude-501/s10rev-rec10/tree` = `git archive ba8c39c` + the patch;
++research/experiments/C05/session10/README.md:188:   `clean_copy_check.py` printed "DIFFER ...: missing 0, different 8, extra 130", and a byte comparison
++research/experiments/C05/session10/README.md:189:   found all 138 files equal to the working tree's (printed at 14:56:03Z). Brief
++research/experiments/C05/session10/README.md:190:   `research/review/c05/records-s10/BRIEF.md`, hashed with the patch at 14:56:26Z (`brief_hashes.txt`).
++research/experiments/C05/session10/README.md:191: - **The Reviewer:** one general-purpose context, launched right after 14:56:26Z, deadline 15:22Z. It
++research/experiments/C05/session10/README.md:192:   checked the hashes at 14:56:43Z; its last printed time was 15:04:45Z; the Agent tool reported 532,278
++research/experiments/C05/session10/README.md:193:   ms, 42 tool uses, 162,431 tokens. Reply saved by `extract_reply.py` as
++research/experiments/C05/session10/README.md:194:   `research/review/c05/records-s10/REVIEW.md` (12,534 characters plus the final newline; sha256
++research/experiments/C05/session10/README.md:195:   `29891d4c…fe00`; its three `&lt;`/`&gt;`/`&amp;` strings are the Reviewer's own quotations of this
++research/experiments/C05/session10/README.md:196:   record's entity counts), its named files in `scratch/` beside it (not its `fx4apply/` copies).
++research/experiments/C05/session10/README.md:197: - **Outcome: UNKNOWN**, F1 to F6 all low; R3 to R6 and R8 PASS; R1, R2 and R7 FAIL on low findings
++research/experiments/C05/session10/README.md:198:   only.
++research/experiments/C05/session10/README.md:199: - **Answers** (dated, appended at file ends; each checked against its source first):
++research/experiments/C05/session10/README.md:200: 
++research/experiments/C05/session10/README.md:201: | Finding | Answer |
++research/experiments/C05/session10/README.md:202: |---|---|
++research/experiments/C05/session10/README.md:203: | F1 (`evidence.txt` lists four git-ignored `*.log` files) | a note at the end of `evidence.txt`; `git check-ignore` gives exactly those four of its 121 entries |
++research/experiments/C05/session10/README.md:204: | F2 (`records-s09`'s failed checks not reported) | `reports/INDEPENDENT_REVIEW_C05.md`, session 10's section, and the cycle report's session 10 entry: B1, B2, B7 FAIL (low only), the rest PASS |
++research/experiments/C05/session10/README.md:205: | F3 (a print time no committed output shows) | the P02 README's last note |
++research/experiments/C05/session10/README.md:206: | F4 (the directory case stated for the live runner; the mechanism) | `reports/INDEPENDENT_REVIEW_C05.md` and the P02 README's last note |
++research/experiments/C05/session10/README.md:207: | F5 (G03's "now also for P02") | `reports/INDEPENDENT_REVIEW_C05.md` and the cycle report: G03 FAIL on its existing evidence; P02's secret-read part is a §4 P0 acceptance item no §13 row names |
++research/experiments/C05/session10/README.md:208: | F6 (a paraphrase in quotation marks) | the P02 README's last note |
++research/experiments/C05/session10/README.md:209: | (session 10's own check) the P02 README's unpatched `runner.py` hash `9bf68ef5…3c9c` is `9bf68ef5…0b4c` | the P02 README's last note |
++research/experiments/C05/session10/README.md:210: 
++research/experiments/C05/session10/README.md:211: - **These answers have had no check of their own.** This section (§7) and everything written after
++research/experiments/C05/session10/README.md:212:   14:56Z (the handoffs, these notes) are not in the reviewed patch.
++research/experiments/C05/session10/README.md:213: - §6's bullet "No check of session 10's own records" was true when the reviewed patch was made; this
++research/experiments/C05/session10/README.md:214:   section records that check. What stays unchecked is what was written after 14:56Z.
++research/experiments/C05/session10/brief_hashes.txt:35: 
++research/experiments/C05/session10/brief_hashes.txt:36: Printed by `shasum -a 256` at 14:56:26Z, before the records-s10 Reviewer started:
++research/experiments/C05/session10/brief_hashes.txt:37: 
++research/experiments/C05/session10/brief_hashes.txt:38: b8b31209178d45f9e065fcfc0d7e71e6f718ea90db8d4aeb80d53193719c1c57  research/review/c05/BRIEF_COMMON_REVIEW_PHASE.md
++research/experiments/C05/session10/brief_hashes.txt:39: 0e6b29e576247a4fae696b897c41270df3cca4daac8a0cb4e0a75be1c0dccf47  research/review/c05/records-s10/BRIEF.md
++research/experiments/C05/session10/brief_hashes.txt:40: 364a4b4af3ad8f9e1ee429723363bf0d731e79bb2975c7ef6ceab89be82416f4  research/review/c05/records-s10/session10_work.diff
++research/experiments/C05/session10/brief_hashes.txt:41: 
++research/experiments/C05/session10/brief_hashes.txt:42: Tree for records-s10: /tmp/claude-501/s10rev-rec10/tree = `git archive ba8c39c` + `git apply` of
++research/experiments/C05/session10/brief_hashes.txt:43: session10_work.diff (`git diff ba8c39c` of the 8 changed files, plus `git diff --no-index /dev/null` of
++research/experiments/C05/session10/brief_hashes.txt:44: the 130 new files, the token ledger left out); clean_copy_check.py printed "DIFFER ...: missing 0,
++research/experiments/C05/session10/brief_hashes.txt:45: different 8, extra 130", and a byte comparison found all 138 files equal to the working tree's at
++research/experiments/C05/session10/brief_hashes.txt:46: about 14:56Z. Files written after that (this note, the handoffs, the answers) are not in the patch.
++research/experiments/C05/session10/evidence.txt:124: 
++research/experiments/C05/session10/evidence.txt:125: Note, 2026-11-06 (added by runner session 10 after the records-s10 review, its F1): the four entries
++research/experiments/C05/session10/evidence.txt:126: research/review/c05/p02/scratch/jobA.log to jobD.log above are git-ignored (.gitignore line 6: *.log),
++research/experiments/C05/session10/evidence.txt:127: so the commit does not hold them; they are the p02 Reviewer's background job logs, which its reply does
++research/experiments/C05/session10/evidence.txt:128: not cite. The other 117 entries are files the commit holds.
++research/proposals/runner_patches/P02-agent-file-links/README.md:173: 
++research/proposals/runner_patches/P02-agent-file-links/README.md:174: ## Note, 2026-11-06: corrections after the review of session 10's records (added by runner session 10; the text above is unchanged)
++research/proposals/runner_patches/P02-agent-file-links/README.md:175: 
++research/proposals/runner_patches/P02-agent-file-links/README.md:176: An independent review of session 10's uncommitted records (`research/review/c05/records-s10/REVIEW.md`,
++research/proposals/runner_patches/P02-agent-file-links/README.md:177: all findings low) found three wording faults here; session 10's own hash check found a fourth.
++research/proposals/runner_patches/P02-agent-file-links/README.md:178: - **Section 1 (records-s10 F6):** the taskbook's words are "Prohibit:" followed by the list item
++research/proposals/runner_patches/P02-agent-file-links/README.md:179:   "Secret extraction" (`docs/directives/v3.1-cycle05.md` lines 427 and 431); "Prohibit: secret
++research/proposals/runner_patches/P02-agent-file-links/README.md:180:   extraction" in quotation marks was a paraphrase. Read it as "Prohibit: ... Secret extraction".
++research/proposals/runner_patches/P02-agent-file-links/README.md:181: - **Section 4, the unpatched `runner.py` hash (session 10's check):** it is
++research/proposals/runner_patches/P02-agent-file-links/README.md:182:   `9bf68ef5fb338563ffd0ad4790ce1a6d340e0730273333aaf6e5cb61fc6f0b4c` (`shasum -a 256` of
++research/proposals/runner_patches/P02-agent-file-links/README.md:183:   `orchestrator/runner.py` and of `git show ba8c39c:orchestrator/runner.py`, both run by session 10);
++research/proposals/runner_patches/P02-agent-file-links/README.md:184:   section 4's `9bf68ef5…3c9c` was miscopied. The `p02` review's Q5 listed this hash among those that
++research/proposals/runner_patches/P02-agent-file-links/README.md:185:   match; only its first eight characters do.
++research/proposals/runner_patches/P02-agent-file-links/README.md:186: - **The addendum's F1 bullet (records-s10 F3):** "printed at
++research/proposals/runner_patches/P02-agent-file-links/README.md:187:   14:36:05Z by session 10 and by the Reviewer" mixes two prints. Session 10's print of
++research/proposals/runner_patches/P02-agent-file-links/README.md:188:   `9433850d9852e8a25544a8bc47e12906f0f38a18c099e6ccf4412cfdb0839fd8` at 14:36:05Z is in no committed
++research/proposals/runner_patches/P02-agent-file-links/README.md:189:   output; the committed evidence is `research/experiments/C05/session10/evidence.txt` (written after the
++research/proposals/runner_patches/P02-agent-file-links/README.md:190:   reviews) and the `p02` Reviewer's own value in its F1 (`research/review/c05/p02/REVIEW.md`).
++research/proposals/runner_patches/P02-agent-file-links/README.md:191: - **The addendum's F3 bullet (records-s10 F4):** "a single `mkdir` in `orchestrator/state/` stops the
++research/proposals/runner_patches/P02-agent-file-links/README.md:192:   live runner's loop: no further dispatch, no checkpoint, no push at the window's end" is an inference
++research/proposals/runner_patches/P02-agent-file-links/README.md:193:   for the live runner: the directory case was shown only on temporary copies of the same blob
++research/proposals/runner_patches/P02-agent-file-links/README.md:194:   (`f64f603b…`), where the probes recorded `stopped_error` and `usage_unknown`; "no push at the window's
++research/proposals/runner_patches/P02-agent-file-links/README.md:195:   end" was not observed. The mechanism named there (`os.fdopen` raising before the file type is
++research/proposals/runner_patches/P02-agent-file-links/README.md:196:   checked) is the patched runner's; the unpatched runner raises from `read_text`.
+diff --git a/research/review/c05/records-s10-answers/scratch/g_evidence_p02readme.out b/research/review/c05/records-s10-answers/scratch/g_evidence_p02readme.out
+new file mode 100644
+index 0000000..a947460
+--- /dev/null
++++ b/research/review/c05/records-s10-answers/scratch/g_evidence_p02readme.out
+@@ -0,0 +1,6 @@
++evidence.txt:13 -> 07ab50b206aa4abc1458f258f7f8b97101f3a697406dc9d4115afb16e9d09571
++reviewed (ba8c39c+patch,      172 lines): 07ab50b206aa4abc1458f258f7f8b97101f3a697406dc9d4115afb16e9d09571
++commit 8e4b28f (     196 lines): 5b0b66f8c2d5a687886ce8e273f3daec692ff61dbde2201df837f48709924350
++p02.diff version (116-line original):
++116 lines 1815174812c98fdfd202d5294bf1df8051ac75a238e080144a0fb9f0a6811fbf
++119:- **Record and evidence:** `research/proposals/runner_patches/P02-agent-file-links/README.md` (PROPOSED,

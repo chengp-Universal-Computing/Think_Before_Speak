@@ -1,0 +1,19 @@
+== A: an agent that fails at once is committed as 'verified progress'
+run -> completed | agent calls 4
+  session 1: ok=False exit=1 integrated=committed
+  session 2: ok=False exit=1 integrated=committed
+  session 3: ok=False exit=1 integrated=committed
+  session 4: ok=False exit=1 integrated=committed
+  commits titled 'verified progress': 4
+    87f7036 Cycle 1 session 4: verified progress  files=['orchestrator/token_ledger/ledger.jsonl', 'orchestrator/token_ledger/usage-run-58276111.jsonl']
+    58fbd62 Cycle 1 session 3: verified progress  files=['orchestrator/token_ledger/ledger.jsonl', 'orchestrator/token_ledger/usage-run-58276111.jsonl']
+    34e68ce Cycle 1 session 2: verified progress  files=['orchestrator/token_ledger/ledger.jsonl', 'orchestrator/token_ledger/usage-run-58276111.jsonl']
+  cycle report: - Sessions: 4 (4 committed after passing gates)
+  failed sessions 4; of them recorded integrated=committed: 4
+== B: a failure-backoff pause and a later outage are both counted
+first run -> stopped
+second run -> paused | agent calls 2
+  pause 2s .. 1802s  session_failure x1
+  pause 2s .. 1502s  runner_not_running
+  wall 5402s active 3602s paused (sum) 3300s paused (union) 1800s
+  active + paused <= wall: False

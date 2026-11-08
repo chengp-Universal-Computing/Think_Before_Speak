@@ -1,0 +1,151 @@
+== taskbook headings
+  5: # THINK BEFORE SPEAK (TBS)
+  6: ## Cycle 05 — Stabilization & Research Integrity
+  7: ### Master Development Taskbook v3.1
+  23: # 0. Executive Mandate
+  53: # 1. Binding Research Decisions
+  57: ## D-01 — Preserve TBS, Redirect the Research
+  88: ## D-02 — Freeze Values 0.2 Promotion
+  102: ## D-03 — Reject Current Linker v2 Promotion
+  120: ## D-04 — No Production Release
+  134: ## D-05 — Restore Research Integrity First
+  147: ## D-06 — Human-Controlled Research Governance
+  157: ## D-07 — Only One 12-Hour Cycle
+  171: # 2. Historical Baseline and Git Preservation
+  185: ## Mandatory initial inspection
+  202: ## Development branch
+  222: ## GitHub Continuous Delivery
+  245: # 3. Priority P0 — Repair Token Accounting
+  262: ## Required audit
+  288: ## Required implementation
+  305: ## Required validation
+  333: ## Fail-Closed Budget Control
+  343: ### P0 Acceptance
+  351: # 4. Priority P0 — Repair Runner Reliability
+  372: ## Mandatory properties
+  388: ## External Crash-Recovery Test
+  405: ## Git Push Failure Test
+  419: ## Permissions Audit
+  438: ### P0 Acceptance
+  444: # 5. Priority P0 — Repair Values 0.2 F1 Defect
+  452: ## Required actions
+  481: ## Preserve Earlier Findings
+  491: ## Promotion Policy
+  503: # 6. Priority P1 — Execute JavaScript and Browser Tests
+  517: ## Required work
+  544: # 7. Priority P1 — Trusted Gates and Human Approval
+  550: ## Prepare a Human Review Package
+  578: ## Separate Three Types of Records
+  580: ### Historical record
+  586: ### Proposed rule
+  590: ### Approved rule
+  596: ## Gate Pinning
+  614: # 8. Mandatory Developer / Reviewer Separation
+  620: ## Developer Agent
+  640: ## Independent Reviewer
+  658: ## Trusted Evaluator
+  664: ## Review Outcomes
+  678: # 9. Correct Historical Candidate Status
+  707: # 10. Next Research Direction — Context Selection
+  718: ## Proposed Sender Architecture
+  724: ### Concept Elicitation
+  730: ### Context Selection
+  738: ### Coverage Verification
+  753: ### Recipient-Specific Rendering
+  764: ## Evaluation Principle
+  772: # 11. Independent Benchmark Redesign
+  776: ## Required experimental arms
+  798: ## Experimental Controls
+  820: ## Metrics
+  838: ## Pre-Registration
+  852: ## Scope Restriction for Cycle 05
+  862: # 12. Twelve-Hour Stabilization Schedule
+  876: ## Hours 0–2 — Baseline and Governance Audit
+  887: ## Hours 2–5 — Token Ledger and Runner Repairs
+  897: ## Hours 5–7 — Values 0.2 Security Repair
+  906: ## Hours 7–9 — JavaScript Validation
+  915: ## Hours 9–11 — Governance and Benchmark Readiness
+  924: ## Hours 11–12 — Independent Review and Cycle Closure
+  942: # 13. Acceptance Gates
+  969: # 14. Required Reports and Artifacts
+  1016: # 15. Stop Conditions
+  1045: # 16. Explicitly Prohibited Actions
+  1068: # 17. Final Report — Required Decision Recommendations
+  1112: # 18. Immediate Execution Order
+== taskbook phrases
+  [Raw User Intent] 1 hits
+    722: **Raw User Intent → Concept Elicitation → Context Selection → Coverage Verification → Recipient-Specific Rendering**
+  [guarantee success] 0 hits
+  [[Hh]ypothetical] 1 hits
+    748: - Hypothetical values
+  [Scope Restriction] 1 hits
+    852: ## Scope Restriction for Cycle 05
+  [Does better context selection] 0 hits
+  [Does concept formatting] 0 hits
+  [[Ii]solat] 7 hits
+    96: Fix and test the defect in an isolated candidate branch.
+    459: 6. Fix the vulnerability in an isolated candidate.
+    531: 2. Open a supported chat interface or isolated test fixture.
+    652: The Reviewer should operate from a clean, isolated checkout and should not edit the candidate being reviewed.
+    794: The C/D comparison must isolate rendering effects from context-selection effects.
+    902: - Run an isolated review.
+  [[Cc]onventional] 1 hits
+    782: **Arm B — Conventional LLM Summary**
+  [end-to-end|End-to-end] 2 hits
+    528: Where an actual browser environment is available, perform a minimal end-to-end smoke test:
+    768: The objective is improved end-to-end task execution, including the cost of clarification and error recovery.
+  [[Hh]uman-reviewed|human review] 2 hits
+    149: Trusted Gates, frozen datasets, and protocol defaults require human review.
+    811: - Independent or human-reviewed labels
+  [[Oo]bjective 4|^4\. ] 11 hits
+    141: 4. JavaScript execution and parity validation
+    231: 4. Commit with a descriptive message.
+    379: 4. Prevent duplicate execution after restart.
+    397: 4. Restart from the persisted state.
+    457: 4. Analyze the parsing and escaping boundary.
+    533: 4. Invoke TBS transformation.
+  [materially|would change] 1 hits
+    728: Ask targeted questions only where the missing information materially affects the task.
+  [why .*omit|omitted critical] 1 hits
+    734: Investigate why earlier automatic Linker implementations omitted critical values.
+  [Superseded|superseded] 1 hits
+    747: - Superseded values
+== module docstrings
+  -- tbs/concept.py : Concept Representation.  A Concept is the unit TBS communicates instead of loose prose: a named idea with an explicit definition, the constraints that bound it, examples and counterexamples that pin down its edges, typed relations to other concepts, and the questions that are still open about it.  Concepts serialize to canonical JSON so that two agents can check, by content hash, that they are talking about the same 
+  -- tbs/workspace.py : Concept Workspace.  A Workspace is where concepts are refined before they are communicated. It keeps the current version of every concept plus an append-only history, so a reader can see how a meaning changed and why. It persists to one JSON file.
+  -- tbs/closure.py : TBS 0.2 context closure (``docs/protocol/tbs-0.2.md`` section 5).  Given a workspace (a ``tbs.resolver.Unit``) and the sender's primary concepts, the closure is the set of concepts a packet carries so that the receiver can resolve what it reads. It is a deterministic breadth-first search over each concept's references (spec section 3.3 order), resolved by the resolver (spec section 4):  - a followed reference that re
+  -- tbs/packet02.py : TBS 0.2 packets: ``tbs.packet/0.2`` (``docs/protocol/tbs-0.2.md`` section 9), with their markdown.  A 0.2 packet carries a message (``intent``) and the closure (spec section 5) of the concepts it refers to: every concept with its scope and full digest, the imported concepts it uses, what the closure left out and why, the resolution report, the mention linker's open questions about the message (decision D8, draft defa
+  -- tbs/package.py : TBS portable packages: ``tbs.package/0.1`` (``docs/protocol/tbs-0.2.md`` section 8).  A package is a named, versioned set of ``tbs.concept/0.2`` concepts with exports and pinned imports, so a receiver can load a shared vocabulary offline and check that it is unchanged.  - ``build`` makes a package document, deterministically. Concepts are listed in canonical order   (by qualified key), exports are sorted, imports are
+  -- tbs/elicitation.py : Concept Elicitation.  Before speaking, find what the speaker has not yet pinned down. This module is deliberately deterministic (no model calls) so it can serve as a trusted baseline and run inside evaluation gates. It:  * splits a natural-language request into sentences, * proposes candidate concepts (goals, constraints, named terms), * flags ambiguities (vague qualifiers, unquantified amounts, dangling   references
+  -- tbs/model_elicitor.py : Model-backed Concept Elicitation (candidate, opt-in).  The deterministic elicitor in ``tbs.elicitation`` stays the trusted baseline and the only elicitor the gates run. This module asks a model the same question: which spans of a request would a careful receiver need to ask about? It sends the elicitation guideline (``tbs/prompts/elicitation_v2.md``, an exact copy of the benchmark's frozen ``research/benchmarks/elici
+  -- tbs/linker.py : TBS 0.2 mention linker v1 (``docs/protocol/tbs-0.2.md`` section 3.4; provisional, decision D5).  A message written in prose has no ``[[id]]`` references, so the resolver (spec section 4) sees nothing in it. The linker reads such a message against the workspace's concepts and reports:  - ``linked``: a phrase that is one concept's name, alias or id; - ``ambiguous``: a phrase that names two or more concepts; - ``unresol
+  -- tbs/candidates/linker_v2.py : TBS 0.2 mention linker v2: a candidate (control: linker v1, ``tbs/linker.py``, frozen).  Linker v1 links a phrase only when it is a concept's whole name, alias or id. Two failures of v1 are measured (EXP-0024 Q4, EXP-0034): - **recall on descriptions.** A message says "the SDV sample we settled on", and the   concept is named "Full-CRF SDV sample". v1 links nothing there, so the packet carries too little   (EXP-0034'
+== RIR H5
+  [H5] 1 hits
+    27: | H5 | FINAL:130-131 | "Values 0.2 showed no loss at about 22% fewer input tokens" (x0.7773 haiku, x0.7756 sonnet, EXP-0042), read "as no loss at fewer tokens, not as a gain"; REV-0006's 10 findings unfixed | Unchanged and kept: t
+  [22%|22 %|0\.7773] 1 hits
+    27: | H5 | FINAL:130-131 | "Values 0.2 showed no loss at about 22% fewer input tokens" (x0.7773 haiku, x0.7756 sonnet, EXP-0042), read "as no loss at fewer tokens, not as a gain"; REV-0006's 10 findings unfixed | Unchanged and kept: t
+== AUDIT-0001
+  [[Rr]eject] 4 hits
+    67: 2. **`rejected`**: **REJECTED FOR PROMOTION**, the founder's decision D-03 (taskbook v3.1, recorded
+    68: in `governance/FOUNDER_DECISIONS_C05.md`). In this pool, `rejected` is an end status: no
+    75: One consequence, recorded rather than hidden: EXP-0044's frozen driver refuses a rejected linker
+    77: `linker_v2: status rejected`. EXP-0044 is never to be rerun, so this is the safe outcome. The
+  [0\.597|0\.287|1\.534|condition] 4 hits
+    33: "Otherwise **not better**, with the failing conditions named. A 'better' verdict promotes
+    43: | 1 success | 0.597 against 0.287 (+0.310; bootstrap 95% 0.145 to 0.491) | yes |
+    45: | 3 size bound | 39,028 against 25,435 rendered characters, ratio **1.534 > 1.25** | **no** |
+    48: `"Q9 better (haiku, decides)": {"value": false, "decided": true}`: **not better**, conditions 3
+== REV-0008 files
+   research/review/briefs/REV-0008.md
+   research/review/records/REV-0008.json
+== E34 mentions / workspace values
+  [digest.*mention|mention.*digest] 1 hits
+    1043: - A digest that mentions old values may let a receiver copy them.
+  [in the workspace|workspace holds|workspaces hold|present in] 0 hits
+  [open question] 0 hits
+== EXP-0024 failure review 28 of 30
+  file research/experiments/EXP-0024-cross-context-preregistration.md
+  [28 of|30 omitted|of the 30|2 of the 30|other two|remaining two] 2 hits
+    1421: also on H02, H05 and H08, where arm 3L lost nothing. The failure review below traces 28 of arm
+    1529: - **Arm 3L: 28 of its 30 omitted values trace to linker v1** (`linker` field). The receiver could

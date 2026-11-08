@@ -94,7 +94,16 @@ EXPECTED = {
      "research/review/linker_batch.py",                                        # batch scorer and REV-0009's
      "research/review/batches/REV-0009-linker-v2.json"} \
   | {"research/experiments/exp_0044.py",                                       # session 59: EXP-0044's driver and
-     "research/experiments/exp_0044_analysis.py"}                              # analysis code, registered (step 5a)
+     "research/experiments/exp_0044_analysis.py"} \
+  | {f"research/experiments/EXP-0044/runs/{k}/{t}.json"                        # session 63: EXP-0044's run files,
+     for k in ("senders", "writers") for t in ["D11", "D12"] + [f"H{n}" for n in range(31, 39)]} \
+  | {f"research/experiments/EXP-0044/runs/heldout/{m}_arm{a}.json"           # frozen after its registered
+     for m in ("haiku", "sonnet") for a in ("2", "3", "3S2", "3S", "5", "3L2", "3L")} \
+  | {f"research/experiments/EXP-0044/runs/{f}" for f in (                       # analysis (hashes in its record)
+     "dev/haiku.json", "dev/sonnet.json", "gold/opus.json", "gold/sonnet.json", "spend.json",
+     "validity_dev.json", "material_dev.json", "validity_heldout.json", "material_heldout.json")} \
+  | {"research/experiments/EXP-0044/dev_summary.json", "research/experiments/EXP-0044/analysis_heldout.json"} \
+  | {"research/reproduce/expected/EXP-0048_c4-last.txt"}                     # session 65: EXP-0048's last pair
 
 # EXP-0027 (lines 146 to 151): the product modules EXP-0024 used are pinned by behaviour.
 FINGERPRINT = [
@@ -126,7 +135,7 @@ class TreeTest(unittest.TestCase):
         with redirect_stdout(buf):
             code = frozen.main(["check"])
         self.assertEqual(code, 0, buf.getvalue())
-        self.assertIn("ok: 194 entries, 0 problems", buf.getvalue())
+        self.assertIn("ok: 240 entries, 0 problems", buf.getvalue())
 
     def test_packet_fingerprint_is_unchanged(self):
         from research.experiments.exp_0024_packet_fingerprint import fingerprint

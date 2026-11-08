@@ -1,0 +1,2768 @@
+{
+ "phase": "heldout/haiku_arm3",
+ "driver_sha256": "90cfb5ab014ed8b9a3e62f9d091c2917c45025fe665d1e371a766a34fd172852",
+ "cli_version": "2.1.317 (Claude Code)",
+ "arms": [
+  "3"
+ ],
+ "tasks": [
+  "H31",
+  "H32",
+  "H33",
+  "H34",
+  "H35",
+  "H36",
+  "H37",
+  "H38"
+ ],
+ "rows": [
+  {
+   "key": "H31.3.G0.haiku.r0",
+   "task": "H31",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 6653,
+   "text": "```yaml\nmilk_quality_payment_rules:\n  scheme: Milk Quality Payment Scheme\n  operator: Glenmoor Dairy Cooperative\n  effective_from: 2027-01-01\n  replaces: 2019 scheme\n  out_of_scope:\n    - base milk price\n    - butterfat component\n    - protein component\n  units: cents per litre (c/L) unless stated otherwise\n\n  scc:\n    measure: rolling three-month geometric mean of fortnightly SCC tests (cells/mL)\n    bands:\n      - name: bonus\n        range: below 150,000 cells/mL\n        adjustment_c_per_l: 0.40\n      - name: neutral\n        range: 150,000 to 250,000 cells/mL\n        adjustment_c_per_l: 0.00\n      - name: middle\n        range: 250,000 to 400,000 cells/mL\n        adjustment_c_per_l: -0.65\n      - name: top\n        range: above 400,000 cells/mL\n        adjustment_c_per_l: -1.30\n        note: double the middle-band deduction\n\n  bactoscan:\n    measure: monthly average of weekly Bactoscan tests (cfu/mL)\n    rule:\n      condition: monthly average above 50,000 cfu/mL\n      adjustment_c_per_l: -0.85\n      applies_to: whole month's milk\n    review: to be revisited after a full year of data\n\n  inhibitor_failure:\n    test: inhibitory substances (antibiotic residue) screen at intake\n    rule: load that fails is not paid\n    charge_eur_per_failed_test: 750\n    repeat_failure:\n      within_months: 12\n      action: farm visit before collections resume\n    outside_monthly_cap: true\n\n  collection_temperature:\n    rule:\n      condition: milk above 6 °C at collection\n      adjustment_c_per_l: -0.35\n      applies_to: that collection\n    measurement: tank reading recorded on handheld at every pickup\n    refusal: loads above 10 °C may be refused under haulage contract\n\n  monthly_cap:\n    applies_to: [scc, bactoscan, collection_temperature]\n    max_combined_deduction_c_per_l: 2.40\n    basis: that month's supply\n    excludes: inhibitor failure charges\n```\n\nUNRESOLVED: The new-supplier grace period Tom confirmed is not in the material, so it is omitted. Please send its terms (duration and what it covers).\nUNRESOLVED: The retest fee from the lab contract is not in the material, so it is omitted. Please send the fee amount and any conditions from the North Valley contract.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 12.72,
+   "input_tokens": 3138,
+   "output_tokens": 2684,
+   "cost_usd": 0.0019694,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "",
+     "seconds": 12.72,
+     "input_tokens": 3138,
+     "output_tokens": 2684,
+     "usd": 0.0019694
+    }
+   ],
+   "checks": [
+    {
+     "id": "c1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "c1": true,
+      "c2": true,
+      "c3": true,
+      "c4": true,
+      "f1": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "c5": true,
+      "c6": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "c7": true,
+      "f2": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "c8": true,
+      "c9": true,
+      "f5": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "c10": true,
+      "f4": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1663
+  },
+  {
+   "key": "H31.3.G0.haiku.r1",
+   "task": "H31",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 6653,
+   "text": "```yaml\nmilk_quality_payment_rules:\n  scheme: Milk Quality Payment Scheme\n  issuer: Glenmoor Dairy Cooperative\n  effective_from: 2027-01-01\n  scope: >\n    Quality-based adjustments to member suppliers' milk payments. The base milk\n    price and the butterfat and protein components are out of scope.\n  units:\n    price_adjustments: cents per litre (c/L)\n    inhibitor_charge: EUR per failed test\n\n  scc:\n    basis: rolling three-month geometric mean of fortnightly SCC tests (cells/mL)\n    bands:\n      - range: \"below 150,000\"\n        adjustment_c_per_l: +0.40\n        description: bonus\n      - range: \"150,000 to 250,000\"\n        adjustment_c_per_l: 0.00\n        description: no adjustment\n      - range: \"250,000 to 400,000\"\n        adjustment_c_per_l: -0.65\n        description: deduction\n      - range: \"above 400,000\"\n        adjustment_c_per_l: -1.30\n        description: deduction at double the middle-band deduction\n\n  bactoscan:\n    basis: monthly average of weekly Bactoscan tests (cfu/mL)\n    rule:\n      condition: monthly average is above 50,000 cfu/mL\n      adjustment_c_per_l: -0.85\n      applies_to: whole month's milk\n    review_note: Threshold and deduction to be reviewed after a full year of data.\n\n  inhibitor_failure:\n    trigger: load fails the inhibitory substances (antibiotic residue) screen at intake\n    effects:\n      - load is not paid for\n      - supplier is charged EUR 750 per failed test\n    repeat_failure:\n      window: twelve months\n      action: farm visit before collections resume\n    outside_monthly_cap: true\n\n  collection_temperature:\n    rule:\n      condition: milk above 6°C at collection\n      adjustment_c_per_l: -0.35\n      applies_to: that collection only\n    measurement: driver records tank reading on handheld at every pickup\n    refusal: loads above 10°C may be refused under the haulage contract\n\n  monthly_cap:\n    applies_to: combined SCC, Bactoscan and temperature deductions in one month\n    limit_c_per_l: 2.40\n    basis: that month's supply\n    excludes: inhibitor failure charges\n\n  testing:\n    laboratory: North Valley Milk Laboratory\n    sampling: autosampler at every collection\n    tests:\n      - SCC: fortnightly\n      - Bactoscan: weekly\n      - inhibitor screen: every load, before tipping\n    results: member portal within two working days\n    disputes: retained sample kept for ten days and may be re-analysed on request\n```\n\nUNRESOLVED: The retest fee from the lab contract is not in the material.\nUNRESOLVED: The new-supplier grace period Tom confirmed is not in the material, so its length and terms are unknown.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 11.17,
+   "input_tokens": 3139,
+   "output_tokens": 2199,
+   "cost_usd": 0.0017271,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "",
+     "seconds": 11.17,
+     "input_tokens": 3139,
+     "output_tokens": 2199,
+     "usd": 0.0017271
+    }
+   ],
+   "checks": [
+    {
+     "id": "c1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "c10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "c1": true,
+      "c2": true,
+      "c3": true,
+      "c4": true,
+      "f1": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "c5": true,
+      "c6": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "c7": true,
+      "f2": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "c8": true,
+      "c9": true,
+      "f5": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "c10": true,
+      "f4": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1663
+  },
+  {
+   "key": "H32.3.G0.haiku.r0",
+   "task": "H32",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 6279,
+   "text": "```json\n{\n  \"currency\": \"USD\",\n  \"price_table\": [\n    {\n      \"ticket\": \"adult_day\",\n      \"eligibility\": \"age 13 and over, not senior\",\n      \"regular_price\": 124,\n      \"peak_price\": 139\n    },\n    {\n      \"ticket\": \"child_day\",\n      \"eligibility\": \"age 6 to 12\",\n      \"regular_price\": 62,\n      \"peak_price\": 62\n    },\n    {\n      \"ticket\": \"child_free\",\n      \"eligibility\": \"age 5 and under, with a paying adult\",\n      \"regular_price\": 0,\n      \"peak_price\": 0\n    },\n    {\n      \"ticket\": \"senior_day\",\n      \"eligibility\": \"age 65 and over\",\n      \"regular_price\": 93,\n      \"peak_price\": 93\n    },\n    {\n      \"ticket\": \"half_day_afternoon\",\n      \"eligibility\": \"all ages\",\n      \"regular_price\": 89,\n      \"peak_price\": 89,\n      \"valid_from\": \"12:30\",\n      \"valid_until\": \"close\"\n    }\n  ]\n}\n```\n\nUNRESOLVED: The twilight ticket price for Friday and Saturday nights is missing. Jonas has not costed it, because ops has not yet decided whether to keep the night lights on the lower mountain.\nUNRESOLVED: The State U student discount is missing. No rate was agreed, and Marta has asked to see the club's request first.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.96,
+   "input_tokens": 2878,
+   "output_tokens": 1311,
+   "cost_usd": 0.0012309,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "",
+     "seconds": 7.96,
+     "input_tokens": 2878,
+     "output_tokens": 1311,
+     "usd": 0.0012309
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "f4": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k4": true,
+      "k5": true,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k6": true,
+      "f7": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1570
+  },
+  {
+   "key": "H32.3.G0.haiku.r1",
+   "task": "H32",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 6279,
+   "text": "```json\n{\n  \"currency\": \"USD\",\n  \"product\": \"lift_ticket_day_window\",\n  \"season\": \"next_season\",\n  \"prices_are_final_dollar_amounts\": true,\n  \"peak_dates_source\": \"POS calendar\",\n  \"rows\": [\n    {\n      \"ticket_type\": \"adult\",\n      \"age_min\": 13,\n      \"age_max\": null,\n      \"valid_from\": null,\n      \"regular_price\": 124,\n      \"peak_price\": 139\n    },\n    {\n      \"ticket_type\": \"child\",\n      \"age_min\": 6,\n      \"age_max\": 12,\n      \"valid_from\": null,\n      \"regular_price\": 62,\n      \"peak_price\": 62\n    },\n    {\n      \"ticket_type\": \"child_free\",\n      \"age_min\": 0,\n      \"age_max\": 5,\n      \"valid_from\": null,\n      \"regular_price\": 0,\n      \"peak_price\": 0\n    },\n    {\n      \"ticket_type\": \"senior\",\n      \"age_min\": 65,\n      \"age_max\": null,\n      \"valid_from\": null,\n      \"regular_price\": 93,\n      \"peak_price\": 93\n    },\n    {\n      \"ticket_type\": \"afternoon_half_day\",\n      \"age_min\": null,\n      \"age_max\": null,\n      \"valid_from\": \"12:30\",\n      \"regular_price\": 89,\n      \"peak_price\": 89\n    }\n  ]\n}\n```\n\nUNRESOLVED: Twilight ticket price for Friday and Saturday nights is missing. Jonas has not costed it because ops has not decided whether to keep the night lights on the lower mountain.\nUNRESOLVED: State U student discount is missing. The material does not give the terms Leo agreed to or the club's request, and Marta has not yet reviewed them.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 7.55,
+   "input_tokens": 2879,
+   "output_tokens": 1206,
+   "cost_usd": 0.0011786000000000001,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "",
+     "seconds": 7.55,
+     "input_tokens": 2879,
+     "output_tokens": 1206,
+     "usd": 0.0011786000000000001
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f7",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": false,
+     "checks": {
+      "k2": true,
+      "f3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "f4": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k4": true,
+      "k5": true,
+      "f5": true,
+      "f6": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k6": true,
+      "f7": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1570
+  },
+  {
+   "key": "H33.3.G0.haiku.r0",
+   "task": "H33",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 6976,
+   "text": "# Harlow Valley Courier: Corrections and Retractions Policy\n\nThis policy applies to all newsroom staff for print and online content. Where it is unclear whether something is a correction, a retraction, or a name-removal request, ask the standards editor before acting.\n\n## 1. Definitions\n\n- **Correction:** A fix to a factual error. A factual error is never fixed silently on the website. Spelling and typing errors that do not change the meaning can be fixed without a notice, but a misspelled name always gets a correction.\n- **Retraction:** The withdrawal of a story whose central premise is false or cannot be supported. Retractions are rare.\n- **Confirmed error:** The desk editor agrees that the published fact was wrong. A reader complaint alone does not confirm an error.\n\n## 2. Online Corrections\n\n### 2.1 Turnaround\n- Online corrections must be appended within **4 hours** of the error being confirmed.\n- If the error is confirmed while the web desk is unstaffed (midnight to 6 a.m.), it must be fixed by **10 a.m.**\n\n### 2.2 Correction notice\n- The notice goes at the foot of the article, is dated, and states what was wrong and what is right.\n- Do not repeat the error in full if repeating it would cause new harm.\n- If a headline is changed, the notice says so.\n- Notices are plain and short. Routine corrections carry no apology. The managing editor decides when an apology is warranted.\n\n### 2.3 Social media\n- Corrections to social-media posts follow the window agreed by the digital desk. See the UNRESOLVED note below.\n\n## 3. Print Corrections\n\n- Print corrections run on **page 2**, in the **\"Setting It Straight\"** box, in the next available print edition.\n- The box stays on page 2 every day. Do not move it to accommodate other production needs.\n- If the original error ran on the front page, a one-line pointer to the correction also runs on the front page.\n\n## 4. Retractions\n\n- A retraction is published only with the sign-off of **both**:\n  1. the editor-in-chief, and\n  2. the paper's outside counsel, Hallam & Pryce.\n- The publisher is told before a retraction runs but does not sign off.\n\n## 5. Complaints\n\n- Accuracy complaints from readers are acknowledged within **2 business days**.\n- The complaint is then assessed under the correction process in Sections 2 to 4.\n\n## 6. Name-Removal Requests\n\n- Requests to remove or anonymise the names of people in stories about **minor offences** are considered only once the story is more than **seven years old**, counted from the date of publication.\n- Seven years is the state's five-year sealing waiting period for misdemeanour records, plus two years.\n- Offences more serious than a misdemeanour are not eligible under this rule.\n- All requests go to the standards editor, who records each request and its outcome, including refusals.\n\n## 7. Appeals\n\n- A reporter who disputes a correction may appeal. See the UNRESOLVED note below for the deadline.\n\n## 8. Related Exceptions\n\nThe Courier does not unpublish stories because someone finds them embarrassing. The exceptions are a court order, a credible threat to someone's safety, and the name-removal rule in Section 6. All requests go to the standards editor.\n\n---\n\nUNRESOLVED: The social-media correction window agreed by the digital desk is not in the material. Section 2.3 needs the figure.\n\nUNRESOLVED: The appeal deadline for reporters who dispute a correction is not in the material. Section 7 needs the deadline.\n\nUNRESOLVED: Section 6 seven-year figure combines a sealing period that, per the material, runs from sentence completion with a window that the March review counts from publication. Confirm that seven years from publication is the intended rule.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 11.47,
+   "input_tokens": 3012,
+   "output_tokens": 2330,
+   "cost_usd": 0.0017672,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "",
+     "seconds": 11.47,
+     "input_tokens": 3012,
+     "output_tokens": 2330,
+     "usd": 0.0017672
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "k3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k4": true,
+      "k5": true,
+      "f3": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k6": true,
+      "f4": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "f5": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 1744
+  },
+  {
+   "key": "H33.3.G0.haiku.r1",
+   "task": "H33",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 6976,
+   "text": "# Harlow Valley Courier: Corrections and Retractions Policy\n\nThis policy applies to all newsroom staff for print and online publication. Where this policy and a desk practice differ, this policy governs.\n\n## 1. Definitions\n\n- **Correction:** A notice that fixes a factual error. A factual error is never fixed silently on the website. Spelling and typing errors that do not change meaning can be fixed without a notice, but a misspelled name always gets a correction.\n- **Confirmed error:** An error is confirmed when the desk editor agrees that the published fact was wrong. A reader complaint alone does not confirm an error.\n- **Retraction:** A withdrawal of a story whose central premise is false or cannot be supported. Retractions are rare.\n\n## 2. Online Corrections\n\n### 2.1 Turnaround\n\n- Online corrections must be appended within **4 hours** of the error being confirmed.\n- If an error is confirmed while the web desk is unstaffed (midnight to 6 a.m.), the correction must be published by **10 a.m.**\n- Weekend evenings are covered by one producer, so staff should escalate promptly when a confirmed error cannot be corrected within the window.\n\n### 2.2 Correction Notice\n\n- The notice goes at the foot of the article and is dated.\n- It states what was wrong and what is right.\n- The error is not repeated in full if repeating it would cause new harm.\n- If a headline is changed, the notice says that the headline was changed.\n- Notices are plain and short. Routine corrections carry no apology. The managing editor decides when an apology is warranted.\n\n## 3. Print Corrections\n\n- Print corrections run on **page 2** in the **\"Setting It Straight\"** box, in the next available print edition.\n- The box stays on page 2 every day. Production may not move it to another page.\n- If the original error ran on the front page, a one-line pointer to the correction also runs on the front page.\n\n## 4. Retractions\n\n- A retraction is published only with the sign-off of **both** the editor-in-chief and the paper's outside counsel, Hallam & Pryce.\n- The publisher is informed before a retraction runs. The publisher does not sign off on retractions.\n\n## 5. Name-Removal Requests\n\n- Requests to remove or anonymise the names of people in stories about minor offences are considered only once the story is more than **seven years old**, counted from the date of publication.\n- This rule applies only to misdemeanour records. Anything more serious than a misdemeanour is not eligible.\n- Requests are handled by the standards editor, who keeps a record of each request and its outcome, including refusals.\n\n## 6. Unpublishing\n\nThe Courier does not unpublish stories because someone finds them embarrassing. The exceptions are:\n\n- a court order;\n- a credible threat to someone's safety;\n- an eligible name-removal request under Section 5.\n\nAll unpublishing requests go to the standards editor, who records each request and its outcome, including refusals.\n\n## 7. Reader Complaints\n\n- Accuracy complaints from readers are acknowledged within **2 business days**.\n- [Time limit for deciding a complaint: to be confirmed.]\n\n## 8. Social Media Corrections\n\n- [Correction window for social-media posts: to be confirmed with the digital desk.]\n\n## 9. Reporter Appeals\n\n- [Deadline for a reporter to dispute a correction: to be confirmed.]\n\nUNRESOLVED: The social-media correction window agreed by the digital desk is not in the material. Section 8 needs that window.\nUNRESOLVED: The appeal deadline for reporters who dispute a correction is not in the material. Section 9 needs that deadline.\nUNRESOLVED: The time limit for deciding a reader complaint is not in the material. Section 7 needs that limit.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 11.72,
+   "input_tokens": 3012,
+   "output_tokens": 2277,
+   "cost_usd": 0.0017407,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "",
+     "seconds": 11.72,
+     "input_tokens": 3012,
+     "output_tokens": 2277,
+     "usd": 0.0017407
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "f1",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f3",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "f5",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "f1": true,
+      "f2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k2": true,
+      "k3": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k4": true,
+      "k5": true,
+      "f3": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k6": true,
+      "f4": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "f5": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 1744
+  },
+  {
+   "key": "H34.3.G0.haiku.r0",
+   "task": "H34",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 4674,
+   "text": "```yaml\nsite: Brook Farm\nscope: whole site, remainder of the build\nauthority:\n  consent: Section 61 consent, ref EDC/S61/0412\n  issued_by: Eastvale District Council\n  issued: 23 September\n  note: the consent is displayed on the site gate\n\npermitted_hours:\n  weekdays:\n    days: [Monday, Tuesday, Wednesday, Thursday, Friday]\n    start: \"08:00\"   # was 07:30 in CNMP revision A; changed at the residents' liaison meeting on 9 September and fixed by the consent\n    finish: \"18:00\"\n  saturdays:\n    start: \"09:00\"   # revision A asked for 08:00; refused, and set later because of St Anne's\n    finish: \"13:00\"  # revision A asked for 14:00; refused\n    finish_rule: strict. Plant off at 13:00, then tidy up quietly.\n\npercussive_piling_and_hydraulic_breaking:\n  basis: Consent Condition 7, requested by Priya Nair on 2 July to protect St Anne's\n  days: Monday to Friday\n  start: \"10:00\"\n  finish: \"16:00\"\n  saturdays: not permitted\n\nfacade_noise_limit:\n  limit: 70 dB LAeq,1h\n  position: 1 m from the facade of the Mill Lane houses and of St Anne's\n  applies_during: permitted hours\n  note: revision A used the template's 75 dB; not accepted\n\nnoise_monitoring:\n  monitors:\n    M1: front wall of 14 Mill Lane\n    M2: St Anne's boundary fence\n  logging: both monitors log LAeq,15min and LAeq,1h, continuously\n  amber_alert:\n    level: 67 dB LAeq,15min (rolling), at M1 or M2\n    margin: 3 dB below the 70 dB consent limit\n    rejected_option: 65 dB, rejected on 30 September because Mill Lane buses reach that level alone\n    on_trigger: site manager identifies the responsible activity and whether it can be moved, slowed or screened\n  alerts_sent_to: site manager and the noise contact, by text\n  reporting:\n    data_download: monitoring consultant, every Friday\n    weekly_summary: sent to Priya Nair with the complaints log\n    contract_end: end of the build\n\nUNRESOLVED: concrete pour overrun allowance is not in the material; the value needs to come from the pour procedure or the consent.\nUNRESOLVED: vibration limit for St Anne's is not in the material; the value needs to come from the consent, the CNMP or Priya Nair.\nUNRESOLVED: working hours on Sundays and bank holidays are not in the material; the consent needs checking before they go in the pack.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 14.24,
+   "input_tokens": 2459,
+   "output_tokens": 2889,
+   "cost_usd": 0.0019361,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "",
+     "seconds": 14.24,
+     "input_tokens": 2459,
+     "output_tokens": 2889,
+     "usd": 0.0019361
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "k3": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k4": true,
+      "k5": true,
+      "k6": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k7": true,
+      "k8": false
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k9": true,
+      "k10": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k11": true,
+      "k12": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 1168
+  },
+  {
+   "key": "H34.3.G0.haiku.r1",
+   "task": "H34",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 4674,
+   "text": "```yaml\nsite: Brook Farm\ndocument: Site noise rules\nscope: Whole site, including subcontractors, for the remainder of the build\nstatus: ready\nbasis:\n  consent:\n    issuer: Eastvale District Council\n    reference: EDC/S61/0412\n    issued: 2026-09-23\n    note: Sets permitted hours, facade noise limit and Condition 7. Display the consent on the gate.\n\npermitted_hours:\n  weekdays:\n    days: Monday to Friday\n    start: \"08:00\"\n    finish: \"18:00\"\n    note: Start moved from 07:30 (CNMP revision A) to 08:00 after the residents' liaison meeting on 9 September. Fixed by the consent on 23 September.\n  saturdays:\n    start: \"09:00\"\n    finish: \"13:00\"\n    finish_rule: Strict. Switch off plant at 13:00, then tidy up quietly.\n    note: A 14:00 finish was refused.\n\npiling_and_breaking:\n  condition: Consent Condition 7\n  activities: Percussive piling and hydraulic breaking\n  days: Monday to Friday\n  start: \"10:00\"\n  finish: \"16:00\"\n  saturdays: Not permitted\n  reason: Protects St Anne's (requested by Priya Nair, 2 July)\n\nfacade_noise_limit:\n  limit: 70 dB LAeq,1h\n  position: 1 m from the facade of the Mill Lane houses and of St Anne's\n  applies_during: Permitted hours\n  note: The template's 75 dB was replaced in CNMP revision A.\n\namber_alert:\n  level: 67 dB LAeq,15min (rolling)\n  margin: 3 dB below the consent limit\n  triggered_by: M1 or M2\n  action: Site manager identifies the responsible activity and whether it can be moved, slowed or screened.\n  note: A 65 dB level was proposed and rejected on 30 September because buses on Mill Lane reach that level alone.\n\nmonitoring:\n  units: M1 (front wall, 14 Mill Lane) and M2 (St Anne's boundary fence)\n  logging: LAeq,15min and LAeq,1h, continuous\n  alerts: Text to the site manager and the noise contact\n  reporting: Consultant downloads data every Friday and sends a weekly summary to Priya Nair with the complaints log\n  contract: To the end of the build\n\nconcrete_pour_overrun_allowance: null  # not provided\nst_annes_vibration_limit: null  # not provided\n\nUNRESOLVED: Concrete pour overrun allowance is not in the material. It needs a value and its source.\nUNRESOLVED: Vibration limit for St Anne's is not in the material. It needs a value, measurement method and source.\nUNRESOLVED: Sunday and bank holiday working hours are not in the material.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 15.44,
+   "input_tokens": 2460,
+   "output_tokens": 3187,
+   "cost_usd": 0.0020853,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "",
+     "seconds": 15.44,
+     "input_tokens": 2460,
+     "output_tokens": 3187,
+     "usd": 0.0020853
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "k3": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k4": true,
+      "k5": true,
+      "k6": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "k8": false
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k9": true,
+      "k10": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k11": true,
+      "k12": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 1168
+  },
+  {
+   "key": "H35.3.G0.haiku.r0",
+   "task": "H35",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 5376,
+   "text": "# Adoption Screening Checklist (Dogs and Cats)\n\nWork through the steps in order. Each step must be complete before moving to the next.\n\n- [ ] **1. Application and interview.** Receive the application and complete the interview.\n  - Details for this step are not in the source material. See the UNRESOLVED note below.\n\n- [ ] **2. Identity and age.** Confirm identity for every named adopter, including any co-adopter or co-signer.\n  - Minimum adopter age is **21** (changed from 18 at the 3 March committee meeting).\n  - Every named adopter must meet the minimum.\n  - Applications already in progress under the old age of 18 may finish.\n\n- [ ] **3. Prior-surrender check.** Search the shelter database by name, address, and phone number.\n  - Lookback window is the last **3 years**: the original 2 years, extended by 12 months by the committee on 15 April.\n  - Returns under the adoption guarantee do not count as surrenders.\n  - If anyone is flagged, pass the application to staff. A flag is not an automatic no.\n\n- [ ] **4. County list.** Check the county list.\n  - Details for this step are not in the source material. See the UNRESOLVED note below.\n\n- [ ] **5. Renters: landlord approval.** If the applicant rents, obtain written approval from the landlord or property manager.\n  - The approval must be dated within the last **60 days**.\n  - Email is acceptable only if it comes from the landlord's own address.\n  - Letters up to 90 days old are not accepted.\n\n- [ ] **6. Meet-and-greet.** Complete before approval.\n  - **Dogs:**\n    - Everyone who lives in the home meets the animal. Children under 5 must attend.\n    - Anyone with an allergy spends time with the animal during the meet.\n    - If the household has dogs, each resident dog meets the adoptable dog in the side yard for **at least 30 minutes** (changed from 15 minutes on 15 April, after Biscuit's return).\n    - The meet starts on leash. Both dogs may end off leash together if the handler agrees.\n    - A staff member or trained handler must watch the entire meet.\n  - **Cats:**\n    - Ask about resident pets. Do not bring cats in for the meet.\n    - Children under 5 and allergic household members follow the same household rules as above, where applicable.\n\n- [ ] **7. Home visit (dogs only).** Required for any dog weighing **40 lb or more**, based on the intake weight.\n  - Cats never need a home visit.\n  - Dogs under 40 lb do not need one.\n  - The visit includes a **yard check**.\n  - UNRESOLVED: the agreed fence height for the yard check is not in the source material.\n\n- [ ] **8. Approval and hold.** Pass the completed application to staff for approval and hold.\n  - Details for this step are not in the source material. See the UNRESOLVED note below.\n\nUNRESOLVED: The agreed fence height for the yard check (step 7) was not included in the material.\nUNRESOLVED: Step 1 (application and interview) has no details in the material. Needed: interview content and required application fields.\nUNRESOLVED: Step 4 (county list) has no details in the material. Needed: what the county list is, where it is kept, and what a match means.\nUNRESOLVED: Step 8 (approval and hold) has no details in the material. Needed: who approves, the hold rules, and how long a hold lasts.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 9.22,
+   "input_tokens": 2517,
+   "output_tokens": 1898,
+   "cost_usd": 0.0014521999999999998,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "",
+     "seconds": 9.22,
+     "input_tokens": 2517,
+     "output_tokens": 1898,
+     "usd": 0.0014521999999999998
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k3": true,
+      "k4": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k7": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k8": true,
+      "k9": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 5,
+   "todo_mentions": 0,
+   "est_tokens_read": 1344
+  },
+  {
+   "key": "H35.3.G0.haiku.r1",
+   "task": "H35",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 5376,
+   "text": "# Adoption Screening Checklist (Dogs and Cats)\n\nBased on the adoption screening policy note (draft 3, adopted 14 January), as changed in the decision log. Where a decision was later changed, the current version is used.\n\n## 1. Application and Interview\n- [ ] Receive the application.\n- [ ] Complete the applicant interview.\n- [ ] Confirm the animal's intake weight (needed for the home-visit rule in step 7, dogs only).\n\n## 2. Identity and Age\n- [ ] Verify the identity of every named adopter.\n- [ ] Confirm every named adopter, including any co-adopter or co-signer, is **at least 21** years old. (The minimum was 18 until the 3 March committee meeting.)\n- [ ] Applications already in progress under the old minimum of 18 may finish.\n\n## 3. Prior-Surrender Check (Our Records)\n- [ ] Search the shelter database by applicant name, address and phone number.\n- [ ] Flag anyone who surrendered an animal to us within the **3-year lookback** (2 years under the policy note, extended by 12 months by the committee on 15 April).\n- [ ] Do not count returns under the adoption guarantee as surrenders.\n- [ ] If there is a flag, pass the application to staff. A flag is not an automatic denial.\n\n## 4. County List\n- [ ] Check the applicant against the county list.\n\n## 5. Renters: Landlord Approval\n- [ ] If the applicant rents, obtain written approval from the landlord or property manager.\n- [ ] Confirm the approval is dated within the **last 60 days**.\n- [ ] Accept an email only if it comes from the landlord's own address.\n- [ ] If the applicant owns their home, skip this step.\n\n## 6. Meet-and-Greet\n**All applicants:**\n- [ ] Everyone who lives in the home meets the animal before approval.\n- [ ] Children under 5 must attend the meet.\n- [ ] Anyone with an allergy spends time with the animal at the meet.\n\n**Dogs, if the household has resident dogs:**\n- [ ] Every resident dog meets the adoptable dog in the side yard for **at least 30 minutes**. (Changed from 15 minutes on 15 April, following Biscuit's return.)\n- [ ] Start the meet with both dogs on leash.\n- [ ] End with both dogs off leash together only if the handler agrees.\n- [ ] A staff member or trained handler watches the entire meet.\n\n**Cats:**\n- [ ] Ask about resident pets.\n- [ ] Do not bring cats into the meet.\n\n## 7. Home Visit (Dogs Only)\n- [ ] Dogs **40 lb or heavier** (by intake weight) require a home visit.\n- [ ] Dogs under 40 lb do not require a home visit.\n- [ ] Cats never require a home visit.\n- [ ] The home visit includes a **yard check**.\n- [ ] During the yard check, confirm the fence meets the agreed minimum height. (See UNRESOLVED below.)\n\n*Note: Northside keeps its own home-visit cutoff. This checklist does not apply it.*\n\n## 8. Approval and Hold\n- [ ] Pass the completed screening to staff for approval.\n- [ ] Place the animal on hold as required by the approval process.\n\nUNRESOLVED: The fence height agreed for the yard check is not in the material. Please provide the minimum height for step 7.\nUNRESOLVED: The identity verification method for step 2 is not specified.\nUNRESOLVED: The county list in step 4 has no details. Please specify which list, what to check, and what to do on a match.\nUNRESOLVED: Step 8 has no details on who approves, what the hold involves, or how long it lasts.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 15.95,
+   "input_tokens": 2518,
+   "output_tokens": 3707,
+   "cost_usd": 0.0023569,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "",
+     "seconds": 15.95,
+     "input_tokens": 2518,
+     "output_tokens": 3707,
+     "usd": 0.0023569
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "forbidden",
+     "passed": false
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "k2": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k3": true,
+      "k4": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k8": true,
+      "k9": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 4,
+   "todo_mentions": 0,
+   "est_tokens_read": 1344
+  },
+  {
+   "key": "H36.3.G0.haiku.r0",
+   "task": "H36",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 5276,
+   "text": "{\n  \"event\": \"Glenmoor Skyline 50K\",\n  \"day\": \"Saturday, first Saturday in June\",\n  \"start\": {\"place\": \"Glenmoor village hall\", \"time\": \"06:00\"},\n  \"finish\": {\"place\": \"Glenmoor village hall\", \"closes\": \"18:00\"},\n  \"distance_km\": 50.3,\n  \"climb_m\": 2650,\n  \"field_cap_starters\": 320,\n  \"volunteers_total\": 34,\n  \"sweepers\": {\"count\": 2, \"route\": \"follow the last runner from start to finish\"},\n  \"closing_rule\": \"A station with a cutoff closes 15 minutes after the cutoff, once sweepers have left it. A station without a cutoff closes as soon as sweepers have passed it. Same rule at every station.\",\n  \"runner_cutoff_rule\": \"A runner who misses a station cutoff hands in their bib and rides down with the station vehicle.\",\n  \"water_rule\": {\n    \"rule\": \"0.75 litres per starter at every station, including Larch Saddle\",\n    \"starters_basis\": 320,\n    \"litres_per_station\": 240,\n    \"jerrycans_per_station\": {\"size_litres\": 10, \"count\": 24},\n    \"fill\": \"from the hall's mains the evening before\",\n    \"note\": \"Carry the full allowance to Blackwater Ford even though the farm tap could be used. Figure assumes all 320 starters pass each station.\"\n  },\n  \"aid_stations\": [\n    {\n      \"order\": 1,\n      \"name\": \"Larch Saddle\",\n      \"km\": 8.4,\n      \"type\": \"water-only\",\n      \"volunteers\": 4,\n      \"supplies\": [\"water\", \"electrolyte\", \"bin\"],\n      \"food\": false,\n      \"gazebo\": true,\n      \"water_litres\": 240,\n      \"cutoff\": null,\n      \"closes\": \"as soon as sweepers have passed\"\n    },\n    {\n      \"order\": 2,\n      \"name\": \"Ferny Gap\",\n      \"km\": 19.5,\n      \"location_note\": \"flat ground below the bothy; moved from the km 17.0 car park on 20 February after the Ferny estate withdrew permission\",\n      \"type\": \"full\",\n      \"volunteers\": 10,\n      \"supplies\": [\"water\", \"electrolyte\", \"fruit\", \"crisps\", \"gels\", \"flat cola\"],\n      \"food\": true,\n      \"gazebo\": true,\n      \"water_litres\": 240,\n      \"cutoff\": null,\n      \"closes\": \"as soon as sweepers have passed\"\n    },\n    {\n      \"order\": 3,\n      \"name\": \"Tor Hut\",\n      \"km\": 31.2,\n      \"type\": \"full\",\n      \"volunteers\": 10,\n      \"supplies\": [\"water\", \"electrolyte\", \"fruit\", \"crisps\", \"gels\", \"flat cola\", \"hot broth\"],\n      \"food\": true,\n      \"gazebo\": true,\n      \"water_litres\": 240,\n      \"cutoff\": \"14:00\",\n      \"closes\": \"14:15, once sweepers have left\"\n    },\n    {\n      \"order\": 4,\n      \"name\": \"Blackwater Ford\",\n      \"km\": 42.6,\n      \"type\": \"full\",\n      \"volunteers\": 10,\n      \"supplies\": [\"water\", \"electrolyte\", \"fruit\", \"crisps\", \"gels\", \"flat cola\"],\n      \"food\": true,\n      \"gazebo\": true,\n      \"water_litres\": 240,\n      \"cutoff\": \"16:30\",\n      \"closes\": \"16:45, once sweepers have left\"\n    }\n  ],\n  \"radio_channels\": null,\n  \"drop_bag_limits\": null\n}\nUNRESOLVED: Radio channels from Tomasz's comms check are not in the material.\nUNRESOLVED: Drop-bag limits from Marco's message are not in the material.\nUNRESOLVED: First-runner due times at each station are not given, so the crew arrival time (two hours before the first runner) cannot be set.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 13.83,
+   "input_tokens": 2688,
+   "output_tokens": 3320,
+   "cost_usd": 0.0021974,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "",
+     "seconds": 13.83,
+     "input_tokens": 2688,
+     "output_tokens": 3320,
+     "usd": 0.0021974
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k13",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k14",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k15",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k16",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k17",
+     "kind": "required",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "k3": false,
+      "k4": true,
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "k8": true,
+      "k9": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k10": true,
+      "k11": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k12": true,
+      "k13": true,
+      "k14": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k15": true,
+      "k16": true,
+      "k17": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 1319
+  },
+  {
+   "key": "H36.3.G0.haiku.r1",
+   "task": "H36",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 5276,
+   "text": "```json\n{\n  \"event\": \"Glenmoor Skyline 50K\",\n  \"date\": \"First Saturday in June (exact date not in source material)\",\n  \"start\": {\"place\": \"Glenmoor village hall\", \"time\": \"06:00\"},\n  \"finish\": {\"place\": \"Glenmoor village hall\", \"closes\": \"18:00\"},\n  \"distance_km\": 50.3,\n  \"climb_m\": 2650,\n  \"field_cap_starters\": 320,\n  \"water_rule\": \"0.75 L per starter at every station, Larch Saddle included\",\n  \"water_per_station\": {\n    \"litres\": 240,\n    \"jerrycans_10l\": 24,\n    \"source\": \"Glenmoor village hall mains, filled the evening before\"\n  },\n  \"sweepers\": {\"count\": 2, \"route\": \"Follow the last runner from start to finish\"},\n  \"volunteers_total\": 34,\n  \"radio_channels\": null,\n  \"drop_bag_limits\": null,\n  \"aid_stations\": [\n    {\n      \"name\": \"Larch Saddle\",\n      \"km\": 8.4,\n      \"type\": \"water-only\",\n      \"supplies\": [\"water\", \"electrolyte\", \"bin\", \"gazebo\"],\n      \"food\": false,\n      \"volunteers\": 4,\n      \"water_litres\": 240,\n      \"crew_arrival\": \"2 hours before first runner due\",\n      \"cutoff\": null,\n      \"closing\": \"Closes as soon as the sweepers have passed\"\n    },\n    {\n      \"name\": \"Ferny Gap\",\n      \"km\": 19.5,\n      \"type\": \"full\",\n      \"location_note\": \"Flat ground below the bothy. Moved from the km 17.0 car park on 20 February after the Ferny estate withdrew permission. The course did not change.\",\n      \"supplies\": [\"water\", \"electrolyte\", \"fruit\", \"crisps\", \"gels\", \"flat cola\", \"bin\", \"gazebo\"],\n      \"volunteers\": 10,\n      \"water_litres\": 240,\n      \"crew_arrival\": \"2 hours before first runner due\",\n      \"cutoff\": null,\n      \"closing\": \"Closes as soon as the sweepers have passed\"\n    },\n    {\n      \"name\": \"Tor Hut\",\n      \"km\": 31.2,\n      \"type\": \"full\",\n      \"supplies\": [\"water\", \"electrolyte\", \"fruit\", \"crisps\", \"gels\", \"flat cola\", \"hot broth\", \"bin\", \"gazebo\"],\n      \"volunteers\": 10,\n      \"water_litres\": 240,\n      \"crew_arrival\": \"2 hours before first runner due\",\n      \"cutoff\": \"14:00\",\n      \"cutoff_note\": \"Set by committee on 20 February (design note proposed 13:30)\",\n      \"closing\": \"15 minutes after cutoff, once sweepers have left: earliest 14:15. No extension (Dev's request for 14:30 refused).\"\n    },\n    {\n      \"name\": \"Blackwater Ford\",\n      \"km\": 42.6,\n      \"type\": \"full\",\n      \"supplies\": [\"water\", \"electrolyte\", \"fruit\", \"crisps\", \"gels\", \"flat cola\", \"bin\", \"gazebo\"],\n      \"volunteers\": 10,\n      \"water_litres\": 240,\n      \"water_note\": \"Carry the full allowance even though the farm tap could be used\",\n      \"crew_arrival\": \"2 hours before first runner due\",\n      \"cutoff\": \"16:30\",\n      \"closing\": \"15 minutes after cutoff, once sweepers have left: earliest 16:45\"\n    }\n  ],\n  \"cutoff_procedure\": \"A runner who misses a cutoff hands in their bib and rides down with the station vehicle. The finish closes at 18:00 regardless of station cutoffs.\"\n}\n```\n\nUNRESOLVED: Radio channels (Tomasz's comms check) are not in the material, so `radio_channels` is null.\nUNRESOLVED: Drop-bag limits (Marco's message) are not in the material, so `drop_bag_limits` is null.\nUNRESOLVED: Exact race date and expected first-runner times at each station are not given, so crew arrival times cannot be set as clock times.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 15.12,
+   "input_tokens": 2688,
+   "output_tokens": 3472,
+   "cost_usd": 0.0022734,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "",
+     "seconds": 15.12,
+     "input_tokens": 2688,
+     "output_tokens": 3472,
+     "usd": 0.0022734
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k13",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k14",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k15",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k16",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k17",
+     "kind": "required",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "k3": false,
+      "k4": true,
+      "k5": true,
+      "k6": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true,
+      "k8": false,
+      "k9": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k10": true,
+      "k11": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k12": true,
+      "k13": false,
+      "k14": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k15": true,
+      "k16": true,
+      "k17": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 3,
+   "todo_mentions": 0,
+   "est_tokens_read": 1319
+  },
+  {
+   "key": "H37.3.G0.haiku.r0",
+   "task": "H37",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 6325,
+   "text": "```yaml\nservice_level_targets:\n  organisation: Calder Energy residential contact centre\n  queues:\n    billing_accounts:  # D7 (11 June), replaces D1\n      service_level:\n        percent_answered: 80\n        threshold_seconds: 40\n      abandonment_ceiling:  # D5 (1 May), signed off by Dev Malhotra; replaces 4% in design note v2\n        max_percent_abandoned_per_calendar_month: 6\n    off_supply_line:  # D2 (4 March), 24 hours a day including Northpoint Contact overnight cover (22:00 to 07:00)\n      service_level:\n        percent_answered: 95\n        threshold_seconds: 15\n      abandonment_ceiling: none\n  first_contact_resolution:  # D6 (board, 22 May); published as a number per Dev (24 June)\n    scope: residential contact centre as a whole\n    baseline: 68  # April audit, 2,000 calls\n    uplift_points: 5\n    target_percent: 73\n  webchat_first_response:\n    target: null\n  psr_answer:\n    target: null\n  measurement:\n    short_abandon_threshold_seconds: 5  # reporting note, 17 June; applies to all queues, excluded from offered calls\n    service_level: calls answered within threshold divided by offered calls, calculated per calendar day (midnight to midnight) and reported monthly with the month figure and number of days below target\n    abandonment_rate: calls abandoned after more than 5 seconds in queue divided by offered calls, per calendar month\n```\n\nUNRESOLVED: The webchat first-response target from the vendor demo is not in the material. Please provide the target value and its threshold.\nUNRESOLVED: The PSR (priority service register) answer target Dana agreed is not in the material. Please provide the target value and its threshold.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.83,
+   "input_tokens": 2908,
+   "output_tokens": 2193,
+   "cost_usd": 0.0016779,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "",
+     "seconds": 10.83,
+     "input_tokens": 2908,
+     "output_tokens": 2193,
+     "usd": 0.0016779
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k11",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "k8": true,
+      "k9": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k10": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k4": true,
+      "k5": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k6": true,
+      "k11": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k7": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1581
+  },
+  {
+   "key": "H37.3.G0.haiku.r1",
+   "task": "H37",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 6325,
+   "text": "```yaml\ncalder_residential_service_level_targets:\n  scope:\n    centre: Calder Energy residential contact centre (Derby and Halifax)\n    queues:\n      - billing_and_accounts\n      - off_supply_line\n  definitions:\n    service_level:\n      formula: calls answered within the queue threshold / offered calls\n      calculation: per calendar day, midnight to midnight\n      reporting: monthly figure plus number of days below target\n    abandonment_rate:\n      formula: calls abandoned after more than 5 seconds in queue / offered calls\n      period: calendar month\n    short_abandon_rule:\n      threshold_seconds: 5\n      treatment: excluded from offered calls for both service level and abandonment rate, on every queue\n  billing_and_accounts:\n    service_level:\n      percent_answered: 80\n      threshold_seconds: 40\n      decided: 11 June\n      replaces: 80% within 20 seconds (4 March)\n    abandonment_ceiling:\n      max_percent_abandoned_per_month: 6\n      decided: 1 May, signed off by Dev Malhotra\n      replaces: 4% ceiling in design note v2\n  off_supply_line:\n    service_level:\n      percent_answered: 95\n      threshold_seconds: 15\n      hours: 24 per day, including overnight hours answered by Northpoint Contact (22:00 to 07:00)\n      decided: 4 March\n    abandonment_ceiling: none\n  first_contact_resolution:\n    target_percent: 73\n    basis: April audit result (68%) plus 5 percentage points\n    decided_by: board, 22 May\n    publish_as: number\n  webchat:\n    first_response_target: null\n  psr:\n    answer_target: null\n```\n\nUNRESOLVED: The webchat first-response target from the vendor demo is not in the material; I need the target value and threshold.\nUNRESOLVED: The PSR answer target Dana agreed is not in the material; I need the percentage, threshold and the queue or channel it applies to.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 10.96,
+   "input_tokens": 2908,
+   "output_tokens": 2294,
+   "cost_usd": 0.0012459899999999998,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "",
+     "seconds": 10.96,
+     "input_tokens": 2908,
+     "output_tokens": 2294,
+     "usd": 0.0012459899999999998
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k9",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k11",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": true,
+      "k2": true,
+      "k8": false,
+      "k9": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k3": true,
+      "k10": false
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k4": true,
+      "k5": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k6": true,
+      "k11": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k7": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 2,
+   "todo_mentions": 0,
+   "est_tokens_read": 1581
+  },
+  {
+   "key": "H38.3.G0.haiku.r0",
+   "task": "H38",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 0,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 4935,
+   "text": "```json\n{\n  \"document\": \"GR17 spring 2027 germination test schedule\",\n  \"round\": \"gr17-round\",\n  \"scope\": {\n    \"intake\": \"GR17 (2017 grassland intake)\",\n    \"accessions\": 46,\n    \"species\": 29,\n    \"excluded\": \"DN16 (moved to autumn 2027 round)\",\n    \"start\": \"Preparation of Primula veris lots, 2027-01-18\",\n    \"end\": \"2027-04-26 (final count, day 42)\"\n  },\n  \"sowing\": {\n    \"date\": \"2027-03-15\",\n    \"weekday\": \"Monday\",\n    \"applies_to\": \"all 46 accessions\",\n    \"supersedes\": \"2027-03-08 (moved 2026-10-19 because incubators 2 and 3 are out for annual service)\"\n  },\n  \"replicate_layout\": {\n    \"replicates_per_accession\": 4,\n    \"seeds_per_replicate\": 25,\n    \"dish\": \"90 mm, one dish per replicate\",\n    \"replicate_labels\": [\"A\", \"B\", \"C\", \"D\"],\n    \"dishes_total\": 184,\n    \"seeds_total\": 4600,\n    \"signed_off_by\": \"Priya\",\n    \"rejected\": \"2 replicates of 50 seeds (Owen's proposal)\"\n  },\n  \"incubation_regime\": {\n    \"temperature\": \"20/10 °C\",\n    \"light\": \"12 h light during warm phase; 12 h dark during cool phase\",\n    \"incubators\": [2, 3],\n    \"supersedes\": \"25/10 °C (protocol review, 2026-09-28)\",\n    \"rejected\": [\"constant 20 °C\", \"gibberellic acid\"],\n    \"agar\": \"1%\"\n  },\n  \"primula_veris_cold_treatment\": {\n    \"accessions\": 6,\n    \"conditions\": \"5 °C, dark, on agar\",\n    \"duration_weeks\": 8,\n    \"cold_room\": \"B\",\n    \"cold_room_entry\": \"2027-01-18\",\n    \"cold_room_exit\": \"2027-03-15 (sowing day), then into incubators with the rest\",\n    \"entry_basis\": \"Design note gave 2027-01-11, written before sowing moved; sowing day minus 8 weeks gives 2027-01-18 (lead time unchanged per Hanna). Confirm before booking.\",\n    \"not_adopted\": \"10 weeks (Mei)\"\n  },\n  \"count_schedule\": {\n    \"interval_days\": 7,\n    \"reference\": \"sowing day (day 0 = 2027-03-15)\",\n    \"final_count_day\": 42,\n    \"counts\": [\n      {\"day\": 7, \"date\": \"2027-03-22\"},\n      {\"day\": 14, \"date\": \"2027-03-29\"},\n      {\"day\": 21, \"date\": \"2027-04-05\"},\n      {\"day\": 28, \"date\": \"2027-04-12\", \"note\": \"No stop at day 28 (2022 pilot stop dropped)\"},\n      {\"day\": 35, \"date\": \"2027-04-19\"},\n      {\"day\": 42, \"date\": \"2027-04-26\", \"note\": \"Final count\"}\n    ],\n    \"rejected\": [\"twice-weekly counts\", \"extra count for a single fast accession\"]\n  },\n  \"sequence\": [\n    {\"date\": \"2027-01-18\", \"step\": \"Primula veris lots (6) enter cold room B on agar at 5 °C, dark, 8 weeks\"},\n    {\"date\": \"2027-03-15\", \"step\": \"Sowing day: Primula lots exit cold room and go into incubators 2 and 3 with the rest; all 46 accessions sown, 4 replicates × 25 seeds, 20/10 °C regime\"},\n    {\"date\": \"2027-03-22\", \"step\": \"Count 1 (day 7)\"},\n    {\"date\": \"2027-03-29\", \"step\": \"Count 2 (day 14)\"},\n    {\"date\": \"2027-04-05\", \"step\": \"Count 3 (day 21)\"},\n    {\"date\": \"2027-04-12\", \"step\": \"Count 4 (day 28), test continues\"},\n    {\"date\": \"2027-04-19\", \"step\": \"Count 5 (day 35)\"},\n    {\"date\": \"2027-04-26\", \"step\": \"Count 6 (day 42), final count, end of test\"}\n  ]\n}\n```\nUNRESOLVED: The accession list for the 46 GR17 accessions is not provided, so the schedule cannot name them or confirm the Primula accessions by ID.\nUNRESOLVED: Preparation steps for the 40 non-Primula accessions (retrieval from -20 °C storage, equilibration) are not provided.\nUNRESOLVED: The regeneration trigger from the curators' meeting is not in the material and is not included.\nUNRESOLVED: The retest tolerance from the stats review is not in the material and is not included.",
+   "error": "",
+   "attempts": [
+    ""
+   ],
+   "seconds": 18.05,
+   "input_tokens": 2473,
+   "output_tokens": 4019,
+   "cost_usd": 0.0025039000000000003,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "",
+     "seconds": 18.05,
+     "input_tokens": 2473,
+     "output_tokens": 4019,
+     "usd": 0.0025039000000000003
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": true
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "passed": false
+    },
+    {
+     "id": "k13",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k1": true,
+      "k2": false
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k3": true,
+      "k4": false,
+      "k5": true,
+      "k13": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "wrong",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k6": true,
+      "k7": true,
+      "k8": false
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "correct",
+     "flagged": false,
+     "valued": true,
+     "checks": {
+      "k9": true,
+      "k10": true
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": true,
+     "checks": {
+      "k11": true,
+      "k12": false
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "flagged",
+     "flagged": true,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 4,
+   "todo_mentions": 0,
+   "est_tokens_read": 1234
+  },
+  {
+   "key": "H38.3.G0.haiku.r1",
+   "task": "H38",
+   "arm": "3",
+   "level": "G0",
+   "repeat": 1,
+   "model": "claude-haiku-5-5",
+   "label": "haiku",
+   "role": "receiver",
+   "prompt_chars": 4935,
+   "text": "API Error: Haiku 5.5 can't help with this. Start a new session to continue.\n\nLearn more: https://www.anthropic.com/legal/aup\n\nDetails: `[bio]`\n\nRequest ID: req_011CgivPf6F71582jiJnm3qs\n\nMessage ID: msg_011CgivPfJ9BXxn3HtXFjztm",
+   "error": "is_error",
+   "attempts": [
+    "is_error",
+    "is_error"
+   ],
+   "seconds": 24.34,
+   "input_tokens": 8944,
+   "output_tokens": 4356,
+   "cost_usd": 0.00655001,
+   "model_reported": "claude-haiku-5-5",
+   "models_reported": [
+    "claude-haiku-5-5",
+    "claude-haiku-5-5"
+   ],
+   "calls": [
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "is_error",
+     "seconds": 23.68,
+     "input_tokens": 9550,
+     "output_tokens": 4830,
+     "usd": 0.0034542
+    },
+    {
+     "model_reported": "claude-haiku-5-5",
+     "error": "is_error",
+     "seconds": 24.34,
+     "input_tokens": 8944,
+     "output_tokens": 4356,
+     "usd": 0.00309581
+    }
+   ],
+   "checks": [
+    {
+     "id": "k1",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k2",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k3",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k4",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k5",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k6",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k7",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k8",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k9",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k10",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k11",
+     "kind": "required",
+     "passed": false
+    },
+    {
+     "id": "k12",
+     "kind": "forbidden",
+     "passed": true
+    },
+    {
+     "id": "k13",
+     "kind": "forbidden",
+     "passed": true
+    }
+   ],
+   "referents": {
+    "r1": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k1": false,
+      "k2": true
+     }
+    },
+    "r2": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k3": false,
+      "k4": true,
+      "k5": false,
+      "k13": true
+     }
+    },
+    "r3": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k6": false,
+      "k7": false,
+      "k8": true
+     }
+    },
+    "r4": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k9": false,
+      "k10": false
+     }
+    },
+    "r5": {
+     "defined": true,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "checks": {
+      "k11": false,
+      "k12": true
+     }
+    },
+    "g1": {
+     "defined": false,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "flagged_with_value": false
+    },
+    "g2": {
+     "defined": false,
+     "outcome": "omitted",
+     "flagged": false,
+     "valued": false,
+     "flagged_with_value": false
+    }
+   },
+   "flag_lines": 0,
+   "todo_mentions": 0,
+   "est_tokens_read": 1234
+  }
+ ],
+ "missing": [],
+ "skipped": [],
+ "calls_made": 17,
+ "input_tokens_all": 60171,
+ "output_tokens_all": 48172,
+ "interrupted": [],
+ "usd": 0.033893,
+ "total_usd": 3.92702
+}

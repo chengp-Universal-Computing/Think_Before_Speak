@@ -1,0 +1,46 @@
+Runner session 10 (Cycle 05), brief hashes printed by `shasum -a 256` at 14:23:31Z on 2026-11-06,
+before the records-s09 and vnext-infra-fixes3 Reviewers started:
+
+b8b31209178d45f9e065fcfc0d7e71e6f718ea90db8d4aeb80d53193719c1c57  research/review/c05/BRIEF_COMMON_REVIEW_PHASE.md
+9b2ebbe4fb8512728e4e33301b9f0d18e72cbe40487f463bf5dad7a86947f8ed  research/review/c05/records-s09/BRIEF.md
+49fe6cffd38538251176549dffdfd87edfc810671784fafb3bb93286074f04e8  research/review/c05/vnext-infra-fixes3/BRIEF.md
+
+Clean copies, both from `git archive ba8c39c60256d14316cce17b75717a7a9c62b83b`:
+- records-s09: /tmp/claude-501/s10rev-records/tree
+- vnext-infra-fixes3: /tmp/claude-501/s10rev-code/tree
+research/experiments/C05/session08/clean_copy_check.py printed "MATCH ...: missing 0, different 0,
+extra 0" for both (1417 files; clean_copy_check.out).
+
+Printed by `shasum -a 256` at 14:38:29Z, before the p02 Reviewer started:
+
+b8b31209178d45f9e065fcfc0d7e71e6f718ea90db8d4aeb80d53193719c1c57  research/review/c05/BRIEF_COMMON_REVIEW_PHASE.md
+2929445719a869db8c5f3215880b61d5d517ea2721c61d499f106f615918473c  research/review/c05/p02/BRIEF.md
+c7c3b3147edbeaf1678470fce2c1812f46348017391d2b51b9649dfcce1faf04  research/review/c05/p02/p02.diff
+
+Tree for p02: /tmp/claude-501/s10rev-p02/tree = `git archive ba8c39c` + `git apply` of p02.diff (all 11
+files "Applied ... cleanly"); clean_copy_check.py printed "DIFFER ...: missing 0, different 0, extra 11"
+(exactly the 11 new files of research/proposals/runner_patches/P02-agent-file-links/), and `cmp` showed
+each of them equal to the working tree's (clean_copy_p02.out).
+
+Printed by `shasum -a 256` at 14:46:27Z, before the narrow fixes4 checker started:
+
+b8b31209178d45f9e065fcfc0d7e71e6f718ea90db8d4aeb80d53193719c1c57  research/review/c05/BRIEF_COMMON_REVIEW_PHASE.md
+c3787be1ef2e61df21ffc73bed987242a8e394640f5617626bc851cfe39802a0  research/review/c05/vnext-infra-fixes3/BRIEF_FIXES4.md
+e3237e0aa41c826b1c424ea9385974bd917335f94f8760f8aba4c1cebddd23e8  research/review/c05/vnext-infra-fixes3/fixes4.diff
+
+Tree for the fixes4 check: /tmp/claude-501/s10rev-fx4/tree = `git archive ba8c39c` + `git apply` of fixes4.diff
+(3 files "Applied ... cleanly"); clean_copy_check.py printed "DIFFER ...: missing 0, different 2, extra 1"
+(the patch's two changed files and one new file), and `cmp` showed the three equal to the working tree's
+(clean_copy_fx4.out).
+
+Printed by `shasum -a 256` at 14:56:26Z, before the records-s10 Reviewer started:
+
+b8b31209178d45f9e065fcfc0d7e71e6f718ea90db8d4aeb80d53193719c1c57  research/review/c05/BRIEF_COMMON_REVIEW_PHASE.md
+0e6b29e576247a4fae696b897c41270df3cca4daac8a0cb4e0a75be1c0dccf47  research/review/c05/records-s10/BRIEF.md
+364a4b4af3ad8f9e1ee429723363bf0d731e79bb2975c7ef6ceab89be82416f4  research/review/c05/records-s10/session10_work.diff
+
+Tree for records-s10: /tmp/claude-501/s10rev-rec10/tree = `git archive ba8c39c` + `git apply` of
+session10_work.diff (`git diff ba8c39c` of the 8 changed files, plus `git diff --no-index /dev/null` of
+the 130 new files, the token ledger left out); clean_copy_check.py printed "DIFFER ...: missing 0,
+different 8, extra 130", and a byte comparison found all 138 files equal to the working tree's at
+about 14:56Z. Files written after that (this note, the handoffs, the answers) are not in the patch.

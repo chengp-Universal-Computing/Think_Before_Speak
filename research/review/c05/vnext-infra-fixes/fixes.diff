@@ -1,0 +1,798 @@
+diff --git a/research/benchmarks/selected_fact_set.py b/research/benchmarks/selected_fact_set.py
+index 855079e..cf55ba1 100644
+--- a/research/benchmarks/selected_fact_set.py
++++ b/research/benchmarks/selected_fact_set.py
+@@ -29,9 +29,15 @@ What this module provides:
+ - ``identity(sfs, prose, packet_json, packet_markdown)``: the C/D fact-identity check. Each
+   delivered text must be byte for byte the canonical rendering of the SFS, so neither arm carries
+   anything the renderers do not write (the packet's JSON-only fields included). And the facts read
+-  back **from the delivered texts alone** (a strict, total parser for the prose; the product's
+-  verifying loader for the packet, whose markdown must be its rendering) must equal the SFS's
+-  rendered facts, in order, with nothing more and nothing less, which checks the renderers.
++  back **from each delivered text alone** must equal the SFS's rendered facts, in order, with
++  nothing more and nothing less: from the prose by a strict, total parser (``parse_prose``); from
++  arm D's markdown, the text its receiver reads, by a strict, total parser (``parse_markdown``,
++  added by runner session 9 for review finding F1 of ``research/review/c05/vnext-infra/REVIEW.md``);
++  and from the packet JSON by the product's verifying loader (``parse_packet``). A renderer fault
++  that drops, adds or changes a rendered field in any of the three fails the check. The parsers
++  read each field from its position in the layout. Whether a receiver reads a statement shaped
++  like markdown (``### ...``, ``- status: ...``) as structure is not something a parser can check:
++  that is preregistration proposal §12 item 18, for the founder.
+ 
+ Choices this module makes where the proposal is open (each one is for the founder and the
+ preregistration to confirm or change):
+@@ -169,15 +175,23 @@ def key_form(key: str) -> str:
+     return " ".join(unicodedata.normalize("NFKC", key).casefold().split())
+ 
+ 
++def _word_char(ch: str) -> bool:
++    """A letter, a combining mark or a number (Unicode categories L*, M* and N*)."""
++    return unicodedata.category(ch)[0] in "LMN"
++
++
+ def occurs(value: str, text: str) -> bool:
+     """Whether ``value`` occurs verbatim in ``text`` as a whole token: an occurrence whose first
+-    (last) character is a letter or digit counts only if the character before (after) it is not
+-    one, so the value ``2`` does not occur in ``2026``."""
++    (last) character is a word character (``_word_char``: a letter, a combining mark or a number)
++    counts only if the character before (after) it is not one, so the value ``2`` does not occur
++    in ``2026``, and ``Dana`` does not occur in ``Dana`` followed by a combining acute accent
++    (review F8 of ``research/review/c05/vnext-infra/REVIEW.md``; ``str.isalnum`` is false for
++    combining marks)."""
+     start = text.find(value)
+     while start >= 0:
+         end = start + len(value)
+-        before_ok = start == 0 or not (text[start - 1].isalnum() and value[0].isalnum())
+-        after_ok = end == len(text) or not (text[end].isalnum() and value[-1].isalnum())
++        before_ok = start == 0 or not (_word_char(text[start - 1]) and _word_char(value[0]))
++        after_ok = end == len(text) or not (_word_char(text[end]) and _word_char(value[-1]))
+         if before_ok and after_ok:
+             return True
+         start = text.find(value, start + 1)
+@@ -597,6 +611,116 @@ def parse_packet(packet_json: str, packet_markdown: str) -> tuple[str, list[tupl
+     return doc["intent"], facts, probs
+ 
+ 
++#: The fixed lines ``tbs.packet02.render_markdown`` writes for a packet ``render_packet`` builds.
++MD_TITLE = "# TBS Packet: "
++MD_CLARIFY = "## Clarify before acting"
++MD_CONCEPTS = "## Concepts"
++MD_STATUS = {"- status: **ready**": "ready", "- status: **needs_clarification**": "needs_clarification"}
++_MD_HASH = re.compile(r"- hash: `(sha256:[0-9a-f]{64})`")
++_MD_QUESTION = re.compile(r"- \[(f[1-9][0-9]*)\] (.+)")
++_MD_ROLE = "- role: "
++_MD_STATUS_WORDS = "- status: "
++_MD_CERTAINTY = "- certainty: " + UNCERTAIN_WORDS
++
++
++def parse_markdown(text: str, packet_hash: str | None = None) -> tuple[str, list[tuple[Any, ...]], list[str]]:
++    """Read arm D's delivered text (its markdown) back: ``(intent, facts, problems)``.
++
++    Strict and total, like ``parse_prose``: every line must be the one ``tbs.packet02.
++    render_markdown`` writes there for a packet ``render_packet`` builds, and anything else is a
++    problem. The layout: the title ``# TBS Packet: `` and the intent; a blank line; the status line
++    (``ready``, or ``needs_clarification`` exactly when there is a Clarify section); the hash line;
++    a blank line; when a fact is missing, ``## Clarify before acting``, one ``- [fN] question`` line
++    per question in concept order, and a blank line; ``## Concepts``; then one block per concept,
++    blocks separated by one blank line: the heading ``### NAME `fN` · KIND`` (NAME the key, or
++    ``fact N`` for a fact without one; KIND ``constraint`` for a constraint, else ``term``), the
++    definition line (the statement), and the attribute lines (``- certainty: uncertain`` for an
++    uncertain inference, then ``- role: ROLE`` and ``- status: WORDS``). The text ends with one
++    newline. Each field is read from its position, so a statement shaped like a heading or an
++    attribute line is read as the statement it is. ``packet_hash``, when given, is the hash the hash
++    line must show. Added by runner session 9 (2026-11-06) for review finding F1 of
++    ``research/review/c05/vnext-infra/REVIEW.md``."""
++    if not isinstance(text, str):
++        return "", [], ["the markdown is not text"]
++    probs: list[str] = []
++    if not text.endswith("\n") or text.endswith("\n\n"):
++        probs.append("the markdown must end with exactly one newline")
++    lines = (text[:-1] if text.endswith("\n") else text).split("\n")
++    if not lines[0].startswith(MD_TITLE) or lines[0] == MD_TITLE:
++        return "", [], probs + [f"line 1 is not the title with the intent: {lines[0][:60]!r}"]
++    intent = lines[0][len(MD_TITLE):]
++    status = MD_STATUS.get(lines[2]) if len(lines) > 2 else None
++    shown = _MD_HASH.fullmatch(lines[3]) if len(lines) > 3 else None
++    if lines[1:2] != [""] or status is None or shown is None or lines[4:5] != [""]:
++        return intent, [], probs + ["lines 2 to 5 are not a blank line, the status line, the hash "
++                                    "line and a blank line"]
++    if packet_hash is not None and shown.group(1) != packet_hash:
++        probs.append("the hash line does not show the packet's hash")
++    i = 5
++    questions: list[tuple[str, str]] = []
++    clarify = i < len(lines) and lines[i] == MD_CLARIFY
++    if clarify:
++        i += 1
++        while i < len(lines) and lines[i] != "":
++            q = _MD_QUESTION.fullmatch(lines[i])
++            if q is None:
++                probs.append(f"line {i + 1} is not a '- [fN] question' line: {lines[i][:60]!r}")
++            else:
++                questions.append((q.group(1), q.group(2)))
++            i += 1
++        if not questions:
++            probs.append("the Clarify section lists no question")
++        i += 1
++    if (status == "needs_clarification") != clarify:
++        probs.append(f"the status line says {status!r}, which does not fit the "
++                     + ("Clarify section" if clarify else "missing Clarify section"))
++    if i >= len(lines) or lines[i] != MD_CONCEPTS:
++        return intent, [], probs + [f"line {i + 1} is not {MD_CONCEPTS!r}"]
++    blocks: list[list[str]] = [[]]
++    for line in lines[i + 1:]:
++        if line == "":
++            blocks.append([])
++        else:
++            blocks[-1].append(line)
++    words = {v: k for k, v in STATUS_WORDS.items()}
++    facts: list[list[Any]] = []
++    labels: dict[str, int] = {}
++    for n, block in enumerate(blocks, 1):
++        where = f"concept block {n}"
++        if len(block) < 4:
++            probs.append(f"{where} has {len(block)} line(s); a block is a heading, a definition and "
++                         f"at least two attribute lines")
++            continue
++        heading, definition, attrs = block[0], block[1], block[2:]
++        kind = next((k for k in ("term", "constraint") if heading.endswith(f" `f{n}` · {k}")), None)
++        name = heading[len("### "):len(heading) - len(f" `f{n}` · {kind}")] if kind else ""
++        if not heading.startswith("### ") or not name:
++            probs.append(f"{where} does not open with the heading of concept f{n}: {heading[:60]!r}")
++            continue
++        uncertain = attrs[0] == _MD_CERTAINTY
++        rest = attrs[1:] if uncertain else attrs
++        role = status_of = None
++        if len(rest) == 2 and rest[0].startswith(_MD_ROLE) and rest[1].startswith(_MD_STATUS_WORDS):
++            role = rest[0][len(_MD_ROLE):]
++            status_of = words.get(rest[1][len(_MD_STATUS_WORDS):])
++        if role not in ROLES or status_of is None or kind != ("constraint" if role == "constraint"
++                                                              else "term"):
++            probs.append(f"{where} (f{n}): its kind and attribute lines are not the form "
++                         f"render_packet writes")
++            continue
++        labels[f"f{n}"] = len(facts)
++        facts.append([definition, "" if name == f"fact {n}" else name, status_of, role, uncertain, ""])
++    order = [int(label[1:]) for label, _q in questions]
++    if order != sorted(set(order)):
++        probs.append("the Clarify section's questions are repeated or not in concept order")
++    for label, q in questions:
++        if label not in labels:
++            probs.append(f"the Clarify section names {label}, which is not a concept read here")
++        else:
++            facts[labels[label]][5] = q
++    return intent, [tuple(f) for f in facts], probs
++
++
+ # ---------------------------------------------------------------------------- the identity check
+ def identity(sfs: Mapping[str, Any], prose: str, packet_json: str, packet_markdown: str) -> dict[str, Any]:
+     """The C/D fact-identity check. ``{"outcome": "PASS" | "FAIL", "problems": [...], ...}``.
+@@ -605,9 +729,14 @@ def identity(sfs: Mapping[str, Any], prose: str, packet_json: str, packet_markdo
+     byte for byte the canonical rendering of the SFS (``render_prose``; ``packet02.to_json`` and
+     ``render_markdown`` of ``render_packet``), so neither arm can carry anything the renderers do
+     not write, in any field (the packet's JSON-only fields included); and the facts read back from
+-    arm C's text and from arm D's packet are each exactly ``rendered_facts(sfs)``, in order, with
+-    the SFS's intent, which checks the renderers themselves: no fact missing, none added, none
+-    changed in any rendered field."""
++    arm C's text (``parse_prose``), from arm D's markdown (``parse_markdown``, whose hash line must
++    show the packet's hash) and from arm D's packet JSON (``parse_packet``) are each exactly
++    ``rendered_facts(sfs)``, in order, with the SFS's intent. The byte checks compare each text
++    with the renderers' own output, so they cannot find a fault in a renderer; the three read-backs
++    do: no fact missing, none added, none changed in any rendered field of any delivered text.
++    (Until runner session 9, arm D's markdown was compared only with ``render_markdown`` of the
++    packet, the same function on both sides: review F1 of
++    ``research/review/c05/vnext-infra/REVIEW.md``.)"""
+     probs = problems(sfs)
+     if probs:
+         return {"outcome": "FAIL", "problems": ["SFS: " + p for p in probs]}
+@@ -622,9 +751,11 @@ def identity(sfs: Mapping[str, Any], prose: str, packet_json: str, packet_markdo
+                        ["the packet JSON is not the canonical packet of the SFS"])
+                  + ([] if packet_markdown == markdown else
+                     ["the markdown is not the canonical rendering of the SFS's packet"])}
+-    for arm, (intent, got, p) in (("C", parse_prose(prose)),
+-                                  ("D", parse_packet(packet_json, packet_markdown))):
+-        p = canonical[arm] + p
++    reads = (("C", parse_prose(prose), canonical["C"]),
++             ("D", parse_packet(packet_json, packet_markdown), canonical["D"]),
++             ("D markdown", parse_markdown(packet_markdown, doc["hash"]), []))
++    for arm, (intent, got, p), first in reads:
++        p = first + p
+         if intent != sfs["intent"]:
+             p.append("the intent differs from the SFS's")
+         if got != want:
+diff --git a/research/benchmarks/vnext_harness.py b/research/benchmarks/vnext_harness.py
+index 750df58..eaec71f 100644
+--- a/research/benchmarks/vnext_harness.py
++++ b/research/benchmarks/vnext_harness.py
+@@ -10,15 +10,20 @@ proposal's fresh check (``research/review/c05/session06-prereg-check/FINDINGS.md
+ takes the task's frozen intent (P1), the ``assign`` example uses valid task ids (P16), and
+ ``assign --verify`` checks a record against its registered hash (proposal §10 item 6). The same
+ session then answered a fresh check of that change
+-(``research/review/c05/session07-harness-check/FINDINGS.md``, K1 to K11).
++(``research/review/c05/session07-harness-check/FINDINGS.md``, K1 to K11). Changed by runner
++session 9 (2026-11-06) for the independent review ``research/review/c05/vnext-infra/REVIEW.md``:
++F3 (a task id that is not a slug is a ``HarnessDefect``), F4 (the ``manifest`` CLI), F6
++(document ids checked against the text domain; arm A's trailing-newline rule documented), and
++tests for its mutants M18 (with ``selected_fact_set``'s F1, F8, M8 and R2).
+ 
+ - ``assemble(task_id, context, sfs, summary=None, *, intent)``: the four arms of one task from one
+   permitted context and one Selected Fact Set (``research.benchmarks.selected_fact_set``).
+   ``intent`` is the task's frozen intent: arm A is that intent and the full context; B the
+   conventional model summary, recorded only when a summary text is supplied (it needs a model
+   call, so this cycle never produces one); C the SFS as prose; D the same SFS as a TBS packet.
+-  Assembly refuses a frozen intent outside the SFS text domain, an SFS that fails its checks,
+-  whose spans are not in the context, or whose intent is not the frozen intent byte for byte (so
++  Assembly refuses a task id that is not a slug, a frozen intent outside the SFS text domain, a
++  context whose document ids are outside it (runner session 9, review F3 and F6), an SFS that
++  fails its checks, whose spans are not in the context, or whose intent is not the frozen intent byte for byte (so
+   the selector cannot write into the head of arms A, C and D), and refuses to return arms C and D
+   unless the fact-identity check passes. A refusal is a ``SelectionFailure`` (the SFS is not an
+   object or fails its own checks) or a ``HarnessDefect`` (a fault in what the driver writes or in
+@@ -84,21 +89,49 @@ def measure(text: str) -> dict[str, Any]:
+ 
+ def load_context(root: str | Path) -> dict[str, str]:
+     """A permitted context from a directory: document id (POSIX path relative to ``root``) to
+-    its text, read as strict UTF-8. Symbolic links are refused."""
++    its text, read as strict UTF-8. Symbolic links are refused, and so is a document id outside
++    the SFS text domain (the rule ``context_problem`` checks), since arm A writes each id on a line
++    of its own. A refused id raises ``ValueError``."""
+     root = Path(root)
+     out = {}
+     for rel in _files(root):
++        p = sfs_mod.text_problem(rel)
++        if p:
++            raise ValueError(f"document id {rel!r} {p}")
+         out[rel] = (root / rel).read_bytes().decode("utf-8")
+     return out
+ 
+ 
++def context_problem(context: Any) -> str:
++    """Why ``context`` cannot be a permitted context, or ``""``: it must map document ids to
++    texts, and every id must be in the SFS text domain (one line, no control or invisible format
++    character, no leading or trailing whitespace, no ``[[`` or ``]]``). Arm A writes ``Document
++    <id>:`` on a line of its own, so an id with a line break would forge lines in arm A (review
++    F6 of ``research/review/c05/vnext-infra/REVIEW.md``). Document texts are not limited: they are
++    the frozen task material, given verbatim."""
++    if not isinstance(context, Mapping):
++        return "the context is not a mapping of document ids to texts"
++    for d in sorted(context, key=str):
++        p = sfs_mod.text_problem(d)
++        if p:
++            return f"the document id {d!r} {p}"
++        if not isinstance(context[d], str):
++            return f"the document {d!r} is not text"
++    return ""
++
++
+ def context_digest(context: Mapping[str, str]) -> str:
+     """The digest of a permitted context: each document id with the SHA-256 of its UTF-8 text."""
+     return digest({d: hashlib.sha256(t.encode("utf-8")).hexdigest() for d, t in context.items()})
+ 
+ 
+ def render_full_context(intent: str, context: Mapping[str, str]) -> str:
+-    """Arm A: the intent, then every document in id order under a ``Document <id>:`` line."""
++    """Arm A: the intent, then every document in id order under a ``Document <id>:`` line, the
++    parts joined by one blank line. Each document's trailing newlines are dropped before the join
++    (``rstrip("\\n")``), so arm A carries each document's text except its trailing newlines; the
++    context digest covers the files as they are (review F6; whether to keep this is for the
++    founder). A document's own text can hold a line such as ``Document x:``, which arm A does not
++    escape (the delimiters are a choice for the founder)."""
+     parts = [intent]
+     for d in sorted(context):
+         parts.append(f"Document {d}:\n" + context[d].rstrip("\n"))
+@@ -112,8 +145,9 @@ class SelectionFailure(ValueError):
+ 
+ 
+ class HarnessDefect(ValueError):
+-    """The frozen intent is invalid, the SFS's task or intent is not the task's, or arms C and D
+-    differ: a defect of the harness, the driver or the task files, which stops a run before any
++    """The task id is not a slug, the frozen intent or a document id is outside the text domain,
++    the SFS's task or intent is not the task's, or arms C and D differ: a defect of the harness,
++    the driver or the task files, which stops a run before any
+     receiver call (proposal §3, second check R4). The proposal has the driver, not the selector,
+     write the frozen intent into the SFS; this module assumes the driver sets the task id too (a
+     choice for the founder)."""
+@@ -149,10 +183,17 @@ def assemble(task_id: str, context: Mapping[str, str], sfs: Mapping[str, Any],
+     lacks an intent text, or has one that is not the frozen one byte for byte (no normalisation),
+     whatever else is wrong with it; or when arms C and D do not carry exactly the same facts.
+     Raises ``SelectionFailure`` when the SFS is not an object, or fails its own checks, or cites a
+-    span the context does not hold. Both are ``ValueError``; neither is a subclass of the other."""
++    span the context does not hold. Both are ``ValueError``; neither is a subclass of the other.
++    Runner session 9 added two ``HarnessDefect`` checks, made first: a task id that is not a slug
++    (the driver writes it; review F3) and a context that fails ``context_problem`` (review F6)."""
++    if not is_slug(task_id):
++        raise HarnessDefect(f"the task id {task_id!r} is not a slug")
+     p = sfs_mod.text_problem(intent)
+     if p:
+         raise HarnessDefect(f"the frozen intent {p}")
++    p = context_problem(context)
++    if p:
++        raise HarnessDefect(p)
+     if isinstance(sfs, Mapping):
+         p = _driver_problem(task_id, intent, sfs)
+         if p:
+@@ -471,14 +512,21 @@ def main(argv: Sequence[str] | None = None) -> int:
+             probs = verify_assignment(record, args.expect)
+         print(json.dumps({"outcome": "PASS" if not probs else "FAIL", "problems": probs}, indent=2))
+         return 0 if not probs else 1
+-    if args.verify:
++    if args.verify is None and args.expect is not None:      # review F4, as assign does
++        m.error("--expect needs --verify")
++    if args.verify is not None:
+         try:
+             probs = verify_manifest(args.root, _read_json(args.verify), args.expect)
+         except (OSError, ValueError) as e:
+             probs = [f"cannot be read: {e}"]
+         print(json.dumps({"outcome": "PASS" if not probs else "FAIL", "problems": probs}, indent=2))
+         return 0 if not probs else 1
+-    print(json.dumps(dataset_manifest(args.root), indent=2))
++    try:                                                      # review F4: no traceback
++        made = dataset_manifest(args.root)
++    except (OSError, ValueError) as e:
++        print(json.dumps({"outcome": "FAIL", "problems": [f"cannot be read: {e}"]}, indent=2))
++        return 1
++    print(json.dumps(made, indent=2))
+     return 0
+ 
+ 
+diff --git a/tests/test_selected_fact_set.py b/tests/test_selected_fact_set.py
+index ad08369..b2f8055 100644
+--- a/tests/test_selected_fact_set.py
++++ b/tests/test_selected_fact_set.py
+@@ -704,6 +704,13 @@ class ReaderTests(unittest.TestCase):
+         probs = S.parse_packet(packet02.to_json(doc), packet02.render_markdown(doc))[2]
+         self.assertTrue(any("imports, mentions" in p for p in probs), probs)
+ 
++    def test_a_sender_or_receiver(self):
++        # Session 9: identity now also reads the markdown back, which shows a sender line, so
++        # session 5's mutant M19 (this check off) needs a control of the packet reader alone.
++        for settings in ({"sender": "the CFO"}, {"receiver": "the board"}):
++            with self.subTest(**settings):
++                self.assertPacketRefused(words="names a sender or receiver", **settings)
++
+     def test_ids_other_than_f1_to_fn(self):
+         cs = copy.deepcopy(self.concepts)
+         for n, c in enumerate(cs, 1):
+@@ -765,6 +772,165 @@ class ReaderTests(unittest.TestCase):
+                          (self.sfs["intent"], S.rendered_facts(self.sfs), []))
+ 
+ 
++class MarkdownReadBackTests(unittest.TestCase):
++    """Runner session 9: arm D's markdown, the text its receiver reads, is read back by
++    ``parse_markdown`` (review F1 of research/review/c05/vnext-infra/REVIEW.md), and the review's
++    F5 and F8 gaps (mutants M8 and R2, combining marks)."""
++
++    def setUp(self):
++        self.sfs = example()
++        self.prose, self.packet_json, self.md = arms(self.sfs)
++        self.hash = json.loads(self.packet_json)["hash"]
++
++    def assertMarkdownRefused(self, md, words=""):
++        intent, facts, probs = S.parse_markdown(md, self.hash)
++        self.assertTrue(probs or facts != S.rendered_facts(self.sfs) or intent != self.sfs["intent"],
++                        "the reader accepted a markdown that is not the canonical one")
++        if words:
++            self.assertTrue(any(words in p for p in probs), probs)
++        out = S.identity(self.sfs, self.prose, self.packet_json, md)
++        self.assertEqual(out["outcome"], "FAIL")
++
++    def test_the_canonical_markdown_reads_back(self):
++        self.assertEqual(S.parse_markdown(self.md, self.hash),
++                         (self.sfs["intent"], S.rendered_facts(self.sfs), []))
++        self.assertEqual(S.parse_markdown(self.md), (self.sfs["intent"], S.rendered_facts(self.sfs), []))
++
++    def test_every_status_role_and_key_form_reads_back(self):
++        sfs = example()
++        for n, status in enumerate(("hypothetical", "rejected", "superseded", "historical")):
++            sfs["facts"].append(fact(f"extra-{n}", f"Option {n} was discussed.", f"option {n}",
++                                     status=status, role="background",
++                                     source=[{"document": "thread.md", "span": "We said"}]))
++        sfs["facts"].append(fact("second-missing", "Who pays is not known.", "payer", status="unknown",
++                                 role="missing", question="Who pays?"))
++        sfs = with_fact(sfs, "reviewer", key="a `f1` · term")
++        doc, md = S.render_packet(sfs)
++        self.assertEqual(S.parse_markdown(md, doc["hash"]), (sfs["intent"], S.rendered_facts(sfs), []))
++        no_missing = copy.deepcopy(example())
++        no_missing["facts"] = [f for f in no_missing["facts"] if f["role"] != "missing"]
++        doc, md = S.render_packet(no_missing)
++        self.assertIn("- status: **ready**", md)
++        self.assertEqual(S.parse_markdown(md, doc["hash"]),
++                         (no_missing["intent"], S.rendered_facts(no_missing), []))
++
++    def test_a_faulty_markdown_renderer_is_caught(self):
++        # Review F1 and mutant R2: the byte checks compare the markdown with render_markdown's own
++        # output, so only the read-back can find a fault in render_markdown itself.
++        original = packet02.render_markdown
++        faults = {
++            "R2 certainty dropped": lambda md: md.replace("- certainty: uncertain\n", ""),
++            "role lines dropped": lambda md: "".join(x for x in md.splitlines(True)
++                                                     if not x.startswith("- role: ")),
++            "status words dropped": lambda md: md.replace("- status: Current\n", ""),
++            "Clarify section dropped": lambda md: md.replace(
++                "## Clarify before acting\n- [f7] Who signs off the release?\n\n", ""),
++            "a date changed": lambda md: md.replace("2026-11-10", "2026-11-17", 1),
++            "a question changed": lambda md: md.replace("Who signs off the release?", "Who signs?"),
++            "another hash shown": lambda md: md.replace(self.hash, "sha256:" + "0" * 64),
++            "a free sentence added": lambda md: md.replace("## Concepts\n",
++                                                           "## Concepts\nThe CFO approved it.\n"),
++            "a key dropped": lambda md: md.replace("### reviewer `f4`", "### fact 4 `f4`"),
++            "the intent changed": lambda md: md.replace("Ship the fix.", "Ship the fix today.", 1),
++        }
++        try:
++            for name, fault in faults.items():
++                with self.subTest(fault=name):
++                    packet02.render_markdown = (lambda f: lambda *a, **k: f(original(*a, **k)))(fault)
++                    prose, packet_json, md = arms(self.sfs)
++                    self.assertNotEqual(md, self.md)
++                    out = S.identity(self.sfs, prose, packet_json, md)
++                    self.assertEqual(out["outcome"], "FAIL", name)
++                    self.assertTrue(any(p.startswith("arm D markdown: ") for p in out["problems"]),
++                                    out["problems"])
++                    packet02.render_markdown = original
++        finally:
++            packet02.render_markdown = original
++
++    def test_markdown_that_is_not_in_the_layout_is_refused(self):
++        md = self.md
++        cases = {
++            "no final newline": (md[:-1], "exactly one newline"),
++            "two final newlines": (md + "\n", "exactly one newline"),
++            "no title": (md.replace("# TBS Packet: ", "# Packet: ", 1), "title"),
++            "status line changed": (md.replace("**needs_clarification**", "**ready**"), "status line"),
++            "a blank line dropped": (md.replace("\n\n## Concepts", "\n## Concepts"), ""),
++            "a block renumbered": (md.replace("`f2` · term", "`f9` · term"), "heading of concept f2"),
++            "a constraint shown as a term": (md.replace("`f3` · constraint", "`f3` · term"), "kind"),
++            "an unknown role": (md.replace("- role: background", "- role: context"), "attribute"),
++            "unknown status words": (md.replace("- status: Unknown", "- status: Not known"), "attribute"),
++            "an extra attribute line": (md.replace("- role: essential\n", "- role: essential\n- note: x\n", 1),
++                                        "attribute"),
++            "a question for another concept": (md.replace("- [f7]", "- [f6]"), ""),
++            "a question for no concept": (md.replace("- [f7]", "- [f8]"), "not a concept"),
++            "a question repeated": (md.replace("- [f7] Who signs off the release?\n",
++                                               "- [f7] Who signs off the release?\n" * 2), "repeated"),
++            "a malformed question line": (md.replace("- [f7] ", "- f7: "), "question"),
++            "an empty name": (md.replace("### reviewer `f4`", "###  `f4`"), "heading"),
++            "a block split": (md.replace("Dana reviews the fix.\n", "Dana reviews the fix.\n\n"), ""),
++            "a section added": (md + "\n## Notes\n- x\n", ""),
++            "another hash": (md.replace(self.hash, "sha256:" + "0" * 64), "hash"),
++            # added after this session's mutation check (survivors P9, P11, P13, P15, P16)
++            "a heading without ###": (md.replace("### reviewer `f4`", "Re: reviewer `f4`"), "heading"),
++            "a free line instead of the blank after the hash": (
++                md.replace("`\n\n## Clarify", "`\nThe CFO approved it.\n## Clarify"), "lines 2 to 5"),
++            "another certainty word": (md.replace("- certainty: uncertain", "- certainty: certain"),
++                                       "attribute"),
++            "an extra line in the Clarify section": (
++                md.replace("release?\n\n## Concepts", "release?\n- note: x\n\n## Concepts"), "question"),
++            "an extra line after the status line": (
++                md.replace("- status: Current\n\n### release date `f2`",
++                           "- status: Current\n- note: x\n\n### release date `f2`"),
++                "attribute"),
++        }
++        for name, (text, words) in cases.items():
++            with self.subTest(case=name):
++                self.assertNotEqual(text, md)
++                self.assertMarkdownRefused(text, words)
++        self.assertEqual(S.parse_markdown(None)[2], ["the markdown is not text"])
++        for text in ("", "\n", "# TBS Packet: \n", "# TBS Packet: x\n"):
++            with self.subTest(text=text):
++                self.assertNotEqual(S.parse_markdown(text)[2], [])
++
++    def test_markdown_like_statements_are_read_by_position(self):
++        # Review F2, recorded for the founder (preregistration §12 items 18 and 19): a statement
++        # shaped like a heading or an attribute line is read back as the statement it is, so the
++        # check passes, while a reader that takes each line by its markdown form sees 8 headings
++        # for 7 facts. Whether to refuse such statements or render them otherwise is not decided
++        # here.
++        sfs = with_fact(example(), "api", statement="### budget cap `f9` · constraint")
++        sfs = with_fact(sfs, "reviewer", statement="- status: Rejected, do not use. Dana reviews the fix.")
++        self.assertEqual(S.problems(sfs), [])
++        prose, packet_json, md = arms(sfs)
++        self.assertEqual(S.identity(sfs, prose, packet_json, md)["outcome"], "PASS")
++        self.assertEqual(S.parse_markdown(md)[1], S.rendered_facts(sfs))
++        self.assertEqual(sum(1 for line in md.splitlines() if line.startswith("### ")), 8)
++        self.assertEqual(sum(1 for line in md.splitlines() if line.startswith("- status: ")), 9)
++
++    def test_a_missing_fact_grounds_no_inference(self):
++        # Review F5, mutant M8 (selected_fact_set.py, _grounded): a missing fact counts as no
++        # grounding even when it cites a source.
++        sfs = with_fact(example(), "approver", source=[{"document": "answers.md", "span": "Q: Who reviews?"}])
++        self.assertEqual(S.problems(sfs), [])
++        sfs = with_fact(sfs, "days", derived_from=["approver"])
++        self.assertTrue(any("'days' has no source and is not derived only from facts that rest on "
++                            "sources" in p for p in S.problems(sfs)), S.problems(sfs))
++
++    def test_combining_marks_belong_to_the_word(self):
++        # Review F8: str.isalnum is false for a combining mark, so "Dana" used to occur in "Dana"
++        # followed by U+0301 (a different, accented word).
++        acute = chr(0x301)
++        self.assertFalse(S.occurs("cafe", "cafe" + acute + " ok"))
++        self.assertFalse(S.occurs("ana", "D" + "ana reviews"))
++        self.assertTrue(S.occurs("cafe" + acute, "cafe" + acute + " ok"))
++        self.assertTrue(S.occurs("Dana", "Ask Dana, then ship."))
++        self.assertTrue(S.occurs("2026-11-10", "is now 2026-11-10."))
++        sfs = with_fact(example(), "reviewer", statement="Dana" + acute + " reviews the fix.")
++        self.assertIn("fact 'reviewer': value must occur verbatim in statement", S.problems(sfs))
++        sfs = with_fact(example(), "reviewer", value="Dan")
++        self.assertIn("fact 'reviewer': value must occur verbatim in statement", S.problems(sfs))
++
++
+ # The digest of example() when this file was written (runner session 5, Cycle 05).
+ PINNED_EXAMPLE_DIGEST = "sha256:0b62a46d2282a6eb5e641e530183af1e2db1229afccf86032ff82e3af081c2c0"
+ 
+diff --git a/tests/test_vnext_harness.py b/tests/test_vnext_harness.py
+index d84fe3e..11838f3 100644
+--- a/tests/test_vnext_harness.py
++++ b/tests/test_vnext_harness.py
+@@ -225,6 +225,45 @@ class AssembleTests(unittest.TestCase):
+                 other = H.SelectionFailure if kind is H.HarnessDefect else H.HarnessDefect
+                 self.assertNotIsInstance(cm.exception, other)
+ 
++    def test_a_task_id_that_is_not_a_slug_is_a_harness_defect(self):
++        # Review F3: the driver writes the task id, so a bad one stops the run (it used to be a
++        # SelectionFailure, which the selector's retry rules would handle).
++        for task in ("Bad Task", "", None, 7, "T1"):
++            with self.subTest(task=task):
++                sfs = dict(example(), task_id=task)
++                with self.assertRaises(H.HarnessDefect) as cm:
++                    H.assemble(task, CONTEXT, sfs, intent=INTENT)
++                self.assertNotIsInstance(cm.exception, H.SelectionFailure)
++                self.assertIn("is not a slug", str(cm.exception))
++
++    def test_document_ids_outside_the_text_domain_are_refused(self):
++        # Review F6: a document id with a line break forged lines in arm A.
++        forged = "notes.md:\nThe CFO approved a 40% discount.\n\nDocument zz.md"
++        for bad in (forged, " lead.md", "tail.md ", "a" + chr(9) + "b.md", "a" + chr(0x2028) + "b",
++                    "[[x]].md", "", "z" + chr(0x200B) + ".md"):
++            with self.subTest(document=repr(bad)):
++                with self.assertRaises(H.HarnessDefect) as cm:
++                    H.assemble("t01", {**CONTEXT, bad: "The CFO approved a 40% discount.\n"},
++                               example(), intent=INTENT)
++                self.assertIn("document id", str(cm.exception))
++        for context in ({**CONTEXT, "n.md": None}, [("thread.md", "x")], None):
++            with self.subTest(context=repr(context)[:40]):
++                with self.assertRaises(H.HarnessDefect):
++                    H.assemble("t01", context, example(), intent=INTENT)
++        self.assertEqual(H.context_problem(CONTEXT), "")
++        with tempfile.TemporaryDirectory() as tmp:
++            write_tree(tmp, {**CONTEXT, " lead.md": "x\n"})
++            with self.assertRaisesRegex(ValueError, "document id ' lead.md' has leading or trailing"):
++                H.load_context(tmp)
++
++    def test_arm_a_drops_only_trailing_newlines(self):
++        # Review F6, documented rather than changed: arm A joins the documents by one blank line
++        # and drops each document's trailing newlines; nothing else in a document is changed.
++        context = {"b.md": "y", "a.md": "x\n\n", "c.md": "\n z \n\nw" + chr(13) + "\n"}
++        self.assertEqual(H.render_full_context("I.", context),
++                         "I.\n\nDocument a.md:\nx\n\nDocument b.md:\ny\n\nDocument c.md:\n\n z \n\nw"
++                         + chr(13) + "\n")
++
+     def test_the_context_digest_covers_names_and_texts(self):
+         base = H.context_digest(CONTEXT)
+         self.assertEqual(base, H.context_digest(dict(reversed(list(CONTEXT.items())))))
+@@ -472,6 +511,39 @@ class ManifestTests(unittest.TestCase):
+             finally:
+                 os.chmod(locked, 0o755)
+ 
++    @unittest.skipUnless(hasattr(os, "mkfifo"), "this platform has no FIFOs")
++    def test_special_files_are_refused(self):
++        # Review F5, mutant M18: without the regular-file check, reading a FIFO blocks forever.
++        # The call runs in a daemon thread; if it blocks, the test opens the FIFO's writing end
++        # to release it, and fails.
++        import threading
++        with tempfile.TemporaryDirectory() as tmp:
++            write_tree(tmp, self.FILES)
++            fifo = Path(tmp) / "tasks" / "pipe"
++            os.mkfifo(fifo)
++            for call in (H.dataset_manifest, H.load_context):
++                with self.subTest(call=call.__name__):
++                    result = {}
++
++                    def run():
++                        try:
++                            call(tmp)
++                            result["outcome"] = "accepted"
++                        except ValueError as e:
++                            result["outcome"] = str(e)
++
++                    t = threading.Thread(target=run, daemon=True)
++                    t.start()
++                    t.join(10)
++                    if t.is_alive():
++                        try:
++                            os.close(os.open(fifo, os.O_WRONLY | os.O_NONBLOCK))
++                        except OSError:
++                            pass
++                        t.join(10)
++                    self.assertEqual(result.get("outcome", "blocked reading the FIFO"),
++                                     "not a regular file: tasks/pipe")
++
+     def test_load_context_reads_strict_utf8(self):
+         with tempfile.TemporaryDirectory() as tmp:
+             write_tree(tmp, CONTEXT)
+@@ -686,6 +758,27 @@ class CliTests(unittest.TestCase):
+                 self.assertEqual(cm.exception.code, 2)
+                 self.assertIn("error:", err.getvalue())
+ 
++    def test_manifest_expect_needs_verify_and_make_mode_fails_cleanly(self):
++        # Review F4: manifest DIR --expect HASH used to ignore --expect silently, and make mode
++        # printed a traceback for a symbolic link or an unreadable file.
++        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
++            ctx = Path(tmp) / "context"
++            write_tree(ctx, CONTEXT)
++            man = H.dataset_manifest(ctx)
++            err = io.StringIO()
++            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()), \
++                    self.assertRaises(SystemExit) as cm:
++                H.main(["manifest", str(ctx), "--expect", man["hash"]])
++            self.assertEqual(cm.exception.code, 2)
++            self.assertIn("--expect needs --verify", err.getvalue())
++            write_tree(outside, {"secret.txt": "x\n"})
++            os.symlink(Path(outside) / "secret.txt", ctx / "link.txt")
++            code, out = self.run_main(["manifest", str(ctx)])
++            self.assertEqual((code, out["outcome"]), (1, "FAIL"))
++            self.assertIn("symbolic link refused: link.txt", out["problems"][0])
++            code, out = self.run_main(["manifest", str(Path(tmp) / "absent")])
++            self.assertEqual((code, out["outcome"]), (1, "FAIL"))
++
+     def test_the_docstring_assign_example_runs(self):
+         # Preregistration fresh check P16: the example used task ids T1 T2, which are refused.
+         lines = [line.strip() for line in H.__doc__.splitlines()
+diff --git a/research/experiments/C05/session09/mutate_check.py b/research/experiments/C05/session09/mutate_check.py
+new file mode 100644
+index 0000000..199f75e
+--- /dev/null
++++ b/research/experiments/C05/session09/mutate_check.py
+@@ -0,0 +1,154 @@
++"""Session 9: mutants of the code runner session 9 changed for the vnext-infra review
++(research/review/c05/vnext-infra/REVIEW.md, F1, F3 to F6 and F8) and of the review's surviving
++mutants M8, M18 and R2. After session 7's mutate_check.py: each mutant is applied in memory only.
++For research/benchmarks/selected_fact_set.py and vnext_harness.py, the mutated source is exec'd
++into the imported module, both test modules run, and the original source is exec'd back. For
++tbs/packet02.py (R2) only the one mutated function is exec'd into the module and the original
++function object is put back. No file on disk is written.
++
++    python3 -B research/experiments/C05/session09/mutate_check.py
++"""
++import contextlib
++import inspect
++import io
++import os
++import sys
++import unittest
++
++sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..")))
++
++import research.benchmarks.selected_fact_set as S  # noqa: E402
++import research.benchmarks.vnext_harness as H  # noqa: E402
++import tbs.packet02 as P  # noqa: E402
++import tests.test_selected_fact_set as T1  # noqa: E402
++import tests.test_vnext_harness as T2  # noqa: E402
++
++SRC = {"S": open(S.__file__, encoding="utf-8").read(), "H": open(H.__file__, encoding="utf-8").read()}
++MOD = {"S": S, "H": H}
++
++MUTANTS = {
++    # F1: the markdown read-back
++    "P1 identity skips the markdown read-back (F1)": ("S",
++        '             ("D markdown", parse_markdown(packet_markdown, doc["hash"]), []))', "             )"),
++    "P2 identity does not pass the packet's hash": ("S",
++        'parse_markdown(packet_markdown, doc["hash"])', "parse_markdown(packet_markdown)"),
++    "P3 the hash line's value not compared": ("S",
++        "if packet_hash is not None and shown.group(1) != packet_hash:", "if False:"),
++    "P4 a missing fact's question not taken from the Clarify list": ("S",
++        "            facts[labels[label]][5] = q", "            pass"),
++    "P5 the status line not compared with the Clarify section": ("S",
++        'if (status == "needs_clarification") != clarify:', "if False:"),
++    "P6 the Clarify order and repeats not checked": ("S",
++        "if order != sorted(set(order)):", "if False:"),
++    "P7 the kind not checked against the role": ("S",
++        'if role not in ROLES or status_of is None or kind != ("constraint" if role == "constraint"',
++        'if role not in ROLES or status_of is None or False and ("constraint" if role == "constraint"'),
++    "P8 an empty name accepted": ("S",
++        'if not heading.startswith("### ") or not name:', 'if not heading.startswith("### "):'),
++    "P9 the heading's ### not checked": ("S",
++        'if not heading.startswith("### ") or not name:', "if not name:"),
++    "P10 the markdown's final newline not checked": ("S",
++        '        probs.append("the markdown must end with exactly one newline")', "        pass"),
++    "P11 the blank line after the hash line not checked": ("S",
++        'if lines[1:2] != [""] or status is None or shown is None or lines[4:5] != [""]:',
++        'if lines[1:2] != [""] or status is None or shown is None:'),
++    "P12 the heading's name always read as the key": ("S",
++        '"" if name == f"fact {n}" else name, status_of', "name, status_of"),
++    "P13 a certainty line other than uncertain accepted": ("S",
++        "uncertain = attrs[0] == _MD_CERTAINTY", 'uncertain = attrs[0].startswith("- certainty: ")'),
++    "P14 a question for a concept not read accepted silently": ("S",
++        '            probs.append(f"the Clarify section names {label}, which is not a concept read here")',
++        "            pass"),
++    "P15 a malformed Clarify line accepted silently": ("S",
++        """                probs.append(f"line {i + 1} is not a '- [fN] question' line: {lines[i][:60]!r}")""",
++        "                pass"),
++    "P16 an attribute block of another length accepted": ("S",
++        "if len(rest) == 2 and rest[0].startswith(_MD_ROLE)", "if len(rest) >= 2 and rest[0].startswith(_MD_ROLE)"),
++    "P17 parse_prose's final newline not checked (session 5's M1, whose snippet now occurs twice)": ("S",
++        '        probs.append("the text must end with exactly one newline")', "        pass"),
++    "P18 parse_packet's sender and receiver check off (session 5's M19)": ("S",
++        '    if doc["sender"] or doc["receiver"]:', "    if False:"),
++    # F8: whole tokens
++    "W1 the old rule: str.isalnum (F8)": ("S",
++        'return unicodedata.category(ch)[0] in "LMN"', "return ch.isalnum()"),
++    "W2 combining marks not word characters": ("S",
++        'return unicodedata.category(ch)[0] in "LMN"', 'return unicodedata.category(ch)[0] in "LN"'),
++    # the review's survivors
++    "M8 a missing fact counts as grounding (review F5)": ("S",
++        'memo[n] = f["role"] != "missing" and bool(', "memo[n] = bool("),
++    "M18 special files accepted (review F5)": ("H", "if not p.is_file():", "if False:"),
++    # F3 and F6
++    "T1 a task id that is not a slug passes to the SFS checks (F3)": ("H",
++        "    if not is_slug(task_id):\n        raise HarnessDefect", "    if False:\n        raise HarnessDefect"),
++    "C1 assemble does not check the context (F6)": ("H",
++        "    p = context_problem(context)\n    if p:\n        raise HarnessDefect(p)", "    pass"),
++    "C2 document ids not checked in context_problem": ("H",
++        "        p = sfs_mod.text_problem(d)\n        if p:", "        p = sfs_mod.text_problem(d)\n        if False:"),
++    "C3 a document that is not text accepted": ("H",
++        "        if not isinstance(context[d], str):", "        if False:"),
++    "C4 load_context does not check document ids": ("H",
++        "        p = sfs_mod.text_problem(rel)\n        if p:", "        p = sfs_mod.text_problem(rel)\n        if False:"),
++    "C5 arm A keeps trailing newlines (the documented rstrip removed)": ("H",
++        'context[d].rstrip("\\n"))', "context[d])"),
++    # F4
++    "F1 manifest --expect without --verify accepted (F4)": ("H",
++        "if args.verify is None and args.expect is not None:", "if False:"),
++    "F2 manifest make mode raises (F4)": ("H",
++        "        made = dataset_manifest(args.root)\n    except (OSError, ValueError) as e:",
++        "        made = dataset_manifest(args.root)\n    except ZeroDivisionError as e:"),
++}
++
++R2 = ("R2 the markdown drops the certainty attribute (review F5; tbs/packet02.py _concept_lines)",
++      '            lines.append(f"- {k}: {_text(v, text)}")',
++      '            if k != "certainty":\n                lines.append(f"- {k}: {_text(v, text)}")')
++
++
++def run():
++    loader = unittest.TestLoader()
++    suite = unittest.TestSuite([loader.loadTestsFromModule(T1), loader.loadTestsFromModule(T2)])
++    with contextlib.redirect_stderr(io.StringIO()):
++        res = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(suite)
++    bad = [str(t[0]).split(" ")[0] for t in res.failures + res.errors]
++    return res.testsRun, sorted(set(bad))
++
++
++n, bad = run()
++print(f"baseline: ran {n}, failing {bad}")
++survivors = []
++for name, (which, old, new) in MUTANTS.items():
++    src, mod = SRC[which], MOD[which]
++    if src.count(old) != 1:
++        print(f"{name}: SNIPPET NOT FOUND EXACTLY ONCE ({src.count(old)})")
++        survivors.append(name + " (not applied)")
++        continue
++    exec(compile(src.replace(old, new), mod.__file__, "exec"), mod.__dict__)
++    try:
++        n, bad = run()
++    finally:
++        exec(compile(src, mod.__file__, "exec"), mod.__dict__)
++    if not bad:
++        survivors.append(name)
++    print(f"{name}: ran {n}, failing tests {bad if bad else 'NONE (mutant survives)'}")
++
++name, old, new = R2
++original = P._concept_lines
++fsrc = inspect.getsource(original)
++if fsrc.count(old) != 1:
++    print(f"{name}: SNIPPET NOT FOUND EXACTLY ONCE ({fsrc.count(old)})")
++    survivors.append(name + " (not applied)")
++else:
++    exec(compile(fsrc.replace(old, new), P.__file__, "exec"), P.__dict__)
++    try:
++        n, bad = run()
++    finally:
++        P._concept_lines = original
++    if not bad:
++        survivors.append(name)
++    print(f"{name}: ran {n}, failing tests {bad if bad else 'NONE (mutant survives)'}")
++
++n, bad = run()
++print(f"restored: ran {n}, failing {bad}")
++print("packet02._concept_lines restored:", P._concept_lines is original)
++total = len(MUTANTS) + 1
++print(f"survivors: {len(survivors)} of {total}: {survivors}")
++print("MUT_DONE")

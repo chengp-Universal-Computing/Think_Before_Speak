@@ -1,0 +1,24 @@
+== A. Each pre-launch finding: severity in the review vs the report, and where the report states a disposition
+F1: review line 20 severity medium; report row line 95 severity medium; report lines naming F1: [1, 3, 7, 20, 30, 31, 86, 87, 95, 105, 123]; lines that name 'finding F1' with a disposition word: [123]
+F2: review line 22 severity medium; report row line 96 severity medium; report lines naming F2: [96, 101, 120, 127]; lines that name 'finding F2' with a disposition word: []
+F3: review line 24 severity low; report row line 97 severity low; report lines naming F3: [97]; lines that name 'finding F3' with a disposition word: []
+F4: review line 26 severity low; report row line 98 severity low; report lines naming F4: [98]; lines that name 'finding F4' with a disposition word: []
+F5: review line 28 severity low; report row line 99 severity low; report lines naming F5: [95, 99, 123]; lines that name 'finding F5' with a disposition word: []
+section 9 items: ['1. **The frozen P1 property (finding F2).** Keep P1 as froze', '2. **The raw-text limit (finding F1, REV-0006 F5).** Accept ', '3. **Evidence still missing:** a held-back batch for 0.3 wri', '4. **Whether a values rendering should be promoted at all** ']
+
+== B. F4's docstring wording is still in the frozen candidate
+render02_values_0_3.py:45: character) stands raw inside a token, so none can reorder or hide part of a key or value written
+
+== C. The report's input-domain sentence and what the cited protocol sections say
+report:52: the original value. **No input is dropped or changed in meaning**: the protocol allows every string
+report:53: in keys and values (`docs/protocol/tbs-0.2.md` §2 and §7.2; `tbs/canonical.py`), and 0.3 keeps them
+protocol section 2 (lines 148-158): rows: ['Concept id, section id, package name', 'Scope path', 'Package version']
+  section 2 mentions 'attribute': False
+protocol:685: - **No portable form, so rejected** (draft 2): NaN and infinities, which Python writes as `NaN`,
+protocol:686: which is not JSON; and lone surrogates, which UTF-8 cannot encode. JavaScript's `TextEncoder`
+  section 9 field table has a row for attributes: False
+
+== D. Wording
+report:8: and one decision is the founder's (§9).
+report:96: ...no registered threshold on P1 exists...
+review:22: I found no registered threshold on P1 (searched `governance/`, `research/hypotheses`, `research/decisions`, `docs/`).
