@@ -578,6 +578,60 @@ class ReviewG03Round2(Base):
         for now, budget in seen:
             self.assertLessEqual(now + budget, r.state["ends_at"] + 1e-6)
 
+    def test_a_stale_clock_never_sizes_a_session_past_the_window_end(self):
+        """Round 3 L2: the previous cycle's checkpoint gating (25 min) runs in the same loop pass that sizes the
+        next session; sized from the clock read at the start of that pass, the session would end 20 min late."""
+        n = []
+
+        def gates(root, changed, h, champion):
+            n.append(1)
+            if len(n) == 2:  # the checkpoint of cycle 1 (session 2 failed with no work, so its ledger rows wait)
+                self.clock.advance(1500)
+            return _GateReport([_GateResult("unit_tests", True, "stand-in")])
+        agent = Failing(self.clock, fail_calls={2}, ok_minutes=55)
+        r, _ = self.make(agent=agent, gate_fn=gates, cycles=2, cycle_hours=1, session_timeout_minutes=60,
+                         failure_backoff_seconds=120)
+        r.init()
+        seen = []
+        real = r._one_session
+
+        def capture(k, budget):
+            seen.append((k, self.clock.now(), budget))
+            return real(k, budget)
+        with mock.patch.object(r, "_one_session", capture):
+            r.run(max_iterations=3)
+        third = [x for x in seen if x[0] == 2]
+        self.assertTrue(third, seen)
+        for _k, now, budget in seen:
+            self.assertLessEqual(now + budget, r.state["ends_at"] + 1e-6, seen)
+
+    def test_agent_commits_before_a_records_commit_stay_gated_and_unpushed(self):
+        """Round 3 L1: an agent commits, then gating fails to start three times (stopped_error and a records
+        commit); the agent's commit is neither pushed at the stop nor taken for runner work."""
+        calls = []
+
+        def gates(root, changed, h, champion):
+            calls.append(1)
+            if len(calls) <= 3:
+                raise ValueError("the gate process could not start")
+            return _GateReport([_GateResult("unit_tests", False, "stand-in")])
+
+        def commit(c):
+            git(c, "add", "-A")
+            git(c, "commit", "-q", "-m", "agent commit")
+        r, _ = self.make(agent=Stub(self.clock, actions={1: commit}), gate_fn=gates, cycles=1, cycle_hours=4,
+                         max_runner_errors=3, failure_backoff_seconds=1)
+        r.init()
+        self.assertEqual(r.run(max_iterations=1), "stopped_error")
+        self.assertNotIn("agent commit", git(self.remote, "log", "--all", "--format=%s"), "not pushed at the stop")
+        self.assertTrue(any(e["kind"] == "push_deferred" for e in r.state["events"]))
+        r2, _ = self.make(agent=Stub(self.clock), gate_fn=gates, cycles=1, cycle_hours=4, max_runner_errors=3,
+                          failure_backoff_seconds=1)
+        with self.assertRaises(RunnerError):  # gated on resume, failed, so held
+            r2.run(max_iterations=0)
+        self.assertEqual(r2.state["status"], "stopped_push_hold")
+        self.assertNotIn("agent commit", git(self.remote, "log", "--all", "--format=%s"))
+
     def test_an_error_in_the_first_recovery_is_retried_not_raised(self):
         """N5."""
         r, _ = self.make(cycles=1, cycle_hours=2)

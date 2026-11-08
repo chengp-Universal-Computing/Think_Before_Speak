@@ -697,7 +697,9 @@ class Runner:
                                     ledgers)
         if sha:
             inf = self.state.get("inflight")
-            if inf and inf.get("head_before"):  # the runner's own commit is not the session's (g03 round 2, N2)
+            # the runner's own commit is not the session's (g03 round 2, N2); it moves the session's starting point
+            # only when it sits directly on it, so agent commits made before it stay visible (g03 round 3, L1)
+            if inf and inf.get("head_before") and self.git.run("rev-parse", f"{sha}^").stdout.strip() == inf["head_before"]:
                 inf["head_before"] = sha
             self.state["pending_push"] = True
             self._event("runner_records", f"committed the run's ledger rows ({why}) as {sha[:10]}", sha=sha)
@@ -1570,10 +1572,25 @@ class Runner:
         return bool(self.state.get("pending_push") or self.state.get("pending_tags")
                     or self.state.get("pending_candidates"))
 
+    def _ungated_session_commits(self) -> bool:
+        """Whether the branch holds commits of the in-flight session that its gates have not passed (an agent's own
+        commits): then the branch is not pushed until the session is integrated (g03 round 3, L1)."""
+        inf = self.state.get("inflight")
+        if not inf or not inf.get("head_before") or inf.get("checkpoint"):
+            return False
+        if (inf.get("integration") or {}).get("verdict") == "pass":
+            return False
+        return self.git.head() != inf["head_before"]
+
     def _push(self, why: str) -> bool:
         if self.state.get("push_hold"):
             self.state["pending_push"] = True
             self._event("push_held", f"{why}: not pushed ({self.state['push_hold']})")
+            return False
+        if self._ungated_session_commits():
+            self.state["pending_push"] = True
+            self._event("push_deferred", f"{why}: not pushed while session {self.state['inflight']['n']}'s own commits "
+                                         "have not passed its gates")
             return False
         res = self.git.push(self.cfg["branch"], retries=int(self.cfg["push_retries"]))
         self.state["pending_push"] = not res.ok
