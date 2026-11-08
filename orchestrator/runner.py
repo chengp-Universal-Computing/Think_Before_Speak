@@ -1201,7 +1201,8 @@ class Runner:
         if self.cfg.get("trusted_snapshot"):
             return self._trusted_gates(changed, root)
         from gates import run_gates
-        return run_gates(root, changed, self.state.get("trusted_manifest_hash"), self.champion())
+        return run_gates(root, changed, self.state.get("trusted_manifest_hash"), self.champion(),
+                         gitdir=str(self.paths.repo / ".git"))
 
     def _export_for_gates(self, tree: str) -> Path:
         """Extract the staged tree for the gates, where no agent can write it (the trusted directory in real
@@ -1275,7 +1276,8 @@ class Runner:
         return json.loads(line[len("TBS_TEST_COUNT "):]) if out.returncode == 0 and line else None
 
     def _trusted_gates(self, changed: list[str], root: Path | None = None) -> _GateReport:
-        opts = {"min_tests": self.state.get("trusted_test_count")}
+        # the git directory the gates' sandbox may read is named here, never taken from the gated tree (g08 R2-B)
+        opts = {"min_tests": self.state.get("trusted_test_count"), "gitdir": str(self.paths.repo / ".git")}
         try:
             cp = self._trusted_python(GATE_SNIPPET, str(root or self.paths.repo), json.dumps(changed),
                                       self.state.get("trusted_manifest_hash") or "", json.dumps(self.champion()),

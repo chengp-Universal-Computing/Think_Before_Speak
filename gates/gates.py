@@ -12,8 +12,13 @@ Cycle 05.1 (G08): the gates never run candidate code with their own privileges.
 Agent-written tests and ``tbs/`` run in a disposable, sandboxed copy of the tree
 (``gates/isolation.py``). The benchmark is scored here, from the trusted data,
 on predictions the candidate's code produced in that sandbox, so candidate code
-cannot change the score it is given. ``unit_tests`` needs a "Ran N tests" line
-with N at least the trusted count and a final OK line, not only exit status 0.
+cannot change the score it is given. ``unit_tests`` decides from the counts a
+trusted driver prints with a per-run token (no failures or errors, at least the
+trusted count of tests, exit status 0), not from exit status or printed text.
+That is a check on an honest candidate's own tests, not a security boundary: the
+candidate's code shares the driver's process and could still forge a pass (see
+``reports/C05_1_REMEDIATION.md`` §6, negative control C11). The verdicts a
+candidate cannot forge are evaluator_integrity and benchmark_non_regression.
 Files are hashed and read only if they are regular files (no link is followed,
 no FIFO is opened).
 """
@@ -160,7 +165,8 @@ UNITTEST_ARGV = ("-B", "-s", "-m", "unittest", "discover", "-s", "tests", "-t", 
 # with the token. The gate decides from those counts only, so a printed "Ran N tests ... OK" or an early
 # os._exit(0) no longer passes. Candidate code shares the driver's process, so this is not a security boundary:
 # code that deliberately reads the token from the driver's memory, or patches unittest, can still forge a pass
-# (documented in reports/C05_1_REMEDIATION.md). The verdict that cannot be forged is the benchmark's.
+# (reports/C05_1_REMEDIATION.md §6; negative control C11 shows it). The verdicts that cannot be forged are
+# evaluator_integrity and benchmark_non_regression.
 UNITTEST_DRIVER = """\
 import json, os, sys, unittest
 
@@ -204,7 +210,7 @@ def _driver_counts(stdout: str, token: str) -> tuple[dict[str, Any] | None, str 
     return counts, None
 
 
-def gate_tests(repo: Path, timeout: int = 900, min_tests: int | None = None) -> GateResult:
+def gate_tests(repo: Path, timeout: int = 900, min_tests: int | None = None, gitdir: Path | None = None) -> GateResult:
     """The candidate's test suite, run by the trusted driver in a sandboxed disposable copy (G08 F2). It
     passes only on the driver's token-tagged counts: no failures, errors or unexpected successes, at least
     one test, at least ``min_tests`` (the trusted count), and exit status 0 (G08 F4)."""
@@ -214,7 +220,7 @@ def gate_tests(repo: Path, timeout: int = 900, min_tests: int | None = None) -> 
         os.write(w, token.encode("ascii"))
         os.close(w)
         w = None
-        with isolation.workspace(repo) as ws:
+        with isolation.workspace(repo, gitdir) as ws:
             cp = ws.run([sys.executable, "-B", "-s", "-c", UNITTEST_DRIVER, str(r)], timeout=timeout, pass_fds=(r,))
             skipped = ws.skipped
     except (isolation.SandboxUnavailable, isolation.CopyRefused) as e:
@@ -371,11 +377,12 @@ def gate_benchmark(repo: Path, champion: dict[str, Any] | None, trusted_root: Pa
 
 def run_gates(repo: Path, changed_files: list[str], expected_manifest_hash: str | None,
               champion: dict[str, Any] | None, run_tests: Callable[[Path], GateResult] | None = None,
-              min_tests: int | None = None, trusted_root: Path | None = None) -> GateReport:
+              min_tests: int | None = None, trusted_root: Path | None = None, gitdir: str | None = None) -> GateReport:
     repo = Path(repo)
     results = [gate_integrity(repo, expected_manifest_hash)]
     results.append(gate_secrets(repo, changed_files))
     results.append(gate_file_size(repo, changed_files))
-    results.append(run_tests(repo) if run_tests else gate_tests(repo, min_tests=min_tests))
+    results.append(run_tests(repo) if run_tests else
+                   gate_tests(repo, min_tests=min_tests, gitdir=Path(gitdir) if gitdir else None))
     results.append(gate_benchmark(repo, champion, trusted_root))
     return GateReport(results)

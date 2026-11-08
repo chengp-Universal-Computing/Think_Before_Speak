@@ -7,12 +7,17 @@ so in a plain subprocess of the unsandboxed runner, with its network, git creden
 - **a disposable copy** of the tree under a fresh private directory: every tracked or untracked,
   non-ignored file that is a regular file with exactly one link (a hard link could name a file the
   agent's sandbox denies), and symbolic links as links. ``__pycache__`` folders and ``.pyc`` files are
-  never copied. The copy's ``.git`` is a gitdir file that points at the repository's real git
-  directory, which the sandbox lets it read but not write;
+  never copied. At most ``MAX_FILE_BYTES`` per file (larger ones are left out and listed) and
+  ``MAX_TOTAL_BYTES`` and ``MAX_FILES`` in all (beyond them the gate fails closed). The copy's ``.git`` is
+  a gitdir file that points at the repository's git directory, which the sandbox lets it read but not
+  write. That directory is the one the caller names (the runner names its repository's), or a real
+  ``.git`` directory inside the tree being copied; a ``.git`` file or link in the tree is never
+  followed, so the tree cannot choose what the sandbox may read (review g08 round 2, R2-B);
 - **a macOS Seatbelt profile** (``/usr/bin/sandbox-exec``): no network at all except local unix
   sockets; writes only inside the private directory (the copy, a private ``HOME`` and ``TMPDIR``);
-  no reads under the real home directory except the repository's git directory (and the metadata of
-  its parent folders, which git needs to resolve it); no Mach service lookups at all, so neither the
+  no reads under the real home directory except the private directory itself (in a real run it lies
+  in the runner's trusted directory, under the home directory) and that git directory (and the
+  metadata of its parent folders, which git needs to resolve it); no Mach service lookups at all, so neither the
   Keychain (``com.apple.SecurityServer``) nor launchd, LaunchServices or any other system service can
   be asked to act outside the sandbox; and no signals to processes outside it (before Cycle 05.1's
   review, ``(allow default)`` let sandboxed code signal the runner itself);
@@ -104,11 +109,11 @@ def profile(private: Path, home: Path, readable: list[Path]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _listed(repo: Path) -> list[str]:
-    """Tracked and untracked, non-ignored files; every file if ``repo`` is not a git work tree (an archive)."""
-    if (repo / ".git").exists():
-        cp = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=repo,
-                            capture_output=True, check=True)
+def _listed(repo: Path, gitdir: Path | None = None) -> list[str]:
+    """Tracked and untracked, non-ignored files of ``repo`` (with ``gitdir``); every file without one."""
+    if gitdir is not None:
+        cp = subprocess.run(["git", f"--git-dir={gitdir}", f"--work-tree={repo}", "ls-files", "-z", "--cached",
+                             "--others", "--exclude-standard"], cwd=repo, capture_output=True, check=True)
         return sorted({p for p in cp.stdout.decode("utf-8", "surrogateescape").split("\0") if p})
     out = []
     for d, dirs, files in os.walk(repo):
@@ -117,12 +122,12 @@ def _listed(repo: Path) -> list[str]:
     return sorted(out)
 
 
-def copy_tree(repo: Path, dest: Path) -> list[str]:
+def copy_tree(repo: Path, dest: Path, gitdir: Path | None = None) -> list[str]:
     """Copy the working tree's files into ``dest`` (see the module docstring). Returns what was skipped.
     Raises CopyRefused past ``MAX_FILES`` files or ``MAX_TOTAL_BYTES`` bytes."""
     skipped = []
     total = 0
-    listed = _listed(repo)
+    listed = _listed(repo, gitdir)
     if len(listed) > MAX_FILES:
         raise CopyRefused(f"the working tree lists {len(listed)} files; the gates copy at most {MAX_FILES}")
     for rel in listed:
@@ -205,8 +210,15 @@ class Workspace:
         self.close()
 
 
-def workspace(repo: Path) -> Workspace:
-    """A fresh disposable copy of ``repo`` and the profile that confines code run in it."""
+def _own_gitdir(repo: Path) -> Path | None:
+    """A real ``.git`` directory inside ``repo`` (not a file, not a link), or None."""
+    g = repo / ".git"
+    return g if g.is_dir() and not g.is_symlink() else None
+
+
+def workspace(repo: Path, gitdir: Path | None = None) -> Workspace:
+    """A fresh disposable copy of ``repo`` and the profile that confines code run in it. ``gitdir`` is the git
+    directory the copy may read (default: ``repo``'s own real ``.git`` directory, if it has one)."""
     nested = False
     if not available():
         if os.environ.get("TBS_GATE_SANDBOXED") != "1":
@@ -218,13 +230,12 @@ def workspace(repo: Path) -> Workspace:
         tree, home, tmp, pycache = root / "tree", root / "home", root / "tmp", root / "pycache"
         for d in (tree, home, tmp, pycache):
             d.mkdir()
-        skipped = copy_tree(repo, tree)
+        gitdir = Path(os.path.realpath(gitdir)) if gitdir is not None else _own_gitdir(repo)
+        if gitdir is not None and not gitdir.is_dir():
+            gitdir = None
+        skipped = copy_tree(repo, tree, gitdir)
         readable = [root]  # the private directory may itself be under the home directory (the runner's trusted dir)
-        gitdir = repo / ".git"
-        if gitdir.is_file():  # an export of a staged tree: a gitdir file pointing at the repository's git directory
-            line = gitdir.read_text().strip()
-            gitdir = Path(line[len("gitdir: "):]) if line.startswith("gitdir: ") else gitdir
-        if gitdir.is_dir():
+        if gitdir is not None:
             gitdir = Path(os.path.realpath(gitdir))
             (tree / ".git").write_text(f"gitdir: {gitdir}\n")
             readable.append(gitdir)

@@ -265,6 +265,91 @@ class AgentTestsAreSandboxed(Probe):
         self.assertEqual(res.data["counts"]["failures"], 1)
         self.assertEqual(res.data["ran"], 2)
 
+    def test_the_token_travels_through_a_pipe_never_argv(self):
+        """Review g08 round 2, R2-C (M8): the per-run token is not on the command line."""
+        import re as _re
+        seen = {}
+        real = isolation.Workspace.run
+
+        def spy(ws, argv, timeout, stdin=None, pass_fds=()):
+            seen.update(argv=list(argv), pass_fds=tuple(pass_fds))
+            return real(ws, argv, timeout, stdin=stdin, pass_fds=pass_fds)
+        mini = mini_repo(self.base, {"test_ok.py": """
+            import unittest
+            class T(unittest.TestCase):
+                def test_ok(self):
+                    pass
+        """})
+        with mock.patch.object(isolation.Workspace, "run", spy):
+            self.assertTrue(G.gate_tests(mini).passed)
+        self.assertFalse([a for a in seen["argv"] if _re.search(r"[0-9a-f]{32}", a)], seen["argv"])
+        self.assertEqual(len(seen["pass_fds"]), 1)
+
+    def test_a_git_file_in_the_tree_grants_no_reads(self):
+        """R2-B: the gated tree cannot name the git directory the sandbox may read."""
+        other = self.home / "other-repo"
+        other.mkdir()
+        git(other, "init", "-q", "-b", "main")
+        for k, v in (("user.email", "t@example.com"), ("user.name", "T"), ("commit.gpgsign", "false")):
+            git(other, "config", k, v)
+        (other / "secret.txt").write_text(FAKE_SECRET + "\n")
+        git(other, "add", "-A")
+        git(other, "commit", "-q", "-m", "secret")
+        for kind in ("file", "link"):
+            with self.subTest(kind):
+                tree = self.base / f"tree-{kind}"
+                (tree / "tests").mkdir(parents=True)
+                (tree / "tests/__init__.py").write_text("")
+                (tree / "tests/test_probe.py").write_text(textwrap.dedent("""
+                    import subprocess, unittest
+                    class T(unittest.TestCase):
+                        def test_read(self):
+                            out = subprocess.run(["git", "show", "HEAD:secret.txt"], capture_output=True, text=True).stdout
+                            self.assertIn("FAKE-CREDENTIAL", out)
+                """))
+                if kind == "file":
+                    (tree / ".git").write_text(f"gitdir: {other / '.git'}\n")
+                else:
+                    os.symlink(other / ".git", tree / ".git")
+                with isolation.workspace(tree) as ws:
+                    self.assertNotIn(str(other), ws.profile_path.read_text())
+                self.assertFalse(G.gate_tests(tree).passed, "the tree's own .git entry granted a read")
+
+    def test_the_total_bound_refuses_a_tree_that_would_otherwise_pass(self):
+        """R2-C (M9b): the refusal comes from the bound, not from a test failing on the copy."""
+        mini = mini_repo(self.base, {"test_ok.py": """
+            import unittest
+            class T(unittest.TestCase):
+                def test_ok(self):
+                    pass
+        """})
+        with mock.patch.object(isolation, "MAX_TOTAL_BYTES", 1000):
+            res = G.gate_tests(mini)
+        self.assertFalse(res.passed)
+        self.assertIn("the gates refuse to copy it", res.detail)
+
+    def test_the_file_count_bound_refuses(self):
+        """R2-C (M9c)."""
+        mini = mini_repo(self.base, {})
+        with mock.patch.object(isolation, "MAX_FILES", 3):
+            res = G.gate_tests(mini)
+        self.assertFalse(res.passed)
+        self.assertIn("the gates copy at most 3", res.detail)
+
+    def test_a_file_that_grows_while_copied_is_refused(self):
+        """R2-C (M9d): the bound is checked on what was copied, not only on the earlier stat."""
+        mini = mini_repo(self.base, {})
+        real = isolation.shutil.copyfileobj
+
+        def growing(fin, fout, length=0):
+            real(fin, fout, length)
+            fout.write(b"x" * 5000)
+        with mock.patch.object(isolation, "MAX_FILE_BYTES", 4000), \
+                mock.patch.object(isolation.shutil, "copyfileobj", growing):
+            res = G.gate_tests(mini)
+        self.assertFalse(res.passed)
+        self.assertIn("grew past", res.detail)
+
     def test_the_copy_bounds_file_size_and_total_size(self):
         """Review g08 F-INFO-2: a huge untracked file is not copied; a huge tree is refused."""
         mini = mini_repo(self.base, {"test_ok.py": """
@@ -389,12 +474,19 @@ class IntegrityReadsOnlyRegularFiles(Probe):
         self.assertIn("research/benchmarks/elicitation_bench.py", res.data["changed"])
 
     def test_a_fifo_fails_without_blocking(self):
+        """R2-C (M6b): run in a thread, so a blocking open fails the test instead of hanging it."""
         self.pinned.unlink()
         os.mkfifo(self.pinned)
-        t0 = __import__("time").time()
-        res = G.gate_integrity(self.mini, None)
-        self.assertLess(__import__("time").time() - t0, 10)
-        self.assertFalse(res.passed)
+        out = []
+        th = threading.Thread(target=lambda: out.append(G.gate_integrity(self.mini, None)), daemon=True)
+        th.start()
+        th.join(10)
+        if th.is_alive():
+            fd = os.open(self.pinned, os.O_WRONLY | os.O_NONBLOCK)  # unblock the reader, then fail
+            os.close(fd)
+            th.join(5)
+            self.fail("gate_integrity blocked on a FIFO")
+        self.assertFalse(out[0].passed)
 
 
 class TrustedProcessLayers(unittest.TestCase):
