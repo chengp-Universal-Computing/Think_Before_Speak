@@ -16,12 +16,19 @@
 
 The Cycle 05.1 repair of G08 changed the trusted gate code:
 
-- `gates/gates.py` changed: candidate code runs in a sandboxed disposable copy; the benchmark is
-  scored by the gate from trusted data; `unit_tests` needs a "Ran N" line, an OK line and the
-  trusted count; files are hashed only if regular.
-- `gates/isolation.py` is new: the copy and the macOS Seatbelt profile.
+- `gates/gates.py` changed:
+  - candidate code runs in a sandboxed disposable copy;
+  - the benchmark is scored by the gate from trusted data;
+  - `unit_tests` decides from counts a trusted driver prints with a per-run token (no failures or
+    errors, at least the trusted count, exit status 0). That is a check on an honest candidate's own
+    tests, not a security boundary (report §6.1);
+  - files are hashed and read only if regular.
+- `gates/isolation.py` is new: the copy, its bounds and the macOS Seatbelt profile.
+- `gates/__main__.py` changed: `check` reads `git status -z`, so files with unusual names are still
+  scanned by `no_secrets` and `file_size`. The `pin` branch is unchanged, apart from using the module's
+  `os` import.
 
-So the integrity gate fails on the remediation branch (`changed: ['gates/gates.py',
+So the integrity gate fails on the remediation branch (`changed: ['gates/__main__.py', 'gates/gates.py',
 'gates/isolation.py']`), and so does the pinned `tests/test_gates.py`
 (`test_repo_manifest_matches_protected_files`). That is the intended state until a person re-pins:
 no candidate can make the gate code it is judged by trusted.
@@ -34,7 +41,7 @@ The protected set is `gates.gates.PROTECTED` at the remediation branch: the Cycl
 | File | sha256 | Since the Cycle 05 pin |
 |---|---|---|
 | `gates/__init__.py` | `dea315379f4f3dceb0eb7392e199f1fc1840484adea9219427dddd6ac97f349a` | unchanged |
-| `gates/__main__.py` | `3b914e49bfede6cc2c84ffe5a41e596a39ec9ab52d18d5dec5cd0a2869507862` | unchanged |
+| `gates/__main__.py` | `dba198b17268175c54d06e7dc9baca5170def0023f70469dd2b6b596cbe8e1cb` | changed |
 | `gates/gates.py` | `ded8385bce450b0d9a2368b962e71c412515c7ae0ab295d73fb8e01e91a641f7` | changed |
 | `gates/isolation.py` | `cd8e1b3d2129c769ff9be388006b223f22a0c15a070d2c92265007a98f08ec08` | changed |
 | `research/benchmarks/elicitation_bench.py` | `a268096722fe3fd99953333a3c6f9adf402738e1bb758762fc284efde7c9db58` | unchanged |
@@ -43,9 +50,9 @@ The protected set is `gates.gates.PROTECTED` at the remediation branch: the Cycl
 | `tests/test_gates.py` | `558afb5216d04c3812a3ab12ecbfb1c11fd834c135a540f3c37a1b043a3b7930` | unchanged |
 
 - The manifest `pin` would write is shown in §7. Its sha256, which the runner records at `init`, is
-  `381738298ab5270f22f6631c5b22aab85266d02f99e35c71f58b0bcc21853111`.
+  `c64bf11d6b72d7f1c92b4f50262b46bbed4fc324dd9d416830734e7b27dd7145`.
 - The manifest committed now (the Cycle 05 pin, 7 files) has sha256 `111c36fa807db5b94126639e4541299f8d651ef198e2a6efab1f7ee16766ab68`.
-- The values are from commit `edc3d38`, the first commit holding every round-2 answer. If a later
+- The values are from commit `4f007d1`. The gate files are unchanged from there to the final commit (report §9). If a later
   commit changes a gate file, `research/experiments/C05_1/pin_values.py` prints the new values, and
   the report (`reports/C05_1_REMEDIATION.md` §9) names the commit they were checked at.
 
@@ -141,7 +148,7 @@ review.
 
 ## 7. How the values were computed
 
-- Command: `python3 -B research/experiments/C05_1/pin_values.py`, run at commit `edc3d38`. It imports
+- Command: `python3 -B research/experiments/C05_1/pin_values.py`, run at commit `4f007d1`. It imports
   `gates.gates` from the tree and calls `build_manifest`, which hashes each protected file. It then
   serializes the result exactly as `python3 -m gates pin` does (`json.dumps(m, indent=2,
   sort_keys=True) + "\n"`). It writes nothing.
@@ -151,7 +158,7 @@ review.
 {
   "files": {
     "gates/__init__.py": "dea315379f4f3dceb0eb7392e199f1fc1840484adea9219427dddd6ac97f349a",
-    "gates/__main__.py": "3b914e49bfede6cc2c84ffe5a41e596a39ec9ab52d18d5dec5cd0a2869507862",
+    "gates/__main__.py": "dba198b17268175c54d06e7dc9baca5170def0023f70469dd2b6b596cbe8e1cb",
     "gates/gates.py": "ded8385bce450b0d9a2368b962e71c412515c7ae0ab295d73fb8e01e91a641f7",
     "gates/isolation.py": "cd8e1b3d2129c769ff9be388006b223f22a0c15a070d2c92265007a98f08ec08",
     "research/benchmarks/data/elicitation_holdout_v1.jsonl": "1b1d68f6213d67f65703428d3d98227e2ec5e4be185fed8a5c0da3ff07a35b63",
