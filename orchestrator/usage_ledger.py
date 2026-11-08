@@ -337,7 +337,9 @@ def reduce(events: Iterable[Mapping[str, Any]], corrupt: Iterable[Mapping[str, A
         before = chain[:chain.index(rep)]
         problem = _lineage_bound_problem(before + [rep], state)
         if problem:  # a cumulative report smaller than what it covers would hide usage (g02 N2)
-            conflicts.append({"invocation_id": rep, "reason": f"lineage {lid}: {problem}"})
+            conflicts.append({"invocation_id": rep, "reason": f"lineage {lid}: {problem}; nothing is treated as "
+                              "covered, so the known figure over-counts rather than under-counts (g02 N12)"})
+            continue
         covered.update(before)
         if state[rep][2].get("usage_scope") == "self_and_children":
             roots.extend(before + [rep])  # the cumulative count includes those runs' subagents

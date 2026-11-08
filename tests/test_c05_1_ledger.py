@@ -166,6 +166,27 @@ class LineageReview(unittest.TestCase):
         t = self.open_or_conflicted()
         self.assertEqual([x["invocation_id"] for x in t.unknown], ["c2"])
 
+    def test_p4_the_bound_is_checked_field_by_field(self):
+        """g02 round 2 N10: 200 in and 10 out cannot cover a run that used 100 in and 50 out."""
+        self.led.record("s1", "final", usage=u(100, 50), lineage_id="L")
+        self.led.record("s2", "final", usage=u(200, 10), lineage_id="L", resume_of="s1", usage_span="lineage")
+        self.open_or_conflicted()
+
+    def test_p3b_another_invocation_cannot_resolve_an_id_conflict(self):
+        """g02 round 2 N11: only the dropped event's own invocation can supersede the shared id."""
+        self.led.append(ul.make_event("s1", "final", usage=u(10, 1), event_id="X", source="first"))
+        self.led.append(ul.make_event("s2", "final", usage=u(900, 90), event_id="X", source="second"))
+        self.led.append(ul.make_event("s1", "final", usage=u(10, 1), event_id="s1/final-2", supersedes="X"))
+        self.open_or_conflicted()
+
+    def test_a_bound_conflict_over_counts_rather_than_under_counts(self):
+        """g02 round 2 N12: under the charge policy the known figure keeps what the covered runs report."""
+        self.led.record("s1", "partial", usage=u(1000, 0), lineage_id="L", reason="killed")
+        self.led.record("s2", "final", usage=u(500, 0), lineage_id="L", resume_of="s1", usage_span="lineage")
+        d = ul.budget_decision(self.led.totals(), 800, "charge", 10)
+        self.assertGreaterEqual(d["used_known"], 1000)
+        self.assertFalse(d["may_dispatch"])
+
     def test_an_id_conflict_is_resolved_by_a_superseding_event(self):
         """N5: the operator's way out of an id conflict (append an event that supersedes the id)."""
         self.led.append(ul.make_event("s1", "final", usage=u(10, 1), event_id="s1/final", source="first"))
@@ -216,6 +237,16 @@ class EmptyModelUsageReview(unittest.TestCase):
     def test_a_non_zero_legacy_usage_or_cost_is_not_a_zero(self):
         self.check([{"type": "result", "modelUsage": {}, "duration_api_ms": 0, "usage": {"input_tokens": 520}}], False)
         self.check([{"type": "result", "modelUsage": {}, "duration_api_ms": 0, "total_cost_usd": 0.05}], False)
+
+    def test_a_non_numeric_usage_value_is_no_zero_and_does_not_raise(self):
+        """g02 round 2 N13a."""
+        self.check([{"type": "result", "modelUsage": {}, "duration_api_ms": 0, "usage": {"input_tokens": "x"}}], False)
+
+    def test_earlier_results_usage_and_cost_count_as_signals(self):
+        """g02 round 2 N13b."""
+        self.check([{"type": "result", "modelUsage": {}, "duration_api_ms": 0, "usage": {"input_tokens": 500},
+                     "total_cost_usd": 0.5},
+                    {"type": "result", "modelUsage": {}, "duration_api_ms": 0}], False)
 
     def test_the_cycle_05_authentication_failures_stay_complete_zeros(self):
         """Sessions 1 and 2 of Cycle 05: duration 0, zero usage, cost 0."""

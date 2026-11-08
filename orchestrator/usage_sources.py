@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Mapping
 
-from .usage_ledger import FIELDS, usage_from_model_usage
+from .usage_ledger import FIELDS, LedgerError, usage_from_model_usage
 
 
 def projects_dir(cwd: Path, home: Path | None = None) -> Path:
@@ -105,13 +105,32 @@ def usage_from_results(found: list[Mapping[str, Any]]) -> ResultUsage:
     if isinstance(mu, Mapping) and not mu:
         # an empty modelUsage is a complete zero only when nothing says a call was made (ledger review F1, g02 N8):
         # no API time, a zero legacy usage, no cost, and no earlier result with a non-zero modelUsage
-        legacy = last.get("usage") if isinstance(last.get("usage"), Mapping) else {}
-        earlier = [r.get("modelUsage") for r in found[:-1] if isinstance(r.get("modelUsage"), Mapping)]
+        def zero_usage(u: Any) -> bool:  # a non-numeric value is no proof of zero (g02 N13a)
+            if u is None:
+                return True
+            if not isinstance(u, Mapping):
+                return False
+            vals = [u.get(k) for k in FIELDS]
+            return all(v is None or (isinstance(v, (int, float)) and not isinstance(v, bool) and v == 0) for v in vals)
+
+        def zero_cost(r: Mapping[str, Any]) -> bool:
+            c = r.get("total_cost_usd", r.get("cost_usd"))
+            return c is None or (isinstance(c, (int, float)) and not isinstance(c, bool) and c == 0)
+
+        def zero_model_usage(m: Any) -> bool:
+            if not isinstance(m, Mapping):
+                return m is None
+            try:
+                return not sum(usage_from_model_usage(m).values())
+            except (TypeError, ValueError, AttributeError, LedgerError):
+                return False
+        earlier = found[:-1]
         signals = {
             "duration_api_ms": last.get("duration_api_ms") == 0,
-            "usage": not any(int(legacy.get(k) or 0) for k in FIELDS),
-            "cost": cost in (None, 0.0),
-            "earlier modelUsage": not any(sum(usage_from_model_usage(m).values()) for m in earlier),
+            "usage": zero_usage(last.get("usage")),
+            "cost": zero_cost(last),
+            "earlier modelUsage": all(zero_model_usage(r.get("modelUsage")) for r in earlier),
+            "earlier usage and cost": all(zero_usage(r.get("usage")) and zero_cost(r) for r in earlier),  # g02 N13b
         }
         if not all(signals.values()):
             return ResultUsage({k: 0 for k in FIELDS}, False, "self", "cli_result.usage", cost,
