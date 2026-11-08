@@ -48,10 +48,12 @@ import inspect
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
 import tarfile
+import tempfile
 import io
 import traceback
 import uuid
@@ -183,6 +185,14 @@ DEFAULT_CONFIG: dict[str, Any] = {
 
 class RunnerError(RuntimeError):
     pass
+
+
+def _skip_unsafe_members(member, path):
+    """A tar filter: the ``data`` filter, skipping (not failing on) a member it refuses."""
+    try:
+        return tarfile.data_filter(member, path)
+    except tarfile.FilterError:
+        return None
 
 
 @dataclass
@@ -1055,13 +1065,26 @@ class Runner:
         return "watchdog.py" in cp.stdout
 
     # ------------------------------------------------------------ integration
-    def run_gates(self, changed: list[str]):
+    def run_gates(self, changed: list[str], root: Path | None = None):
+        """Gate ``root``: the export of the staged tree the commit will hold (default: the working tree)."""
+        root = Path(root or self.paths.repo)
         if self.gates_fn:
-            return self.gates_fn(self.paths.repo, changed, self.state.get("trusted_manifest_hash"), self.champion())
+            return self.gates_fn(root, changed, self.state.get("trusted_manifest_hash"), self.champion())
         if self.cfg.get("trusted_snapshot"):
-            return self._trusted_gates(changed)
+            return self._trusted_gates(changed, root)
         from gates import run_gates
-        return run_gates(self.paths.repo, changed, self.state.get("trusted_manifest_hash"), self.champion())
+        return run_gates(root, changed, self.state.get("trusted_manifest_hash"), self.champion())
+
+    def _export_for_gates(self, tree: str) -> Path:
+        """Extract the staged tree for the gates, where no agent can write it (the trusted directory in real
+        runs; the agent sandbox denies it), so what is gated is exactly what is committed (Cycle 05.1)."""
+        base = self._trusted_dir() / "gate-exports" if self.cfg.get("trusted_snapshot") else None
+        if base is not None:
+            base.mkdir(parents=True, exist_ok=True)
+        root = Path(tempfile.mkdtemp(prefix="export-", dir=base))
+        for skipped in self.git.export_tree(tree, root):
+            self._event("export_skipped", f"not exported for the gates (unsafe archive member): {skipped[:200]}")
+        return root
 
     def _trusted_dir(self) -> Path:
         d = Path(os.path.expanduser(self.cfg["trusted_dir"])) / self.state.get("run_id", "none")
@@ -1088,9 +1111,15 @@ class Runner:
         return snap
 
     def _isolated_env(self) -> dict[str, str]:
-        """The environment of a trusted child process: no PYTHON* variable (``-I`` ignores them too)."""
+        """The environment of a trusted child process: no PYTHON* variable (``-I`` ignores them too). In real
+        runs its temporary directory (the gates' sandboxed copies) is in the trusted directory, which the agent
+        sandbox denies, so a process an agent left behind cannot change a copy while the gates use it."""
         env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
         env["PYTHONDONTWRITEBYTECODE"] = "1"
+        if self.cfg.get("trusted_snapshot"):
+            tmp = self._trusted_dir() / "tmp"
+            tmp.mkdir(parents=True, exist_ok=True)
+            env["TMPDIR"] = str(tmp) + "/"
         return env
 
     def _trusted_python(self, snippet: str, *args: str, timeout: int = 1800) -> subprocess.CompletedProcess:
@@ -1107,7 +1136,7 @@ class Runner:
         with tempfile.TemporaryDirectory(prefix="tbs-count-") as t:
             cp = subprocess.run(["git", "archive", "--format=tar", ref], cwd=self.paths.repo, capture_output=True, check=True)
             with tarfile.open(fileobj=io.BytesIO(cp.stdout)) as tf:
-                tf.extractall(t, filter="data")
+                tf.extractall(t, filter=_skip_unsafe_members)
             try:
                 out = self._trusted_python(COUNT_SNIPPET, t, timeout=600)
             except subprocess.TimeoutExpired:
@@ -1117,10 +1146,10 @@ class Runner:
         line = next((l for l in out.stdout.splitlines() if l.startswith("TBS_TEST_COUNT ")), None)
         return json.loads(line[len("TBS_TEST_COUNT "):]) if out.returncode == 0 and line else None
 
-    def _trusted_gates(self, changed: list[str]) -> _GateReport:
+    def _trusted_gates(self, changed: list[str], root: Path | None = None) -> _GateReport:
         opts = {"min_tests": self.state.get("trusted_test_count")}
         try:
-            cp = self._trusted_python(GATE_SNIPPET, str(self.paths.repo), json.dumps(changed),
+            cp = self._trusted_python(GATE_SNIPPET, str(root or self.paths.repo), json.dumps(changed),
                                       self.state.get("trusted_manifest_hash") or "", json.dumps(self.champion()),
                                       json.dumps(opts))
         except subprocess.TimeoutExpired:
@@ -1216,7 +1245,19 @@ class Runner:
                 rec["integrated"] = "no_changes"
                 self._save()
                 return "no_changes"
-            report = self.run_gates(changed)
+            # freeze what is gated: stage it through safe descriptors, then gate an export of exactly that tree;
+            # a passing session commits that tree (an agent process left behind cannot change it: .git is
+            # denied to agents), so nothing can change between the gates and the commit (Cycle 05.1)
+            self.git.run("reset", "-q")
+            for problem in self.git.stage(changed):
+                self._refused(problem.split(":", 1)[0], problem)
+            integ["tree"] = self.git.write_tree()
+            self._save()
+            root = self._export_for_gates(integ["tree"])
+            try:
+                report = self.run_gates(changed, root)
+            finally:
+                shutil.rmtree(root, ignore_errors=True)
             atomic_write_json(self.paths.sessions_dir / f"session_{n:04d}_gates.json", report.to_dict())
             integ.update({"verdict": "pass" if report.passed else "fail", "failed": report.failed(),
                           "summary": report.summary()})
@@ -1231,7 +1272,9 @@ class Runner:
                 found = self.git.tip_message("HEAD")
                 if found and marker + "," in found[1]:
                     sha = found[0]  # a killed runner had committed but not saved
-                else:
+                elif integ.get("tree"):
+                    sha = self.git.commit_tree_as_head(integ["tree"], self._title(k, n, inf, rec) + tail)
+                else:  # a state saved before Cycle 05.1 (no frozen tree)
                     sha = self._commit(self._title(k, n, inf, rec) + tail, skip)
                 integ["commit"] = sha
                 rec["integrated"] = "committed"
@@ -1288,7 +1331,8 @@ class Runner:
                    "precision": bench.data.get("precision"), "recall": bench.data.get("recall"),
                    "promoted_at": iso(self.clock.now()), "commit": self.git.head()}
             atomic_write_json(self.paths.champion, new)
-            self._commit(f"Promote research champion: elicitation f1 {new['f1']}", self._commit_skip(self._changed()))
+            # only the champion file: nothing else in the tree enters this ungated commit
+            self.git.commit_paths(f"Promote research champion: elicitation f1 {new['f1']}", [self._rel(self.paths.champion)])
             self.state["pending_push"] = True
             self._event("champion", f"new champion f1={new['f1']}")
 
@@ -1373,9 +1417,13 @@ class Runner:
                 "candidates": [ev["detail"] for ev in self.state["events"] if ev["kind"] == "candidate" and s <= ev["at"] < e],
                 "note": final_reason,
             }
-            atomic_write_json(self.paths.checkpoints / f"cycle_{self.label(k):02d}.json", cp)
-            self.write_cycle_report(k, cp)
-            sha = self._commit(f"Cycle {self.label(k)} checkpoint: report and state snapshot", self._commit_skip(self._changed()))
+            cp_path = self.paths.checkpoints / f"cycle_{self.label(k):02d}.json"
+            atomic_write_json(cp_path, cp)
+            written = self.write_cycle_report(k, cp)
+            # the checkpoint commit is not gated, so it holds only what the runner wrote: the snapshot, the
+            # report (if it was written) and the ledgers; anything else stays for the next gated commit
+            files = [self._rel(cp_path)] + ([self._rel(written)] if written else []) + self._ledger_paths()
+            sha = self.git.commit_paths(f"Cycle {self.label(k)} checkpoint: report and state snapshot", files)
             c["checkpoint_commit"] = sha or self.git.head()
             self.state["pending_push"] = True
             self._save()
@@ -1397,7 +1445,8 @@ class Runner:
                     f"pushed={pushed}; tag {'verified' if c.get('tag_verified') else 'pending or conflict (not overwritten)'}",
                     cycle=k)
 
-    def write_cycle_report(self, k: int, cp: dict[str, Any]) -> Path:
+    def write_cycle_report(self, k: int, cp: dict[str, Any]) -> Path | None:
+        """Write the runner block into the cycle report. Returns its path, or None if it was not written."""
         path = self.paths.repo / self.cfg["report_file"].format(label=self.label(k))
         h = lambda sec: f"{sec/3600:.2f} h"
         sess = cp["sessions"]
@@ -1436,7 +1485,7 @@ class Runner:
         if problem:
             self._refused(rel, problem)
             self._event("report_not_written", f"{rel}: {problem}; the checkpoint JSON still records the cycle")
-            return path
+            return None
         if old is not None:
             text = old
             if "<!-- runner:begin" in text:
@@ -1449,6 +1498,7 @@ class Runner:
         if problem:
             self._refused(rel, problem)
             self._event("report_not_written", f"{rel}: {problem}; the checkpoint JSON still records the cycle")
+            return None
         return path
 
     # ----------------------------------------------------------------- status

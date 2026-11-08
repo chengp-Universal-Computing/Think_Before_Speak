@@ -219,9 +219,13 @@ def workspace(repo: Path) -> Workspace:
         for d in (tree, home, tmp, pycache):
             d.mkdir()
         skipped = copy_tree(repo, tree)
-        readable = []
+        readable = [root]  # the private directory may itself be under the home directory (the runner's trusted dir)
         gitdir = repo / ".git"
+        if gitdir.is_file():  # an export of a staged tree: a gitdir file pointing at the repository's git directory
+            line = gitdir.read_text().strip()
+            gitdir = Path(line[len("gitdir: "):]) if line.startswith("gitdir: ") else gitdir
         if gitdir.is_dir():
+            gitdir = Path(os.path.realpath(gitdir))
             (tree / ".git").write_text(f"gitdir: {gitdir}\n")
             readable.append(gitdir)
         real_home = Path(os.path.realpath(os.path.expanduser("~")))

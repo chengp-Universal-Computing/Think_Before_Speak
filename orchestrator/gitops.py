@@ -5,13 +5,22 @@ Rules this module enforces:
 * tags are created only if absent locally and on the remote, and never moved; a tag that exists
   only locally at the expected commit is pushed (runner defect R2, Cycle 05);
 * a push is only reported as done after the remote ref is read back and
-  matches the local commit.
+  matches the local commit;
+* (Cycle 05.1) files are staged through ``stage``: a regular file's bytes are read through one
+  descriptor opened without following a link, and only if the file has a single link, so no
+  check-then-``git add`` window lets a hard link or a swapped file into a commit. The runner gates
+  an export of the staged tree and commits exactly that tree (``write_tree``, ``export_tree``,
+  ``commit_tree_as_head``). Agents cannot write ``.git``, so the index cannot change under it.
 """
 
 from __future__ import annotations
 
 import fnmatch
+import io
+import os
+import stat
 import subprocess
+import tarfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -94,18 +103,119 @@ class Git:
             name, i = f"{base}-{i}", i + 1
         return name
 
+    # ---- staging (Cycle 05.1) ------------------------------------------
+    def _git_bytes(self, *args: str, data: bytes = b"", timeout: int = 120) -> bytes:
+        cp = subprocess.run(["git", *args], cwd=self.repo, input=data, capture_output=True, timeout=timeout)
+        if cp.returncode != 0:
+            raise GitError(f"git {' '.join(args)} failed: {cp.stderr.decode('utf-8', 'replace').strip()}")
+        return cp.stdout
+
+    def stage(self, paths: list[str]) -> list[str]:
+        """Stage exactly ``paths`` from the working tree, without a check-then-use window.
+
+        A regular file is opened once (``O_NOFOLLOW|O_NONBLOCK``); ``fstat`` on that descriptor must show a
+        regular file with one link, and the bytes staged are the bytes read from it. A symbolic link is staged
+        as its link text (git never follows it). A missing path is removed from the index. Anything else (a
+        FIFO, a socket, a hard link, a directory) is not staged. Returns the problems, one per path not staged."""
+        problems: list[str] = []
+        lines: list[bytes] = []
+        for rel in paths:
+            full = self.repo / rel
+            try:
+                st = os.lstat(full)
+            except FileNotFoundError:
+                lines.append(b"0 " + b"0" * 40 + b"\t" + os.fsencode(rel) + b"\0")
+                continue
+            except OSError as e:
+                problems.append(f"{rel}: {e.strerror}; not staged")
+                continue
+            if stat.S_ISLNK(st.st_mode):
+                target = os.readlink(os.fsencode(full))
+                sha = self._git_bytes("hash-object", "-w", "--stdin", data=target).strip()
+                lines.append(b"120000 " + sha + b"\t" + os.fsencode(rel) + b"\0")
+                continue
+            if not stat.S_ISREG(st.st_mode):
+                problems.append(f"{rel}: not a regular file; not staged")
+                continue
+            try:
+                fd = os.open(full, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            except OSError as e:
+                problems.append(f"{rel}: {e.strerror}; not staged")
+                continue
+            try:
+                st2 = os.fstat(fd)
+                if not stat.S_ISREG(st2.st_mode) or st2.st_nlink != 1:
+                    problems.append(f"{rel}: {'has %d hard links' % st2.st_nlink if stat.S_ISREG(st2.st_mode) else 'not a regular file'}; not staged")
+                    continue
+                chunks = []
+                while True:
+                    b = os.read(fd, 1 << 20)
+                    if not b:
+                        break
+                    chunks.append(b)
+            finally:
+                os.close(fd)
+            sha = self._git_bytes("hash-object", "-w", "--stdin", data=b"".join(chunks)).strip()
+            mode = b"100755" if st2.st_mode & 0o111 else b"100644"
+            lines.append(mode + b" " + sha + b"\t" + os.fsencode(rel) + b"\0")
+        if lines:
+            self._git_bytes("update-index", "-z", "--add", "--remove", "--index-info", data=b"".join(lines))
+        return problems
+
+    def write_tree(self) -> str:
+        return self.run("write-tree").stdout.strip()
+
+    def export_tree(self, tree: str, dest: Path) -> list[str]:
+        """Extract ``tree`` into ``dest`` (outside the working tree) with a gitdir file, for the gates to read.
+        A member the tar ``data`` filter refuses (a link pointing outside, an absolute path) is skipped, never
+        fatal, so a committed link to ``/etc/passwd`` cannot stop gating. Returns the skipped members."""
+        data = self._git_bytes("archive", "--format=tar", tree, timeout=600)
+        dest.mkdir(parents=True, exist_ok=True)
+        skipped: list[str] = []
+
+        def keep(member, path):
+            try:
+                return tarfile.data_filter(member, path)
+            except tarfile.FilterError as e:
+                skipped.append(f"{member.name}: {e}")
+                return None
+        with tarfile.open(fileobj=io.BytesIO(data)) as tf:
+            tf.extractall(dest, filter=keep)
+        gitdir = (self.repo / ".git").resolve()
+        if gitdir.is_dir():
+            (dest / ".git").write_text(f"gitdir: {gitdir}\n")
+        return skipped
+
+    def commit_tree_as_head(self, tree: str, message: str) -> str | None:
+        """Commit exactly ``tree`` on the current branch (the index is set to it first). None if it equals HEAD's."""
+        self.run("read-tree", tree)
+        if not self.run("diff", "--cached", "--name-only").stdout.strip():
+            return None
+        self.run("commit", "-q", "-m", message)
+        return self.head()
+
     # ---- commit --------------------------------------------------------
     def commit_all(self, message: str, exclude: list[str] | None = None, skip: set[str] | frozenset[str] = frozenset()) -> str | None:
-        """Stage everything except excluded globs and the exact paths in ``skip``, and commit. Returns sha or None."""
+        """Stage everything except excluded globs and the exact paths in ``skip`` (safely: ``stage``), and commit.
+        Returns sha or None."""
         exclude = exclude or []
         files = [f for f in self.changed_files()
                  if f not in skip and not any(fnmatch.fnmatch(f, pat) for pat in exclude)]
         if not files:
             return None
-        self.run("add", "-A", "--", *files)
+        self.stage(files)
         if not self.run("diff", "--cached", "--name-only").stdout.strip():
             return None
         self.run("commit", "-m", message)
+        return self.head()
+
+    def commit_paths(self, message: str, paths: list[str]) -> str | None:
+        """Stage only ``paths`` (safely) and commit them; nothing else in the tree is included."""
+        self.run("reset", "-q")
+        self.stage(paths)
+        if not self.run("diff", "--cached", "--name-only").stdout.strip():
+            return None
+        self.run("commit", "-q", "-m", message)
         return self.head()
 
     def commit_to_candidate(self, candidate: str, message: str, exclude: list[str] | None = None,
@@ -114,6 +224,7 @@ class Git:
         clean tree. Nothing is discarded. An existing branch (one a killed runner had already
         created) is reused, not recreated."""
         base = self.branch()
+        self.run("reset", "-q")  # unstage anything staged for gating; the working tree is untouched
         if self.branch_exists(candidate):
             self.run("checkout", candidate)
         else:
