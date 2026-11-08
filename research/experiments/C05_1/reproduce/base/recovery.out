@@ -1,0 +1,85 @@
+test_a_backoff_noted_before_a_crash_still_starts_after_recovery (tests.test_c05_1_recovery.PausedTime.test_a_backoff_noted_before_a_crash_still_starts_after_recovery)
+A runner killed between the gates and the backoff starts the backoff when it resumes. ... ERROR
+test_a_failure_backoff_pause_starts_after_the_gates (tests.test_c05_1_recovery.PausedTime.test_a_failure_backoff_pause_starts_after_the_gates)
+F4: the backoff is not recorded over the time the runner spends gating. ... FAIL
+test_an_outage_during_a_backoff_is_not_counted_twice (tests.test_c05_1_recovery.PausedTime.test_an_outage_during_a_backoff_is_not_counted_twice)
+F5: a stop during a failure backoff, then a relaunch after more than the heartbeat gap. ... FAIL
+test_overlapping_pause_records_are_counted_once (tests.test_c05_1_recovery.PausedTime.test_overlapping_pause_records_are_counted_once)
+F5, accounting side: cycle_accounting sums the union of pause intervals. ... FAIL
+test_paused_time_never_overlaps_active_time (tests.test_c05_1_recovery.PausedTime.test_paused_time_never_overlaps_active_time)
+Active and paused time are disjoint, so their sum stays within the wall. ... FAIL
+test_a_resumed_runner_waits_for_its_live_agent_group (tests.test_c05_1_recovery.Reattach.test_a_resumed_runner_waits_for_its_live_agent_group) ... ok
+test_a_reused_pid_is_not_waited_for (tests.test_c05_1_recovery.Reattach.test_a_reused_pid_is_not_waited_for)
+A pid in the state that is not this session's watchdog is never waited for. ... ok
+test_an_unsaved_pid_is_found_in_the_watchdog_status (tests.test_c05_1_recovery.Reattach.test_an_unsaved_pid_is_found_in_the_watchdog_status)
+F8: a kill between the spawn and on_spawn's save leaves no pid in the state. ... FAIL
+test_a_failed_tag_push_is_queued_and_delivered_later (tests.test_c05_1_recovery.TagRetry.test_a_failed_tag_push_is_queued_and_delivered_later)
+F7: R2's tag retry is checked on the remote, not only in the state. ... ok
+
+======================================================================
+ERROR: test_a_backoff_noted_before_a_crash_still_starts_after_recovery (tests.test_c05_1_recovery.PausedTime.test_a_backoff_noted_before_a_crash_still_starts_after_recovery)
+A runner killed between the gates and the backoff starts the backoff when it resumes.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-o9k_wy8f/base/tests/test_c05_1_recovery.py", line 134, in test_a_backoff_noted_before_a_crash_still_starts_after_recovery
+    real = r._start_backoff
+           ^^^^^^^^^^^^^^^^
+AttributeError: 'Runner' object has no attribute '_start_backoff'
+
+======================================================================
+FAIL: test_a_failure_backoff_pause_starts_after_the_gates (tests.test_c05_1_recovery.PausedTime.test_a_failure_backoff_pause_starts_after_the_gates)
+F4: the backoff is not recorded over the time the runner spends gating.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-o9k_wy8f/base/tests/test_c05_1_recovery.py", line 125, in test_a_failure_backoff_pause_starts_after_the_gates
+    self.assertGreaterEqual(fails[0]["start"], ends[0])
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1800000002.0 not greater than or equal to 1800000332.0
+
+======================================================================
+FAIL: test_an_outage_during_a_backoff_is_not_counted_twice (tests.test_c05_1_recovery.PausedTime.test_an_outage_during_a_backoff_is_not_counted_twice)
+F5: a stop during a failure backoff, then a relaunch after more than the heartbeat gap.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-o9k_wy8f/base/tests/test_c05_1_recovery.py", line 83, in test_an_outage_during_a_backoff_is_not_counted_twice
+    self.assertLessEqual(acct["active_seconds"] + acct["paused_seconds"], acct["wall_seconds"] + 1e-6)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 6902.0 not less than or equal to 5402.000001
+
+======================================================================
+FAIL: test_overlapping_pause_records_are_counted_once (tests.test_c05_1_recovery.PausedTime.test_overlapping_pause_records_are_counted_once)
+F5, accounting side: cycle_accounting sums the union of pause intervals.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-o9k_wy8f/base/tests/test_c05_1_recovery.py", line 96, in test_overlapping_pause_records_are_counted_once
+    self.assertAlmostEqual(acct["paused_seconds"], 1900.0)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2700.0 != 1900.0 within 7 places (800.0 difference)
+
+======================================================================
+FAIL: test_paused_time_never_overlaps_active_time (tests.test_c05_1_recovery.PausedTime.test_paused_time_never_overlaps_active_time)
+Active and paused time are disjoint, so their sum stays within the wall.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-o9k_wy8f/base/tests/test_c05_1_recovery.py", line 107, in test_paused_time_never_overlaps_active_time
+    self.assertAlmostEqual(acct["paused_seconds"], 500.0)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1000.0 != 500.0 within 7 places (500.0 difference)
+
+======================================================================
+FAIL: test_an_unsaved_pid_is_found_in_the_watchdog_status (tests.test_c05_1_recovery.Reattach.test_an_unsaved_pid_is_found_in_the_watchdog_status)
+F8: a kill between the spawn and on_spawn's save leaves no pid in the state.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-o9k_wy8f/base/tests/test_c05_1_recovery.py", line 251, in test_an_unsaved_pid_is_found_in_the_watchdog_status
+    self.assertFalse(group_alive(wd.pid), "the agent group was waited for, not left running")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : the agent group was waited for, not left running
+
+----------------------------------------------------------------------
+Ran 9 tests in 11.448s
+
+FAILED (failures=5, errors=1)
+TBS_RESULTS {"tests.test_c05_1_recovery.PausedTime.test_a_backoff_noted_before_a_crash_still_starts_after_recovery": "ERROR", "tests.test_c05_1_recovery.PausedTime.test_a_failure_backoff_pause_starts_after_the_gates": "FAIL", "tests.test_c05_1_recovery.PausedTime.test_an_outage_during_a_backoff_is_not_counted_twice": "FAIL", "tests.test_c05_1_recovery.PausedTime.test_overlapping_pause_records_are_counted_once": "FAIL", "tests.test_c05_1_recovery.PausedTime.test_paused_time_never_overlaps_active_time": "FAIL", "tests.test_c05_1_recovery.Reattach.test_a_resumed_runner_waits_for_its_live_agent_group": "ok", "tests.test_c05_1_recovery.Reattach.test_a_reused_pid_is_not_waited_for": "ok", "tests.test_c05_1_recovery.Reattach.test_an_unsaved_pid_is_found_in_the_watchdog_status": "FAIL", "tests.test_c05_1_recovery.TagRetry.test_a_failed_tag_push_is_queued_and_delivered_later": "ok"}
+
+exit=0

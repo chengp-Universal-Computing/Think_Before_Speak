@@ -1,0 +1,25 @@
+test_a_backoff_noted_before_a_crash_still_starts_after_recovery (tests.test_c05_1_recovery.PausedTime.test_a_backoff_noted_before_a_crash_still_starts_after_recovery)
+A runner killed between the gates and the backoff starts the backoff when it resumes. ... ok
+test_a_failure_backoff_pause_starts_after_the_gates (tests.test_c05_1_recovery.PausedTime.test_a_failure_backoff_pause_starts_after_the_gates)
+F4: the backoff is not recorded over the time the runner spends gating. ... ok
+test_an_outage_during_a_backoff_is_not_counted_twice (tests.test_c05_1_recovery.PausedTime.test_an_outage_during_a_backoff_is_not_counted_twice)
+F5: a stop during a failure backoff, then a relaunch after more than the heartbeat gap. ... ok
+test_overlapping_pause_records_are_counted_once (tests.test_c05_1_recovery.PausedTime.test_overlapping_pause_records_are_counted_once)
+F5, accounting side: cycle_accounting sums the union of pause intervals. ... ok
+test_paused_time_never_overlaps_active_time (tests.test_c05_1_recovery.PausedTime.test_paused_time_never_overlaps_active_time)
+Active and paused time are disjoint, so their sum stays within the wall. ... ok
+test_a_resumed_runner_waits_for_its_live_agent_group (tests.test_c05_1_recovery.Reattach.test_a_resumed_runner_waits_for_its_live_agent_group) ... ok
+test_a_reused_pid_is_not_waited_for (tests.test_c05_1_recovery.Reattach.test_a_reused_pid_is_not_waited_for)
+A pid in the state that is not this session's watchdog is never waited for. ... ok
+test_an_unsaved_pid_is_found_in_the_watchdog_status (tests.test_c05_1_recovery.Reattach.test_an_unsaved_pid_is_found_in_the_watchdog_status)
+F8: a kill between the spawn and on_spawn's save leaves no pid in the state. ... ok
+test_a_failed_tag_push_is_queued_and_delivered_later (tests.test_c05_1_recovery.TagRetry.test_a_failed_tag_push_is_queued_and_delivered_later)
+F7: R2's tag retry is checked on the remote, not only in the state. ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 22.188s
+
+OK
+TBS_RESULTS {"tests.test_c05_1_recovery.PausedTime.test_a_backoff_noted_before_a_crash_still_starts_after_recovery": "ok", "tests.test_c05_1_recovery.PausedTime.test_a_failure_backoff_pause_starts_after_the_gates": "ok", "tests.test_c05_1_recovery.PausedTime.test_an_outage_during_a_backoff_is_not_counted_twice": "ok", "tests.test_c05_1_recovery.PausedTime.test_overlapping_pause_records_are_counted_once": "ok", "tests.test_c05_1_recovery.PausedTime.test_paused_time_never_overlaps_active_time": "ok", "tests.test_c05_1_recovery.Reattach.test_a_resumed_runner_waits_for_its_live_agent_group": "ok", "tests.test_c05_1_recovery.Reattach.test_a_reused_pid_is_not_waited_for": "ok", "tests.test_c05_1_recovery.Reattach.test_an_unsaved_pid_is_found_in_the_watchdog_status": "ok", "tests.test_c05_1_recovery.TagRetry.test_a_failed_tag_push_is_queued_and_delivered_later": "ok"}
+
+exit=0
