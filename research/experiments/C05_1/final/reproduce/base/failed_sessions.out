@@ -1,0 +1,206 @@
+test_a_checkpoint_commit_does_not_claim_a_session_s_progress (tests.test_c05_1_failed_sessions.FailedSessions.test_a_checkpoint_commit_does_not_claim_a_session_s_progress) ... FAIL
+test_a_failed_session_with_no_work_is_not_gated_or_committed (tests.test_c05_1_failed_sessions.FailedSessions.test_a_failed_session_with_no_work_is_not_gated_or_committed) ... FAIL
+test_a_failed_session_with_work_is_titled_as_failed (tests.test_c05_1_failed_sessions.FailedSessions.test_a_failed_session_with_work_is_titled_as_failed) ... FAIL
+test_a_leftover_title_from_a_gate_failed_session_is_not_reused (tests.test_c05_1_failed_sessions.FailedSessions.test_a_leftover_title_from_a_gate_failed_session_is_not_reused)
+P01 F1: session 1 wrote a title and failed its gates; session 2 failed without one. ... FAIL
+test_a_long_agent_title_keeps_the_outcome_within_100_characters (tests.test_c05_1_failed_sessions.FailedSessions.test_a_long_agent_title_keeps_the_outcome_within_100_characters) ... FAIL
+test_a_title_with_control_characters_does_not_stop_the_run (tests.test_c05_1_failed_sessions.FailedSessions.test_a_title_with_control_characters_does_not_stop_the_run)
+Review p02 round 4, N2: a NUL byte (or any control character) in commit_message.txt. ... FAIL
+test_an_agent_title_on_a_failed_session_shows_the_failure (tests.test_c05_1_failed_sessions.FailedSessions.test_an_agent_title_on_a_failed_session_shows_the_failure)
+P01 F2: the agent's own title is kept, with the outcome. ... FAIL
+test_its_ledger_rows_are_committed_with_the_next_commit (tests.test_c05_1_failed_sessions.FailedSessions.test_its_ledger_rows_are_committed_with_the_next_commit) ... ok
+test_outcomes_are_named (tests.test_c05_1_failed_sessions.FailedSessions.test_outcomes_are_named)
+P01 F3 and F4: usage limit, timeout, interruption, no result and an error result. ... 
+  test_outcomes_are_named (tests.test_c05_1_failed_sessions.FailedSessions.test_outcomes_are_named) [usage limit]
+P01 F3 and F4: usage limit, timeout, interruption, no result and an error result. ... FAIL
+  test_outcomes_are_named (tests.test_c05_1_failed_sessions.FailedSessions.test_outcomes_are_named) [timeout]
+P01 F3 and F4: usage limit, timeout, interruption, no result and an error result. ... FAIL
+  test_outcomes_are_named (tests.test_c05_1_failed_sessions.FailedSessions.test_outcomes_are_named) [interrupted]
+P01 F3 and F4: usage limit, timeout, interruption, no result and an error result. ... FAIL
+  test_outcomes_are_named (tests.test_c05_1_failed_sessions.FailedSessions.test_outcomes_are_named) [no result]
+P01 F3 and F4: usage limit, timeout, interruption, no result and an error result. ... FAIL
+  test_outcomes_are_named (tests.test_c05_1_failed_sessions.FailedSessions.test_outcomes_are_named) [error]
+P01 F3 and F4: usage limit, timeout, interruption, no result and an error result. ... FAIL
+test_the_report_counts_only_working_sessions (tests.test_c05_1_failed_sessions.FailedSessions.test_the_report_counts_only_working_sessions) ... FAIL
+
+======================================================================
+FAIL: test_a_checkpoint_commit_does_not_claim_a_session_s_progress (tests.test_c05_1_failed_sessions.FailedSessions.test_a_checkpoint_commit_does_not_claim_a_session_s_progress)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/tests/test_c05_1_failed_sessions.py", line 178, in test_a_checkpoint_commit_does_not_claim_a_session_s_progress
+    self.assertNotIn("verified progress", t)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'verified progress' unexpectedly found in 'Cycle 1 session 5: verified progress'
+
+======================================================================
+FAIL: test_a_failed_session_with_no_work_is_not_gated_or_committed (tests.test_c05_1_failed_sessions.FailedSessions.test_a_failed_session_with_no_work_is_not_gated_or_committed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/tests/test_c05_1_failed_sessions.py", line 63, in test_a_failed_session_with_no_work_is_not_gated_or_committed
+    self.assertEqual(calls, [], "no gates for a session that only produced the runner's ledger rows")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [['orchestrator/token_ledger/ledger.jsonl'[51 chars]nl']] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+['orchestrator/token_ledger/ledger.jsonl', 'orchestrator/token_ledger/usage-run-fb04f7be.jsonl']
+
++ []
+- [['orchestrator/token_ledger/ledger.jsonl',
+-   'orchestrator/token_ledger/usage-run-fb04f7be.jsonl']] : no gates for a session that only produced the runner's ledger rows
+
+======================================================================
+FAIL: test_a_failed_session_with_work_is_titled_as_failed (tests.test_c05_1_failed_sessions.FailedSessions.test_a_failed_session_with_work_is_titled_as_failed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/tests/test_c05_1_failed_sessions.py", line 83, in test_a_failed_session_with_work_is_titled_as_failed
+    self.assertNotIn("verified progress", t)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'verified progress' unexpectedly found in 'Cycle 1 session 1: verified progress'
+
+======================================================================
+FAIL: test_a_leftover_title_from_a_gate_failed_session_is_not_reused (tests.test_c05_1_failed_sessions.FailedSessions.test_a_leftover_title_from_a_gate_failed_session_is_not_reused)
+P01 F1: session 1 wrote a title and failed its gates; session 2 failed without one.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/tests/test_c05_1_failed_sessions.py", line 129, in test_a_leftover_title_from_a_gate_failed_session_is_not_reused
+    self.assertNotIn("GATEFAIL", t)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: 'GATEFAIL' unexpectedly found in 'Session 1: added the GATEFAIL work'
+
+======================================================================
+FAIL: test_a_long_agent_title_keeps_the_outcome_within_100_characters (tests.test_c05_1_failed_sessions.FailedSessions.test_a_long_agent_title_keeps_the_outcome_within_100_characters)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/tests/test_c05_1_failed_sessions.py", line 113, in test_a_long_agent_title_keeps_the_outcome_within_100_characters
+    self.assertTrue(t.endswith("[session failed (exit 1)]"))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_a_title_with_control_characters_does_not_stop_the_run (tests.test_c05_1_failed_sessions.FailedSessions.test_a_title_with_control_characters_does_not_stop_the_run)
+Review p02 round 4, N2: a NUL byte (or any control character) in commit_message.txt.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/tests/test_c05_1_failed_sessions.py", line 101, in test_a_title_with_control_characters_does_not_stop_the_run
+    self.assertFalse([e for e in r.state["events"] if e["kind"] == "runner_error"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [{'at': 1800000120.0, 'kind': 'runner_error', 'detail': '_one_session: ValueError: embedded null byte', 'traceback': 'Traceback (most recent call last):\n  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/orchestrator/runner.py", line 553, in _guard\n    fn(*args)\n    ~~^^^^^^^\n  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/orchestrator/runner.py", line 709, in _one_session\n    self._integrate_session(self.state["inflight"])\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/orchestrator/runner.py", line 962, in _integrate_session\n    sha = self.git.commit_all(title + tail, self.cfg["commit_exclude"])\n  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/orchestrator/gitops.py", line 108, in commit_all\n    self.run("commit", "-m", message)\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/orchestrator/gitops.py", line 43, in run\n    cp = subprocess.run(["git", *args], cwd=self.repo, capture_output=True, text=True, timeout=timeout)\n  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 555, in run\n    with Popen(*popenargs, **kwargs) as process:\n         ~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1039, in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                        pass_fds, cwd, env,\n                        ^^^^^^^^^^^^^^^^^^^\n    ...<5 lines>...\n                        gid, gids, uid, umask,\n                        ^^^^^^^^^^^^^^^^^^^^^^\n                        start_new_session, process_group)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1920, in _execute_child\n    self.pid = _fork_exec(\n               ~~~~~~~~~~^\n            args, executable_list,\n            ^^^^^^^^^^^^^^^^^^^^^^\n    ...<6 lines>...\n            process_group, gid, gids, uid, umask,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n            preexec_fn)\n            ^^^^^^^^^^^\nValueError: embedded null byte\n'}] is not false
+
+======================================================================
+FAIL: test_an_agent_title_on_a_failed_session_shows_the_failure (tests.test_c05_1_failed_sessions.FailedSessions.test_an_agent_title_on_a_failed_session_shows_the_failure)
+P01 F2: the agent's own title is kept, with the outcome.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/tests/test_c05_1_failed_sessions.py", line 93, in test_an_agent_title_on_a_failed_session_shows_the_failure
+    self.assertEqual(titles(self.repo)[0], "Implemented the feature and verified it [session failed (exit 1)]")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Implemented the feature and verified it' != 'Implemented the feature and verified it [session failed (exit 1)]'
+- Implemented the feature and verified it
++ Implemented the feature and verified it [session failed (exit 1)]
+?                                        ++++++++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_outcomes_are_named (tests.test_c05_1_failed_sessions.FailedSessions.test_outcomes_are_named) [usage limit]
+P01 F3 and F4: usage limit, timeout, interruption, no result and an error result.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/tests/test_c05_1_failed_sessions.py", line 150, in test_outcomes_are_named
+    self.assertEqual(titles(self.repo)[0], want + ": its changes passed the gates")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Cycle 1 session 1: verified progress' != 'Cycle 1 session 1 stopped at a usage limit: its changes passed the gates'
+- Cycle 1 session 1: verified progress
++ Cycle 1 session 1 stopped at a usage limit: its changes passed the gates
+
+
+======================================================================
+FAIL: test_outcomes_are_named (tests.test_c05_1_failed_sessions.FailedSessions.test_outcomes_are_named) [timeout]
+P01 F3 and F4: usage limit, timeout, interruption, no result and an error result.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/tests/test_c05_1_failed_sessions.py", line 150, in test_outcomes_are_named
+    self.assertEqual(titles(self.repo)[0], want + ": its changes passed the gates")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Cycle 1 session 1: verified progress' != 'Cycle 1 session 1 timed out: its changes passed the gates'
+- Cycle 1 session 1: verified progress
++ Cycle 1 session 1 timed out: its changes passed the gates
+
+
+======================================================================
+FAIL: test_outcomes_are_named (tests.test_c05_1_failed_sessions.FailedSessions.test_outcomes_are_named) [interrupted]
+P01 F3 and F4: usage limit, timeout, interruption, no result and an error result.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/tests/test_c05_1_failed_sessions.py", line 150, in test_outcomes_are_named
+    self.assertEqual(titles(self.repo)[0], want + ": its changes passed the gates")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Cycle 1 session 1: verified progress' != 'Cycle 1 session 1 interrupted by a runner restart: its cha[17 chars]ates'
+- Cycle 1 session 1: verified progress
++ Cycle 1 session 1 interrupted by a runner restart: its changes passed the gates
+
+
+======================================================================
+FAIL: test_outcomes_are_named (tests.test_c05_1_failed_sessions.FailedSessions.test_outcomes_are_named) [no result]
+P01 F3 and F4: usage limit, timeout, interruption, no result and an error result.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/tests/test_c05_1_failed_sessions.py", line 150, in test_outcomes_are_named
+    self.assertEqual(titles(self.repo)[0], want + ": its changes passed the gates")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Cycle 1 session 1: verified progress' != 'Cycle 1 session 1 ended without a result: its changes passed the gates'
+- Cycle 1 session 1: verified progress
++ Cycle 1 session 1 ended without a result: its changes passed the gates
+
+
+======================================================================
+FAIL: test_outcomes_are_named (tests.test_c05_1_failed_sessions.FailedSessions.test_outcomes_are_named) [error]
+P01 F3 and F4: usage limit, timeout, interruption, no result and an error result.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/tests/test_c05_1_failed_sessions.py", line 150, in test_outcomes_are_named
+    self.assertEqual(titles(self.repo)[0], want + ": its changes passed the gates")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Cycle 1 session 1: verified progress' != 'Cycle 1 session 1 ended with an error result: its changes passed the gates'
+- Cycle 1 session 1: verified progress
++ Cycle 1 session 1 ended with an error result: its changes passed the gates
+
+
+======================================================================
+FAIL: test_the_report_counts_only_working_sessions (tests.test_c05_1_failed_sessions.FailedSessions.test_the_report_counts_only_working_sessions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/g_/whwgk6b50v16dsdxw_4bqg2r0000gn/T/tbs-c051-repro-fnjqza5p/base/tests/test_c05_1_failed_sessions.py", line 163, in test_the_report_counts_only_working_sessions
+    self.assertIsNotNone(m, rep)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+AssertionError: unexpectedly None : # Cycle 01 report
+
+<!-- runner:begin (generated by orchestrator/runner.py from recorded state; do not edit) -->
+## Runner record
+
+- Run: `run-deff1c2d`, cycle 1 window 2027-01-15T08:00:00Z to 2027-01-15T09:00:00Z
+- Actual start: 2027-01-15T08:00:00Z; checkpoint at: 2027-01-15T09:00:00Z
+- Active (agent sessions): 0.83 h; paused: 0.05 h; idle/overhead: 0.12 h
+- Sessions: 5 (5 committed after passing gates)
+- Work commit: `c81d878d83bb250b223cd29f1be5661777598e9d` on `dev/tbs-autonomous-research`; pushed and read back from remote: yes
+- This report is committed on top of the work commit and tagged `tbs-cycle-01` if that tag did not already exist
+- Usage ledger (`orchestrator/token_ledger/usage-run-deff1c2d.jsonl`): 10 tokens known over 5 invocation(s); complete: yes; input 5, output 5, cache write 0, cache read 0; estimated USD 0.00 (CLI list-price estimate, not a bill)
+- Research champion: none
+- Candidates that failed gates: 0
+- Pauses: 2
+  - 2027-01-15T08:10:00Z to 2027-01-15T08:11:00Z: session_failure x1
+  - 2027-01-15T08:21:00Z to 2027-01-15T08:23:00Z: session_failure x2
+<!-- runner:end -->
+
+## Narrative
+
+(The agent adds findings, failed hypotheses and next-cycle priorities here.)
+
+
+----------------------------------------------------------------------
+Ran 10 tests in 19.885s
+
+FAILED (failures=13)
+TBS_RESULTS {"tests.test_c05_1_failed_sessions.FailedSessions.test_a_checkpoint_commit_does_not_claim_a_session_s_progress": "FAIL", "tests.test_c05_1_failed_sessions.FailedSessions.test_a_failed_session_with_no_work_is_not_gated_or_committed": "FAIL", "tests.test_c05_1_failed_sessions.FailedSessions.test_a_failed_session_with_work_is_titled_as_failed": "FAIL", "tests.test_c05_1_failed_sessions.FailedSessions.test_a_leftover_title_from_a_gate_failed_session_is_not_reused": "FAIL", "tests.test_c05_1_failed_sessions.FailedSessions.test_a_long_agent_title_keeps_the_outcome_within_100_characters": "FAIL", "tests.test_c05_1_failed_sessions.FailedSessions.test_a_title_with_control_characters_does_not_stop_the_run": "FAIL", "tests.test_c05_1_failed_sessions.FailedSessions.test_an_agent_title_on_a_failed_session_shows_the_failure": "FAIL", "tests.test_c05_1_failed_sessions.FailedSessions.test_its_ledger_rows_are_committed_with_the_next_commit": "ok", "tests.test_c05_1_failed_sessions.FailedSessions.test_outcomes_are_named": "FAIL", "tests.test_c05_1_failed_sessions.FailedSessions.test_the_report_counts_only_working_sessions": "FAIL"}
+
+exit=0

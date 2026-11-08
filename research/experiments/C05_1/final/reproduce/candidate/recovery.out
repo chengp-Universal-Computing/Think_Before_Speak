@@ -1,0 +1,91 @@
+test_a_backoff_noted_before_a_crash_still_starts_after_recovery (tests.test_c05_1_recovery.PausedTime.test_a_backoff_noted_before_a_crash_still_starts_after_recovery)
+A runner killed between the gates and the backoff starts the backoff when it resumes. ... ok
+test_a_failure_backoff_pause_starts_after_the_gates (tests.test_c05_1_recovery.PausedTime.test_a_failure_backoff_pause_starts_after_the_gates)
+F4: the backoff is not recorded over the time the runner spends gating. ... ok
+test_an_outage_during_a_backoff_is_not_counted_twice (tests.test_c05_1_recovery.PausedTime.test_an_outage_during_a_backoff_is_not_counted_twice)
+F5: a stop during a failure backoff, then a relaunch after more than the heartbeat gap. ... ok
+test_overlapping_pause_records_are_counted_once (tests.test_c05_1_recovery.PausedTime.test_overlapping_pause_records_are_counted_once)
+F5, accounting side: cycle_accounting sums the union of pause intervals. ... ok
+test_paused_time_never_overlaps_active_time (tests.test_c05_1_recovery.PausedTime.test_paused_time_never_overlaps_active_time)
+Active and paused time are disjoint, so their sum stays within the wall. ... ok
+test_a_corrupt_status_file_is_no_status (tests.test_c05_1_recovery.Reattach.test_a_corrupt_status_file_is_no_status)
+F2: truncated JSON, a list, or a string pid never raise. ... ok
+test_a_finished_watchdog_that_is_this_process_s_child_is_reaped (tests.test_c05_1_recovery.Reattach.test_a_finished_watchdog_that_is_this_process_s_child_is_reaped)
+F11: same-process recovery does not wait for a zombie until the hard deadline. ... ok
+test_a_group_that_cannot_be_tied_to_the_session_stops_the_run (tests.test_c05_1_recovery.Reattach.test_a_group_that_cannot_be_tied_to_the_session_stops_the_run)
+A leaderless group whose members are in another session (the saved pid was reused by a group that ... ok
+test_a_leaderless_group_without_a_status_gets_the_agent_s_deadline (tests.test_c05_1_recovery.Reattach.test_a_leaderless_group_without_a_status_gets_the_agent_s_deadline)
+The watchdog died and its status is gone; the group's members are in its session, so it is this ... ok
+test_a_missing_status_file_still_lets_the_runner_wait (tests.test_c05_1_recovery.Reattach.test_a_missing_status_file_still_lets_the_runner_wait)
+F3: the saved pid's command line names this session's status file. ... ok
+test_a_resumed_runner_waits_for_its_live_agent_group (tests.test_c05_1_recovery.Reattach.test_a_resumed_runner_waits_for_its_live_agent_group) ... ok
+test_a_reused_pid_is_not_waited_for_but_the_live_watchdog_is (tests.test_c05_1_recovery.Reattach.test_a_reused_pid_is_not_waited_for_but_the_live_watchdog_is)
+A saved pid that is not this session's watchdog is never waited for or killed; the watchdog the status ... ok
+test_a_watchdog_is_found_by_its_status_file_when_nothing_was_saved (tests.test_c05_1_recovery.Reattach.test_a_watchdog_is_found_by_its_status_file_when_nothing_was_saved)
+Round 2 N7: no saved pid and no status file; the process list names this session's watchdog. ... ok
+test_an_orphan_gets_sigint_at_its_deadline_and_the_grace_before_it_is_ended (tests.test_c05_1_recovery.Reattach.test_an_orphan_gets_sigint_at_its_deadline_and_the_grace_before_it_is_ended)
+Round 2 N9 and the M4 mutant: SIGINT at the deadline, the end only after the grace. ... ok
+test_an_orphaned_agent_is_waited_for_until_its_deadline (tests.test_c05_1_recovery.Reattach.test_an_orphaned_agent_is_waited_for_until_its_deadline)
+F1: the watchdog died while the runner was down; its agent still runs in the group. ... ok
+test_an_unreadable_command_line_is_not_taken_for_a_reused_pid (tests.test_c05_1_recovery.Reattach.test_an_unreadable_command_line_is_not_taken_for_a_reused_pid)
+Round 2 N7: a live process whose command cannot be read is not ruled out; the run stops. ... ok
+test_an_unsaved_pid_is_found_in_the_watchdog_status (tests.test_c05_1_recovery.Reattach.test_an_unsaved_pid_is_found_in_the_watchdog_status)
+F8: a kill between the spawn and on_spawn's save leaves no pid in the state. ... ok
+test_another_runs_watchdog_is_never_waited_for_or_killed (tests.test_c05_1_recovery.Reattach.test_another_runs_watchdog_is_never_waited_for_or_killed)
+F4: a watchdog.py with another status file is not this session's. ... ok
+test_processes_a_finished_session_left_behind_are_ended_without_a_stop (tests.test_c05_1_recovery.Reattach.test_processes_a_finished_session_left_behind_are_ended_without_a_stop)
+Round 2 N1: the watchdog exited normally, the agent too; a background job stays in the group. ... ok
+test_the_deadline_falls_back_to_the_watchdog_s_record (tests.test_c05_1_recovery.Reattach.test_the_deadline_falls_back_to_the_watchdog_s_record)
+M12: with no deadline saved (a kill before on_spawn), the watchdog's own deadline and grace bound the wait. ... ok
+test_a_kill_between_collection_and_the_outcome_keeps_the_backoff (tests.test_c05_1_recovery.ReviewG03.test_a_kill_between_collection_and_the_outcome_keeps_the_backoff)
+F5: the outcome saved with stage 'collected' is counted on recovery, once. ... ok
+test_a_refused_run_leaves_the_branch_alone (tests.test_c05_1_recovery.ReviewG03.test_a_refused_run_leaves_the_branch_alone)
+M9: the configuration is checked before any branch is checked out. ... error: the configuration changed since init (1c430c6320e6 -> 30876904c20c); the authorization covers the configuration recorded at init
+ok
+test_a_title_planted_before_the_first_session_never_names_it (tests.test_c05_1_recovery.ReviewG03.test_a_title_planted_before_the_first_session_never_names_it)
+M7: the leftover-title removal before a session. ... ok
+test_a_usage_pause_ends_at_the_window_end (tests.test_c05_1_recovery.ReviewG03.test_a_usage_pause_ends_at_the_window_end)
+M10: a reset after the window does not extend the pause past it. ... ok
+test_an_agent_commit_is_gated_and_held_when_it_fails (tests.test_c05_1_recovery.ReviewG03.test_an_agent_commit_is_gated_and_held_when_it_fails)
+F7: an agent's own commit is not taken as 'no changes'; failing, it is never pushed. ... ok
+test_an_agent_commit_that_passes_is_pushed_after_the_gates (tests.test_c05_1_recovery.ReviewG03.test_an_agent_commit_that_passes_is_pushed_after_the_gates) ... ok
+test_an_unremovable_leftover_title_names_no_session (tests.test_c05_1_recovery.ReviewG03.test_an_unremovable_leftover_title_names_no_session)
+F9: if the leftover cannot be removed, the session gets no agent title, and the event says so. ... ok
+test_ledger_rows_are_committed_at_a_stop_without_a_checkpoint (tests.test_c05_1_recovery.ReviewG03.test_ledger_rows_are_committed_at_a_stop_without_a_checkpoint)
+F8: a stop at usage_unknown leaves no ledger rows behind, and claims no session work. ... ok
+test_pause_records_never_overlap_after_a_stop_in_a_backoff (tests.test_c05_1_recovery.ReviewG03.test_pause_records_never_overlap_after_a_stop_in_a_backoff)
+M2: the outage subtraction keeps the records themselves disjoint, not only the total. ... ok
+test_run_itself_checks_out_the_configured_branch (tests.test_c05_1_recovery.ReviewG03.test_run_itself_checks_out_the_configured_branch)
+M9b: main() no longer does it, so run() must. ... ok
+test_a_kill_during_the_gates_does_not_count_a_failure_twice (tests.test_c05_1_recovery.ReviewG03Round2.test_a_kill_during_the_gates_does_not_count_a_failure_twice)
+N8 (mutant N7, after_done never set). ... ok
+test_a_path_found_nowhere_is_reported_by_stage (tests.test_c05_1_recovery.ReviewG03Round2.test_a_path_found_nowhere_is_reported_by_stage)
+N3: a wrongly named path is a problem, not a silent no-op. ... ok
+test_a_released_hold_is_not_raised_again (tests.test_c05_1_recovery.ReviewG03Round2.test_a_released_hold_is_not_raised_again)
+N2: a person resolves the commits and runs release-hold; recovery does not hold again. ... ok
+test_a_session_never_gets_a_budget_past_the_window_end (tests.test_c05_1_recovery.ReviewG03Round2.test_a_session_never_gets_a_budget_past_the_window_end)
+N4: closing a cycle takes time; the next session's budget is sized from a fresh clock. ... ok
+test_a_stale_clock_never_sizes_a_session_past_the_window_end (tests.test_c05_1_recovery.ReviewG03Round2.test_a_stale_clock_never_sizes_a_session_past_the_window_end)
+Round 3 L2: the previous cycle's checkpoint gating (25 min) runs in the same loop pass that sizes the ... ok
+test_agent_commits_before_a_records_commit_stay_gated_and_unpushed (tests.test_c05_1_recovery.ReviewG03Round2.test_agent_commits_before_a_records_commit_stay_gated_and_unpushed)
+Round 3 L1: an agent commits, then gating fails to start three times (stopped_error and a records ... ok
+test_an_error_in_the_first_recovery_is_retried_not_raised (tests.test_c05_1_recovery.ReviewG03Round2.test_an_error_in_the_first_recovery_is_retried_not_raised)
+N5. ... ok
+test_heartbeats_are_saved_around_the_gates_and_pushes (tests.test_c05_1_recovery.ReviewG03Round2.test_heartbeats_are_saved_around_the_gates_and_pushes)
+N8 (mutants N17, N17b, N17c): time spent gating and pushing is the runner's, not an outage. ... ok
+test_kill_group_ignores_a_zombie_group (tests.test_c05_1_recovery.ReviewG03Round2.test_kill_group_ignores_a_zombie_group)
+N8 (mutant N21): EPERM from killpg (only a zombie leader left) is not an error. ... ok
+test_the_restart_limit_still_delivers_the_run_s_records (tests.test_c05_1_recovery.ReviewG03Round2.test_the_restart_limit_still_delivers_the_run_s_records)
+N8 (mutant N15). ... ok
+test_the_runner_s_own_records_commit_is_not_taken_for_agent_commits (tests.test_c05_1_recovery.ReviewG03Round2.test_the_runner_s_own_records_commit_is_not_taken_for_agent_commits)
+N2: a stop while a session is in flight commits the runner's ledger rows; the session's later gates ... ok
+test_a_failed_tag_push_is_queued_and_delivered_later (tests.test_c05_1_recovery.TagRetry.test_a_failed_tag_push_is_queued_and_delivered_later)
+F7: R2's tag retry is checked on the remote, not only in the state. ... ok
+
+----------------------------------------------------------------------
+Ran 42 tests in 91.703s
+
+OK
+TBS_RESULTS {"tests.test_c05_1_recovery.PausedTime.test_a_backoff_noted_before_a_crash_still_starts_after_recovery": "ok", "tests.test_c05_1_recovery.PausedTime.test_a_failure_backoff_pause_starts_after_the_gates": "ok", "tests.test_c05_1_recovery.PausedTime.test_an_outage_during_a_backoff_is_not_counted_twice": "ok", "tests.test_c05_1_recovery.PausedTime.test_overlapping_pause_records_are_counted_once": "ok", "tests.test_c05_1_recovery.PausedTime.test_paused_time_never_overlaps_active_time": "ok", "tests.test_c05_1_recovery.Reattach.test_a_corrupt_status_file_is_no_status": "ok", "tests.test_c05_1_recovery.Reattach.test_a_finished_watchdog_that_is_this_process_s_child_is_reaped": "ok", "tests.test_c05_1_recovery.Reattach.test_a_group_that_cannot_be_tied_to_the_session_stops_the_run": "ok", "tests.test_c05_1_recovery.Reattach.test_a_leaderless_group_without_a_status_gets_the_agent_s_deadline": "ok", "tests.test_c05_1_recovery.Reattach.test_a_missing_status_file_still_lets_the_runner_wait": "ok", "tests.test_c05_1_recovery.Reattach.test_a_resumed_runner_waits_for_its_live_agent_group": "ok", "tests.test_c05_1_recovery.Reattach.test_a_reused_pid_is_not_waited_for_but_the_live_watchdog_is": "ok", "tests.test_c05_1_recovery.Reattach.test_a_watchdog_is_found_by_its_status_file_when_nothing_was_saved": "ok", "tests.test_c05_1_recovery.Reattach.test_an_orphan_gets_sigint_at_its_deadline_and_the_grace_before_it_is_ended": "ok", "tests.test_c05_1_recovery.Reattach.test_an_orphaned_agent_is_waited_for_until_its_deadline": "ok", "tests.test_c05_1_recovery.Reattach.test_an_unreadable_command_line_is_not_taken_for_a_reused_pid": "ok", "tests.test_c05_1_recovery.Reattach.test_an_unsaved_pid_is_found_in_the_watchdog_status": "ok", "tests.test_c05_1_recovery.Reattach.test_another_runs_watchdog_is_never_waited_for_or_killed": "ok", "tests.test_c05_1_recovery.Reattach.test_processes_a_finished_session_left_behind_are_ended_without_a_stop": "ok", "tests.test_c05_1_recovery.Reattach.test_the_deadline_falls_back_to_the_watchdog_s_record": "ok", "tests.test_c05_1_recovery.ReviewG03.test_a_kill_between_collection_and_the_outcome_keeps_the_backoff": "ok", "tests.test_c05_1_recovery.ReviewG03.test_a_refused_run_leaves_the_branch_alone": "ok", "tests.test_c05_1_recovery.ReviewG03.test_a_title_planted_before_the_first_session_never_names_it": "ok", "tests.test_c05_1_recovery.ReviewG03.test_a_usage_pause_ends_at_the_window_end": "ok", "tests.test_c05_1_recovery.ReviewG03.test_an_agent_commit_is_gated_and_held_when_it_fails": "ok", "tests.test_c05_1_recovery.ReviewG03.test_an_agent_commit_that_passes_is_pushed_after_the_gates": "ok", "tests.test_c05_1_recovery.ReviewG03.test_an_unremovable_leftover_title_names_no_session": "ok", "tests.test_c05_1_recovery.ReviewG03.test_ledger_rows_are_committed_at_a_stop_without_a_checkpoint": "ok", "tests.test_c05_1_recovery.ReviewG03.test_pause_records_never_overlap_after_a_stop_in_a_backoff": "ok", "tests.test_c05_1_recovery.ReviewG03.test_run_itself_checks_out_the_configured_branch": "ok", "tests.test_c05_1_recovery.ReviewG03Round2.test_a_kill_during_the_gates_does_not_count_a_failure_twice": "ok", "tests.test_c05_1_recovery.ReviewG03Round2.test_a_path_found_nowhere_is_reported_by_stage": "ok", "tests.test_c05_1_recovery.ReviewG03Round2.test_a_released_hold_is_not_raised_again": "ok", "tests.test_c05_1_recovery.ReviewG03Round2.test_a_session_never_gets_a_budget_past_the_window_end": "ok", "tests.test_c05_1_recovery.ReviewG03Round2.test_a_stale_clock_never_sizes_a_session_past_the_window_end": "ok", "tests.test_c05_1_recovery.ReviewG03Round2.test_agent_commits_before_a_records_commit_stay_gated_and_unpushed": "ok", "tests.test_c05_1_recovery.ReviewG03Round2.test_an_error_in_the_first_recovery_is_retried_not_raised": "ok", "tests.test_c05_1_recovery.ReviewG03Round2.test_heartbeats_are_saved_around_the_gates_and_pushes": "ok", "tests.test_c05_1_recovery.ReviewG03Round2.test_kill_group_ignores_a_zombie_group": "ok", "tests.test_c05_1_recovery.ReviewG03Round2.test_the_restart_limit_still_delivers_the_run_s_records": "ok", "tests.test_c05_1_recovery.ReviewG03Round2.test_the_runner_s_own_records_commit_is_not_taken_for_agent_commits": "ok", "tests.test_c05_1_recovery.TagRetry.test_a_failed_tag_push_is_queued_and_delivered_later": "ok"}
+
+exit=0
