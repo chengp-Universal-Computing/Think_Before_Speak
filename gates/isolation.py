@@ -11,8 +11,11 @@ so in a plain subprocess of the unsandboxed runner, with its network, git creden
   directory, which the sandbox lets it read but not write;
 - **a macOS Seatbelt profile** (``/usr/bin/sandbox-exec``): no network at all except local unix
   sockets; writes only inside the private directory (the copy, a private ``HOME`` and ``TMPDIR``);
-  no reads under the real home directory except the repository's git directory; no lookup of the
-  Keychain services (``com.apple.SecurityServer``, ``com.apple.securityd``);
+  no reads under the real home directory except the repository's git directory (and the metadata of
+  its parent folders, which git needs to resolve it); no Mach service lookups at all, so neither the
+  Keychain (``com.apple.SecurityServer``) nor launchd, LaunchServices or any other system service can
+  be asked to act outside the sandbox; and no signals to processes outside it (before Cycle 05.1's
+  review, ``(allow default)`` let sandboxed code signal the runner itself);
 - **a clean environment**: a minimal ``PATH``, the private ``HOME`` and ``TMPDIR``, no ``PYTHON*``
   variables from the runner, ``-B``/``PYTHONDONTWRITEBYTECODE`` and an empty
   ``PYTHONPYCACHEPREFIX``, so no ``.pyc`` is read from or written to any ``__pycache__`` (F3).
@@ -86,7 +89,9 @@ def profile(private: Path, home: Path, readable: list[Path]) -> str:
         parents = sorted({str(a) for p in readable for a in Path(p).parents if str(a).startswith(str(home))})
         if parents:
             lines.append("(allow file-read-metadata " + " ".join(f"(literal {_q(a)})" for a in parents) + ")")
-    lines.append("(deny mach-lookup " + " ".join(f'(global-name "{s}")' for s in KEYCHAIN_SERVICES) + ")")
+    lines += ["(deny mach-lookup)",          # every service, the Keychain's included (KEYCHAIN_SERVICES)
+              "(deny signal)",
+              "(allow signal (target same-sandbox))"]
     return "\n".join(lines) + "\n"
 
 

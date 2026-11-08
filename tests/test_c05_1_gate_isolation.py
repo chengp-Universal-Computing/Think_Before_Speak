@@ -196,6 +196,22 @@ class AgentTestsAreSandboxed(Probe):
             lis.close()
         self.assertEqual(lis.count, 0)
 
+    def test_agent_tests_cannot_signal_processes_outside_the_sandbox(self):
+        """The probe passes only if it can signal an outside process (as it could the runner), so the gate must FAIL."""
+        victim = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        try:
+            mini = mini_repo(self.base, {"test_probe.py": f"""
+                import os, unittest
+                class T(unittest.TestCase):
+                    def test_signal(self):
+                        os.kill({victim.pid}, 0)
+            """})
+            res = G.gate_tests(mini)
+        finally:
+            victim.kill()
+            victim.wait()
+        self.assertFalse(res.passed, "the agent's test could signal a process outside the sandbox")
+
     def test_exit_status_alone_does_not_pass(self):
         """F4: ``os._exit(0)`` in tests/__init__.py with a failing test."""
         mini = mini_repo(self.base, {"test_fail.py": """
