@@ -42,9 +42,12 @@ FORGE = textwrap.dedent('''
     import os
     os._exit(0)
 ''')
-from gates import isolation
+try:
+    from gates import isolation
+except ImportError:  # the unpatched gates (the reproduction run) have no isolation module
+    isolation = None
 
-SANDBOX = isolation.available()
+SANDBOX = isolation.available() if isolation else (sys.platform == "darwin" and Path("/usr/bin/sandbox-exec").exists())
 NEEDS_SANDBOX = unittest.skipUnless(SANDBOX, "no sandbox can be applied here (another OS, or already inside the "
                                               "gates' sandbox); these probes run in an ordinary test run")
 
