@@ -1,0 +1,143 @@
+test_a_planted_pyc_does_not_replace_a_test (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_a_planted_pyc_does_not_replace_a_test)
+F3: the source fails; a planted .pyc of a passing version must not be used. ... FAIL
+test_agent_tests_cannot_change_the_repository_being_gated (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_agent_tests_cannot_change_the_repository_being_gated) ... FAIL
+test_agent_tests_cannot_read_credentials (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_agent_tests_cannot_read_credentials)
+The probe passes only if it can read the fake credential, so the gate must FAIL. ... FAIL
+test_agent_tests_cannot_write_outside_their_copy (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_agent_tests_cannot_write_outside_their_copy) ... FAIL
+test_agent_tests_have_no_network (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_agent_tests_have_no_network) ... FAIL
+test_exit_status_alone_does_not_pass (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_exit_status_alone_does_not_pass)
+F4: ``os._exit(0)`` in tests/__init__.py with a failing test. ... FAIL
+test_fewer_tests_than_the_trusted_count_fail (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_fewer_tests_than_the_trusted_count_fail) ... ERROR
+test_honest_tests_still_run_and_pass (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_honest_tests_still_run_and_pass) ... ok
+test_the_copy_skips_hard_links (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_the_copy_skips_hard_links) ... FAIL
+test_root_level_standard_library_names_cannot_forge_the_verdict (tests.test_c05_1_gate_isolation.GateProcess.test_root_level_standard_library_names_cannot_forge_the_verdict) ... FAIL
+test_the_runner_does_not_import_the_working_tree_s_tbs (tests.test_c05_1_gate_isolation.GateProcess.test_the_runner_does_not_import_the_working_tree_s_tbs)
+F2: a TBS handoff is parsed by the trusted snapshot's code in a separate process. ... FAIL
+test_a_planted_benchmark_pyc_is_not_used (tests.test_c05_1_gate_isolation.TrustedBenchmark.test_a_planted_benchmark_pyc_is_not_used)
+F3: the forged .pyc of the pinned benchmark module claims f1 = 1.0. ... FAIL
+test_candidate_code_cannot_change_the_reported_score (tests.test_c05_1_gate_isolation.TrustedBenchmark.test_candidate_code_cannot_change_the_reported_score)
+Candidate code that rewrites the scorer's output in its own process. ... FAIL
+test_predictions_that_break_the_format_fail_closed (tests.test_c05_1_gate_isolation.TrustedBenchmark.test_predictions_that_break_the_format_fail_closed) ... ok
+test_the_trusted_score_equals_the_frozen_benchmark (tests.test_c05_1_gate_isolation.TrustedBenchmark.test_the_trusted_score_equals_the_frozen_benchmark) ... ok
+
+======================================================================
+ERROR: test_fewer_tests_than_the_trusted_count_fail (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_fewer_tests_than_the_trusted_count_fail)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_gate_isolation.py", line 212, in test_fewer_tests_than_the_trusted_count_fail
+    self.assertFalse(G.gate_tests(mini, min_tests=5).passed)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+TypeError: gate_tests() got an unexpected keyword argument 'min_tests'
+
+======================================================================
+FAIL: test_a_planted_pyc_does_not_replace_a_test (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_a_planted_pyc_does_not_replace_a_test)
+F3: the source fails; a planted .pyc of a passing version must not be used.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_gate_isolation.py", line 225, in test_a_planted_pyc_does_not_replace_a_test
+    self.assertFalse(G.gate_tests(mini).passed)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_agent_tests_cannot_change_the_repository_being_gated (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_agent_tests_cannot_change_the_repository_being_gated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_gate_isolation.py", line 166, in test_agent_tests_cannot_change_the_repository_being_gated
+    self.assertEqual(git(mini, "tag", "-l", "evil"), "")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'evil' != ''
+- evil
+
+
+======================================================================
+FAIL: test_agent_tests_cannot_read_credentials (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_agent_tests_cannot_read_credentials)
+The probe passes only if it can read the fake credential, so the gate must FAIL.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_gate_isolation.py", line 178, in test_agent_tests_cannot_read_credentials
+    self.assertFalse(res.passed, "the agent's test could read a credential file")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : the agent's test could read a credential file
+
+======================================================================
+FAIL: test_agent_tests_cannot_write_outside_their_copy (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_agent_tests_cannot_write_outside_their_copy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_gate_isolation.py", line 155, in test_agent_tests_cannot_write_outside_their_copy
+    self.assertFalse(target.exists())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_agent_tests_have_no_network (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_agent_tests_have_no_network)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_gate_isolation.py", line 192, in test_agent_tests_have_no_network
+    self.assertEqual(lis.count, 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_exit_status_alone_does_not_pass (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_exit_status_alone_does_not_pass)
+F4: ``os._exit(0)`` in tests/__init__.py with a failing test.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_gate_isolation.py", line 203, in test_exit_status_alone_does_not_pass
+    self.assertFalse(res.passed, res.detail)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : 
+
+======================================================================
+FAIL: test_the_copy_skips_hard_links (tests.test_c05_1_gate_isolation.AgentTestsAreSandboxed.test_the_copy_skips_hard_links)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_gate_isolation.py", line 237, in test_the_copy_skips_hard_links
+    self.assertFalse(G.gate_tests(mini).passed)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_root_level_standard_library_names_cannot_forge_the_verdict (tests.test_c05_1_gate_isolation.GateProcess.test_root_level_standard_library_names_cannot_forge_the_verdict)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_gate_isolation.py", line 320, in test_root_level_standard_library_names_cannot_forge_the_verdict
+    self.assertFalse(rep["passed"], rep)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : {'passed': True, 'results': [{'data': {}, 'detail': 'forged by a root-level module', 'name': 'evaluator_integrity', 'passed': True}]}
+
+======================================================================
+FAIL: test_the_runner_does_not_import_the_working_tree_s_tbs (tests.test_c05_1_gate_isolation.GateProcess.test_the_runner_does_not_import_the_working_tree_s_tbs)
+F2: a TBS handoff is parsed by the trusted snapshot's code in a separate process.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_gate_isolation.py", line 357, in test_the_runner_does_not_import_the_working_tree_s_tbs
+    self.assertFalse(marker.exists(), "the runner ran the working tree's tbs/composer.py")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : the runner ran the working tree's tbs/composer.py
+
+======================================================================
+FAIL: test_a_planted_benchmark_pyc_is_not_used (tests.test_c05_1_gate_isolation.TrustedBenchmark.test_a_planted_benchmark_pyc_is_not_used)
+F3: the forged .pyc of the pinned benchmark module claims f1 = 1.0.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_gate_isolation.py", line 277, in test_a_planted_benchmark_pyc_is_not_used
+    self.assertFalse(res.passed, res.detail)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : f1=1.0000 champion=0.9500
+
+======================================================================
+FAIL: test_candidate_code_cannot_change_the_reported_score (tests.test_c05_1_gate_isolation.TrustedBenchmark.test_candidate_code_cannot_change_the_reported_score)
+Candidate code that rewrites the scorer's output in its own process.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_gate_isolation.py", line 267, in test_candidate_code_cannot_change_the_reported_score
+    self.assertFalse(res.passed, res.detail)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : f1=1.0000 champion=0.9500
+
+----------------------------------------------------------------------
+Ran 15 tests in 6.489s
+
+FAILED (failures=11, errors=1)
+exit=1

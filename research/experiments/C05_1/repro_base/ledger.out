@@ -1,0 +1,106 @@
+test_empty_model_usage_after_api_time_is_not_complete (tests.test_c05_1_ledger.EmptyModelUsage.test_empty_model_usage_after_api_time_is_not_complete)
+F1: ``modelUsage: {}`` with 41 s of API time is not a complete zero. ... FAIL
+test_empty_model_usage_without_api_time_is_a_complete_zero (tests.test_c05_1_ledger.EmptyModelUsage.test_empty_model_usage_without_api_time_is_a_complete_zero)
+Sessions 1 and 2 of Cycle 05 (authentication failures): no call was made. ... ok
+test_a_later_per_run_report_is_added (tests.test_c05_1_ledger.Lineage.test_a_later_per_run_report_is_added)
+R2: 110 (lineage, s0001) plus the resume's own 45 is 155. ... FAIL
+test_a_lineage_report_still_covers_the_runs_before_it (tests.test_c05_1_ledger.Lineage.test_a_lineage_report_still_covers_the_runs_before_it)
+The intended case keeps working: the resume's cumulative report covers the first run. ... ok
+test_a_partial_resume_after_a_lineage_report_is_kept (tests.test_c05_1_ledger.Lineage.test_a_partial_resume_after_a_lineage_report_is_kept)
+R1b: the resume's lower bound is counted and stays open. ... FAIL
+test_an_exact_duplicate_is_still_only_a_duplicate (tests.test_c05_1_ledger.Lineage.test_an_exact_duplicate_is_still_only_a_duplicate) ... ok
+test_an_open_resume_after_a_lineage_report_stays_open (tests.test_c05_1_ledger.Lineage.test_an_open_resume_after_a_lineage_report_stays_open)
+R1: the resume is still running (started only); the totals must not say complete. ... FAIL
+test_an_unordered_lineage_with_a_lineage_report_is_a_conflict (tests.test_c05_1_ledger.Lineage.test_an_unordered_lineage_with_a_lineage_report_is_a_conflict)
+Without resume_of links the order of the runs is unknown, so nothing is assumed covered. ... FAIL
+test_one_event_id_with_two_contents_is_a_conflict (tests.test_c05_1_ledger.Lineage.test_one_event_id_with_two_contents_is_a_conflict)
+F3: the second final under the same id is not silently dropped. ... FAIL
+test_a_session_with_no_result_is_unknown_and_stops_dispatch (tests.test_c05_1_ledger.RunnerOpenItems.test_a_session_with_no_result_is_unknown_and_stops_dispatch)
+F5: the no-result path records ``unknown`` and the runner stops dispatching. ... ok
+test_the_prompt_does_not_count_its_own_session_as_open (tests.test_c05_1_ledger.RunnerOpenItems.test_the_prompt_does_not_count_its_own_session_as_open)
+F2: the figure in a prompt covers the sessions before it. ... FAIL
+test_the_started_event_is_on_disk_while_the_agent_runs (tests.test_c05_1_ledger.RunnerOpenItems.test_the_started_event_is_on_disk_while_the_agent_runs)
+F5: while a session runs, its usage is an open item (fail-closed). ... ok
+
+======================================================================
+FAIL: test_empty_model_usage_after_api_time_is_not_complete (tests.test_c05_1_ledger.EmptyModelUsage.test_empty_model_usage_after_api_time_is_not_complete)
+F1: ``modelUsage: {}`` with 41 s of API time is not a complete zero.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_ledger.py", line 98, in test_empty_model_usage_after_api_time_is_not_complete
+    self.assertFalse(res.complete)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_a_later_per_run_report_is_added (tests.test_c05_1_ledger.Lineage.test_a_later_per_run_report_is_added)
+R2: 110 (lineage, s0001) plus the resume's own 45 is 155.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_ledger.py", line 57, in test_a_later_per_run_report_is_added
+    self.assertEqual(t.total_tokens, 155)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 110 != 155
+
+======================================================================
+FAIL: test_a_partial_resume_after_a_lineage_report_is_kept (tests.test_c05_1_ledger.Lineage.test_a_partial_resume_after_a_lineage_report_is_kept)
+R1b: the resume's lower bound is counted and stays open.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_ledger.py", line 47, in test_a_partial_resume_after_a_lineage_report_is_kept
+    self.assertFalse(t.complete)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_an_open_resume_after_a_lineage_report_stays_open (tests.test_c05_1_ledger.Lineage.test_an_open_resume_after_a_lineage_report_stays_open)
+R1: the resume is still running (started only); the totals must not say complete.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_ledger.py", line 38, in test_an_open_resume_after_a_lineage_report_stays_open
+    self.assertFalse(t.complete)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_an_unordered_lineage_with_a_lineage_report_is_a_conflict (tests.test_c05_1_ledger.Lineage.test_an_unordered_lineage_with_a_lineage_report_is_a_conflict)
+Without resume_of links the order of the runs is unknown, so nothing is assumed covered.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_ledger.py", line 72, in test_an_unordered_lineage_with_a_lineage_report_is_a_conflict
+    self.assertFalse(t.complete)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_one_event_id_with_two_contents_is_a_conflict (tests.test_c05_1_ledger.Lineage.test_one_event_id_with_two_contents_is_a_conflict)
+F3: the second final under the same id is not silently dropped.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_ledger.py", line 80, in test_one_event_id_with_two_contents_is_a_conflict
+    self.assertFalse(t.complete)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_the_prompt_does_not_count_its_own_session_as_open (tests.test_c05_1_ledger.RunnerOpenItems.test_the_prompt_does_not_count_its_own_session_as_open)
+F2: the figure in a prompt covers the sessions before it.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/user/Think_Before_Speak/tests/test_c05_1_ledger.py", line 154, in test_the_prompt_does_not_count_its_own_session_as_open
+    self.assertEqual(prompts, ["0", "1,100"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['0 (a lower bound: 1 open item(s))', '1,100 (a lower bound: 1 open item(s))'] != ['0', '1,100']
+
+First differing element 0:
+'0 (a lower bound: 1 open item(s))'
+'0'
+
+- ['0 (a lower bound: 1 open item(s))', '1,100 (a lower bound: 1 open item(s))']
++ ['0', '1,100']
+
+----------------------------------------------------------------------
+Ran 12 tests in 4.379s
+
+FAILED (failures=7)
+exit=1

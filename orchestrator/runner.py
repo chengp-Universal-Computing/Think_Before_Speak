@@ -60,7 +60,7 @@ from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any, Callable
 
-from . import sandbox
+from . import agent_files, sandbox
 from .agent import SessionResult, collect, group_alive, kill_group, run_session
 from .clock import SystemClock, iso, parse_iso
 from .gitops import Git, GitError
@@ -81,16 +81,54 @@ PHASES = (
 CYCLE_GOALS_FILE = HERE / "cycles.json"
 PROMPT_FILE = HERE / "session_prompt.md"
 TERMINAL = ("completed", "budget_exhausted")
+# The trusted gate process runs as ``python -I -B -X pycache_prefix=<empty dir> -c GATE_SNIPPET`` with
+# ``cwd`` the snapshot (Cycle 05.1, G08 F1/F3): ``-I`` keeps the working tree and every ``PYTHON*``
+# variable off ``sys.path``, so a root-level ``json.py`` cannot load; the empty cache prefix means no
+# ``.pyc`` from any ``__pycache__`` is used. The snapshot is the only code it imports.
 GATE_SNIPPET = """\
-import json, sys
-snap, repo, changed, expected, champion = sys.argv[1:6]
+import inspect, json, sys
+snap, repo, changed, expected, champion, opts = sys.argv[1:7]
 sys.path.insert(0, snap)
 import gates.gates as g
 if not g.__file__.startswith(snap):
     raise SystemExit("gate code did not load from the trusted snapshot: " + g.__file__)
-rep = g.run_gates(repo, json.loads(changed), expected or None, json.loads(champion))
+params = inspect.signature(g.run_gates).parameters
+kw = {k: v for k, v in json.loads(opts).items() if k in params}
+rep = g.run_gates(repo, json.loads(changed), expected or None, json.loads(champion), **kw)
 print("TBS_GATES_JSON " + json.dumps(rep.to_dict()))
 """
+COUNT_SNIPPET = """\
+import json, sys
+snap, tree = sys.argv[1:3]
+sys.path.insert(0, snap)
+import gates.gates as g
+if not g.__file__.startswith(snap):
+    raise SystemExit("gate code did not load from the trusted snapshot: " + g.__file__)
+if not hasattr(g, "count_tests"):
+    print("TBS_TEST_COUNT_UNSUPPORTED")
+    raise SystemExit(0)
+print("TBS_TEST_COUNT " + json.dumps(g.count_tests(tree)))
+"""
+# A TBS handoff packet is parsed and rendered by the trusted snapshot's ``tbs`` code in its own process
+# (G08 F2): the runner never imports the working tree's ``tbs/`` into itself.
+HANDOFF_SNIPPET = """\
+import sys
+snap = sys.argv[1]
+sys.path.insert(0, snap)
+from tbs.composer import ConceptPacket
+import tbs
+if not tbs.__file__.startswith(snap):
+    raise SystemExit("tbs did not load from the trusted snapshot: " + tbs.__file__)
+try:
+    pkt = ConceptPacket.from_json(sys.stdin.read())
+except (ValueError, KeyError) as e:
+    print("TBS_HANDOFF_INVALID " + str(e)[:500])
+    raise SystemExit(0)
+sys.stdout.write("TBS_HANDOFF_OK\\n" + pkt.render_markdown())
+"""
+SNAPSHOT_PATHS = ("gates", "research/benchmarks/data", "tbs")
+AGENT_TEXT_MAX = 1_000_000      # handoffs, commit titles, finish requests
+REPORT_MAX = 16_000_000         # the cycle report the runner rewrites
 DEFAULT_CONFIG: dict[str, Any] = {
     "branch": "dev/tbs-autonomous-research",
     "remote": "origin",
@@ -292,11 +330,20 @@ class Runner:
             "restarts": 0,
             "trusted_ref": trusted_ref,
             "trusted_manifest_hash": self._trusted_manifest_hash(trusted_ref),
+            "trusted_test_count": None,
             "start_commit": trusted_ref,
             "branch": self.cfg["branch"],
             "config_hash": config_hash(self.cfg),
             "session_counter": 0,
         }
+        if self.cfg.get("trusted_snapshot"):
+            count = self._trusted_test_count(trusted_ref)
+            if count is None:
+                raise RunnerError("the trusted gates could not count the trusted commit's tests")
+            # trusted gates older than Cycle 05.1 have no test count (nor a minimum to enforce)
+            self.state["trusted_test_count"] = None if count == "unsupported" else count
+            self.state["trusted_test_count_note"] = ("the trusted gates do not count tests" if count == "unsupported"
+                                                     else f"counted by the trusted gates at {trusted_ref[:10]}")
         self._save()
         self._event("init", f"run window {iso(start)} .. {iso(ends)}; start commit {trusted_ref[:10]}; "
                             f"config {self.state['config_hash'][:12]}")
@@ -361,12 +408,45 @@ class Runner:
     def _overlap(a0: float, a1: float, b0: float, b1: float) -> float:
         return max(0.0, min(a1, b1) - max(a0, b0))
 
+    @staticmethod
+    def _union(intervals: list[tuple[float, float]]) -> list[tuple[float, float]]:
+        out: list[list[float]] = []
+        for a, b in sorted((a, b) for a, b in intervals if b > a):
+            if out and a <= out[-1][1]:
+                out[-1][1] = max(out[-1][1], b)
+            else:
+                out.append([a, b])
+        return [(a, b) for a, b in out]
+
+    @classmethod
+    def _minus(cls, intervals: list[tuple[float, float]], cut: list[tuple[float, float]]) -> list[tuple[float, float]]:
+        """The parts of ``intervals`` that no interval in ``cut`` covers."""
+        out = []
+        cut = cls._union(cut)
+        for a, b in cls._union(intervals):
+            cur = a
+            for c, d in cut:
+                if d <= cur or c >= b:
+                    continue
+                if c > cur:
+                    out.append((cur, c))
+                cur = max(cur, d)
+                if cur >= b:
+                    break
+            if cur < b:
+                out.append((cur, b))
+        return out
+
     def cycle_accounting(self, k: int, until: float | None = None) -> dict[str, float]:
+        """Active, paused and idle time in cycle k. Each is a union of intervals, and paused time excludes
+        active time, so the three never overlap and never sum past the wall (G03, runner review F5)."""
         s, e = self.cycle_window(k)
         e = min(e, until) if until else e
-        active = sum(self._overlap(x["started_at"], x.get("ended_at") or x["started_at"], s, e)
-                     for x in self.state["sessions"])
-        paused = sum(self._overlap(p["start"], p["end"], s, e) for p in self.state["pauses"])
+        clip = lambda a, b: (max(a, s), min(b, e))
+        sessions = self._union([clip(x["started_at"], x.get("ended_at") or x["started_at"]) for x in self.state["sessions"]])
+        pauses = self._minus([clip(p["start"], p["end"]) for p in self.state["pauses"]], sessions)
+        active = sum(b - a for a, b in sessions)
+        paused = sum(b - a for a, b in pauses)
         return {"wall_seconds": max(0.0, e - s), "active_seconds": active, "paused_seconds": paused,
                 "idle_seconds": max(0.0, (e - s) - active - paused)}
 
@@ -396,6 +476,9 @@ class Runner:
                               f"{config_hash(self.cfg)[:12]}); the authorization covers the configuration "
                               "recorded at init")
         with RunLock(self.paths.lock):
+            # the branch is checked out only after the state and configuration were accepted (a `run` with
+            # the wrong configuration used to switch the working tree's branch before refusing)
+            self.git.ensure_branch(self.cfg["branch"])
             self._install_signals()
             if self.state["status"] in TERMINAL:
                 if self._pending():
@@ -460,15 +543,21 @@ class Runner:
         return True
 
     def _record_outage(self, active_until: float | None = None) -> None:
+        """Record the time the runner was down as paused, except what a recorded pause already covers
+        (a stop during a backoff used to be counted twice; runner review F5)."""
         if not getattr(self, "_outage", None):
             return
         start, now = self._outage
         self._outage = None
         start = max(start, active_until or start)
         if now - start > self.cfg["heartbeat_gap_seconds"]:
-            self._pause(start, now, "runner_not_running")
+            new = self._minus([(start, now)], [(p["start"], p["end"]) for p in self.state["pauses"]])
+            for a, b in new:
+                self.state["pauses"].append({"start": a, "end": b, "reason": "runner_not_running"})
+            self._save()
             self._event("outage", f"runner was not running for {(now - start)/3600:.2f}h after the last activity; "
-                                  "recorded as paused time")
+                                  f"{sum(b - a for a, b in new)/3600:.2f}h of it recorded as paused time (the rest "
+                                  "was already inside a recorded pause)")
 
     def _loop(self, max_iterations: int | None) -> str:
         it = 0
@@ -523,6 +612,8 @@ class Runner:
                 self._deliver()
                 self._event("usage_unknown", decision["reason"])
                 return "usage_unknown"
+            if self.state.get("pending_backoff"):  # noted before a crash, not yet started
+                self._start_backoff()
             if max_iterations is not None and it >= max_iterations:
                 self.state["status"] = "paused"
                 self._event("iteration_cap", f"stopped after {it} sessions (test/limited mode)")
@@ -586,12 +677,39 @@ class Runner:
         self._event("complete", why)
         return "completed"
 
+    # ------------------------------------------------------- agent-written files (P02)
+    def _rel(self, path: Path) -> str:
+        return str(Path(path).relative_to(self.paths.repo))
+
+    def _refused(self, rel: str, problem: str) -> None:
+        """Record a refused agent file once per session and problem (the loop may see it on every pass)."""
+        seen = self.state.setdefault("agent_file_refusals", {})
+        key = [self.state.get("session_counter", 0), problem]
+        if seen.get(rel) == key:
+            return
+        seen[rel] = key
+        self._event("agent_file_refused", problem, path=rel)
+
+    def _agent_text(self, rel: str, max_bytes: int = AGENT_TEXT_MAX) -> str | None:
+        text, problem = agent_files.read_text(self.paths.repo, rel, max_bytes)
+        if problem:
+            self._refused(rel, problem)
+        return text
+
+    def _agent_remove(self, rel: str) -> None:
+        problem = agent_files.remove(self.paths.repo, rel)
+        if problem:
+            self._refused(rel, problem)
+
     def _finish_request(self) -> str | None:
-        f = self.paths.finish_flag
-        if not f.exists():
+        rel = self._rel(self.paths.finish_flag)
+        if not agent_files.present(self.paths.repo, rel):
             return None
-        reason = re.sub(r"\s+", " ", f.read_text(encoding="utf-8", errors="replace")).strip()[:300] or "(no reason given)"
-        f.unlink()
+        text = self._agent_text(rel, 64_000)
+        self._agent_remove(rel)
+        if text is None:  # refused: a link, a hard link, a directory, a FIFO or too large; not honoured
+            return None
+        reason = re.sub(r"\s+", " ", text).strip()[:300] or "(no reason given)"
         self._event("finish_requested", reason)
         return reason
 
@@ -622,14 +740,18 @@ class Runner:
         template = pf.read_text(encoding="utf-8") if pf.exists() else "{goals}"
         handoff = ""
         tbs_path, nl_path = self.paths.handoff_in, self.paths.handoff_md
-        if not tbs_path.exists() and not nl_path.exists():
+        repo = self.paths.repo
+        if not agent_files.present(repo, self._rel(tbs_path)) and not agent_files.present(repo, self._rel(nl_path)):
             # first session of a run: start from the committed bootstrap handoff
             tbs_path = self.paths.checkpoints / "bootstrap_handoff.json"
             nl_path = self.paths.checkpoints / "bootstrap_handoff.md"
-        if mode == "tbs" and tbs_path.exists():
+        if mode == "tbs" and agent_files.present(repo, self._rel(tbs_path)):
             handoff = self._load_tbs_handoff(tbs_path)
-        elif mode == "nl" and nl_path.exists():
-            handoff = nl_path.read_text(encoding="utf-8")[:12000]
+        elif mode == "nl" and agent_files.present(repo, self._rel(nl_path)):
+            text = self._agent_text(self._rel(nl_path))
+            handoff = text[:12000] if text is not None else (
+                "(the previous session's handoff was refused by the runner: it was not a safe regular file; "
+                "see the agent_file_refused event)")
         now = self.clock.now()
         t = self.usage.totals()
         fields = {
@@ -650,20 +772,36 @@ class Runner:
         }
         return template.format(**fields)
 
+    def _tbs_code_root(self) -> Path:
+        """Where trusted ``tbs`` code comes from: the trusted snapshot in real runs, else the runner's own tree."""
+        return self._snapshot() if self.cfg.get("trusted_snapshot") else HERE.parent
+
     def _load_tbs_handoff(self, path: Path) -> str:
-        from tbs.composer import ConceptPacket
+        """Render a TBS handoff packet with trusted code in a separate, isolated process (G08 F2)."""
+        text = self._agent_text(self._rel(path))
+        if text is None:
+            return ("(the previous session's TBS handoff was refused by the runner: it was not a safe regular file; "
+                    "see the agent_file_refused event)")
+        root = self._tbs_code_root()
         try:
-            pkt = ConceptPacket.from_json(path.read_text(encoding="utf-8"))
-        except (ValueError, KeyError, json.JSONDecodeError) as e:
-            self._event("handoff_invalid", f"TBS handoff rejected: {e}")
-            return f"(previous TBS handoff was invalid: {e})"
-        return pkt.render_markdown()
+            cp = subprocess.run([sys.executable, "-I", "-B", "-c", HANDOFF_SNIPPET, str(root)], input=text,
+                                cwd=root, capture_output=True, text=True, timeout=120, env=self._isolated_env())
+        except subprocess.TimeoutExpired:
+            cp = None
+        out = cp.stdout if cp is not None and cp.returncode == 0 else ""
+        if out.startswith("TBS_HANDOFF_OK\n"):
+            return out[len("TBS_HANDOFF_OK\n"):]
+        why = (out[len("TBS_HANDOFF_INVALID "):].strip() if out.startswith("TBS_HANDOFF_INVALID ")
+               else "the trusted handoff reader failed: " + (((cp.stderr if cp else "") or "timed out").strip()[-300:]))
+        self._event("handoff_invalid", f"TBS handoff rejected: {why}")
+        return f"(previous TBS handoff was invalid: {why})"
 
     def _agent_command(self, sid: str | None) -> list[str]:
         cmd = list(self.cfg["agent_command"])
         if self.cfg.get("agent_sandbox"):
             settings = self._trusted_dir() / "agent_settings.json"
-            sandbox.write_settings(self.paths.repo, settings)
+            # the trusted directory (snapshot, settings, empty cache prefix) is denied to the agent too (sandbox F7)
+            sandbox.write_settings(self.paths.repo, settings, extra_write=(str(self._trusted_dir().parent),))
             cmd += ["--settings", str(settings)]
         if sid and self.cfg.get("assign_session_id") and Path(cmd[0]).name == "claude":
             cmd += ["--session-id", sid]
@@ -685,9 +823,15 @@ class Runner:
                                   "stage": "agent", "started_at": now, "budget_s": budget_s,
                                   "log_dir": str(self.paths.agent_logs / f"s{n:04d}")}
         self._save()  # R1: the number is taken before anything can fail
+        title_rel = self._rel(self.paths.state_dir / "commit_message.txt")
+        if agent_files.present(self.paths.repo, title_rel):  # a leftover title must never name this session (P01 F1)
+            self._agent_remove(title_rel)
+            self._event("stale_commit_message", f"session {n}: removed a commit_message.txt left by an earlier session")
+        # the prompt's usage figure covers the sessions before this one (ledger review F2); the started event
+        # is still on disk before the agent runs, so its usage is open while it runs (fail-closed)
+        prompt = self.build_prompt(k, mode, budget_s)
         self.usage.append(make_event(inv, "started", kind="session", lineage_id=sid, source="runner",
                                      at=iso(now), event_id=f"{inv}/started"))
-        prompt = self.build_prompt(k, mode, budget_s)
         self._log(f"session {n} (cycle {self.label(k)}, {self.phase(now)}, handoff={mode}, limit {budget_s/60:.0f} min)")
         head_before = self.git.head()
         cmd = self._agent_command(sid)
@@ -709,6 +853,7 @@ class Runner:
         self._integrate_session(self.state["inflight"])
         self.state["inflight"] = None
         self._save()
+        self._start_backoff()  # after the gates, so a backoff is never recorded over gating time (runner F4)
 
     def _on_spawn(self, info: dict[str, Any]) -> None:
         inf = self.state.get("inflight") or {}
@@ -729,7 +874,14 @@ class Runner:
                           {**res.to_dict(), "prompt_chars": prompt_chars, "invocation_id": inv})
         rec.update({"started_at": res.started_at, "ended_at": res.ended_at, "exit_code": res.exit_code,
                     "ok": res.ok, "usage_limited": res.usage_limited, "timed_out": res.timed_out,
-                    "interrupted": res.interrupted, "tokens": total_tokens(res.usage)})
+                    "interrupted": res.interrupted, "no_result": bool(res.no_result), "is_error": bool(res.is_error),
+                    "tokens": total_tokens(res.usage)})
+        if "agent_title" not in inf:  # read once, at collection, so the title belongs to this session (P01 F1)
+            rel = self._rel(self.paths.state_dir / "commit_message.txt")
+            text = self._agent_text(rel, 64_000) if agent_files.present(self.paths.repo, rel) else None
+            self._agent_remove(rel)
+            lines = (text or "").strip().splitlines()
+            inf["agent_title"] = re.sub(r"\s+", " ", lines[0]).strip()[:100] if lines and lines[0].strip() else None
         if res.session_id and sid and res.session_id != sid and self.real_agent:
             self._event("session_id_mismatch", f"session {n}: assigned {sid}, the CLI reported {res.session_id}")
         self._usage_event(inf, res)
@@ -779,6 +931,8 @@ class Runner:
         self.usage.append(make_event(inv, "unknown", reason=why, source="runner", event_id=f"{inv}/unknown", **common))
 
     def _after_session(self, n: int, res: SessionResult) -> None:
+        """Count the outcome and note the backoff it calls for. The backoff itself starts after the session's
+        integration (``_start_backoff``), so gating time is never recorded as paused (runner review F4)."""
         if res.interrupted:
             self._event("session_interrupted", f"session {n} was interrupted by a runner restart; not counted as a failure")
             return
@@ -791,14 +945,13 @@ class Runner:
             wait = self.cfg["failure_backoff_seconds"] * (2 ** (f - 1))
             if f >= self.cfg["max_consecutive_failures"]:
                 wait = max(wait, self.cfg["usage_limit_backoff_seconds"])
-            now = self.clock.now()
-            self.state["paused_until"] = now + wait
-            self._pause(now, now + wait, f"session_failure x{f}")
+            self.state["pending_backoff"] = {"wait": wait, "reason": f"session_failure x{f}"}
             self._event("session_failed", f"session {n} failed (exit {res.exit_code}, timeout={res.timed_out}); "
-                        f"backing off {wait:.0f}s")
+                        f"backing off {wait:.0f}s after its integration")
         else:
             self.state["consecutive_failures"] = 0
             self.state["usage_limit_streak"] = 0
+        self._save()
 
     def _handle_usage_limit(self, res: SessionResult) -> None:
         now = self.clock.now()
@@ -809,10 +962,23 @@ class Runner:
         until = now + wait
         if res.reset_at and res.reset_at > now:
             until = min(res.reset_at + 60, now + self.cfg["usage_limit_backoff_max_seconds"])
-        until = min(until, self.state["ends_at"])
-        self.state["paused_until"] = until
-        self._pause(now, until, "usage_limit")
-        self._event("usage_limit", f"usage limit detected; pausing until {iso(until)} (not bypassing it)")
+        self.state["pending_backoff"] = {"until": until, "reason": "usage_limit"}
+        self._event("usage_limit", f"usage limit detected; pausing until {iso(min(until, self.state['ends_at']))} "
+                                   "(not bypassing it)")
+        self._save()
+
+    def _start_backoff(self) -> None:
+        """Start the backoff ``_after_session`` noted, from now (after integration). Idempotent."""
+        b = self.state.get("pending_backoff")
+        if not b:
+            return
+        now = self.clock.now()
+        until = min(float(b["until"]) if "until" in b else now + float(b["wait"]), self.state["ends_at"])
+        if until > now:
+            self.state["paused_until"] = until
+            self.state["pauses"].append({"start": now, "end": until, "reason": b["reason"]})
+        self.state["pending_backoff"] = None
+        self._save()
 
     def _session_rec(self, n: int) -> dict[str, Any]:
         for s in self.state["sessions"]:
@@ -840,15 +1006,26 @@ class Runner:
             self._integrate_session(inf)
         self.state["inflight"] = None
         self._save()
+        self._start_backoff()
         return agent_end
 
     def _reattach(self, inf: dict[str, Any]) -> SessionResult:
         """Wait for a still-running agent group (bounded by its deadline), then collect its files."""
         pid = inf.get("pid")
+        if not pid:
+            # a kill between the watchdog's spawn and on_spawn's save leaves no pid in the state, but the
+            # watchdog writes its own at once (runner review F8); the log directory is runner-owned
+            pid = (read_json(Path(inf.get("log_dir") or "/nonexistent") / "watchdog.json", {}) or {}).get("watchdog_pid")
+        elif not self._is_our_watchdog(pid, inf):
+            # the saved pid is not this session's watchdog (reused); the status file may still name the live one
+            alt = (read_json(Path(inf.get("log_dir") or "/nonexistent") / "watchdog.json", {}) or {}).get("watchdog_pid")
+            pid = alt if alt and alt != pid else None
         if pid and self._is_our_watchdog(pid, inf):
             self._event("reattach", f"session {inf['n']}'s agent group {pid} is still running; waiting for it "
                                     f"(deadline {iso(inf.get('deadline') or self.clock.now())})")
-            hard = float(inf.get("deadline") or self.clock.now()) + 3 * float(inf.get("grace") or 30) + 60
+            wd = read_json(Path(inf.get("log_dir") or "/nonexistent") / "watchdog.json", {}) or {}
+            hard = (float(inf.get("deadline") or wd.get("deadline") or self.clock.now())
+                    + 3 * float(inf.get("grace") or wd.get("grace") or 30) + 60)
             while group_alive(pid) and self.clock.now() < hard:
                 self.clock.sleep(5)
                 self._beat()
@@ -887,27 +1064,60 @@ class Runner:
         return d
 
     def _snapshot(self) -> Path:
-        """``gates/`` as the trusted commit holds it, extracted outside the working tree."""
+        """The trusted commit's ``gates/``, benchmark data and ``tbs/``, extracted outside the working tree.
+
+        Version 2 of the snapshot (Cycle 05.1) adds the data, which the trusted benchmark scorer reads, and
+        ``tbs/``, which renders TBS handoffs; paths the trusted commit does not have are skipped."""
         ref = self.state["trusted_ref"]
-        snap = self._trusted_dir() / f"trusted-{ref[:12]}"
+        snap = self._trusted_dir() / f"trusted-{ref[:12]}-v2"
         marker = snap / ".complete"
         if marker.exists():
             return snap
-        cp = subprocess.run(["git", "archive", "--format=tar", ref, "gates"], cwd=self.paths.repo,
+        have = [p for p in SNAPSHOT_PATHS
+                if self.git.run("cat-file", "-e", f"{ref}:{p}", check=False).returncode == 0]
+        cp = subprocess.run(["git", "archive", "--format=tar", ref, *have], cwd=self.paths.repo,
                             capture_output=True, check=True)
         with tarfile.open(fileobj=io.BytesIO(cp.stdout)) as tf:
             tf.extractall(snap, filter="data")
         marker.write_text(ref + "\n")
         return snap
 
-    def _trusted_gates(self, changed: list[str]) -> _GateReport:
-        snap = self._snapshot()
-        env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH",)}
+    def _isolated_env(self) -> dict[str, str]:
+        """The environment of a trusted child process: no PYTHON* variable (``-I`` ignores them too)."""
+        env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
         env["PYTHONDONTWRITEBYTECODE"] = "1"
+        return env
+
+    def _trusted_python(self, snippet: str, *args: str, timeout: int = 1800) -> subprocess.CompletedProcess:
+        """``python -I -B -X pycache_prefix=<empty runner-owned dir> -c snippet`` in the snapshot (G08 F1, F3)."""
+        snap = self._snapshot()
+        cache = self._trusted_dir() / "pycache-empty"
+        cache.mkdir(parents=True, exist_ok=True)
+        return subprocess.run([sys.executable, "-I", "-B", "-X", f"pycache_prefix={cache}", "-c", snippet, str(snap), *args],
+                              cwd=snap, capture_output=True, text=True, env=self._isolated_env(), timeout=timeout)
+
+    def _trusted_test_count(self, ref: str) -> int | str | None:
+        """How many tests the trusted commit has, counted by the trusted gates in their sandbox (G08 F4)."""
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix="tbs-count-") as t:
+            cp = subprocess.run(["git", "archive", "--format=tar", ref], cwd=self.paths.repo, capture_output=True, check=True)
+            with tarfile.open(fileobj=io.BytesIO(cp.stdout)) as tf:
+                tf.extractall(t, filter="data")
+            try:
+                out = self._trusted_python(COUNT_SNIPPET, t, timeout=600)
+            except subprocess.TimeoutExpired:
+                return None
+        if out.returncode == 0 and "TBS_TEST_COUNT_UNSUPPORTED" in out.stdout.splitlines():
+            return "unsupported"
+        line = next((l for l in out.stdout.splitlines() if l.startswith("TBS_TEST_COUNT ")), None)
+        return json.loads(line[len("TBS_TEST_COUNT "):]) if out.returncode == 0 and line else None
+
+    def _trusted_gates(self, changed: list[str]) -> _GateReport:
+        opts = {"min_tests": self.state.get("trusted_test_count")}
         try:
-            cp = subprocess.run([sys.executable, "-c", GATE_SNIPPET, str(snap), str(self.paths.repo), json.dumps(changed),
-                                 self.state.get("trusted_manifest_hash") or "", json.dumps(self.champion())],
-                                cwd=self.paths.repo, capture_output=True, text=True, env=env, timeout=1800)
+            cp = self._trusted_python(GATE_SNIPPET, str(self.paths.repo), json.dumps(changed),
+                                      self.state.get("trusted_manifest_hash") or "", json.dumps(self.champion()),
+                                      json.dumps(opts))
         except subprocess.TimeoutExpired:
             return _GateReport([_GateResult("trusted_gate_process", False, "the trusted gates timed out after 1800 s")])
         line = next((l for l in cp.stdout.splitlines() if l.startswith("TBS_GATES_JSON ")), None)
@@ -921,6 +1131,52 @@ class Runner:
     def _changed(self) -> list[str]:
         excl = self.cfg["commit_exclude"]
         return [f for f in self.git.changed_files() if not any(fnmatch(f, p) for p in excl)]
+
+    def _commit(self, message: str, skip: set[str]) -> str | None:
+        """Commit everything not excluded; ``skip`` (refused files) is passed only when non-empty, so the
+        call keeps the two-argument shape older stand-ins of ``Git.commit_all`` accept (EXP-0051's drill)."""
+        if skip:
+            return self.git.commit_all(message, self.cfg["commit_exclude"], skip)
+        return self.git.commit_all(message, self.cfg["commit_exclude"])
+
+    def _ledger_paths(self) -> list[str]:
+        return [str(self._run_path(self.cfg["legacy_ledger"]).relative_to(self.paths.repo)),
+                str(self._run_path(self.cfg["usage_ledger"]).relative_to(self.paths.repo))]
+
+    def _commit_skip(self, changed: list[str]) -> set[str]:
+        """Changed files that must never be committed (hard links: P02 review F4); each is recorded."""
+        bad = agent_files.commit_problems(self.paths.repo, changed)
+        for rel, problem in bad.items():
+            self._refused(rel, problem)
+        return set(bad)
+
+    @staticmethod
+    def _outcome(rec: dict[str, Any]) -> str:
+        """What happened to a session that is not ``ok``, in words (P01 review F4)."""
+        if rec.get("interrupted"):
+            return "interrupted by a runner restart"
+        if rec.get("usage_limited"):
+            return "stopped at a usage limit"
+        if rec.get("timed_out"):
+            return "timed out"
+        if rec.get("no_result"):
+            return "ended without a result"
+        if rec.get("is_error"):
+            return "ended with an error result"
+        return f"failed (exit {rec.get('exit_code')})"
+
+    def _title(self, k: int, n: int, inf: dict[str, Any], rec: dict[str, Any]) -> str:
+        """The commit title. A failed session's title always says so, whoever wrote it (P01, runner F3)."""
+        if inf.get("checkpoint"):
+            return f"Cycle {self.label(k)} checkpoint: changes outstanding after session {n}"
+        agent = inf.get("agent_title")
+        if rec.get("ok"):
+            return agent or f"Cycle {self.label(k)} session {n}: verified progress"
+        outcome = self._outcome(rec)
+        if agent:
+            tag = f" [session {outcome}]"
+            return agent[:100 - len(tag)].rstrip() + tag
+        return f"Cycle {self.label(k)} session {n} {outcome}: its changes passed the gates"
 
     def _marker(self, k: int, n: int, checkpoint: bool = False) -> str:
         what = f"checkpoint after session {n}" if checkpoint else f"session {n}"
@@ -938,6 +1194,18 @@ class Runner:
             if self.git.branch() != self.cfg["branch"]:
                 self.git.ensure_branch(self.cfg["branch"])
             changed = self._changed()
+            skip = self._commit_skip(changed)
+            changed = [f for f in changed if f not in skip]
+            if not cpt and set(changed) <= set(self._ledger_paths()):
+                # only the runner's own ledger rows changed: nothing to gate or commit; the rows go with the next
+                # commit (in Cycle 05 two failed sessions were gated and pushed as "verified progress": runner F3)
+                verdict = "no_changes" if rec.get("ok") else "failed_no_work"
+                integ["verdict"] = verdict
+                rec["integrated"] = verdict
+                self._save()
+                if verdict == "failed_no_work":
+                    self._event("failed_no_work", f"session {n} {self._outcome(rec)} and changed nothing; not gated or committed")
+                return verdict
             if not changed:
                 integ["verdict"] = "no_changes"
                 rec["integrated"] = "no_changes"
@@ -948,8 +1216,9 @@ class Runner:
             integ.update({"verdict": "pass" if report.passed else "fail", "failed": report.failed(),
                           "summary": report.summary()})
             self._save()  # R3: the verdict is on disk before any commit
-        if integ["verdict"] == "no_changes":
-            return "no_changes"
+        if integ["verdict"] in ("no_changes", "failed_no_work"):
+            return integ["verdict"]
+        skip = self._commit_skip(self._changed())
         marker = self._marker(k, n, cpt)
         tail = f"\n\n{marker}, handoff={mode}\nGates: {integ['summary']}"
         if integ["verdict"] == "pass":
@@ -958,8 +1227,7 @@ class Runner:
                 if found and marker + "," in found[1]:
                     sha = found[0]  # a killed runner had committed but not saved
                 else:
-                    title = self._agent_commit_title() or f"Cycle {self.label(k)} session {n}: verified progress"
-                    sha = self.git.commit_all(title + tail, self.cfg["commit_exclude"])
+                    sha = self._commit(self._title(k, n, inf, rec) + tail, skip)
                 integ["commit"] = sha
                 rec["integrated"] = "committed"
                 self.state["pending_push"] = True
@@ -982,10 +1250,10 @@ class Runner:
                 if self.git.branch() != self.cfg["branch"]:
                     self.git.ensure_branch(self.cfg["branch"])
             else:
-                ledgers = [str(self._run_path(self.cfg["legacy_ledger"]).relative_to(self.paths.repo)),
-                           str(self._run_path(self.cfg["usage_ledger"]).relative_to(self.paths.repo))]
-                sha = self.git.commit_to_candidate(cand, f"Candidate (failed gates: {', '.join(integ['failed'])}){tail}",
-                                                   self.cfg["commit_exclude"] + ledgers)
+                agent = inf.get("agent_title")
+                sha = self.git.commit_to_candidate(cand, f"Candidate (failed gates: {', '.join(integ['failed'])})"
+                                                   + (f": {agent}" if agent else "") + tail,
+                                                   self.cfg["commit_exclude"] + self._ledger_paths(), skip)
             integ["candidate_commit"] = sha
             rec["integrated"] = "candidate"
             secrets_failed = "no_secrets" in integ["failed"]
@@ -1005,15 +1273,6 @@ class Runner:
                "stage": "collected", "checkpoint": True}
         return self._integrate_session(inf)
 
-    def _agent_commit_title(self) -> str | None:
-        p = self.paths.state_dir / "commit_message.txt"
-        if p.exists():
-            title = p.read_text(encoding="utf-8").strip().splitlines()
-            p.unlink()
-            if title:
-                return re.sub(r"\s+", " ", title[0])[:100]
-        return None
-
     def _maybe_promote(self, report) -> None:
         bench = next((r for r in report.results if r.name == "benchmark_non_regression"), None)
         if not bench or "f1" not in bench.data:
@@ -1024,7 +1283,7 @@ class Runner:
                    "precision": bench.data.get("precision"), "recall": bench.data.get("recall"),
                    "promoted_at": iso(self.clock.now()), "commit": self.git.head()}
             atomic_write_json(self.paths.champion, new)
-            self.git.commit_all(f"Promote research champion: elicitation f1 {new['f1']}", self.cfg["commit_exclude"])
+            self._commit(f"Promote research champion: elicitation f1 {new['f1']}", self._commit_skip(self._changed()))
             self.state["pending_push"] = True
             self._event("champion", f"new champion f1={new['f1']}")
 
@@ -1111,7 +1370,7 @@ class Runner:
             }
             atomic_write_json(self.paths.checkpoints / f"cycle_{self.label(k):02d}.json", cp)
             self.write_cycle_report(k, cp)
-            sha = self.git.commit_all(f"Cycle {self.label(k)} checkpoint: report and state snapshot", self.cfg["commit_exclude"])
+            sha = self._commit(f"Cycle {self.label(k)} checkpoint: report and state snapshot", self._commit_skip(self._changed()))
             c["checkpoint_commit"] = sha or self.git.head()
             self.state["pending_push"] = True
             self._save()
@@ -1137,7 +1396,8 @@ class Runner:
         path = self.paths.repo / self.cfg["report_file"].format(label=self.label(k))
         h = lambda sec: f"{sec/3600:.2f} h"
         sess = cp["sessions"]
-        ok = sum(1 for x in sess if x.get("integrated") == "committed")
+        ok = sum(1 for x in sess if x.get("integrated") == "committed" and x.get("ok"))
+        failed = sum(1 for x in sess if x.get("ok") is False)
         u = cp["usage"]
         block = "\n".join([
             "<!-- runner:begin (generated by orchestrator/runner.py from recorded state; do not edit) -->",
@@ -1147,7 +1407,7 @@ class Runner:
             f"- Actual start: {cp['started_at']}; checkpoint at: {cp['ended_at']}",
             f"- Active (agent sessions): {h(cp['active_seconds'])}; paused: {h(cp['paused_seconds'])}; "
             f"idle/overhead: {h(cp['idle_seconds'])}",
-            f"- Sessions: {len(sess)} ({ok} committed after passing gates)",
+            f"- Sessions: {len(sess)} ({ok} committed after passing gates by working sessions; {failed} failed or interrupted)",
             f"- Work commit: `{cp['work_commit']}` on `{cp['branch']}`; pushed and read back from remote: "
             f"{'yes' if cp['work_commit_pushed_verified'] else 'NO (push failed; local commit kept, retry pending)'}",
             f"- This report is committed on top of the work commit and tagged `tbs-cycle-{cp['cycle']:02d}` if that tag did not already exist",
@@ -1164,16 +1424,26 @@ class Runner:
             *( [f"- Note: {cp['note']}"] if cp["note"] else [] ),
             "<!-- runner:end -->",
         ])
-        if path.exists():
-            text = path.read_text(encoding="utf-8")
+        # the report is agent-writable: read and write it without following links, and refuse anything that is
+        # not one regular file within the bound (P02); a refusal leaves the report unwritten, never a crash
+        rel = self._rel(path)
+        old, problem = agent_files.read_text(self.paths.repo, rel, REPORT_MAX)
+        if problem:
+            self._refused(rel, problem)
+            self._event("report_not_written", f"{rel}: {problem}; the checkpoint JSON still records the cycle")
+            return path
+        if old is not None:
+            text = old
             if "<!-- runner:begin" in text:
                 text = re.sub(r"<!-- runner:begin.*?<!-- runner:end -->", lambda _m: block, text, flags=re.S)
             else:
                 text = text.rstrip() + "\n\n" + block + "\n"
         else:
             text = f"# Cycle {cp['cycle']:02d} report\n\n{block}\n\n## Narrative\n\n(The agent adds findings, failed hypotheses and next-cycle priorities here.)\n"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        problem = agent_files.write_text(self.paths.repo, rel, text)
+        if problem:
+            self._refused(rel, problem)
+            self._event("report_not_written", f"{rel}: {problem}; the checkpoint JSON still records the cycle")
         return path
 
     # ----------------------------------------------------------------- status
@@ -1247,7 +1517,6 @@ def main(argv: list[str] | None = None) -> int:
             st = runner.init(parse_iso(a.start_at) if a.start_at else None, force=a.force)
             print(f"initialised {st['run_id']}: {iso(st['started_at'])} .. {iso(st['ends_at'])}")
         elif a.cmd == "run":
-            runner.git.ensure_branch(runner.cfg["branch"])
             if runner.cfg.get("keep_awake") and sys.platform == "darwin" and Path("/usr/bin/caffeinate").exists():
                 # keep the Mac from idle sleep while this process lives (caffeinate exits with it)
                 subprocess.Popen(["/usr/bin/caffeinate", "-i", "-s", "-w", str(os.getpid())],

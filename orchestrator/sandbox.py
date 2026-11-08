@@ -63,12 +63,19 @@ DENIED_TOOLS = ("WebFetch", "WebSearch", "Bash(claude:*)", "Bash(claude *)", "Ba
 FORBIDDEN_FLAGS = ("--dangerously-skip-permissions", "bypassPermissions", "--allow-dangerously-skip-permissions")
 
 
+# bytecode caches the runner's or the gates' Python could read (Cycle 05.1, sandbox review F3), protected
+# whether or not they exist yet; every other subfolder of orchestrator/ except state/ is protected as well
+PROTECTED_CACHES = ("orchestrator/__pycache__", "gates/__pycache__")
+
+
 def protected_write_paths(repo: Path, extra: tuple[str, ...] = ()) -> list[str]:
     repo = Path(repo).resolve()
     code = sorted(f"orchestrator/{f.name}" for f in (repo / "orchestrator").glob("*")
                   if f.is_file() and f.suffix in ORCHESTRATOR_FILE_SUFFIXES)
-    return [str(repo / p) for p in PROTECTED_WRITE + tuple(code)] + [str(Path(e)) if Path(e).is_absolute()
-                                                                     else str(repo / e) for e in extra]
+    subdirs = sorted(f"orchestrator/{d.name}" for d in (repo / "orchestrator").glob("*")
+                     if d.is_dir() and not d.is_symlink() and d.name != "state")
+    rels = list(dict.fromkeys(PROTECTED_WRITE + PROTECTED_CACHES + tuple(code) + tuple(subdirs)))
+    return [str(repo / p) for p in rels] + [str(Path(e)) if Path(e).is_absolute() else str(repo / e) for e in extra]
 
 
 def _home(p: str, home: Path) -> str:

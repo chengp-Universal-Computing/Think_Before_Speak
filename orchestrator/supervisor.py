@@ -52,9 +52,12 @@ def job(config: Path, repo: Path = REPO, python: str | None = None, home: Path |
                      "/usr/sbin", "/sbin"])
     return {
         "Label": LABEL,
-        "ProgramArguments": [python, "-m", "orchestrator", "--repo", str(repo), "--config", str(config), "run"],
+        # -B: the runner never writes bytecode, and PYTHONPYCACHEPREFIX (below) means it never reads a .pyc from a
+        # __pycache__ folder an agent could reach (Cycle 05.1, sandbox review F3)
+        "ProgramArguments": [python, "-B", "-m", "orchestrator", "--repo", str(repo), "--config", str(config), "run"],
         "WorkingDirectory": str(repo),
-        "EnvironmentVariables": {"PATH": path, "HOME": str(home), "LANG": "en_US.UTF-8", "PYTHONUNBUFFERED": "1",
+        "EnvironmentVariables": {"PATH": path, "HOME": str(home), "LANG": "en_US.UTF-8", "PYTHONUNBUFFERED": "1", "PYTHONDONTWRITEBYTECODE": "1",
+                                 "PYTHONPYCACHEPREFIX": str(home / "Library/Caches/tbs-runner/pycache-empty"),
                                  "TMPDIR": os.environ.get("TMPDIR") or "/tmp", "SHELL": os.environ.get("SHELL") or "/bin/zsh",
                                  "USER": os.environ.get("USER") or home.name, "LOGNAME": os.environ.get("USER") or home.name,
                                  "TBS_SUPERVISOR": f"launchd:{LABEL}"},

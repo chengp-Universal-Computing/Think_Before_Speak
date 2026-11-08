@@ -248,20 +248,27 @@ class Totals:
 
 def reduce(events: Iterable[Mapping[str, Any]], corrupt: Iterable[Mapping[str, Any]] = ()) -> Totals:
     """Fold events into totals, fail-closed (see the module docstring)."""
-    seen_ids: set[str] = set()
+    seen_ids: dict[str, str] = {}
     seen_content: set[str] = set()
     dups = 0
     by_inv: dict[str, list[Mapping[str, Any]]] = {}
+    conflicts: list[dict[str, Any]] = []
     for ev in events:
         content = canonical({k: ev.get(k) for k in CONTENT_KEYS})
-        if ev["event_id"] in seen_ids or content in seen_content:
+        if ev["event_id"] in seen_ids:
+            dups += 1
+            if seen_ids[ev["event_id"]] != content:  # the same id with other content: never silently dropped
+                conflicts.append({"invocation_id": ev["invocation_id"],
+                                  "reason": f"event id {ev['event_id']} was recorded twice with different content; "
+                                            "the first is kept until a superseding event resolves it"})
+            continue
+        if content in seen_content:
             dups += 1
             continue
-        seen_ids.add(ev["event_id"])
+        seen_ids[ev["event_id"]] = content
         seen_content.add(content)
         by_inv.setdefault(ev["invocation_id"], []).append(ev)
 
-    conflicts: list[dict[str, Any]] = []
     meta: dict[str, dict[str, Any]] = {}
     state: dict[str, tuple[str, dict[str, int] | None, Mapping[str, Any] | None, str | None]] = {}
     for inv, evs in by_inv.items():
@@ -306,15 +313,23 @@ def reduce(events: Iterable[Mapping[str, Any]], corrupt: Iterable[Mapping[str, A
         if not spans:
             continue
         chain = _chain_order(invs, meta)
+        if not _is_linear(chain, meta):
+            # without resume_of links the runs' order is unknown, so no report can be said to cover another
+            conflicts.append({"invocation_id": spans[0], "reason": f"lineage {lid}: a lineage-span report, but the "
+                              "order of the lineage's invocations is unknown (no single resume_of chain); "
+                              "nothing is treated as covered"})
+            continue
         ordered = [i for i in chain if i in spans]
         for a, b in zip(ordered, ordered[1:]):
             if any(state[b][1][k] < state[a][1][k] for k in FIELDS):
                 conflicts.append({"invocation_id": b, "reason": f"lineage {lid}: a later cumulative report is "
                                   f"smaller than {a}'s"})
         rep = max(spans, key=lambda i: (total(state[i][1]), chain.index(i)))
-        covered.update(i for i in invs if i != rep)
+        # a cumulative report covers the runs before it, never a later or still-open resume (ledger review F4)
+        before = chain[:chain.index(rep)]
+        covered.update(before)
         if state[rep][2].get("usage_scope") == "self_and_children":
-            roots.extend(invs)  # the cumulative count includes every run's subagents
+            roots.extend(before + [rep])  # the cumulative count includes those runs' subagents
     # a self_and_children report covers the invocation's descendants
     roots.extend(inv for inv, (_p, usage, ev, _r) in state.items()
                  if inv not in covered and ev is not None and usage is not None
@@ -356,6 +371,11 @@ def reduce(events: Iterable[Mapping[str, Any]], corrupt: Iterable[Mapping[str, A
         cost_complete = False
     return Totals(usage=sums, cost_usd_estimate=cost, cost_complete=cost_complete, invocations=len(by_inv),
                   unknown=unknown, partial=partial, conflicts=conflicts, corrupt=corrupt, duplicates=dups)
+
+
+def _is_linear(chain: list[str], meta: Mapping[str, Mapping[str, Any]]) -> bool:
+    """True when each invocation after the first resumes the one before it."""
+    return all(meta[b].get("resume_of") == a for a, b in zip(chain, chain[1:]))
 
 
 def _chain_order(invs: list[str], meta: Mapping[str, Mapping[str, Any]]) -> list[str]:

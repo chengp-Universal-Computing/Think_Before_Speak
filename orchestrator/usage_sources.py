@@ -102,7 +102,13 @@ def usage_from_results(found: list[Mapping[str, Any]]) -> ResultUsage:
     cost = float(cost) if isinstance(cost, (int, float)) else None
     notes = [f"{len(found)} result objects"] if len(found) > 1 else []
     mu = last.get("modelUsage")
-    if isinstance(mu, Mapping):  # present and empty: no call succeeded (e.g. refused at a usage limit)
+    if isinstance(mu, Mapping) and not mu and last.get("duration_api_ms") != 0:
+        # an empty modelUsage is a complete zero only when no API time was spent (ledger review F1): after
+        # real calls, an error path that reports {} must not be booked as zero
+        return ResultUsage({k: 0 for k in FIELDS}, False, "self", "cli_result.modelUsage", cost,
+                           notes + [f"empty modelUsage with duration_api_ms={last.get('duration_api_ms')!r}: "
+                                    "usage unknown, not zero"])
+    if isinstance(mu, Mapping):  # present (and, if empty, with no API time: no call was made)
         return ResultUsage(usage_from_model_usage(mu), True, "self_and_children", "cli_result.modelUsage", cost, notes)
     u = last.get("usage")
     if isinstance(u, Mapping):

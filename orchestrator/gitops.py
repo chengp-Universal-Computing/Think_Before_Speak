@@ -95,11 +95,11 @@ class Git:
         return name
 
     # ---- commit --------------------------------------------------------
-    def commit_all(self, message: str, exclude: list[str] | None = None) -> str | None:
-        """Stage everything except excluded globs and commit. Returns sha or None."""
+    def commit_all(self, message: str, exclude: list[str] | None = None, skip: set[str] | frozenset[str] = frozenset()) -> str | None:
+        """Stage everything except excluded globs and the exact paths in ``skip``, and commit. Returns sha or None."""
         exclude = exclude or []
         files = [f for f in self.changed_files()
-                 if not any(fnmatch.fnmatch(f, pat) for pat in exclude)]
+                 if f not in skip and not any(fnmatch.fnmatch(f, pat) for pat in exclude)]
         if not files:
             return None
         self.run("add", "-A", "--", *files)
@@ -108,7 +108,8 @@ class Git:
         self.run("commit", "-m", message)
         return self.head()
 
-    def commit_to_candidate(self, candidate: str, message: str, exclude: list[str] | None = None) -> str | None:
+    def commit_to_candidate(self, candidate: str, message: str, exclude: list[str] | None = None,
+                            skip: set[str] | frozenset[str] = frozenset()) -> str | None:
         """Move uncommitted work onto a candidate branch, then return to the original branch with a
         clean tree. Nothing is discarded. An existing branch (one a killed runner had already
         created) is reused, not recreated."""
@@ -118,7 +119,7 @@ class Git:
         else:
             self.run("checkout", "-b", candidate)
         try:
-            sha = self.commit_all(message, exclude)
+            sha = self.commit_all(message, exclude, skip) if skip else self.commit_all(message, exclude)
         finally:
             self.run("checkout", base)
         return sha

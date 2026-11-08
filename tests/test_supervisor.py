@@ -13,8 +13,11 @@ class Job(unittest.TestCase):
     def test_the_job_runs_the_runner_with_an_explicit_environment(self):
         j = supervisor.job(Path("/r/orchestrator/config.cycle05.json"), repo=Path("/r"), python="/usr/local/bin/python3",
                            home=Path("/h"))
-        self.assertEqual(j["ProgramArguments"], ["/usr/local/bin/python3", "-m", "orchestrator", "--repo", "/r",
+        self.assertEqual(j["ProgramArguments"], ["/usr/local/bin/python3", "-B", "-m", "orchestrator", "--repo", "/r",
                                                  "--config", "/r/orchestrator/config.cycle05.json", "run"])
+        # Cycle 05.1 (sandbox review F3): no bytecode written, and none read from an agent-reachable __pycache__
+        self.assertEqual(j["EnvironmentVariables"]["PYTHONDONTWRITEBYTECODE"], "1")
+        self.assertEqual(j["EnvironmentVariables"]["PYTHONPYCACHEPREFIX"], "/h/Library/Caches/tbs-runner/pycache-empty")
         self.assertEqual(j["KeepAlive"], {"Crashed": True}, "restart only after a crash, never after a normal exit")
         self.assertTrue(j["RunAtLoad"])
         path = j["EnvironmentVariables"]["PATH"].split(":")
