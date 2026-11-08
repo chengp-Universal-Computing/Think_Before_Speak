@@ -51,6 +51,65 @@ class FrozenGating(Base):
         r.run(max_iterations=1)
         self.assertEqual(seen[1], "swapped in after the gates started\n")
 
+    def test_the_gates_read_the_export_even_when_the_tree_changes_first(self):
+        """Review p02 round 2, F-B2: the tree changes after staging but before the gates read anything."""
+        seen = []
+
+        def gates(root, changed, h, champion):
+            seen.append((Path(root) / "work/s001.txt").read_text())
+            return _GateReport([_GateResult("unit_tests", True, "stand-in")])
+        r, _ = self.make(gate_fn=gates, cycles=1, cycle_hours=2)
+        r.init()
+        real = r._export_for_gates
+
+        def export_then_change(tree):
+            root = real(tree)
+            (self.repo / "work/s001.txt").write_text("changed before the gates read\n")
+            return root
+        with mock.patch.object(r, "_export_for_gates", export_then_change):
+            r.run(max_iterations=1)
+        self.assertEqual(seen, ["call 1\n"])
+        self.assertEqual(git(self.repo, "show", "HEAD:work/s001.txt"), "call 1")
+
+    def test_files_with_unusual_names_are_committed(self):
+        """F-B1: names the line format quoted (non-ASCII, tab, newline, quote, backslash, an arrow) are committed
+        like any other file. (A name that is not valid UTF-8 cannot exist here: APFS refuses it with EILSEQ.)"""
+        names = ["café.txt", "tab\there.txt", "new\nline.txt", 'quo"te.txt', "back\\slash.txt", "a -> b.txt"]
+
+        def act(c):
+            for n in names:
+                (c / "work" / n).write_text("x\n")
+        r, _ = self.make(agent=Stub(self.clock, actions={1: act}), cycles=1, cycle_hours=2)
+        r.init()
+        r.run(max_iterations=1)
+        listed = subprocess.run(["git", "ls-tree", "-r", "-z", "--name-only", "HEAD"], cwd=self.repo,
+                                capture_output=True).stdout.split(b"\0")
+        for n in names:
+            self.assertIn(os.fsencode("work/" + n), listed, n)
+        self.assertEqual(git(self.repo, "status", "--porcelain"), "", "nothing left behind")
+
+    def test_a_candidate_branch_holds_no_ledger_rows(self):
+        """F-B3: the index staged for gating is reset before the candidate commit."""
+        failing = lambda root, changed, h, champion: _GateReport([_GateResult("unit_tests", False, "stand-in")])
+        r, _ = self.make(gate_fn=failing, cycles=1, cycle_hours=2)
+        r.init()
+        r.run(max_iterations=1)
+        files = git(self.repo, "ls-tree", "-r", "--name-only", "candidate/c01-s0001").splitlines()
+        self.assertIn("work/s001.txt", files)
+        self.assertFalse([f for f in files if f.startswith("orchestrator/token_ledger/")], files)
+
+    def test_stale_exports_from_a_crash_are_removed(self):
+        """F-B6: export folders a crash left in the trusted directory do not accumulate."""
+        import tempfile
+        with tempfile.TemporaryDirectory() as trusted:
+            r, _ = self.make(cycles=1, cycle_hours=2, trusted_snapshot=True, trusted_dir=trusted)
+            r.state = {"run_id": "run-x", "trusted_ref": git(self.repo, "rev-parse", "HEAD")}
+            stale = Path(trusted) / "run-x/gate-exports/export-stale"
+            stale.mkdir(parents=True)
+            root = r._export_for_gates(git(self.repo, "write-tree"))
+            self.assertFalse(stale.exists())
+            self.assertTrue((root / "README.md").exists())
+
     def test_a_hard_link_planted_after_the_check_is_never_staged(self):
         def act(c):
             (c / "work").mkdir(exist_ok=True)
@@ -130,6 +189,23 @@ class SafeStaging(unittest.TestCase):
         (self.repo / "dir").mkdir()
         problems = self.g.stage(["hard.txt", "fifo", "dir"])
         self.assertEqual(len(problems), 3, problems)
+        self.assertEqual(self.staged(), [])
+
+    def test_a_swap_after_the_lstat_is_still_refused(self):
+        """F-B4: the descriptor checks hold even if the path changes between lstat and open."""
+        import stat as _stat
+        os.mkfifo(self.repo / "fifo")
+        os.symlink(self.outside, self.repo / "soft")
+        real = os.lstat
+
+        def looks_regular(path, *a, **k):
+            st = real(path, *a, **k)
+            if str(path).endswith(("fifo", "soft")):  # what the path was when it was classified
+                return os.stat_result((_stat.S_IFREG | 0o644,) + tuple(st)[1:])
+            return st
+        with mock.patch("orchestrator.gitops.os.lstat", looks_regular):
+            problems = self.g.stage(["fifo", "soft"])
+        self.assertEqual(len(problems), 2, problems)
         self.assertEqual(self.staged(), [])
 
     def test_staged_bytes_are_the_bytes_read(self):

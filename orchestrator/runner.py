@@ -1210,6 +1210,7 @@ class Runner:
         base = self._trusted_dir() / "gate-exports" if self.cfg.get("trusted_snapshot") else None
         if base is not None:
             base.mkdir(parents=True, exist_ok=True)
+            self._clear_stale(base, "export-")  # left by a crash during gating (review p02 round 2, F-B6)
         root = Path(tempfile.mkdtemp(prefix="export-", dir=base))
         for skipped in self.git.export_tree(tree, root):
             self._event("export_skipped", f"not exported for the gates (unsafe archive member): {skipped[:200]}")
@@ -1248,8 +1249,20 @@ class Runner:
         if self.cfg.get("trusted_snapshot"):
             tmp = self._trusted_dir() / "tmp"
             tmp.mkdir(parents=True, exist_ok=True)
+            self._clear_stale(tmp, "tbs-")  # sandbox copies a crashed gate process left (F-B6)
             env["TMPDIR"] = str(tmp) + "/"
         return env
+
+    @staticmethod
+    def _clear_stale(base: Path, prefix: str) -> None:
+        """Remove runner-owned temporary directories a crash left behind (one runner holds the lock at a time)."""
+        try:
+            entries = list(base.iterdir())
+        except OSError:
+            return
+        for d in entries:
+            if d.name.startswith(prefix) and d.is_dir() and not d.is_symlink():
+                shutil.rmtree(d, ignore_errors=True)
 
     def _trusted_python(self, snippet: str, *args: str, timeout: int = 1800) -> subprocess.CompletedProcess:
         """``python -I -B -X pycache_prefix=<empty runner-owned dir> -c snippet`` in the snapshot (G08 F1, F3)."""

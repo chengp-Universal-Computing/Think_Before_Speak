@@ -65,14 +65,28 @@ class Git:
         return bool(self.run("status", "--porcelain").stdout.strip())
 
     def changed_files(self) -> list[str]:
-        out = self.run("status", "--porcelain", "-uall").stdout.splitlines()
-        files = []
-        for line in out:
-            path = line[3:]
-            if " -> " in path:
-                path = path.split(" -> ", 1)[1]
-            files.append(path.strip('"'))
-        return files
+        """Every changed, deleted or untracked (non-ignored) path, exactly as named on disk.
+
+        Parsed from ``git status --porcelain -z``: NUL-separated and never quoted or escaped, so a name with
+        non-ASCII letters, a tab, a newline, a quote, a backslash or `` -> `` is returned as it is (the line
+        format quoted such names, and they were silently left out of commits: review p02 round 2, F-B1). A
+        rename lists both the new and the old path. Names that are not valid UTF-8 round-trip through
+        ``os.fsdecode``/``os.fsencode``."""
+        raw = self._git_bytes("status", "--porcelain", "-z", "-uall")
+        fields = raw.split(b"\0")
+        files: list[str] = []
+        i = 0
+        while i < len(fields):
+            entry = fields[i]
+            i += 1
+            if len(entry) < 4:
+                continue
+            status, path = entry[:2], entry[3:]
+            files.append(os.fsdecode(path))
+            if status[:1] in (b"R", b"C") and i < len(fields):  # the next field is the original path
+                files.append(os.fsdecode(fields[i]))
+                i += 1
+        return list(dict.fromkeys(files))
 
     def remote_sha(self, ref: str) -> str | None:
         cp = self.run("ls-remote", self.remote, ref, check=False, timeout=60)
