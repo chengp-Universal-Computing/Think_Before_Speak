@@ -936,8 +936,10 @@ class Runner:
             text = self._agent_text(rel, 64_000) if agent_files.present(self.paths.repo, rel) else None
             self._agent_remove(rel)
             lines = (text or "").strip().splitlines()
-            inf["agent_title"] = (re.sub(r"\s+", " ", lines[0]).strip()[:100]
-                                  if lines and lines[0].strip() and not inf.get("ignore_agent_title") else None)
+            # control characters (a NUL above all: it cannot be a command-line argument, so `git commit -m` would
+            # fail and stop the run) become spaces before whitespace is collapsed (review p02 round 4, N2)
+            first = re.sub(r"\s+", " ", re.sub(r"[\x00-\x1f\x7f]", " ", lines[0])).strip()[:100] if lines else ""
+            inf["agent_title"] = first if first and not inf.get("ignore_agent_title") else None
         # the outcome is saved together with stage "collected", so a kill before _after_session cannot lose the
         # backoff or the failure count (g03 F5)
         inf["outcome"] = {"interrupted": bool(res.interrupted), "usage_limited": bool(res.usage_limited), "ok": bool(res.ok),

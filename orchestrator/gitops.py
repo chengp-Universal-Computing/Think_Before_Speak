@@ -180,7 +180,7 @@ class Git:
             # this step never raises
             try:
                 known = set(self._git_bytes("ls-files", "-z").split(b"\0"))
-            except (GitError, OSError):
+            except (GitError, OSError, subprocess.SubprocessError):
                 known = None
             if known is not None:
                 problems += [f"{rel}: not in the working tree or the index; not staged" for rel in missing

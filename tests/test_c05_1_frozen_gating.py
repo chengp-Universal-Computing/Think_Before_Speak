@@ -227,6 +227,18 @@ class SafeStaging(unittest.TestCase):
         problems = self.g.stage([":(foo)"] + [f"gone/{i:06d}.txt" for i in range(30000)])
         self.assertEqual(len(problems), 30001)
 
+    def test_a_failing_index_listing_does_not_raise_from_the_report(self):
+        """Round 4 (C6): the missing-path report is reporting only; even a failing or timed-out listing is caught."""
+        import subprocess as _sp
+        real = self.g._git_bytes
+
+        def flaky(*args, **kw):
+            if args[:1] == ("ls-files",):
+                raise _sp.TimeoutExpired(["git", "ls-files"], 120)
+            return real(*args, **kw)
+        with mock.patch.object(self.g, "_git_bytes", flaky):
+            self.assertEqual(self.g.stage(["gone.txt"]), [])
+
     def test_staged_bytes_are_the_bytes_read(self):
         (self.repo / "a.txt").write_bytes(b"\x00\xffbinary\n")
         self.g.stage(["a.txt"])

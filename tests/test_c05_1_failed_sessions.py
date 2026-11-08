@@ -92,6 +92,17 @@ class FailedSessions(Base):
         r.run(max_iterations=1)
         self.assertEqual(titles(self.repo)[0], "Implemented the feature and verified it [session failed (exit 1)]")
 
+    def test_a_title_with_control_characters_does_not_stop_the_run(self):
+        """Review p02 round 4, N2: a NUL byte (or any control character) in commit_message.txt."""
+        agent = Agent(self.clock, {1: {"exit_code": 0}}, titles={1: "fix the parser \x00 now\x07 \x1b[31mred"})
+        r, _ = self.make(agent=agent, cycles=1, cycle_hours=2)
+        r.init()
+        self.assertEqual(r.run(max_iterations=1), "paused")
+        self.assertFalse([e for e in r.state["events"] if e["kind"] == "runner_error"])
+        t = titles(self.repo)[0]
+        self.assertEqual(t, "fix the parser now [31mred")
+        self.assertEqual(r.state["sessions"][0]["integrated"], "committed")
+
     def test_a_long_agent_title_keeps_the_outcome_within_100_characters(self):
         agent = Agent(self.clock, {1: {"exit_code": 1}}, titles={1: "x" * 150})
         r, _ = self.make(agent=agent, cycles=1, cycle_hours=2)
