@@ -914,7 +914,7 @@ class Runner:
         bounds, sources, notes = [], [], list(res.usage_notes)
         if res.usage:
             bounds.append({k: int(res.usage.get(k) or 0) for k in fields})
-            sources.append(res.usage_source or "cli_result.usage")
+            sources.append("cli_result.usage")  # the result's own (legacy) usage field is what bounds it here
         tr = transcript_usage(projects_dir(self.paths.repo), sid) if sid and self.real_agent else None
         if tr is not None:
             bounds.append(tr.usage)
@@ -924,7 +924,8 @@ class Runner:
             lower = {k: max(b[k] for b in bounds) for k in fields}
             self.usage.append(make_event(inv, "partial", usage=lower, usage_scope="self_and_children" if tr else "self",
                                          source="+".join(sources), notes=notes,
-                                         reason="no complete result (no modelUsage); these counts are a lower bound",
+                                         reason="no complete usage report (no modelUsage, or an empty one that "
+                                                "cannot be a zero); these counts are a lower bound",
                                          event_id=f"{inv}/partial", **common))
             return
         why = "no result and no transcript" if self.real_agent else "the stand-in reported no usage"

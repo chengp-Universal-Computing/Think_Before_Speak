@@ -29,7 +29,10 @@ runner session, a subagent, a reviewer, an evaluator or one benchmark call.
   ``self_and_children`` when the count includes the invocation's descendants (the CLI's
   ``modelUsage`` includes subagents). ``usage_span``: ``invocation``, or ``lineage`` when the
   count covers the whole Claude session including earlier runs of it (a resumed session
-  reports its cumulative total; results of one lineage are never summed).
+  reports its cumulative total). Such a report covers the runs before it in the lineage's
+  ``resume_of`` chain, never a later or still-open run; a later per-run report is added to it.
+  It must be at least what the runs it covers already account for, and the chain must be one
+  acyclic line; otherwise the totals record a conflict (Cycle 05.1, ledger review F4 and g02 N1, N2).
 - ``cost_usd_estimate``: the CLI's client-side estimate at list prices, not a bill.
 - ``source``, ``reason``, ``notes``, ``at``, ``supersedes`` (the ``event_id`` of an earlier event of
   the same invocation that this one replaces), ``crc`` (a checksum of the line).
@@ -253,17 +256,20 @@ def reduce(events: Iterable[Mapping[str, Any]], corrupt: Iterable[Mapping[str, A
     dups = 0
     by_inv: dict[str, list[Mapping[str, Any]]] = {}
     conflicts: list[dict[str, Any]] = []
+    id_conflicts: list[tuple[str, str, dict[str, Any]]] = []
     for ev in events:
         content = canonical({k: ev.get(k) for k in CONTENT_KEYS})
         if ev["event_id"] in seen_ids:
             dups += 1
             if seen_ids[ev["event_id"]] != content:  # the same id with other content: never silently dropped
-                conflicts.append({"invocation_id": ev["invocation_id"],
-                                  "reason": f"event id {ev['event_id']} was recorded twice with different content; "
-                                            "the first is kept until a superseding event resolves it"})
+                id_conflicts.append((ev["invocation_id"], ev["event_id"], {
+                    "invocation_id": ev["invocation_id"],
+                    "reason": f"event id {ev['event_id']} was recorded twice with different content; the first is "
+                              "kept; append an event of this invocation that supersedes this id to resolve it"}))
             continue
         if content in seen_content:
             dups += 1
+            seen_ids.setdefault(ev["event_id"], content)  # so a later, different event under this id is a conflict
             continue
         seen_ids[ev["event_id"]] = content
         seen_content.add(content)
@@ -271,6 +277,8 @@ def reduce(events: Iterable[Mapping[str, Any]], corrupt: Iterable[Mapping[str, A
 
     meta: dict[str, dict[str, Any]] = {}
     state: dict[str, tuple[str, dict[str, int] | None, Mapping[str, Any] | None, str | None]] = {}
+    superseded_ids = {inv: {e["supersedes"] for e in evs if e.get("supersedes")} for inv, evs in by_inv.items()}
+    conflicts += [c for inv, eid, c in id_conflicts if eid not in superseded_ids.get(inv, set())]
     for inv, evs in by_inv.items():
         m: dict[str, Any] = {}
         for key in ("kind", "parent_id", "in_parent_count", "lineage_id", "resume_of"):
@@ -302,7 +310,7 @@ def reduce(events: Iterable[Mapping[str, Any]], corrupt: Iterable[Mapping[str, A
 
     covered: set[str] = set()
     roots: list[str] = []  # invocations whose descendants are inside some counted report
-    # a lineage-span report covers every invocation of its lineage
+    # a lineage-span report covers the invocations before it in its lineage's resume_of chain
     lineages: dict[str, list[str]] = {}
     for inv, m in meta.items():
         if m["lineage_id"]:
@@ -327,6 +335,9 @@ def reduce(events: Iterable[Mapping[str, Any]], corrupt: Iterable[Mapping[str, A
         rep = max(spans, key=lambda i: (total(state[i][1]), chain.index(i)))
         # a cumulative report covers the runs before it, never a later or still-open resume (ledger review F4)
         before = chain[:chain.index(rep)]
+        problem = _lineage_bound_problem(before + [rep], state)
+        if problem:  # a cumulative report smaller than what it covers would hide usage (g02 N2)
+            conflicts.append({"invocation_id": rep, "reason": f"lineage {lid}: {problem}"})
         covered.update(before)
         if state[rep][2].get("usage_scope") == "self_and_children":
             roots.extend(before + [rep])  # the cumulative count includes those runs' subagents
@@ -374,8 +385,34 @@ def reduce(events: Iterable[Mapping[str, Any]], corrupt: Iterable[Mapping[str, A
 
 
 def _is_linear(chain: list[str], meta: Mapping[str, Mapping[str, Any]]) -> bool:
-    """True when each invocation after the first resumes the one before it."""
+    """True when the chain is one acyclic line: each invocation after the first resumes the one before it,
+    and the first resumes nothing in the lineage (a cycle would otherwise pass as a line: g02 N1)."""
+    if meta[chain[0]].get("resume_of") in set(chain):
+        return False
     return all(meta[b].get("resume_of") == a for a, b in zip(chain, chain[1:]))
+
+
+def _lineage_bound_problem(chain: list[str], state: Mapping[str, tuple]) -> str | None:
+    """Walk a lineage up to its representative: each lineage-span report must be at least the last earlier
+    lineage-span report plus the per-run reports after it (a lower bound, in the report's scope)."""
+    acc = dict.fromkeys(FIELDS, 0)
+    for i in chain:
+        _phase, usage, ev, _reason = state[i]
+        if usage is None or ev is None:
+            continue  # no count to bound with (a run that never closed: the report covers it by design)
+        if ev.get("usage_span") == "lineage":
+            if ev.get("usage_scope") == "self" and any(
+                    state[j][2] is not None and state[j][2].get("usage_scope") == "self_and_children"
+                    for j in chain[:chain.index(i)]):
+                return f"{i}'s report counts only itself (scope self) but covers runs counted with their children"
+            short = [k for k in FIELDS if usage[k] < acc[k]]
+            if short:
+                return (f"{i}'s cumulative report is smaller than the runs before it account for "
+                        f"({', '.join(f'{k} {usage[k]} < {acc[k]}' for k in short)})")
+            acc = dict(usage)
+        else:
+            acc = {k: acc[k] + usage[k] for k in FIELDS}
+    return None
 
 
 def _chain_order(invs: list[str], meta: Mapping[str, Mapping[str, Any]]) -> list[str]:

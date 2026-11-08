@@ -91,6 +91,102 @@ class Lineage(unittest.TestCase):
         self.assertEqual(t.total_tokens, 11)
 
 
+class LineageReview(unittest.TestCase):
+    """Review g02 (Cycle 05.1) N1, N2, N3, N5 and N6, with the reviewer's cases."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.led = ul.UsageLedger(Path(self.tmp.name) / "l.jsonl")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def open_or_conflicted(self):
+        t = self.led.totals()
+        self.assertFalse(t.complete, t.to_dict())
+        self.assertFalse(ul.budget_decision(t, 10**9)["may_dispatch"])
+        return t
+
+    def test_a16_a_two_run_cycle_is_not_a_line(self):
+        self.led.record("s1", "final", usage=u(100, 10), lineage_id="L", usage_span="lineage", resume_of="s2")
+        self.led.record("s2", "started", lineage_id="L", resume_of="s1")
+        self.open_or_conflicted()
+
+    def test_a18_a_three_run_cycle_is_not_a_line(self):
+        self.led.record("s1", "final", usage=u(100, 10), lineage_id="L", usage_span="lineage", resume_of="s3")
+        self.led.record("s2", "started", lineage_id="L", resume_of="s1")
+        self.led.record("s3", "partial", usage=u(5000, 0), lineage_id="L", resume_of="s2", reason="killed")
+        self.open_or_conflicted()
+
+    def test_a12_a_smaller_cumulative_report_does_not_hide_a_partial(self):
+        self.led.record("s1", "partial", usage=u(1000, 0), lineage_id="L", reason="killed")
+        self.led.record("s2", "final", usage=u(500, 0), lineage_id="L", resume_of="s1", usage_span="lineage")
+        t = self.open_or_conflicted()
+        self.assertTrue(any("smaller than the runs before it" in c["reason"] for c in t.conflicts), t.conflicts)
+
+    def test_a11_a_smaller_cumulative_report_does_not_hide_a_final(self):
+        self.led.record("s1", "final", usage=u(1000, 0), lineage_id="L")
+        self.led.record("s2", "final", usage=u(500, 0), lineage_id="L", resume_of="s1", usage_span="lineage")
+        self.open_or_conflicted()
+
+    def test_a10_a_cumulative_report_below_the_sum_it_covers_is_a_conflict(self):
+        self.led.record("s1", "final", usage=u(100, 10), lineage_id="L", usage_span="lineage")
+        self.led.record("s2", "final", usage=u(40, 5), lineage_id="L", resume_of="s1")
+        self.led.record("s3", "final", usage=u(110, 10), lineage_id="L", resume_of="s2", usage_span="lineage")
+        self.open_or_conflicted()
+
+    def test_a_consistent_cumulative_report_is_complete(self):
+        self.led.record("s1", "final", usage=u(100, 10), lineage_id="L", usage_span="lineage")
+        self.led.record("s2", "final", usage=u(40, 5), lineage_id="L", resume_of="s1")
+        self.led.record("s3", "final", usage=u(200, 20), lineage_id="L", resume_of="s2", usage_span="lineage")
+        t = self.led.totals()
+        self.assertTrue(t.complete, t.to_dict())
+        self.assertEqual(t.total_tokens, 220)
+
+    def test_a_self_report_covering_runs_counted_with_children_is_a_conflict(self):
+        self.led.record("s1", "final", usage=u(100, 0), lineage_id="L", usage_scope="self_and_children")
+        self.led.record("s2", "final", usage=u(300, 0), lineage_id="L", resume_of="s1", usage_span="lineage")
+        self.open_or_conflicted()
+
+    def test_b11_a_later_per_run_report_keeps_its_own_children(self):
+        """N3: the cumulative report's children cover only the runs before it, not a later run's children."""
+        self.led.record("s1", "final", usage=u(1000, 0), lineage_id="L", usage_span="lineage",
+                        usage_scope="self_and_children")
+        self.led.record("s2", "final", usage=u(400, 0), lineage_id="L", resume_of="s1")
+        self.led.record("c2", "final", usage=u(100, 0), kind="subagent", parent_id="s2", in_parent_count=True)
+        t = self.led.totals()
+        self.assertTrue(t.complete, t.to_dict())
+        self.assertEqual(t.total_tokens, 1500)
+
+    def test_b12_a_later_run_s_open_child_stays_open(self):
+        self.led.record("s1", "final", usage=u(1000, 0), lineage_id="L", usage_span="lineage",
+                        usage_scope="self_and_children")
+        self.led.record("s2", "final", usage=u(400, 0), lineage_id="L", resume_of="s1")
+        self.led.record("c2", "started", kind="subagent", parent_id="s2", in_parent_count=True)
+        t = self.open_or_conflicted()
+        self.assertEqual([x["invocation_id"] for x in t.unknown], ["c2"])
+
+    def test_an_id_conflict_is_resolved_by_a_superseding_event(self):
+        """N5: the operator's way out of an id conflict (append an event that supersedes the id)."""
+        self.led.append(ul.make_event("s1", "final", usage=u(10, 1), event_id="s1/final", source="first"))
+        self.led.append(ul.make_event("s1", "final", usage=u(900, 90), event_id="s1/final", source="second"))
+        self.assertFalse(self.led.totals().complete)
+        self.led.append(ul.make_event("s1", "final", usage=u(900, 90), event_id="s1/final-2", source="operator",
+                                      supersedes="s1/final"))
+        t = self.led.totals()
+        self.assertTrue(t.complete, t.to_dict())
+        self.assertEqual(t.total_tokens, 990)
+
+    def test_an_id_first_seen_on_a_content_duplicate_is_still_checked(self):
+        """N6: partial A; partial B with A's content; then a different final under B's id."""
+        a = ul.make_event("s1", "partial", usage=u(5, 0), event_id="A", reason="r")
+        b = dict(a, event_id="B")
+        self.led.append(a)
+        self.led.append(b)
+        self.led.append(ul.make_event("s1", "final", usage=u(900, 90), event_id="B"))
+        self.open_or_conflicted()
+
+
 class EmptyModelUsage(unittest.TestCase):
     def test_empty_model_usage_after_api_time_is_not_complete(self):
         """F1: ``modelUsage: {}`` with 41 s of API time is not a complete zero."""
@@ -102,6 +198,30 @@ class EmptyModelUsage(unittest.TestCase):
         res = usage_from_results([{"type": "result", "modelUsage": {}, "duration_api_ms": 0, "num_turns": 1}])
         self.assertTrue(res.complete)
         self.assertEqual(sum(res.usage.values()), 0)
+
+
+class EmptyModelUsageReview(unittest.TestCase):
+    """Review g02 N4 and N8: an empty modelUsage is a zero only when nothing says a call was made."""
+
+    def check(self, results, complete):
+        self.assertEqual(usage_from_results(results).complete, complete, results)
+
+    def test_a_missing_duration_is_not_a_zero(self):
+        self.check([{"type": "result", "modelUsage": {}, "num_turns": 1}], False)
+
+    def test_an_earlier_non_zero_model_usage_is_not_overruled(self):
+        self.check([{"type": "result", "modelUsage": {"m": {"inputTokens": 1000}}, "duration_api_ms": 900},
+                    {"type": "result", "modelUsage": {}, "duration_api_ms": 0}], False)
+
+    def test_a_non_zero_legacy_usage_or_cost_is_not_a_zero(self):
+        self.check([{"type": "result", "modelUsage": {}, "duration_api_ms": 0, "usage": {"input_tokens": 520}}], False)
+        self.check([{"type": "result", "modelUsage": {}, "duration_api_ms": 0, "total_cost_usd": 0.05}], False)
+
+    def test_the_cycle_05_authentication_failures_stay_complete_zeros(self):
+        """Sessions 1 and 2 of Cycle 05: duration 0, zero usage, cost 0."""
+        self.check([{"type": "result", "is_error": True, "modelUsage": {}, "duration_api_ms": 0, "total_cost_usd": 0,
+                     "usage": {"input_tokens": 0, "output_tokens": 0, "cache_creation_input_tokens": 0,
+                               "cache_read_input_tokens": 0}}], True)
 
 
 SILENT_CLI = "import sys\nsys.stdin.read()\n"  # prints nothing at all and exits 0

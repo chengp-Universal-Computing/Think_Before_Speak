@@ -102,12 +102,22 @@ def usage_from_results(found: list[Mapping[str, Any]]) -> ResultUsage:
     cost = float(cost) if isinstance(cost, (int, float)) else None
     notes = [f"{len(found)} result objects"] if len(found) > 1 else []
     mu = last.get("modelUsage")
-    if isinstance(mu, Mapping) and not mu and last.get("duration_api_ms") != 0:
-        # an empty modelUsage is a complete zero only when no API time was spent (ledger review F1): after
-        # real calls, an error path that reports {} must not be booked as zero
-        return ResultUsage({k: 0 for k in FIELDS}, False, "self", "cli_result.modelUsage", cost,
-                           notes + [f"empty modelUsage with duration_api_ms={last.get('duration_api_ms')!r}: "
-                                    "usage unknown, not zero"])
+    if isinstance(mu, Mapping) and not mu:
+        # an empty modelUsage is a complete zero only when nothing says a call was made (ledger review F1, g02 N8):
+        # no API time, a zero legacy usage, no cost, and no earlier result with a non-zero modelUsage
+        legacy = last.get("usage") if isinstance(last.get("usage"), Mapping) else {}
+        earlier = [r.get("modelUsage") for r in found[:-1] if isinstance(r.get("modelUsage"), Mapping)]
+        signals = {
+            "duration_api_ms": last.get("duration_api_ms") == 0,
+            "usage": not any(int(legacy.get(k) or 0) for k in FIELDS),
+            "cost": cost in (None, 0.0),
+            "earlier modelUsage": not any(sum(usage_from_model_usage(m).values()) for m in earlier),
+        }
+        if not all(signals.values()):
+            return ResultUsage({k: 0 for k in FIELDS}, False, "self", "cli_result.usage", cost,
+                               notes + [f"empty modelUsage, but a call may have been made "
+                                        f"(signals: {', '.join(k for k, ok in signals.items() if not ok)}): "
+                                        "usage unknown, not zero"])
     if isinstance(mu, Mapping):  # present (and, if empty, with no API time: no call was made)
         return ResultUsage(usage_from_model_usage(mu), True, "self_and_children", "cli_result.modelUsage", cost, notes)
     u = last.get("usage")
