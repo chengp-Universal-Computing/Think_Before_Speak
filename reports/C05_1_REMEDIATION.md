@@ -16,8 +16,9 @@
 ## 1. Summary
 
 All five approved blockers are repaired on the branch, and each defect was reproduced before it was
-patched. Two rounds of independent review found more defects in the repairs; all are answered, and
-§4 lists them. A third, narrow round checked the round-2 answers (§5).
+patched. Independent review ran in rounds until every topic passed: G08 in round 3, G02 in round 3,
+P02 in round 5 and G03/P01 in round 4. Every finding is answered; §4 lists them, and §5 gives the
+acceptance matrix.
 
 Five points matter most:
 
@@ -86,9 +87,9 @@ not run (§6.5).
    tests, kept and annotated (its `README.md`).
 2. **Patch, then run adversarial negative controls** against the real gates, through the runner's
    own trusted gate process (`research/experiments/C05_1/negative_controls.py`).
-3. **Independent review in three rounds.** Round 1 reviewed `7f431a2` and round 2 reviewed `3cdbf34`.
-   Every finding was answered in its own commit (the commit titles name the review), and round 3
-   checked the round-2 answers.
+3. **Independent review, in rounds until each topic passed.** Round 1 reviewed `7f431a2`, round 2
+   `3cdbf34`, round 3 `99f5ae1`; p02 then had rounds 4 and 5 (`354e111`, `bcc9c01`), and g03-p01 round
+   4 (`4f007d1`). Every finding was answered in its own commit (the commit titles name the review).
 4. **The real crash exercise.** `research.experiments.exp_0051_sigkill` SIGKILLs a real runner
    process, resumes it, and forces a real push failure. It uses stand-in agents and makes no model
    calls.
@@ -227,7 +228,50 @@ the two survivors got tests.
 
 ## 5. Acceptance matrix
 
-@@MATRIX@@
+All rows refer to the code at `4f007d1`. Later commits add only records: this report, the evidence
+and the review files. "Reviews" gives each topic's verdict per round (R1 to R5); the final verdict
+covers the final code. After each topic's final review, the only changes to its files were reviewed
+in another topic's later round (see the notes under the table).
+
+**The five approved repairs**
+
+| # | Requirement (founder decision, "Approved for implementation") | Evidence | Reviews | Outcome |
+|---|---|---|---|---|
+| 1 | G08: trusted evaluation isolation, including module and cache shadowing and agent-written tests run with runner privileges | §4.1; controls C0 to C10 PASS; trusted score equal to the frozen benchmark | g08: R1 FAIL, R2 FAIL (the record only), R3 **PASS** | **PASS**, with one documented residual: `unit_tests` is not a security boundary (§6.1, control C11) |
+| 2 | P02 redesigned: symlinks, hard links, directories, FIFOs, bounded reads, filesystem races, failure behaviour | §4.2, §4.3; the 46-run matrix (5 paths times 10 kinds); safe staging; frozen gating | p02: R1 PASS, R2 PASS with findings (Part B), R3 FAIL (a regression), R4 FAIL (a NUL in the title), R5 **PASS** | **PASS** |
+| 3 | G03: recovery and elapsed-time accounting, including overlapping pauses and untested recovery paths | §4.4; Reviewer fuzzers (400, 360, 100 and 50 random kill and outage sequences); real SIGKILL 14 of 14 (four runs, the last on `4f007d1`); EXP-0051 and EXP-0038 drills pass | g03-p01: R1 FAIL, R2 FAIL, R3 PASS, R4 **PASS** | **PASS**; F6 imprecision documented (§6.4) |
+| 4 | G02: lineage-span accounting and missing-event handling, fail-closed | §4.5; 47 adversarial ledgers; both committed ledgers total unchanged; 12 of 12 real Cycle 05 results unchanged | g02: R1 FAIL, R2 PASS, R3 **PASS** | **PASS**; N7 is a founder decision (§7) |
+| 5 | P01: correct misleading failed-session reporting; preserve history | §4.6; the dated correction note for `da8aa56` and `bf3ad7f` | g03-p01: R1 to R4; **PASS** at R4 | **PASS** |
+
+**Required verification**
+
+| # | Requirement | Evidence | Outcome |
+|---|---|---|---|
+| 6 | Preserve the Cycle 05 historical checkpoint | Tags `tbs-cycle-01` to `-05` and `dev/tbs-stabilization-cycle-05` unchanged, locally and on the remote; no historical file edited (§2; `history/`) | **PASS** |
+| 7 | Clean, isolated development and review environments | A dedicated branch from the checkpoint. Reviewers worked on `git archive` copies plus `--no-hardlinks` clones and never wrote to the repository. Probes used temporary repositories with fake secrets only | **PASS** |
+| 8 | Reproduce each defect before patching | `final/reproduce/summary.json`: 152 tests fail (95) or error (57) on `35a144b` and pass on `4f007d1` (recovery 34, agent files 38, gate isolation 30, ledger 25, frozen gating 16, failed sessions 9); 23 controls pass on both; 0 fail on the candidate | **PASS** |
+| 9 | Adversarial negative controls after patching | `final/negative_controls.json`: C0 to C10 PASS; C11 RESIDUAL by design (it demonstrates §6.1). Mutant runs by the Reviewers: every protection mutant in place now is killed, except documented near-equivalents | **PASS** (one documented residual) |
+| 10 | A trusted evaluator independent of the candidate's code and execution environment | The gates run from the trusted snapshot (`-I`, `cwd` the snapshot, no `PYTHON*`, empty cache prefix). Candidate code runs only in the sandboxed copy. The benchmark is scored by snapshot code from snapshot data | **PASS** for `evaluator_integrity`, `benchmark_non_regression`, `no_secrets` and `file_size`. `unit_tests`: residual (§6.1) |
+| 11 | Re-run real crash and recovery exercises | `final/sigkill.json`: 14 of 14 on `4f007d1` (runner SIGKILLed with the agent alive, resumed, push failure, delivery) | **PASS** |
+| 12 | Verify GitHub delivery and SHA | §9 | see §9 |
+| 13 | A complete acceptance matrix with reproducible evidence | This table; §8 | **PASS** |
+| 14 | Commit and push validated changes to a dedicated remediation branch | `dev/tbs-remediation-c05-1` (§9) | see §9 |
+| 15 | The full suite | `final/full_plain_tail.txt`: 1765 tests, only `test_repo_manifest_matches_protected_files` fails (the pin). `final/full_sandboxed_tail.txt`: the same inside the gate sandbox (26 skipped: probes that need their own sandbox) | **PASS** (the pin failure is expected and PENDING) |
+
+**Governance and the stop boundary**
+
+| # | Requirement | Evidence | Outcome |
+|---|---|---|---|
+| 16 | No `gates pin`. Prepare the final protected set, hashes, provenance and registry rules | `governance/PIN_PROPOSAL_C05_1.md`: 8 files; manifest sha256 `c64bf11d6b72d7f1c92b4f50262b46bbed4fc324dd9d416830734e7b27dd7145`; P2 provenance; P3 registry | **DONE as a proposal; the pin is PENDING** |
+| 17 | D1 to D8 not approved; Values 0.3 not promoted; research direction kept; preregistration pending | Untouched | **HELD** |
+| 18 | No Cycle 06, no unattended long run, no confirmatory benchmark | None started; no runner started on the repository | **HELD** |
+| 19 | Before any future run: the preflight's live sandbox probe (gates 1 and 8) | Not run; it needs real `claude -p` sessions | **UNKNOWN** (§6.5) |
+
+Notes on review coverage:
+- `gates/gates.py` and `gates/isolation.py` are unchanged since g08's R3 (`99f5ae1`). The one later gate change, `gates/__main__.py` in `354e111`, was checked in p02's R4 and R5 (its mutants were killed; the `pin` guard was read, not run).
+- The ledger files are unchanged since g02's R3.
+- `orchestrator/agent_files.py` and `orchestrator/gitops.py` are unchanged since p02's R5 (`bcc9c01`).
+- The last runner change, `6d63047`, was checked in g03-p01's R4.
 
 ## 6. Residual limits (open, documented)
 
@@ -290,11 +334,24 @@ python3 -B research/experiments/C05_1/pin_values.py                             
 python3 -B -m orchestrator.usage_ledger totals orchestrator/token_ledger/usage-run-28617b6b.jsonl
 ```
 
-@@FINAL_EVIDENCE@@
+The final runs, all on `4f007d1`, are in `research/experiments/C05_1/final/` (see its `README.md`).
+Earlier runs are kept beside it as the record of each stage: `repro_base/` (drafts), `reproduce/`
+(`126483a`), `negative_controls*.json` (`7f431a2`, `3cdbf34`) and `sigkill/` (`7f431a2`).
 
 ## 9. Delivery
 
-@@DELIVERY@@
+Delivery happens in two steps, so that each push can be read back and recorded:
+
+1. The commit that holds this report is pushed to `origin` as `dev/tbs-remediation-c05-1` (a new
+   branch; no force, no other ref touched). The remote ref is then read back with
+   `git ls-remote origin refs/heads/dev/tbs-remediation-c05-1` and compared with the local commit.
+2. The read-back is recorded in `research/experiments/C05_1/delivery.md` and committed on top. That
+   commit is pushed and read back the same way; its SHA is the branch's final SHA, and the session's
+   closing message gives it.
+
+To check either step yourself: `git ls-remote origin refs/heads/dev/tbs-remediation-c05-1` and
+`git rev-parse dev/tbs-remediation-c05-1` must print the same SHA. Nothing was merged into `main`, and
+no tag was created or moved.
 
 ## 10. Usage
 
@@ -303,7 +360,8 @@ python3 -B -m orchestrator.usage_ledger totals orchestrator/token_ledger/usage-r
 - The harness's completion notices gave these Reviewer token figures:
   - round 1: g08 163,653 (an interim notice), g02 283,516, p02 203,266, g03-p01 445,414;
   - round 2: g08 262,407, p02 317,590, g02 403,155, g03-p01 646,526;
-  - round 3: §5.
+  - round 3: g02 425,706, g08 293,664, p02 406,720, g03-p01 704,547;
+  - later rounds: p02 435,783 (R4) and 444,029 (R5), g03-p01 722,315 (R4).
 
   Whether a resumed agent's figure includes its earlier rounds is not known, so they are not added
   up.
